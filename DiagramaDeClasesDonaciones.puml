@@ -1,0 +1,182 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+
+abstract class PersonaDonante {
+    - listaMediosContacto: List<MedioContacto>
+    - donaciones: List<Donacion>
+
+    consultarEstadoDonacion()
+    recibirMensajeBienvenida()
+    consultarListaDonaciones()
+}
+
+class PersonaHumana {
+    - nombre: String
+    - apellido: String
+    - edad: Int
+    - dni: Int
+    - genero: Genero
+    - direccion: String
+    - medioContactoPreferido: MedioContacto
+}
+
+class PersonaJuridica {
+    - razonSocial: String
+    - tipo: TipoPersonaJuridica
+    - rubro: String
+    - representantes: List<Representante>
+}
+PersonaDonante --> "*" Donacion
+PersonaDonante --> "*" MedioContacto
+PersonaDonante <|-- PersonaHumana
+PersonaDonante <|-- PersonaJuridica
+
+class Representante {
+    - nombre: String
+    - apellido: String
+    - medioContacto: MedioContacto
+}
+PersonaJuridica --> "*" Representante
+PersonaJuridica --> TipoPersonaJuridica
+
+PersonaHumana --> MedioContacto
+PersonaHumana --> Genero
+
+Representante --> MedioContacto
+
+enum Genero {
+    MASCULINO
+    FEMENINO
+    OTRO
+}
+
+enum TipoPersonaJuridica {
+    GUBERNAMENTAL
+    ONG
+    EMPRESA
+    INSTITUCION
+}
+
+class MedioContacto {
+    - valor: String
+    - tipoMedioContacto: TipoMedioContacto
+}
+
+interface TipoMedioContacto {
+    contactar()
+}
+
+class WhatsApp
+class Telefono
+class Correo
+
+TipoMedioContacto <-- MedioContacto
+TipoMedioContacto <.. WhatsApp
+TipoMedioContacto <.. Telefono
+TipoMedioContacto <.. Correo
+
+class Donacion {
+    - bienes: List<ItemBien>
+    - descripcion: String
+}
+
+class ItemBien {
+    - bien: Bien
+    - cantidad: Int
+}
+
+abstract class Bien {
+    - subCategoria: subCategoria
+    - descripcion: String
+    - <<optional>> foto: String
+}
+
+class BienPerecedero {
+    - fechaVencimiento: DateTime
+}
+
+class BienNoPerecedero {
+    - estado: Estado
+}
+
+enum Estado {
+    NUEVO
+    USADO
+    OTRO
+}
+
+BienNoPerecedero --> Estado
+
+Bien <|-- BienPerecedero
+Bien <|-- BienNoPerecedero
+
+ItemBien "*" <-- Donacion
+Bien <-- ItemBien
+
+class Categoria {
+    - nombre: NombreCategoria
+    - requiereVerEstado: Bool
+}
+
+class SubCategoria {
+    - nombre: String
+    - categoria: Categoria
+    - esPerecedero: Bool
+}
+
+enum NombreCategoria {
+    ALIMENTOS
+    TENCOLOGIA
+    MOBILIARIO
+    VESTIMENTA
+}
+
+SubCategoria <-- Bien
+Categoria <-- SubCategoria
+Categoria --> NombreCategoria
+
+class EntidadBeneficiaria {
+    - razonSocial: String
+    - direccion: String
+    - telefono: String
+    - representantes: List<String>
+    - necesidades: List<Necesidad>
+}
+
+class Necesidad {
+    - subCategoria: SubCategoria
+    - descripcion: String
+    - tipo: TipoNecesidad
+    - bienes: List<ItemBien>
+}
+
+interface TipoNecesidad {
+    estaSatisfecha()
+}
+
+class NecesidadExtraordinaria {
+
+}
+
+class NecesidadRecurrente {
+    - periodo: Periodo
+}
+
+enum Periodo {
+    DIARIO
+    SEMANAL
+    MENSUAL
+    ANUAL
+}
+
+NecesidadRecurrente --> Periodo
+
+TipoNecesidad <.. NecesidadExtraordinaria
+TipoNecesidad <.. NecesidadRecurrente
+
+Necesidad "*" <-- EntidadBeneficiaria
+Necesidad --> TipoNecesidad
+Necesidad --> "*" ItemBien
+
+@enduml
