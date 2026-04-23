@@ -87,31 +87,50 @@ class ItemBien {
     - cantidad: Int
 }
 
-abstract class Bien {
+class Bien {
     - subCategoria: subCategoria
     - descripcion: String
     - <<optional>> foto: String
+    - condicionDeEstado: CondicionDeEstado
+
+    estaApto ()
 }
 
-class BienPerecedero {
+class DonacionIndependiente {
+    - bien: ItemBien
+    - subCategoria: subCategoria
+    - descripcion: String
+}
+
+DonacionIndependiente --> ItemBien
+DonacionIndependiente --> SubCategoria
+
+interface CondicionDeEstado {
+    verificarEstado()
+}
+
+class CondicionPerecedero {
     - fechaVencimiento: DateTime
 }
 
-class BienNoPerecedero {
+class CondicionUsado {
     - estado: Estado
+}
+
+class CondicionSiempreValido {
 }
 
 enum Estado {
     NUEVO
     USADO
-    OTRO
+    ROTO
 }
 
-BienNoPerecedero --> Estado
-
-Bien <|-- BienPerecedero
-Bien <|-- BienNoPerecedero
-
+Bien --> CondicionDeEstado
+CondicionDeEstado <.. CondicionSiempreValido
+CondicionDeEstado <.. CondicionPerecedero
+CondicionDeEstado <.. CondicionUsado
+Estado <-- CondicionUsado
 ItemBien "*" <-- Donacion
 Bien <-- ItemBien
 
