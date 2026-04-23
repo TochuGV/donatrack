@@ -6,7 +6,7 @@ public class PersonaHumana extends PersonaDonante {
   private String nombre;
   private String apellido;
   private Integer edad;
-  private Integer dni;
+  private String dni;
   private Genero genero;
   private String direccion;
   private MedioContacto medioContactoPreferido;
