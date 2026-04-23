@@ -23,6 +23,7 @@ class PersonaHumana {
 
 class PersonaJuridica {
     - razonSocial: String
+    - cuit: Int
     - tipo: TipoPersonaJuridica
     - rubro: String
     - representantes: List<Representante>
@@ -60,21 +61,21 @@ enum TipoPersonaJuridica {
 
 class MedioContacto {
     - valor: String
-    - tipoMedioContacto: TipoMedioContacto
+    - tipoMedioContacto: MedioContactoEstrategia
 }
 
-interface TipoMedioContacto {
-    contactar()
+interface MedioContactoEstrategia {
+    contactar(String valor)
 }
 
-class WhatsApp
-class Telefono
-class Correo
+class WhatsAppEstrategia
+class TelefonoEstrategia
+class CorreoEstrategia
 
-TipoMedioContacto <-- MedioContacto
-TipoMedioContacto <.. WhatsApp
-TipoMedioContacto <.. Telefono
-TipoMedioContacto <.. Correo
+MedioContactoEstrategia <-- MedioContacto
+MedioContactoEstrategia <.. WhatsAppEstrategia
+MedioContactoEstrategia <.. TelefonoEstrategia
+MedioContactoEstrategia <.. CorreoEstrategia
 
 class Donacion {
     - bienes: List<ItemBien>
@@ -123,11 +124,20 @@ class SubCategoria {
     - nombre: String
     - categoria: Categoria
     - esPerecedero: Bool
+    - unidadDeMedida: UnidadDeMedida
 }
+
+enum UnidadDeMedida {
+    KILOS
+    LITROS
+    UNIDADES
+}
+
+SubCategoria --> UnidadDeMedida
 
 enum NombreCategoria {
     ALIMENTOS
-    TENCOLOGIA
+    TECNOLOGIA
     MOBILIARIO
     VESTIMENTA
 }
@@ -151,15 +161,15 @@ class Necesidad {
     - bienes: List<ItemBien>
 }
 
-interface TipoNecesidad {
+interface TipoNecesidadEstrategia {
     estaSatisfecha()
 }
 
-class NecesidadExtraordinaria {
+class NecesidadExtraordinariaEstrategia {
 
 }
 
-class NecesidadRecurrente {
+class NecesidadRecurrenteEstrategia {
     - periodo: Periodo
 }
 
@@ -170,13 +180,13 @@ enum Periodo {
     ANUAL
 }
 
-NecesidadRecurrente --> Periodo
+NecesidadRecurrenteEstrategia --> Periodo
 
-TipoNecesidad <.. NecesidadExtraordinaria
-TipoNecesidad <.. NecesidadRecurrente
+TipoNecesidadEstrategia <.. NecesidadExtraordinariaEstrategia
+TipoNecesidadEstrategia <.. NecesidadRecurrenteEstrategia
 
 Necesidad "*" <-- EntidadBeneficiaria
-Necesidad --> TipoNecesidad
+Necesidad --> TipoNecesidadEstrategia
 Necesidad --> "*" ItemBien
 
 @enduml
