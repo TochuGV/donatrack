@@ -48,7 +48,7 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
   private void recordToDonanteDTO(CSVRecord record) {
     DonanteImportDTO dto = new DonanteImportDTO(
         record.get("TipoPersona").trim().toUpperCase(),
-        record.get("TipoDoc").trim(),
+        record.get("TipoDoc").trim().toUpperCase(),
         record.get("Documento").trim(),
         record.get("Nombre/Razón Social").trim(),
         record.get("Email").trim(),
