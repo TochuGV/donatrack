@@ -54,11 +54,40 @@ public class PersonaHumana extends PersonaDonante {
     this.medioContactoPreferido = medioContactoPreferido;
   }
 
+  public PersonaHumana(String nombre, String apellido, Documento documento, MedioContacto ... mediosContacto) {
+    super(documento, mediosContacto);
+
+    if (nombre == null || nombre.isBlank()) {
+      throw new IllegalArgumentException("El nombre es obligatorio.");
+    }
+
+    if (apellido == null || apellido.isBlank()) {
+      throw new IllegalArgumentException("El apellido es obligatorio.");
+    }
+
+    this.nombre = nombre;
+    this.apellido = apellido;
+    this.edad = null;
+    this.genero = null;
+    this.direccion = null;
+    this.medioContactoPreferido = obtenerMedioObligatorio();
+  }
+
   private boolean esCorreoElectronico(MedioContacto medio) {
     return true; //TODO: puede ser que haya un enum de nombresMedio contacto
   }
 
   private boolean contieneAlMenosUnCorreoElectronico() {
     return this.getListaMediosContacto().stream().anyMatch(medio -> esCorreoElectronico(medio));
+  }
+
+  // Esto está hecho por si se llega a modificar el archivo de importación masiva.
+  // Recibe todos los medios de contacto y filtra los que son correos electrónicos.
+  // Luego, obtiene el primero de ese listado y lo marca como predeterminado.
+  private MedioContacto obtenerMedioObligatorio() {
+    return this.getListaMediosContacto().stream()
+            .filter(this::esCorreoElectronico)
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("Es obligatorio proveer un correo electrónico en la importación."));
   }
 }

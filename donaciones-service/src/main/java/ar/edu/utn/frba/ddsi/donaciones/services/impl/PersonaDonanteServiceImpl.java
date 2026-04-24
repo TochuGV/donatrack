@@ -1,6 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DonanteImportDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.PersonaDonante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.CorreoEstrategia;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TelefonoEstrategia;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.*;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaDonanteService;
 import org.springframework.stereotype.Service;
 
@@ -12,9 +15,10 @@ public class PersonaDonanteServiceImpl implements PersonaDonanteService {
 
     private List<PersonaDonante> donantesGuardados = new ArrayList<>(); // Simulacion de almacenamiento, para simular validaciones
 
-    public void procesarDonanteImportado(DonanteImportDTO donante) {
+  public void procesarDonanteImportado(DonanteImportDTO donanteDTO) {
 
-        PersonaDonante donanteExistente = buscarPorEmail(donante.email());
+    PersonaDonante donanteExistente = this.buscarPorEmail(donanteDTO.email());
+    PersonaDonante donanteImportado = this.parsearDonanteDTO(donanteDTO);
 
         if (donanteExistente != null) {
             //actualizar(donanteExistente, dto); TODO: habria que procesar el dto antes

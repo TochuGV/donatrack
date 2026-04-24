@@ -34,14 +34,33 @@ public class PersonaJuridica extends PersonaDonante {
       throw new IllegalArgumentException("El rubro es obligatorio.");
     }
 
-
     this.razonSocial = razonSocial;
     this.tipo = tipo;
     this.rubro = rubro;
   }
 
+  public PersonaJuridica(String razonSocial, Documento documento, MedioContacto ... mediosContacto) {
+    super(documento, mediosContacto);
+
+    if (razonSocial == null || razonSocial.isBlank()) {
+      throw new IllegalArgumentException("La razón social es obligatoria.");
+    }
+
+    this.razonSocial = razonSocial;
+    this.tipo = null;
+    this.rubro = null;
+  }
+
   public void agregarRepresentantes(Representante ... representantes) {
     Collections.addAll(this.representantes, representantes);
+  }
+
+  public void eliminarRepresentante(Representante representante) {
+    if (!this.representantes.contains(representante)) {
+      throw new IllegalArgumentException("El representante no pertenece a esta organización.");
+    }
+
+    this.representantes.remove(representante);
   }
 
   public List<Representante> getRepresentantes() {
