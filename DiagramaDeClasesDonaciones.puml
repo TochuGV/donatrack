@@ -5,17 +5,30 @@
 abstract class PersonaDonante {
     - listaMediosContacto: List<MedioContacto>
     - donaciones: List<Donacion>
+    - Documento: documento
 
     consultarEstadoDonacion()
     recibirMensajeBienvenida()
     consultarListaDonaciones()
 }
 
+class Documento {
+    - TipoDocumento: tipoDocumento
+    - String: valor
+}
+
+enum TipoDocumento {
+    DNI
+    CUIT
+}
+
+PersonaDonante --> Documento
+Documento --> TipoDocumento
+
 class PersonaHumana {
     - nombre: String
     - apellido: String
     - edad: Int
-    - dni: Int
     - genero: Genero
     - direccion: String
     - medioContactoPreferido: MedioContacto
@@ -23,7 +36,6 @@ class PersonaHumana {
 
 class PersonaJuridica {
     - razonSocial: String
-    - cuit: Int
     - tipo: TipoPersonaJuridica
     - rubro: String
     - representantes: List<Representante>
