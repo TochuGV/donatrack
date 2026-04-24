@@ -8,10 +8,10 @@ import java.util.List;
 
 
 public record NecesidadRecurrenteCreateRequest(
-        long entidadId,
-        long cantidad,
-        SubCategoria subCategoria,
-        String descripcion,
-        Periodo periodo
-        ) {
+    long entidadId,
+    List<ItemBien> bienes,
+    SubCategoria subCategoria,
+    String descripcion,
+    Periodo periodo
+) {
 }
