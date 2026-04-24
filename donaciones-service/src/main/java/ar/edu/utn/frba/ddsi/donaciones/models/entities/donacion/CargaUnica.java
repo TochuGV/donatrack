@@ -12,7 +12,7 @@ import java.util.List;
 public class CargaUnica {
   
   private List<ItemBien> bienes;
-  private Long idDonante;
+  private Long IdDonante;
 
 }
 

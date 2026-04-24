@@ -32,7 +32,7 @@ public class DonacionServiceImpl implements DonacionService {
     List<Donacion> donaciones = grupos.entrySet().stream()
         .map(e -> new Donacion(
             e.getValue(),
-            e.getValue().getFirst().conseguirDescripcion(),
+            /*e.getValue().getFirst().conseguirDescripcion(),*/
             e.getValue().getFirst().conseguirSubcategoria(),
             IdDonante))
         .collect(toList());

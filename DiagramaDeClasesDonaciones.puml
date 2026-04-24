@@ -77,11 +77,6 @@ MedioContactoEstrategia <.. WhatsAppEstrategia
 MedioContactoEstrategia <.. TelefonoEstrategia
 MedioContactoEstrategia <.. CorreoEstrategia
 
-class Donacion {
-    - bienes: List<ItemBien>
-    - descripcion: String
-}
-
 class ItemBien {
     - bien: Bien
     - cantidad: Int
@@ -96,14 +91,32 @@ class Bien {
     estaApto ()
 }
 
-class DonacionIndependiente {
-    - bien: ItemBien
-    - subCategoria: subCategoria
-    - descripcion: String
+class Donacion {
+    - donacionID : long
+    - bienes : List<ItemBien>
+    - subCategoria : SubCategoria
+    - estadoDonacion : EstadoDonacion
+    - idDonante : Long
+    - fechaRegistro : LocalDate
 }
 
-DonacionIndependiente --> ItemBien
-DonacionIndependiente --> SubCategoria
+Donacion -->EstadoDonacion
+enum EstadoDonacion {
+  ASIGNADA
+  ENTREGADA
+  CONFIRMADA
+  EN_TRASLADO
+  DISPONIBLE
+  VENCIDA
+}
+
+class CargaUnica {
+    - bienes: List<ItemBien>
+    - IdDonante: long
+}
+
+ItemBien "*" <-- CargaUnica
+Donacion --> SubCategoria
 
 interface CondicionDeEstado {
     verificarEstado()
