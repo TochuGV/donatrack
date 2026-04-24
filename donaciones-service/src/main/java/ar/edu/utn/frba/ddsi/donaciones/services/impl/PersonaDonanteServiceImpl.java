@@ -1,0 +1,45 @@
+package ar.edu.utn.frba.ddsi.donaciones.services.impl;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DonanteImportDTO;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.PersonaDonante;
+import ar.edu.utn.frba.ddsi.donaciones.services.PersonaDonanteService;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+public class PersonaDonanteServiceImpl implements PersonaDonanteService {
+
+    private List<PersonaDonante> donantesGuardados = new ArrayList<>(); // Simulacion de almacenamiento, para simular validaciones
+
+    public void procesarDonanteImportado(DonanteImportDTO donante) {
+
+        PersonaDonante donanteExistente = buscarPorEmail(donante.email());
+
+        if (donanteExistente != null) {
+            //actualizar(donanteExistente, dto); TODO: habria que procesar el dto antes
+        } else {
+            //createDonante(dto); TODO: habria que procesar el dto antes
+        }
+    }
+
+    private PersonaDonante buscarPorEmail(String email) {
+        return null;
+    }
+
+    public void createDonante() {
+
+    }
+
+    public void getDonante() {
+
+    }
+
+    public void updateDonante() {
+
+    }
+
+    public void deleteDonante() {
+
+    }
+}
