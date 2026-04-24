@@ -1,12 +1,50 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
-public class PersonaJuridica extends PersonaDonante{
+@Getter
+@Setter
+public class PersonaJuridica extends PersonaDonante {
   private String razonSocial;
-  private String cuit;
   private TipoPersonaJuridica tipo;
   private String rubro;
-  private List<Representante> representantes;
+  @Setter(AccessLevel.NONE) // Omite el setter para la lista, ya que para eso esta el metodo correspondiente
+  private List<Representante> representantes = new ArrayList<>();
+
+  public PersonaJuridica(String razonSocial, TipoPersonaJuridica tipo, String rubro, Documento documento, MedioContacto ... mediosContacto) {
+    super(documento, mediosContacto);
+
+    if (razonSocial == null || razonSocial.isBlank()) {
+      throw new IllegalArgumentException("La razón social es obligatoria.");
+    }
+
+    if (tipo == null) {
+      throw new IllegalArgumentException("El tipo de persona juridica es obligatorio.");
+    }
+
+    if (rubro == null || rubro.isBlank()) {
+      throw new IllegalArgumentException("El rubro es obligatorio.");
+    }
+
+
+    this.razonSocial = razonSocial;
+    this.tipo = tipo;
+    this.rubro = rubro;
+  }
+
+  public void agregarRepresentantes(Representante ... representantes) {
+    Collections.addAll(this.representantes, representantes);
+  }
+
+  public List<Representante> getRepresentantes() {
+    return Collections.unmodifiableList(this.representantes);
+  }
 }
