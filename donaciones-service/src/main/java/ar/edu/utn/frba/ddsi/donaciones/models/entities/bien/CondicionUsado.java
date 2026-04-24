@@ -1,6 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien;
 
+import lombok.Getter;
+
 public class CondicionUsado implements CondicionDeEstado {
+  @Getter
   private Estado estado;
 
   @Override

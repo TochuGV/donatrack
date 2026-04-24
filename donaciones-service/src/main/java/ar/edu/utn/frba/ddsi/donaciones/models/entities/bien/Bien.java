@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien;
 import lombok.Getter;
 
 public class Bien {
+  @Getter
   private String descripcion;
   @Getter
   private SubCategoria subCategoria;
@@ -19,3 +20,4 @@ public class Bien {
     return condicionDeEstado.obtenerClaveDeAgrupacion();
   }
 }
+

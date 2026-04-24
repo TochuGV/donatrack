@@ -1,8 +1,11 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien;
 
+import lombok.Getter;
+
 import java.time.LocalDate;
 
 public class CondicionPerecedero implements CondicionDeEstado {
+  @Getter
   private LocalDate fechaDeVencimiento;
 
   @Override
@@ -14,4 +17,6 @@ public class CondicionPerecedero implements CondicionDeEstado {
   public String obtenerClaveDeAgrupacion(){
     return fechaDeVencimiento.toString();
   }
+
+
 }

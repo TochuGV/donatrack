@@ -8,6 +8,6 @@ public class CondicionSiempreValido implements CondicionDeEstado{
 
   @Override
   public String obtenerClaveDeAgrupacion(){
-    return null;
+    return "";
   }
 }
