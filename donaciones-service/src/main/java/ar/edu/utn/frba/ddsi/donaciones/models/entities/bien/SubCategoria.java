@@ -6,10 +6,7 @@ import lombok.Getter;
 public class SubCategoria {
 
   private String nombre;
-
   private Categoria categoria;
-
-  private boolean esPerecedero;
-
   private UnidadDeMedida unidadDeMedida;
+
 }

@@ -2,8 +2,14 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien;
 
 import lombok.Getter;
 
+import java.util.List;
+
+@Getter
 public class Categoria {
-  private NombreCategoria nombreCategoria;
-  @Getter
-  private boolean requiereVerEstado;
+  private String nombre;
+
+  private Enum CriterioDeOrdenamiento;
+
+  private List<SubCategoria> subCategorias;
+
 }

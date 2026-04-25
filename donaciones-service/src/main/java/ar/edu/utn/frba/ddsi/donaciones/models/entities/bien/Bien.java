@@ -1,15 +1,11 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien;
 
 import lombok.Getter;
-
+@Getter
 public class Bien {
-  @Getter
   private String descripcion;
-  @Getter
   private SubCategoria subCategoria;
-
   private String foto;
-  @Getter
   private CondicionDeEstado condicionDeEstado;
 
   public boolean estaApto(){

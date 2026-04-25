@@ -92,7 +92,7 @@ class Bien {
 }
 
 class Donacion {
-    - donacionID : long
+    - idDonacion : long
     - bienes : List<ItemBien>
     - subCategoria : SubCategoria
     - estadoDonacion : EstadoDonacion
@@ -111,6 +111,7 @@ enum EstadoDonacion {
 }
 
 class CargaUnica {
+    - descripcion: String
     - bienes: List<ItemBien>
     - IdDonante: long
 }
@@ -146,16 +147,17 @@ CondicionDeEstado <.. CondicionUsado
 Estado <-- CondicionUsado
 ItemBien "*" <-- Donacion
 Bien <-- ItemBien
+Categoria --> "*" SubCategoria
 
 class Categoria {
-    - nombre: NombreCategoria
-    - requiereVerEstado: Bool
+    - nombre: String
+    - subCategorias: List<SubCategoria>
+    -
 }
 
 class SubCategoria {
     - nombre: String
     - categoria: Categoria
-    - esPerecedero: Bool
     - unidadDeMedida: UnidadDeMedida
 }
 
@@ -167,16 +169,15 @@ enum UnidadDeMedida {
 
 SubCategoria --> UnidadDeMedida
 
-enum NombreCategoria {
-    ALIMENTOS
-    TECNOLOGIA
-    MOBILIARIO
-    VESTIMENTA
+enum CriterioDeOrdenamiento {
+    UTILIZABLE
+    PERECIBLE
+    GENERICO
 }
 
 SubCategoria <-- Bien
 Categoria <-- SubCategoria
-Categoria --> NombreCategoria
+Categoria --> CriterioDeOrdenamiento
 
 class EntidadBeneficiaria {
     - razonSocial: String

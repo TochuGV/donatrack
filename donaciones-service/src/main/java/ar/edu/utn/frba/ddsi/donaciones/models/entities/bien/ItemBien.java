@@ -9,7 +9,6 @@ public class ItemBien {
   @Getter
   private Integer cantidad;
 
-
   public DonacionServiceImpl.ClaveAgrupacion conseguirClaveAgrupacion(){
     return new DonacionServiceImpl.ClaveAgrupacion(
       bien.getSubCategoria(), bien.obtenerClaveAgrupacion()
