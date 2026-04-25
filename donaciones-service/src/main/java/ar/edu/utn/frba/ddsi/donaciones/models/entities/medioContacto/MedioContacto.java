@@ -12,5 +12,4 @@ import lombok.Setter;
 public class MedioContacto {
   private String valor;
   private TipoMedioContacto tipo;
-  //private MedioContactoEstrategia medioContactoEstrategia;
 }

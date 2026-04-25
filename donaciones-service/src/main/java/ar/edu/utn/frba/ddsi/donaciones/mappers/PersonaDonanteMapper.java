@@ -1,9 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DonanteImportDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.CorreoEstrategia;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TelefonoEstrategia;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.*;
 import org.springframework.stereotype.Component;
 
@@ -12,19 +11,20 @@ public class PersonaDonanteMapper { // Basicamente se encarga UNICAMENTE de pars
 
   public PersonaDonante parsearDonanteDTO(DonanteImportDTO dto){
     Documento documento = this.parsearDocumento(dto.tipoDoc(), dto.documento());
-    MedioContacto telefono = null; // = new MedioContacto(dto.telefono(), new TelefonoEstrategia()); // TODO: POSIBLEMENTE CAMBIE, DEBIDO AL ENUM DE MEDIOCONTACTO
-    MedioContacto email = null; // = new MedioContacto(dto.email(), new CorreoEstrategia());         // TODO: POSIBLEMENTE CAMBIE, DEBIDO AL ENUM DE MEDIOCONTACTO
+    MedioContacto sms = new MedioContacto(dto.telefono(), TipoMedioContacto.SMS);
+    MedioContacto whatsapp = new MedioContacto(dto.telefono(), TipoMedioContacto.WHATSAPP); // Quiza? Te da el telefono asi que puede ser SMS o Whatsapp
+    MedioContacto email = new MedioContacto(dto.email(), TipoMedioContacto.CORREO);
 
     if (dto.tipoPersona().equals("HUMANA")) {
       String[] nombreCompleto = this.separarNombreYApellido(dto.nombre());
       String nombre = nombreCompleto[0];
       String apellido = nombreCompleto[1];
 
-      return new PersonaHumana(nombre, apellido, documento, email, telefono); //TODO: MODIFICAR CON METODOS CRUD DEL SERVICIO DE PERSONA DONATE (CUANDO ESTEN)
+      return new PersonaHumana(nombre, apellido, documento, email, sms, whatsapp); //TODO: MODIFICAR CON METODOS CRUD DEL SERVICIO DE PERSONA DONATE (CUANDO ESTEN)
     } else if(dto.tipoPersona().equals("JURIDICA")) {
       String razonSocial = dto.nombre();
 
-      return new PersonaJuridica(razonSocial, documento, email, telefono);    //TODO: MODIFICAR CON METODOS CRUD DEL SERVICIO DE PERSONA DONATE (CUANDO ESTEN)
+      return new PersonaJuridica(razonSocial, documento, email, sms, whatsapp);    //TODO: MODIFICAR CON METODOS CRUD DEL SERVICIO DE PERSONA DONATE (CUANDO ESTEN)
     } else throw new IllegalArgumentException("Tipo de persona no reconocido: " + dto.tipoPersona());
   }
 
