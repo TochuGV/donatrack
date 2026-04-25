@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.*;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaDonanteMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.*;
@@ -15,6 +16,11 @@ import java.util.concurrent.atomic.AtomicLong;
 public class PersonaDonanteServiceImpl implements PersonaDonanteService {
   private List<PersonaDonante> donantesGuardados = new ArrayList<>(); // Simulacion de almacenamiento, para simular validaciones
   private final AtomicLong idGenerator = new AtomicLong(1); // Simulación de identificadores autoincrementales para cada donante.
+  private final PersonaDonanteMapper personaDonanteMapper;
+
+  public PersonaDonanteServiceImpl(PersonaDonanteMapper personaDonanteMapper) {
+    this.personaDonanteMapper = personaDonanteMapper;
+  }
 
   @Override
   public List<DonanteResponseDTO> obtenerTodos() {
@@ -158,11 +164,11 @@ public class PersonaDonanteServiceImpl implements PersonaDonanteService {
     }
   }
 
-  /*
+
   public void procesarDonanteImportado(DonanteImportDTO donanteDTO) {
 
     PersonaDonante donanteExistente = this.buscarPorEmail(donanteDTO.email());
-    PersonaDonante donanteImportado = this.parsearDonanteDTO(donanteDTO);
+    PersonaDonante donanteImportado = this.personaDonanteMapper.parsearDonanteDTO(donanteDTO);
 
     if (donanteExistente != null) {
       //actualizar(donanteExistente, donanteImportado); TODO: habria que procesar el dto antes
@@ -170,5 +176,9 @@ public class PersonaDonanteServiceImpl implements PersonaDonanteService {
       //crearDonante(donanteImportado); TODO: habria que procesar el dto antes
     }
   }
-  */
+
+  private PersonaDonante buscarPorEmail(String email) {
+    return null;
+  }
+
 }

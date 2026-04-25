@@ -11,5 +11,5 @@ public interface PersonaDonanteService {
     DonanteResponseDTO crearJuridica(JuridicaCreateRequestDTO request);
     DonanteResponseDTO actualizarPorId(Long id, DonanteUpdateRequestDTO request);
     void darDeBajaPorId(Long id);
-    //void procesarDonanteImportado(DonanteImportDTO donante)
+    void procesarDonanteImportado(DonanteImportDTO donante);
 }

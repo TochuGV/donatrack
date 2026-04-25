@@ -34,7 +34,7 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
       for (CSVRecord record : records) {
         try {
           DonanteImportDTO donanteDTO = this.recordToDonanteDTO(record); // De record a DTO
-          //personaDonanteService.procesarDonanteImportado(donanteDTO);    // El DTO sera procesado
+          personaDonanteService.procesarDonanteImportado(donanteDTO);    // El DTO sera procesado
         }
         catch (Exception e) {
           System.err.println("Error en la fila " + numeroFila + ": " + e.getMessage()); // No revienta si te avisa que fallo y te dice donde
