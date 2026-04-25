@@ -1,20 +1,15 @@
 package ar.edu.utn.frba.ddsi.donaciones.services;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DonanteImportDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.Documento;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.PersonaDonante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.PersonaJuridica;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.*;
 
 import java.util.List;
 
 public interface PersonaDonanteService {
+    List<DonanteResponseDTO> obtenerTodos();
+    DonanteResponseDTO obtenerPorId(Long id);
+    DonanteResponseDTO crearHumana(HumanaCreateRequestDTO request);
+    DonanteResponseDTO crearJuridica(JuridicaCreateRequestDTO request);
+    DonanteResponseDTO actualizarPorId(Long id, DonanteUpdateRequestDTO request);
+    void darDeBajaPorId(Long id);
     //void procesarDonanteImportado(DonanteImportDTO donante)
-    List<PersonaDonante> obtenerTodos();
-    PersonaDonante obtenerPorMedioContacto(String valor);
-    void crearHumana(PersonaHumana humana); // Posible DTO
-    void crearJuridica(PersonaJuridica juridica); // Posible DTO
-    void actualizarPorMedioContacto(String valor, PersonaDonante datosNuevos); // Posible DTO
-    void darDeBajaPorMedioContacto(String valor);
 }
