@@ -33,10 +33,11 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
 
       for (CSVRecord record : records) {
         try {
-          this.recordToDonanteDTO(record);
+          DonanteImportDTO donanteDTO = this.recordToDonanteDTO(record); // De record a DTO
+          personaDonanteService.procesarDonanteImportado(donanteDTO);    // El DTO sera procesado
         }
         catch (Exception e) {
-          System.err.println("Error en la fila " + numeroFila + ": " + e.getMessage()); // No revienta pero te dice donde fallo
+          System.err.println("Error en la fila " + numeroFila + ": " + e.getMessage()); // No revienta si te avisa que fallo y te dice donde
         }
         numeroFila++;
       }
@@ -46,8 +47,8 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
     }
   }
 
-  private void recordToDonanteDTO(CSVRecord record) {
-    DonanteImportDTO dto = new DonanteImportDTO(
+  private DonanteImportDTO recordToDonanteDTO(CSVRecord record) {
+    return new DonanteImportDTO(
         record.get(ColumnasCSV.TIPO_PERSONA).trim().toUpperCase(),
         record.get(ColumnasCSV.TIPO_DOC).trim().toUpperCase(),
         record.get(ColumnasCSV.DOCUMENTO).trim(),
@@ -55,7 +56,5 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
         record.get(ColumnasCSV.EMAIL).trim(),
         record.get(ColumnasCSV.TELEFONO).trim()
     );
-
-    personaDonanteService.procesarDonanteImportado(dto);
   }
 }
