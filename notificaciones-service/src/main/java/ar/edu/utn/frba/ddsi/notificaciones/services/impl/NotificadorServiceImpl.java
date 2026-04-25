@@ -34,5 +34,6 @@ public class NotificadorServiceImpl implements NotificadorService {
       System.err.println("Error al notificar: " + e.getMessage());
     }
   }
+  // TODO: luego la notificacion se deberia guardar para que perdure en el tiempo
 }
 
