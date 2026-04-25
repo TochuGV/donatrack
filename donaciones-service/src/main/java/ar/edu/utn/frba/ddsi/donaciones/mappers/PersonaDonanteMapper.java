@@ -12,8 +12,8 @@ public class PersonaDonanteMapper { // Basicamente se encarga UNICAMENTE de pars
 
   public PersonaDonante parsearDonanteDTO(DonanteImportDTO dto){
     Documento documento = this.parsearDocumento(dto.tipoDoc(), dto.documento());
-    MedioContacto telefono = new MedioContacto(dto.telefono(), new TelefonoEstrategia());
-    MedioContacto email = new MedioContacto(dto.email(), new CorreoEstrategia());
+    MedioContacto telefono = new MedioContacto(dto.telefono(), new TelefonoEstrategia()); // TODO: POSIBLEMENTE CAMBIE, DEBIDO AL ENUM DE MEDIOCONTACTO
+    MedioContacto email = new MedioContacto(dto.email(), new CorreoEstrategia());         // TODO: POSIBLEMENTE CAMBIE, DEBIDO AL ENUM DE MEDIOCONTACTO
 
     if (dto.tipoPersona().equals("HUMANA")) {
       String[] nombreCompleto = this.separarNombreYApellido(dto.nombre());
@@ -43,24 +43,24 @@ public class PersonaDonanteMapper { // Basicamente se encarga UNICAMENTE de pars
     int cantidad = partes.length;
 
     if (cantidad == 1) {
-      return new String[]{partes[0], ""}; // Solo puso un nombre
+      return new String[]{partes[0], ""};                                             // Solo puso un nombre
     }
 
     if (cantidad == 2) {
-      return new String[]{partes[0], partes[1]}; // Nombre y apellido
+      return new String[]{partes[0], partes[1]};                                      // Nombre y apellido
     }
 
     StringBuilder nombre = new StringBuilder();
     StringBuilder apellido = new StringBuilder();
 
     if (cantidad == 3) {
-      nombre.append(partes[0]).append(" ").append(partes[1]); // Primer y segundo nombre
-      apellido.append(partes[2]); // Apellido
+      nombre.append(partes[0]).append(" ").append(partes[1]);                         // Primer y segundo nombre
+      apellido.append(partes[2]);                                                     // Apellido
     } else {
       for (int i = 0; i < cantidad - 2; i++) {
-        nombre.append(partes[i]).append(" "); // Todos los nombres que haya
+        nombre.append(partes[i]).append(" ");                                         // Todos los nombres que haya
       }
-      apellido.append(partes[cantidad - 2]).append(" ").append(partes[cantidad - 1]); // Los dos apellido, asumiendo que no hay mas (no hay mas)
+      apellido.append(partes[cantidad - 2]).append(" ").append(partes[cantidad - 1]); // Los dos apellidos, asumiendo que no hay más (no hay más)
     }
 
     return new String[]{nombre.toString().trim(), apellido.toString().trim()};

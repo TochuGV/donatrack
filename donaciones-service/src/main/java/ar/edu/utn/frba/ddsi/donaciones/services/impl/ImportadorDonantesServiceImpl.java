@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.constants.ColumnasCSV;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DonanteImportDTO;
 import ar.edu.utn.frba.ddsi.donaciones.services.ImportadorDonantesService;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaDonanteService;
@@ -47,12 +48,12 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
 
   private void recordToDonanteDTO(CSVRecord record) {
     DonanteImportDTO dto = new DonanteImportDTO(
-        record.get("TipoPersona").trim().toUpperCase(),
-        record.get("TipoDoc").trim().toUpperCase(),
-        record.get("Documento").trim(),
-        record.get("Nombre/Razón Social").trim(),
-        record.get("Email").trim(),
-        record.get("Teléfono").trim()
+        record.get(ColumnasCSV.TIPO_PERSONA).trim().toUpperCase(),
+        record.get(ColumnasCSV.TIPO_DOC).trim().toUpperCase(),
+        record.get(ColumnasCSV.DOCUMENTO).trim(),
+        record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL).trim(),
+        record.get(ColumnasCSV.EMAIL).trim(),
+        record.get(ColumnasCSV.TELEFONO).trim()
     );
 
     personaDonanteService.procesarDonanteImportado(dto);
