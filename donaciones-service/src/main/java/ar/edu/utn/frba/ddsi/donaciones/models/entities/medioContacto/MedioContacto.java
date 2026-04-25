@@ -11,5 +11,6 @@ import lombok.Setter;
 @AllArgsConstructor
 public class MedioContacto {
   private String valor;
-  private MedioContactoEstrategia medioContactoEstrategia;
+  private TipoMedioContacto tipo;
+  //private MedioContactoEstrategia medioContactoEstrategia;
 }
