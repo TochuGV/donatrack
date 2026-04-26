@@ -1,40 +1,100 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DonanteImportDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.*;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
-public class PersonaDonanteMapper { // Basicamente se encarga UNICAMENTE de parsear un dto a una personaDonante
+public class PersonaDonanteMapper { // Su funcion es parsear DTOs a instancias de objetos
 
-  public PersonaDonante parsearDonanteDTO(DonanteImportDTO dto){
-    Documento documento = this.parsearDocumento(dto.tipoDoc(), dto.documento());
-    MedioContacto sms = new MedioContacto(dto.telefono(), TipoMedioContacto.SMS);
-    MedioContacto whatsapp = new MedioContacto(dto.telefono(), TipoMedioContacto.WHATSAPP); // Quiza? Te da el telefono asi que puede ser SMS o Whatsapp
-    MedioContacto email = new MedioContacto(dto.email(), TipoMedioContacto.CORREO);
+  public PersonaDonante toEntity(DonanteImportDTO request){
+    Documento documento = this.parsearDocumento(request.documento());
+    MedioContacto[] contactos = this.parsearMediosContacto(request.contactos());
 
-    if (dto.tipoPersona().equals("HUMANA")) {
-      String[] nombreCompleto = this.separarNombreYApellido(dto.nombre());
+    if (request.tipoPersona().equals("HUMANA")) {
+      String[] nombreCompleto = this.separarNombreYApellido(request.nombre());
       String nombre = nombreCompleto[0];
       String apellido = nombreCompleto[1];
 
-      return new PersonaHumana(nombre, apellido, documento, email, sms, whatsapp); //TODO: MODIFICAR CON METODOS CRUD DEL SERVICIO DE PERSONA DONATE (CUANDO ESTEN)
-    } else if(dto.tipoPersona().equals("JURIDICA")) {
-      String razonSocial = dto.nombre();
+      return new PersonaHumana(nombre, apellido, documento, contactos);
+    } else if(request.tipoPersona().equals("JURIDICA")) {
+      String razonSocial = request.nombre();
 
-      return new PersonaJuridica(razonSocial, documento, email, sms, whatsapp);    //TODO: MODIFICAR CON METODOS CRUD DEL SERVICIO DE PERSONA DONATE (CUANDO ESTEN)
-    } else throw new IllegalArgumentException("Tipo de persona no reconocido: " + dto.tipoPersona());
+      return new PersonaJuridica(razonSocial, documento, contactos);
+    } else throw new IllegalArgumentException("Tipo de persona no reconocido: " + request.tipoPersona());
   }
 
-  private Documento parsearDocumento(String tipoDoc, String documento) {
-    TipoDocumento tipo = TipoDocumento.valueOf(tipoDoc);
+  public PersonaHumana toEntity(HumanaCreateRequestDTO request) {
+    Documento documento = this.parsearDocumento(request.documento());
+    MedioContacto[] contactos = this.parsearMediosContacto(request.contactos());
 
-    return new Documento(tipo, documento);
+    return new PersonaHumana(request.nombre(), request.apellido(), documento, contactos);
   }
 
-  private String[] separarNombreYApellido(String nombreCompleto) {
+  public PersonaJuridica toEntity(JuridicaCreateRequestDTO request) {
+    Documento documento = this.parsearDocumento(request.documento());
+    MedioContacto[] contactos = this.parsearMediosContacto(request.contactos());
+
+    return new PersonaJuridica(request.razonSocial(), documento, contactos);
+  }
+
+  public DonanteResponseDTO toResponse(PersonaDonante donante) {
+    String nombreAMostrar;
+    String contactoPrincipal;
+
+    if (donante instanceof PersonaHumana h) {
+      nombreAMostrar = h.getNombre() + " " + h.getApellido();
+      contactoPrincipal = h.getMedioContactoPreferido().getValor();
+    } else if (donante instanceof PersonaJuridica j){
+      nombreAMostrar = j.getRazonSocial();
+      contactoPrincipal = j.getListaMediosContacto().getFirst().getValor();
+      // Se toma el primer medio de contacto, se podría tomar uno al azar, pero el enunciado no menciona nada.
+    } else {
+      throw new IllegalStateException("Tipo de donante desconocido");
+    }
+
+    return new DonanteResponseDTO(
+            donante.getId(),
+            nombreAMostrar,
+            donante.getDocumento().getValor(),
+            contactoPrincipal,
+            (donante instanceof PersonaHumana) ? "HUMANA" : "JURÍDICA"
+    );
+  }
+
+  public HumanaUpdateRequestDTO toHumanaUpdateDTO(DonanteImportDTO dto) {
+    String[] nombreCompleto = this.separarNombreYApellido(dto.nombre());
+
+    return new HumanaUpdateRequestDTO(nombreCompleto[0], nombreCompleto[1], dto.contactos());
+  }
+
+  public JuridicaUpdateRequestDTO toJuridicaUpdateDTO(DonanteImportDTO dto) {
+    return new JuridicaUpdateRequestDTO(dto.nombre(), dto.contactos());
+  }
+
+  public MedioContacto[] parsearMediosContacto(List<MedioContactoDTO> contactos) {
+    return contactos.stream()
+            .map(c -> new MedioContacto(c.valor(), TipoMedioContacto.valueOf(c.tipo())))
+            .toArray(MedioContacto[]::new);
+  }
+
+  private Documento parsearDocumento(DocumentoDTO documento) {
+    TipoDocumento tipo = TipoDocumento.valueOf(documento.tipo());
+    String valor = documento.numero();
+
+    return new Documento(tipo, valor);
+  }
+
+  private String[] separarNombreYApellido(String nombreCompleto) { // TODO: SOLO ANDA CON 1 NOMBRE Y 1 APELLIDO
+    String[] partes = nombreCompleto.split("\\s+");
+    return new String[]{partes[0], partes[1]};
+  }
+/*
+  private String[] separarNombreYApellido(String nombreCompleto) { // TODO: METODO QUE CONSIDERA MAS POSIBILIDADES, ES HORRIBLE
     if (nombreCompleto == null || nombreCompleto.isEmpty()) {
       return new String[]{"", ""};
     }
@@ -64,5 +124,5 @@ public class PersonaDonanteMapper { // Basicamente se encarga UNICAMENTE de pars
     }
 
     return new String[]{nombre.toString().trim(), apellido.toString().trim()};
-  }
+  }*/
 }
