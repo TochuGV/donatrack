@@ -1,7 +1,6 @@
 @startuml
 'https://plantuml.com/class-diagram
 
-
 abstract class PersonaDonante {
     - listaMediosContacto: List<MedioContacto>
     - donaciones: List<Donacion>
@@ -80,6 +79,10 @@ MedioContactoEstrategia <.. CorreoEstrategia
 class ItemBien {
     - bien: Bien
     - cantidad: Int
+
+    conseguirClaveAgrupacion () : ClaveAgrupacion
+    conseguirSubcategoria () : SubCategoria
+    conseguirDescripcion () : String
 }
 
 class Bien {
@@ -88,7 +91,8 @@ class Bien {
     - <<optional>> foto: String
     - condicionDeEstado: CondicionDeEstado
 
-    estaApto ()
+    estaApto () : boolean
+    obtenerClaveAgrupacion () : ClaveAgrupacion
 }
 
 class Donacion {
@@ -100,7 +104,7 @@ class Donacion {
     - fechaRegistro : LocalDate
 }
 
-Donacion -->EstadoDonacion
+Donacion --> EstadoDonacion
 enum EstadoDonacion {
   ASIGNADA
   ENTREGADA
@@ -112,15 +116,16 @@ enum EstadoDonacion {
 
 class CargaUnica {
     - descripcion: String
-    - bienes: List<ItemBien>
-    - IdDonante: long
+    - donaciones: List<Donacion>
+    - IdDonante: Long
 }
 
-ItemBien "*" <-- CargaUnica
+Donacion "*" <-- CargaUnica
 Donacion --> SubCategoria
 
 interface CondicionDeEstado {
-    verificarEstado()
+    verificarEstado() : boolean
+    obtenerCondicionAgrupacion() : String
 }
 
 class CondicionPerecedero {
@@ -150,15 +155,17 @@ Bien <-- ItemBien
 Categoria --> "*" SubCategoria
 
 class Categoria {
+    - idCategoria : Long
     - nombre: String
     - subCategorias: List<SubCategoria>
     - criterioDeOrdenamiento: CriterioDeOrdenamiento
 }
 
 class SubCategoria {
-    - nombre: String
-    - categoria: Categoria
-    - unidadDeMedida: UnidadDeMedida
+    - idSubCategoria : Long
+    - nombre : String
+    - categoria : Categoria
+    - unidadDeMedida : UnidadDeMedida
 }
 
 enum UnidadDeMedida {
@@ -195,7 +202,7 @@ class Necesidad {
 }
 
 interface TipoNecesidadEstrategia {
-    estaSatisfecha()
+    estaSatisfecha() : boolean
 }
 
 class NecesidadExtraordinariaEstrategia {
