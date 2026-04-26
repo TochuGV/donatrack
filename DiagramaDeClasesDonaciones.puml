@@ -152,7 +152,7 @@ Categoria --> "*" SubCategoria
 class Categoria {
     - nombre: String
     - subCategorias: List<SubCategoria>
-    -
+    - criterioDeOrdenamiento: CriterioDeOrdenamiento
 }
 
 class SubCategoria {

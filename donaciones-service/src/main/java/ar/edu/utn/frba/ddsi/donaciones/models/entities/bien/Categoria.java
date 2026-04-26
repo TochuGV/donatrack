@@ -8,7 +8,7 @@ import java.util.List;
 public class Categoria {
   private String nombre;
 
-  private Enum CriterioDeOrdenamiento;
+  private CriterioDeOrdenamiento criterioDeOrdenamiento;
 
   private List<SubCategoria> subCategorias;
 
