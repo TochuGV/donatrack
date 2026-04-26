@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.utils.filtros;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.SubCategoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.SubCategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import lombok.Getter;
 

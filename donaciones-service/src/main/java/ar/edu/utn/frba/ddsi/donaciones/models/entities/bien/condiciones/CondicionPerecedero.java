@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien;
+package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.condiciones;
 
 import lombok.Getter;
 

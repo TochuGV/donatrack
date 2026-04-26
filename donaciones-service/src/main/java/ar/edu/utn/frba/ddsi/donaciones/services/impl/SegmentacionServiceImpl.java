@@ -1,8 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.SubCategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.CargaUnica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.services.SegmentacionService;

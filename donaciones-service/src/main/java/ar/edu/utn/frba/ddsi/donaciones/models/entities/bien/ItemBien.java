@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
-import ar.edu.utn.frba.ddsi.donaciones.services.impl.DonacionServiceImpl;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.SubCategoria;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ClaveAgrupacion;
 import lombok.Getter;
 
