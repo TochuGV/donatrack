@@ -15,4 +15,5 @@ public interface DonacionRepository {
   Donacion save(Donacion donacionAGuardar);
   Optional<Donacion>  deleteById(Long idDonacion);
   List<Donacion> getAllFiltered(FiltrosDonacion filtros);
+  List<Donacion> saveAll(List<Donacion> donaciones);
 }

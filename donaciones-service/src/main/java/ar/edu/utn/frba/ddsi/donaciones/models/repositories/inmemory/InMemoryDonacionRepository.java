@@ -44,6 +44,12 @@ public class InMemoryDonacionRepository implements DonacionRepository {
   }
 
   @Override
+  public List<Donacion> saveAll(List<Donacion> nuevasDonaciones){
+    nuevasDonaciones.forEach(this::save);
+    return nuevasDonaciones;
+  }
+
+  @Override
   public Optional<Donacion> patchEstadoById(Long idDonacion, EstadoDonacion nuevoEstado){
     Optional<Donacion> donacionAModificar = this.findById(idDonacion);
 

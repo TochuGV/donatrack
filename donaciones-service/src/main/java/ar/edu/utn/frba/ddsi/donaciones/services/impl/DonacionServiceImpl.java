@@ -1,8 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.SubCategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.CargaUnica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
@@ -11,11 +12,11 @@ import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
+import java.util.stream.Collectors;
 
+import static java.util.stream.Collectors.flatMapping;
 import static java.util.stream.Collectors.toList;
 
 
@@ -23,42 +24,46 @@ import static java.util.stream.Collectors.toList;
 public class DonacionServiceImpl implements DonacionService {
 
   private final DonacionRepository donacionRepository;
+  private final SegmentacionServiceImpl segmentacionService;
 
-  public DonacionServiceImpl(DonacionRepository donacionRepository) {
+  public DonacionServiceImpl(DonacionRepository donacionRepository, SegmentacionServiceImpl segmentacionService) {
     this.donacionRepository = donacionRepository;
+    this.segmentacionService = segmentacionService;
   }
-
-  public record ClaveAgrupacion(SubCategoria subCategoria, String clave){}
-
+/*
   @Override
-  public void segmentarCarga(CargaUnica cargaUnica) {
-    long IdDonante = cargaUnica.getIdDonante();
-    // a partir de una carga, separamos por subcategoria, y dentro de subcategoria, por clave de estado
-    // si es perecible, por fecha, si es utilizable, por uso.
-    Map<ClaveAgrupacion, List<ItemBien>> grupos = new HashMap<>();
-    //creamos un diccionario, con una clave agrupacion (subcategoria y clave) y una lista de itembienes
-    for (ItemBien item : cargaUnica.getBienes()) {
-      ClaveAgrupacion clave = item.conseguirClaveAgrupacion();
-      grupos.computeIfAbsent(clave, claveA -> new ArrayList<>()).add(item);
-    }
-
-    List<Donacion> donaciones = grupos.entrySet().stream()
-        .map(e -> new Donacion(
-            e.getValue(),
-            e.getValue().getFirst().conseguirSubcategoria(),
-            IdDonante))
+  public void registrarCarga(Long idDonante, List<ItemBienDTO> itemBienesDTO) {
+    List<ItemBien> itemBienes = itemBienesDTO.stream()
+        .map(ItemBien::fromDTO)
         .collect(toList());
-
-    // Lo devolvemos o no? Se pasa solamente al repositorio?
-    // TODO
+    CargaUnica cargaNueva = segmentacionService.segmentarCarga(idDonante, itemBienes);
   }
-
+*/
+  @Override
+  public List<DonacionResponse> registrarCarga(Long idDonante, String descripcion, List<ItemBien> itemBienes) {
+    CargaUnica cargaNueva = segmentacionService.segmentarCarga(idDonante, descripcion, itemBienes);
+    List<Donacion> donaciones = cargaNueva.getDonaciones();
+    return donacionRepository.saveAll(donaciones).stream().map(this::toResponse).toList();
+}
 
   @Override
   public List<DonacionResponse> getAllDonaciones() {
     return donacionRepository.findAll().stream().map(this::toResponse).toList();
   }
 
+  /*
+  public static ItemBien fromDTO(ItemBienDTO dto) {
+    Bien bien = new Bien(
+        dto.getDescripcion(),
+        dto.getCantidad(),
+        dto.getIdSubCategoria(),
+        dto.getFoto(),
+        dto.getCondicion(),
+        dto.getEstadoFisico()
+    );
+    return new ItemBien(bien, dto.getCantidad());
+  }
+*/
   private DonacionResponse toResponse(Donacion donacion) {
     return new DonacionResponse(
       donacion.getIdDonacion(),
@@ -99,7 +104,4 @@ public class DonacionServiceImpl implements DonacionService {
   public List<DonacionResponse> getAllFilteredDonaciones(FiltrosDonacion filtros) {
     return donacionRepository.getAllFiltered(filtros).stream().map(this::toResponse).toList();
   }
-
-
-
 }
