@@ -5,7 +5,6 @@ import java.util.List;
 public record HumanaCreateRequestDTO(
         String nombre,
         String apellido,
-        String tipoDocumento,
-        String numeroDocumento,
+        DocumentoDTO documento,
         List<MedioContactoDTO> contactos
 ) {}

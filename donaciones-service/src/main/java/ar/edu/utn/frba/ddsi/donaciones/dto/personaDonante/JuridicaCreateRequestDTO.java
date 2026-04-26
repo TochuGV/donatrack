@@ -4,7 +4,6 @@ import java.util.List;
 
 public record JuridicaCreateRequestDTO(
         String razonSocial,
-        String tipoDocumento,
-        String numeroDocumento,
+        DocumentoDTO documento,
         List<MedioContactoDTO> contactos
 ) {}
