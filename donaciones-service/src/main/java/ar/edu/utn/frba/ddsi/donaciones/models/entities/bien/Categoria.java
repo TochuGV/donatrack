@@ -12,4 +12,6 @@ public class Categoria {
 
   private List<SubCategoria> subCategorias;
 
+  private Long idCategoria;
+
 }

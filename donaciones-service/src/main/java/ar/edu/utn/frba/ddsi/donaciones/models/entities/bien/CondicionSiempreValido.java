@@ -7,7 +7,7 @@ public class CondicionSiempreValido implements CondicionDeEstado{
   }
 
   @Override
-  public String obtenerClaveDeAgrupacion(){
+  public String obtenerCondicionAgrupacion(){
     return "";
   }
 }

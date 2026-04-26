@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
 import ar.edu.utn.frba.ddsi.donaciones.services.impl.DonacionServiceImpl;
+import ar.edu.utn.frba.ddsi.donaciones.utils.ClaveAgrupacion;
 import lombok.Getter;
 
 public class ItemBien {
@@ -9,10 +11,8 @@ public class ItemBien {
   @Getter
   private Integer cantidad;
 
-  public DonacionServiceImpl.ClaveAgrupacion conseguirClaveAgrupacion(){
-    return new DonacionServiceImpl.ClaveAgrupacion(
-      bien.getSubCategoria(), bien.obtenerClaveAgrupacion()
-    );
+  public ClaveAgrupacion conseguirClaveAgrupacion(){
+    return bien.obtenerClaveAgrupacion();
   }
 
   public SubCategoria conseguirSubcategoria(){

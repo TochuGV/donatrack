@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien;
 
+import ar.edu.utn.frba.ddsi.donaciones.utils.ClaveAgrupacion;
 import lombok.Getter;
 @Getter
 public class Bien {
@@ -12,8 +13,8 @@ public class Bien {
     return condicionDeEstado.verificarEstado();
   }
 
-  public String obtenerClaveAgrupacion() {
-    return condicionDeEstado.obtenerClaveDeAgrupacion();
+  public ClaveAgrupacion obtenerClaveAgrupacion() {
+    return new ClaveAgrupacion(getSubCategoria().getIdSubCategoria(), condicionDeEstado.obtenerCondicionAgrupacion());
   }
 }
 

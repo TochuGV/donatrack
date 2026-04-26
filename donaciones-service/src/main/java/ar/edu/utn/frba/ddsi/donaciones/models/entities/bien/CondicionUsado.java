@@ -12,7 +12,7 @@ public class CondicionUsado implements CondicionDeEstado {
   }
 
   @Override
-  public String obtenerClaveDeAgrupacion(){
+  public String obtenerCondicionAgrupacion(){
     return estado.name();
   }
 }
