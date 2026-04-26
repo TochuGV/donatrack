@@ -4,11 +4,14 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIdSecuencial;
+import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import static java.util.stream.Collectors.toList;
 
 @Repository
 public class InMemoryDonacionRepository implements DonacionRepository {
@@ -24,7 +27,7 @@ public class InMemoryDonacionRepository implements DonacionRepository {
   public Optional<Donacion> findById(Long idDonacionBuscada){
     return donaciones.stream().filter(donacion -> donacion.getIdDonacion().equals(idDonacionBuscada)).findFirst();
   }
-
+/*
   @Override
   public List<Donacion> findByIdDonante(Long idDonante) {
     return donaciones.stream()
@@ -32,7 +35,7 @@ public class InMemoryDonacionRepository implements DonacionRepository {
         .toList();
     // Si no encuentra nada, devuelve una lista vacía [], y el que llama al método verifica con .isEmpty()
   }
-
+*/
   @Override
   public Donacion save(Donacion nuevaDonacion){
     nuevaDonacion.setIdDonacion(generadorId.siguiente());
@@ -63,5 +66,16 @@ public class InMemoryDonacionRepository implements DonacionRepository {
     return Optional.empty();
   }
 
+  @Override
+  public List<Donacion> getAllFiltered(FiltrosDonacion filtros) {
+    return donaciones.stream()
+        .filter(d -> filtros.getIdDonante() == null ||
+            d.getIdDonante().equals(filtros.getIdDonante()))
+        .filter(d -> filtros.getEstadoDonacion() == null ||
+            d.getEstadoDonacion() == filtros.getEstadoDonacion())
+        .filter(d -> filtros.getSubCategoria() == null ||
+            d.getSubCategoria().equals(filtros.getSubCategoria()))
+        .collect(toList());
+  }
 }
 

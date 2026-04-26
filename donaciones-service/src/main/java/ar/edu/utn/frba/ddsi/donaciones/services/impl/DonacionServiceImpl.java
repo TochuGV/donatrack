@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.DonacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.SubCategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.CargaUnica;
@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
+import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -69,24 +70,24 @@ public class DonacionServiceImpl implements DonacionService {
     );
   }
 
+  /*@Override
+  public List<DonacionResponse> getDonacionesPorIdDonante(long idDonante) {
+    return donacionRepository.findByIdDonante(idDonante).stream().map(this::toResponse).toList();
+  }*/
+
   @Override
-  public List<Donacion> getDonacionesPorIdDonante(long idDonante) {
-    return donacionRepository.findByIdDonante(idDonante);
+  public DonacionResponse getDonacionPorId(Long idDonacion) {
+    return toResponse(donacionRepository.findById(idDonacion).get());
   }
 
   @Override
-  public Donacion getDonacionPorId(Long idDonacion) {
-    return donacionRepository.findById(idDonacion).get();
+  public DonacionResponse cambiarEstadoDonacionPorId(Long idDonacion, EstadoDonacion nuevoEstado) {
+    return toResponse(donacionRepository.patchEstadoById(idDonacion, nuevoEstado).get());
   }
 
   @Override
-  public Donacion cambiarEstadoDonacionPorId(Long idDonacion, EstadoDonacion nuevoEstado) {
-    return donacionRepository.patchEstadoById(idDonacion, nuevoEstado).get();
-  }
-
-  @Override
-  public Donacion deleteById(Long idDonacion) {
-    return donacionRepository.deleteById(idDonacion).get();
+  public DonacionResponse deleteById(Long idDonacion) {
+    return toResponse(donacionRepository.deleteById(idDonacion).get());
   }
 
   @Override
@@ -94,10 +95,11 @@ public class DonacionServiceImpl implements DonacionService {
     return donacionRepository.findById(idDonacion).get().getIdDonante();
   }
 
-  /* TODO: bonus
   @Override
-  public List<Donacion> getAllFilteredDonaciones(FiltrosDonacion filtros) {
-    return donacionRepository.getAllFiltered(filtros)
-  }*/
+  public List<DonacionResponse> getAllFilteredDonaciones(FiltrosDonacion filtros) {
+    return donacionRepository.getAllFiltered(filtros).stream().map(this::toResponse).toList();
+  }
+
+
 
 }
