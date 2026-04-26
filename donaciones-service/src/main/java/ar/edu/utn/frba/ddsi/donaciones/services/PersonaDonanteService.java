@@ -7,9 +7,11 @@ import java.util.List;
 public interface PersonaDonanteService {
     List<DonanteResponseDTO> obtenerTodos();
     DonanteResponseDTO obtenerPorId(Long id);
-    DonanteResponseDTO crearHumana(HumanaCreateRequestDTO request);
-    DonanteResponseDTO crearJuridica(JuridicaCreateRequestDTO request);
-    DonanteResponseDTO actualizarPorId(Long id, DonanteUpdateRequestDTO request);
-    void darDeBajaPorId(Long id);
+    DonanteResponseDTO crear(HumanaCreateRequestDTO request);
+    DonanteResponseDTO crear(JuridicaCreateRequestDTO request);
+    DonanteResponseDTO crear(DonanteImportDTO request);
+    DonanteResponseDTO actualizarPorId(Long id, HumanaUpdateRequestDTO request);
+    DonanteResponseDTO actualizarPorId(Long id, JuridicaUpdateRequestDTO request);
+    void eliminarPorId(Long id);
     void procesarDonanteImportado(DonanteImportDTO donante);
 }
