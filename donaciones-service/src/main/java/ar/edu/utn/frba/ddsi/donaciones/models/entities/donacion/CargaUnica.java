@@ -11,8 +11,14 @@ import java.util.List;
 @Setter
 public class CargaUnica {
   private String descripcion;
-  private List<ItemBien> bienes;
-  private Long IdDonante;
+  private List<Donacion> donaciones;
+  private Long idDonante;
+
+  public CargaUnica(Long idDonante, String descripcion, List<Donacion> donaciones) {
+    this.descripcion = descripcion;
+    this.donaciones = donaciones;
+    this.idDonante = idDonante;
+  }
 }
 
 
