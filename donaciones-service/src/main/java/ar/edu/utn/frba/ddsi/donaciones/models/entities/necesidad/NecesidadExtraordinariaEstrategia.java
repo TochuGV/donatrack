@@ -11,7 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class NecesidadExtraordinariaEstrategia implements TipoNecesidadEstrategia {
 
-  // private TipoDeEvento tipoDeEvento; posible solucion
+  private TipoDeEvento tipoDeEvento;
 
   @Override
   public boolean estaSatisfecha() {
@@ -19,7 +19,7 @@ public class NecesidadExtraordinariaEstrategia implements TipoNecesidadEstrategi
   }
 
   @Override
-  public Periodo getPeriodo() {
-    return null;
+  public String getClave() {
+    return tipoDeEvento.toString();
   }
 }

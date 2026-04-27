@@ -1,28 +1,23 @@
 package ar.edu.utn.frba.ddsi.donaciones.services;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.NecesidadResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidad.EntidadRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadExtraordinariaCreateRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadExtraordinariaResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadRecurrenteCreateRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadRecurrenteResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadRequestUpdate;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadExtraordinariaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadRecurrenteCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponseDTO;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import java.util.List;
 
 public interface EntidadBeneficiariaService {
 
-  List<Necesidad> findAll(EntidadRequest request);
-/*
-  NecesidadExtraordinariaResponse createExtraordianria(NecesidadExtraordinariaCreateRequest request);
+  List<NecesidadResponseDTO> findAllNecesidades(Long entidadiD);
 
-  NecesidadRecurrenteResponse createRecurrente(NecesidadRecurrenteCreateRequest request);
-*/
+  NecesidadResponseDTO findNecesidadById(Long necesidadId, Long entidadId);
 
-  NecesidadResponse createNecesidad(NecesidadRequest request);
+  NecesidadResponseDTO createNecesidad(NecesidadExtraordinariaCreateRequest request, Long entidadiD);
 
-  // ponemos update porque esta la interfaz TipoNecesidadEstratefia con el metodo estaSatisfecha() para cambiar el estado de la necesidad
-  NecesidadResponse update(NecesidadRequestUpdate request);
+  NecesidadResponseDTO createNecesidad(NecesidadRecurrenteCreateRequest request, Long entidadiD);
+
+  NecesidadResponseDTO update(NecesidadExtraordinariaCreateRequest request);
+
+  void deleteNecesidadById(Long necesidadId, Long entidadId);
 }

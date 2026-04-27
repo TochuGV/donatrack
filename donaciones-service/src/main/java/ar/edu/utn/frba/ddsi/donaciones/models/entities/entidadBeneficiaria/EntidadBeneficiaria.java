@@ -3,7 +3,6 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class EntidadBeneficiaria {
-  private long entidadId; // temporal, solo para la implementacion de esta primera entrega
+  private Long entidadId; // temporal, solo para la implementacion de esta primera entrega
   private String razonSocial;
   private String direccion;
   private String telefono; // ??
@@ -25,4 +24,18 @@ public class EntidadBeneficiaria {
     return necesidades.stream().filter(n -> n.getNecesidadId() == id).toList().getFirst();
   }
 
+  public List<Necesidad> findAll() {
+    return this.getNecesidades();
+  }
+
+  public void agregarNecesidad(Necesidad necesidad) {
+    this.necesidades.add(necesidad);
+  }
+
+  public void deleteNecesidadById(long iD) {
+    if (this.necesidades.stream().noneMatch(n -> n.getNecesidadId() == iD)) {
+      throw new IllegalArgumentException("Necesidad no encontrada");
+    }
+    this.necesidades.removeIf(n -> n.getNecesidadId() == iD);
+  }
 }

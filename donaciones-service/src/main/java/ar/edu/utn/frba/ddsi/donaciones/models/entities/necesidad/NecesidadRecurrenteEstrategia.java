@@ -12,7 +12,8 @@ public class NecesidadRecurrenteEstrategia implements TipoNecesidadEstrategia {
   }
 
   @Override
-  public Periodo getPeriodo() {
-    return periodo;
+  public String getClave() {
+    return periodo.toString();
   }
+
 }

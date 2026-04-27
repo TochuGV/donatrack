@@ -6,4 +6,8 @@ import lombok.Getter;
 public class ItemBien {
   private Bien bien;
   private Integer cantidad;
+
+  public SubCategoria obtenerSubcategoria() {
+    return bien.getSubCategoria();
+  }
 }
