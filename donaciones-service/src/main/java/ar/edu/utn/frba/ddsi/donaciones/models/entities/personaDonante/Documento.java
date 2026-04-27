@@ -10,6 +10,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Documento {
-    private TipoDocumento tipoDocumento;
+    private TipoDocumento tipo;
     private String valor;
 }
