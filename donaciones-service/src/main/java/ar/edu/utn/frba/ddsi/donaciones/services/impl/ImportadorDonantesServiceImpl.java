@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.constants.ColumnasCSV;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DonanteImportDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.services.ImportadorDonantesService;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaDonanteService;
 import org.apache.commons.csv.CSVFormat;
@@ -9,6 +11,7 @@ import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Service;
 import java.io.FileReader;
 import java.io.Reader;
+import java.util.List;
 
 @Service
 public class ImportadorDonantesServiceImpl implements ImportadorDonantesService {
@@ -48,13 +51,22 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
   }
 
   private DonanteImportDTO recordToDonanteDTO(CSVRecord record) {
+    DocumentoDTO documento = new DocumentoDTO(
+            record.get(ColumnasCSV.TIPO_DOC).trim().toUpperCase(),
+            record.get(ColumnasCSV.DOCUMENTO).trim()
+    );
+
+    List<MedioContactoDTO> mediosContacto = List.of(
+            new MedioContactoDTO("WHATSAPP", record.get(ColumnasCSV.TELEFONO).trim()),
+            new MedioContactoDTO("CORREO", record.get(ColumnasCSV.EMAIL).trim()),
+            new MedioContactoDTO("SMS", record.get(ColumnasCSV.TELEFONO).trim())
+    );
+
     return new DonanteImportDTO(
         record.get(ColumnasCSV.TIPO_PERSONA).trim().toUpperCase(),
-        record.get(ColumnasCSV.TIPO_DOC).trim().toUpperCase(),
-        record.get(ColumnasCSV.DOCUMENTO).trim(),
         record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL).trim(),
-        record.get(ColumnasCSV.EMAIL).trim(),
-        record.get(ColumnasCSV.TELEFONO).trim()
+        documento,
+        mediosContacto
     );
   }
 }

@@ -1,11 +1,11 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante;
 
+import java.util.List;
+
 public record DonanteImportDTO(
         String tipoPersona,
-        String tipoDoc,
-        String documento,
         String nombre,
-        String email,
-        String telefono
+        DocumentoDTO documento,
+        List<MedioContactoDTO> contactos
 ) {
 }

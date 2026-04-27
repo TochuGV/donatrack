@@ -10,6 +10,8 @@ import java.util.List;
 
 public abstract class PersonaDonante {
   @Getter
+  private Long id;
+  @Getter
   protected Documento documento;
   protected List<MedioContacto> mediosContacto = new ArrayList<>();
   protected List<Donacion> donaciones = new ArrayList<>();
@@ -25,6 +27,13 @@ public abstract class PersonaDonante {
 
     this.documento = documento;
     this.agregarMediosContacto(mediosContacto);
+  }
+
+  public void asignarId(Long nuevoId) {
+    if (this.id != null) {
+      throw new IllegalStateException("Esta entidad ya tiene un ID asignado.");
+    }
+    this.id = nuevoId;
   }
 
   public void agregarMediosContacto(MedioContacto ... mediosContacto) {
@@ -55,6 +64,14 @@ public abstract class PersonaDonante {
 
   public void agregarDonaciones(Donacion ... donaciones) {
     Collections.addAll(this.donaciones, donaciones);
+  }
+
+  public void reemplazarMediosContacto(MedioContacto ... contactos) {
+    if (contactos == null || contactos.length == 0) {
+      throw new IllegalArgumentException("El donante debe tener al menos un medio de contacto");
+    }
+    this.mediosContacto.clear();
+    Collections.addAll(this.mediosContacto, contactos);
   }
 
   // Estos dos últimos métodos no están definidos con un '@Getter' genérico.
