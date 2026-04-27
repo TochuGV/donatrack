@@ -146,8 +146,10 @@ enum EstadoDonacion {
 
 class CargaUnica {
     - descripcion: String
-    - itemBienes: List<Itembien>
+    - itemBienes: List<ItemBien>
     - IdDonante: Long
+
+    + segmentarCarga(Long idDonante, List<ItemBien> itemBienes) : List<Donacion>
 }
 
 Donacion "*" <-- CargaUnica
@@ -219,15 +221,15 @@ class EntidadBeneficiaria {
     - razonSocial: String
     - direccion: String
     - telefono: String
-    - representantes: List<String>
+    - representantes: List<Representante>
     - necesidades: List<Necesidad>
 
-   + findNecesidadById(id : long)
-   + findAll (necesidades : list<necesidad>)
-   + agregarNecedidad (necesidad : necesidad)
-   + deleteNecesidadById()
-   + obtenerRepresentantes()
-   + actualizarDatos(EntidadUpdateRequest : request)
+   + encontrarNecesidad(id: Long): Necesidad
+   + obtenerNecesidades(): List<Necesidad>
+   + agregarNecesidad (necesidad: Necesidad): void
+   + borrarNecesidad(id: Long): void
+   + obtenerRepresentantes(): List<Representante>
+   + actualizarDatos(request: EntidadUpdateRequest): void
 }
 
 class Necesidad {
@@ -236,7 +238,7 @@ class Necesidad {
     - tipo: TipoNecesidad
     - bienes: List<ItemBien>
 
-    + actualizarDatos(request : NecesidadUpdateRequest): void
+    + actualizarDatos(request: NecesidadUpdateRequest): void
 }
 
 Necesidad --> SubCategoria
@@ -244,12 +246,15 @@ Necesidad --> SubCategoria
 interface TipoNecesidadEstrategia {
     + estaSatisfecha(): boolean
     + getClave(): String
-    + updatePeriodo(periodo: Periodo)
-    + updateEvento(evento: TipoDeEvento)
+    + update(request: NecesidadUpdateRequest): void
 }
 
 class NecesidadExtraordinariaEstrategia {
     - evento: TipoDeEvento
+
+    + estaSatisfecha(): boolean
+    + getClave(): String
+    + update(request: NecesidadUpdateRequest): void
 }
 
 enum TipoDeEvento {
@@ -261,6 +266,10 @@ enum TipoDeEvento {
 
 class NecesidadRecurrenteEstrategia {
     - periodo: Periodo
+
+    + estaSatisfecha(): boolean
+    + getClave(): String
+    + update(request: NecesidadUpdateRequest): void
 }
 
 enum Periodo {

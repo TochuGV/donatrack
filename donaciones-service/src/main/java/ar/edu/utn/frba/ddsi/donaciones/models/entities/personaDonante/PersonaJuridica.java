@@ -16,6 +16,7 @@ public class PersonaJuridica extends PersonaDonante {
   private String razonSocial;
   private TipoPersonaJuridica tipo;
   private String rubro;
+  @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE) // Omite el setter para la lista, ya que para eso esta el metodo correspondiente
   private List<Representante> representantes = new ArrayList<>();
 

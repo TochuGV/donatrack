@@ -21,7 +21,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   private final NecesidadServiceImpl necesidadService;
   private final EntidadBeneficiriaMapper entidadMapper;
 
-  public EntidadBeneficiariaServiceImpl(EntidadBeneficiariaRepositorio entidadBeneficiariaRepositorio, 
+  public EntidadBeneficiariaServiceImpl(EntidadBeneficiariaRepositorio entidadBeneficiariaRepositorio,
                                         NecesidadServiceImpl necesidadService, EntidadBeneficiriaMapper entidadMapper) {
     this.entidadBeneficiariaRepositorio = entidadBeneficiariaRepositorio;
     this.necesidadService = necesidadService;
@@ -64,7 +64,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   @Override
   public List<NecesidadResponseDTO> findAllNecesidades(Long entidadiD) {
     EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findEntidadById(entidadiD);
-    return necesidadService.findAll(entidad);
+    return necesidadService.findAllNecesidades(entidad);
   }
 
   @Override

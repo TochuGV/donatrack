@@ -8,7 +8,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.Entid
 import java.util.List;
 
 public interface NecesidadService {
-  public List<NecesidadResponseDTO> findAll(EntidadBeneficiaria entidadBeneficiaria);
+  public List<NecesidadResponseDTO> findAllNecesidades(EntidadBeneficiaria entidadBeneficiaria);
 
   public NecesidadResponseDTO createNecesidad(NecesidadExtraordinariaCreateRequest request, EntidadBeneficiaria entidadBeneficiaria);
 

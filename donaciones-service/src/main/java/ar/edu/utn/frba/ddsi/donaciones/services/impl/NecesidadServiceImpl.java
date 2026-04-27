@@ -1,5 +1,4 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
-
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadExtraordinariaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadRecurrenteCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponseDTO;
@@ -20,26 +19,25 @@ public class NecesidadServiceImpl implements NecesidadService {
   }
 
   @Override
-  public List<NecesidadResponseDTO> findAll(EntidadBeneficiaria entidadId) {
-    return entidadId.findAll().stream().map(this.mapper::toResponse).toList();
+  public List<NecesidadResponseDTO> findAllNecesidades(EntidadBeneficiaria entidad) {
+    return entidad.obtenerNecesidades().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
   public NecesidadResponseDTO findNecesidadById(long necesidadId, EntidadBeneficiaria entidadBeneficiaria) {
-    return this.mapper.toResponse(entidadBeneficiaria.findNecesidadById(necesidadId));
+    return this.mapper.toResponse(entidadBeneficiaria.encontrarNecesidad(necesidadId));
   }
 
   // Como no puedo guardar la necesidad en una variable local hago un array tipo necesidad guardo la necesidad y la devuelvo
   @Override
   public NecesidadResponseDTO updateNecesidad(Long necesidadId, EntidadBeneficiaria entidadBeneficiaria, NecesidadUpdateRequest request) {
-    final Necesidad[] necesidad = new Necesidad[1];
-    entidadBeneficiaria.findAll().forEach(n -> {
-      if (n.getNecesidadId() == necesidadId) {
-        n.actualizarDatos(request);
-        necesidad[0] = n;
-      }
-    });
-    return this.mapper.toResponse(necesidad[0]);
+    Necesidad necesidad = entidadBeneficiaria.obtenerNecesidades()
+            .stream()
+            .filter(n -> n.getNecesidadId()==necesidadId)
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("Necesidad iD invalida"));
+    necesidad.actualizarDatos(request);
+    return this.mapper.toResponse(necesidad);
   }
 
   @Override
@@ -58,7 +56,7 @@ public class NecesidadServiceImpl implements NecesidadService {
 
   @Override
   public void deleteNecesidadById(long necesidadId, EntidadBeneficiaria entidadBeneficiaria) {
-    entidadBeneficiaria.deleteNecesidadById(necesidadId);
+    entidadBeneficiaria.borrarNecesidad(necesidadId);
 
   }
 }

@@ -21,6 +21,4 @@ public class NecesidadRecurrenteEstrategia implements TipoNecesidadEstrategia {
   public void update(NecesidadUpdateRequest request) {
     this.periodo = request.periodo();
   }
-
-
 }
