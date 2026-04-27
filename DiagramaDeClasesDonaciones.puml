@@ -1,21 +1,33 @@
 @startuml
 'https://plantuml.com/class-diagram
 
-
 abstract class PersonaDonante {
     - listaMediosContacto: List<MedioContacto>
     - donaciones: List<Donacion>
+    - Documento: documento
 
     consultarEstadoDonacion()
     recibirMensajeBienvenida()
     consultarListaDonaciones()
 }
 
+class Documento {
+    - TipoDocumento: tipoDocumento
+    - String: valor
+}
+
+enum TipoDocumento {
+    DNI
+    CUIT
+}
+
+PersonaDonante --> Documento
+Documento --> TipoDocumento
+
 class PersonaHumana {
     - nombre: String
     - apellido: String
     - edad: Int
-    - dni: Int
     - genero: Genero
     - direccion: String
     - medioContactoPreferido: MedioContacto
@@ -23,7 +35,6 @@ class PersonaHumana {
 
 class PersonaJuridica {
     - razonSocial: String
-    - cuit: Int
     - tipo: TipoPersonaJuridica
     - rubro: String
     - representantes: List<Representante>
@@ -77,54 +88,96 @@ MedioContactoEstrategia <.. WhatsAppEstrategia
 MedioContactoEstrategia <.. TelefonoEstrategia
 MedioContactoEstrategia <.. CorreoEstrategia
 
-class Donacion {
-    - bienes: List<ItemBien>
-    - descripcion: String
-}
-
 class ItemBien {
     - bien: Bien
     - cantidad: Int
+
+    conseguirClaveAgrupacion () : ClaveAgrupacion
+    conseguirSubcategoria () : SubCategoria
+    conseguirDescripcion () : String
 }
 
-abstract class Bien {
+class Bien {
     - subCategoria: subCategoria
     - descripcion: String
     - <<optional>> foto: String
+    - condicionDeEstado: CondicionDeEstado
+
+    estaApto () : boolean
+    obtenerClaveAgrupacion () : ClaveAgrupacion
 }
 
-class BienPerecedero {
+class Donacion {
+    - idDonacion : long
+    - bienes : List<ItemBien>
+    - subCategoria : SubCategoria
+    - estadoDonacion : EstadoDonacion
+    - idDonante : Long
+    - fechaRegistro : LocalDate
+}
+
+Donacion --> EstadoDonacion
+enum EstadoDonacion {
+  ASIGNADA
+  ENTREGADA
+  CONFIRMADA
+  EN_TRASLADO
+  DISPONIBLE
+  VENCIDA
+}
+
+class CargaUnica {
+    - descripcion: String
+    - donaciones: List<Donacion>
+    - IdDonante: Long
+}
+
+Donacion "*" <-- CargaUnica
+Donacion --> SubCategoria
+
+interface CondicionDeEstado {
+    verificarEstado() : boolean
+    obtenerCondicionAgrupacion() : String
+}
+
+class CondicionPerecedero {
     - fechaVencimiento: DateTime
 }
 
-class BienNoPerecedero {
+class CondicionUsado {
     - estado: Estado
+}
+
+class CondicionSiempreValido {
 }
 
 enum Estado {
     NUEVO
     USADO
-    OTRO
+    ROTO
 }
 
-BienNoPerecedero --> Estado
-
-Bien <|-- BienPerecedero
-Bien <|-- BienNoPerecedero
-
+Bien --> CondicionDeEstado
+CondicionDeEstado <.. CondicionSiempreValido
+CondicionDeEstado <.. CondicionPerecedero
+CondicionDeEstado <.. CondicionUsado
+Estado <-- CondicionUsado
 ItemBien "*" <-- Donacion
 Bien <-- ItemBien
+Categoria --> "*" SubCategoria
 
 class Categoria {
-    - nombre: NombreCategoria
-    - requiereVerEstado: Bool
+    - idCategoria : Long
+    - nombre: String
+    - subCategorias: List<SubCategoria>
+    - criterioDeOrdenamiento: CriterioDeOrdenamiento
 }
 
 class SubCategoria {
-    - nombre: String
-    - categoria: Categoria
-    - esPerecedero: Bool
-    - unidadDeMedida: UnidadDeMedida
+    - idSubCategoria : Long
+    - nombre : String
+    - categoria : Categoria
+    - unidadDeMedida : UnidadDeMedida
 }
 
 enum UnidadDeMedida {
@@ -135,16 +188,15 @@ enum UnidadDeMedida {
 
 SubCategoria --> UnidadDeMedida
 
-enum NombreCategoria {
-    ALIMENTOS
-    TECNOLOGIA
-    MOBILIARIO
-    VESTIMENTA
+enum CriterioDeOrdenamiento {
+    UTILIZABLE
+    PERECIBLE
+    GENERICO
 }
 
 SubCategoria <-- Bien
 Categoria <-- SubCategoria
-Categoria --> NombreCategoria
+Categoria --> CriterioDeOrdenamiento
 
 class EntidadBeneficiaria {
     - razonSocial: String
