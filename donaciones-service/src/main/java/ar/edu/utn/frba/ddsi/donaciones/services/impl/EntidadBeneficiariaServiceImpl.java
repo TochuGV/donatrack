@@ -22,10 +22,11 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   private final NecesidadServiceImpl necesidadService;
   private final EntidadBeneficiriaMapper entidadMapper;
 
-  public EntidadBeneficiariaServiceImpl(EntidadBeneficiariaRepositorio entidadBeneficiariaRepositorio, NecesidadServiceImpl entidadService, EntidadBeneficiriaMapper entidadMapper) {
+  public EntidadBeneficiariaServiceImpl(EntidadBeneficiariaRepositorio entidadBeneficiariaRepositorio, 
+                                        NecesidadServiceImpl necesidadService, EntidadBeneficiriaMapper entidadMapper) {
     this.entidadBeneficiariaRepositorio = entidadBeneficiariaRepositorio;
-    this.necesidadService = new NecesidadServiceImpl();
-    this.entidadMapper = new EntidadBeneficiriaMapper();
+    this.necesidadService = necesidadService;
+    this.entidadMapper = entidadMapper;
   }
 
   @Override
