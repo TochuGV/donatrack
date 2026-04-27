@@ -13,7 +13,6 @@ import java.util.List;
 public class Donacion {
   @Setter
   private Long idDonacion;
-
   private List<ItemBien> bienes;
   //private String descripcion;
   private SubCategoria subCategoria;
@@ -22,14 +21,8 @@ public class Donacion {
   private Long idDonante;
   private LocalDate fechaRegistro;
 
-  /*public Void cambiarEstado(EstadoDonacion nuevoEstado) {
-    estadoDonacion = nuevoEstado;
-    return null;
-  }*/
-
   //bienes ya filtrados por subcategoria
   public Donacion(List<ItemBien> bienes, SubCategoria subCategoria, Long donante) {
-    //this.idDonacion = 1;
     this.bienes = bienes;
     this.subCategoria = subCategoria;
     this.idDonante = donante;

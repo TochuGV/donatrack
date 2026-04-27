@@ -10,7 +10,7 @@ public class Categoria {
 
   private CriterioDeOrdenamiento criterioDeOrdenamiento;
 
-  private List<SubCategoria> subCategorias;
+  private List<String> subCategorias;
 
   private Long idCategoria;
 

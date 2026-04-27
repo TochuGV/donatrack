@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequest;
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
@@ -17,12 +18,9 @@ public class NecesidadRecurrenteEstrategia implements TipoNecesidadEstrategia {
   }
 
   @Override
-  public void updatePeriodo(Periodo nuevoPeriodo) {
-    this.periodo = nuevoPeriodo;
+  public void update(NecesidadUpdateRequest request) {
+    this.periodo = request.periodo();
   }
 
-  @Override
-  public void updateEvento(TipoDeEvento evento) {
-  }
 
 }

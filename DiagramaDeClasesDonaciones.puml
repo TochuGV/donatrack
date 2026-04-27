@@ -2,18 +2,24 @@
 'https://plantuml.com/class-diagram
 
 abstract class PersonaDonante {
-    - listaMediosContacto: List<MedioContacto>
-    - donaciones: List<Donacion>
-    - Documento: documento
+    - id: Long
+    # Documento: documento
+    # mediosContacto: List<MedioContacto>
+    # donaciones: List<Donacion>
 
-    consultarEstadoDonacion()
-    recibirMensajeBienvenida()
-    consultarListaDonaciones()
+    + asignarId(nuevoId: Long): void
+    + agregarMediosContacto(medioContacto: MedioContacto[]): void
+    + eliminarMedioContacto(medio: MedioContacto): void
+    + agregarDonaciones(donaciones: Donacion[]): void
+    + eliminarDonacion(donacion: Donacion): void
+    + reemplazarMediosContacto(contactos: MedioContacto[]): void
+    + getListaMediosContacto(): List<MedioContacto>
+    + getDonaciones(): List<Donacion>
 }
 
 class Documento {
-    - TipoDocumento: tipoDocumento
-    - String: valor
+    - tipoDocumento: TipoDocumento
+    - valor: String
 }
 
 enum TipoDocumento {
@@ -27,18 +33,33 @@ Documento --> TipoDocumento
 class PersonaHumana {
     - nombre: String
     - apellido: String
-    - edad: Int
+    - edad: Edad
     - genero: Genero
     - direccion: String
     - medioContactoPreferido: MedioContacto
+
+    - esCorreoElectronico(medio: MedioContacto): boolean
+    - contieneAlMenosUnCorreoElectronico(): boolean
+    - obtenerMedioObligatorio(): MedioContacto
 }
+
+class Edad {
+    - valor: Integer
+}
+
+PersonaHumana --> Edad
 
 class PersonaJuridica {
     - razonSocial: String
     - tipo: TipoPersonaJuridica
     - rubro: String
     - representantes: List<Representante>
+
+    + agregarRepresentantes(representantes: Representante[]): void
+    + eliminarRepresentante(representante: Representante): void
+    + getRepresentantes(): List<Representante>
 }
+
 PersonaDonante --> "*" Donacion
 PersonaDonante --> "*" MedioContacto
 PersonaDonante <|-- PersonaHumana
@@ -49,6 +70,7 @@ class Representante {
     - apellido: String
     - medioContacto: MedioContacto
 }
+
 PersonaJuridica --> "*" Representante
 PersonaJuridica --> TipoPersonaJuridica
 
@@ -72,51 +94,47 @@ enum TipoPersonaJuridica {
 
 class MedioContacto {
     - valor: String
-    - tipoMedioContacto: MedioContactoEstrategia
+    - tipo: TipoMedioContacto
 }
 
-interface MedioContactoEstrategia {
-    contactar(String valor)
+enum TipoMedioContacto {
+    WHATSAPP
+    CORREO
+    SMS
 }
 
-class WhatsAppEstrategia
-class TelefonoEstrategia
-class CorreoEstrategia
-
-MedioContactoEstrategia <-- MedioContacto
-MedioContactoEstrategia <.. WhatsAppEstrategia
-MedioContactoEstrategia <.. TelefonoEstrategia
-MedioContactoEstrategia <.. CorreoEstrategia
+MedioContacto --> TipoMedioContacto
 
 class ItemBien {
     - bien: Bien
     - cantidad: Int
 
-    conseguirClaveAgrupacion () : ClaveAgrupacion
-    conseguirSubcategoria () : SubCategoria
-    conseguirDescripcion () : String
+    + conseguirClaveAgrupacion(): ClaveAgrupacion
+    + conseguirSubcategoria(): SubCategoria
+    + conseguirDescripcion(): String
 }
 
 class Bien {
-    - subCategoria: subCategoria
+    - idSubCategoria: Long
     - descripcion: String
-    - <<optional>> foto: String
+    - foto: String
     - condicionDeEstado: CondicionDeEstado
 
-    estaApto () : boolean
-    obtenerClaveAgrupacion () : ClaveAgrupacion
+    + estaApto(): boolean
+    + obtenerClaveAgrupacion(): ClaveAgrupacion
 }
 
 class Donacion {
-    - idDonacion : long
-    - bienes : List<ItemBien>
-    - subCategoria : SubCategoria
-    - estadoDonacion : EstadoDonacion
-    - idDonante : Long
-    - fechaRegistro : LocalDate
+    - idDonacion: Long
+    - bienes: List<ItemBien>
+    - subCategoria: SubCategoria
+    - estadoDonacion: EstadoDonacion
+    - idDonante: Long
+    - fechaRegistro: LocalDate
 }
 
 Donacion --> EstadoDonacion
+
 enum EstadoDonacion {
   ASIGNADA
   ENTREGADA
@@ -128,7 +146,7 @@ enum EstadoDonacion {
 
 class CargaUnica {
     - descripcion: String
-    - donaciones: List<Donacion>
+    - itemBienes: List<Itembien>
     - IdDonante: Long
 }
 
@@ -136,8 +154,8 @@ Donacion "*" <-- CargaUnica
 Donacion --> SubCategoria
 
 interface CondicionDeEstado {
-    verificarEstado() : boolean
-    obtenerCondicionAgrupacion() : String
+    + verificarEstado(): boolean
+    + obtenerCondicionAgrupacion(): String
 }
 
 class CondicionPerecedero {
@@ -158,26 +176,25 @@ enum Estado {
 }
 
 Bien --> CondicionDeEstado
-CondicionDeEstado <.. CondicionSiempreValido
-CondicionDeEstado <.. CondicionPerecedero
-CondicionDeEstado <.. CondicionUsado
+CondicionDeEstado <|.. CondicionSiempreValido
+CondicionDeEstado <|.. CondicionPerecedero
+CondicionDeEstado <|.. CondicionUsado
 Estado <-- CondicionUsado
 ItemBien "*" <-- Donacion
 Bien <-- ItemBien
-Categoria --> "*" SubCategoria
 
 class Categoria {
-    - idCategoria : Long
+    - idCategoria: Long
     - nombre: String
-    - subCategorias: List<SubCategoria>
+    - subCategorias: List<String>
     - criterioDeOrdenamiento: CriterioDeOrdenamiento
 }
 
 class SubCategoria {
-    - idSubCategoria : Long
-    - nombre : String
-    - categoria : Categoria
-    - unidadDeMedida : UnidadDeMedida
+    - idSubCategoria: Long
+    - nombre: String
+    - categoria: Categoria
+    - unidadDeMedida: UnidadDeMedida
 }
 
 enum UnidadDeMedida {
@@ -204,6 +221,13 @@ class EntidadBeneficiaria {
     - telefono: String
     - representantes: List<String>
     - necesidades: List<Necesidad>
+
+   + findNecesidadById(id : long)
+   + findAll (necesidades : list<necesidad>)
+   + agregarNecedidad (necesidad : necesidad)
+   + deleteNecesidadById()
+   + obtenerRepresentantes()
+   + actualizarDatos(EntidadUpdateRequest : request)
 }
 
 class Necesidad {
@@ -211,23 +235,28 @@ class Necesidad {
     - descripcion: String
     - tipo: TipoNecesidad
     - bienes: List<ItemBien>
+
+    + actualizarDatos(request : NecesidadUpdateRequest): void
 }
 
+Necesidad --> SubCategoria
+
 interface TipoNecesidadEstrategia {
-    estaSatisfecha()
-    public String getClave()
+    + estaSatisfecha(): boolean
+    + getClave(): String
+    + updatePeriodo(periodo: Periodo)
+    + updateEvento(evento: TipoDeEvento)
 }
 
 class NecesidadExtraordinariaEstrategia {
-    - TipoDeEvento evento
+    - evento: TipoDeEvento
 }
 
-enum TipoDeEvento{
-    INUNDACION,
-    INCENDIO,
-    MUDANZA,
+enum TipoDeEvento {
+    INUNDACION
+    INCENDIO
+    MUDANZA
     VENCIMIENTOS
-
 }
 
 class NecesidadRecurrenteEstrategia {
@@ -244,8 +273,8 @@ enum Periodo {
 NecesidadRecurrenteEstrategia --> Periodo
 NecesidadExtraordinariaEstrategia --> TipoDeEvento
 
-TipoNecesidadEstrategia <.. NecesidadExtraordinariaEstrategia
-TipoNecesidadEstrategia <.. NecesidadRecurrenteEstrategia
+TipoNecesidadEstrategia <|.. NecesidadExtraordinariaEstrategia
+TipoNecesidadEstrategia <|.. NecesidadRecurrenteEstrategia
 
 Necesidad "*" <-- EntidadBeneficiaria
 Necesidad --> TipoNecesidadEstrategia

@@ -26,10 +26,10 @@ public class Necesidad {
       this.descripcion = request.descripcion();
     }
     if (request.periodo() != null) {
-      this.tipo.updatePeriodo(request.periodo());
+      this.tipo.update(request);
     }
     if (request.evento() != null) {
-      this.tipo.updateEvento(request.evento());
+      this.tipo.update(request);
     }
   }
 }

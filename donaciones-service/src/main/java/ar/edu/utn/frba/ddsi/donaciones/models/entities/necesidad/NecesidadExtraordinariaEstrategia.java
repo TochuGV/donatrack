@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequest;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,14 +24,11 @@ public class NecesidadExtraordinariaEstrategia implements TipoNecesidadEstrategi
     return tipoDeEvento.toString();
   }
 
-  @Override
-  public void updatePeriodo(Periodo periodo) {
-  }
+  //@Override
+  //public void updatePeriodo(Periodo periodo) {}
 
   @Override
-  public void updateEvento(TipoDeEvento evento) {
-    this.tipoDeEvento = evento;
+  public void update(NecesidadUpdateRequest request) {
+    this.tipoDeEvento = request.evento();
   }
-
-
 }

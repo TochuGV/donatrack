@@ -24,11 +24,9 @@ import static java.util.stream.Collectors.toList;
 public class DonacionServiceImpl implements DonacionService {
 
   private final DonacionRepository donacionRepository;
-  private final SegmentacionServiceImpl segmentacionService;
 
-  public DonacionServiceImpl(DonacionRepository donacionRepository, SegmentacionServiceImpl segmentacionService) {
+  public DonacionServiceImpl(DonacionRepository donacionRepository) {
     this.donacionRepository = donacionRepository;
-    this.segmentacionService = segmentacionService;
   }
 /*
   @Override
@@ -41,10 +39,10 @@ public class DonacionServiceImpl implements DonacionService {
 */
   @Override
   public List<DonacionResponse> registrarCarga(Long idDonante, String descripcion, List<ItemBien> itemBienes) {
-    CargaUnica cargaNueva = segmentacionService.segmentarCarga(idDonante, descripcion, itemBienes);
-    List<Donacion> donaciones = cargaNueva.getDonaciones();
+    CargaUnica cargaNueva = new CargaUnica(idDonante, descripcion, itemBienes);
+    List<Donacion> donaciones = cargaNueva.segmentarCarga(idDonante, itemBienes);
     return donacionRepository.saveAll(donaciones).stream().map(this::toResponse).toList();
-}
+  }
 
   @Override
   public List<DonacionResponse> getAllDonaciones() {

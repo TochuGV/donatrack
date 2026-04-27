@@ -24,7 +24,7 @@ public class NecesidadesMapper {
     TipoNecesidadEstrategia necesidadExtraordinaria = new NecesidadExtraordinariaEstrategia(request.evento());
     return new Necesidad(
         0L,
-        request.bienes().getFirst().obtenerSubcategoria(),
+        request.bienes().getFirst().conseguirSubcategoria(),
         request.descripcion(),
         necesidadExtraordinaria, request.bienes()
     );
@@ -34,10 +34,10 @@ public class NecesidadesMapper {
     TipoNecesidadEstrategia necesidadRecurrente = new NecesidadRecurrenteEstrategia(request.periodo());
     return new Necesidad(
         0L,
-        request.bienes().getFirst().obtenerSubcategoria(),
-        request.descripcion(),
-        necesidadRecurrente,
-        request.bienes()
+            request.bienes().getFirst().conseguirSubcategoria(),
+            request.descripcion(),
+            necesidadRecurrente,
+            request.bienes()
     );
   }
 
