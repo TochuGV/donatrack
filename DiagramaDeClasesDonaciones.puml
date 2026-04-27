@@ -115,7 +115,7 @@ class ItemBien {
 }
 
 class Bien {
-    - idSubCategoria: Long
+    - subCategoria: SubCategoria
     - descripcion: String
     - foto: String
     - condicionDeEstado: CondicionDeEstado
