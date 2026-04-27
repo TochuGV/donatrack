@@ -8,11 +8,10 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadRecurrenteCreateRe
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mapper.EntidadBeneficiriaMapper;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiriaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepositorio;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import org.springframework.stereotype.Service;
-
 
 import java.util.List;
 

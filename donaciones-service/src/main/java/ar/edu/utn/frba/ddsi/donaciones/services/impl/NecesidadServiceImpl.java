@@ -6,7 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mapper.NecesidadesMapper;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.NecesidadesMapper;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -15,8 +15,8 @@ import org.springframework.stereotype.Service;
 public class NecesidadServiceImpl implements NecesidadService {
   private final NecesidadesMapper mapper;
 
-  public NecesidadServiceImpl() {
-    this.mapper = new NecesidadesMapper();
+  public NecesidadServiceImpl(NecesidadesMapper mapper) {
+    this.mapper = mapper;
   }
 
   @Override
@@ -61,5 +61,4 @@ public class NecesidadServiceImpl implements NecesidadService {
     entidadBeneficiaria.deleteNecesidadById(necesidadId);
 
   }
-
 }
