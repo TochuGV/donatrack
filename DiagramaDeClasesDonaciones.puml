@@ -3,7 +3,7 @@
 
 abstract class PersonaDonante {
     - id: Long
-    # Documento: documento
+    # documento: Documento
     # mediosContacto: List<MedioContacto>
     # donaciones: List<Donacion>
 
