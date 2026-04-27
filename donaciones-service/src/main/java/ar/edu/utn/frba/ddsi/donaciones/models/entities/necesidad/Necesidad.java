@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.SubCategoria;
 import java.util.List;
@@ -18,4 +19,17 @@ public class Necesidad {
   private String descripcion;
   private TipoNecesidadEstrategia tipo;
   private List<ItemBien> bienes;
+
+
+  public void actualizarDatos(NecesidadUpdateRequest request) {
+    if (request.descripcion() != null) {
+      this.descripcion = request.descripcion();
+    }
+    if (request.periodo() != null) {
+      this.tipo.updatePeriodo(request.periodo());
+    }
+    if (request.evento() != null) {
+      this.tipo.updateEvento(request.evento());
+    }
+  }
 }

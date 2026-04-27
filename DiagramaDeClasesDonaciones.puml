@@ -163,9 +163,18 @@ class Necesidad {
 
 interface TipoNecesidadEstrategia {
     estaSatisfecha()
+    public String getClave()
 }
 
 class NecesidadExtraordinariaEstrategia {
+    - TipoDeEvento evento
+}
+
+enum TipoDeEvento{
+    INUNDACION,
+    INCENDIO,
+    MUDANZA,
+    VENCIMIENTOS
 
 }
 
@@ -181,6 +190,7 @@ enum Periodo {
 }
 
 NecesidadRecurrenteEstrategia --> Periodo
+NecesidadExtraordinariaEstrategia --> TipoDeEvento
 
 TipoNecesidadEstrategia <.. NecesidadExtraordinariaEstrategia
 TipoNecesidadEstrategia <.. NecesidadRecurrenteEstrategia

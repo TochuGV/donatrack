@@ -16,4 +16,13 @@ public class NecesidadRecurrenteEstrategia implements TipoNecesidadEstrategia {
     return periodo.toString();
   }
 
+  @Override
+  public void updatePeriodo(Periodo nuevoPeriodo) {
+    this.periodo = nuevoPeriodo;
+  }
+
+  @Override
+  public void updateEvento(TipoDeEvento evento) {
+  }
+
 }

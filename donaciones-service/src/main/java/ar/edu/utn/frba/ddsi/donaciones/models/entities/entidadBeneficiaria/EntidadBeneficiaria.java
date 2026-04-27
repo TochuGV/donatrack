@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidad.EntidadUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,5 +38,24 @@ public class EntidadBeneficiaria {
       throw new IllegalArgumentException("Necesidad no encontrada");
     }
     this.necesidades.removeIf(n -> n.getNecesidadId() == iD);
+  }
+
+  public List<String> obtenerRepresentantes() {
+    return this.getRepresentantes();
+  }
+
+  public void actualizarDatos(EntidadUpdateRequest request) {
+    if (request.razonSocial() != null) {
+      this.razonSocial = request.razonSocial();
+    }
+    if (request.direccion() != null) {
+      this.direccion = request.direccion();
+    }
+    if (request.telefono() != null) {
+      this.telefono = request.telefono();
+    }
+    if (request.representantes() != null) {
+      this.representantes = request.representantes();
+    }
   }
 }

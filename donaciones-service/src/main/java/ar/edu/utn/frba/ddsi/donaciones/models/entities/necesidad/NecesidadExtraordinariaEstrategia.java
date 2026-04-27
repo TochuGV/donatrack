@@ -22,4 +22,15 @@ public class NecesidadExtraordinariaEstrategia implements TipoNecesidadEstrategi
   public String getClave() {
     return tipoDeEvento.toString();
   }
+
+  @Override
+  public void updatePeriodo(Periodo periodo) {
+  }
+
+  @Override
+  public void updateEvento(TipoDeEvento evento) {
+    this.tipoDeEvento = evento;
+  }
+
+
 }

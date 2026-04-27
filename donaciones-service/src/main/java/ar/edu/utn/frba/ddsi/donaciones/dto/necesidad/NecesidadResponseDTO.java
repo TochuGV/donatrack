@@ -9,5 +9,4 @@ public record NecesidadResponseDTO(
     String descripcion,
     String tipoNecesidad // Extraordinaria o Recurrente
 ) {
-
 }
