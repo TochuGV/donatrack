@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioContacto;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -74,11 +75,11 @@ public class PersonaHumana extends PersonaDonante {
   }
 
   private boolean esCorreoElectronico(MedioContacto medio) {
-    return true; //TODO: puede ser que haya un enum de nombresMedio contacto
+    return medio.getTipo() == TipoMedioContacto.CORREO;
   }
 
   private boolean contieneAlMenosUnCorreoElectronico() {
-    return this.getListaMediosContacto().stream().anyMatch(medio -> esCorreoElectronico(medio));
+    return this.getListaMediosContacto().stream().anyMatch(this::esCorreoElectronico);
   }
 
   // Esto está hecho por si se llega a modificar el archivo de importación masiva.
