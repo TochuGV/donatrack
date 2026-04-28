@@ -152,7 +152,7 @@ class CargaUnica {
     + segmentarCarga(Long idDonante, List<ItemBien> itemBienes) : List<Donacion>
 }
 
-Donacion "*" <-- CargaUnica
+ItemBien "*" <-- CargaUnica
 Donacion --> SubCategoria
 
 interface CondicionDeEstado {
