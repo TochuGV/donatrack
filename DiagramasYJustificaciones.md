@@ -91,4 +91,4 @@ https://www.youtube.com/watch?v=3FF9xIjXhUc
 
 # Pregunta de discusión
 ### ¿Un modelo de dominio rico es una inversión necesaria para capturar la complejidad del negocio o una sobreingeniería innecesaria frente a un modelo anémico más simple?
-- Responder aca
+- Depende del contexto. La realidad es que implementar un dominio rico para un dominio que no es tan complejo no necesariamente es la mejor opción. Lo mejor siempre es aplicar lo correcto para lo que se pide y no querer crear un sistema muy elaborado para algo tan sencillo. Lo importante es que se pueda resolver el problema de forma eficiente. La implementación del sistema tiene que estar en función del problema, y no al revés.
