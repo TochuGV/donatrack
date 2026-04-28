@@ -62,7 +62,7 @@ Ante estas preguntas, decidimos que dentro de la clase padre, haya un atributo �
 
 # Diagrama de Casos de Uso
 
-<img width="830" height="691" alt="Diseno_de_Sistemas_de_Informacion_-_Diagrama_de_Casos_de_Uso drawio" src="https://github.com/user-attachments/assets/4e7bdeac-381a-4802-8fc8-1806a6b445b5" />  
+<img width="830" height="685" alt="Diseno_de_Sistemas_de_Informacion-_Grupo_10_-_Diagrama_de_Casos_de_Uso_corregido drawio" src="https://github.com/user-attachments/assets/55c344a4-07f3-4e13-9fa7-7f6ec60055b4" />
 
 ---
 
@@ -86,3 +86,9 @@ Ante estas preguntas, decidimos que dentro de la clase padre, haya un atributo �
 # Video mostrando Bocetos de Interfaz de Usuario
 
 https://www.youtube.com/watch?v=3FF9xIjXhUc 
+
+---
+
+# Pregunta de discusión
+### ¿Un modelo de dominio rico es una inversión necesaria para capturar la complejidad del negocio o una sobreingeniería innecesaria frente a un modelo anémico más simple?
+- Responder aca
