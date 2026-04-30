@@ -2,12 +2,10 @@
 'https://plantuml.com/class-diagram
 
 abstract class PersonaDonante {
-    - id: Long
     # documento: Documento
     # mediosContacto: List<MedioContacto>
     # donaciones: List<Donacion>
 
-    + asignarId(nuevoId: Long): void
     + agregarMediosContacto(medioContacto: MedioContacto[]): void
     + eliminarMedioContacto(medio: MedioContacto): void
     + agregarDonaciones(donaciones: Donacion[]): void
@@ -33,21 +31,29 @@ Documento --> TipoDocumento
 class PersonaHumana {
     - nombre: String
     - apellido: String
-    - edad: Edad
+    - fechaNacimiento: LocalDate????
     - genero: Genero
-    - direccion: String
+    - direccion: Direccion
     - medioContactoPreferido: MedioContacto
 
+    + obtenerEdad(): Integer
     - esCorreoElectronico(medio: MedioContacto): boolean
     - contieneAlMenosUnCorreoElectronico(): boolean
     - obtenerMedioObligatorio(): MedioContacto
 }
 
-class Edad {
-    - valor: Integer
-}
+PersonaHumana --> Direccion
 
-PersonaHumana --> Edad
+class Direccion {
+    - pais: Pais
+    - provincia: Provincia
+    - ciudad: Ciudad
+    - calle: Calle
+    - altura: Integer
+    - piso?: Integer
+    - departamento?: String
+    - codigoPostal: String
+}
 
 class PersonaJuridica {
     - razonSocial: String
@@ -219,7 +225,7 @@ Categoria --> CriterioDeOrdenamiento
 
 class EntidadBeneficiaria {
     - razonSocial: String
-    - direccion: String
+    - direccion: Direccion
     - telefono: String
     - representantes: List<Representante>
     - necesidades: List<Necesidad>
@@ -231,6 +237,8 @@ class EntidadBeneficiaria {
    + obtenerRepresentantes(): List<Representante>
    + actualizarDatos(request: EntidadUpdateRequest): void
 }
+
+EntidadBeneficiaria --> Direccion
 
 class Necesidad {
     - subCategoria: SubCategoria
