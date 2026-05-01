@@ -32,14 +32,14 @@ public class CargaUnica {
     Map<ClaveAgrupacion, List<ItemBien>> grupos = new HashMap<>();
     //creamos un diccionario, con una clave agrupacion (subcategoria y clave) y una lista de itembienes
     for (ItemBien item : itemBienes) {
-      ClaveAgrupacion clave = item.conseguirClaveAgrupacion();
+      ClaveAgrupacion clave = item.obtenerClaveAgrupacion();
       grupos.computeIfAbsent(clave, claveA -> new ArrayList<>()).add(item);
     }
 
     List<Donacion> donaciones = grupos.entrySet().stream()
             .map(e -> new Donacion(
                     e.getValue(),
-                    e.getValue().getFirst().conseguirSubcategoria(),
+                    e.getValue().getFirst().obtenerSubcategoria(),
                     idDonante))
             .collect(toList());
 

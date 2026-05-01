@@ -2,7 +2,6 @@
 'https://plantuml.com/class-diagram
 
 class Notificacion {
-  - id: Long
   - destino: String
   - mensaje: String
   - estado: EstadoNotificacion
@@ -20,17 +19,17 @@ enum EstadoNotificacion {
 Notificacion --> EstadoNotificacion
 
 interface MedioContactoEstrategia {
-    + contactar(destino: String, mensaje: String)
+    + contactar(notificacion: Notificacion)
 }
 
 class CorreoEstrategia {
-    + contactar(destino: String, mensaje: String)
+    + contactar(notificacion: Notificacion)
 }
 class SMSEstrategia {
-    + contactar(destino: String, mensaje: String)
+    + contactar(notificacion: Notificacion)
 }
 class WhatsappEstrategia {
-    + contactar(destino: String, mensaje: String)
+    + contactar(notificacion: Notificacion)
 }
 
 MedioContactoEstrategia <|.. CorreoEstrategia

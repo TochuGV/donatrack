@@ -1,18 +1,48 @@
 @startuml
 'https://plantuml.com/class-diagram
 
-abstract class PersonaDonante {
-    # documento: Documento
-    # mediosContacto: List<MedioContacto>
-    # donaciones: List<Donacion>
+class Donante {
+    - tipo: TipoDonante
+    - donaciones: List<Donacion>
+}
 
-    + agregarMediosContacto(medioContacto: MedioContacto[]): void
-    + eliminarMedioContacto(medio: MedioContacto): void
-    + agregarDonaciones(donaciones: Donacion[]): void
-    + eliminarDonacion(donacion: Donacion): void
-    + reemplazarMediosContacto(contactos: MedioContacto[]): void
-    + getListaMediosContacto(): List<MedioContacto>
-    + getDonaciones(): List<Donacion>
+interface TipoDonante {
+    + obtenerIdentificacionPrincipal(): String
+    + obtenerDocumento(): Documento
+    + obtenerContactos(): List<MedioContacto>
+}
+
+class PersonaHumana {
+    - nombre: String
+    - apellido: String
+    - fechaNacimiento: LocalDate????
+    - genero: Genero
+    - direccion: Direccion
+    - documento: Documento
+    - mediosContacto: List<MedioContacto>
+    - medioContactoPreferido: MedioContacto
+
+    + obtenerIdentificacionPrincipal(): String
+    + obtenerDocumento(): Documento
+    + obtenerContactos(): List<MedioContacto>
+    + obtenerEdad(): Integer
+    - esCorreoElectronico(medio: MedioContacto): boolean
+    - contieneAlMenosUnCorreoElectronico(): boolean
+    - obtenerMedioObligatorio(): MedioContacto
+}
+
+class PersonaJuridica {
+    - razonSocial: String
+    - tipo: TipoPersonaJuridica
+    - rubro: String
+    - representantes: List<Representante>
+
+    + obtenerIdentificacionPrincipal(): String
+    + obtenerDocumento(): Documento
+    + obtenerContactos(): List<MedioContacto>
+    + obtenerRepresentantes(): List<Representante>
+    + agregarRepresentantes(representantes: Representante[]): void
+    + eliminarRepresentante(representante: Representante): void
 }
 
 class Documento {
@@ -25,25 +55,6 @@ enum TipoDocumento {
     CUIT
 }
 
-PersonaDonante --> Documento
-Documento --> TipoDocumento
-
-class PersonaHumana {
-    - nombre: String
-    - apellido: String
-    - fechaNacimiento: LocalDate????
-    - genero: Genero
-    - direccion: Direccion
-    - medioContactoPreferido: MedioContacto
-
-    + obtenerEdad(): Integer
-    - esCorreoElectronico(medio: MedioContacto): boolean
-    - contieneAlMenosUnCorreoElectronico(): boolean
-    - obtenerMedioObligatorio(): MedioContacto
-}
-
-PersonaHumana --> Direccion
-
 class Direccion {
     - pais: Pais
     - provincia: Provincia
@@ -55,35 +66,11 @@ class Direccion {
     - codigoPostal: String
 }
 
-class PersonaJuridica {
-    - razonSocial: String
-    - tipo: TipoPersonaJuridica
-    - rubro: String
-    - representantes: List<Representante>
-
-    + agregarRepresentantes(representantes: Representante[]): void
-    + eliminarRepresentante(representante: Representante): void
-    + getRepresentantes(): List<Representante>
-}
-
-PersonaDonante --> "*" Donacion
-PersonaDonante --> "*" MedioContacto
-PersonaDonante <|-- PersonaHumana
-PersonaDonante <|-- PersonaJuridica
-
 class Representante {
     - nombre: String
     - apellido: String
     - medioContacto: MedioContacto
 }
-
-PersonaJuridica --> "*" Representante
-PersonaJuridica --> TipoPersonaJuridica
-
-PersonaHumana --> MedioContacto
-PersonaHumana --> Genero
-
-Representante --> MedioContacto
 
 enum Genero {
     MASCULINO
@@ -99,8 +86,8 @@ enum TipoPersonaJuridica {
 }
 
 class MedioContacto {
-    - valor: String
     - tipo: TipoMedioContacto
+    - valor: String
 }
 
 enum TipoMedioContacto {
@@ -109,37 +96,49 @@ enum TipoMedioContacto {
     SMS
 }
 
-MedioContacto --> TipoMedioContacto
-
 class ItemBien {
     - bien: Bien
-    - cantidad: Int
+    - cantidad: Integer
 
-    + conseguirClaveAgrupacion(): ClaveAgrupacion
-    + conseguirSubcategoria(): SubCategoria
-    + conseguirDescripcion(): String
+    + obtenerClaveAgrupacion(): ClaveAgrupacion
+    + obtenerSubcategoria(): Subcategoria
+    + obtenerDescripcion(): String
 }
 
 class Bien {
-    - subCategoria: SubCategoria
+    - subcategoria: Subcategoria
     - descripcion: String
-    - foto: String
-    - condicionDeEstado: CondicionDeEstado
+    - foto: Foto
+    - fechaDeVencimiento? : LocalDate
+    - estadoDeUso? : EstadoDeUso
 
-    + estaApto(): boolean
     + obtenerClaveAgrupacion(): ClaveAgrupacion
 }
 
-class Donacion {
-    - idDonacion: Long
-    - bienes: List<ItemBien>
-    - subCategoria: SubCategoria
-    - estadoDonacion: EstadoDonacion
-    - idDonante: Long
-    - fechaRegistro: LocalDate
+enum EstadoDeUso{
+    NUEVO,
+    USADO
 }
 
-Donacion --> EstadoDonacion
+class Foto {
+    - url: String
+    - descripcion: String
+}
+
+class DonacionSegmentada {
+    - bienesAsociados: List<ItemBien>
+    - subcategoria: Subcategoria
+    - historialEstadosDonacion: List<RegistroEstadoDonacion>
+    - donante: PersonaDonante
+    - necesidadAsignada : Necesidad
+}
+
+class RegistroEstadoDonacion {
+    - estado: EstadoDonacion
+    - fechaInicio: LocalDateTime
+    - fechaFin: LocalDateTime
+    - motivo: String
+}
 
 enum EstadoDonacion {
   ASIGNADA
@@ -150,56 +149,30 @@ enum EstadoDonacion {
   VENCIDA
 }
 
-class CargaUnica {
+class LoteDeDonacion {
     - descripcion: String
-    - itemBienes: List<ItemBien>
-    - IdDonante: Long
-
-    + segmentarCarga(Long idDonante, List<ItemBien> itemBienes) : List<Donacion>
+    - bienesAsociados: List<ItemBien>
+    - donante: Donante
+    - fechaRegistro: LocalDate
 }
 
-ItemBien "*" <-- CargaUnica
-Donacion --> SubCategoria
-
-interface CondicionDeEstado {
-    + verificarEstado(): boolean
-    + obtenerCondicionAgrupacion(): String
+record ClaveAgrupacion{
+    - subcategoria : Subcategoria
+    - claveDeCondicion : String
 }
 
-class CondicionPerecedero {
-    - fechaVencimiento: DateTime
+class Segmentador{
+    + segmentarCarga(PersonaDonante, List<ItemBien> bienesAsociados) : List<DonacionSegmentada>
 }
 
-class CondicionUsado {
-    - estado: Estado
-}
-
-class CondicionSiempreValido {
-}
-
-enum Estado {
-    NUEVO
-    USADO
-    ROTO
-}
-
-Bien --> CondicionDeEstado
-CondicionDeEstado <|.. CondicionSiempreValido
-CondicionDeEstado <|.. CondicionPerecedero
-CondicionDeEstado <|.. CondicionUsado
-Estado <-- CondicionUsado
-ItemBien "*" <-- Donacion
-Bien <-- ItemBien
 
 class Categoria {
-    - idCategoria: Long
     - nombre: String
-    - subCategorias: List<String>
+    - subcategorias: List<Subcategoria>
     - criterioDeOrdenamiento: CriterioDeOrdenamiento
 }
 
-class SubCategoria {
-    - idSubCategoria: Long
+class Subcategoria {
     - nombre: String
     - categoria: Categoria
     - unidadDeMedida: UnidadDeMedida
@@ -211,17 +184,11 @@ enum UnidadDeMedida {
     UNIDADES
 }
 
-SubCategoria --> UnidadDeMedida
-
 enum CriterioDeOrdenamiento {
     UTILIZABLE
     PERECIBLE
     GENERICO
 }
-
-SubCategoria <-- Bien
-Categoria <-- SubCategoria
-Categoria --> CriterioDeOrdenamiento
 
 class EntidadBeneficiaria {
     - razonSocial: String
@@ -229,55 +196,19 @@ class EntidadBeneficiaria {
     - telefono: String
     - representantes: List<Representante>
     - necesidades: List<Necesidad>
-
-   + encontrarNecesidad(id: Long): Necesidad
-   + obtenerNecesidades(): List<Necesidad>
-   + agregarNecesidad (necesidad: Necesidad): void
-   + borrarNecesidad(id: Long): void
-   + obtenerRepresentantes(): List<Representante>
-   + actualizarDatos(request: EntidadUpdateRequest): void
 }
-
-EntidadBeneficiaria --> Direccion
 
 class Necesidad {
-    - subCategoria: SubCategoria
+    - subcategoria: Subcategoria
+    - periodo?: Periodo
     - descripcion: String
-    - tipo: TipoNecesidad
-    - bienes: List<ItemBien>
-
-    + actualizarDatos(request: NecesidadUpdateRequest): void
-}
-
-Necesidad --> SubCategoria
-
-interface TipoNecesidadEstrategia {
-    + estaSatisfecha(): boolean
-    + getClave(): String
-    + update(request: NecesidadUpdateRequest): void
-}
-
-class NecesidadExtraordinariaEstrategia {
-    - evento: TipoDeEvento
+    - cantidadObjetivo: Integer
+    - cantidadRecibida: Integer
+    - entidadBeneficiaria: EntidadBeneficiaria
 
     + estaSatisfecha(): boolean
+    + esRecurrente(): boolean
     + getClave(): String
-    + update(request: NecesidadUpdateRequest): void
-}
-
-enum TipoDeEvento {
-    INUNDACION
-    INCENDIO
-    MUDANZA
-    VENCIMIENTOS
-}
-
-class NecesidadRecurrenteEstrategia {
-    - periodo: Periodo
-
-    + estaSatisfecha(): boolean
-    + getClave(): String
-    + update(request: NecesidadUpdateRequest): void
 }
 
 enum Periodo {
@@ -287,14 +218,47 @@ enum Periodo {
     ANUAL
 }
 
-NecesidadRecurrenteEstrategia --> Periodo
-NecesidadExtraordinariaEstrategia --> TipoDeEvento
+Donante --> TipoDonante
+PersonaHumana ..|> TipoDonante
+PersonaJuridica ..|> TipoDonante
+PersonaHumana --> Genero
+PersonaHumana --> Direccion
+PersonaHumana --> Documento
+PersonaHumana --> "*" MedioContacto
+PersonaHumana --> MedioContacto
+PersonaJuridica --> "*" Representante
+PersonaJuridica --> TipoPersonaJuridica
+Documento --> TipoDocumento
+MedioContacto --> TipoMedioContacto
+Representante --> MedioContacto
+Donante --> "*" DonacionSegmentada
 
-TipoNecesidadEstrategia <|.. NecesidadExtraordinariaEstrategia
-TipoNecesidadEstrategia <|.. NecesidadRecurrenteEstrategia
 
-Necesidad "*" <-- EntidadBeneficiaria
-Necesidad --> TipoNecesidadEstrategia
+LoteDeDonacion --> "*" ItemBien
+LoteDeDonacion --> Donante
+DonacionSegmentada --> Subcategoria
+DonacionSegmentada --> "*" ItemBien
+DonacionSegmentada --> RegistroEstadoDonacion
+RegistroEstadoDonacion --> EstadoDonacion
+ItemBien --> Bien
+Bien --> Foto
+Subcategoria --> UnidadDeMedida
+Bien --> Subcategoria
+Bien --> EstadoDeUso
+Subcategoria --> Categoria
+Categoria --> CriterioDeOrdenamiento
+
+
+EntidadBeneficiaria --> Direccion
+EntidadBeneficiaria --> "*" Representante
+EntidadBeneficiaria --> "*" Necesidad
+Necesidad --> EntidadBeneficiaria
+Necesidad --> Periodo
+Necesidad --> Subcategoria
 Necesidad --> "*" ItemBien
+
+Segmentador ..> Donante
+Segmentador ..> "*" ItemBien
+
 
 @enduml

@@ -6,19 +6,18 @@ import lombok.Getter;
 
 public class ItemBien {
   private Bien bien;
-
   @Getter
   private Integer cantidad;
 
-  public ClaveAgrupacion conseguirClaveAgrupacion(){
+  public ClaveAgrupacion obtenerClaveAgrupacion(){
     return bien.obtenerClaveAgrupacion();
   }
 
-  public SubCategoria conseguirSubcategoria(){
-    return bien.getSubCategoria();
+  public SubCategoria obtenerSubcategoria(){
+    return bien.getSubcategoria();
   }
 
-  public String conseguirDescripcion(){
+  public String obtenerDescripcion(){
     return bien.getDescripcion();
   }
 }

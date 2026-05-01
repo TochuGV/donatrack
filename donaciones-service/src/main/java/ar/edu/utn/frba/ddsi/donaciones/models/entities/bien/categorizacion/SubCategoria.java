@@ -7,5 +7,5 @@ public class SubCategoria {
   private String nombre;
   private Categoria categoria;
   private UnidadDeMedida unidadDeMedida;
-  private Long idSubCategoria;
+  private Long idSubcategoria;
 }
