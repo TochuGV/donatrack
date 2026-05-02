@@ -195,7 +195,12 @@ class EntidadBeneficiaria {
     - direccion: Direccion
     - telefono: String
     - representantes: List<Representante>
-    - necesidades: List<Necesidad>
+
+    + obtenerRepresentantes(): List<Representante>
+    + agregarRepresentante(representante: Representante): void
+    + eliminarRepresentante(Representante representante): void
+    + cambiarTelefono(String telefono): void
+
 }
 
 class Necesidad {
@@ -208,7 +213,8 @@ class Necesidad {
 
     + estaSatisfecha(): boolean
     + esRecurrente(): boolean
-    + getClave(): String
+    + cambiarDescripcion(String descripcion): void
+    + cambiarPeriodo(Periodo periodo): void
 }
 
 enum Periodo {
@@ -251,11 +257,9 @@ Categoria --> CriterioDeOrdenamiento
 
 EntidadBeneficiaria --> Direccion
 EntidadBeneficiaria --> "*" Representante
-EntidadBeneficiaria --> "*" Necesidad
 Necesidad --> EntidadBeneficiaria
 Necesidad --> Periodo
 Necesidad --> Subcategoria
-Necesidad --> "*" ItemBien
 
 Segmentador ..> Donante
 Segmentador ..> "*" ItemBien

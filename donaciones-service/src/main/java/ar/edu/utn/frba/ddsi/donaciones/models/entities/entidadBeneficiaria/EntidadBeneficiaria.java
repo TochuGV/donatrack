@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidad.EntidadUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
+import java.lang.annotation.Repeatable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -22,9 +23,28 @@ public class EntidadBeneficiaria {
   private String telefono; // ??
   @Getter(AccessLevel.NONE)
   private List<Representante> representantes = new ArrayList<>();
-  @Getter(AccessLevel.NONE)
-  private List<Necesidad> necesidades = new ArrayList<>();
+  //private List<Necesidad> necesidades = new ArrayList<>();
 
+  public List<Representante> obtenerRepresentantes() {
+    return Collections.unmodifiableList(this.representantes);
+  }
+
+  public void agregarRepresentante(Representante representante) {
+    this.representantes.add(representante);
+  }
+
+  public void cambiarTelefono(String telefono) {
+    this.telefono = telefono;
+  }
+
+  public void eliminarRepresentante(Representante representante) {
+    this.representantes.remove(representante);
+  }
+
+
+
+
+  /*
   public Necesidad encontrarNecesidad(Long id) {
     return necesidades
             .stream()
@@ -47,11 +67,8 @@ public class EntidadBeneficiaria {
     }
     this.necesidades.removeIf(n -> n.getNecesidadId() == id);
   }
-
-  public List<Representante> obtenerRepresentantes() {
-    return Collections.unmodifiableList(this.representantes);
-  }
-
+*/
+/*
   public void actualizarDatos(EntidadUpdateRequest request) {
     if (request.razonSocial() != null) {
       this.razonSocial = request.razonSocial();
@@ -66,4 +83,5 @@ public class EntidadBeneficiaria {
       this.representantes = request.representantes();
     }
   }
+  */
 }

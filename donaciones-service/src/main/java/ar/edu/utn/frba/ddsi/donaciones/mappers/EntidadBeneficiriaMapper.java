@@ -18,14 +18,14 @@ public class EntidadBeneficiriaMapper {
     );
   }
 
+
   public EntidadBeneficiaria toEntity(EntidadCreateRequest request) {
     return new EntidadBeneficiaria(
         0L,
         request.razonSocial(),
         request.direccion(),
         request.telefono(),
-        request.representantes(),
-        new ArrayList<>()
+        request.representantes()
     );
   }
 }

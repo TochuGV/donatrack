@@ -3,13 +3,9 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidad.EntidadCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidad.EntidadResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidad.EntidadUpdateRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadExtraordinariaCreateRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadRecurrenteCreateRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiriaMapper;
-import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepositorio;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import org.springframework.stereotype.Service;
 
@@ -17,14 +13,14 @@ import java.util.List;
 
 @Service
 public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaService {
-  private final EntidadBeneficiariaRepositorio entidadBeneficiariaRepositorio;
-  private final NecesidadServiceImpl necesidadService;
+  private final EntidadBeneficiariaRepository entidadBeneficiariaRepositorio;
+  // private final NecesidadServiceImpl necesidadService;
   private final EntidadBeneficiriaMapper entidadMapper;
 
-  public EntidadBeneficiariaServiceImpl(EntidadBeneficiariaRepositorio entidadBeneficiariaRepositorio,
+  public EntidadBeneficiariaServiceImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepositorio,
                                         NecesidadServiceImpl necesidadService, EntidadBeneficiriaMapper entidadMapper) {
     this.entidadBeneficiariaRepositorio = entidadBeneficiariaRepositorio;
-    this.necesidadService = necesidadService;
+    // this.necesidadService = necesidadService;
     this.entidadMapper = entidadMapper;
   }
 
@@ -48,7 +44,13 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   @Override
   public EntidadResponseDTO updateEntidad(Long entidadId, EntidadUpdateRequest request) {
     EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findEntidadById(entidadId);
-    entidad.actualizarDatos(request);
+    if (request.representante() != null) {
+      entidad.agregarRepresentante(request.representante());
+      //TODO: crear request para eliminar representante
+    }
+    if (request.telefono() != null) {
+      entidad.cambiarTelefono(request.telefono());
+    }
     entidadBeneficiariaRepositorio.update(entidad);
     return this.entidadMapper.toResponse(entidad);
   }
@@ -60,7 +62,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   }
 
   //NECESIDADES
-  
+
+  /*
   @Override
   public List<NecesidadResponseDTO> findAllNecesidades(Long entidadiD) {
     EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findEntidadById(entidadiD);
@@ -96,6 +99,6 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findEntidadById(entidadiD);
     this.necesidadService.deleteNecesidadById(necesidadId, entidad);
   }
-
+*/
 
 }
