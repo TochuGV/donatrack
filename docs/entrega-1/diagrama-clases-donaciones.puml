@@ -116,7 +116,8 @@ class DonacionSegmentada {
     - bienesAsociados: List<ItemBien>
     - subcategoria: Subcategoria
     - historialEstadosDonacion: List<RegistroEstadoDonacion>
-    - donante: PersonaDonante
+    - donanteHumano?: PersonaHumana
+    - donanteJuridico?: PersonaJuridica
     - necesidadAsignada : Necesidad
 }
 
@@ -139,7 +140,8 @@ enum EstadoDonacion {
 class LoteDeDonacion {
     - descripcion: String
     - bienesAsociados: List<ItemBien>
-    - donante: Donante
+    - donanteHumano?: PersonaHumana
+    - donanteJuridico?: PersonaJuridica
     - fechaRegistro: LocalDate
 }
 
@@ -149,7 +151,8 @@ record ClaveAgrupacion{
 }
 
 class Segmentador{
-    + segmentarCarga(PersonaDonante, List<ItemBien> bienesAsociados) : List<DonacionSegmentada>
+    + segmentarCarga(donanteHumano : PersonaHumana, bienesAsociados : List<ItemBien> ) : List<DonacionSegmentada>
+    + segmentarCarga(donanteJuridico : PersonaJuridica, bienesAsociados : List<ItemBien>) : List<DonacionSegmentada>
 }
 
 
@@ -230,7 +233,7 @@ Representante --> MedioContacto
 LoteDeDonacion --> "*" ItemBien
 DonacionSegmentada --> Subcategoria
 DonacionSegmentada --> "*" ItemBien
-DonacionSegmentada --> RegistroEstadoDonacion
+DonacionSegmentada --> "*" RegistroEstadoDonacion
 RegistroEstadoDonacion --> EstadoDonacion
 ItemBien --> Bien
 Bien --> Foto
