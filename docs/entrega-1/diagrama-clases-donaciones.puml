@@ -1,30 +1,16 @@
 @startuml
 'https://plantuml.com/class-diagram
 
-class Donante {
-    - tipo: TipoDonante
-    - donaciones: List<Donacion>
-}
-
-interface TipoDonante {
-    + obtenerIdentificacionPrincipal(): String
-    + obtenerDocumento(): Documento
-    + obtenerContactos(): List<MedioContacto>
-}
-
 class PersonaHumana {
     - nombre: String
     - apellido: String
-    - fechaNacimiento: LocalDate????
+    - fechaNacimiento: LocalDate
+    - documento: Documento
     - genero: Genero
     - direccion: Direccion
-    - documento: Documento
     - mediosContacto: List<MedioContacto>
     - medioContactoPreferido: MedioContacto
 
-    + obtenerIdentificacionPrincipal(): String
-    + obtenerDocumento(): Documento
-    + obtenerContactos(): List<MedioContacto>
     + obtenerEdad(): Integer
     - esCorreoElectronico(medio: MedioContacto): boolean
     - contieneAlMenosUnCorreoElectronico(): boolean
@@ -34,13 +20,10 @@ class PersonaHumana {
 class PersonaJuridica {
     - razonSocial: String
     - tipo: TipoPersonaJuridica
-    - rubro: String
+    - rubro: Rubro
+    - mediosContacto: List<MedioContacto>
     - representantes: List<Representante>
 
-    + obtenerIdentificacionPrincipal(): String
-    + obtenerDocumento(): Documento
-    + obtenerContactos(): List<MedioContacto>
-    + obtenerRepresentantes(): List<Representante>
     + agregarRepresentantes(representantes: Representante[]): void
     + eliminarRepresentante(representante: Representante): void
 }
@@ -64,6 +47,10 @@ class Direccion {
     - piso?: Integer
     - departamento?: String
     - codigoPostal: String
+}
+
+class Rubro {
+
 }
 
 class Representante {
@@ -116,7 +103,7 @@ class Bien {
 }
 
 enum EstadoDeUso{
-    NUEVO,
+    NUEVO
     USADO
 }
 
@@ -224,24 +211,23 @@ enum Periodo {
     ANUAL
 }
 
-Donante --> TipoDonante
-PersonaHumana ..|> TipoDonante
-PersonaJuridica ..|> TipoDonante
+PersonaHumana --> Documento
 PersonaHumana --> Genero
 PersonaHumana --> Direccion
-PersonaHumana --> Documento
 PersonaHumana --> "*" MedioContacto
 PersonaHumana --> MedioContacto
-PersonaJuridica --> "*" Representante
+
 PersonaJuridica --> TipoPersonaJuridica
+PersonaJuridica --> Rubro
+PersonaJuridica --> "*" Representante
+PersonaJuridica --> "*" MedioContacto
+
 Documento --> TipoDocumento
 MedioContacto --> TipoMedioContacto
 Representante --> MedioContacto
-Donante --> "*" DonacionSegmentada
 
 
 LoteDeDonacion --> "*" ItemBien
-LoteDeDonacion --> Donante
 DonacionSegmentada --> Subcategoria
 DonacionSegmentada --> "*" ItemBien
 DonacionSegmentada --> RegistroEstadoDonacion
@@ -261,7 +247,6 @@ Necesidad --> EntidadBeneficiaria
 Necesidad --> Periodo
 Necesidad --> Subcategoria
 
-Segmentador ..> Donante
 Segmentador ..> "*" ItemBien
 
 
