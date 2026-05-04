@@ -50,7 +50,8 @@ class Direccion {
 }
 
 class Rubro {
-
+    - nombre: String
+    - descripcion: String
 }
 
 class Representante {
@@ -96,10 +97,15 @@ class Bien {
     - subcategoria: Subcategoria
     - descripcion: String
     - foto: Foto
-    - fechaDeVencimiento? : LocalDate
-    - estadoDeUso? : EstadoDeUso
+    - fechaDeVencimiento?: LocalDate
+    - estadoDeUso?: EstadoDeUso
 
     + obtenerClaveAgrupacion(): ClaveAgrupacion
+}
+
+record ClaveAgrupacion {
+  - subcategoria: Subcategoria
+  - claveAgrupado: String
 }
 
 enum EstadoDeUso{
@@ -118,7 +124,7 @@ class DonacionSegmentada {
     - historialEstadosDonacion: List<RegistroEstadoDonacion>
     - donanteHumano?: PersonaHumana
     - donanteJuridico?: PersonaJuridica
-    - necesidadAsignada : Necesidad
+    - necesidadAsignada: Necesidad
 }
 
 class RegistroEstadoDonacion {
@@ -129,11 +135,12 @@ class RegistroEstadoDonacion {
 }
 
 enum EstadoDonacion {
-  ASIGNADA
-  ENTREGADA
-  CONFIRMADA
+  EN_DEPOSITO
+  ASIGNACION_REALIZADA
+  LISTA_PARA_ENTREGAR
   EN_TRASLADO
-  DISPONIBLE
+  ENTREGADA
+  ENTREGA_FALLIDA
   VENCIDA
 }
 
@@ -145,16 +152,10 @@ class LoteDeDonacion {
     - fechaRegistro: LocalDate
 }
 
-record ClaveAgrupacion{
-    - subcategoria : Subcategoria
-    - claveDeCondicion : String
+class Segmentador {
+    + segmentarCarga(donanteHumano: PersonaHumana, bienesAsociados: List<ItemBien>): List<DonacionSegmentada>
+    + segmentarCarga(donanteJuridico: PersonaJuridica, bienesAsociados: List<ItemBien>): List<DonacionSegmentada>
 }
-
-class Segmentador{
-    + segmentarCarga(donanteHumano : PersonaHumana, bienesAsociados : List<ItemBien> ) : List<DonacionSegmentada>
-    + segmentarCarga(donanteJuridico : PersonaJuridica, bienesAsociados : List<ItemBien>) : List<DonacionSegmentada>
-}
-
 
 class Categoria {
     - nombre: String
@@ -189,7 +190,7 @@ class EntidadBeneficiaria {
     + obtenerRepresentantes(): List<Representante>
     + agregarRepresentante(representante: Representante): void
     + eliminarRepresentante(Representante representante): void
-    + cambiarTelefono(String telefono): void
+    + cambiarTelefono(telefono: String): void
 
 }
 
@@ -203,8 +204,8 @@ class Necesidad {
 
     + estaSatisfecha(): boolean
     + esRecurrente(): boolean
-    + cambiarDescripcion(String descripcion): void
-    + cambiarPeriodo(Periodo periodo): void
+    + cambiarDescripcion(descripcion: String): void
+    + cambiarPeriodo(periodo: Periodo): void
 }
 
 enum Periodo {
@@ -212,6 +213,22 @@ enum Periodo {
     SEMANAL
     MENSUAL
     ANUAL
+}
+
+class Importador {
+    - historialImportaciones: List<Importacion>
+
+    + importarDesdeRuta(ruta: String): void
+    + obtenerHistorialPorPeriodo(inicio: LocalDate, fin: LocalDate): List<Importacion>
+}
+
+class Importacion {
+    - fecha: LocalDate
+    - exitos: Integer
+    - fallos: Integer
+
+    + registrarExito(): void
+    + registrarFallo(): void
 }
 
 PersonaHumana --> Documento
@@ -229,11 +246,13 @@ Documento --> TipoDocumento
 MedioContacto --> TipoMedioContacto
 Representante --> MedioContacto
 
-
 LoteDeDonacion --> "*" ItemBien
+LoteDeDonacion --> PersonaHumana
+LoteDeDonacion --> PersonaJuridica
 DonacionSegmentada --> Subcategoria
 DonacionSegmentada --> "*" ItemBien
 DonacionSegmentada --> "*" RegistroEstadoDonacion
+DonacionSegmentada --> Necesidad
 RegistroEstadoDonacion --> EstadoDonacion
 ItemBien --> Bien
 Bien --> Foto
@@ -242,7 +261,9 @@ Bien --> Subcategoria
 Bien --> EstadoDeUso
 Subcategoria --> Categoria
 Categoria --> CriterioDeOrdenamiento
-
+ClaveAgrupacion --> Subcategoria
+ItemBien ..> ClaveAgrupacion
+Bien ..> ClaveAgrupacion
 
 EntidadBeneficiaria --> Direccion
 EntidadBeneficiaria --> "*" Representante
@@ -252,5 +273,8 @@ Necesidad --> Subcategoria
 
 Segmentador ..> "*" ItemBien
 
+Importador --> "*" Importacion
+Importador ..> PersonaHumana
+Importador ..> PersonaJuridica
 
 @enduml

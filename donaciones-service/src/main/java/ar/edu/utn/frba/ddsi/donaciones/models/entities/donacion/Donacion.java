@@ -29,15 +29,13 @@ public class Donacion {
     this.bienes = bienes;
     this.subCategoria = subCategoria;
     this.donante = donante;
-    this.estadoDonacion = EstadoDonacion.DISPONIBLE;
+    this.estadoDonacion = EstadoDonacion.EN_DEPOSITO;
     this.historialEstadosDonacion = new ArrayList<>();
     this.historialEstadosDonacion.add(new RegistroEstadoDonacion(
-            EstadoDonacion.DISPONIBLE,
+            EstadoDonacion.EN_DEPOSITO,
             LocalDateTime.now(),
             null,
             "Donacion registrada"
-            // agregar motivo de alguna forma por parametro, despues se hace
-            //TODO
     ));
   }
 }

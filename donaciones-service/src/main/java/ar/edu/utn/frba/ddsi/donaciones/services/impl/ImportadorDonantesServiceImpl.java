@@ -22,7 +22,7 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
     this.personaDonanteService = personaDonanteService;
   }
 
-  @Override
+  @Override // TODO: Esto iria en el dominio
   public void importarDesdeRuta(String filePath) {   // reader básicamente es el encargado de leer el archivo en mi disco duro a partir de la ruta que le mando
     try (Reader reader = new FileReader(filePath)) { // Iterable != List. Iterable es "lazy" no carga 20.000 filas de golpe y reviente la ram, está diseñado para ser recorrido de a poco con un for
       Iterable<CSVRecord> records = CSVFormat.DEFAULT// Se crea una coleccion de filas con formato CSV, en donde cada columna se separa con una ','
@@ -36,7 +36,7 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
 
       for (CSVRecord record : records) {
         try {
-          DonanteImportDTO donanteDTO = this.recordToDonanteDTO(record); // De record a DTO
+          DonanteImportDTO donanteDTO = this.recordToDonanteDTO(record); // De record a DTO // TODO: abstraer al service en otro metodo
           personaDonanteService.procesarDonanteImportado(donanteDTO);    // El DTO sera procesado
         }
         catch (Exception e) {

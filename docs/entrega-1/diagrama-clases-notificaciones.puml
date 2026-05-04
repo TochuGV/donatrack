@@ -1,13 +1,21 @@
 @startuml
 'https://plantuml.com/class-diagram
 
+class Notificador {
+    - historialNotificaciones: List<Notificacion>
+
+    + enviarNotificacion(destino: String, mensaje: String, tipo: TipoMedioContacto): void
+    - obtenerMedioContacto(tipo: TipoMedioContacto): MedioContacto
+}
+
 class Notificacion {
   - destino: String
   - mensaje: String
   - estado: EstadoNotificacion
+  - fecha: LocalDate
 
-  + marcarComoCompletada()
-  + marcarComoFallida()
+  + marcarComoCompletada(): void
+  + marcarComoFallida(): void
 }
 
 enum EstadoNotificacion {
@@ -16,24 +24,53 @@ enum EstadoNotificacion {
     FALLIDA
 }
 
+enum TipoMedioContacto {
+    WHATSAPP
+    CORREO
+    SMS
+}
+
+interface MedioContacto {
+    + contactar(notificacion: Notificacion)
+}
+
+class WhatsAppReal {
+    + contactar(notificacion: Notificacion)
+}
+
+class WhatsAppMock {
+    + contactar(notificacion: Notificacion)
+}
+
+class SMSReal {
+    + contactar(notificacion: Notificacion)
+}
+
+class SMSMock {
+    + contactar(notificacion: Notificacion)
+}
+
+class CorreoReal {
+    + contactar(notificacion: Notificacion)
+}
+
+class CorreoMock {
+    + contactar(notificacion: Notificacion)
+}
+
+Notificador --> "*" Notificacion
+Notificador ..> MedioContacto
+Notificador ..> TipoMedioContacto
+
 Notificacion --> EstadoNotificacion
 
-interface MedioContactoEstrategia {
-    + contactar(notificacion: Notificacion)
-}
+MedioContacto ..> Notificacion
 
-class CorreoEstrategia {
-    + contactar(notificacion: Notificacion)
-}
-class SMSEstrategia {
-    + contactar(notificacion: Notificacion)
-}
-class WhatsappEstrategia {
-    + contactar(notificacion: Notificacion)
-}
-
-MedioContactoEstrategia <|.. CorreoEstrategia
-MedioContactoEstrategia <|.. SMSEstrategia
-MedioContactoEstrategia <|.. WhatsappEstrategia
+WhatsAppReal ..|> MedioContacto
+WhatsAppMock ..|> MedioContacto
+SMSReal ..|> MedioContacto
+SMSMock ..|> MedioContacto
+CorreoReal ..|> MedioContacto
+CorreoMock ..|> MedioContacto
 
 @enduml

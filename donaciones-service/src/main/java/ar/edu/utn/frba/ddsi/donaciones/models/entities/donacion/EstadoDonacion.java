@@ -1,10 +1,11 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion;
 
 public enum EstadoDonacion {
-  ASIGNADA,
-  ENTREGADA,
-  CONFIRMADA,
+  EN_DEPOSITO,
+  ASIGNACION_REALIZADA,
+  LISTA_PARA_ENTREGAR,
   EN_TRASLADO,
-  DISPONIBLE,
-  VENCIDA
+  ENTREGADA,
+  VENCIDA,
+  ENTREGA_FALLIDA
 }
