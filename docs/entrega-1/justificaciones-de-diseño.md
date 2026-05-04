@@ -92,3 +92,28 @@ https://www.youtube.com/watch?v=3FF9xIjXhUc
 # Pregunta de discusión
 ### ¿Un modelo de dominio rico es una inversión necesaria para capturar la complejidad del negocio o una sobreingeniería innecesaria frente a un modelo anémico más simple?
 - Depende del contexto. La realidad es que implementar un dominio rico para un dominio que no es tan complejo no necesariamente es la mejor opción. Lo mejor siempre es aplicar lo correcto para lo que se pide y no querer crear un sistema muy elaborado para algo tan sencillo. Lo importante es que se pueda resolver el problema de forma eficiente. La implementación del sistema tiene que estar en función del problema, y no al revés.
+
+# Correcciones Post Entrega 1
+
+## Donaciones
+- Cambiamos los nombres de ‘Donación’ y ‘CargaUnica’ por ‘DonacionSegmentada’ y ‘LoteDeDonacion’ respectivamente
+- Reemplazar String foto por clase Foto en Bien De esta forma, se podrían registrar más atributos, como la descripción de la foto. A nivel Frontend,
+  esto es un paso previo que podemos dar hacia la entrega correspondiente.
+- Cambiar IDs por las entidades en el diagrama: Al estar en el paradigma de objetos, no nos interesa tener identificadores cuando podemos pasar el
+  objeto entero como referencia. Esto se debe cambiar tanto en ‘DonacionSegmentada’ con ‘Donante’ como en ‘LoteDeDonacion’ con ‘Donante’.
+- Reemplazo de la Strategy Condicion de Estado en cambio de utilizar campos nulleables y metodos con condicionales : Es una forma de simplificar el modelado actual. Dependería de si nos interesa agregar nuevos tipos de
+  bienes al sistema, ya que esto implicaría agregar aún más. Por el momento, como comentaron en consultas previas, no habría más tipos de bienes.
+- Agregar fecha de donación a  LoteDonacion: Facilita enormemente el almacenamiento de las donaciones al crearlas respecto a la implementación
+  actual.
+- Agregar historial de estados de la donación Segmentada : Se agrego una colección que contenga el estado junto a la fecha de inicio y fecha de fin.
+  Recordar la importancia de la trazabilidad en este sistema.
+- Agregar atributo de necesidad a la donación: La donación debe tener referencia a qué necesidad satisface cuando es asignada. Podría ser nullable
+  hasta que sea asignada a una entidad. 
+- Se opto por no agregar el atributo unidad de medida a ItemBien: Ya que la subcategoria deberia ser la unidad minima de categorizacion, por lo que no 
+  habria un caso donde dos bienes diferentes (como leche y quesocrema) compartan subcategoria de forma que habria que diferenciar por unidad de medida
+- Se añade una entidad que controle la Segmentacion de Donaciones: Siguiendo un modelo de dominio rico, se opto por modelar una entidad 
+  que se encargue de realizar esta funcion que estaba previamente implementada en el service.
+- Cambiamos el planteo de necesidades, habíamos tenido en cuenta una interface necesidadEstrategia con clases de necesidadRecurrente y necesidadExtraordinaria que la implementaban, pero como nos dijeron en la entrega, esto resultaba demasiado para solo tener un método implementado. 
+- Planteamos diferentes alternativas de modelado, pero optamos por usar el atributo nulleable periodo dentro de la clase necesidad. El método esRecurrente() va a permitir que sepamos que tipo de necesidad es mediante este nuevo atributo.
+- Agregamos los atributos cantidad objetivo y cantidad recibida para poder verificar si es que la necesidad está satisfecha.
+- En cuanto a la clase de entidad beneficiaria quitamos a la lista de necesidades, ya que ahora no sería necesario, la necesidad es quien conoce a su entidad.
