@@ -4,18 +4,36 @@
 class Notificador {
     - historialNotificaciones: List<Notificacion>
 
-    + enviarNotificacion(destino: String, mensaje: String, tipo: TipoMedioContacto): void
-    - obtenerMedioContacto(tipo: TipoMedioContacto): MedioContacto
+    + enviarNotificacion(destinatario: Destinatario, mensaje: String): void
+    - obtenerCanal(tipo: TipoMedioContacto): CanalNotificacion
 }
 
 class Notificacion {
-  - destino: String
+  - destinatario: Destinatario
   - mensaje: String
-  - estado: EstadoNotificacion
+  - historialEstadosNotificacion: List<RegistroEstadoNotificacion>
   - fecha: LocalDate
 
   + marcarComoCompletada(): void
   + marcarComoFallida(): void
+}
+
+class MedioContacto {
+    - tipo: TipoMedioContacto
+    - valor: String
+}
+
+class Destinatario {
+    - referencia: String
+    - alias: String
+    - medioContacto: MedioContacto
+}
+
+class RegistroEstadoNotificacion {
+    - estado: EstadoNotificacion
+    - fechaInicio: LocalDateTime
+    - fechaFin: LocalDateTime
+    - motivo: String
 }
 
 enum EstadoNotificacion {
@@ -30,47 +48,54 @@ enum TipoMedioContacto {
     SMS
 }
 
-interface MedioContacto {
-    + contactar(notificacion: Notificacion)
+interface CanalNotificacion {
+    + contactar(notificacion: Notificacion): void
 }
 
 class WhatsAppReal {
-    + contactar(notificacion: Notificacion)
+    + contactar(notificacion: Notificacion): void
 }
 
 class WhatsAppMock {
-    + contactar(notificacion: Notificacion)
+    + contactar(notificacion: Notificacion): void
 }
 
 class SMSReal {
-    + contactar(notificacion: Notificacion)
+    + contactar(notificacion: Notificacion): void
 }
 
 class SMSMock {
-    + contactar(notificacion: Notificacion)
+    + contactar(notificacion: Notificacion): void
 }
 
 class CorreoReal {
-    + contactar(notificacion: Notificacion)
+    + contactar(notificacion: Notificacion): void
 }
 
 class CorreoMock {
-    + contactar(notificacion: Notificacion)
+    + contactar(notificacion: Notificacion): void
 }
 
 Notificador --> "*" Notificacion
-Notificador ..> MedioContacto
+Notificador ..> CanalNotificacion
 Notificador ..> TipoMedioContacto
+Notificador ..>  Destinatario
 
-Notificacion --> EstadoNotificacion
+Notificacion --> "*" RegistroEstadoNotificacion
+Notificacion --> Destinatario
 
-MedioContacto ..> Notificacion
+Destinatario --> MedioContacto
+MedioContacto --> TipoMedioContacto
 
-WhatsAppReal ..|> MedioContacto
-WhatsAppMock ..|> MedioContacto
-SMSReal ..|> MedioContacto
-SMSMock ..|> MedioContacto
-CorreoReal ..|> MedioContacto
-CorreoMock ..|> MedioContacto
+RegistroEstadoNotificacion --> EstadoNotificacion
+
+CanalNotificacion ..> Notificacion
+
+WhatsAppReal ..|> CanalNotificacion
+WhatsAppMock ..|> CanalNotificacion
+SMSReal ..|> CanalNotificacion
+SMSMock ..|> CanalNotificacion
+CorreoReal ..|> CanalNotificacion
+CorreoMock ..|> CanalNotificacion
 
 @enduml

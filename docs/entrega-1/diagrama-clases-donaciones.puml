@@ -9,13 +9,14 @@ class PersonaHumana {
     - genero: Genero
     - direccion: Direccion
     - mediosContacto: List<MedioContacto>
-    - medioContactoPreferido: MedioContacto
 
     + obtenerEdad(): Integer
     - esCorreoElectronico(medio: MedioContacto): boolean
     - contieneAlMenosUnCorreoElectronico(): boolean
     - obtenerMedioObligatorio(): MedioContacto
 }
+
+
 
 class PersonaJuridica {
     - razonSocial: String
@@ -76,6 +77,7 @@ enum TipoPersonaJuridica {
 class MedioContacto {
     - tipo: TipoMedioContacto
     - valor: String
+    - esPreferido: boolean
 }
 
 enum TipoMedioContacto {
@@ -99,7 +101,7 @@ class Bien {
     - foto: Foto
     - fechaDeVencimiento?: LocalDate
     - estadoDeUso?: EstadoDeUso
-
+    - unidadDeMedida: UnidadDeMedida
     + obtenerClaveAgrupacion(): ClaveAgrupacion
 }
 
@@ -118,13 +120,13 @@ class Foto {
     - descripcion: String
 }
 
+
 class DonacionSegmentada {
     - bienesAsociados: List<ItemBien>
     - subcategoria: Subcategoria
     - historialEstadosDonacion: List<RegistroEstadoDonacion>
-    - donanteHumano?: PersonaHumana
-    - donanteJuridico?: PersonaJuridica
     - necesidadAsignada: Necesidad
+    - loteDeDonacion: LoteDeDonacion
 }
 
 class RegistroEstadoDonacion {
@@ -149,24 +151,22 @@ class LoteDeDonacion {
     - bienesAsociados: List<ItemBien>
     - donanteHumano?: PersonaHumana
     - donanteJuridico?: PersonaJuridica
+    - donacionesSegmentadas: List<DonacionSegmentada>
     - fechaRegistro: LocalDate
 }
 
 class Segmentador {
-    + segmentarCarga(donanteHumano: PersonaHumana, bienesAsociados: List<ItemBien>): List<DonacionSegmentada>
-    + segmentarCarga(donanteJuridico: PersonaJuridica, bienesAsociados: List<ItemBien>): List<DonacionSegmentada>
+    + segmentarCarga(loteDeDonacion: LoteDeDonacion): List<DonacionSegmentada>
 }
 
 class Categoria {
     - nombre: String
-    - subcategorias: List<Subcategoria>
     - criterioDeOrdenamiento: CriterioDeOrdenamiento
 }
 
 class Subcategoria {
     - nombre: String
     - categoria: Categoria
-    - unidadDeMedida: UnidadDeMedida
 }
 
 enum UnidadDeMedida {
@@ -189,9 +189,8 @@ class EntidadBeneficiaria {
 
     + obtenerRepresentantes(): List<Representante>
     + agregarRepresentante(representante: Representante): void
-    + eliminarRepresentante(Representante representante): void
+    + eliminarRepresentante(representante: Representante): void
     + cambiarTelefono(telefono: String): void
-
 }
 
 class Necesidad {
@@ -199,10 +198,9 @@ class Necesidad {
     - periodo?: Periodo
     - descripcion: String
     - cantidadObjetivo: Integer
-    - cantidadRecibida: Integer
     - entidadBeneficiaria: EntidadBeneficiaria
 
-    + estaSatisfecha(): boolean
+    + estaSatisfecha(cantidadRecibida : Integer): boolean
     + esRecurrente(): boolean
     + cambiarDescripcion(descripcion: String): void
     + cambiarPeriodo(periodo: Periodo): void
@@ -246,24 +244,29 @@ Documento --> TipoDocumento
 MedioContacto --> TipoMedioContacto
 Representante --> MedioContacto
 
-LoteDeDonacion --> "*" ItemBien
+LoteDeDonacion --> "*" DonacionSegmentada
 LoteDeDonacion --> PersonaHumana
 LoteDeDonacion --> PersonaJuridica
+
 DonacionSegmentada --> Subcategoria
 DonacionSegmentada --> "*" ItemBien
 DonacionSegmentada --> "*" RegistroEstadoDonacion
 DonacionSegmentada --> Necesidad
+DonacionSegmentada --> LoteDeDonacion
+
 RegistroEstadoDonacion --> EstadoDonacion
 ItemBien --> Bien
 Bien --> Foto
-Subcategoria --> UnidadDeMedida
+
 Bien --> Subcategoria
 Bien --> EstadoDeUso
 Subcategoria --> Categoria
 Categoria --> CriterioDeOrdenamiento
 ClaveAgrupacion --> Subcategoria
 ItemBien ..> ClaveAgrupacion
+
 Bien ..> ClaveAgrupacion
+Bien --> UnidadDeMedida
 
 EntidadBeneficiaria --> Direccion
 EntidadBeneficiaria --> "*" Representante
@@ -271,7 +274,7 @@ Necesidad --> EntidadBeneficiaria
 Necesidad --> Periodo
 Necesidad --> Subcategoria
 
-Segmentador ..> "*" ItemBien
+Segmentador ..> LoteDeDonacion
 
 Importador --> "*" Importacion
 Importador ..> PersonaHumana

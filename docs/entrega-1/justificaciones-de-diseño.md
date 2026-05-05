@@ -117,3 +117,19 @@ https://www.youtube.com/watch?v=3FF9xIjXhUc
 - Planteamos diferentes alternativas de modelado, pero optamos por usar el atributo nulleable periodo dentro de la clase necesidad. El método esRecurrente() va a permitir que sepamos que tipo de necesidad es mediante este nuevo atributo.
 - Agregamos los atributos cantidad objetivo y cantidad recibida para poder verificar si es que la necesidad está satisfecha.
 - En cuanto a la clase de entidad beneficiaria quitamos a la lista de necesidades, ya que ahora no sería necesario, la necesidad es quien conoce a su entidad.
+- La unidad de medida se trasladó de la subcategoría al Bien, para evitar que cada donacion tenga una misma subcategoría con distintas unidades de medida
+- La relacion bidireccional entre subcategoría y categoría se rompió ya que no era necesaria, no obstante, queda pendiente de cambio si se ve necesario en un futuro.
+- El segmentador recibe el LoteDeDonación entero para evitar pasar parametros por separado innecesariamente.
+- El LoteDeDonacion conoce sus donaciones segmentadas y las donaciones segmentadas conocen el LoteDeDonacion original.
+- La Donacion ya no conoce a los donantes ya que conoce al LoteDeDonacion (quien conoce ya al donante).
+- La necesidad no posee atributo de cantidadRecibida, lo recibe por parámetro en el método 'estaSatisfecha', de forma tal que eso se calcula previamente en el intercambio de información en los servicios correspondientes.
+
+## Notificaciones:
+- Se reemplaza el atributo de Destino (el cual era un string) por una clase Destinatario, el cual es matcheado con una instancia de
+PersonaHumana, PersonaJuridica, EntidadBenificiaria, mediante la referencia, esta referencia representa el Identificador correspondiente a 
+que entidad en especifico, es decir puede haber "EntidadBeneficiaria1" y un "Donante1", por lo que para evitar choques de referencias
+a estas clases.
+- Reemplazamos el campo de EstadoDeNotificacion por una lista que representa el historial de las notificaciones, con una fecha
+asignada y una fecha de Fin.
+- Se agrega la clase MedioDeContacto, el cual a partir de su atributo TipoMedioDeContacto, haces una conexion con el atributo
+CanalDeContacto del usuario en cuestion.
