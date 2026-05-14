@@ -2,9 +2,7 @@
 'https://plantuml.com/class-diagram
 
 class Notificador {
-    - historialNotificaciones: List<Notificacion>
-
-    + enviarNotificacion(destinatario: Destinatario, mensaje: String): void
+    + enviarNotificacion(destinatario: Destinatario, mensaje: String): Notificacion
     - obtenerCanal(tipo: TipoMedioContacto): CanalNotificacion
 }
 
@@ -24,7 +22,6 @@ class MedioContacto {
 }
 
 class Destinatario {
-    - referencia: String
     - alias: String
     - medioContacto: MedioContacto
 }
@@ -76,7 +73,7 @@ class CorreoMock {
     + contactar(notificacion: Notificacion): void
 }
 
-Notificador --> "*" Notificacion
+Notificador ..> Notificacion
 Notificador ..> CanalNotificacion
 Notificador ..> TipoMedioContacto
 Notificador ..>  Destinatario

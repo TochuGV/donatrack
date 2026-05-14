@@ -161,7 +161,7 @@ class Segmentador {
 
 class Categoria {
     - nombre: String
-    - criterioDeOrdenamiento: CriterioDeOrdenamiento
+    - TipoDeProducto: TipoDeProducto
 }
 
 class Subcategoria {
@@ -175,7 +175,7 @@ enum UnidadDeMedida {
     UNIDADES
 }
 
-enum CriterioDeOrdenamiento {
+enum TipoDeProducto {
     UTILIZABLE
     PERECIBLE
     GENERICO
@@ -200,7 +200,7 @@ class Necesidad {
     - cantidadObjetivo: Integer
     - entidadBeneficiaria: EntidadBeneficiaria
 
-    + estaSatisfecha(cantidadRecibida : Integer): boolean
+    + estaSatisfecha(cantidadRecibida: Integer): boolean
     + esRecurrente(): boolean
     + cambiarDescripcion(descripcion: String): void
     + cambiarPeriodo(periodo: Periodo): void
@@ -216,7 +216,7 @@ enum Periodo {
 class Importador {
     - historialImportaciones: List<Importacion>
 
-    + importarDesdeRuta(ruta: String): void
+    + importarDesdeRuta(ruta: String): Importacion
     + obtenerHistorialPorPeriodo(inicio: LocalDate, fin: LocalDate): List<Importacion>
 }
 
@@ -261,7 +261,7 @@ Bien --> Foto
 Bien --> Subcategoria
 Bien --> EstadoDeUso
 Subcategoria --> Categoria
-Categoria --> CriterioDeOrdenamiento
+Categoria --> TipoDeProducto
 ClaveAgrupacion --> Subcategoria
 ItemBien ..> ClaveAgrupacion
 
