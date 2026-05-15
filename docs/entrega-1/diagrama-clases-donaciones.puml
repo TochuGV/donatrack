@@ -125,7 +125,7 @@ class DonacionSegmentada {
     - bienesAsociados: List<ItemBien>
     - subcategoria: Subcategoria
     - historialEstadosDonacion: List<RegistroEstadoDonacion>
-    - necesidadAsignada: Necesidad
+    - necesidadAsignada?: Necesidad
     - loteDeDonacion: LoteDeDonacion
 }
 
@@ -184,7 +184,7 @@ enum TipoDeProducto {
 class EntidadBeneficiaria {
     - razonSocial: String
     - direccion: Direccion
-    - telefono: String
+    - +telefono: String
     - representantes: List<Representante>
 
     + obtenerRepresentantes(): List<Representante>

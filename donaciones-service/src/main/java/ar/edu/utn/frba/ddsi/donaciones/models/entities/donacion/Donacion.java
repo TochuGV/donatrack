@@ -35,7 +35,7 @@ public class Donacion {
             EstadoDonacion.EN_DEPOSITO,
             LocalDateTime.now(),
             null,
-            "Donacion registrada"
+            "Donación registrada"
     ));
   }
 }
