@@ -2,7 +2,7 @@
 
 ## Diagrama de Clases de Donaciones  
   
-<img width="2061" height="985" alt="DiagramaDeClasesDonacionesCorregido" src="https://github.com/user-attachments/assets/efb9480c-3e74-497f-9d43-53afd4acc97c" />
+<img width="2061" height="985" alt="DiagramaDeClasesDonaciones" src="https://github.com/user-attachments/assets/efb9480c-3e74-497f-9d43-53afd4acc97c" />
 
 
 ---
@@ -55,8 +55,8 @@ Ante estas preguntas, decidimos que dentro de la clase padre, haya un atributo �
 - El importador se abstrae de toda lógica de creación/actualización de donantes, solo extrae la información, crea el DTO correspondiente y se lo envía al servicio de donantes, el cual se encarga de procesar y trabajar la información para que le sea útil.
   
 ## Notificaciones y medios de contacto
-- El medio de contacto es una entidad que se usa tanto en el módulo de donaciones como en el de notificaciones, entonces, para no romper el desacoplamiento entre módulos, decidimos optar por separar la entidad de medio de contacto (con sus atributos) de su comportamiento (implementado con el patrón strategy). Esto lo logramos teniendo una clase `MedioContacto` con dos atributos: valor (numero de telefono o mail) y tipo (un enum con CORREO, SMS y WHATSAPP) en el módulo de donaciones. Y el comportamiento del medio de contacto se encuentra en la interfaz `MedioContactoEstrategia` dentro del módulo de notificaciones, en donde cada tipo de medio es una clase que implementa esa interfaz y define su comportamiento de contactar (ej. CorreoEstrategia). De esta forma, en las donaciones el medio de contacto es solo información y en las notificaciones es comportamiento.
-- Para mantener un seguimiento de las notificaciones se tomó la decisión de, a partir de la clase Notificacion, instanciar una notificación cada vez que se envíe un mensaje, asignando un id único, un destinatario, un mensaje, y un estado (pendiente, completada o fallida).
+- El medio de contacto es una entidad que se usa tanto en el módulo de donaciones como en el de incentivos, entonces, para no romper el desacoplamiento entre módulos, decidimos optar por separar la entidad de medio de contacto (con sus atributos) de su comportamiento (implementado con el patrón strategy). Esto lo logramos teniendo una clase `MedioContacto` con dos atributos: valor (numero de telefono o mail) y tipo (un enum con CORREO, SMS y WHATSAPP) en el módulo de donaciones. Y el comportamiento del medio de contacto se encuentra en la interfaz `MedioContactoEstrategia` dentro del módulo de incentivos, en donde cada tipo de medio es una clase que implementa esa interfaz y define su comportamiento de contactar (ej. CorreoEstrategia). De esta forma, en las donaciones el medio de contacto es solo información y en las incentivos es comportamiento.
+- Para mantener un seguimiento de las incentivos se tomó la decisión de, a partir de la clase Notificacion, instanciar una notificación cada vez que se envíe un mensaje, asignando un id único, un destinatario, un mensaje, y un estado (pendiente, completada o fallida).
 
 ---
 
@@ -77,7 +77,7 @@ Ante estas preguntas, decidimos que dentro de la clase padre, haya un atributo �
 
 --- 
   
-- Para el diagrama de despliegue decidimos adherirnos al diagrama presentado en el enunciado del trabajo práctico como base. Ya que, a pesar de no estar completo y requerir seguimiento para las siguientes entregas, nos pareció que brinda correctamente una vision general de los diversos elementos que forman parte de este sistema y no necesita mayor remodelamiento para esta primera instancia, teniendo en cuenta de que solo contamos con dos primeras implementaciones de los servicios de donaciones y notificaciones.  
+- Para el diagrama de despliegue decidimos adherirnos al diagrama presentado en el enunciado del trabajo práctico como base. Ya que, a pesar de no estar completo y requerir seguimiento para las siguientes entregas, nos pareció que brinda correctamente una vision general de los diversos elementos que forman parte de este sistema y no necesita mayor remodelamiento para esta primera instancia, teniendo en cuenta de que solo contamos con dos primeras implementaciones de los servicios de donaciones y incentivos.  
   Claramente esto puede estar sujeto a cambios en las entregas siguientes, pero, al no tener planteadas las arquitecturas de los demás servicios, así como de nuestro backend y fronend, no habría forma precisa para poder preveer esto.  
 - En conclusion, el diagrama lo consideramos correcto porque capta la idea principal del TP: una arquitectura distribuida en servicios. El esquema muestra de forma sencilla la "foto final" de cómo interactuarán el cliente web, las distintas APIs del backend y la base de datos.
 
@@ -129,7 +129,7 @@ https://www.youtube.com/watch?v=3FF9xIjXhUc
 PersonaHumana, PersonaJuridica, EntidadBenificiaria, mediante la referencia, esta referencia representa el Identificador correspondiente a 
 que entidad en especifico, es decir puede haber "EntidadBeneficiaria1" y un "Donante1", por lo que para evitar choques de referencias
 a estas clases.
-- Reemplazamos el campo de EstadoDeNotificacion por una lista que representa el historial de las notificaciones, con una fecha
+- Reemplazamos el campo de EstadoDeNotificacion por una lista que representa el historial de las incentivos, con una fecha
 asignada y una fecha de Fin.
 - Se agrega la clase MedioDeContacto, el cual a partir de su atributo TipoMedioDeContacto, haces una conexion con el atributo
 CanalDeContacto del usuario en cuestion.

@@ -12,7 +12,6 @@
     <artifactId>donaciones-service</artifactId>
     <packaging>jar</packaging>
 
-
     <build>
         <plugins>
             <plugin>
