@@ -1,23 +1,16 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.CargaUnica;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.LoteDeDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.List;
-import java.util.stream.Collectors;
-
-import static java.util.stream.Collectors.flatMapping;
-import static java.util.stream.Collectors.toList;
 
 
 @Service
@@ -39,8 +32,8 @@ public class DonacionServiceImpl implements DonacionService {
 */
   @Override
   public List<DonacionResponse> registrarCarga(Long idDonante, String descripcion, List<ItemBien> itemBienes) {
-    CargaUnica cargaNueva = new CargaUnica(idDonante, descripcion, itemBienes);
-    List<Donacion> donaciones = cargaNueva.segmentarCarga(idDonante, itemBienes);
+    LoteDeDonacion cargaNueva = new LoteDeDonacion(idDonante, descripcion, itemBienes);
+    List<DonacionSegmentada> donaciones = cargaNueva.segmentarCarga(idDonante, itemBienes);
     return donacionRepository.saveAll(donaciones).stream().map(this::toResponse).toList();
   }
 
@@ -62,14 +55,14 @@ public class DonacionServiceImpl implements DonacionService {
     return new ItemBien(bien, dto.getCantidad());
   }
 */
-  private DonacionResponse toResponse(Donacion donacion) {
+  private DonacionResponse toResponse(DonacionSegmentada donacionSegmentada) {
     return new DonacionResponse(
-      donacion.getIdDonacion(),
-      donacion.getBienes(),
-      donacion.getSubCategoria(),
-      donacion.getEstadoDonacion(),
-      donacion.getIdDonante(),
-      donacion.getFechaRegistro()
+      donacionSegmentada.getIdDonacion(),
+      donacionSegmentada.getBienes(),
+      donacionSegmentada.getSubCategoria(),
+      donacionSegmentada.getEstadoDonacion(),
+      donacionSegmentada.getIdDonante(),
+      donacionSegmentada.getFechaRegistro()
     );
   }
 

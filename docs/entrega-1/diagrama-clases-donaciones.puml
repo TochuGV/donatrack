@@ -103,6 +103,7 @@ class Bien {
     - estadoDeUso?: EstadoDeUso
     - unidadDeMedida: UnidadDeMedida
     + obtenerClaveAgrupacion(): ClaveAgrupacion
+    + obtenerCondicionAgrupacion(): String
 }
 
 record ClaveAgrupacion {
@@ -125,7 +126,7 @@ class DonacionSegmentada {
     - bienesAsociados: List<ItemBien>
     - subcategoria: Subcategoria
     - historialEstadosDonacion: List<RegistroEstadoDonacion>
-    - necesidadAsignada: Necesidad
+    - necesidadAsignada?: Necesidad
     - loteDeDonacion: LoteDeDonacion
 }
 

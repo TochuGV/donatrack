@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.Documento;
 import lombok.Getter;
@@ -15,7 +15,7 @@ public abstract class PersonaDonante {
   @Getter
   protected Documento documento;
   protected List<MedioContacto> mediosContacto = new ArrayList<>();
-  protected List<Donacion> donaciones = new ArrayList<>();
+  protected List<DonacionSegmentada> donaciones = new ArrayList<>();
 
   protected PersonaDonante(Documento documento, MedioContacto ... mediosContacto) {
     if (documento == null) {
@@ -55,15 +55,15 @@ public abstract class PersonaDonante {
     this.mediosContacto.remove(medio);
   }
 
-  public void eliminarDonacion(Donacion donacion) {
-    if (!this.donaciones.contains(donacion)) {
+  public void eliminarDonacion(DonacionSegmentada donacionSegmentada) {
+    if (!this.donaciones.contains(donacionSegmentada)) {
       throw new IllegalArgumentException("Error al eliminar una donacion, la donacion no pertence a esta persona.");
     }
 
-    this.donaciones.remove(donacion);
+    this.donaciones.remove(donacionSegmentada);
   }
 
-  public void agregarDonaciones(Donacion ... donaciones) {
+  public void agregarDonaciones(DonacionSegmentada... donaciones) {
     Collections.addAll(this.donaciones, donaciones);
   }
 
@@ -86,7 +86,7 @@ public abstract class PersonaDonante {
     return Collections.unmodifiableList(this.mediosContacto);
   }
 
-  public List<Donacion> getDonaciones() {
+  public List<DonacionSegmentada> getDonaciones() {
     return Collections.unmodifiableList(this.donaciones);
   }
 }

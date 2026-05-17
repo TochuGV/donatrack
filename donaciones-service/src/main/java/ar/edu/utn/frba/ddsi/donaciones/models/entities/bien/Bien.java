@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.SubCategoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ClaveAgrupacion;
 import lombok.Getter;
 
@@ -8,13 +9,15 @@ import java.time.LocalDate;
 
 @Getter
 public class Bien {
-  private String descripcion;
+
   private SubCategoria subcategoria;
+  private String descripcion;
   private Foto foto;
 
   private LocalDate fechaDeVencimiento;
   private EstadoDeUso estadoDeUso;
-  
+  private UnidadDeMedida unidadDeMedida;
+
   public ClaveAgrupacion obtenerClaveAgrupacion() {
     return new ClaveAgrupacion(getSubcategoria().getIdSubcategoria(), obtenerCondicionAgrupacion());
   }
@@ -25,4 +28,5 @@ public class Bien {
     return "";
   }
 }
+
 

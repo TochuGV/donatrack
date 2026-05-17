@@ -8,10 +8,8 @@ import java.util.List;
 public class Categoria {
   private String nombre;
 
-  private CriterioDeOrdenamiento criterioDeOrdenamiento;
+  private TipoDeProducto tipoDeProducto;
 
-  private List<String> subCategorias;
-
-  private Long idCategoria;
+  //private Long idCategoria;
 
 }
