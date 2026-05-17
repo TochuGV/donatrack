@@ -1,10 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.SubCategoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.PersonaDonante;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,7 +17,7 @@ public class DonacionSegmentada {
   private Long idDonacion;
   private List<ItemBien> bienesAsociados;
   //private String descripcion;
-  private SubCategoria subCategoria;
+  private Subcategoria subCategoria;
   //@Setter
   //private EstadoDonacion estadoDonacion;
   private Necesidad necesidadAsignada;
@@ -28,7 +27,7 @@ public class DonacionSegmentada {
   private LoteDeDonacion loteDonacion;
 
   //bienes ya filtrados por subcategoria
-  public DonacionSegmentada(List<ItemBien> bienes, SubCategoria subCategoria) {
+  public DonacionSegmentada(List<ItemBien> bienes, Subcategoria subCategoria) {
     this.bienesAsociados = bienes;
     this.subCategoria = subCategoria;
     //this.donante = donante;

@@ -7,9 +7,6 @@ import java.util.List;
 @Getter
 public class Categoria {
   private String nombre;
-
   private TipoDeProducto tipoDeProducto;
-
-  //private Long idCategoria;
-
+  private Long idCategoria;
 }

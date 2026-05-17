@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ClaveAgrupacion;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,6 +11,7 @@ import java.util.Map;
 
 import static java.util.stream.Collectors.toList;
 
+@Component
 public class Segmentador {
   public List<DonacionSegmentada> segmentarCarga(LoteDeDonacion loteInicial) {
     // a partir de una carga, separamos por subcategoria, y dentro de subcategoria, por clave de estado
