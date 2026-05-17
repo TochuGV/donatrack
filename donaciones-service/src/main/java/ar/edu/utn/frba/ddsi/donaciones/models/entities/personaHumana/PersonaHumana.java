@@ -1,7 +1,8 @@
-package ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante;
+package ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.PersonaDonante;
 import lombok.Getter;
 import lombok.Setter;
 

@@ -4,6 +4,10 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.*;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.Documento;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.TipoDocumento;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

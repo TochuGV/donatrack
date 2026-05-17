@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.Documento;
 import lombok.Getter;
 
 import java.util.ArrayList;
