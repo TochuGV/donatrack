@@ -24,6 +24,7 @@ public class LoteDeDonacion {
   private PersonaJuridica donanteJuridico;
   private List<DonacionSegmentada> donacionesSegmentadas;
   private Date fechaRegistro;
+  private Long idLote;
 
   public LoteDeDonacion(PersonaHumana donanteHumano, String descripcion, List<ItemBien> itemBienes) {
     this.descripcion = descripcion;

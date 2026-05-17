@@ -10,7 +10,7 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import java.util.List;
 
 public interface DonacionService {
-  List<DonacionResponse> registrarCarga(LoteDeDonacion loteDeDonacion);
+  LoteDeDonacion registrarCarga(LoteDeDonacionRequest loteDeDonacion);
   List<DonacionResponse> getAllDonaciones();
   //List<DonacionResponse> getDonacionesPorIdDonante(long idDonante);
   List<DonacionResponse> getAllFilteredDonaciones(FiltrosDonacion filtros);
