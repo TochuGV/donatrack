@@ -16,7 +16,14 @@ public class Bien {
 
   private LocalDate fechaDeVencimiento;
   private EstadoDeUso estadoDeUso;
-  private UnidadDeMedida unidadDeMedida;
+
+  public Bien(Subcategoria subcategoria,String descripcion, LocalDate fechaDeVencimiento, EstadoDeUso estadoDeUso, Foto foto) {
+    this.descripcion = descripcion;
+    this.subcategoria = subcategoria;
+    this.fechaDeVencimiento = fechaDeVencimiento;
+    this.estadoDeUso = estadoDeUso;
+    this.foto = foto;
+  }
   //TODO: Constructor de Bien
   /*public Bien(){
     return null;

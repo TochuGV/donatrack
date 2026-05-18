@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import lombok.Getter;
 import lombok.Setter;
@@ -38,5 +39,19 @@ public class DonacionSegmentada {
             null,
             "Donacion registrada"
     ));
+  }
+
+  public Integer obtenerCantidadTotal() {
+    return this.bienesAsociados.stream()
+        .mapToInt(ItemBien::getCantidad)
+        .sum();
+  }
+
+  public UnidadDeMedida obtenerUnidadDeMedida(){
+    return bienesAsociados.getFirst().getUnidadDeMedida();
+  }
+
+  public Long obtenerIdDonante() {
+    return loteDonacion.obtenerIdDonante();
   }
 }
