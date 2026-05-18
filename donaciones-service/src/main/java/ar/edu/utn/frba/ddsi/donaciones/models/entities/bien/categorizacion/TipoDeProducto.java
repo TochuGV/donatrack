@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion;
 
-public enum CriterioDeOrdenamiento {
+public enum TipoDeProducto {
   UTILIZABLE,
   PERECIBLE,
   GENERICO

@@ -12,10 +12,11 @@ public record ItemBienDTO(
   String descripcion,
   Integer cantidad,
   Long idSubcategoria,
-  String foto,
 
   // Datos opcionales: Pueden venir nulos
   LocalDate fechaVencimiento,
-  String estadoFisico
+  String estadoFisico,
+  String urlFoto,
+  String descripcionFoto
 ) {
 }

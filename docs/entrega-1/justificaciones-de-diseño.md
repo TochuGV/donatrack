@@ -117,7 +117,7 @@ https://www.youtube.com/watch?v=3FF9xIjXhUc
 - Planteamos diferentes alternativas de modelado, pero optamos por usar el atributo nulleable periodo dentro de la clase necesidad. El método esRecurrente() va a permitir que sepamos que tipo de necesidad es mediante este nuevo atributo.
 - Agregamos los atributos cantidad objetivo y cantidad recibida para poder verificar si es que la necesidad está satisfecha.
 - En cuanto a la clase de entidad beneficiaria quitamos a la lista de necesidades, ya que ahora no sería necesario, la necesidad es quien conoce a su entidad.
-- La unidad de medida se trasladó de la subcategoría al Bien, para evitar que cada donacion tenga una misma subcategoría con distintas unidades de medida
+- La unidad de medida se trasladó de la subcategoría al Bien, para evitar que cada donacionSegmentada tenga una misma subcategoría con distintas unidades de medida
 - La relacion bidireccional entre subcategoría y categoría se rompió ya que no era necesaria, no obstante, queda pendiente de cambio si se ve necesario en un futuro.
 - El segmentador recibe el LoteDeDonación entero para evitar pasar parametros por separado innecesariamente.
 - El LoteDeDonacion conoce sus donaciones segmentadas y las donaciones segmentadas conocen el LoteDeDonacion original.
