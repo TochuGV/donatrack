@@ -1,12 +1,8 @@
-package ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante;
+package ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana;
 
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter // quiza?
-@Setter // quiza?
 @NoArgsConstructor
 @AllArgsConstructor
 public class Documento {

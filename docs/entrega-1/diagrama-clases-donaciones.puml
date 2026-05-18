@@ -103,6 +103,7 @@ class Bien {
     - estadoDeUso?: EstadoDeUso
     - unidadDeMedida: UnidadDeMedida
     + obtenerClaveAgrupacion(): ClaveAgrupacion
+    + obtenerCondicionAgrupacion(): String
 }
 
 record ClaveAgrupacion {

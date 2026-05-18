@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories.inmemory;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIdSecuencial;
@@ -15,16 +15,16 @@ import static java.util.stream.Collectors.toList;
 
 @Repository
 public class InMemoryDonacionRepository implements DonacionRepository {
-  private final List<Donacion> donaciones = new ArrayList<>();
+  private final List<DonacionSegmentada> donaciones = new ArrayList<>();
   private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
   @Override
-  public List<Donacion> findAll(){
+  public List<DonacionSegmentada> findAll(){
     return new ArrayList<>(donaciones);
   }
 
   @Override
-  public Optional<Donacion> findById(Long idDonacionBuscada){
+  public Optional<DonacionSegmentada> findById(Long idDonacionBuscada){
     return donaciones.stream().filter(donacion -> donacion.getIdDonacion().equals(idDonacionBuscada)).findFirst();
   }
 /*
@@ -37,21 +37,21 @@ public class InMemoryDonacionRepository implements DonacionRepository {
   }
 */
   @Override
-  public Donacion save(Donacion nuevaDonacion){
-    nuevaDonacion.setIdDonacion(generadorId.siguiente());
-    donaciones.add(nuevaDonacion);
-    return nuevaDonacion;
+  public DonacionSegmentada save(DonacionSegmentada nuevaDonacionSegmentada){
+    nuevaDonacionSegmentada.setIdDonacion(generadorId.siguiente());
+    donaciones.add(nuevaDonacionSegmentada);
+    return nuevaDonacionSegmentada;
   }
 
   @Override
-  public List<Donacion> saveAll(List<Donacion> nuevasDonaciones){
+  public List<DonacionSegmentada> saveAll(List<DonacionSegmentada> nuevasDonaciones){
     nuevasDonaciones.forEach(this::save);
     return nuevasDonaciones;
   }
 
   @Override
-  public Optional<Donacion> patchEstadoById(Long idDonacion, EstadoDonacion nuevoEstado){
-    Optional<Donacion> donacionAModificar = this.findById(idDonacion);
+  public Optional<DonacionSegmentada> patchEstadoById(Long idDonacion, EstadoDonacion nuevoEstado){
+    Optional<DonacionSegmentada> donacionAModificar = this.findById(idDonacion);
 
     if (donacionAModificar.isPresent()) {
       donacionAModificar.get().setEstadoDonacion(nuevoEstado);
@@ -61,9 +61,9 @@ public class InMemoryDonacionRepository implements DonacionRepository {
   }
 
   @Override
-  public Optional<Donacion> deleteById(Long idDonacion){
+  public Optional<DonacionSegmentada> deleteById(Long idDonacion){
     //Retorna true si remueve algo
-    Optional<Donacion> donacionABorrar = this.findById(idDonacion);
+    Optional<DonacionSegmentada> donacionABorrar = this.findById(idDonacion);
 
     if (donacionABorrar.isPresent()) {
       donaciones.removeIf(donacion -> donacion.getIdDonacion().equals(idDonacion));
@@ -73,7 +73,7 @@ public class InMemoryDonacionRepository implements DonacionRepository {
   }
 
   @Override
-  public List<Donacion> getAllFiltered(FiltrosDonacion filtros) {
+  public List<DonacionSegmentada> getAllFiltered(FiltrosDonacion filtros) {
     return donaciones.stream()
         .filter(d -> filtros.getIdDonante() == null ||
             d.getIdDonante().equals(filtros.getIdDonante()))

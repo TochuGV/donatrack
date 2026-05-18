@@ -3,6 +3,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.*;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaDonanteMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.*;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaDonanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaDonanteService;
 import org.springframework.stereotype.Service;

@@ -1,53 +1,63 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionRequest;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.CargaUnica;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.LoteDeDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.Segmentador;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.List;
-import java.util.stream.Collectors;
-
-import static java.util.stream.Collectors.flatMapping;
-import static java.util.stream.Collectors.toList;
 
 
 @Service
 public class DonacionServiceImpl implements DonacionService {
 
   private final DonacionRepository donacionRepository;
+  private final Segmentador segmentador;
+  private final DonanteService donanteService;
+  private final DonacionMapper mapper;
 
-  public DonacionServiceImpl(DonacionRepository donacionRepository) {
+  public DonacionServiceImpl(DonacionRepository donacionRepository, Segmentador segmentador, DonanteService donanteService, DonacionMapper mapper) {
     this.donacionRepository = donacionRepository;
+    this.segmentador = segmentador;
+    this.donanteService = donanteService;
+    this.mapper = mapper;
   }
-/*
+
   @Override
-  public void registrarCarga(Long idDonante, List<ItemBienDTO> itemBienesDTO) {
-    List<ItemBien> itemBienes = itemBienesDTO.stream()
-        .map(ItemBien::fromDTO)
-        .collect(toList());
-    CargaUnica cargaNueva = segmentacionService.segmentarCarga(idDonante, itemBienes);
-  }
-*/
-  @Override
-  public List<DonacionResponse> registrarCarga(Long idDonante, String descripcion, List<ItemBien> itemBienes) {
-    CargaUnica cargaNueva = new CargaUnica(idDonante, descripcion, itemBienes);
-    List<Donacion> donaciones = cargaNueva.segmentarCarga(idDonante, itemBienes);
+  public List<DonacionResponse> registrarCarga(LoteDeDonacion loteDeDonacion) {
+    List<DonacionSegmentada> donaciones = segmentador.segmentarCarga(loteDeDonacion);
+    //TODO
     return donacionRepository.saveAll(donaciones).stream().map(this::toResponse).toList();
   }
+/*
+  private LoteDeDonacion construirLoteDeDonacion (LoteDeDonacionRequest request) {
+       /*if(request.idDonanteHumano() != null){
+      PersonaHumana donante = this.donanteService.getById(request.idDonanteHumano());
+      const itemBienes = request.bienes().stream().map(itemBienDTO -> this.mapper.toItemBien(itemBienDTO)).toList();
+      new LoteDeDonacion(donante, request.descripcion(), );
+
+
+    }else{
+
+    }
+    return null;
+  }
+*/
 
   @Override
   public List<DonacionResponse> getAllDonaciones() {
     return donacionRepository.findAll().stream().map(this::toResponse).toList();
   }
+
 
   /*
   public static ItemBien fromDTO(ItemBienDTO dto) {
@@ -62,14 +72,14 @@ public class DonacionServiceImpl implements DonacionService {
     return new ItemBien(bien, dto.getCantidad());
   }
 */
-  private DonacionResponse toResponse(Donacion donacion) {
+  private DonacionResponse toResponse(DonacionSegmentada donacionSegmentada) {
     return new DonacionResponse(
-      donacion.getIdDonacion(),
-      donacion.getBienes(),
-      donacion.getSubCategoria(),
-      donacion.getEstadoDonacion(),
-      donacion.getIdDonante(),
-      donacion.getFechaRegistro()
+      donacionSegmentada.getIdDonacion(),
+      donacionSegmentada.getBienes(),
+      donacionSegmentada.getSubCategoria(),
+      donacionSegmentada.getEstadoDonacion(),
+      donacionSegmentada.getIdDonante(),
+      donacionSegmentada.getFechaRegistro()
     );
   }
 
