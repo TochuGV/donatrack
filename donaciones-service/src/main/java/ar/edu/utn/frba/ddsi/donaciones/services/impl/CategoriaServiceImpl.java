@@ -4,8 +4,10 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categ
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.CategoriaRepository;
 
 import ar.edu.utn.frba.ddsi.donaciones.services.CategoriaService;
+import org.springframework.stereotype.Service;
 
 
+@Service
 public class CategoriaServiceImpl implements CategoriaService {
 
     private final CategoriaRepository repository;

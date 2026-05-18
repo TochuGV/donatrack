@@ -69,16 +69,18 @@ public class DonacionServiceImpl implements DonacionService {
   private LoteDeDonacion construirLoteDeDonacion (LoteDeDonacionRequest request, List<ItemBien> items) {
     if(request.idDonanteHumano() != null){
       //TODO: MAPEAR
-      PersonaHumana donante = this.donanteService.obtenerPorId(request.idDonanteHumano());
+      //No hace falta mapear, en teoria devuelve el objeto
+      PersonaHumana donante = this.donanteService.buscarPorId(request.idDonanteHumano());
       return new LoteDeDonacion(donante, request.descripcion(), items);
     }else{
       //TODO: MAPEAR
-      PersonaJuridica donante = this.donanteService.obtenerPorId(request.idDonanteJuridico());
+      PersonaJuridica donante = this.donanteService.buscarPorId(request.idDonanteJuridico());
       return new LoteDeDonacion(donante, request.descripcion(), items);
     }
     return null;
   }
 
+  //estos metodos de aca se tendrian que pasar al mapper, el tema es que llaman a distintos services
   private ItemBien construirItemBien (ItemBienDTO itemRequest){
     String descripcion = itemRequest.descripcion();
     Subcategoria subcategoria = this.subcategoriaService.getSubcategoriaPorId(itemRequest.idSubcategoria());
@@ -90,9 +92,10 @@ public class DonacionServiceImpl implements DonacionService {
         ? new Foto(itemRequest.urlFoto(), itemRequest.descripcionFoto())
         : null;
     UnidadDeMedida unidadDeMedida = UnidadDeMedida.valueOf(itemRequest.unidadDeMedida());
-    Bien bien = new Bien(subcategoria, descripcion, fechaDeVencimiento, estadoDeUso, foto, unidadDeMedida);
-
-    return new ItemBien(bien, itemRequest.cantidad());
+    Bien bien = new Bien(subcategoria, descripcion, fechaDeVencimiento, estadoDeUso, foto);
+    //Comentario: No estoy seguro de dejar unidadDeMedida en ItemBien, se supone que solo asocia el bien a una cantidad
+    //como mucho haria un metodo que le pregunte a su bien asociado su unidad de medida
+    return new ItemBien(bien, itemRequest.cantidad(),unidadDeMedida);
   }
 
   private List<ItemBien> construirItems (List<ItemBienDTO> itemsRequest) {
@@ -103,10 +106,11 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   public List<DonacionResponse> getAllDonaciones() {
-    return donacionRepository.findAll().stream().map(this::toResponse).toList();
+    //debe haber una mejor forma de optimizar esto
+    return donacionRepository.findAll().stream().map(donacionSegmentada -> this.mapper.toResponse(donacionSegmentada)).toList();
   }
 
-
+  /*
   public static ItemBien fromDTO(ItemBienDTO dto) {
     Bien bien = new Bien(
         dto.getDescripcion(),
@@ -117,13 +121,13 @@ public class DonacionServiceImpl implements DonacionService {
         dto.getEstadoFisico()
     );
     return new ItemBien(bien, dto.getCantidad());
-  }
+  }*/
 
 
   @Override
-  public DonacionSegmentada getDonacionPorId(Long idDonacion) {
-    return (donacionRepository.findById(idDonacion).get());
-    //return toResponse(donacionRepository.findById(idDonacion).get());
+  public DonacionResponse getDonacionPorId(Long idDonacion) {
+    //return (donacionRepository.findById(idDonacion).get());
+    return mapper.toResponse(donacionRepository.findById(idDonacion).get());
   }
 
   @Override
@@ -138,11 +142,18 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   public Long getIdDonantePorIdDonacion(Long idDonacion) {
-    return donacionRepository.findById(idDonacion).get().getIdDonante();
+    DonacionSegmentada donacion = donacionRepository.findById(idDonacion).get();
+    //hacer esto es bastante tosco, seria mejor si hacemos un metodo en donacion segmentada
+    //para que le consulte a su lote asociado
+    if(donacion.getLoteDonacion().getDonanteHumano() != null){
+      return donacion.getLoteDonacion().getDonanteHumano().getId();
+    }else{
+      return donacion.getLoteDonacion().getDonanteJuridico().getId();
+    }
   }
 
   @Override
   public List<DonacionResponse> getAllFilteredDonaciones(FiltrosDonacion filtros) {
-    return donacionRepository.getAllFiltered(filtros).stream().map(this::toResponse).toList();
+    return donacionRepository.getAllFiltered(filtros).stream().map(donacionSegmentada -> this.mapper.toResponse(donacionSegmentada)).toList();
   }
 }
