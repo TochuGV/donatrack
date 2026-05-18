@@ -8,7 +8,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -26,28 +25,33 @@ public class PersonaJuridica {
   @Setter(AccessLevel.NONE)
   private final List<Representante> representantes = new ArrayList<>();
 
-  public PersonaJuridica(String razonSocial, Documento documento, TipoPersonaJuridica tipo, Rubro rubro, MedioContacto ... mediosContacto) {
+  public PersonaJuridica(String razonSocial, Documento documento, TipoPersonaJuridica tipo, Rubro rubro, List<MedioContacto> mediosContacto, List<Representante> representantes) {
     if (razonSocial == null || razonSocial.isBlank()) throw new IllegalArgumentException("La razón social es obligatoria.");
     if (documento == null) throw new IllegalArgumentException("El documento es obligatorio.");
     if (tipo == null) throw new IllegalArgumentException("El tipo de persona juridica es obligatorio.");
     if (rubro == null) throw new IllegalArgumentException("El rubro es obligatorio.");
-    if (mediosContacto == null || mediosContacto.length == 0) throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
+    if (mediosContacto == null || mediosContacto.isEmpty()) throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
+    if (representantes == null || representantes.isEmpty()) throw new IllegalArgumentException("Debe designar al menos un representante");
 
     this.razonSocial = razonSocial;
     this.documento = documento;
     this.tipo = tipo;
     this.rubro = rubro;
-    Arrays.stream(mediosContacto).forEach(this::agregarMedioContacto);
+    mediosContacto.forEach(this::agregarMedioContacto);
+    representantes.forEach(this::agregarRepresentante);
+
+    // En este constructor, se valida que al menos se ingrese un representante en el momento de la creación de una persona jurídica.
+    // No tiene porque ser así necesariamente.
   }
 
-  public PersonaJuridica(String razonSocial, Documento documento, MedioContacto ... mediosContacto) {
+  public PersonaJuridica(String razonSocial, Documento documento, List<MedioContacto> mediosContacto) {
     if (razonSocial == null || razonSocial.isBlank()) throw new IllegalArgumentException("La razón social es obligatoria.");
     if (documento == null) throw new IllegalArgumentException("El documento es obligatorio.");
-    if (mediosContacto == null || mediosContacto.length == 0) throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
+    if (mediosContacto == null || mediosContacto.isEmpty()) throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
 
     this.razonSocial = razonSocial;
     this.documento = documento;
-    Arrays.stream(mediosContacto).forEach(this::agregarMedioContacto);
+    mediosContacto.forEach(this::agregarMedioContacto);
   }
 
   public List<MedioContacto> obtenerMediosContacto() {
@@ -56,7 +60,6 @@ public class PersonaJuridica {
 
   public void agregarMedioContacto(MedioContacto medio) {
     if (medio == null) throw new IllegalArgumentException("El medio de contacto no puede ser nulo.");
-    
     this.mediosContacto.add(medio);
   }
 
@@ -76,8 +79,9 @@ public class PersonaJuridica {
     return Collections.unmodifiableList(this.representantes);
   }
 
-  public void agregarRepresentantes(Representante ... representantes) {
-    Collections.addAll(this.representantes, representantes);
+  public void agregarRepresentante(Representante representante) {
+    if (representante == null) throw new IllegalArgumentException("El representante no puede ser nulo.");
+    this.representantes.add(representante);
   }
 
   public void eliminarRepresentante(Representante representante) {
