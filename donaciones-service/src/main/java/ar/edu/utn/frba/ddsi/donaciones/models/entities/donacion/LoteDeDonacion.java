@@ -38,7 +38,10 @@ public class LoteDeDonacion {
     this.donanteJuridico = donanteJuridico;
   }
 
-
+  public Long obtenerIdDonante() {
+    if (donanteHumano != null) return donanteHumano.getId();
+    return donanteJuridico.getId();
+  }
 }
 
 

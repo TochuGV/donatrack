@@ -50,4 +50,8 @@ public class DonacionSegmentada {
   public UnidadDeMedida obtenerUnidadDeMedida(){
     return bienesAsociados.getFirst().getUnidadDeMedida();
   }
+
+  public Long obtenerIdDonante() {
+    return loteDonacion.obtenerIdDonante();
+  }
 }

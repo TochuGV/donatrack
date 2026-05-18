@@ -142,14 +142,7 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   public Long getIdDonantePorIdDonacion(Long idDonacion) {
-    DonacionSegmentada donacion = donacionRepository.findById(idDonacion).get();
-    //hacer esto es bastante tosco, seria mejor si hacemos un metodo en donacion segmentada
-    //para que le consulte a su lote asociado
-    if(donacion.getLoteDonacion().getDonanteHumano() != null){
-      return donacion.getLoteDonacion().getDonanteHumano().getId();
-    }else{
-      return donacion.getLoteDonacion().getDonanteJuridico().getId();
-    }
+    return donacionRepository.findById(idDonacion).get().obtenerIdDonante();
   }
 
   @Override
