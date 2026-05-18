@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,15 +12,21 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+@Getter
+@Setter
 public class PersonaHumana {
 
-  @Getter @Setter private String nombre;
-  @Getter @Setter private String apellido;
-  @Getter @Setter private LocalDate fechaNacimiento;
-  @Getter @Setter private Documento documento;
-  @Getter @Setter private Genero genero;
-  @Getter @Setter private Direccion direccion;
+  private String nombre;
+  private String apellido;
+  private LocalDate fechaNacimiento;
+  private Documento documento;
+  private Genero genero;
+  private Direccion direccion;
+  @Getter(AccessLevel.NONE)
+  @Setter(AccessLevel.NONE)
   private final List<MedioContacto> mediosContacto = new ArrayList<>();
+
+  // TODO: Debería revisar en los constructores si recibir un vector de medios de contacto. Debería realizar toda la validación dentro del propio constructor también.
 
   public PersonaHumana(String nombre, String apellido, LocalDate fechaNacimiento, Documento documento, Genero genero, Direccion direccion, MedioContacto medioInicial) {
     if (nombre == null || nombre.isBlank()) throw new IllegalArgumentException("El nombre es obligatorio.");
