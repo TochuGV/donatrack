@@ -26,17 +26,19 @@ public class PersonaHumana {
   @Setter(AccessLevel.NONE)
   private final List<MedioContacto> mediosContacto = new ArrayList<>();
 
-  // TODO: Debería revisar en los constructores si recibir un vector de medios de contacto. Debería realizar toda la validación dentro del propio constructor también.
-
-  public PersonaHumana(String nombre, String apellido, LocalDate fechaNacimiento, Documento documento, Genero genero, Direccion direccion, MedioContacto medioInicial) {
+  public PersonaHumana(String nombre, String apellido, LocalDate fechaNacimiento, Documento documento, Genero genero, Direccion direccion, List<MedioContacto> mediosContacto) {
     if (nombre == null || nombre.isBlank()) throw new IllegalArgumentException("El nombre es obligatorio.");
     if (apellido == null || apellido.isBlank()) throw new IllegalArgumentException("El apellido es obligatorio.");
     if (documento == null) throw new IllegalArgumentException("El documento es obligatorio.");
     if (genero == null) throw new IllegalArgumentException("El género es obligatorio.");
     if (direccion == null) throw new IllegalArgumentException("La dirección es obligatoria.");
 
-    if (medioInicial == null || !esCorreoElectronico(medioInicial)) {
-      throw new IllegalArgumentException("El medio de contacto inicial debe ser un correo electrónico.");
+    if (mediosContacto == null || mediosContacto.isEmpty()) {
+      throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
+    }
+
+    if (mediosContacto.stream().noneMatch(this::esCorreoElectronico)) {
+      throw new IllegalArgumentException("Debe proveer al menos un correo electrónico como medio de contacto");
     }
 
     this.nombre = nombre;
@@ -45,26 +47,25 @@ public class PersonaHumana {
     this.documento = documento;
     this.genero = genero;
     this.direccion = direccion;
-
-    medioInicial.setEsPreferido(true);
-    this.mediosContacto.add(medioInicial);
+    this.inicializarMediosContacto(mediosContacto);
   }
 
-  public PersonaHumana(String nombre, String apellido, Documento documento, MedioContacto medioInicial) {
+  public PersonaHumana(String nombre, String apellido, Documento documento, List<MedioContacto> mediosContacto) {
     if (nombre == null || nombre.isBlank()) throw new IllegalArgumentException("El nombre es obligatorio.");
     if (apellido == null || apellido.isBlank()) throw new IllegalArgumentException("El apellido es obligatorio.");
     if (documento == null) throw new IllegalArgumentException("El documento es obligatorio.");
+    if (mediosContacto == null || mediosContacto.isEmpty()) {
+      throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
+    }
+
+    if (mediosContacto.stream().noneMatch(this::esCorreoElectronico)) {
+      throw new IllegalArgumentException("Debe proveer al menos un correo electrónico como medio de contacto");
+    }
 
     this.nombre = nombre;
     this.apellido = apellido;
     this.documento = documento;
-
-    if (medioInicial == null || !esCorreoElectronico(medioInicial)) {
-      throw new IllegalArgumentException("El medio de contacto inicial debe ser un correo electrónico.");
-    }
-
-    medioInicial.setEsPreferido(true);
-    this.mediosContacto.add(medioInicial);
+    this.inicializarMediosContacto(mediosContacto);
   }
 
   public Integer obtenerEdad() {
@@ -76,10 +77,12 @@ public class PersonaHumana {
     return medio.getTipo() == TipoMedioContacto.CORREO;
   }
 
+  // TODO: Puede ser que este método no sea necesario.
   private boolean contieneAlMenosUnCorreoElectronico() {
     return this.mediosContacto.stream().anyMatch(this::esCorreoElectronico);
   }
 
+  // TODO: Puede ser que este método no sea necesario.
   // Esto está hecho por si se llega a modificar el archivo de importación masiva.
   // Recibe todos los medios de contacto y filtra los que son correos electrónicos.
   // Luego, obtiene el primero de ese listado y lo marca como predeterminado.
@@ -88,6 +91,17 @@ public class PersonaHumana {
             .filter(this::esCorreoElectronico)
             .findFirst()
             .orElseThrow(() -> new IllegalArgumentException("Es obligatorio proveer un correo electrónico en la importación."));
+  }
+
+  // TODO: Agregar este método al diagrama de clases.
+  private void inicializarMediosContacto(List<MedioContacto> mediosContacto) {
+    mediosContacto.stream()
+            .filter(this::esCorreoElectronico)
+            .forEach(this::agregarMedioContacto);
+
+    mediosContacto.stream()
+            .filter(contacto -> !esCorreoElectronico(contacto))
+            .forEach(this::agregarMedioContacto);
   }
 
   public List<MedioContacto> obtenerMediosContacto() {
