@@ -6,7 +6,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface EntidadBeneficiariaRepository {
-  public EntidadBeneficiaria findEntidadById(Long id);
+  public EntidadBeneficiaria findById(Long id);
 
   public List<EntidadBeneficiaria> findAll();
 

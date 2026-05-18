@@ -6,7 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Periodo;
 public record NecesidadResponseDTO(
     Long necesidadId,
     Integer cantidadObjetivo,
-    Subcategoria subCategoria,
+    Subcategoria subcategoria,
     String descripcion,
     Periodo periodo
 ) {

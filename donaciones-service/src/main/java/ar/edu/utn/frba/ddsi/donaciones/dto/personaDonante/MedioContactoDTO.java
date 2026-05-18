@@ -1,6 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioContacto;
+
 public record MedioContactoDTO(
-        String tipo,
-        String valor
-) {}
+    TipoMedioContacto tipo,
+    String valor
+) {
+}

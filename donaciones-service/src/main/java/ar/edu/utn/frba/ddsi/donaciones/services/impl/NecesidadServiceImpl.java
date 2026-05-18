@@ -8,7 +8,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.NecesidadesMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
-import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -19,7 +18,8 @@ public class NecesidadServiceImpl implements NecesidadService {
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepositorio;
   private final NecesidadRepository necesidadRepository;
 
-  public NecesidadServiceImpl(NecesidadesMapper mapper, EntidadBeneficiariaService entidadBeneficiariaService, EntidadBeneficiariaRepository entidadBeneficiariaRepositorio, NecesidadRepository necesidadRepository) {
+  public NecesidadServiceImpl(NecesidadesMapper mapper, EntidadBeneficiariaRepository entidadBeneficiariaRepositorio,
+                              NecesidadRepository necesidadRepository) {
     this.mapper = mapper;
     this.entidadBeneficiariaRepositorio = entidadBeneficiariaRepositorio;
     this.necesidadRepository = necesidadRepository;
@@ -35,23 +35,28 @@ public class NecesidadServiceImpl implements NecesidadService {
     return this.mapper.toResponse(necesidadRepository.findById(necesidadId));
   }
 
-  // Como no puedo guardar la necesidad en una variable local hago un array tipo necesidad guardo la necesidad y la devuelvo
   @Override
   public NecesidadResponseDTO updateNecesidad(Long necesidadId, NecesidadUpdateRequest request) {
     Necesidad necesidad = necesidadRepository.findById(necesidadId);
     if (request.descripcion() != null) {
       necesidad.cambiarDescripcion(request.descripcion());
     }
+
     if (request.periodo() != null) {
       necesidad.cambiarPeriodo(request.periodo());
     }
+
+    if (request.cantidadObjetivo() != null) {
+      necesidad.cambiarCantidadObjetivo(request.cantidadObjetivo());
+    }
+
     necesidadRepository.update(necesidad);
     return this.mapper.toResponse(necesidad);
   }
 
   @Override
   public NecesidadResponseDTO createNecesidad(NecesidadCreateRequest request) {
-    EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findEntidadById(request.entidadId());
+    EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findById(request.entidadId());
     Necesidad necesidad = this.mapper.toEntity(request, entidad);
     this.necesidadRepository.save(necesidad);
     return this.mapper.toResponse(necesidad);

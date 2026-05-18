@@ -189,8 +189,7 @@ class EntidadBeneficiaria {
     - representantes: List<Representante>
 
     + obtenerRepresentantes(): List<Representante>
-    + agregarRepresentante(representante: Representante): void
-    + eliminarRepresentante(representante: Representante): void
+    + reemplazarRepresentantes(representante: Representante): void
     + cambiarTelefono(telefono: String): void
 }
 
@@ -205,6 +204,7 @@ class Necesidad {
     + esRecurrente(): boolean
     + cambiarDescripcion(descripcion: String): void
     + cambiarPeriodo(periodo: Periodo): void
+    + cambiarCantidadObjetivo(cantidadObjetivo: Integer): void
 }
 
 enum Periodo {
