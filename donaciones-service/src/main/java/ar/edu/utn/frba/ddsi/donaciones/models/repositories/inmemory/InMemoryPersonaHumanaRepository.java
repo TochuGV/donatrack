@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories.inmemory;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.TipoDocumento;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.TipoDocumento;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
 import org.springframework.stereotype.Repository;
 
