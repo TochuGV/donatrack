@@ -39,7 +39,7 @@ public class PersonaHumanaMapper {
     return new Documento(TipoDocumento.valueOf(dto.tipo()), dto.numero());
   }
 
-  private List<MedioContacto> toMediosContacto(List<MedioContactoDTO> contactos) { // TODO: Revisar que este método sea público, ya que se necesita para actualizar los medios de contacto.
+  public List<MedioContacto> toMediosContacto(List<MedioContactoDTO> contactos) { // TODO: Revisar que este método sea público, ya que se necesita para actualizar los medios de contacto.
     if (contactos == null || contactos.isEmpty()) {
       return new ArrayList<>();
     }

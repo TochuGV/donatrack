@@ -1,15 +1,20 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaHumanaMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
+@Service
 public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   private final PersonaHumanaRepository repository;
   private final PersonaHumanaMapper mapper;
@@ -26,29 +31,80 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
 
   @Override
   public PersonaHumanaResponseDTO findById(Long id) {
-    return this.mapper.toResponse(); // TODO: Crear un método privado para buscar por ID y lanzar error en caso de no encontrar.
+    return this.mapper.toResponse(this.buscarPorId(id));
   }
 
   @Override
   public PersonaHumanaResponseDTO create(PersonaHumanaCreateRequestDTO request) {
     PersonaHumana persona = this.mapper.toEntity(request);
-    // TODO: Crear un método de validación de métodos únicos. Debería estar en el dominio?
+    this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
     return this.mapper.toResponse(this.repository.save(persona));
   }
 
   @Override
   public PersonaHumanaResponseDTO update(Long id, PersonaHumanaUpdateRequestDTO request) {
-    PersonaHumana persona;
-    // TODO: Realizar todas las validaciones de la petición.
-    // TODO: Crear un método para actualizar los contactos en caso de ser necesario.
+    PersonaHumana persona = this.buscarPorId(id);
+
+    if (request.nombre() != null) persona.setNombre(request.nombre());
+    if (request.apellido() != null) persona.setApellido(request.apellido());
+
+    this.actualizarContactos(persona, request.contactos(), id);
 
     this.repository.save(persona);
     return this.mapper.toResponse(persona);
   }
 
   @Override
+  public void procesarDonanteImportado(PersonaHumanaCreateRequestDTO request) {
+    String email = request.contactos().stream()
+            .filter(c -> c.tipo().equalsIgnoreCase("CORREO"))
+            .map(MedioContactoDTO::valor)
+            .findFirst()
+            .orElse(null);
+
+    if (email == null) throw new IllegalArgumentException("El donante a importar no tiene un correo válido.");
+
+    Optional<PersonaHumana> donanteExistente = this.repository.findByMedioContacto(email);
+
+    if (donanteExistente.isPresent()) {
+      PersonaHumana persona = donanteExistente.get();
+
+      if (request.nombre() != null) persona.setNombre(request.nombre());
+      if (request.apellido() != null) persona.setApellido(request.apellido());
+
+      this.actualizarContactos(persona, request.contactos(), persona.getId());
+      this.repository.save(persona);
+    } else {
+      this.create(request);
+    }
+  }
+
+  @Override
   public void delete(Long id){
-    PersonaHumana persona;
+    PersonaHumana persona = this.buscarPorId(id);
     this.repository.delete(persona);
+  }
+
+  private PersonaHumana buscarPorId(Long id) {
+    return this.repository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna persona humana con el ID: " + id));
+  }
+
+  private void validarContactosUnicos(List<MedioContacto> contactos, Long id) {
+    contactos.forEach(medio -> {
+      this.repository.findByMedioContacto(medio.getValor()).ifPresent(donanteExistente -> {
+        if (!donanteExistente.getId().equals(id)) {
+          throw new IllegalArgumentException("El medio de contacto '" + medio.getValor() + "' ya se encuentra registrado.");
+        }
+      });
+    });
+  }
+
+  private void actualizarContactos(PersonaHumana persona, List<MedioContactoDTO> contactosDTO, Long id) {
+    if (contactosDTO != null && !contactosDTO.isEmpty()) {
+      List<MedioContacto> nuevosContactos = this.mapper.toMediosContacto(contactosDTO);
+      this.validarContactosUnicos(nuevosContactos, id);
+      persona.inicializarMediosContacto(nuevosContactos);
+    }
   }
 }

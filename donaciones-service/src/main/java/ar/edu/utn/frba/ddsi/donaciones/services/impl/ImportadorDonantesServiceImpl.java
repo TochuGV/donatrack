@@ -2,12 +2,13 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.constants.ColumnasCSV;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DonanteImportDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.Importacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.Importador;
 import ar.edu.utn.frba.ddsi.donaciones.services.ImportadorDonantesService;
-import ar.edu.utn.frba.ddsi.donaciones.services.PersonaDonanteService;
+import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
+import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -15,11 +16,13 @@ import java.util.List;
 @Service
 public class ImportadorDonantesServiceImpl implements ImportadorDonantesService {
 
-  private final PersonaDonanteService personaDonanteService;
+  private final PersonaHumanaService personaHumanaService;
+  private final PersonaJuridicaService personaJuridicaService;
   private final Importador importador;
 
-  public ImportadorDonantesServiceImpl(PersonaDonanteService personaDonanteService, Importador importador) {
-    this.personaDonanteService = personaDonanteService;
+  public ImportadorDonantesServiceImpl(PersonaHumanaService personaHumanaService, PersonaJuridicaService personaJuridicaService, Importador importador) {
+    this.personaHumanaService = personaHumanaService;
+    this.personaJuridicaService = personaJuridicaService;
     this.importador = importador;
   }
 
@@ -32,8 +35,7 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
 
       for (CSVRecord record : records) {
         try {
-          DonanteImportDTO donanteDTO = this.recordToDonanteDTO(record);
-          personaDonanteService.procesarDonanteImportado(donanteDTO);
+          this.procesarRecord(record);
           importacion.registrarExito();
         }
         catch (Exception e) {
@@ -46,23 +48,41 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
       importador.registrarImportacion(importacion);
   }
 
-  private DonanteImportDTO recordToDonanteDTO(CSVRecord record) {
+  private void procesarRecord(CSVRecord record) {
     DocumentoDTO documento = new DocumentoDTO(
             record.get(ColumnasCSV.TIPO_DOC).trim().toUpperCase(),
             record.get(ColumnasCSV.DOCUMENTO).trim()
     );
 
     List<MedioContactoDTO> mediosContacto = List.of(
-            new MedioContactoDTO("WHATSAPP", record.get(ColumnasCSV.TELEFONO).trim()),
-            new MedioContactoDTO("CORREO", record.get(ColumnasCSV.EMAIL).trim()),
-            new MedioContactoDTO("SMS", record.get(ColumnasCSV.TELEFONO).trim())
+            new MedioContactoDTO("WHATSAPP", record.get(ColumnasCSV.TELEFONO).trim(), false),
+            new MedioContactoDTO("CORREO", record.get(ColumnasCSV.EMAIL).trim(), false),
+            new MedioContactoDTO("SMS", record.get(ColumnasCSV.TELEFONO).trim(), false)
     );
 
-    return new DonanteImportDTO(
-        record.get(ColumnasCSV.TIPO_PERSONA).trim().toUpperCase(),
-        record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL).trim(),
-        documento,
-        mediosContacto
-    );
+    if (record.get(ColumnasCSV.TIPO_PERSONA).trim().equalsIgnoreCase("HUMANA")) {
+      String[] nombreCompleto = this.separarNombreYApellido(record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL).trim());
+      String nombre = nombreCompleto[0];
+      String apellido = nombreCompleto[1];
+      PersonaHumanaCreateRequestDTO humanaCreateDTO = new PersonaHumanaCreateRequestDTO(
+              nombre,
+              apellido,
+              documento,
+              mediosContacto);
+      this.personaHumanaService.procesarDonanteImportado(humanaCreateDTO);
+    } else if (record.get(ColumnasCSV.TIPO_PERSONA).trim().equalsIgnoreCase("JURIDICA")) {
+      String razonSocial = record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL);
+      ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO juridicaCreateDTO = new ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO(
+              razonSocial,
+              documento,
+              mediosContacto);
+      this.personaJuridicaService.procesarDonanteImportado(juridicaCreateDTO);
+    }
   }
+
+  private String[] separarNombreYApellido(String nombreCompleto) { // TODO: SOLO ANDA CON 1 NOMBRE Y 1 APELLIDO
+    String[] partes = nombreCompleto.split("\\s+");
+    return new String[]{partes[0], partes[1]};
+  }
+
 }

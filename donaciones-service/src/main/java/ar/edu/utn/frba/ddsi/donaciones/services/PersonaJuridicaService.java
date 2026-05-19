@@ -11,5 +11,6 @@ public interface PersonaJuridicaService {
   PersonaJuridicaResponseDTO findById(Long id);
   PersonaJuridicaResponseDTO create(PersonaJuridicaCreateRequestDTO request);
   PersonaJuridicaResponseDTO update(Long id, PersonaJuridicaUpdateRequestDTO request);
+  void procesarDonanteImportado(PersonaJuridicaCreateRequestDTO juridicaCreateDTO);
   void delete(Long id);
 }

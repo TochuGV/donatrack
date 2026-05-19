@@ -1,4 +1,110 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-public class PersonaJuridicaServiceImpl {
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponseDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaJuridicaMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
+  private final PersonaJuridicaRepository repository;
+  private final PersonaJuridicaMapper mapper;
+
+  public PersonaJuridicaServiceImpl(PersonaJuridicaRepository repository, PersonaJuridicaMapper mapper) {
+    this.repository = repository;
+    this.mapper = mapper;
+  }
+
+  @Override
+  public List<PersonaJuridicaResponseDTO> findAll() {
+    return this.repository.findAll().stream().map(this.mapper::toResponse).toList();
+  }
+
+  @Override
+  public PersonaJuridicaResponseDTO findById(Long id) {
+    return this.mapper.toResponse(this.buscarPorId(id));
+  }
+
+  private PersonaJuridica buscarPorId(Long id) {
+    return this.repository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna persona juridica con el ID: " + id));
+  }
+
+  @Override
+  public PersonaJuridicaResponseDTO create(PersonaJuridicaCreateRequestDTO request) {
+    PersonaJuridica persona = this.mapper.toEntity(request);
+    this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
+    return this.mapper.toResponse(this.repository.save(persona));
+  }
+
+  @Override
+  public PersonaJuridicaResponseDTO update(Long id, PersonaJuridicaUpdateRequestDTO request) {
+    PersonaJuridica persona = this.buscarPorId(id);
+
+    if (request.razonSocial() != null) persona.setRazonSocial(request.razonSocial());
+
+    this.actualizarContactos(persona, request.contactos(), id);
+
+    this.repository.save(persona);
+    return this.mapper.toResponse(persona);
+  }
+
+  @Override
+  public void procesarDonanteImportado(PersonaJuridicaCreateRequestDTO request) {
+    String email = request.contactos().stream()
+            .filter(c -> c.tipo().equalsIgnoreCase("CORREO"))
+            .map(MedioContactoDTO::valor)
+            .findFirst()
+            .orElse(null);
+
+    if (email == null) {
+      throw new IllegalArgumentException("El donante a importar no tiene un correo válido.");
+    }
+
+    Optional<PersonaJuridica> donanteExistente = this.repository.findByMedioContacto(email);
+
+    if (donanteExistente.isPresent()) {
+      PersonaJuridica persona = donanteExistente.get();
+
+      if (request.razonSocial() != null) persona.setRazonSocial(request.razonSocial());
+
+      this.actualizarContactos(persona, request.contactos(), persona.getId());
+      this.repository.save(persona);
+    } else {
+      this.create(request);
+    }
+  }
+
+  @Override
+  public void delete(Long id){
+    PersonaJuridica persona = this.buscarPorId(id);
+    this.repository.delete(persona);
+  }
+
+  private void validarContactosUnicos(List<MedioContacto> contactos, Long id) {
+    contactos.forEach(medio -> {
+      this.repository.findByMedioContacto(medio.getValor()).ifPresent(donanteExistente -> {
+        if (!donanteExistente.getId().equals(id)) {
+          throw new IllegalArgumentException("El medio de contacto '" + medio.getValor() + "' ya se encuentra registrado.");
+        }
+      });
+    });
+  }
+
+  private void actualizarContactos(PersonaJuridica persona, List<MedioContactoDTO> contactosDTO, Long id) {
+    if (contactosDTO != null && !contactosDTO.isEmpty()) {
+      List<MedioContacto> nuevosContactos = this.mapper.toMediosContacto(contactosDTO);
+      this.validarContactosUnicos(nuevosContactos, id);
+      persona.reemplazarMediosContacto(nuevosContactos);
+    }
+  }
 }

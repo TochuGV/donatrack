@@ -50,11 +50,11 @@ public class InMemoryDonacionRepository implements DonacionRepository {
   }
 
   @Override
-  public Optional<DonacionSegmentada> patchEstadoById(Long idDonacion, EstadoDonacion nuevoEstado){
+  public Optional<DonacionSegmentada> patchEstadoById(Long idDonacion, EstadoDonacion nuevoEstado, String motivo){
     Optional<DonacionSegmentada> donacionAModificar = this.findById(idDonacion);
 
     if (donacionAModificar.isPresent()) {
-      donacionAModificar.get().setEstadoDonacion(nuevoEstado);
+      donacionAModificar.get().cambiarEstado(nuevoEstado, motivo);
       return donacionAModificar;
     }
     return null;
@@ -76,9 +76,9 @@ public class InMemoryDonacionRepository implements DonacionRepository {
   public List<DonacionSegmentada> getAllFiltered(FiltrosDonacion filtros) {
     return donaciones.stream()
         .filter(d -> filtros.getIdDonante() == null ||
-            d.getIdDonante().equals(filtros.getIdDonante()))
+            d.obtenerIdDonante().equals(filtros.getIdDonante()))
         .filter(d -> filtros.getEstadoDonacion() == null ||
-            d.getEstadoDonacion() == filtros.getEstadoDonacion())
+            d.obtenerEstadoDonacion().getEstadoDonacion() == filtros.getEstadoDonacion())
         .filter(d -> filtros.getSubCategoria() == null ||
             d.getSubCategoria().equals(filtros.getSubCategoria()))
         .collect(toList());

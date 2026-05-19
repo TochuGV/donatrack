@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.entidad.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import java.util.List;
 import org.springframework.stereotype.Component;
@@ -53,8 +54,8 @@ public class EntidadBeneficiriaMapper {
   public MedioContacto toEntity(MedioContactoDTO request) {
     return new MedioContacto(
         request.valor(),
-        request.tipo(),
-        false
+        TipoMedioContacto.valueOf(request.tipo().toUpperCase()),
+        request.esPreferido()
     );
   }
 }

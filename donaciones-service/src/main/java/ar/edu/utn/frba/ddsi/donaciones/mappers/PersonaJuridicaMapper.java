@@ -9,10 +9,12 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioCo
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.Documento;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.TipoDocumento;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class PersonaJuridicaMapper {
   public PersonaJuridica toEntity(PersonaJuridicaCreateRequestDTO request) {
     return new PersonaJuridica(
@@ -36,7 +38,7 @@ public class PersonaJuridicaMapper {
     return new Documento(TipoDocumento.valueOf(dto.tipo()), dto.numero());
   }
 
-  private List<MedioContacto> toMediosContacto(List<MedioContactoDTO> contactos) {
+  public List<MedioContacto> toMediosContacto(List<MedioContactoDTO> contactos) {
     if (contactos == null || contactos.isEmpty()) {
       return new ArrayList<>();
     }

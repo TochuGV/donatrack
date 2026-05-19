@@ -15,7 +15,7 @@ public interface DonacionService {
   //List<DonacionResponse> getDonacionesPorIdDonante(long idDonante);
   List<DonacionResponse> getAllFilteredDonaciones(FiltrosDonacion filtros);
   DonacionResponse getDonacionPorId(Long idDonacion);
-  DonacionResponse cambiarEstadoDonacionPorId(Long idDonacion, EstadoDonacion nuevoEstado);
+  DonacionResponse cambiarEstadoDonacionPorId(Long idDonacion, EstadoDonacion nuevoEstado, String motivo);
   DonacionResponse deleteById(Long idDonacion);
   Long getIdDonantePorIdDonacion(Long idDonacion);
 }

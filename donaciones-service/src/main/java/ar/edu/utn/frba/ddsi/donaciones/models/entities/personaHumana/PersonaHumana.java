@@ -77,12 +77,22 @@ public class PersonaHumana {
     return medio.getTipo() == TipoMedioContacto.CORREO;
   }
 
-  // TODO: Puede ser que este método no sea necesario.
+  public void inicializarMediosContacto(List<MedioContacto> mediosContacto) {
+    mediosContacto.stream()
+            .filter(this::esCorreoElectronico)
+            .forEach(this::agregarMedioContacto);
+
+    mediosContacto.stream()
+            .filter(contacto -> !esCorreoElectronico(contacto))
+            .forEach(this::agregarMedioContacto);
+  }
+
+  // FIXME: Puede ser que este método no sea necesario.
   private boolean contieneAlMenosUnCorreoElectronico() {
     return this.mediosContacto.stream().anyMatch(this::esCorreoElectronico);
   }
 
-  // TODO: Puede ser que este método no sea necesario.
+  // FIXME: Puede ser que este método no sea necesario.
   // Esto está hecho por si se llega a modificar el archivo de importación masiva.
   // Recibe todos los medios de contacto y filtra los que son correos electrónicos.
   // Luego, obtiene el primero de ese listado y lo marca como predeterminado.
@@ -91,17 +101,6 @@ public class PersonaHumana {
             .filter(this::esCorreoElectronico)
             .findFirst()
             .orElseThrow(() -> new IllegalArgumentException("Es obligatorio proveer un correo electrónico en la importación."));
-  }
-
-  // TODO: Agregar este método al diagrama de clases.
-  private void inicializarMediosContacto(List<MedioContacto> mediosContacto) {
-    mediosContacto.stream()
-            .filter(this::esCorreoElectronico)
-            .forEach(this::agregarMedioContacto);
-
-    mediosContacto.stream()
-            .filter(contacto -> !esCorreoElectronico(contacto))
-            .forEach(this::agregarMedioContacto);
   }
 
   public List<MedioContacto> obtenerMediosContacto() {

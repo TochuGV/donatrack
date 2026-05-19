@@ -10,10 +10,14 @@ class PersonaHumana {
     - direccion: Direccion
     - mediosContacto: List<MedioContacto>
 
-    + obtenerEdad(): Integer
+    - obtenerMedioObligatorio(): MedioContacto
     - esCorreoElectronico(medio: MedioContacto): boolean
     - contieneAlMenosUnCorreoElectronico(): boolean
-    - obtenerMedioObligatorio(): MedioContacto
+    + obtenerEdad(): Integer
+    + agregarMedioContacto(medio: MedioContacto): void
+    + eliminarMedioContacto(): void
+    + obtenerMediosContacto(): List<MedioContacto>
+    + inicializarMediosContacto(): void
 }
 
 
@@ -27,6 +31,7 @@ class PersonaJuridica {
 
     + agregarRepresentantes(representantes: Representante[]): void
     + eliminarRepresentante(representante: Representante): void
+    + obtenerRepresentantes(): List<Representante>
 }
 
 class Documento {

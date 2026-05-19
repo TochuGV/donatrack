@@ -92,4 +92,13 @@ public class PersonaJuridica {
 
     this.representantes.remove(representante);
   }
+
+  public void reemplazarMediosContacto(List<MedioContacto> mediosContacto) {
+    if (mediosContacto == null || mediosContacto.isEmpty()) {
+      throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
+    }
+
+    this.mediosContacto.clear();
+    this.mediosContacto.addAll(mediosContacto);
+  }
 }
