@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion;
 
 public class Direccion {
-  private Pais pais;
-  private Provincia provincia;
-  private Ciudad ciudad;
-  private Calle calle;
+  private String pais; // Pais
+  private String provincia; // Provincia
+  private String ciudad; // Ciudad
+  private String calle; // Calle
   private Integer altura;
   private Integer piso;
   private String departamento;

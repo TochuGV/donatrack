@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services;
 
+import org.apache.commons.csv.CSVRecord;
+
 public interface ImportadorDonantesService {
-  void importarDesdeRuta(String filePath);
+  void importar(String filePath);
 }

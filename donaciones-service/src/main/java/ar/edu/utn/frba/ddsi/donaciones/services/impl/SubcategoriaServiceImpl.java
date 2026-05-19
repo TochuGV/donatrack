@@ -3,7 +3,9 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.SubcategoriaService;
+import org.springframework.stereotype.Service;
 
+@Service
 public class SubcategoriaServiceImpl implements SubcategoriaService {
   private final SubcategoriaRepository repository;
 

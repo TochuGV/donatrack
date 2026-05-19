@@ -5,11 +5,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Getter // quiza?
-@Setter // quiza?
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Documento {
     private TipoDocumento tipo;
-    private String valor;
+    private String valor; // TODO: Podría ser 'Integer'?
 }

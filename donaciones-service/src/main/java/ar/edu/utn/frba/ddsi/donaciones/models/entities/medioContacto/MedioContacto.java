@@ -12,5 +12,5 @@ import lombok.Setter;
 public class MedioContacto {
   private String valor;
   private TipoMedioContacto tipo;
-  private boolean esPreferido;
+  private boolean esPreferido = false;
 }

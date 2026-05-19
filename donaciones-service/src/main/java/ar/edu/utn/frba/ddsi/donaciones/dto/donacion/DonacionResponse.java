@@ -5,14 +5,16 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subca
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public record DonacionResponse(
     Long idDonacion,
-    List<ItemBien> bienes,
-    Subcategoria subCategoria,
-    EstadoDonacion estadoDonacion,
-    Long idDonante,
-    LocalDate fechaRegistro
+    String subcategoria,
+    Integer cantidad,
+    String unidadDeMedida,
+    String estadoDonacion,
+    //Long idNecesidad,
+    LocalDateTime fechaRegistro
 ) {
 }

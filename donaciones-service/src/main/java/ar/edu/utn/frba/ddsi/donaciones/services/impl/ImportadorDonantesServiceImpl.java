@@ -4,50 +4,46 @@ import ar.edu.utn.frba.ddsi.donaciones.constants.ColumnasCSV;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DonanteImportDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.Importacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.Importador;
 import ar.edu.utn.frba.ddsi.donaciones.services.ImportadorDonantesService;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaDonanteService;
-import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Service;
-import java.io.FileReader;
-import java.io.Reader;
 import java.util.List;
 
 @Service
 public class ImportadorDonantesServiceImpl implements ImportadorDonantesService {
 
   private final PersonaDonanteService personaDonanteService;
+  private final Importador importador;
 
-  public ImportadorDonantesServiceImpl(PersonaDonanteService personaDonanteService) {
+  public ImportadorDonantesServiceImpl(PersonaDonanteService personaDonanteService, Importador importador) {
     this.personaDonanteService = personaDonanteService;
+    this.importador = importador;
   }
 
-  @Override // TODO: Esto iria en el dominio
-  public void importarDesdeRuta(String filePath) {   // reader básicamente es el encargado de leer el archivo en mi disco duro a partir de la ruta que le mando
-    try (Reader reader = new FileReader(filePath)) { // Iterable != List. Iterable es "lazy" no carga 20.000 filas de golpe y reviente la ram, está diseñado para ser recorrido de a poco con un for
-      Iterable<CSVRecord> records = CSVFormat.DEFAULT// Se crea una coleccion de filas con formato CSV, en donde cada columna se separa con una ','
-          .builder()                                 // Abre el "modo edición" con el patron builder para poder sumar más reglas y restricciones a la lectura de filas
-          .setHeader()                               // Indica que en la primera fila están los nombres de las columnas, cosas como Documento, Email, etc.
-          .setSkipHeaderRecord(true)                 // Al tomar la primera fila como titulos se indica que se debe ignorar la primera fila entonces
-          .build()                                   // Se cierra el "modo edicion" del patron builder y se "buildea" el objeto
-          .parse(reader);                            // Se parsea con el reader, utilizando las reglas establecidas previamente
+  @Override
+  public void importar(String filePath) {
+      Iterable<CSVRecord> records = importador.importarDesdeRuta(filePath);
+      Importacion importacion = new Importacion();
 
-      int numeroFila = 2;                            // Empieza en 2 porque la 1 es el encabezado
+      int numeroFila = 2; // Empieza en 2 porque la 1 es el encabezado
 
       for (CSVRecord record : records) {
         try {
-          DonanteImportDTO donanteDTO = this.recordToDonanteDTO(record); // De record a DTO // TODO: abstraer al service en otro metodo
-          personaDonanteService.procesarDonanteImportado(donanteDTO);    // El DTO sera procesado
+          DonanteImportDTO donanteDTO = this.recordToDonanteDTO(record);
+          personaDonanteService.procesarDonanteImportado(donanteDTO);
+          importacion.registrarExito();
         }
         catch (Exception e) {
-          System.err.println("Error en la fila " + numeroFila + ": " + e.getMessage()); // No revienta si te avisa que fallo y te dice donde
+          System.err.println("Error en la fila " + numeroFila + ": " + e.getMessage());
+          importacion.registrarFallo();
         }
         numeroFila++;
       }
-    }
-    catch (Exception e) {
-      throw new RuntimeException("Error durante la importación de CSV.", e);
-    }
+
+      importador.registrarImportacion(importacion);
   }
 
   private DonanteImportDTO recordToDonanteDTO(CSVRecord record) {
