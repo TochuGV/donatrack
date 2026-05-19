@@ -76,6 +76,15 @@ public class PersonaJuridica {
     this.mediosContacto.remove(medio);
   }
 
+  public void reemplazarMediosContacto(List<MedioContacto> medios) { // FIXME: Revisar si es mejor reemplazar todos los medios de contacto desde la importación o agregar los que no estaban.
+    if (medios == null || medios.isEmpty()) {
+      throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
+    }
+
+    this.mediosContacto.clear();
+    this.mediosContacto.addAll(medios);
+  }
+
   public List<Representante> obtenerRepresentantes() {
     return Collections.unmodifiableList(this.representantes);
   }
@@ -91,14 +100,5 @@ public class PersonaJuridica {
     }
 
     this.representantes.remove(representante);
-  }
-
-  public void reemplazarMediosContacto(List<MedioContacto> mediosContacto) {
-    if (mediosContacto == null || mediosContacto.isEmpty()) {
-      throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
-    }
-
-    this.mediosContacto.clear();
-    this.mediosContacto.addAll(mediosContacto);
   }
 }
