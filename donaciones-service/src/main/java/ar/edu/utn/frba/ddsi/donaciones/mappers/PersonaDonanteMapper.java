@@ -1,6 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.*;
@@ -32,14 +36,14 @@ public class PersonaDonanteMapper { // Su funcion es parsear DTOs a instancias d
     } else throw new IllegalArgumentException("Tipo de persona no reconocido: " + request.tipoPersona());
   }
 
-  public PersonaHumana toEntity(HumanaCreateRequestDTO request) {
+  public PersonaHumana toEntity(PersonaHumanaCreateRequestDTO request) {
     Documento documento = this.parsearDocumento(request.documento());
     MedioContacto[] contactos = this.parsearMediosContacto(request.contactos());
 
     return new PersonaHumana(request.nombre(), request.apellido(), documento, contactos);
   }
 
-  public PersonaJuridica toEntity(JuridicaCreateRequestDTO request) {
+  public PersonaJuridica toEntity(PersonaJuridicaCreateRequestDTO request) {
     Documento documento = this.parsearDocumento(request.documento());
     MedioContacto[] contactos = this.parsearMediosContacto(request.contactos());
 
@@ -70,14 +74,14 @@ public class PersonaDonanteMapper { // Su funcion es parsear DTOs a instancias d
     );
   }
 
-  public HumanaUpdateRequestDTO toHumanaUpdateDTO(DonanteImportDTO dto) {
+  public PersonaHumanaUpdateRequestDTO toHumanaUpdateDTO(DonanteImportDTO dto) {
     String[] nombreCompleto = this.separarNombreYApellido(dto.nombre());
 
-    return new HumanaUpdateRequestDTO(nombreCompleto[0], nombreCompleto[1], dto.contactos());
+    return new PersonaHumanaUpdateRequestDTO(nombreCompleto[0], nombreCompleto[1], dto.contactos());
   }
 
-  public JuridicaUpdateRequestDTO toJuridicaUpdateDTO(DonanteImportDTO dto) {
-    return new JuridicaUpdateRequestDTO(dto.nombre(), dto.contactos());
+  public PersonaJuridicaUpdateRequestDTO toJuridicaUpdateDTO(DonanteImportDTO dto) {
+    return new PersonaJuridicaUpdateRequestDTO(dto.nombre(), dto.contactos());
   }
 
   public MedioContacto[] parsearMediosContacto(List<MedioContactoDTO> contactos) {
