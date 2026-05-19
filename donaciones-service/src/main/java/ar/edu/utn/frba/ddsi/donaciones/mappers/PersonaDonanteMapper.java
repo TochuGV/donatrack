@@ -19,7 +19,7 @@ import java.util.List;
 @Component
 public class PersonaDonanteMapper { // Su funcion es parsear DTOs a instancias de objetos
 
-  public PersonaDonante toEntity(DonanteImportDTO request){
+  public PersonaDonante toEntity(DonanteImportDTO request) {
     Documento documento = this.parsearDocumento(request.documento());
     MedioContacto[] contactos = this.parsearMediosContacto(request.contactos());
 
@@ -29,11 +29,12 @@ public class PersonaDonanteMapper { // Su funcion es parsear DTOs a instancias d
       String apellido = nombreCompleto[1];
 
       return new PersonaHumana(nombre, apellido, documento, contactos);
-    } else if(request.tipoPersona().equals("JURIDICA")) {
+    } else if (request.tipoPersona().equals("JURIDICA")) {
       String razonSocial = request.nombre();
 
       return new PersonaJuridica(razonSocial, documento, contactos);
-    } else throw new IllegalArgumentException("Tipo de persona no reconocido: " + request.tipoPersona());
+    } else
+      throw new IllegalArgumentException("Tipo de persona no reconocido: " + request.tipoPersona());
   }
 
   public PersonaHumana toEntity(PersonaHumanaCreateRequestDTO request) {
@@ -57,7 +58,7 @@ public class PersonaDonanteMapper { // Su funcion es parsear DTOs a instancias d
     if (donante instanceof PersonaHumana h) {
       nombreAMostrar = h.getNombre() + " " + h.getApellido();
       contactoPrincipal = h.getMedioContactoPreferido().getValor();
-    } else if (donante instanceof PersonaJuridica j){
+    } else if (donante instanceof PersonaJuridica j) {
       nombreAMostrar = j.getRazonSocial();
       contactoPrincipal = j.getListaMediosContacto().getFirst().getValor();
       // Se toma el primer medio de contacto, se podría tomar uno al azar, pero el enunciado no menciona nada.
@@ -66,11 +67,11 @@ public class PersonaDonanteMapper { // Su funcion es parsear DTOs a instancias d
     }
 
     return new DonanteResponseDTO(
-            donante.getId(),
-            nombreAMostrar,
-            donante.getDocumento().getValor(),
-            contactoPrincipal,
-            (donante instanceof PersonaHumana) ? "HUMANA" : "JURÍDICA"
+        donante.getId(),
+        nombreAMostrar,
+        donante.getDocumento().getValor(),
+        contactoPrincipal,
+        (donante instanceof PersonaHumana) ? "HUMANA" : "JURÍDICA"
     );
   }
 
@@ -86,8 +87,8 @@ public class PersonaDonanteMapper { // Su funcion es parsear DTOs a instancias d
 
   public MedioContacto[] parsearMediosContacto(List<MedioContactoDTO> contactos) {
     return contactos.stream()
-            .map(c -> new MedioContacto(c.valor(), TipoMedioContacto.valueOf(c.tipo())))
-            .toArray(MedioContacto[]::new);
+        .map(c -> new MedioContacto(c.valor(), TipoMedioContacto.valueOf(c.tipo())))
+        .toArray(MedioContacto[]::new);
   }
 
   private Documento parsearDocumento(DocumentoDTO documento) {
