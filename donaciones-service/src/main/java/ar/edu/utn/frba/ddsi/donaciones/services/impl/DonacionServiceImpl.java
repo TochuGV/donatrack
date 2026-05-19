@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CambiarEstadoDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionRequest;
@@ -11,10 +12,13 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.LoteDeDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.Segmentador;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.LoteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.CategoriaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
+import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
+import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.SubcategoriaService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Service;
@@ -33,14 +37,18 @@ public class DonacionServiceImpl implements DonacionService {
   private final LoteRepository loteRepository;
   private final SubcategoriaService subcategoriaService;
   private final CategoriaService categoriaService;
+  private final PersonaJuridicaService personaJuridicaService;
+  private final PersonaHumanaService personaHumanaService;
 
-  public DonacionServiceImpl(DonacionRepository donacionRepository, Segmentador segmentador, DonacionMapper mapper, LoteRepository loteRepository, SubcategoriaService subcategoriaService, CategoriaService categoriaService) {
+  public DonacionServiceImpl(DonacionRepository donacionRepository, Segmentador segmentador, DonacionMapper mapper, LoteRepository loteRepository, SubcategoriaService subcategoriaService, CategoriaService categoriaService, PersonaJuridicaService personaJuridicaService, PersonaHumanaService personaHumanaService) {
     this.donacionRepository = donacionRepository;
     this.segmentador = segmentador;
     this.mapper = mapper;
     this.loteRepository = loteRepository;
     this.subcategoriaService = subcategoriaService;
     this.categoriaService = categoriaService;
+    this.personaHumanaService = personaHumanaService;
+    this.personaJuridicaService = personaJuridicaService;
   }
 
   @Override
@@ -59,16 +67,12 @@ public class DonacionServiceImpl implements DonacionService {
 
   private LoteDeDonacion construirLoteDeDonacion (LoteDeDonacionRequest request, List<ItemBien> items) {
     if(request.idDonanteHumano() != null){
-      //TODO: MAPEAR
-      //No hace falta mapear, en teoria devuelve el objeto
-      PersonaHumana donante = this.donanteService.buscarPorId(request.idDonanteHumano());
+      PersonaHumana donante = this.personaHumanaService.buscarPorId(request.idDonanteHumano());
       return new LoteDeDonacion(donante, request.descripcion(), items);
     }else{
-      //TODO: MAPEAR
-      ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica donante = this.donanteService.buscarPorId(request.idDonanteJuridico());
+      PersonaJuridica donante = this.personaJuridicaService.buscarPorId(request.idDonanteJuridico());
       return new LoteDeDonacion(donante, request.descripcion(), items);
     }
-    return null;
   }
 
   //estos metodos de aca se tendrian que pasar al mapper, el tema es que llaman a distintos services
@@ -111,8 +115,11 @@ public class DonacionServiceImpl implements DonacionService {
   }
 
   @Override
-  public DonacionResponse cambiarEstadoDonacionPorId(Long idDonacion, EstadoDonacion nuevoEstado, String motivo) {
-    return mapper.toResponse(donacionRepository.patchEstadoById(idDonacion, nuevoEstado).orElseThrow(IllegalArgumentException::new));
+  public DonacionResponse cambiarEstadoDonacionPorId(Long idDonacion, CambiarEstadoDonacionRequest request) {
+    this.donacionRepository.findById(idDonacion).orElseThrow(IllegalArgumentException::new);
+    DonacionSegmentada donacionModificada = this.donacionRepository.patchEstadoById(idDonacion, request.nuevoEstado(), request.motivo())
+        .orElseThrow(IllegalArgumentException::new);
+    return mapper.toResponse(donacionModificada);
   }
 
   @Override

@@ -34,7 +34,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     return this.mapper.toResponse(this.buscarPorId(id));
   }
 
-  private PersonaJuridica buscarPorId(Long id) {
+  public PersonaJuridica buscarPorId(Long id) {
     return this.repository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna persona juridica con el ID: " + id));
   }

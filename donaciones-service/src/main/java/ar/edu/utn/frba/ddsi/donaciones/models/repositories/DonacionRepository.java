@@ -11,7 +11,7 @@ public interface DonacionRepository {
   List<DonacionSegmentada> findAll();
   Optional<DonacionSegmentada> findById(Long idDonacion);
   //List<Donacion> findByIdDonante(Long idDonante);
-  Optional<DonacionSegmentada> patchEstadoById(Long idDonacion, EstadoDonacion nuevoEstado);
+  Optional<DonacionSegmentada> patchEstadoById(Long idDonacion, EstadoDonacion nuevoEstado, String motivo);
   DonacionSegmentada save(DonacionSegmentada donacionSegmentadaAGuardar);
   Optional<DonacionSegmentada>  deleteById(Long idDonacion);
   List<DonacionSegmentada> getAllFiltered(FiltrosDonacion filtros);

@@ -25,21 +25,24 @@ public class InMemoryDonacionRepository implements DonacionRepository {
 
   @Override
   public Optional<DonacionSegmentada> findById(Long idDonacionBuscada){
-    return donaciones.stream().filter(donacion -> donacion.getIdDonacion().equals(idDonacionBuscada)).findFirst();
+    return this.donaciones.stream().filter(donacion -> donacion.getIdDonacion().equals(idDonacionBuscada)).findFirst();
   }
-/*
-  @Override
-  public List<Donacion> findByIdDonante(Long idDonante) {
-    return donaciones.stream()
-        .filter(donacion -> donacion.getIdDonante().equals(idDonante))
-        .toList();
-    // Si no encuentra nada, devuelve una lista vacía [], y el que llama al método verifica con .isEmpty()
-  }
-*/
+
+  /*
+    @Override
+    public List<Donacion> findByIdDonante(Long idDonante) {
+      return donaciones.stream()
+          .filter(donacion -> donacion.getIdDonante().equals(idDonante))
+          .toList();
+      // Si no encuentra nada, devuelve una lista vacía [], y el que llama al método verifica con .isEmpty()
+    }
+  */
   @Override
   public DonacionSegmentada save(DonacionSegmentada nuevaDonacionSegmentada){
-    nuevaDonacionSegmentada.setIdDonacion(generadorId.siguiente());
-    donaciones.add(nuevaDonacionSegmentada);
+    if(nuevaDonacionSegmentada.getIdDonacion() != null) {
+      nuevaDonacionSegmentada.setIdDonacion(generadorId.siguiente());
+      donaciones.add(nuevaDonacionSegmentada);
+    }
     return nuevaDonacionSegmentada;
   }
 
@@ -57,7 +60,8 @@ public class InMemoryDonacionRepository implements DonacionRepository {
       donacionAModificar.get().cambiarEstado(nuevoEstado, motivo);
       return donacionAModificar;
     }
-    return null;
+
+    return Optional.empty();
   }
 
   @Override
@@ -78,7 +82,7 @@ public class InMemoryDonacionRepository implements DonacionRepository {
         .filter(d -> filtros.getIdDonante() == null ||
             d.obtenerIdDonante().equals(filtros.getIdDonante()))
         .filter(d -> filtros.getEstadoDonacion() == null ||
-            d.obtenerEstadoDonacion().getEstadoDonacion() == filtros.getEstadoDonacion())
+            d.estadoActual().getEstadoDonacion() == filtros.getEstadoDonacion())
         .filter(d -> filtros.getSubCategoria() == null ||
             d.getSubCategoria().equals(filtros.getSubCategoria()))
         .collect(toList());
