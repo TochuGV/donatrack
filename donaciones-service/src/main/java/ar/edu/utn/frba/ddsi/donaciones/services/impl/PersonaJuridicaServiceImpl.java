@@ -59,7 +59,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   }
 
   @Override
-  public void procesarDonanteImportado(PersonaJuridicaCreateRequestDTO request) {
+  public void procesarDonanteImportado(PersonaJuridicaCreateRequestDTO request) { // FIXME: Revisar si es mejor crear un DTO separado o utilizar el de creación.
     String email = request.contactos().stream()
             .filter(c -> c.tipo().equalsIgnoreCase("CORREO"))
             .map(MedioContactoDTO::valor)
