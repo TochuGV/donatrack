@@ -14,6 +14,7 @@ import java.util.List;
 @Getter
 @Setter
 public class PersonaJuridica {
+  private Long id;
   private String razonSocial;
   private Documento documento;
   private TipoPersonaJuridica tipo;

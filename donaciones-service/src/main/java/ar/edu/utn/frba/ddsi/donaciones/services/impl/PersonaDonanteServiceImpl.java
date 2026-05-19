@@ -1,5 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaDonanteMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.*;
@@ -36,14 +40,14 @@ public class PersonaDonanteServiceImpl implements PersonaDonanteService {
   // Averiguar si existe alguna forma de modularizar estos dos métodos siguientes.
 
   @Override
-  public DonanteResponseDTO crear(HumanaCreateRequestDTO request) {
+  public DonanteResponseDTO crear(PersonaHumanaCreateRequestDTO request) {
     PersonaHumana humana = this.mapper.toEntity(request);
     validarContactosUnicos(humana.getListaMediosContacto(), null); // ???
     return this.mapper.toResponse(this.repository.save(humana));
   }
 
   @Override
-  public DonanteResponseDTO crear(JuridicaCreateRequestDTO request) {
+  public DonanteResponseDTO crear(PersonaJuridicaCreateRequestDTO request) {
     PersonaJuridica juridica = this.mapper.toEntity(request);
     validarContactosUnicos(juridica.getListaMediosContacto(), null); // ???
     return this.mapper.toResponse(this.repository.save(juridica));
@@ -57,7 +61,7 @@ public class PersonaDonanteServiceImpl implements PersonaDonanteService {
   }
 
   @Override
-  public DonanteResponseDTO actualizarPorId(Long id, HumanaUpdateRequestDTO request) {
+  public DonanteResponseDTO actualizarPorId(Long id, PersonaHumanaUpdateRequestDTO request) {
     PersonaDonante donante = buscarPorId(id);
 
     if (!(donante instanceof PersonaHumana humana)) {
@@ -74,7 +78,7 @@ public class PersonaDonanteServiceImpl implements PersonaDonanteService {
   }
 
   @Override
-  public DonanteResponseDTO actualizarPorId(Long id, JuridicaUpdateRequestDTO request) {
+  public DonanteResponseDTO actualizarPorId(Long id, PersonaJuridicaUpdateRequestDTO request) {
     PersonaDonante donante = buscarPorId(id);
 
     if (!(donante instanceof PersonaJuridica juridica)) {
