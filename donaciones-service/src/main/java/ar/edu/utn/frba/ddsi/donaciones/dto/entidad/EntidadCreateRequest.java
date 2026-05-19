@@ -1,14 +1,12 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.entidad;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
-
-
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
 import java.util.List;
 
 public record EntidadCreateRequest(
     String razonSocial,
-    String direccion,
+    Direccion direccion,
     String telefono,
-    List<Representante> representantes
+    List<RepresentanteDTO> representantes
 ) {
 }

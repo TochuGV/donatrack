@@ -2,71 +2,87 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.constants.ColumnasCSV;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DonanteImportDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.Importacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.Importador;
 import ar.edu.utn.frba.ddsi.donaciones.services.ImportadorDonantesService;
-import ar.edu.utn.frba.ddsi.donaciones.services.PersonaDonanteService;
-import org.apache.commons.csv.CSVFormat;
+import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
+import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Service;
-import java.io.FileReader;
-import java.io.Reader;
 import java.util.List;
 
 @Service
 public class ImportadorDonantesServiceImpl implements ImportadorDonantesService {
 
-  private final PersonaDonanteService personaDonanteService;
+  private final PersonaHumanaService personaHumanaService;
+  private final PersonaJuridicaService personaJuridicaService;
+  private final Importador importador;
 
-  public ImportadorDonantesServiceImpl(PersonaDonanteService personaDonanteService) {
-    this.personaDonanteService = personaDonanteService;
+  public ImportadorDonantesServiceImpl(PersonaHumanaService personaHumanaService, PersonaJuridicaService personaJuridicaService, Importador importador) {
+    this.personaHumanaService = personaHumanaService;
+    this.personaJuridicaService = personaJuridicaService;
+    this.importador = importador;
   }
 
-  @Override // TODO: Esto iria en el dominio
-  public void importarDesdeRuta(String filePath) {   // reader básicamente es el encargado de leer el archivo en mi disco duro a partir de la ruta que le mando
-    try (Reader reader = new FileReader(filePath)) { // Iterable != List. Iterable es "lazy" no carga 20.000 filas de golpe y reviente la ram, está diseñado para ser recorrido de a poco con un for
-      Iterable<CSVRecord> records = CSVFormat.DEFAULT// Se crea una coleccion de filas con formato CSV, en donde cada columna se separa con una ','
-          .builder()                                 // Abre el "modo edición" con el patron builder para poder sumar más reglas y restricciones a la lectura de filas
-          .setHeader()                               // Indica que en la primera fila están los nombres de las columnas, cosas como Documento, Email, etc.
-          .setSkipHeaderRecord(true)                 // Al tomar la primera fila como titulos se indica que se debe ignorar la primera fila entonces
-          .build()                                   // Se cierra el "modo edicion" del patron builder y se "buildea" el objeto
-          .parse(reader);                            // Se parsea con el reader, utilizando las reglas establecidas previamente
+  @Override
+  public void importar(String filePath) {
+      Iterable<CSVRecord> records = importador.importarDesdeRuta(filePath);
+      Importacion importacion = new Importacion();
 
-      int numeroFila = 2;                            // Empieza en 2 porque la 1 es el encabezado
+      int numeroFila = 2; // Empieza en 2 porque la 1 es el encabezado
 
       for (CSVRecord record : records) {
         try {
-          DonanteImportDTO donanteDTO = this.recordToDonanteDTO(record); // De record a DTO // TODO: abstraer al service en otro metodo
-          personaDonanteService.procesarDonanteImportado(donanteDTO);    // El DTO sera procesado
+          this.procesarRecord(record);
+          importacion.registrarExito();
         }
         catch (Exception e) {
-          System.err.println("Error en la fila " + numeroFila + ": " + e.getMessage()); // No revienta si te avisa que fallo y te dice donde
+          System.err.println("Error en la fila " + numeroFila + ": " + e.getMessage());
+          importacion.registrarFallo();
         }
         numeroFila++;
       }
-    }
-    catch (Exception e) {
-      throw new RuntimeException("Error durante la importación de CSV.", e);
-    }
+
+      importador.registrarImportacion(importacion);
   }
 
-  private DonanteImportDTO recordToDonanteDTO(CSVRecord record) {
+  private void procesarRecord(CSVRecord record) {
     DocumentoDTO documento = new DocumentoDTO(
             record.get(ColumnasCSV.TIPO_DOC).trim().toUpperCase(),
             record.get(ColumnasCSV.DOCUMENTO).trim()
     );
 
     List<MedioContactoDTO> mediosContacto = List.of(
-            new MedioContactoDTO("WHATSAPP", record.get(ColumnasCSV.TELEFONO).trim()),
-            new MedioContactoDTO("CORREO", record.get(ColumnasCSV.EMAIL).trim()),
-            new MedioContactoDTO("SMS", record.get(ColumnasCSV.TELEFONO).trim())
+            new MedioContactoDTO("WHATSAPP", record.get(ColumnasCSV.TELEFONO).trim(), false),
+            new MedioContactoDTO("CORREO", record.get(ColumnasCSV.EMAIL).trim(), false),
+            new MedioContactoDTO("SMS", record.get(ColumnasCSV.TELEFONO).trim(), false)
     );
 
-    return new DonanteImportDTO(
-        record.get(ColumnasCSV.TIPO_PERSONA).trim().toUpperCase(),
-        record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL).trim(),
-        documento,
-        mediosContacto
-    );
+    if (record.get(ColumnasCSV.TIPO_PERSONA).trim().equalsIgnoreCase("HUMANA")) {
+      String[] nombreCompleto = this.separarNombreYApellido(record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL).trim());
+      String nombre = nombreCompleto[0];
+      String apellido = nombreCompleto[1];
+      PersonaHumanaCreateRequestDTO humanaCreateDTO = new PersonaHumanaCreateRequestDTO(
+              nombre,
+              apellido,
+              documento,
+              mediosContacto);
+      this.personaHumanaService.procesarDonanteImportado(humanaCreateDTO);
+    } else if (record.get(ColumnasCSV.TIPO_PERSONA).trim().equalsIgnoreCase("JURIDICA")) {
+      String razonSocial = record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL);
+      ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO juridicaCreateDTO = new ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO(
+              razonSocial,
+              documento,
+              mediosContacto);
+      this.personaJuridicaService.procesarDonanteImportado(juridicaCreateDTO);
+    }
   }
+
+  private String[] separarNombreYApellido(String nombreCompleto) { // TODO: SOLO ANDA CON 1 NOMBRE Y 1 APELLIDO
+    String[] partes = nombreCompleto.split("\\s+");
+    return new String[]{partes[0], partes[1]};
+  }
+
 }

@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.entidad.EntidadResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidad.EntidadUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiriaMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import org.springframework.stereotype.Service;
@@ -14,13 +15,12 @@ import java.util.List;
 @Service
 public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaService {
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepositorio;
-  // private final NecesidadServiceImpl necesidadService;
   private final EntidadBeneficiriaMapper entidadMapper;
 
   public EntidadBeneficiariaServiceImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepositorio,
-                                        NecesidadServiceImpl necesidadService, EntidadBeneficiriaMapper entidadMapper) {
+                                        EntidadBeneficiriaMapper entidadMapper) {
     this.entidadBeneficiariaRepositorio = entidadBeneficiariaRepositorio;
-    // this.necesidadService = necesidadService;
+
     this.entidadMapper = entidadMapper;
   }
 
@@ -31,7 +31,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
 
   @Override
   public EntidadResponseDTO findEntidadById(Long entidadId) {
-    return this.entidadMapper.toResponse(entidadBeneficiariaRepositorio.findEntidadById(entidadId));
+    return this.entidadMapper.toResponse(entidadBeneficiariaRepositorio.findById(entidadId));
   }
 
   @Override
@@ -41,64 +41,28 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     return this.entidadMapper.toResponse(entidad);
   }
 
+  // Para evitar hacer dos metodos parecidos, tanto para borrar representantes o para agregarlos
+  // decidimos que la lista de representantes de la entidad sea pisada por la nueva.
   @Override
   public EntidadResponseDTO updateEntidad(Long entidadId, EntidadUpdateRequest request) {
-    EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findEntidadById(entidadId);
-    if (request.representante() != null) {
-      entidad.agregarRepresentante(request.representante());
-      //TODO: crear request para eliminar representante
+    EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findById(entidadId);
+
+    if (request.representantes() != null) {
+      List<Representante> representantes = request.representantes().stream().map(this.entidadMapper::toEntity).toList();
+      entidad.reemplazarRepresentantes(representantes);
     }
+
     if (request.telefono() != null) {
       entidad.cambiarTelefono(request.telefono());
     }
+
     entidadBeneficiariaRepositorio.update(entidad);
     return this.entidadMapper.toResponse(entidad);
   }
 
   @Override
   public void deleteById(Long entidadId) {
-    EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findEntidadById(entidadId);
+    EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findById(entidadId);
     this.entidadBeneficiariaRepositorio.delete(entidad);
   }
-
-  //NECESIDADES
-
-  /*
-  @Override
-  public List<NecesidadResponseDTO> findAllNecesidades(Long entidadiD) {
-    EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findEntidadById(entidadiD);
-    return necesidadService.findAllNecesidades(entidad);
-  }
-
-  @Override
-  public NecesidadResponseDTO findNecesidadById(Long necesidadId, Long entidadiD) {
-    EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findEntidadById(entidadiD);
-    return necesidadService.findNecesidadById(necesidadId, entidad);
-  }
-
-  @Override
-  public NecesidadResponseDTO createNecesidad(NecesidadExtraordinariaCreateRequest request, Long entidadiD) {
-    EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findEntidadById(entidadiD);
-    return this.necesidadService.createNecesidad(request, entidad);
-  }
-
-  @Override
-  public NecesidadResponseDTO createNecesidad(NecesidadRecurrenteCreateRequest request, Long entidadiD) {
-    EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findEntidadById(entidadiD);
-    return this.necesidadService.createNecesidad(request, entidad);
-  }
-
-  @Override
-  public NecesidadResponseDTO updateNecesidad(Long necesidadId, Long entidadId, NecesidadUpdateRequest request) {
-    EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findEntidadById(entidadId);
-    return this.necesidadService.updateNecesidad(necesidadId, entidad, request);
-  }
-
-  @Override
-  public void deleteNecesidadById(Long necesidadId, Long entidadiD) {
-    EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findEntidadById(entidadiD);
-    this.necesidadService.deleteNecesidadById(necesidadId, entidad);
-  }
-*/
-
 }
