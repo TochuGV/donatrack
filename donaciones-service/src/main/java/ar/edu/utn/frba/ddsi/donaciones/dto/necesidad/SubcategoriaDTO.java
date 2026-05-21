@@ -1,8 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.necesidad;
 
-public record SubCategoriaDTO(
+public record SubcategoriaDTO(
     String nombre,
     CategoriaDTO categoria,
     Long subCategoriaId
-) {
-}
+) {}
