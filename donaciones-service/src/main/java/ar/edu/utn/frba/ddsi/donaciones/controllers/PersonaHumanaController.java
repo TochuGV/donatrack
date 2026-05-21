@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/donaciones-service/personas-humanas") // TODO: Se puede sacar '/donaciones-service' y configuarlo en 'application.properties' para no repetirlo en cada archivo. La línea sería 'server.servlet.context-path=/donaciones-service'.
+@RequestMapping("/personas-humanas")
 public class PersonaHumanaController {
   private final PersonaHumanaService service;
 
