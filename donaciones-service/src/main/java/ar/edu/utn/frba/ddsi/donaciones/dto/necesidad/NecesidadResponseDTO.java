@@ -4,7 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subca
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Periodo;
 
 public record NecesidadResponseDTO(
-    Long necesidadId,
+    Long id,
     Integer cantidadObjetivo,
     Subcategoria subcategoria,
     String descripcion,
