@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.Documento;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -73,34 +74,14 @@ public class PersonaHumana {
     return Period.between(this.fechaNacimiento, LocalDate.now()).getYears();
   }
 
-  private boolean esCorreoElectronico(MedioContacto medio) {
-    return medio.getTipo() == TipoMedioContacto.CORREO;
-  }
-
-  public void inicializarMediosContacto(List<MedioContacto> mediosContacto) {
-    mediosContacto.stream()
+  public void inicializarMediosContacto(List<MedioContacto> medios) {
+    medios.stream()
             .filter(this::esCorreoElectronico)
             .forEach(this::agregarMedioContacto);
 
-    mediosContacto.stream()
+    medios.stream()
             .filter(contacto -> !esCorreoElectronico(contacto))
             .forEach(this::agregarMedioContacto);
-  }
-
-  // FIXME: Puede ser que este método no sea necesario.
-  private boolean contieneAlMenosUnCorreoElectronico() {
-    return this.mediosContacto.stream().anyMatch(this::esCorreoElectronico);
-  }
-
-  // FIXME: Puede ser que este método no sea necesario.
-  // Esto está hecho por si se llega a modificar el archivo de importación masiva.
-  // Recibe todos los medios de contacto y filtra los que son correos electrónicos.
-  // Luego, obtiene el primero de ese listado y lo marca como predeterminado.
-  private MedioContacto obtenerMedioObligatorio() {
-    return this.mediosContacto.stream()
-            .filter(this::esCorreoElectronico)
-            .findFirst()
-            .orElseThrow(() -> new IllegalArgumentException("Es obligatorio proveer un correo electrónico en la importación."));
   }
 
   public List<MedioContacto> obtenerMediosContacto() {
@@ -136,5 +117,25 @@ public class PersonaHumana {
     this.mediosContacto.remove(medio);
 
     if (eraElPreferido) this.mediosContacto.getFirst().setEsPreferido(true);
+  }
+
+  private boolean esCorreoElectronico(MedioContacto medio) {
+    return medio.getTipo() == TipoMedioContacto.CORREO;
+  }
+
+  // FIXME: Puede ser que este método no sea necesario.
+  private boolean contieneAlMenosUnCorreoElectronico() {
+    return this.mediosContacto.stream().anyMatch(this::esCorreoElectronico);
+  }
+
+  // FIXME: Puede ser que este método no sea necesario.
+  // Esto está hecho por si se llega a modificar el archivo de importación masiva.
+  // Recibe todos los medios de contacto y filtra los que son correos electrónicos.
+  // Luego, obtiene el primero de ese listado y lo marca como predeterminado.
+  private MedioContacto obtenerMedioObligatorio() {
+    return this.mediosContacto.stream()
+            .filter(this::esCorreoElectronico)
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("Es obligatorio proveer un correo electrónico en la importación."));
   }
 }

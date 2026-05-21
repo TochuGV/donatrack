@@ -8,7 +8,6 @@ import java.util.List;
 public record PersonaJuridicaResponseDTO(
         Long id,
         String razonSocial,
-        String tipo,
         DocumentoDTO documento,
         List<MedioContactoDTO> contactos
 ){}

@@ -6,8 +6,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreate
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.Documento;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.TipoDocumento;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.Documento;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.TipoDocumento;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import org.springframework.stereotype.Component;
 
@@ -28,7 +28,6 @@ public class PersonaJuridicaMapper {
     return new PersonaJuridicaResponseDTO(
             persona.getId(),
             persona.getRazonSocial(),
-            persona.getTipo().name(), // 'name()' sirve para convertir un valor de un 'enum' a un texto plano.
             toDocumentoDTO(persona.getDocumento()),
             toMediosContactoDTO(persona.obtenerMediosContacto())
     );
@@ -44,7 +43,7 @@ public class PersonaJuridicaMapper {
     }
 
     return contactos.stream()
-            .map(dto -> new MedioContacto(dto.valor(), TipoMedioContacto.valueOf(dto.tipo()), dto.esPreferido()))
+            .map(dto -> new MedioContacto(dto.valor(), TipoMedioContacto.valueOf(dto.tipo()), false))
             .toList();
   }
 
@@ -54,7 +53,7 @@ public class PersonaJuridicaMapper {
 
   private List<MedioContactoDTO> toMediosContactoDTO(List<MedioContacto> contactos) {
     return contactos.stream()
-            .map(c -> new MedioContactoDTO(c.getTipo().name(), c.getValor(), c.isEsPreferido()))
+            .map(c -> new MedioContactoDTO(c.getTipo().name(), c.getValor()))
             .toList();
   }
 }

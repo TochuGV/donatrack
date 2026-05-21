@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequestDTO;
@@ -55,10 +55,10 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   }
 
   @Override
-  public void procesarDonanteImportado(PersonaHumanaCreateRequestDTO request) {
+  public void procesarDonanteImportado(PersonaHumanaCreateRequestDTO request) { // FIXME: Revisar si es mejor crear un DTO separado o utilizar el de creación.
     String email = request.contactos().stream()
             .filter(c -> c.tipo().equalsIgnoreCase("CORREO"))
-            .map(MedioContactoDTO::valor)
+            .map(MedioContactoHumanoDTO::valor)
             .findFirst()
             .orElse(null);
 
@@ -100,7 +100,7 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
     });
   }
 
-  private void actualizarContactos(PersonaHumana persona, List<MedioContactoDTO> contactosDTO, Long id) {
+  private void actualizarContactos(PersonaHumana persona, List<MedioContactoHumanoDTO> contactosDTO, Long id) {
     if (contactosDTO != null && !contactosDTO.isEmpty()) {
       List<MedioContacto> nuevosContactos = this.mapper.toMediosContacto(contactosDTO);
       this.validarContactosUnicos(nuevosContactos, id);

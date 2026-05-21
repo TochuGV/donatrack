@@ -3,7 +3,9 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 import ar.edu.utn.frba.ddsi.donaciones.constants.ColumnasCSV;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.Importacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.Importador;
 import ar.edu.utn.frba.ddsi.donaciones.services.ImportadorDonantesService;
@@ -54,10 +56,10 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
             record.get(ColumnasCSV.DOCUMENTO).trim()
     );
 
-    List<MedioContactoDTO> mediosContacto = List.of(
-            new MedioContactoDTO("WHATSAPP", record.get(ColumnasCSV.TELEFONO).trim(), false),
-            new MedioContactoDTO("CORREO", record.get(ColumnasCSV.EMAIL).trim(), false),
-            new MedioContactoDTO("SMS", record.get(ColumnasCSV.TELEFONO).trim(), false)
+    List<MedioContactoHumanoDTO> contactosHumanos = List.of(
+            new MedioContactoHumanoDTO("WHATSAPP", record.get(ColumnasCSV.TELEFONO).trim(), false),
+            new MedioContactoHumanoDTO("CORREO", record.get(ColumnasCSV.EMAIL).trim(), false),
+            new MedioContactoHumanoDTO("SMS", record.get(ColumnasCSV.TELEFONO).trim(), false)
     );
 
     if (record.get(ColumnasCSV.TIPO_PERSONA).trim().equalsIgnoreCase("HUMANA")) {
@@ -68,14 +70,21 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
               nombre,
               apellido,
               documento,
-              mediosContacto);
+              contactosHumanos);
       this.personaHumanaService.procesarDonanteImportado(humanaCreateDTO);
     } else if (record.get(ColumnasCSV.TIPO_PERSONA).trim().equalsIgnoreCase("JURIDICA")) {
       String razonSocial = record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL);
-      ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO juridicaCreateDTO = new ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO(
+
+      List<MedioContactoDTO> contactosJuridicos = List.of(
+              new MedioContactoDTO("WHATSAPP", record.get(ColumnasCSV.TELEFONO).trim()),
+              new MedioContactoDTO("CORREO", record.get(ColumnasCSV.EMAIL).trim()),
+              new MedioContactoDTO("SMS", record.get(ColumnasCSV.TELEFONO).trim())
+      );
+
+      PersonaJuridicaCreateRequestDTO juridicaCreateDTO = new PersonaJuridicaCreateRequestDTO(
               razonSocial,
               documento,
-              mediosContacto);
+              contactosJuridicos);
       this.personaJuridicaService.procesarDonanteImportado(juridicaCreateDTO);
     }
   }
@@ -84,5 +93,6 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
     String[] partes = nombreCompleto.split("\\s+");
     return new String[]{partes[0], partes[1]};
   }
-
 }
+
+// TODO: Ver si es buena idea crear 'procesarPersonaHumana' y 'procesarPersonaJuridica' por separado y no usar 'if/else' gigante. Se podría utilizar un mapa.
