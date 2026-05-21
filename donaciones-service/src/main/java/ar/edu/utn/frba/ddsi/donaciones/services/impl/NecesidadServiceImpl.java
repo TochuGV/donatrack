@@ -4,6 +4,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.NecesidadesMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
@@ -26,32 +28,28 @@ public class NecesidadServiceImpl implements NecesidadService {
 
   @Override
   public List<NecesidadResponseDTO> findAll() {
-    return null;
-    //return necesidadRepository.findAll();
+    return necesidadRepository.findAll().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
-  public NecesidadResponseDTO findById(Long id) {
-    return null;
-    //return this.mapper.toResponse(necesidadRepository.findById(necesidadId));
+  public NecesidadResponseDTO findById(Long necesidadId) {
+    return mapper.toResponse(necesidadRepository.findById(necesidadId).orElseThrow(IllegalArgumentException::new));
   }
 
   @Override
   public NecesidadResponseDTO create(NecesidadCreateRequestDTO request) {
-    return null;
-    /*
+
     EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findById(request.entidadId());
     Necesidad necesidad = this.mapper.toEntity(request, entidad);
     this.necesidadRepository.save(necesidad);
     return this.mapper.toResponse(necesidad);
-    */
+
   }
 
   @Override
-  public NecesidadResponseDTO update(Long id, NecesidadUpdateRequestDTO request) {
-    return null;
-    /*
-    Necesidad necesidad = necesidadRepository.findById(necesidadId);
+  public NecesidadResponseDTO update(Long necesidadId, NecesidadUpdateRequestDTO request) {
+
+    Necesidad necesidad = necesidadRepository.findById(necesidadId).orElseThrow(IllegalArgumentException::new);
     if (request.descripcion() != null) {
       necesidad.cambiarDescripcion(request.descripcion());
     }
@@ -64,14 +62,15 @@ public class NecesidadServiceImpl implements NecesidadService {
       necesidad.cambiarCantidadObjetivo(request.cantidadObjetivo());
     }
 
-    necesidadRepository.update(necesidad);
+    necesidadRepository.save(necesidad);
     return this.mapper.toResponse(necesidad);
-    */
+
   }
 
   @Override
   public void delete(Long id) {
-    //necesidadRepository.delete(necesidadId, entidadId);
+    Necesidad necesidad = necesidadRepository.findById(id).orElseThrow(IllegalArgumentException::new);
+    this.necesidadRepository.delete(necesidad.getNecesidadId());
   }
 
 }

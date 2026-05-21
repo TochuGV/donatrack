@@ -3,7 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.mappers;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.CategoriaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.SubcategoriaDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.SubCategoriaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
@@ -36,7 +36,7 @@ public class NecesidadesMapper {
     );
   }
 
-  public Subcategoria toEntity(SubcategoriaDTO request) {
+  public Subcategoria toEntity(SubCategoriaDTO request) {
     Categoria categoria = this.toEntity(request.categoria());
     return new Subcategoria(
         request.nombre(),

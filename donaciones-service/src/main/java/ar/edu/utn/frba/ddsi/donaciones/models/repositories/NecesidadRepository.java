@@ -9,5 +9,5 @@ public interface NecesidadRepository {
   List<Necesidad> findAll();
   Optional<Necesidad> findById(Long id);
   Necesidad save(Necesidad necesidad);
-  void delete(Long id);
+  Optional<Necesidad> delete(Long id);
 }
