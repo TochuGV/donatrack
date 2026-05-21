@@ -13,7 +13,7 @@ public class CorreoReal implements CanalNotificacion {
   private final String emailOrigen = "no-reply@donatrack.com"; // TODO: mover al .env, ¿quiza?
 
   @Override
-  public void contactar(Notificacion notificacion){
+  public String contactar(Notificacion notificacion){
     try {
       Email from = new Email(emailOrigen);
 
@@ -33,14 +33,13 @@ public class CorreoReal implements CanalNotificacion {
 
       Response response = sg.api(request);
 
-      if (response.getStatusCode() >= 200 && response.getStatusCode() < 300) { // TODO: posiblemente esto sea tratado de otra forma, no me gusta
-        notificacion.marcarComoCompletada();
+      if (response.getStatusCode() >= 200 && response.getStatusCode() < 300) {
+        return null;
       } else {
-        notificacion.marcarComoFallida("Error en la API de SendGrid. Status: " + response.getStatusCode());
+        return "Error en la API de SendGrid. Status: " + response.getStatusCode();
       }
-
-    } catch (IOException e) { // TODO: posiblemente esto cambie, nose como vamos a terminar manejando los errores
-      notificacion.marcarComoFallida("Excepción al intentar contactar a la API: " + e.getMessage());
+    } catch (IOException e) {
+      return "Excepción al intentar contactar a la API: " + e.getMessage();
     }
   }
 }

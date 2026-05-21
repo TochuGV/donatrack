@@ -17,23 +17,21 @@ public class SMSReal implements CanalNotificacion {
   }
 
   @Override
-  public void contactar(Notificacion notificacion) {
+  public String contactar(Notificacion notificacion) {
     try {
       PhoneNumber to = new PhoneNumber(notificacion.getDestinatario().getMedioContacto().getValor());
       PhoneNumber from = new PhoneNumber(numeroOrigen);
-
       Message message = Message.creator(to, from, notificacion.getMensaje()).create();
 
       if (message.getSid() != null) {
-        notificacion.marcarComoCompletada();
+        return null;
       } else {
-        notificacion.marcarComoFallida("Error desconocido al encolar el SMS en Twilio.");
+        return "Error desconocido al encolar el SMS en Twilio.";
       }
-
-    } catch (ApiException e) {// TODO: posiblemente esto cambie, nose como vamos a terminar manejando los errores
-      notificacion.marcarComoFallida("Error en la API de Twilio: " + e.getMessage());
-    } catch (Exception e) {// TODO: posiblemente esto cambie, nose como vamos a terminar manejando los errores
-      notificacion.marcarComoFallida("Excepción inesperada: " + e.getMessage());
+    } catch (ApiException e) {
+      return "Error en la API de Twilio: " + e.getMessage();
+    } catch (Exception e) {
+      return "Excepción inesperada: " + e.getMessage();
     }
   }
 }

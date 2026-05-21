@@ -20,14 +20,17 @@ public class Notificador {
 
     try {
       CanalNotificacion canalNotificacion = obtenerCanalNotificacion(destinatario.getMedioContacto().getTipo());
-      canalNotificacion.contactar(notificacion);
+      String motivoFalla = canalNotificacion.contactar(notificacion);
 
-      // TODO: aca como esta simulado no deberia de fallar nunca, pero en un futuro habra un condicional.
-      notificacion.marcarComoCompletada();
+      if (motivoFalla == null) {
+        notificacion.marcarComoCompletada();
+      } else {
+        notificacion.marcarComoFallida(motivoFalla);
+      }
 
     } catch (Exception error) {
-      notificacion.marcarComoFallida(error.toString());
-      System.err.println("Error al notificar: " + error.getMessage());
+      notificacion.marcarComoFallida("Error interno inesperado: " + error.getMessage());
+      System.err.println("Error interno al notificar: " + error.getMessage());
     }
   }
   // TODO: luego la notificacion se deberia guardar para que perdure en el tiempo
