@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidad.EntidadCreateRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidad.EntidadResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidad.RepresentanteDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponseDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
@@ -13,8 +13,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class EntidadBeneficiriaMapper {
-  public EntidadResponseDTO toResponse(EntidadBeneficiaria entidad) {
-    return new EntidadResponseDTO(
+  public EntidadBeneficiariaResponseDTO toResponse(EntidadBeneficiaria entidad) {
+    return new EntidadBeneficiariaResponseDTO(
         entidad.getEntidadId(),
         entidad.getRazonSocial(),
         entidad.getDireccion(),
@@ -24,7 +24,7 @@ public class EntidadBeneficiriaMapper {
   }
 
 
-  public EntidadBeneficiaria toEntity(EntidadCreateRequest request) {
+  public EntidadBeneficiaria toEntity(EntidadBeneficiariaCreateRequestDTO request) {
     if (request.representantes() == null) {
       throw new IllegalArgumentException("Necesita agregar si o si un representante");
     }
@@ -55,7 +55,7 @@ public class EntidadBeneficiriaMapper {
     return new MedioContacto(
         request.valor(),
         TipoMedioContacto.valueOf(request.tipo().toUpperCase()),
-        request.esPreferido()
+        false
     );
   }
 }

@@ -1,9 +1,9 @@
-package ar.edu.utn.frba.ddsi.donaciones.dto.entidad;
+package ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
 import java.util.List;
 
-public record EntidadCreateRequest(
+public record EntidadBeneficiariaCreateRequestDTO(
     String razonSocial,
     Direccion direccion,
     String telefono,
