@@ -28,7 +28,6 @@ public class PersonaJuridicaMapper {
     return new PersonaJuridicaResponseDTO(
             persona.getId(),
             persona.getRazonSocial(),
-            persona.getTipo().name(), // 'name()' sirve para convertir un valor de un 'enum' a un texto plano.
             toDocumentoDTO(persona.getDocumento()),
             toMediosContactoDTO(persona.obtenerMediosContacto())
     );
@@ -44,7 +43,7 @@ public class PersonaJuridicaMapper {
     }
 
     return contactos.stream()
-            .map(dto -> new MedioContacto(dto.valor(), TipoMedioContacto.valueOf(dto.tipo()), dto.esPreferido()))
+            .map(dto -> new MedioContacto(dto.valor(), TipoMedioContacto.valueOf(dto.tipo()), false))
             .toList();
   }
 
@@ -54,7 +53,7 @@ public class PersonaJuridicaMapper {
 
   private List<MedioContactoDTO> toMediosContactoDTO(List<MedioContacto> contactos) {
     return contactos.stream()
-            .map(c -> new MedioContactoDTO(c.getTipo().name(), c.getValor(), c.isEsPreferido()))
+            .map(c -> new MedioContactoDTO(c.getTipo().name(), c.getValor()))
             .toList();
   }
 }

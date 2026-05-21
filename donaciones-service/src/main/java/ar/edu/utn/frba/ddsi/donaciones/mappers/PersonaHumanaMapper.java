@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
@@ -39,7 +39,7 @@ public class PersonaHumanaMapper {
     return new Documento(TipoDocumento.valueOf(dto.tipo()), dto.numero());
   }
 
-  public List<MedioContacto> toMediosContacto(List<MedioContactoDTO> contactos) { // TODO: Revisar que este método sea público, ya que se necesita para actualizar los medios de contacto.
+  public List<MedioContacto> toMediosContacto(List<MedioContactoHumanoDTO> contactos) { // TODO: Revisar que este método sea público, ya que se necesita para actualizar los medios de contacto.
     if (contactos == null || contactos.isEmpty()) {
       return new ArrayList<>();
     }
@@ -53,9 +53,9 @@ public class PersonaHumanaMapper {
     return new DocumentoDTO(documento.getTipo().name(), documento.getValor());
   }
 
-  private List<MedioContactoDTO> toMediosContactoDTO(List<MedioContacto> contactos) {
+  private List<MedioContactoHumanoDTO> toMediosContactoDTO(List<MedioContacto> contactos) {
     return contactos.stream()
-            .map(c -> new MedioContactoDTO(c.getTipo().name(), c.getValor(), c.isEsPreferido()))
+            .map(c -> new MedioContactoHumanoDTO(c.getTipo().name(), c.getValor(), c.isEsPreferido()))
             .toList();
   }
 }

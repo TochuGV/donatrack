@@ -242,7 +242,6 @@ PersonaHumana --> Documento
 PersonaHumana --> Genero
 PersonaHumana --> Direccion
 PersonaHumana --> "*" MedioContacto
-PersonaHumana --> MedioContacto
 
 PersonaJuridica --> Documento
 PersonaJuridica --> TipoPersonaJuridica

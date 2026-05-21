@@ -5,7 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJu
 
 import java.util.List;
 import java.util.Optional;
-// TODO: Cambiar la ubicación de 'Documento' y 'TipoDocumento'
+
 public interface PersonaJuridicaRepository {
   List<PersonaJuridica> findAll();
   Optional<PersonaJuridica> findById(Long id);

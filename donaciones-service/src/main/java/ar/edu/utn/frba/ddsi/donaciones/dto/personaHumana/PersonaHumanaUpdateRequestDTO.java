@@ -7,5 +7,5 @@ import java.util.List;
 public record PersonaHumanaUpdateRequestDTO(
           String nombre,
           String apellido,
-          List<MedioContactoDTO> contactos
+          List<MedioContactoHumanoDTO> contactos
 ) {}
