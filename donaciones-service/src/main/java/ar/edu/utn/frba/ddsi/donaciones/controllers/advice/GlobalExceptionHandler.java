@@ -30,6 +30,7 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ErrorResponseDTO> handleUnexpected(Exception ex) {
+    ex.printStackTrace();
     return build(HttpStatus.INTERNAL_SERVER_ERROR, "internal_server", "Something went wrong!");
   }
 
