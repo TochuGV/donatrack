@@ -4,6 +4,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiar
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiriaMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import org.springframework.stereotype.Service;
@@ -24,33 +26,27 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
 
   @Override
   public List<EntidadBeneficiariaResponseDTO> findAll() {
-    return null;
-    //return entidadBeneficiariaRepositorio.findAll().stream().map(this.entidadMapper::toResponse).toList();
+    return entidadBeneficiariaRepositorio.findAll().stream().map(this.entidadMapper::toResponse).toList();
   }
 
   @Override
   public EntidadBeneficiariaResponseDTO findById(Long id) {
-    return null;
-    //return this.entidadMapper.toResponse(entidadBeneficiariaRepositorio.findById(id));
+    return this.entidadMapper.toResponse(buscarPorId(id));
   }
 
   @Override
   public EntidadBeneficiariaResponseDTO create(EntidadBeneficiariaCreateRequestDTO request) {
-    return null;
-    /*
     EntidadBeneficiaria entidad = this.entidadMapper.toEntity(request);
     entidadBeneficiariaRepositorio.save(entidad);
     return this.entidadMapper.toResponse(entidad);
-    */
   }
 
   // Para evitar hacer dos metodos parecidos, tanto para borrar representantes o para agregarlos
   // decidimos que la lista de representantes de la entidad sea pisada por la nueva.
   @Override
   public EntidadBeneficiariaResponseDTO update(Long entidadId, EntidadBeneficiariaUpdateRequestDTO request) {
-    return null;
-    /*
-    EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findById(entidadId);
+
+    EntidadBeneficiaria entidad = this.buscarPorId(entidadId);
 
     if (request.representantes() != null) {
       List<Representante> representantes = request.representantes().stream().map(this.entidadMapper::toEntity).toList();
@@ -61,16 +57,25 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
       entidad.cambiarTelefono(request.telefono());
     }
 
-    entidadBeneficiariaRepositorio.update(entidad);
+    entidadBeneficiariaRepositorio.save(entidad);
     return this.entidadMapper.toResponse(entidad);
-    */
+
   }
+
+
+  //  sin este metodo no puedo buscar en el repo, porque findById del repo me puede no retornar nada
+  //  y aca se tira la excepcion en ese caso
+  public EntidadBeneficiaria buscarPorId(Long id) {
+    return this.entidadBeneficiariaRepositorio.findById(id)
+        .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna Entidad con el ID: " + id));
+  }
+
 
   @Override
   public void delete(Long id) {
-    /*
-    EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findById(entidadId);
-    this.entidadBeneficiariaRepositorio.delete(entidad);
-    */
+
+    EntidadBeneficiaria entidad = this.buscarPorId(id);
+    this.entidadBeneficiariaRepositorio.delete(entidad.getEntidadId());
+
   }
 }

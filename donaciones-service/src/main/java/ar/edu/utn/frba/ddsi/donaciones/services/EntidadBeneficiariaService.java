@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiar
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequestDTO;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import java.util.List;
 
 public interface EntidadBeneficiariaService {
@@ -11,5 +12,6 @@ public interface EntidadBeneficiariaService {
   EntidadBeneficiariaResponseDTO findById(Long id);
   EntidadBeneficiariaResponseDTO create(EntidadBeneficiariaCreateRequestDTO request);
   EntidadBeneficiariaResponseDTO update(Long id, EntidadBeneficiariaUpdateRequestDTO request);
+  EntidadBeneficiaria buscarPorId(Long id);
   void delete(Long id);
 }
