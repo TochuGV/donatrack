@@ -9,5 +9,5 @@ public interface EntidadBeneficiariaRepository {
   List<EntidadBeneficiaria> findAll();
   Optional<EntidadBeneficiaria> findById(Long id);
   EntidadBeneficiaria save(EntidadBeneficiaria entidad);
-  Optional<EntidadBeneficiaria> delete(Long idEntidad);
+  void delete(EntidadBeneficiaria entidad);
 }

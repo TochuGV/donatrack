@@ -35,13 +35,7 @@ public class InMemoryEntidadBeneficiariaRepository implements EntidadBeneficiari
   }
   
   @Override
-  public Optional<EntidadBeneficiaria> delete(Long idEntidad) {
-    Optional<EntidadBeneficiaria> entidadABorrar = this.findById(idEntidad);
-
-    if (entidadABorrar.isPresent()) {
-      entidades.removeIf(entidad -> entidad.getEntidadId().equals(idEntidad));
-      return entidadABorrar;
-    }
-    return Optional.empty();
+  public void delete(EntidadBeneficiaria entidad) {
+    entidades.removeIf(c -> c.getEntidadId().equals(entidad.getEntidadId()));
   }
 }

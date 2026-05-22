@@ -75,7 +75,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   public void delete(Long id) {
 
     EntidadBeneficiaria entidad = this.buscarPorId(id);
-    this.entidadBeneficiariaRepositorio.delete(entidad.getEntidadId());
+    this.entidadBeneficiariaRepositorio.delete(entidad);
 
   }
 }
