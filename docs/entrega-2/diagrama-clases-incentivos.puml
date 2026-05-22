@@ -1,8 +1,111 @@
 @startuml
 'https://plantuml.com/class-diagram
 
-class Donante {
-    - categoría: Categoría
+class Donacion {
+    - fecha: LocalDate
+    - cantidadBienes: Integer
+    - categoría: String // Ver si es el mejor nombre
+    - exitosa: boolean
 }
+
+class Mision {
+    - nombre: String
+    - tipo: TipoMision
+    - cantidadRequerida: Integer
+}
+
+enum TipoMision {
+    RACHA
+    COMPLETITUD
+    HABIL_DONADOR
+    DONACIONES_EXITOSAS
+}
+
+class Categoria {
+    - nombre: String
+    - misiones: List<Mision>
+
+    + obtenerPrimeraMision(): Mision
+    + obtenerSiguienteMision(misionActual: Mision): Mision
+}
+
+class Mapa {
+    - categorias: List<Categoria>
+
+    + obtenerCategoriaInicial(): Categoria
+    + obtenerSiguienteCategoria(categoriaActual: Categoria): Categoria
+}
+
+interface ProgresoMision {
+    + procesar(donacion: Donacion): void
+}
+
+class ProgresoRacha {
+    - mision: Mision
+    - cumplida: boolean
+    - mesesAcumulados: Integer
+    - ultimaFechaDonacion: LocalDate
+
+    + procesar(donacion: Donacion): void
+    - esMesConsecutivo(fechaAnterior: LocalDate, fechaActual: LocalDate): boolean
+    - seRompioLaRacha(fechaAnterior: LocalDate, fechaActual: LocalDate): boolean
+}
+
+class ProgresoCompletitud {
+    - mision: Mision
+    - cumplida: boolean
+    - categoriasDonadas: Set<String>
+
+    + procesar(donacion: Donacion): void
+}
+
+class ProgresoHabilDonador {
+    - mision: Mision
+    - cumplida: boolean
+
+    + procesar(donacion: Donacion): void
+}
+
+class ProgresoDonacionesExitosas {
+    - mision: Mision
+    - cumplida: boolean
+    - cantidadDonacionesExitosas: Integer
+
+    + procesar(donacion: Donacion): void
+}
+
+class ProgresoFactory {
+    - crear(mision: Mision): ProgresoMision
+}
+
+class Donante {
+    - categoríaActual: Categoria
+    - misionActual: ProgresoMision
+    - misionesCompletadas: List<Mision>
+
+    + inicializarMapa(mapa: Mapa): void
+    + registrarDonacion(donacion: Donacion, mapa: Mapa): void
+    + avanzar(mapa: Mapa): void
+    + ascenderDeCategoria(mapa: Mapa): void
+}
+
+Mision --> TipoMision
+Categoria --> "*" Mision
+Mapa --> "*" Categoria
+ProgresoMision ..> Donacion
+
+ProgresoRacha ..|> ProgresoMision
+ProgresoCompletitud ..|> ProgresoMision
+ProgresoHabilDonador ..|> ProgresoMision
+ProgresoDonacionesExitosas ..|> ProgresoMision
+
+ProgresoFactory ..> Mision
+ProgresoFactory ..> ProgresoMision
+
+Donante --> Categoria
+Donante --> ProgresoMision
+Donante --> "*" Mision
+Donante ..> Donacion
+Donante ..> Mapa
 
 @enduml
