@@ -42,11 +42,15 @@ public class NecesidadServiceImpl implements NecesidadService {
   @Override
   public NecesidadResponseDTO create(NecesidadCreateRequestDTO request) {
 
+   // Necesidad necesidad = necesidadRepository.findById();
+
+    /*
     EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findById(request.entidadId());
     Necesidad necesidad = this.mapper.toEntity(request, entidad);
     this.necesidadRepository.save(necesidad);
     return this.mapper.toResponse(necesidad);
-
+    */
+    return null;
   }
 
   @Override

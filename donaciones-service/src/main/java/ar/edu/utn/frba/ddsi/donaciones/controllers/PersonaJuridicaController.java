@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/donaciones-service/personas-juridicas")
+@RequestMapping("/personas-juridicas")
 public class PersonaJuridicaController {
   private final PersonaJuridicaService service;
 
