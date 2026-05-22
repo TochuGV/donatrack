@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.Entid
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
+import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
 import org.springframework.stereotype.Service;
 
@@ -16,14 +17,16 @@ import java.util.List;
 @Service
 public class NecesidadServiceImpl implements NecesidadService {
   private final NecesidadesMapper mapper;
-  private final EntidadBeneficiariaRepository entidadBeneficiariaRepositorio;
+  //private final EntidadBeneficiariaRepository entidadBeneficiariaRepositorio;
   private final NecesidadRepository necesidadRepository;
+  private final EntidadBeneficiariaService entidadBeneficiariaService;
 
   public NecesidadServiceImpl(NecesidadesMapper mapper, EntidadBeneficiariaRepository entidadBeneficiariaRepositorio,
-                              NecesidadRepository necesidadRepository) {
+                              NecesidadRepository necesidadRepository, EntidadBeneficiariaService entidadBeneficiariaService) {
     this.mapper = mapper;
-    this.entidadBeneficiariaRepositorio = entidadBeneficiariaRepositorio;
+    //this.entidadBeneficiariaRepositorio = entidadBeneficiariaRepositorio;
     this.necesidadRepository = necesidadRepository;
+    this.entidadBeneficiariaService = entidadBeneficiariaService;
   }
 
   @Override
@@ -70,7 +73,7 @@ public class NecesidadServiceImpl implements NecesidadService {
   @Override
   public void delete(Long id) {
     Necesidad necesidad = necesidadRepository.findById(id).orElseThrow(IllegalArgumentException::new);
-    this.necesidadRepository.delete(necesidad.getNecesidadId());
+    this.necesidadRepository.delete(necesidad);
   }
 
 }

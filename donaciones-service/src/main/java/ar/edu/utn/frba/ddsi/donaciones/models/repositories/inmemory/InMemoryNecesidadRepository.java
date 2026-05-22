@@ -38,15 +38,9 @@ public class InMemoryNecesidadRepository implements NecesidadRepository {
   }
 
   @Override
-  public Optional<Necesidad> delete(Long id) {
+  public void delete(Necesidad necesidad) {
 
-    Optional<Necesidad> necesidadABorrar = this.findById(id);
-
-    if (necesidadABorrar.isPresent()) {
-      necesidades.removeIf(necesidad -> necesidad.getNecesidadId().equals(id));
-      return necesidadABorrar;
-    }
-    return Optional.empty();
+    necesidades.removeIf(c -> c.getNecesidadId().equals(necesidad.getNecesidadId()));
 
   }
 }
