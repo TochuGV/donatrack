@@ -1,6 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
@@ -50,6 +53,8 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   public LoteDeDonacionResponse registrarCarga(LoteDeDonacionRequest request) {
+    this.validateCreateRequest(request);
+
     List<ItemBien> items = construirItems(request.bienes());
     LoteDeDonacion loteDeDonacion = construirLoteDeDonacion(request, items);
 
@@ -113,6 +118,8 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   public DonacionResponse cambiarEstadoDonacionPorId(Long idDonacion, CambiarEstadoDonacionRequest request) {
+    this.validateUpdateRequest(request);
+
     this.donacionRepository.findById(idDonacion).orElseThrow(IllegalArgumentException::new);
     DonacionSegmentada donacionModificada = this.donacionRepository.patchEstadoById(idDonacion, request.nuevoEstado(), request.motivo())
         .orElseThrow(IllegalArgumentException::new);
@@ -133,5 +140,18 @@ public class DonacionServiceImpl implements DonacionService {
   public List<DonacionResponse> getAllFilteredDonaciones(FiltrosDonacion filtros) {
     //return donacionRepository.getAllFiltered(filtros).stream().map(donacionSegmentada -> this.mapper.toResponse(donacionSegmentada)).toList();
     return donacionRepository.getAllFiltered(filtros).stream().map(this.mapper::toResponse).toList();
+  }
+
+  private void validateCreateRequest(LoteDeDonacionRequest request) {
+    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
+    if (request.descripcion() == null || request.descripcion().isBlank()) throw new BusinessException("La razón social es obligatoria");
+    if (request.idDonanteHumano() == null && request.idDonanteJuridico() == null) throw new BusinessException("El ID del donante es obligatorio.");
+    if (request.bienes() == null || request.bienes().isEmpty()) throw new BusinessException("Debe proporcionar al menos un item bien.");
+  }
+
+  private void validateUpdateRequest(CambiarEstadoDonacionRequest request) {
+    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
+    if (request.nuevoEstado() == null) throw new BusinessException("El nuevo estado es obligatorio.");
+    if (request.motivo() == null || request.motivo().isBlank()) throw new BusinessException("Debe proporcionar un motivo para el cambio.");
   }
 }
