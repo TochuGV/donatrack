@@ -12,6 +12,5 @@ public interface EntidadBeneficiariaService {
   EntidadBeneficiariaResponseDTO findById(Long id);
   EntidadBeneficiariaResponseDTO create(EntidadBeneficiariaCreateRequestDTO request);
   EntidadBeneficiariaResponseDTO update(Long id, EntidadBeneficiariaUpdateRequestDTO request);
-  EntidadBeneficiaria buscarPorId(Long id);
   void delete(Long id);
 }

@@ -11,11 +11,11 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import org.springframework.stereotype.Component;
 
 @Component
-public class NecesidadesMapper {
+public class NecesidadMapper {
   public NecesidadResponseDTO toResponse(Necesidad necesidad) {
 
     return new NecesidadResponseDTO(
-        necesidad.getNecesidadId(),
+        necesidad.getId(),
         necesidad.getCantidadObjetivo(),
         necesidad.getSubCategoria(),
         necesidad.getDescripcion(),

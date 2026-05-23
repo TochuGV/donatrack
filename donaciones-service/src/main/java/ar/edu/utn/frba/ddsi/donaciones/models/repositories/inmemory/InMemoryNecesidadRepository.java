@@ -16,30 +16,25 @@ public class InMemoryNecesidadRepository implements NecesidadRepository {
 
   @Override
   public List<Necesidad> findAll() {
-
     return new ArrayList<>(necesidades);
   }
 
   @Override
   public Optional<Necesidad> findById(Long id) {
-
-    return necesidades.stream().filter(necesidad -> necesidad.getNecesidadId().equals(id)).findFirst();
+    return necesidades.stream().filter(necesidad -> necesidad.getId().equals(id)).findFirst();
   }
 
   @Override
-  public Necesidad save(Necesidad necesidadNueva) {
-
-    if(necesidadNueva.getNecesidadId() != null) {
-      necesidadNueva.setNecesidadId(generadorId.siguiente());
-      necesidades.add(necesidadNueva);
+  public Necesidad save(Necesidad necesidad) {
+    if (necesidad.getId() == null) {
+      necesidad.setId(generadorId.siguiente());
+      necesidades.add(necesidad);
     }
-    return necesidadNueva;
+    return necesidad;
   }
 
   @Override
   public void delete(Necesidad necesidad) {
-
-    necesidades.removeIf(c -> c.getNecesidadId().equals(necesidad.getNecesidadId()));
-
+    necesidades.removeIf(c -> c.getId().equals(necesidad.getId()));
   }
 }

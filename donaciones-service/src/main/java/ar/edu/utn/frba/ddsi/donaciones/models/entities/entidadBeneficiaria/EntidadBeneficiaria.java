@@ -16,13 +16,12 @@ import lombok.Setter;
 @AllArgsConstructor
 public class EntidadBeneficiaria {
   @Setter
-  private Long entidadId;
+  private Long id;
   private String razonSocial;
   private Direccion direccion;
   private String telefono;
   @Getter(AccessLevel.NONE)
   private List<Representante> representantes = new ArrayList<>();
-
 
   public List<Representante> obtenerRepresentantes() {
     return Collections.unmodifiableList(this.representantes);
