@@ -1,0 +1,45 @@
+package ar.edu.utn.frba.ddsi.donaciones.controllers;
+
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CambiarEstadoDonacionRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/donaciones")
+public class DonacionController {
+  private final DonacionService service;
+
+  public DonacionController(DonacionService donacionService) {this.service = donacionService;}
+
+  @GetMapping
+  public List<DonacionResponse> getAll() {
+    return this.service.getAllDonaciones();
+  }
+
+  @GetMapping("/{id}")
+  public DonacionResponse getById(@PathVariable Long id) {
+    return this.service.getDonacionPorId(id);
+  }
+
+  @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  public LoteDeDonacionResponse create(@RequestBody LoteDeDonacionRequest request) {
+    return this.service.registrarCarga(request);
+  }
+
+  @PatchMapping("/{id}")
+  public DonacionResponse update(@PathVariable Long id, @RequestBody CambiarEstadoDonacionRequest request) {
+    return this.service.cambiarEstadoDonacionPorId(id, request);
+  }
+
+  @DeleteMapping("/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void delete(@PathVariable Long id) {
+    this.service.delete(id);
+  }
+}

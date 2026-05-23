@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CambiarEstadoDonacionRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
@@ -52,7 +49,7 @@ public class DonacionServiceImpl implements DonacionService {
   }
 
   @Override
-  public LoteDeDonacion registrarCarga(LoteDeDonacionRequest request) {
+  public LoteDeDonacionResponse registrarCarga(LoteDeDonacionRequest request) {
     List<ItemBien> items = construirItems(request.bienes());
     LoteDeDonacion loteDeDonacion = construirLoteDeDonacion(request, items);
 
@@ -62,7 +59,7 @@ public class DonacionServiceImpl implements DonacionService {
     loteRepository.save(loteDeDonacion);
     donacionRepository.saveAll(donaciones);
     
-    return loteDeDonacion;
+    return mapper.toResponse(loteDeDonacion);
   }
 
   private LoteDeDonacion construirLoteDeDonacion (LoteDeDonacionRequest request, List<ItemBien> items) {
@@ -123,8 +120,8 @@ public class DonacionServiceImpl implements DonacionService {
   }
 
   @Override
-  public DonacionResponse deleteById(Long idDonacion) {
-    return mapper.toResponse(donacionRepository.deleteById(idDonacion).orElseThrow(IllegalArgumentException::new));
+  public DonacionResponse delete(Long idDonacion) {
+    return mapper.toResponse(donacionRepository.delete(idDonacion).orElseThrow(IllegalArgumentException::new));
   }
 
   @Override

@@ -65,7 +65,7 @@ public class InMemoryDonacionRepository implements DonacionRepository {
   }
 
   @Override
-  public Optional<DonacionSegmentada> deleteById(Long idDonacion){
+  public Optional<DonacionSegmentada> delete(Long idDonacion){
     //Retorna true si remueve algo
     Optional<DonacionSegmentada> donacionABorrar = this.findById(idDonacion);
 

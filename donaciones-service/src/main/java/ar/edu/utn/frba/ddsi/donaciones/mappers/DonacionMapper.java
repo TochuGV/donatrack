@@ -2,6 +2,8 @@ package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.EstadoDeUso;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
@@ -10,6 +12,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subca
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.LoteDeDonacion;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -25,6 +28,19 @@ public class DonacionMapper {
       donacion.obtenerUnidadDeMedida().toString(),
       donacion.getHistorialEstadosDonacion().getLast().getEstadoDonacion().toString(),
       donacion.getHistorialEstadosDonacion().getFirst().getFechaDeRegistro()
+    );
+  }
+
+  public LoteDeDonacionResponse toResponse(LoteDeDonacion loteDeDonacion) {
+    return new LoteDeDonacionResponse(
+        loteDeDonacion.getIdLote(),
+        loteDeDonacion.getDescripcion(),
+        loteDeDonacion.getDonanteHumano() != null ? loteDeDonacion.getDonanteHumano().getId() : null,
+        loteDeDonacion.getDonanteJuridico() != null ? loteDeDonacion.getDonanteJuridico().getId() : null,
+        loteDeDonacion.getDonacionesSegmentadas()
+            .stream()
+            .map(this::toResponse)
+            .toList()
     );
   }
 
