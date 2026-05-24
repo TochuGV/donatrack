@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -28,12 +29,12 @@ public class DonacionController {
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public LoteDeDonacionResponse create(@RequestBody LoteDeDonacionRequest request) {
+  public LoteDeDonacionResponse create(@Valid @RequestBody LoteDeDonacionRequest request) {
     return this.service.registrarCarga(request);
   }
 
   @PatchMapping("/{id}")
-  public DonacionResponse update(@PathVariable Long id, @RequestBody CambiarEstadoDonacionRequest request) {
+  public DonacionResponse update(@PathVariable Long id, @Valid @RequestBody CambiarEstadoDonacionRequest request) {
     return this.service.cambiarEstadoDonacionPorId(id, request);
   }
 

@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,18 +15,19 @@ public class LoteDeDonacion {
   private String descripcion;
   private List<ItemBien> bienesAsociados;
   private PersonaHumana donanteHumano;
-  private ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica donanteJuridico;
+  private PersonaJuridica donanteJuridico;
   private List<DonacionSegmentada> donacionesSegmentadas;
   private Date fechaRegistro;
   private Long idLote;
 
   public LoteDeDonacion(PersonaHumana donanteHumano, String descripcion, List<ItemBien> itemBienes) {
+
     this.descripcion = descripcion;
     this.bienesAsociados = itemBienes;
     this.donanteHumano = donanteHumano;
   }
 
-  public LoteDeDonacion(ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica donanteJuridico, String descripcion, List<ItemBien> itemBienes) {
+  public LoteDeDonacion(PersonaJuridica donanteJuridico, String descripcion, List<ItemBien> itemBienes) {
     this.descripcion = descripcion;
     this.bienesAsociados = itemBienes;
     this.donanteJuridico = donanteJuridico;

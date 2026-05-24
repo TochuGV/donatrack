@@ -6,7 +6,9 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdate
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.TipoDeProducto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.LoteDeDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
@@ -53,23 +55,22 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   public LoteDeDonacionResponse registrarCarga(LoteDeDonacionRequest request) {
-    this.validateCreateRequest(request);
+    this.validateCreateRequest(request); //TODO: SACAR ESTO. ID UNICO?
 
     List<ItemBien> items = construirItems(request.bienes());
     LoteDeDonacion loteDeDonacion = construirLoteDeDonacion(request, items);
 
     List<DonacionSegmentada> donaciones = segmentador.segmentarCarga(loteDeDonacion);
     loteDeDonacion.setDonacionesSegmentadas(donaciones);
-
     loteRepository.save(loteDeDonacion);
     donacionRepository.saveAll(donaciones);
-    
     return mapper.toResponse(loteDeDonacion);
   }
 
   private LoteDeDonacion construirLoteDeDonacion (LoteDeDonacionRequest request, List<ItemBien> items) {
     if(request.idDonanteHumano() != null){
       PersonaHumana donante = this.personaHumanaService.buscarPorId(request.idDonanteHumano());
+      //PersonaHumana donante = null; // para testing
       return new LoteDeDonacion(donante, request.descripcion(), items);
     }else{
       PersonaJuridica donante = this.personaJuridicaService.buscarPorId(request.idDonanteJuridico());
@@ -79,7 +80,9 @@ public class DonacionServiceImpl implements DonacionService {
 
   //estos metodos de aca se tendrian que pasar al mapper, el tema es que llaman a distintos services
   private ItemBien construirItemBien (ItemBienDTO itemRequest){
-    Subcategoria subcategoria = this.subcategoriaService.getSubcategoriaPorId(itemRequest.idSubcategoria());
+    //Subcategoria subcategoria = this.subcategoriaService.getSubcategoriaPorId(itemRequest.idSubcategoria());
+    Categoria categoriaMock = new Categoria("generico", TipoDeProducto.GENERICO, 1L);
+    Subcategoria subcategoria = new Subcategoria("generica", categoriaMock, 1L);
     return this.mapper.toItemBien(itemRequest, subcategoria);
   }
 
@@ -121,7 +124,8 @@ public class DonacionServiceImpl implements DonacionService {
     this.validateUpdateRequest(request);
 
     this.donacionRepository.findById(idDonacion).orElseThrow(IllegalArgumentException::new);
-    DonacionSegmentada donacionModificada = this.donacionRepository.patchEstadoById(idDonacion, request.nuevoEstado(), request.motivo())
+    EstadoDonacion nuevoEstado = EstadoDonacion.valueOf(request.nuevoEstado());
+    DonacionSegmentada donacionModificada = this.donacionRepository.patchEstadoById(idDonacion, nuevoEstado, request.motivo())
         .orElseThrow(IllegalArgumentException::new);
     return mapper.toResponse(donacionModificada);
   }
