@@ -38,7 +38,7 @@ public class NecesidadServiceImpl implements NecesidadService {
 
   @Override
   public NecesidadResponseDTO create(NecesidadCreateRequestDTO request) {
-
+    this.validateCreateRequest(request);
     EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findById(request.entidadId());
     Necesidad necesidad = this.mapper.toEntity(request, entidad);
     this.necesidadRepository.save(necesidad);
@@ -50,6 +50,7 @@ public class NecesidadServiceImpl implements NecesidadService {
   public NecesidadResponseDTO update(Long necesidadId, NecesidadUpdateRequestDTO request) {
 
     Necesidad necesidad = necesidadRepository.findById(necesidadId).orElseThrow(IllegalArgumentException::new);
+    this.validateUpdateRequest(request);// al agregar esto supongo que las mini validaciones de que venga algo null se van
     if (request.descripcion() != null) {
       necesidad.cambiarDescripcion(request.descripcion());
     }
@@ -73,4 +74,21 @@ public class NecesidadServiceImpl implements NecesidadService {
     this.necesidadRepository.delete(necesidad.getNecesidadId());
   }
 
+  private void validateCreateRequest(NecesidadCreateRequestDTO request) {
+    if (request == null) {throw new BusinessException("El cuerpo de la petición es obligatorio");}
+    if (request.entidadId() == null) {throw new BusinessException("La entidad es obligatoria");}
+    if (request.subCategoria() == null) {throw new BusinessException("La subcategoría es obligatoria");}
+    if (request.cantidadObjetivo() == null) {throw new BusinessException("La cantidad objetivo es obligatoria");}
+    if (request.cantidadObjetivo() <= 0) {throw new BusinessException("La cantidad objetivo debe ser mayor a 0");}
+    if (request.descripcion() == null || request.descripcion().isBlank()) {throw new BusinessException("La descripción es obligatoria");}
+    if (request.periodo() == null) {throw new BusinessException("El período es obligatorio");}
+  }
+
+  private void validateUpdateRequest(NecesidadUpdateRequestDTO request) {
+    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
+    if (request.descripcion() == null || request.descripcion().isBlank()) {throw new BusinessException("La descripción es obligatoria");}
+    if (request.periodo() == null) {throw new BusinessException("El período es obligatorio");}
+    if (request.cantidadObjetivo() == null) {throw new BusinessException("La cantidad objetivo es obligatoria");}
+    if (request.cantidadObjetivo() <= 0) {throw new BusinessException("La cantidad objetivo debe ser mayor a 0");}
+  }
 }
