@@ -8,13 +8,9 @@ import java.util.List;
 
 public class AlgoritmoDeCompatibilidadSemantica implements Algoritmo{
 
-  @Override
-  public List<Ranking> generarRankings (List<DonacionSegmentada> donacionesEnDeposito, List<Necesidad> necesidades) {
-    return null;
-  }
 
   @Override
-  public Ranking buscarCandidatosParaDonacion(DonacionSegmentada donacion, List<Necesidad> necesidades){
+  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades){
     return null;
   }
 }

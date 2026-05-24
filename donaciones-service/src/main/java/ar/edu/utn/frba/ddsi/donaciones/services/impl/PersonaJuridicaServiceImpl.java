@@ -83,7 +83,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     this.repository.delete(persona);
   }
 
-  public PersonaJuridica buscarPorId(Long id) {
+  private PersonaJuridica buscarPorId(Long id) {
     return this.repository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna persona juridica con el ID: " + id));
   }

@@ -47,19 +47,19 @@ public class DonacionMapper {
   public ItemBien toItemBien(ItemBienDTO itemRequest, Subcategoria subcategoria){
     String descripcion = itemRequest.descripcion();
     LocalDate fechaDeVencimiento = itemRequest.fechaDeVencimiento() != null
-            ? itemRequest.fechaDeVencimiento()
-            : null;
+        ? itemRequest.fechaDeVencimiento()
+        : null;
     EstadoDeUso estadoDeUso = itemRequest.estadoFisico() != null ? EstadoDeUso.valueOf(itemRequest.estadoFisico()) : null;
     Foto foto = itemRequest.urlFoto() != null
-            ? new Foto(itemRequest.urlFoto(), itemRequest.descripcionFoto())
-            : null;
+        ? new Foto(itemRequest.urlFoto(), itemRequest.descripcionFoto())
+        : null;
     UnidadDeMedida unidadDeMedida = UnidadDeMedida.valueOf(itemRequest.unidadDeMedida());
     Bien bien = new Bien(subcategoria, descripcion, fechaDeVencimiento, estadoDeUso, foto);
 
     return new ItemBien(
-            bien,
-            itemRequest.cantidad(),
-            unidadDeMedida
+        bien,
+        itemRequest.cantidad(),
+        unidadDeMedida
     );
 
   }

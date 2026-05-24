@@ -9,6 +9,5 @@ import java.util.List;
 
 public interface AsignacionService {
   List<Ranking> generarRankings(List<DonacionSegmentada> donacionesEnDeposito, List<Necesidad> necesidades);
-  
 
 }

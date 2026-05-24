@@ -85,7 +85,7 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
     this.repository.delete(persona);
   }
 
-  public PersonaHumana buscarPorId(Long id) {
+  private PersonaHumana buscarPorId(Long id) {
     return this.repository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna persona humana con el ID: " + id));
   }
