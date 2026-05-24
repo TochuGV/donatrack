@@ -85,6 +85,10 @@ public class InMemoryDonacionRepository implements DonacionRepository {
             d.estadoActual().getEstadoDonacion() == filtros.getEstadoDonacion())
         .filter(d -> filtros.getSubCategoria() == null ||
             d.getSubCategoria().equals(filtros.getSubCategoria()))
+        .filter(d -> filtros.getIdNecesidad() == null ||
+            d.getNecesidadAsignada().getId().equals(filtros.getIdNecesidad()))
+        .filter(d -> filtros.getEntidadBeneficiaria() == null ||
+            d.obtenerEntidadAsignada().equals(filtros.getEntidadBeneficiaria()))
         .collect(toList());
   }
 }

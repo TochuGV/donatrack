@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.UnidadDeMedida;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import lombok.Getter;
 import lombok.Setter;
@@ -39,6 +40,13 @@ public class DonacionSegmentada {
             null,
             "Donación registrada"
     ));
+  }
+
+  public EntidadBeneficiaria obtenerEntidadAsignada(){
+    if(this.necesidadAsignada != null)
+      return necesidadAsignada.getEntidadBeneficiaria();
+    else
+      return null;
   }
 
   public Integer obtenerCantidadTotal() {

@@ -8,6 +8,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import java.util.List;
 
 public interface AsignacionService {
-  List<Ranking> generarRankings(List<DonacionSegmentada> donacionesEnDeposito, List<Necesidad> necesidades);
+  List<Ranking> generarRankings();
 
 }
