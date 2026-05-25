@@ -39,10 +39,8 @@ public class InMemoryDonacionRepository implements DonacionRepository {
   */
   @Override
   public DonacionSegmentada save(DonacionSegmentada nuevaDonacionSegmentada){
-    if(nuevaDonacionSegmentada.getIdDonacion() != null) {
       nuevaDonacionSegmentada.setIdDonacion(generadorId.siguiente());
       donaciones.add(nuevaDonacionSegmentada);
-    }
     return nuevaDonacionSegmentada;
   }
 
