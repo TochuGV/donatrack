@@ -73,42 +73,20 @@ public class NecesidadServiceImpl implements NecesidadService {
   }
 
   private void validateCreateRequest(NecesidadCreateRequestDTO request) {
-    if (request == null) {
-      throw new BusinessException("El cuerpo de la petición es obligatorio");
-    }
-    if (request.entidadId() == null) {
-      throw new BusinessException("La entidad es obligatoria");
-    }
-    if (request.subcategoria() == null) {
-      throw new BusinessException("La subcategoría es obligatoria");
-    }
-    if (request.cantidadObjetivo() == null) {
-      throw new BusinessException("La cantidad objetivo es obligatoria");
-    }
-    if (request.cantidadObjetivo() <= 0) {
-      throw new BusinessException("La cantidad objetivo debe ser mayor a 0");
-    }
-    if (request.descripcion() == null || request.descripcion().isBlank()) {
-      throw new BusinessException("La descripción es obligatoria");
-    }
-    if (request.periodo() == null) {
-      throw new BusinessException("El período es obligatorio");
-    }
+    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
+    if (request.entidadId() == null) throw new BusinessException("La entidad es obligatoria");
+    if (request.subcategoria() == null) throw new BusinessException("La subcategoría es obligatoria");
+    if (request.cantidadObjetivo() == null) throw new BusinessException("La cantidad objetivo es obligatoria");
+    if (request.cantidadObjetivo() <= 0) throw new BusinessException("La cantidad objetivo debe ser mayor a 0");
+    if (request.descripcion() == null || request.descripcion().isBlank()) throw new BusinessException("La descripción es obligatoria");
+    if (request.periodo() == null) throw new BusinessException("El período es obligatorio");
   }
 
   private void validateUpdateRequest(NecesidadUpdateRequestDTO request) {
     if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
-    if (request.descripcion() == null || request.descripcion().isBlank()) {
-      throw new BusinessException("La descripción es obligatoria");
-    }
-    if (request.periodo() == null) {
-      throw new BusinessException("El período es obligatorio");
-    }
-    if (request.cantidadObjetivo() == null) {
-      throw new BusinessException("La cantidad objetivo es obligatoria");
-    }
-    if (request.cantidadObjetivo() <= 0) {
-      throw new BusinessException("La cantidad objetivo debe ser mayor a 0");
-    }
+    if (request.descripcion() == null || request.descripcion().isBlank()) throw new BusinessException("La descripción es obligatoria");
+    if (request.periodo() == null) throw new BusinessException("El período es obligatorio");
+    if (request.cantidadObjetivo() == null) throw new BusinessException("La cantidad objetivo es obligatoria");
+    if (request.cantidadObjetivo() <= 0) throw new BusinessException("La cantidad objetivo debe ser mayor a 0");
   }
 }
