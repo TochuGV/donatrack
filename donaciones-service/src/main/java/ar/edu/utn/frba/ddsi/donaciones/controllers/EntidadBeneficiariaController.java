@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/entidadesBeneficiarias")
+@RequestMapping("/entidades-beneficiarias")
 public class EntidadBeneficiariaController {
   private final EntidadBeneficiariaService service;
 
@@ -48,7 +48,7 @@ public class EntidadBeneficiariaController {
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void delete(@PathVariable Long id) {this.service.delete(id);}
-
+  public void delete(@PathVariable Long id) {
+    this.service.delete(id);
   }
-
+}
