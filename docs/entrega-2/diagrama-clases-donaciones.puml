@@ -33,7 +33,7 @@ class PersonaJuridica {
     + eliminarMedioContacto(medio: MedioContacto): void
     + reemplazarMediosContacto(medios: List<MedioContacto>): void
     + obtenerRepresentantes(): List<Representante>
-    + agregarRepresentantes(representante: Representante): void
+    + agregarRepresentante(representante: Representante): void
     + eliminarRepresentante(representante: Representante): void
 }
 

@@ -2,12 +2,8 @@ package ar.edu.utn.frba.ddsi.donaciones.dto.necesidad;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Periodo;
 
-
-public record NecesidadCreateRequest(
-    Long entidadId,
-    SubCategoriaDTO subCategoria,
-    Integer cantidadObjetivo,
+public record NecesidadUpdateRequestDTO(
     String descripcion,
-    Periodo periodo
-) {
-}
+    Periodo periodo,
+    Integer cantidadObjetivo
+) {}

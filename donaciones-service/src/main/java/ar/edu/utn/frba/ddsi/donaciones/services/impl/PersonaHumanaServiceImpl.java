@@ -108,6 +108,21 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
     if (request.contactos() == null || request.contactos().isEmpty()) throw new BusinessException("Debe proporcionar al menos un medio de contacto.");
   }
 
+  private void validateCreateRequest(PersonaHumanaCreateRequestDTO request) {
+    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
+    if (request.nombre() == null || request.nombre().isBlank()) throw new BusinessException("El nombre es obligatorio");
+    if (request.apellido() == null || request.apellido().isBlank()) throw new BusinessException("El apellido es obligatorio");
+    if (request.documento() == null) throw new BusinessException("El documento (DNI) es obligatorio.");
+    if (request.contactos() == null || request.contactos().isEmpty()) throw new BusinessException("Debe proporcionar al menos un medio de contacto.");
+  }
+
+  private void validateUpdateRequest(PersonaHumanaUpdateRequestDTO request) {
+    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
+    if (request.nombre() == null || request.nombre().isBlank()) throw new BusinessException("El nombre es obligatorio");
+    if (request.apellido() == null || request.apellido().isBlank()) throw new BusinessException("El apellido es obligatorio");
+    if (request.contactos() == null || request.contactos().isEmpty()) throw new BusinessException("Debe proporcionar al menos un medio de contacto.");
+  }
+
   private void validarContactosUnicos(List<MedioContacto> contactos, Long id) {
     contactos.forEach(medio -> {
       this.repository.findByMedioContacto(medio.getValor()).ifPresent(donanteExistente -> {

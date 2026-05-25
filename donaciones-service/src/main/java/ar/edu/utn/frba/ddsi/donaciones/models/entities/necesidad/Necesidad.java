@@ -7,12 +7,14 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.Entid
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Necesidad {
-  private long necesidadId;
+  @Setter
+  private Long id;
   private Subcategoria subCategoria;
   private String descripcion;
   private Periodo periodo;

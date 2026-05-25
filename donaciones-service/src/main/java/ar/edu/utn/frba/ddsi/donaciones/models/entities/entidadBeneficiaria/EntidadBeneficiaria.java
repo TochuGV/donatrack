@@ -9,18 +9,20 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class EntidadBeneficiaria {
-  private Long entidadId;
+  private Long id;
   private String razonSocial;
   private Direccion direccion;
   private String telefono;
   @Getter(AccessLevel.NONE)
+  @Setter(AccessLevel.NONE)
   private List<Representante> representantes = new ArrayList<>();
-
 
   public List<Representante> obtenerRepresentantes() {
     return Collections.unmodifiableList(this.representantes);

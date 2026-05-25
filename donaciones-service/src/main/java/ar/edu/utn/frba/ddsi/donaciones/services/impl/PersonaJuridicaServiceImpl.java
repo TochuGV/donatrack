@@ -37,11 +37,6 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     return this.mapper.toResponse(this.buscarPorId(id));
   }
 
-  public PersonaJuridica buscarPorId(Long id) {
-    return this.repository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna persona juridica con el ID: " + id));
-  }
-
   @Override
   public PersonaJuridicaResponseDTO create(PersonaJuridicaCreateRequestDTO request) {
     this.validateCreateRequest(request);
@@ -54,11 +49,11 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   public PersonaJuridicaResponseDTO update(Long id, PersonaJuridicaUpdateRequestDTO request) {
     PersonaJuridica persona = this.buscarPorId(id);
     this.validateUpdateRequest(request);
-    if (request.razonSocial() != null) persona.setRazonSocial(request.razonSocial());
+    persona.setRazonSocial(request.razonSocial());
     this.actualizarContactos(persona, request.contactos(), id);
     this.repository.save(persona);
     return this.mapper.toResponse(persona);
-  }
+  } // TODO: Ver si es necesario un método 'reemplazarContactos'
 
   @Override
   public void procesarDonanteImportado(PersonaJuridicaCreateRequestDTO request) { // FIXME: Revisar si es mejor crear un DTO separado o utilizar el de creación.
@@ -68,7 +63,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
             .findFirst()
             .orElse(null);
 
-    if (email == null) throw new BusinessException("El donante a importar no tiene un correo válido.");
+    if (email == null || email.isBlank()) throw new BusinessException("El donante a importar no tiene un correo válido.");
 
     Optional<PersonaJuridica> donanteExistente = this.repository.findByMedioContacto(email);
 
@@ -86,6 +81,11 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   public void delete(Long id){
     PersonaJuridica persona = this.buscarPorId(id);
     this.repository.delete(persona);
+  }
+
+  public PersonaJuridica buscarPorId(Long id) {
+    return this.repository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna persona juridica con el ID: " + id));
   }
 
   private void validateCreateRequest(PersonaJuridicaCreateRequestDTO request) {
