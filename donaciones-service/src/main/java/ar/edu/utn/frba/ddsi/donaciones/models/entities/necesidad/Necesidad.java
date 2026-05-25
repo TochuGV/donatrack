@@ -14,7 +14,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class Necesidad {
   @Setter
-  private Long necesidadId;
+  private Long id;
   private Subcategoria subCategoria;
   private String descripcion;
   private Periodo periodo;

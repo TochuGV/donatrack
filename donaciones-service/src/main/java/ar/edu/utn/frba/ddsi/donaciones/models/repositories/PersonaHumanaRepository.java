@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.TipoDocumento;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.TipoDocumento;
 
 import java.util.List;
 import java.util.Optional;

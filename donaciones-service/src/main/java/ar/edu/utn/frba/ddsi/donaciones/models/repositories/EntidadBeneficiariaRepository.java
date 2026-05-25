@@ -1,20 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
+
 import java.util.List;
-import org.springframework.stereotype.Repository;
+import java.util.Optional;
 
-@Repository
 public interface EntidadBeneficiariaRepository {
-  public EntidadBeneficiaria findById(Long id);
-
-  public List<EntidadBeneficiaria> findAll();
-
-  public void save(EntidadBeneficiaria entidad);
-
-  public void update(EntidadBeneficiaria entidad);
-
-  public void delete(EntidadBeneficiaria entidad);
+  List<EntidadBeneficiaria> findAll();
+  Optional<EntidadBeneficiaria> findById(Long id);
+  EntidadBeneficiaria save(EntidadBeneficiaria entidad);
+  void delete(EntidadBeneficiaria entidad);
 }
-
-

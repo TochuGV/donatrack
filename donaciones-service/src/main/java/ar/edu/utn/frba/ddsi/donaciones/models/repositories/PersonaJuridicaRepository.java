@@ -1,11 +1,11 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.TipoDocumento;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.TipoDocumento;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 
 import java.util.List;
 import java.util.Optional;
-// TODO: Cambiar la ubicación de 'Documento' y 'TipoDocumento'
+
 public interface PersonaJuridicaRepository {
   List<PersonaJuridica> findAll();
   Optional<PersonaJuridica> findById(Long id);

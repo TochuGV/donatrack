@@ -16,16 +16,14 @@ import java.util.List;
 
 @Service
 public class NecesidadServiceImpl implements NecesidadService {
-  private final NecesidadesMapper mapper;
-  private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final NecesidadRepository necesidadRepository;
+  private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
+  private final NecesidadMapper mapper;
 
-  public NecesidadServiceImpl(NecesidadesMapper mapper,
-                              EntidadBeneficiariaRepository entidadBeneficiariaRepository,
-                              NecesidadRepository necesidadRepository) {
-    this.mapper = mapper;
-    this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
+  public NecesidadServiceImpl(NecesidadRepository necesidadRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, NecesidadMapper mapper) {
     this.necesidadRepository = necesidadRepository;
+    this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
+    this.mapper = mapper;
   }
 
   @Override
@@ -60,7 +58,7 @@ public class NecesidadServiceImpl implements NecesidadService {
   @Override
   public void delete(Long id) {
     Necesidad necesidad = necesidadRepository.findById(id).orElseThrow(IllegalArgumentException::new);
-    this.necesidadRepository.delete(necesidad.getNecesidadId());
+    this.necesidadRepository.delete(necesidad);
   }
 
   private void validateCreateRequest(NecesidadCreateRequestDTO request) {
@@ -102,5 +100,4 @@ public class NecesidadServiceImpl implements NecesidadService {
       throw new BusinessException("La cantidad objetivo debe ser mayor a 0");
     }
   }
-
 }

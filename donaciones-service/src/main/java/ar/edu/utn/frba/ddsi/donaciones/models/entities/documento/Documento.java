@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana;
+package ar.edu.utn.frba.ddsi.donaciones.models.entities.documento;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
