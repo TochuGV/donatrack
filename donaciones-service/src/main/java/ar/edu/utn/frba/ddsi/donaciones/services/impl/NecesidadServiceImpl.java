@@ -4,12 +4,14 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
-import ar.edu.utn.frba.ddsi.donaciones.mappers.NecesidadesMapper;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.NecesidadMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,7 +22,8 @@ public class NecesidadServiceImpl implements NecesidadService {
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final NecesidadMapper mapper;
 
-  public NecesidadServiceImpl(NecesidadRepository necesidadRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, NecesidadMapper mapper) {
+  public NecesidadServiceImpl(NecesidadRepository necesidadRepository,
+                              EntidadBeneficiariaRepository entidadBeneficiariaRepository, NecesidadMapper mapper) {
     this.necesidadRepository = necesidadRepository;
     this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
     this.mapper = mapper;
@@ -39,10 +42,18 @@ public class NecesidadServiceImpl implements NecesidadService {
   @Override
   public NecesidadResponseDTO create(NecesidadCreateRequestDTO request) {
     this.validateCreateRequest(request);
-    EntidadBeneficiaria entidad = this.entidadBeneficiariaRepository.findById(request.entidadId());
-    Necesidad necesidad = this.mapper.toEntity(request, entidad);
-    this.necesidadRepository.save(necesidad);
-    return this.mapper.toResponse(necesidad);
+    Optional<EntidadBeneficiaria> entidad = this.entidadBeneficiariaRepository.findById(request.entidadId());
+
+    if (entidad.isPresent()) {
+      EntidadBeneficiaria entidadReal = entidad.get();
+      Necesidad necesidad = this.mapper.toEntity(request, entidadReal);
+      this.necesidadRepository.save(necesidad);
+      return this.mapper.toResponse(necesidad);
+    } else {
+      throw new ResourceNotFoundException("No se encontró a ninguna entidad beneficiaria con el ID: " + request.entidadId());
+    }
+
+
   }
 
   @Override
@@ -68,7 +79,7 @@ public class NecesidadServiceImpl implements NecesidadService {
     if (request.entidadId() == null) {
       throw new BusinessException("La entidad es obligatoria");
     }
-    if (request.subCategoria() == null) {
+    if (request.subcategoria() == null) {
       throw new BusinessException("La subcategoría es obligatoria");
     }
     if (request.cantidadObjetivo() == null) {
