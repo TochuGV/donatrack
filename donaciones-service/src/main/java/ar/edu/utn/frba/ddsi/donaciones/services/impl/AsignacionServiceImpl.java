@@ -11,6 +11,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.AsignacionService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
+
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -33,8 +35,8 @@ public class AsignacionServiceImpl implements AsignacionService {
 
   @Override
   public List<Ranking> generarRankings() {
-    FiltrosDonacion filtro = new FiltrosDonacion(null, EstadoDonacion.EN_DEPOSITO, null, null, null, null,null);
-    List<DonacionSegmentada> donacionesEnDeposito = donacionRepository.getAllFiltered(filtro);
+    FiltrosDonacion filtroPorEstadoDeposito = new FiltrosDonacion(null, EstadoDonacion.EN_DEPOSITO, null, null, null, null,null);
+    List<DonacionSegmentada> donacionesEnDeposito = donacionRepository.getAllFiltered(filtroPorEstadoDeposito);
     //Devuelve todas las donaciones en Deposito;
     List<Necesidad> necesidadesPendientes = necesidadRepository.buscarNecesidadesActivas();
 
@@ -83,8 +85,7 @@ public class AsignacionServiceImpl implements AsignacionService {
 
   private Integer contarDonacionesUltimoTrimestre(EntidadBeneficiaria entidad) {
     //TODO: Cambiar Date por algun otro tipo de Dato, set month esta deprecado
-    Date trimestre = new Date();
-    trimestre.setMonth(trimestre.getMonth() - 3);
+    LocalDate trimestre = LocalDate.now().minusMonths(3);
     FiltrosDonacion filtroEntidad = new FiltrosDonacion(null, EstadoDonacion.ENTREGADA, null, null, entidad, null,trimestre);
     return donacionRepository.getAllFiltered(filtroEntidad).size();
   }

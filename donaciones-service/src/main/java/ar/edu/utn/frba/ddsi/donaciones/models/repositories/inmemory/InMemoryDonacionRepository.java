@@ -7,6 +7,8 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIdSecuencial;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -76,6 +78,8 @@ public class InMemoryDonacionRepository implements DonacionRepository {
 
   @Override
   public List<DonacionSegmentada> getAllFiltered(FiltrosDonacion filtros) {
+    LocalDateTime fechaInicio = (filtros.getDesde() != null) ? filtros.getDesde().atStartOfDay() : null;
+    LocalDateTime fechaFinal = (filtros.getHasta() != null) ? filtros.getHasta().atTime(LocalTime.MAX) : null;
     return donaciones.stream()
         .filter(d -> filtros.getIdDonante() == null ||
             d.obtenerIdDonante().equals(filtros.getIdDonante()))
@@ -83,12 +87,15 @@ public class InMemoryDonacionRepository implements DonacionRepository {
             d.estadoActual().getEstadoDonacion() == filtros.getEstadoDonacion())
         .filter(d -> filtros.getSubCategoria() == null ||
             d.getSubCategoria().equals(filtros.getSubCategoria()))
+        // Chequeamos tres cosas: Si el filtro tiene la necesidad, si la donacion tiene necesidad asignada y si la tiene, entonces se aplica el filtro.
         .filter(d -> filtros.getIdNecesidad() == null ||
-            d.getNecesidadAsignada().getId().equals(filtros.getIdNecesidad()))
+            (d.getNecesidadAsignada() != null && d.getNecesidadAsignada().getId().equals(filtros.getIdNecesidad())))
         .filter(d -> filtros.getEntidadBeneficiaria() == null ||
             d.obtenerEntidadAsignada().equals(filtros.getEntidadBeneficiaria()))
-        .filter(d -> filtros.getFechaDespues() == null ||
-            d.fechaRegistro().after(filtros.getFechaDespues()))
+        .filter(d -> fechaInicio == null ||
+            !d.fechaRegistro().isBefore(fechaInicio))
+        .filter(d -> fechaFinal == null ||
+            !d.fechaRegistro().isAfter(fechaFinal))
         .collect(toList());
   }
 }

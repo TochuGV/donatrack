@@ -6,7 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subca
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
-import java.util.Date;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -56,7 +56,7 @@ public class DonacionSegmentada {
         .sum();
   }
 
-  public Date fechaRegistro(){
+  public LocalDateTime fechaRegistro(){
     return this.loteDonacion.getFechaRegistro();
   }
 
