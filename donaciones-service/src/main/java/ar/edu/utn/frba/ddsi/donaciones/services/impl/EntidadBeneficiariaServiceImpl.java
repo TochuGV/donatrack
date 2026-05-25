@@ -4,7 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.entidad.EntidadCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidad.EntidadResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidad.EntidadUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiriaMapper;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiariaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
@@ -15,10 +15,10 @@ import java.util.List;
 @Service
 public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaService {
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepositorio;
-  private final EntidadBeneficiriaMapper entidadMapper;
+  private final EntidadBeneficiariaMapper entidadMapper;
 
   public EntidadBeneficiariaServiceImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepositorio,
-                                        EntidadBeneficiriaMapper entidadMapper) {
+                                        EntidadBeneficiariaMapper entidadMapper) {
     this.entidadBeneficiariaRepositorio = entidadBeneficiariaRepositorio;
 
     this.entidadMapper = entidadMapper;

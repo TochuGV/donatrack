@@ -119,6 +119,19 @@ public class PersonaHumana {
     if (eraElPreferido) this.mediosContacto.getFirst().setEsPreferido(true);
   }
 
+  public void reemplazarMediosContacto(List<MedioContacto> medios) {
+    if (medios == null || medios.isEmpty()) {
+      throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
+    }
+
+    if (medios.stream().noneMatch(this::esCorreoElectronico)) {
+      throw new IllegalArgumentException("Debe proveer al menos un correo electrónico como medio de contacto");
+    }
+
+    this.mediosContacto.clear();
+    this.inicializarMediosContacto(medios);
+  }
+
   private boolean esCorreoElectronico(MedioContacto medio) {
     return medio.getTipo() == TipoMedioContacto.CORREO;
   }

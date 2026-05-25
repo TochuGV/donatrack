@@ -12,7 +12,7 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 @Component
-public class EntidadBeneficiriaMapper {
+public class EntidadBeneficiariaMapper {
   public EntidadResponseDTO toResponse(EntidadBeneficiaria entidad) {
     return new EntidadResponseDTO(
         entidad.getEntidadId(),
