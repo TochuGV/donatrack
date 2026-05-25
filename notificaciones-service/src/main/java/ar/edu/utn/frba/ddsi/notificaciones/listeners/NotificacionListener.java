@@ -18,7 +18,7 @@ public class NotificacionListener {
   }
 
   @RabbitListener(queues = "notificaciones.queue")
-  public void procesar(NotificacionEvent evento) {
+  public void procesarNotificacion(NotificacionEvent evento) {
     MedioContacto medio = new MedioContacto(
         TipoMedioContacto.valueOf(evento.tipoContacto()),
         evento.valorContacto()
