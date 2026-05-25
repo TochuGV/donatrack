@@ -1,14 +1,12 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.necesidad;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.SubCategoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Periodo;
-import java.util.List;
 
 public record NecesidadResponseDTO(
-    Long necesidadId,
+    Long id,
     Integer cantidadObjetivo,
-    SubCategoria subCategoria,
+    Subcategoria subcategoria,
     String descripcion,
     Periodo periodo
 ) {

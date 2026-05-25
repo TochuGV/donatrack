@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad;
 
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.SubCategoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 
 import lombok.AllArgsConstructor;
@@ -9,15 +9,19 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import javax.swing.text.StyledEditorKit;
+
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Necesidad {
-  private long necesidadId; //temporal, solo para la implementacion de esta primera entrega
-  private SubCategoria subCategoria;
+  @Setter
+  private Long id;
+  private Subcategoria subCategoria;
   private String descripcion;
   private Periodo periodo;
-  private Integer cantidadRecibida;
+  //se pone en false una vez que se cumple la necesidad
+  private Boolean estaActiva = true;
   private Integer cantidadObjetivo;
   private EntidadBeneficiaria entidadBeneficiaria;
 
@@ -25,15 +29,16 @@ public class Necesidad {
     return this.periodo != null;
   }
 
-  public boolean estaSatisfecha() {
+  public Boolean estaSatisfecha(Integer cantidadRecibida) {
     if (cantidadRecibida == null || cantidadObjetivo == null) {
       throw new IllegalStateException("La necesidad no está correctamente inicializada");
     }
-    //TODO: A la hora de querer persistir los datos tendriamos que guardar las fechas en las que se hicieron las entregas y/o fue satisfecha la necesidad
     return cantidadRecibida >= cantidadObjetivo;
   }
-  //private TipoNecesidadEstrategia tipo;
-  //private List<ItemBien> bienes;
+
+  public void completada() {
+    this.estaActiva = false;
+  }
 
   public void cambiarDescripcion(String descripcion) {
     this.descripcion = descripcion;
@@ -41,6 +46,10 @@ public class Necesidad {
 
   public void cambiarPeriodo(Periodo periodo) {
     this.periodo = periodo;
+  }
+
+  public void cambiarCantidadObjetivo(Integer cantidadObjetivo) {
+    this.cantidadObjetivo = cantidadObjetivo;
   }
 
 }

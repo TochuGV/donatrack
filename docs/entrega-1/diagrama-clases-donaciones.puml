@@ -10,10 +10,14 @@ class PersonaHumana {
     - direccion: Direccion
     - mediosContacto: List<MedioContacto>
 
-    + obtenerEdad(): Integer
+    - obtenerMedioObligatorio(): MedioContacto
     - esCorreoElectronico(medio: MedioContacto): boolean
     - contieneAlMenosUnCorreoElectronico(): boolean
-    - obtenerMedioObligatorio(): MedioContacto
+    + obtenerEdad(): Integer
+    + agregarMedioContacto(medio: MedioContacto): void
+    + eliminarMedioContacto(): void
+    + obtenerMediosContacto(): List<MedioContacto>
+    + inicializarMediosContacto(): void
 }
 
 
@@ -27,6 +31,7 @@ class PersonaJuridica {
 
     + agregarRepresentantes(representantes: Representante[]): void
     + eliminarRepresentante(representante: Representante): void
+    + obtenerRepresentantes(): List<Representante>
 }
 
 class Documento {
@@ -103,6 +108,7 @@ class Bien {
     - estadoDeUso?: EstadoDeUso
     - unidadDeMedida: UnidadDeMedida
     + obtenerClaveAgrupacion(): ClaveAgrupacion
+    + obtenerCondicionAgrupacion(): String
 }
 
 record ClaveAgrupacion {
@@ -188,8 +194,7 @@ class EntidadBeneficiaria {
     - representantes: List<Representante>
 
     + obtenerRepresentantes(): List<Representante>
-    + agregarRepresentante(representante: Representante): void
-    + eliminarRepresentante(representante: Representante): void
+    + reemplazarRepresentantes(representante: Representante): void
     + cambiarTelefono(telefono: String): void
 }
 
@@ -204,6 +209,7 @@ class Necesidad {
     + esRecurrente(): boolean
     + cambiarDescripcion(descripcion: String): void
     + cambiarPeriodo(periodo: Periodo): void
+    + cambiarCantidadObjetivo(cantidadObjetivo: Integer): void
 }
 
 enum Periodo {

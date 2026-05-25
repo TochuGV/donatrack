@@ -1,65 +1,114 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.NecesidadMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
-import ar.edu.utn.frba.ddsi.donaciones.mappers.NecesidadesMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
-import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
-import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class NecesidadServiceImpl implements NecesidadService {
-  private final NecesidadesMapper mapper;
-  private final EntidadBeneficiariaRepository entidadBeneficiariaRepositorio;
   private final NecesidadRepository necesidadRepository;
+  private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
+  private final NecesidadMapper mapper;
 
-  public NecesidadServiceImpl(NecesidadesMapper mapper, EntidadBeneficiariaService entidadBeneficiariaService, EntidadBeneficiariaRepository entidadBeneficiariaRepositorio, NecesidadRepository necesidadRepository) {
-    this.mapper = mapper;
-    this.entidadBeneficiariaRepositorio = entidadBeneficiariaRepositorio;
+  public NecesidadServiceImpl(NecesidadRepository necesidadRepository,
+                              EntidadBeneficiariaRepository entidadBeneficiariaRepository, NecesidadMapper mapper) {
     this.necesidadRepository = necesidadRepository;
+    this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
+    this.mapper = mapper;
   }
 
   @Override
-  public List<Necesidad> findAllNecesidades() {
-    return necesidadRepository.findAll();
+  public List<NecesidadResponseDTO> findAll() {
+    return necesidadRepository.findAll().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
-  public NecesidadResponseDTO findNecesidadById(Long necesidadId) {
-    return this.mapper.toResponse(necesidadRepository.findById(necesidadId));
+  public NecesidadResponseDTO findById(Long necesidadId) {
+    return mapper.toResponse(necesidadRepository.findById(necesidadId).orElseThrow(IllegalArgumentException::new));
   }
 
-  // Como no puedo guardar la necesidad en una variable local hago un array tipo necesidad guardo la necesidad y la devuelvo
   @Override
-  public NecesidadResponseDTO updateNecesidad(Long necesidadId, NecesidadUpdateRequest request) {
-    Necesidad necesidad = necesidadRepository.findById(necesidadId);
-    if (request.descripcion() != null) {
-      necesidad.cambiarDescripcion(request.descripcion());
+  public NecesidadResponseDTO create(NecesidadCreateRequestDTO request) {
+    this.validateCreateRequest(request);
+    Optional<EntidadBeneficiaria> entidad = this.entidadBeneficiariaRepository.findById(request.entidadId());
+
+    if (entidad.isPresent()) {
+      EntidadBeneficiaria entidadReal = entidad.get();
+      Necesidad necesidad = this.mapper.toEntity(request, entidadReal);
+      this.necesidadRepository.save(necesidad);
+      return this.mapper.toResponse(necesidad);
+    } else {
+      throw new ResourceNotFoundException("No se encontró a ninguna entidad beneficiaria con el ID: " + request.entidadId());
     }
-    if (request.periodo() != null) {
-      necesidad.cambiarPeriodo(request.periodo());
+
+
+  }
+
+  @Override
+  public NecesidadResponseDTO update(Long necesidadId, NecesidadUpdateRequestDTO request) {
+    Necesidad necesidad = necesidadRepository.findById(necesidadId).orElseThrow(IllegalArgumentException::new);
+    this.validateUpdateRequest(request);
+
+    necesidadRepository.save(necesidad);
+    return this.mapper.toResponse(necesidad);
+
+  }
+
+  @Override
+  public void delete(Long id) {
+    Necesidad necesidad = necesidadRepository.findById(id).orElseThrow(IllegalArgumentException::new);
+    this.necesidadRepository.delete(necesidad);
+  }
+
+  private void validateCreateRequest(NecesidadCreateRequestDTO request) {
+    if (request == null) {
+      throw new BusinessException("El cuerpo de la petición es obligatorio");
     }
-    necesidadRepository.update(necesidad);
-    return this.mapper.toResponse(necesidad);
+    if (request.entidadId() == null) {
+      throw new BusinessException("La entidad es obligatoria");
+    }
+    if (request.subcategoria() == null) {
+      throw new BusinessException("La subcategoría es obligatoria");
+    }
+    if (request.cantidadObjetivo() == null) {
+      throw new BusinessException("La cantidad objetivo es obligatoria");
+    }
+    if (request.cantidadObjetivo() <= 0) {
+      throw new BusinessException("La cantidad objetivo debe ser mayor a 0");
+    }
+    if (request.descripcion() == null || request.descripcion().isBlank()) {
+      throw new BusinessException("La descripción es obligatoria");
+    }
+    if (request.periodo() == null) {
+      throw new BusinessException("El período es obligatorio");
+    }
   }
 
-  @Override
-  public NecesidadResponseDTO createNecesidad(NecesidadCreateRequest request) {
-    EntidadBeneficiaria entidad = entidadBeneficiariaRepositorio.findEntidadById(request.entidadId());
-    Necesidad necesidad = this.mapper.toEntity(request, entidad);
-    this.necesidadRepository.save(necesidad);
-    return this.mapper.toResponse(necesidad);
+  private void validateUpdateRequest(NecesidadUpdateRequestDTO request) {
+    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
+    if (request.descripcion() == null || request.descripcion().isBlank()) {
+      throw new BusinessException("La descripción es obligatoria");
+    }
+    if (request.periodo() == null) {
+      throw new BusinessException("El período es obligatorio");
+    }
+    if (request.cantidadObjetivo() == null) {
+      throw new BusinessException("La cantidad objetivo es obligatoria");
+    }
+    if (request.cantidadObjetivo() <= 0) {
+      throw new BusinessException("La cantidad objetivo debe ser mayor a 0");
+    }
   }
-
-  @Override
-  public void deleteNecesidadById(Long necesidadId, Long entidadId) {
-    necesidadRepository.delete(necesidadId, entidadId);
-  }
-
 }

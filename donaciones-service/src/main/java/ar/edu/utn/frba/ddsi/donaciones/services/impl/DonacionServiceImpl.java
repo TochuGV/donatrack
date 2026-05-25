@@ -1,22 +1,30 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.CargaUnica;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.TipoDeProducto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.LoteDeDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.Segmentador;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.CategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.LoteRepository;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.List;
-import java.util.stream.Collectors;
 
-import static java.util.stream.Collectors.flatMapping;
 import static java.util.stream.Collectors.toList;
 
 
@@ -24,82 +32,60 @@ import static java.util.stream.Collectors.toList;
 public class DonacionServiceImpl implements DonacionService {
 
   private final DonacionRepository donacionRepository;
+  private final DonacionMapper mapper;
+  //private final LoteRepository loteRepository;
 
-  public DonacionServiceImpl(DonacionRepository donacionRepository) {
+
+  public DonacionServiceImpl(DonacionRepository donacionRepository, DonacionMapper mapper) {
     this.donacionRepository = donacionRepository;
-  }
-/*
-  @Override
-  public void registrarCarga(Long idDonante, List<ItemBienDTO> itemBienesDTO) {
-    List<ItemBien> itemBienes = itemBienesDTO.stream()
-        .map(ItemBien::fromDTO)
-        .collect(toList());
-    CargaUnica cargaNueva = segmentacionService.segmentarCarga(idDonante, itemBienes);
-  }
-*/
-  @Override
-  public List<DonacionResponse> registrarCarga(Long idDonante, String descripcion, List<ItemBien> itemBienes) {
-    CargaUnica cargaNueva = new CargaUnica(idDonante, descripcion, itemBienes);
-    List<Donacion> donaciones = cargaNueva.segmentarCarga(idDonante, itemBienes);
-    return donacionRepository.saveAll(donaciones).stream().map(this::toResponse).toList();
+    this.mapper = mapper;
+    //this.loteRepository = loteRepository;
   }
 
   @Override
   public List<DonacionResponse> getAllDonaciones() {
-    return donacionRepository.findAll().stream().map(this::toResponse).toList();
+    //debe haber una mejor forma de optimizar esto
+    return donacionRepository.findAll().stream().map(this.mapper::toResponse).toList();
   }
-
-  /*
-  public static ItemBien fromDTO(ItemBienDTO dto) {
-    Bien bien = new Bien(
-        dto.getDescripcion(),
-        dto.getCantidad(),
-        dto.getIdSubCategoria(),
-        dto.getFoto(),
-        dto.getCondicion(),
-        dto.getEstadoFisico()
-    );
-    return new ItemBien(bien, dto.getCantidad());
-  }
-*/
-  private DonacionResponse toResponse(Donacion donacion) {
-    return new DonacionResponse(
-      donacion.getIdDonacion(),
-      donacion.getBienes(),
-      donacion.getSubCategoria(),
-      donacion.getEstadoDonacion(),
-      donacion.getIdDonante(),
-      donacion.getFechaRegistro()
-    );
-  }
-
-  /*@Override
-  public List<DonacionResponse> getDonacionesPorIdDonante(long idDonante) {
-    return donacionRepository.findByIdDonante(idDonante).stream().map(this::toResponse).toList();
-  }*/
 
   @Override
   public DonacionResponse getDonacionPorId(Long idDonacion) {
-    return toResponse(donacionRepository.findById(idDonacion).get());
+    //return (donacionRepository.findById(idDonacion).get());
+    //return mapper.toResponse(donacionRepository.findById(idDonacion).get());
+    return mapper.toResponse(donacionRepository.findById(idDonacion).orElseThrow(IllegalArgumentException::new));
   }
 
   @Override
-  public DonacionResponse cambiarEstadoDonacionPorId(Long idDonacion, EstadoDonacion nuevoEstado) {
-    return toResponse(donacionRepository.patchEstadoById(idDonacion, nuevoEstado).get());
+  public DonacionResponse cambiarEstadoDonacionPorId(Long idDonacion, CambiarEstadoDonacionRequest request) {
+    this.validateUpdateRequest(request);
+
+    this.donacionRepository.findById(idDonacion).orElseThrow(IllegalArgumentException::new);
+    EstadoDonacion nuevoEstado = EstadoDonacion.valueOf(request.nuevoEstado());
+    DonacionSegmentada donacionModificada = this.donacionRepository.patchEstadoById(idDonacion, nuevoEstado, request.motivo())
+        .orElseThrow(IllegalArgumentException::new);
+    return mapper.toResponse(donacionModificada);
   }
 
   @Override
-  public DonacionResponse deleteById(Long idDonacion) {
-    return toResponse(donacionRepository.deleteById(idDonacion).get());
+  public DonacionResponse delete(Long idDonacion) {
+    return mapper.toResponse(donacionRepository.delete(idDonacion).orElseThrow(IllegalArgumentException::new));
   }
 
   @Override
   public Long getIdDonantePorIdDonacion(Long idDonacion) {
-    return donacionRepository.findById(idDonacion).get().getIdDonante();
+    return donacionRepository.findById(idDonacion).get().obtenerIdDonante();
   }
 
   @Override
   public List<DonacionResponse> getAllFilteredDonaciones(FiltrosDonacion filtros) {
-    return donacionRepository.getAllFiltered(filtros).stream().map(this::toResponse).toList();
+    //return donacionRepository.getAllFiltered(filtros).stream().map(donacionSegmentada -> this.mapper.toResponse(donacionSegmentada)).toList();
+    return donacionRepository.getAllFiltered(filtros).stream().map(this.mapper::toResponse).toList();
+  }
+
+
+  private void validateUpdateRequest(CambiarEstadoDonacionRequest request) {
+    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
+    if (request.nuevoEstado() == null) throw new BusinessException("El nuevo estado es obligatorio.");
+    if (request.motivo() == null || request.motivo().isBlank()) throw new BusinessException("Debe proporcionar un motivo para el cambio.");
   }
 }

@@ -11,21 +11,29 @@ class PersonaHumana {
     - mediosContacto: List<MedioContacto>
 
     + obtenerEdad(): Integer
+    + inicializarMediosContacto(medios: List<MedioContacto>): void
+    + obtenerMediosContacto(): List<MedioContacto>
+    + agregarMedioContacto(medio: MedioContacto): void
+    + eliminarMedioContacto(medio: MedioContacto): void
     - esCorreoElectronico(medio: MedioContacto): boolean
     - contieneAlMenosUnCorreoElectronico(): boolean
     - obtenerMedioObligatorio(): MedioContacto
 }
 
-
-
 class PersonaJuridica {
     - razonSocial: String
+    - documento: Documento
     - tipo: TipoPersonaJuridica
     - rubro: Rubro
     - mediosContacto: List<MedioContacto>
     - representantes: List<Representante>
 
-    + agregarRepresentantes(representantes: Representante[]): void
+    + obtenerMediosContacto(): List<MedioContacto>
+    + agregarMedioContacto(medio: MedioContacto): void
+    + eliminarMedioContacto(medio: MedioContacto): void
+    + reemplazarMediosContacto(medios: List<MedioContacto>): void
+    + obtenerRepresentantes(): List<Representante>
+    + agregarRepresentante(representante: Representante): void
     + eliminarRepresentante(representante: Representante): void
 }
 
@@ -103,11 +111,12 @@ class Bien {
     - estadoDeUso?: EstadoDeUso
     - unidadDeMedida: UnidadDeMedida
     + obtenerClaveAgrupacion(): ClaveAgrupacion
+    + obtenerCondicionAgrupacion(): String
 }
 
 record ClaveAgrupacion {
-  - subcategoria: Subcategoria
-  - claveAgrupado: String
+    - subcategoria: Subcategoria
+    - claveAgrupado: String
 }
 
 enum EstadoDeUso{
@@ -137,13 +146,13 @@ class RegistroEstadoDonacion {
 }
 
 enum EstadoDonacion {
-  EN_DEPOSITO
-  ASIGNACION_REALIZADA
-  LISTA_PARA_ENTREGAR
-  EN_TRASLADO
-  ENTREGADA
-  ENTREGA_FALLIDA
-  VENCIDA
+    EN_DEPOSITO
+    ASIGNACION_REALIZADA
+    LISTA_PARA_ENTREGAR
+    EN_TRASLADO
+    ENTREGADA
+    ENTREGA_FALLIDA
+    VENCIDA
 }
 
 class LoteDeDonacion {
@@ -184,12 +193,11 @@ enum TipoDeProducto {
 class EntidadBeneficiaria {
     - razonSocial: String
     - direccion: Direccion
-    - +telefono: String
+    - telefono: String
     - representantes: List<Representante>
 
     + obtenerRepresentantes(): List<Representante>
-    + agregarRepresentante(representante: Representante): void
-    + eliminarRepresentante(representante: Representante): void
+    + reemplazarRepresentantes(representante: Representante): void
     + cambiarTelefono(telefono: String): void
 }
 
@@ -204,6 +212,7 @@ class Necesidad {
     + esRecurrente(): boolean
     + cambiarDescripcion(descripcion: String): void
     + cambiarPeriodo(periodo: Periodo): void
+    + cambiarCantidadObjetivo(cantidadObjetivo: Integer): void
 }
 
 enum Periodo {
@@ -229,12 +238,31 @@ class Importacion {
     + registrarFallo(): void
 }
 
+interface Algoritmo {
+    + generarRanking(List<DonacionSegmentada>, List<Necesidad>) : List<EntidadBeneficiaria>
+}
+
+class AlgoritmoDeCompatibilidadSemantica {
+   + generarRanking(List<DonacionSegmentada>, List<Necesidad>) : List<EntidadBeneficiaria>
+}
+
+class AlgoritmoDePrioridades {
+    + generarRanking(List<DonacionSegmentada>, List<Necesidad>) : List<EntidadBeneficiaria>
+}
+
+AlgoritmoDeCompatibilidadSemantica ..|> Algoritmo
+AlgoritmoDePrioridades ..|> Algoritmo
+
+Algoritmo ..> DonacionSegmentada
+Algoritmo ..> Necesidad
+Algoritmo ..> EntidadBeneficiaria
+
 PersonaHumana --> Documento
 PersonaHumana --> Genero
 PersonaHumana --> Direccion
 PersonaHumana --> "*" MedioContacto
-PersonaHumana --> MedioContacto
 
+PersonaJuridica --> Documento
 PersonaJuridica --> TipoPersonaJuridica
 PersonaJuridica --> Rubro
 PersonaJuridica --> "*" Representante
