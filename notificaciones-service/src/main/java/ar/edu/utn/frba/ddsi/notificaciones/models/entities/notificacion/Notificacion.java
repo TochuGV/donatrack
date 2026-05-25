@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.Destinatario;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.Setter;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -10,6 +11,7 @@ import java.util.List;
 
 @Getter
 public class Notificacion {
+  @Setter
   private Long id;
   private Destinatario destinatario;
   private String mensaje;
