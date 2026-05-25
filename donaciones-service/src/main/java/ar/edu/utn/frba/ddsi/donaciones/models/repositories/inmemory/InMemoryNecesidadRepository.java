@@ -28,6 +28,7 @@ public class InMemoryNecesidadRepository implements NecesidadRepository {
     return necesidades.stream().filter(necesidad -> necesidad.getId().equals(id)).findFirst();
   }
 
+  @Override
   public List<Necesidad> buscarNecesidadesActivas(){
     return necesidades.stream().filter(necesidad -> necesidad.getEstaActiva()).toList();
   }

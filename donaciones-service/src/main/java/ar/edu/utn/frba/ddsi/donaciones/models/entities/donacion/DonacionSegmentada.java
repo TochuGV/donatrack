@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subca
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
+import java.util.Date;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -53,6 +54,10 @@ public class DonacionSegmentada {
     return this.bienesAsociados.stream()
         .mapToInt(ItemBien::getCantidad)
         .sum();
+  }
+
+  public Date fechaRegistro(){
+    return this.loteDonacion.getFechaRegistro();
   }
 
   public RegistroEstadoDonacion estadoActual(){

@@ -5,7 +5,10 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.Entid
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 
 import java.util.List;
+import java.util.Map;
+
 //Se le tendria que pasar las donaciones en deposito, y  las necesidades disponibles desde un service externo
 public interface Algoritmo {
-  Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades);
+  //TODO: Implementar metodos de los algoritmos
+  Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, Map<EntidadBeneficiaria, Integer> entregasTrimestrales);
 }
