@@ -41,6 +41,19 @@ public class Notificador {
     return notificacion;
   }
 
+  public List<Notificacion> enviarNotificaciones(List<Destinatario> destinatarios, String mensaje) {
+    List<Notificacion> resultados = new ArrayList<>();
+
+    if (destinatarios == null || destinatarios.isEmpty()) return resultados;
+
+    for (Destinatario destinatario : destinatarios) {
+      Notificacion resultado = this.enviarNotificacion(destinatario, mensaje);
+      resultados.add(resultado);
+    }
+
+    return resultados;
+  }
+
   private CanalNotificacion obtenerCanalNotificacion(TipoMedioContacto tipo) {
     return switch (tipo) {
       case WHATSAPP -> this.canalWhatsApp;
