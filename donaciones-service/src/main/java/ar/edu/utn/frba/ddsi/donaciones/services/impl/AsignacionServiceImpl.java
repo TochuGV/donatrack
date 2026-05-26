@@ -82,6 +82,7 @@ public class AsignacionServiceImpl implements AsignacionService {
 
   private Integer contarDonacionesUltimoTrimestre(EntidadBeneficiaria entidad) {
     LocalDate trimestre = LocalDate.now().minusMonths(3);
-    return this.donacionRepository.contarPorEntidadYEstado(entidad.getId(), EstadoDonacion.ENTREGADA, trimestre);
+    return this.donacionRepository.contarDonacionesSegun(entidad.getId(), null,EstadoDonacion.ENTREGADA, trimestre);
   }
+  
 }

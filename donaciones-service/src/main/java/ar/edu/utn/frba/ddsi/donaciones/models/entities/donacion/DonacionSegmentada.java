@@ -21,10 +21,7 @@ public class DonacionSegmentada {
   private List<ItemBien> bienesAsociados;
   //private String descripcion;
   private Subcategoria subCategoria;
-  //@Setter
-  //private EstadoDonacion estadoDonacion;
   private Necesidad necesidadAsignada;
-  //private PersonaDonante donante;
 
   private List<RegistroEstadoDonacion> historialEstadosDonacion;
   private LoteDeDonacion loteDonacion;

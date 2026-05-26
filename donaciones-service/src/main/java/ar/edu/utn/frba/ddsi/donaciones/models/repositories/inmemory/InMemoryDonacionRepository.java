@@ -31,16 +31,6 @@ public class InMemoryDonacionRepository implements DonacionRepository {
     return this.donaciones.stream().filter(donacion -> donacion.getIdDonacion().equals(idDonacionBuscada)).findFirst();
   }
 
-  /*
-    @Override
-    public List<Donacion> findByIdDonante(Long idDonante) {
-      return donaciones.stream()
-          .filter(donacion -> donacion.getIdDonante().equals(idDonante))
-          .toList();
-      // Si no encuentra nada, devuelve una lista vacía [], y el que llama al método verifica con .isEmpty()
-    }
-  */
-
   @Override
   public DonacionSegmentada save(DonacionSegmentada nuevaDonacionSegmentada){
     if (nuevaDonacionSegmentada.getIdDonacion() == null) {
@@ -59,17 +49,6 @@ public class InMemoryDonacionRepository implements DonacionRepository {
     return nuevasDonaciones;
   }
 
- /* @Override
-  public Optional<DonacionSegmentada> patchEstadoById(Long idDonacion, EstadoDonacion nuevoEstado, String motivo){
-    Optional<DonacionSegmentada> donacionAModificar = this.findById(idDonacion);
-
-    if (donacionAModificar.isPresent()) {
-      donacionAModificar.get().cambiarEstado(nuevoEstado, motivo);
-      return donacionAModificar;
-    }
-
-    return Optional.empty();
-  }*/
 
   @Override
   public void delete(DonacionSegmentada donacionSegmentadaABorrar){
@@ -104,13 +83,16 @@ public class InMemoryDonacionRepository implements DonacionRepository {
   }
 
   @Override
-  public Integer contarPorEntidadYEstado(Long idEntidad, EstadoDonacion estado, LocalDate desde) {
+  public Integer contarDonacionesSegun(Long idEntidad, Long idNecesidad, EstadoDonacion estado, LocalDate desde) {
     FiltrosDonacion filtroEntidad = new FiltrosDonacion();
     filtroEntidad.setIdEntidad(idEntidad);
+    filtroEntidad.setIdNecesidad(idNecesidad);
     filtroEntidad.setEstadoDonacion(estado);
     filtroEntidad.setDesde(desde);
     List<DonacionSegmentada> donaciones = this.getAllFiltered(filtroEntidad);
     return donaciones.size();
   }
+
+
 }
 
