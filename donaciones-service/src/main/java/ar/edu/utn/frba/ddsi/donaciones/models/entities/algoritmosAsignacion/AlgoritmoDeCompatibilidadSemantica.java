@@ -18,14 +18,15 @@ public class AlgoritmoDeCompatibilidadSemantica implements Algoritmo{
   }
 
   @Override
-  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, Map<Long, Integer> entregasTrimestrales){
+  public PuntuacionNecesidad buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, DatosExternos datosExternos){
     //iteramos por cada donacion, y por cada donacion, iteramos por cada necesidad
 
     List<PuntuacionNecesidad> puntuacionNecesidades = new ArrayList<>();
-
+    Map<Long, Integer> progresoNecesidades = datosExternos.getDonacionesPorNecesidad();
     for(Necesidad necesidad : necesidades){
+      int donacionesRecibidas = progresoNecesidades.getOrDefault(necesidad.getId(), 0);
       double x1 = this.distLevenshtein(donacion.getSubCategoria().getNombre(), necesidad.getDescripcion());
-      double x2 = this.coberturaVolumen(donacion.obtenerCantidadTotal() , necesidad.getCantidadObjetivo());
+      double x2 = this.coberturaVolumen(donacion.obtenerCantidadTotal() , donacionesRecibidas);
       double x3 = this.tipoNecesidad(necesidad);
       double puntaje = config.getPesoTextual() * Math.pow(x1, 2) + config.getPesoVolumen() * x2 + config.getPesoTipo() * x3;
 
@@ -33,7 +34,7 @@ public class AlgoritmoDeCompatibilidadSemantica implements Algoritmo{
     }
     puntuacionNecesidades.sort(Comparator.comparingDouble(PuntuacionNecesidad::puntaje).reversed());
 
-    return new Ranking(donacion, puntuacionNecesidades.stream().limit(10).toList());
+    return (puntuacionNecesidades.stream().limit(10).toList());
   }
 
   private double distLevenshtein(String nombreBien, String descripcionNecesidad){
@@ -41,7 +42,8 @@ public class AlgoritmoDeCompatibilidadSemantica implements Algoritmo{
   }
 
   private double coberturaVolumen(int cantDonacion, int cantObjetivo){
-    double ratio = (cantDonacion / cantObjetivo);
+    if(cantObjetivo == 0) return 0.0;
+    double ratio = (double) cantDonacion / cantObjetivo;
     return ratio <= 1 ? ratio : 1/ratio;
   }
 

@@ -17,11 +17,11 @@ public class AlgoritmoDePrioridades implements Algoritmo{
   }
 
   @Override
-  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, Map<Long, Integer> entregasTrimestrales){
+  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, DatosExternos datosExternos){
     //iteramos por cada donacion, y por cada donacion, iteramos por cada necesidad
 
     List<PuntuacionNecesidad> puntuacionNecesidades = new ArrayList<>();
-
+    Map<Long, Integer> entregasTrimestrales = datosExternos.getDonacionesPorEntidadBeneficiaria();
     for(Necesidad necesidad : necesidades){
       Long entidadId = necesidad.getEntidadBeneficiaria().getId();
 
@@ -33,6 +33,6 @@ public class AlgoritmoDePrioridades implements Algoritmo{
     }
     puntuacionNecesidades.sort(Comparator.comparingDouble(PuntuacionNecesidad::puntaje).reversed());
 
-    return new Ranking(donacion, puntuacionNecesidades.stream().limit(10).toList());
+    return (puntuacionNecesidades.stream().limit(10).toList());
   }
 }
