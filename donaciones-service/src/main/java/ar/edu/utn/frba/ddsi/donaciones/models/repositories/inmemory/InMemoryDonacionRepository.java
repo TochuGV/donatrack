@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIdSecuencial;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -39,10 +40,16 @@ public class InMemoryDonacionRepository implements DonacionRepository {
       // Si no encuentra nada, devuelve una lista vacía [], y el que llama al método verifica con .isEmpty()
     }
   */
+
   @Override
   public DonacionSegmentada save(DonacionSegmentada nuevaDonacionSegmentada){
+    if (nuevaDonacionSegmentada.getIdDonacion() == null) {
       nuevaDonacionSegmentada.setIdDonacion(generadorId.siguiente());
       donaciones.add(nuevaDonacionSegmentada);
+      return nuevaDonacionSegmentada;
+    }
+    delete(nuevaDonacionSegmentada);
+    donaciones.add(nuevaDonacionSegmentada);
     return nuevaDonacionSegmentada;
   }
 
@@ -52,7 +59,7 @@ public class InMemoryDonacionRepository implements DonacionRepository {
     return nuevasDonaciones;
   }
 
-  @Override
+ /* @Override
   public Optional<DonacionSegmentada> patchEstadoById(Long idDonacion, EstadoDonacion nuevoEstado, String motivo){
     Optional<DonacionSegmentada> donacionAModificar = this.findById(idDonacion);
 
@@ -62,22 +69,19 @@ public class InMemoryDonacionRepository implements DonacionRepository {
     }
 
     return Optional.empty();
-  }
+  }*/
 
   @Override
-  public Optional<DonacionSegmentada> delete(Long idDonacion){
-    //Retorna true si remueve algo
-    Optional<DonacionSegmentada> donacionABorrar = this.findById(idDonacion);
-
-    if (donacionABorrar.isPresent()) {
-      donaciones.removeIf(donacion -> donacion.getIdDonacion().equals(idDonacion));
-      return donacionABorrar;
+  public void delete(DonacionSegmentada donacionSegmentadaABorrar){
+    if (donacionSegmentadaABorrar.getIdDonacion() == null) {
+      return;
     }
-    return Optional.empty();
+    donaciones.removeIf(d -> d.getIdDonacion().equals(donacionSegmentadaABorrar.getIdDonacion()));
   }
 
   @Override
   public List<DonacionSegmentada> getAllFiltered(FiltrosDonacion filtros) {
+    //paginación en un futuro?
     LocalDateTime fechaInicio = (filtros.getDesde() != null) ? filtros.getDesde().atStartOfDay() : null;
     LocalDateTime fechaFinal = (filtros.getHasta() != null) ? filtros.getHasta().atTime(LocalTime.MAX) : null;
     return donaciones.stream()
@@ -85,18 +89,28 @@ public class InMemoryDonacionRepository implements DonacionRepository {
             d.obtenerIdDonante().equals(filtros.getIdDonante()))
         .filter(d -> filtros.getEstadoDonacion() == null ||
             d.estadoActual().getEstadoDonacion() == filtros.getEstadoDonacion())
-        .filter(d -> filtros.getSubCategoria() == null ||
-            d.getSubCategoria().equals(filtros.getSubCategoria()))
+        .filter(d -> filtros.getIdSubcategoria() == null ||
+            d.getSubCategoria().getIdSubcategoria().equals(filtros.getIdSubcategoria()))
         // Chequeamos tres cosas: Si el filtro tiene la necesidad, si la donacion tiene necesidad asignada y si la tiene, entonces se aplica el filtro.
         .filter(d -> filtros.getIdNecesidad() == null ||
             (d.getNecesidadAsignada() != null && d.getNecesidadAsignada().getId().equals(filtros.getIdNecesidad())))
-        .filter(d -> filtros.getEntidadBeneficiaria() == null ||
-            d.obtenerEntidadAsignada().equals(filtros.getEntidadBeneficiaria()))
+        .filter(d -> filtros.getIdEntidad() == null ||
+            d.obtenerEntidadAsignada().getId().equals(filtros.getIdEntidad()))
         .filter(d -> fechaInicio == null ||
             !d.fechaRegistro().isBefore(fechaInicio))
         .filter(d -> fechaFinal == null ||
             !d.fechaRegistro().isAfter(fechaFinal))
         .collect(toList());
+  }
+
+  @Override
+  public Integer contarPorEntidadYEstado(Long idEntidad, EstadoDonacion estado, LocalDate desde) {
+    FiltrosDonacion filtroEntidad = new FiltrosDonacion();
+    filtroEntidad.setIdEntidad(idEntidad);
+    filtroEntidad.setEstadoDonacion(estado);
+    filtroEntidad.setDesde(desde);
+    List<DonacionSegmentada> donaciones = this.getAllFiltered(filtroEntidad);
+    return donaciones.size();
   }
 }
 

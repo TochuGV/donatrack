@@ -24,12 +24,12 @@ public class DonacionController {
 
   @GetMapping
   public List<DonacionResponse> getAll() {
-    return this.donacionService.getAllDonaciones();
+    return this.donacionService.getAll();
   }
 
   @GetMapping("/{id}")
   public DonacionResponse getById(@PathVariable Long id) {
-    return this.donacionService.getDonacionPorId(id);
+    return this.donacionService.getById(id);
   }
 
   @PostMapping

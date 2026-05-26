@@ -14,20 +14,21 @@ import lombok.Setter;
 //sugerencia, agregar NoArgsConstructor e ir agregando los campos a mano
 @Setter
 @Getter
+@NoArgsConstructor
 public class FiltrosDonacion {
-  private final Long idDonante;
-  private final EstadoDonacion estadoDonacion;
-  private final Subcategoria subCategoria;
-  private final Long idNecesidad;
-  private final EntidadBeneficiaria entidadBeneficiaria;
-  private final LocalDate desde;
-  private final LocalDate hasta;
-  public FiltrosDonacion(Long idDonante, EstadoDonacion estadoDonacion, Subcategoria subCategoria, Long idNecesidad, EntidadBeneficiaria entidad, LocalDate desde, LocalDate hasta) {
+  private Long idDonante;
+  private EstadoDonacion estadoDonacion;
+  private Long idSubcategoria;
+  private Long idNecesidad;
+  private Long idEntidad;
+  private LocalDate desde;
+  private LocalDate hasta;
+  public FiltrosDonacion(Long idDonante, EstadoDonacion estadoDonacion, Long idSubcategoria, Long idNecesidad, Long idEntidad, LocalDate desde, LocalDate hasta) {
     this.idDonante = idDonante;
     this.estadoDonacion = estadoDonacion;
-    this.subCategoria = subCategoria;
+    this.idSubcategoria = idSubcategoria;
     this.idNecesidad = idNecesidad;
-    this.entidadBeneficiaria = entidad;
+    this.idEntidad = idEntidad;
     this.desde = desde;
     this.hasta = hasta;
   }

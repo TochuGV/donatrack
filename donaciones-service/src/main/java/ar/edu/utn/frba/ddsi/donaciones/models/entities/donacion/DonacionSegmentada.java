@@ -67,7 +67,6 @@ public class DonacionSegmentada {
   public void cambiarEstado(EstadoDonacion nuevoEstado, String motivo) {
     RegistroEstadoDonacion estadoActual = historialEstadosDonacion.getLast();
     estadoActual.setFechaDeFinalizacion(LocalDateTime.now());
-
     historialEstadosDonacion.add(new RegistroEstadoDonacion(nuevoEstado, LocalDateTime.now(), null, motivo));
   }
 

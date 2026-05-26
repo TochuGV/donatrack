@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmenta
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -11,9 +12,10 @@ public interface DonacionRepository {
   List<DonacionSegmentada> findAll();
   Optional<DonacionSegmentada> findById(Long idDonacion);
   //List<Donacion> findByIdDonante(Long idDonante);
-  Optional<DonacionSegmentada> patchEstadoById(Long idDonacion, EstadoDonacion nuevoEstado, String motivo);
+  //Optional<DonacionSegmentada> patchEstadoById(Long idDonacion, EstadoDonacion nuevoEstado, String motivo);
   DonacionSegmentada save(DonacionSegmentada donacionSegmentadaAGuardar);
-  Optional<DonacionSegmentada>  delete(Long idDonacion);
+  void  delete(DonacionSegmentada donacionSegmentadaABorrar);
   List<DonacionSegmentada> getAllFiltered(FiltrosDonacion filtros);
   List<DonacionSegmentada> saveAll(List<DonacionSegmentada> donaciones);
+  Integer contarPorEntidadYEstado(Long idEntidad, EstadoDonacion estado, LocalDate desde);
 }
