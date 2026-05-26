@@ -44,7 +44,7 @@ public class NecesidadServiceImpl implements NecesidadService {
     this.validateCreateRequest(request);
     Optional<EntidadBeneficiaria> entidad = this.entidadBeneficiariaRepository.findById(request.entidadId());
 
-    if (entidad.isPresent()) {
+    if (entidad.isPresent()) { //TODO: agregar entidadBeneficiaria al response de necesidad
       EntidadBeneficiaria entidadReal = entidad.get();
       Necesidad necesidad = this.mapper.toEntity(request, entidadReal);
       this.necesidadRepository.save(necesidad);
@@ -52,18 +52,17 @@ public class NecesidadServiceImpl implements NecesidadService {
     } else {
       throw new ResourceNotFoundException("No se encontró a ninguna entidad beneficiaria con el ID: " + request.entidadId());
     }
-
-
   }
 
   @Override
   public NecesidadResponseDTO update(Long necesidadId, NecesidadUpdateRequestDTO request) {
     Necesidad necesidad = necesidadRepository.findById(necesidadId).orElseThrow(IllegalArgumentException::new);
     this.validateUpdateRequest(request);
-
+    necesidad.cambiarDescripcion(request.descripcion());
+    necesidad.cambiarPeriodo(request.periodo());
+    necesidad.cambiarCantidadObjetivo(request.cantidadObjetivo());
     necesidadRepository.save(necesidad);
     return this.mapper.toResponse(necesidad);
-
   }
 
   @Override
@@ -80,7 +79,7 @@ public class NecesidadServiceImpl implements NecesidadService {
       throw new BusinessException("La entidad es obligatoria");
     }
     if (request.subcategoria() == null) {
-      throw new BusinessException("La subcategoría es obligatoria");
+      throw new BusinessException("La subcategoría es obligatoria"); //TODO: verificar que se mande una subcategoria coherente y que no se caseSensitive
     }
     if (request.cantidadObjetivo() == null) {
       throw new BusinessException("La cantidad objetivo es obligatoria");
@@ -91,7 +90,7 @@ public class NecesidadServiceImpl implements NecesidadService {
     if (request.descripcion() == null || request.descripcion().isBlank()) {
       throw new BusinessException("La descripción es obligatoria");
     }
-    if (request.periodo() == null) {
+    if (request.periodo() == null) { //TODO: el periodo puede ser null, valdiar que se mande un periodo correcto y que no se caseSensitive
       throw new BusinessException("El período es obligatorio");
     }
   }

@@ -8,9 +8,12 @@ import java.util.Optional;
 
 public interface NecesidadRepository {
   List<Necesidad> findAll();
+
   Optional<Necesidad> findById(Long id);
+
   Necesidad save(Necesidad necesidad);
+
   void delete(Necesidad necesidad);
-  List<Necesidad> findByEntidadBeneficiaria(EntidadBeneficiaria entidad);
-  void deleteAll(List<Necesidad>necesidades);
+
+  void deleteByEntidadBeneficiaria(EntidadBeneficiaria entidad);
 }

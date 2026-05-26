@@ -40,13 +40,10 @@ public class InMemoryNecesidadRepository implements NecesidadRepository {
   }
 
   @Override
-  public List<Necesidad> findByEntidadBeneficiaria(EntidadBeneficiaria entidad) {
-    return necesidades.stream().filter(necesidad -> necesidad.getEntidadBeneficiaria().equals(entidad)).toList();
-  }
-
-  @Override
-  public void deleteAll(List<Necesidad> necesidadesABorrar) {
-    necesidades.removeIf(necesidad -> necesidadesABorrar.contains(necesidad));
+  public void deleteByEntidadBeneficiaria(EntidadBeneficiaria entidad) {
+    this.necesidades.removeIf(necesidad ->
+        necesidad.getEntidadBeneficiaria().equals(entidad)
+    );
   }
 
 }
