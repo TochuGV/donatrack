@@ -10,7 +10,7 @@ public class AlgoritmoDeCompatibilidadSemantica implements Algoritmo{
 
 
   @Override
-  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, Map<EntidadBeneficiaria, Integer> entregasTrimestrales){
+  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, Map<Long, Integer> entregasTrimestrales){
     return null;
   }
 }

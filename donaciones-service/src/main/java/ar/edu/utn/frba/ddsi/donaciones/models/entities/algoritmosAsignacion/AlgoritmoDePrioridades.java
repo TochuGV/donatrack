@@ -8,25 +8,25 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-import static java.util.stream.Collectors.toList;
-
 public class AlgoritmoDePrioridades implements Algoritmo{
   private double factorSuavizado;
   @Override
-  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, Map<EntidadBeneficiaria, Integer> entregasTrimestrales){
+  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, Map<Long, Integer> entregasTrimestrales){
     //iteramos por cada donacion, y por cada donacion, iteramos por cada necesidad
 
-    List<PuntuacionEntidad> puntuacionEntidades = new ArrayList<>();
+    List<PuntuacionNecesidad> puntuacionNecesidades = new ArrayList<>();
 
     for(Necesidad necesidad : necesidades){
-      EntidadBeneficiaria entidad = necesidad.getEntidadBeneficiaria();
+      Long entidadId = necesidad.getEntidadBeneficiaria().getId();
 
-      int donacionesRecibidas = entregasTrimestrales.getOrDefault(entidad, 0);
-      double prioridad = 1L/(factorSuavizado * donacionesRecibidas);
-      puntuacionEntidades.add(new PuntuacionEntidad(entidad, prioridad));
+      int donacionesRecibidas = entregasTrimestrales.getOrDefault(entidadId, 0);
+      double prioridad = 1L/(1 + (factorSuavizado * donacionesRecibidas));
+      // Decidimos cambiar el productor por una suma dado a que debíamos mantener un número entre 0 y 1
+      // Además, si NO hay donacionesRecibidas en el último trimestre, con el producto daría infinito.
+      puntuacionNecesidades.add(new PuntuacionNecesidad(necesidad, prioridad));
     }
-    puntuacionEntidades.sort(Comparator.comparingDouble(PuntuacionEntidad::getPuntaje).reversed());
+    puntuacionNecesidades.sort(Comparator.comparingDouble(PuntuacionNecesidad::puntaje).reversed());
 
-    return new Ranking(donacion, puntuacionEntidades.stream().limit(10).toList());
+    return new Ranking(donacion, puntuacionNecesidades.stream().limit(10).toList());
   }
 }

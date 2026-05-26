@@ -15,7 +15,6 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -35,21 +34,22 @@ public class AsignacionServiceImpl implements AsignacionService {
 
   @Override
   public List<Ranking> generarRankings() {
-    FiltrosDonacion filtroPorEstadoDeposito = new FiltrosDonacion(null, EstadoDonacion.EN_DEPOSITO, null, null, null, null,null);
+    FiltrosDonacion filtroPorEstadoDeposito = new FiltrosDonacion();
+    filtroPorEstadoDeposito.setEstadoDonacion(EstadoDonacion.EN_DEPOSITO);
     List<DonacionSegmentada> donacionesEnDeposito = donacionRepository.getAllFiltered(filtroPorEstadoDeposito);
-    //Devuelve todas las donaciones en Deposito;
+
     List<Necesidad> necesidadesPendientes = necesidadRepository.buscarNecesidadesActivas();
 
     //CONSEGUIMOS TODAS LAS NECESIDADES ASOCIADAS A NECESIDADES PENDIENTES Y LUEGO CONSEGUIMOS LAS DONACIONES QUE RECIBIERON EN EL ULTIMO TRIMESTRE
     //Esto lo tenemos que hacer aparte porque agrupamos necesidades por subcategoria, y tenemos que tener una referencia a las entregas trimestrales
     //optimizacion uso un diccionario para facilitar el matcheo de necesidad con su entidad
 
-    Map<EntidadBeneficiaria, Integer> entregasTrimestrales = necesidadesPendientes.stream()
+    Map<Long, Integer> entregasTrimestrales = necesidadesPendientes.stream()
         .map(Necesidad::getEntidadBeneficiaria)
         .distinct() //saca repetidos
         .collect(Collectors.toMap(
-            entidad -> entidad,
-            entidad -> contarDonacionesUltimoTrimestre(entidad)
+            EntidadBeneficiaria::getId,
+            this::contarDonacionesUltimoTrimestre
         ));
 
     //AGRUPAMOS LAS NECESIDADES POR SUBCATEGORIA
@@ -75,18 +75,13 @@ public class AsignacionServiceImpl implements AsignacionService {
         if (ranking != null) {
           rankingsFinales.add(ranking);
         }
-
       }
     }
-
     return rankingsFinales;
   }
 
-
   private Integer contarDonacionesUltimoTrimestre(EntidadBeneficiaria entidad) {
-    //TODO: Cambiar Date por algun otro tipo de Dato, set month esta deprecado
     LocalDate trimestre = LocalDate.now().minusMonths(3);
-    FiltrosDonacion filtroEntidad = new FiltrosDonacion(null, EstadoDonacion.ENTREGADA, null, null, entidad, null,trimestre);
-    return donacionRepository.getAllFiltered(filtroEntidad).size();
+    return this.donacionRepository.contarPorEntidadYEstado(entidad.getId(), EstadoDonacion.ENTREGADA, trimestre);
   }
 }
