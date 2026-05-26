@@ -11,4 +11,5 @@ import java.util.Map;
 public interface Algoritmo {
   //TODO: Implementar metodos de los algoritmos
   public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, DatosExternos datosExternos);
+
 }

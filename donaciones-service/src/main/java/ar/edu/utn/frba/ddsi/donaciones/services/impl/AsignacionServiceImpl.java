@@ -71,7 +71,7 @@ public class AsignacionServiceImpl implements AsignacionService {
 
       List<Ranking> rankingsPorDonacion = algoritmosAsignacion.stream()
           .map(algoritmo -> algoritmo.buscarCandidatos(donacion, necesidadesCandidatas, datosExternos))
-          .filter(ranking -> !ranking.getCandidatos().isEmpty())
+          .filter(ranking -> !ranking.candidatos().isEmpty())
           .toList();
 
       rankingsFinales = combinarRankings(donacion, rankingsPorDonacion);
@@ -84,13 +84,13 @@ public class AsignacionServiceImpl implements AsignacionService {
       return rankings;
 
     // 1. Extraemos las necesidades del primer ranking como base de comparación
-    Set<Necesidad> interseccionNecesidades = rankings.getFirst().getCandidatos().stream()
+    Set<Necesidad> interseccionNecesidades = rankings.getFirst().candidatos().stream()
         .map(PuntuacionNecesidad::necesidad)
         .collect(Collectors.toCollection(HashSet::new));
 
     // 2. Reducimos el conjunto reteniendo solo las que aparecen en TODOS los demás rankings
     for (int i = 1; i < rankings.size(); i++) {
-      Set<Necesidad> necesidadesAlgoritmoActual = rankings.get(i).getCandidatos().stream()
+      Set<Necesidad> necesidadesAlgoritmoActual = rankings.get(i).candidatos().stream()
           .map(PuntuacionNecesidad::necesidad)
           .collect(Collectors.toSet());
 
@@ -115,7 +115,7 @@ public class AsignacionServiceImpl implements AsignacionService {
     int totalAlgoritmos = rankings.size();
 
     for (Ranking r : rankings) {
-      for (PuntuacionNecesidad p : r.getCandidatos()) {
+      for (PuntuacionNecesidad p : r.candidatos()) {
         if (necesidadesGanadoras.contains(p.necesidad())) {
           acumuladorPuntajes.merge(p.necesidad(), p.puntaje(), Double::sum);
         }

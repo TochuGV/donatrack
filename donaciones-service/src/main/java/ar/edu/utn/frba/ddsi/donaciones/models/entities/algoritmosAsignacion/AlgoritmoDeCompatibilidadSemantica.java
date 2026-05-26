@@ -18,7 +18,7 @@ public class AlgoritmoDeCompatibilidadSemantica implements Algoritmo{
   }
 
   @Override
-  public PuntuacionNecesidad buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, DatosExternos datosExternos){
+  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, DatosExternos datosExternos){
     //iteramos por cada donacion, y por cada donacion, iteramos por cada necesidad
 
     List<PuntuacionNecesidad> puntuacionNecesidades = new ArrayList<>();
@@ -34,7 +34,7 @@ public class AlgoritmoDeCompatibilidadSemantica implements Algoritmo{
     }
     puntuacionNecesidades.sort(Comparator.comparingDouble(PuntuacionNecesidad::puntaje).reversed());
 
-    return (puntuacionNecesidades.stream().limit(10).toList());
+    return new Ranking("Compatibilidad Semantica", puntuacionNecesidades.stream().limit(10).toList());
   }
 
   private double distLevenshtein(String nombreBien, String descripcionNecesidad){

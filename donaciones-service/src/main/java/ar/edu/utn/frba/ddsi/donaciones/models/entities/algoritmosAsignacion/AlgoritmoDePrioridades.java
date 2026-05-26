@@ -33,6 +33,6 @@ public class AlgoritmoDePrioridades implements Algoritmo{
     }
     puntuacionNecesidades.sort(Comparator.comparingDouble(PuntuacionNecesidad::puntaje).reversed());
 
-    return (puntuacionNecesidades.stream().limit(10).toList());
+    return new Ranking("Prioridad a SubAtendidos" ,puntuacionNecesidades.stream().limit(10).toList());
   }
 }
