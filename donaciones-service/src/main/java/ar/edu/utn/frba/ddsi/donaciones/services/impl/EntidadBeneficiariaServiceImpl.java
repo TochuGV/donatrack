@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiariaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
@@ -63,12 +64,12 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
 
   @Override
   public void delete(Long id) {
-    /*
+
     EntidadBeneficiaria entidad = this.buscarPorId(id);
     List<Necesidad> necesidades = necesidadRepository.findByEntidadBeneficiaria(entidad);
     if (!necesidades.isEmpty()) necesidadRepository.deleteAll(necesidades); // TODO: Ver si hay un mejor nombre para el método
     this.entidadBeneficiariaRepository.delete(entidad);
-     */
+
   }
 
   private EntidadBeneficiaria buscarPorId(Long id) {

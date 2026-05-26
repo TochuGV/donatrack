@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories.inmemory;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIdSecuencial;
@@ -37,4 +38,15 @@ public class InMemoryNecesidadRepository implements NecesidadRepository {
   public void delete(Necesidad necesidad) {
     necesidades.removeIf(c -> c.getId().equals(necesidad.getId()));
   }
+
+  @Override
+  public List<Necesidad> findByEntidadBeneficiaria(EntidadBeneficiaria entidad) {
+    return necesidades.stream().filter(necesidad -> necesidad.getEntidadBeneficiaria().equals(entidad)).toList();
+  }
+
+  @Override
+  public void deleteAll(List<Necesidad> necesidadesABorrar) {
+    necesidades.removeIf(necesidad -> necesidadesABorrar.contains(necesidad));
+  }
+
 }

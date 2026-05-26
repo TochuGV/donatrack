@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 
 import java.util.List;
@@ -10,4 +11,6 @@ public interface NecesidadRepository {
   Optional<Necesidad> findById(Long id);
   Necesidad save(Necesidad necesidad);
   void delete(Necesidad necesidad);
+  List<Necesidad> findByEntidadBeneficiaria(EntidadBeneficiaria entidad);
+  void deleteAll(List<Necesidad>necesidades);
 }
