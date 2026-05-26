@@ -1,0 +1,179 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "7d510aaa-0366-4a12-bd25-6e40f9a9609b",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -80
+      ],
+      "id": "07402369-dc3c-4c09-a57d-49a0cb83ecac",
+      "name": "Webhook",
+      "webhookId": "7d510aaa-0366-4a12-bd25-6e40f9a9609b"
+    },
+    {
+      "parameters": {
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.twitter",
+      "typeVersion": 2,
+      "position": [
+        816,
+        -80
+      ],
+      "id": "a3f69b54-2f4c-48f6-9033-30880c35b7e9",
+      "name": "Create Tweet"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cloudflare.com/client/v4/accounts/5ee67959c517997724eebfd9311a84ba/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.0",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ prompt: $json.prompt }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "image"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        592,
+        -80
+      ],
+      "id": "a374f86b-7801-49a5-9697-1b7f120b5f81",
+      "name": "Cloudflare SDXL",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "xiM364Se6J7swDYO",
+          "name": "CLOUDLFARE_TOKEN"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6c076af0-7fa9-4b7e-8e06-c52fc55eb965",
+              "name": "prompt",
+              "value": "=A high-quality 3D digital badge representing the achievement \"{{ $('Webhook').item.json.insignia }}\" for a charity donation platform. The badge should symbolize that the user \"{{ $('Webhook').item.json.descripcion }}\". The design must feel rewarding, warm, and generous, without any text or words inside the image.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        384,
+        -80
+      ],
+      "id": "ffac41ca-3e8b-4047-9793-b68b87b5f454",
+      "name": "Crear Prompt"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8f0f8b6b-ab3b-4e38-ae2d-8ab5872a67ab",
+              "name": "post",
+              "value": "={{ $json.usuario }} acaba de conseguir la insignia {{ $json.insignia }}!!\n\nSumate vos también a transformar realidades. 💙 Ayudanos a seguir construyendo una red más fuerte y transparente junto a UTN Solidaria.\n📍 Conocé más y participá: [Link a DonaTrack]  #DonaTrack #UTNSolidaria #ImpactoPositivo #Solidaridad",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        -80
+      ],
+      "id": "e1a827b0-2599-487a-be5c-51b48dcb4b08",
+      "name": "Pie de post"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "usuario": "Dante Medici",
+          "insignia": "Habil Donador",
+          "descripcion": "Realizo una donacion que supera 20 bienes"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Pie de post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Tweet": {
+      "main": [
+        []
+      ]
+    },
+    "Cloudflare SDXL": {
+      "main": [
+        []
+      ]
+    },
+    "Crear Prompt": {
+      "main": [
+        [
+          {
+            "node": "Cloudflare SDXL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pie de post": {
+      "main": [
+        [
+          {
+            "node": "Crear Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "165ac956-d886-4be3-be5b-696d9d4e4a4b",
+  "meta": {
+    "instanceId": "1c9d0d9963cc839132ea52837f09e1c1c1403e3986113c920a001ef34a250bce"
+  },
+  "id": "P97dMdA0Mi7DR9AV",
+  "tags": []
+}
