@@ -1,0 +1,106 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+class Notificador {
+    - canalWhatsApp: CanalNotificacion
+    - canalCorreo: CanalNotificacion
+    - canalSMS: CanalNotificacion
+
+    + enviarNotificacion(destinatario: Destinatario, mensaje: String): Notificacion
+    + enviarNotificaciones(destinatarios: List<Destinatario>, mensaje: String): List<Notificacion>
+    - obtenerCanal(tipo: TipoMedioContacto): CanalNotificacion
+}
+
+class Notificacion {
+  - destinatario: Destinatario
+  - mensaje: String
+  - historialEstadosNotificacion: List<RegistroEstadoNotificacion>
+  - fecha: LocalDate
+
+  + marcarComoCompletada(): void
+  + marcarComoFallida(motivo: String): void
+  + cerrarEstadoAnterior(): void
+}
+
+class MedioContacto {
+    - tipo: TipoMedioContacto
+    - valor: String
+}
+
+class Destinatario {
+    - alias: String
+    - medioContacto: MedioContacto
+}
+
+class RegistroEstadoNotificacion {
+    - estado: EstadoNotificacion
+    - fechaInicio: LocalDateTime
+    - fechaFin: LocalDateTime
+    - motivo: String
+
+    + finalizarEstado(): void
+}
+
+enum EstadoNotificacion {
+    PENDIENTE
+    COMPLETADA
+    FALLIDA
+}
+
+enum TipoMedioContacto {
+    WHATSAPP
+    CORREO
+    SMS
+}
+
+interface CanalNotificacion {
+    + contactar(notificacion: Notificacion): void
+}
+
+class WhatsAppReal {
+    + contactar(notificacion: Notificacion): void
+}
+
+class WhatsAppMock {
+    + contactar(notificacion: Notificacion): void
+}
+
+class SMSReal {
+    + contactar(notificacion: Notificacion): void
+}
+
+class SMSMock {
+    + contactar(notificacion: Notificacion): void
+}
+
+class CorreoReal {
+    + contactar(notificacion: Notificacion): void
+}
+
+class CorreoMock {
+    + contactar(notificacion: Notificacion): void
+}
+
+Notificador ..> Notificacion
+Notificador --> CanalNotificacion
+Notificador ..> TipoMedioContacto
+Notificador ..>  Destinatario
+
+Notificacion --> "*" RegistroEstadoNotificacion
+Notificacion -> Destinatario
+
+Destinatario -> MedioContacto
+MedioContacto -> TipoMedioContacto
+
+RegistroEstadoNotificacion -> EstadoNotificacion
+
+CanalNotificacion ..> Notificacion
+
+WhatsAppReal ..|> CanalNotificacion
+WhatsAppMock ..|> CanalNotificacion
+SMSReal ..|> CanalNotificacion
+SMSMock ..|> CanalNotificacion
+CorreoReal ..|> CanalNotificacion
+CorreoMock ..|> CanalNotificacion
+
+@enduml

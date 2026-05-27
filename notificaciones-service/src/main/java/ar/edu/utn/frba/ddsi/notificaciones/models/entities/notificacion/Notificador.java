@@ -1,21 +1,24 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion;
 
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.mocks.CorreoMock;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.mocks.SMSMock;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.mocks.WhatsappMock;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.reales.CorreoReal;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.CanalNotificacion;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.reales.SMSReal;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.reales.WhatsappReal;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.Destinatario;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.TipoMedioContacto;
-import lombok.Setter;
 import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Component
 public class Notificador {
-  @Setter
-  private boolean testing = false;
+  private final CanalNotificacion canalWhatsApp;
+  private final CanalNotificacion canalCorreo;
+  private final CanalNotificacion canalSMS;
+
+  public Notificador(CanalNotificacion canalWhatsApp, CanalNotificacion canalCorreo, CanalNotificacion canalSMS) {
+    this.canalWhatsApp = canalWhatsApp;
+    this.canalCorreo = canalCorreo;
+    this.canalSMS = canalSMS;
+  }
 
   public Notificacion enviarNotificacion(Destinatario destinatario, String mensaje) {
     Notificacion notificacion = new Notificacion(destinatario, mensaje);
@@ -38,20 +41,25 @@ public class Notificador {
     return notificacion;
   }
 
-  private CanalNotificacion obtenerCanalNotificacion(TipoMedioContacto tipo) {
-    if (!testing) {
-      return switch (tipo) {
-        case CORREO -> new CorreoReal();
-        case WHATSAPP -> new WhatsappReal();
-        case SMS -> new SMSReal();
-      };
-    } else {
-      return switch (tipo) {
-        case CORREO -> new CorreoMock();
-        case WHATSAPP -> new WhatsappMock();
-        case SMS -> new SMSMock();
-      };
+  public List<Notificacion> enviarNotificaciones(List<Destinatario> destinatarios, String mensaje) {
+    List<Notificacion> resultados = new ArrayList<>();
+
+    if (destinatarios == null || destinatarios.isEmpty()) return resultados;
+
+    for (Destinatario destinatario : destinatarios) {
+      Notificacion resultado = this.enviarNotificacion(destinatario, mensaje);
+      resultados.add(resultado);
     }
+
+    return resultados;
+  }
+
+  private CanalNotificacion obtenerCanalNotificacion(TipoMedioContacto tipo) {
+    return switch (tipo) {
+      case WHATSAPP -> this.canalWhatsApp;
+      case CORREO -> this.canalCorreo;
+      case SMS -> this.canalSMS;
+      default -> throw new IllegalArgumentException("Tipo de medio de contacto desconocido: " + tipo);
+    };
   }
 }
-
