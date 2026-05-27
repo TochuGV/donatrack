@@ -18,6 +18,7 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
@@ -35,10 +36,18 @@ public class AsignacionServiceImpl implements AsignacionService {
   private final DonacionRepository donacionRepository;
   private final NecesidadRepository necesidadRepository;
   private final List<Algoritmo> algoritmosAsignacion;
+  private List<CandidatosAsignaciónDonación> rankingDelDia;
   public AsignacionServiceImpl(DonacionRepository donacionRepository, NecesidadRepository necesidadRepository, List<Algoritmo> algoritmosAsignacion){
     this.donacionRepository = donacionRepository;
     this.necesidadRepository = necesidadRepository;
     this.algoritmosAsignacion = algoritmosAsignacion;
+  }
+  //se puede hacer una clase aparte scheduler para poder llevar a cabo esto
+  //ademas de persistir la lista de rankings en alguna base de datos en lugar de guardala en memoria
+  //y crear un endpoint para acceder a los rankings de asignacion del dia
+  @Scheduled(cron = "0 0 3 * * ?", zone = "America/Argentina/Buenos_Aires")
+  private void cargarRankings(){
+    this.rankingDelDia = this.generarRankings();
   }
 
   @Override
