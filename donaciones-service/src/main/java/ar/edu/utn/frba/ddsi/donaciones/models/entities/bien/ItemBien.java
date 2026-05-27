@@ -7,7 +7,6 @@ import lombok.Getter;
 @Getter
 public class ItemBien {
   private Bien bien;
-
   private Integer cantidad;
   private UnidadDeMedida unidadDeMedida;
 

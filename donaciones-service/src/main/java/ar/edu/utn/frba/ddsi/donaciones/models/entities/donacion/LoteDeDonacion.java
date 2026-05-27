@@ -6,7 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJu
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
@@ -17,7 +17,7 @@ public class LoteDeDonacion {
   private PersonaHumana donanteHumano;
   private PersonaJuridica donanteJuridico;
   private List<DonacionSegmentada> donacionesSegmentadas;
-  private Date fechaRegistro;
+  private LocalDateTime fechaRegistro;
   private Long idLote;
 
   public LoteDeDonacion(PersonaHumana donanteHumano, String descripcion, List<ItemBien> itemBienes) {
