@@ -26,8 +26,8 @@ public class AlgoritmoDePrioridades implements Algoritmo{
       Long entidadId = necesidad.getEntidadBeneficiaria().getId();
 
       int donacionesRecibidas = entregasTrimestrales.getOrDefault(entidadId, 0);
-      double prioridad = 1L/(1 + (config.getFactorSuavizado() * donacionesRecibidas));
-      // Decidimos cambiar el productor por una suma dado a que debíamos mantener un número entre 0 y 1
+      double prioridad = 1.0 /(1 + (config.getFactorSuavizado() * donacionesRecibidas));
+      // Decidimos cambiar el producto por una suma dado a que debíamos mantener un número entre 0 y 1
       // Además, si NO hay donacionesRecibidas en el último trimestre, con el producto daría infinito.
       puntuacionNecesidades.add(new PuntuacionNecesidad(necesidad, prioridad));
     }

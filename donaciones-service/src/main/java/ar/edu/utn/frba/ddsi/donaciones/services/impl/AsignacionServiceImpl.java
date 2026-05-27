@@ -104,7 +104,7 @@ public class AsignacionServiceImpl implements AsignacionService {
     // Si sobrevivió alguna necesidad, hay acuerdo entre los N algoritmos
     if (!interseccionNecesidades.isEmpty()) {
       // Consolidamos promediando los puntajes de las necesidades ganadoras?
-      List<PuntuacionNecesidad> posicionesConsolidadas = calcularPromediosConsensuados(rankings, interseccionNecesidades);
+      List<PuntuacionNecesidad> posicionesConsolidadas = calcularPromedios(rankings, interseccionNecesidades);
 
       return Collections.singletonList(new Ranking("Combinacion", posicionesConsolidadas));
     }
@@ -113,7 +113,7 @@ public class AsignacionServiceImpl implements AsignacionService {
     return rankings;
   }
 
-  private List<PuntuacionNecesidad> calcularPromediosConsensuados(List<Ranking> rankings, Set<Necesidad> necesidadesGanadoras) {
+  private List<PuntuacionNecesidad> calcularPromedios(List<Ranking> rankings, Set<Necesidad> necesidadesGanadoras) {
     Map<Necesidad, Double> acumuladorPuntajes = new HashMap<>();
     int totalAlgoritmos = rankings.size();
 
