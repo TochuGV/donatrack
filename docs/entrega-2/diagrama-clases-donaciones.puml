@@ -239,15 +239,15 @@ class Importacion {
 }
 
 interface Algoritmo {
-    + generarRanking(List<DonacionSegmentada>, List<Necesidad>) : List<EntidadBeneficiaria>
+    + generarRanking(lista1: List<DonacionSegmentada>, lista2: List<Necesidad>): List<EntidadBeneficiaria>
 }
 
 class AlgoritmoDeCompatibilidadSemantica {
-   + generarRanking(List<DonacionSegmentada>, List<Necesidad>) : List<EntidadBeneficiaria>
+   + generarRanking(lista1: List<DonacionSegmentada>, lista2: List<Necesidad>): List<EntidadBeneficiaria>
 }
 
 class AlgoritmoDePrioridades {
-    + generarRanking(List<DonacionSegmentada>, List<Necesidad>) : List<EntidadBeneficiaria>
+    + generarRanking(lista1: List<DonacionSegmentada>, lista2: List<Necesidad>) : List<EntidadBeneficiaria>
 }
 
 AlgoritmoDeCompatibilidadSemantica ..|> Algoritmo
@@ -258,7 +258,7 @@ Algoritmo ..> Necesidad
 Algoritmo ..> EntidadBeneficiaria
 
 PersonaHumana --> Documento
-PersonaHumana --> Genero
+PersonaHumana -> Genero
 PersonaHumana --> Direccion
 PersonaHumana --> "*" MedioContacto
 
@@ -268,8 +268,8 @@ PersonaJuridica --> Rubro
 PersonaJuridica --> "*" Representante
 PersonaJuridica --> "*" MedioContacto
 
-Documento --> TipoDocumento
-MedioContacto --> TipoMedioContacto
+Documento -> TipoDocumento
+MedioContacto -> TipoMedioContacto
 Representante --> MedioContacto
 
 LoteDeDonacion --> "*" DonacionSegmentada
@@ -283,18 +283,19 @@ DonacionSegmentada --> Necesidad
 DonacionSegmentada --> LoteDeDonacion
 
 RegistroEstadoDonacion --> EstadoDonacion
-ItemBien --> Bien
-Bien --> Foto
 
-Bien --> Subcategoria
-Bien --> EstadoDeUso
-Subcategoria --> Categoria
-Categoria --> TipoDeProducto
-ClaveAgrupacion --> Subcategoria
+ItemBien -> Bien
 ItemBien ..> ClaveAgrupacion
 
+Bien -> Foto
+Bien --> Subcategoria
+Bien --> EstadoDeUso
 Bien ..> ClaveAgrupacion
 Bien --> UnidadDeMedida
+
+Subcategoria --> Categoria
+Categoria -> TipoDeProducto
+ClaveAgrupacion --> Subcategoria
 
 EntidadBeneficiaria --> Direccion
 EntidadBeneficiaria --> "*" Representante
@@ -304,7 +305,7 @@ Necesidad --> Subcategoria
 
 Segmentador ..> LoteDeDonacion
 
-Importador --> "*" Importacion
+Importador -> "*" Importacion
 Importador ..> PersonaHumana
 Importador ..> PersonaJuridica
 
