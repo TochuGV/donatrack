@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignaciónDonación;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.Algoritmo;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.DatosExternos;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.PuntuacionNecesidad;
@@ -41,7 +42,7 @@ public class AsignacionServiceImpl implements AsignacionService {
   }
 
   @Override
-  public List<Ranking> generarRankings() {
+  public List<CandidatosAsignaciónDonación> generarRankings() {
     FiltrosDonacion filtroPorEstadoDeposito = new FiltrosDonacion();
     filtroPorEstadoDeposito.setEstadoDonacion(EstadoDonacion.EN_DEPOSITO);
     List<DonacionSegmentada> donacionesEnDeposito = donacionRepository.getAllFiltered(filtroPorEstadoDeposito);
@@ -59,7 +60,7 @@ public class AsignacionServiceImpl implements AsignacionService {
     Map<Subcategoria, List<Necesidad>> necesidadesPorSubcat = necesidadesPendientes.stream()
         .collect(Collectors.groupingBy(Necesidad::getSubCategoria));
 
-    List<Ranking> rankingsFinales = new ArrayList<>();
+    List<CandidatosAsignaciónDonación> rankingsFinales = new ArrayList<>();
 
     for (DonacionSegmentada donacion : donacionesEnDeposito) {
 
@@ -74,7 +75,9 @@ public class AsignacionServiceImpl implements AsignacionService {
           .filter(ranking -> !ranking.candidatos().isEmpty())
           .toList();
 
-      rankingsFinales = combinarRankings(donacion, rankingsPorDonacion);
+      List<Ranking> rankingCombinado = combinarRankings(donacion, rankingsPorDonacion);
+      if(!rankingCombinado.isEmpty())
+        rankingsFinales.add(new CandidatosAsignaciónDonación(donacion.getIdDonacion(), rankingCombinado));
     }
     return rankingsFinales;
   }
@@ -83,12 +86,12 @@ public class AsignacionServiceImpl implements AsignacionService {
     if(rankings.size() <= 1)
       return rankings;
 
-    // 1. Extraemos las necesidades del primer ranking como base de comparación
+    // Extraemos las necesidades SOLO del primer ranking para usarlas de campeón
     Set<Necesidad> interseccionNecesidades = rankings.getFirst().candidatos().stream()
         .map(PuntuacionNecesidad::necesidad)
         .collect(Collectors.toCollection(HashSet::new));
 
-    // 2. Reducimos el conjunto reteniendo solo las que aparecen en TODOS los demás rankings
+    // Reducimos el set reteniendo solo las que aparecen en TODOS los demás rankings
     for (int i = 1; i < rankings.size(); i++) {
       Set<Necesidad> necesidadesAlgoritmoActual = rankings.get(i).candidatos().stream()
           .map(PuntuacionNecesidad::necesidad)
@@ -98,7 +101,7 @@ public class AsignacionServiceImpl implements AsignacionService {
       interseccionNecesidades.retainAll(necesidadesAlgoritmoActual);
     }
 
-    // 3. Si sobrevivió alguna necesidad, hay acuerdo unánime entre los N algoritmos
+    // Si sobrevivió alguna necesidad, hay acuerdo entre los N algoritmos
     if (!interseccionNecesidades.isEmpty()) {
       // Consolidamos promediando los puntajes de las necesidades ganadoras?
       List<PuntuacionNecesidad> posicionesConsolidadas = calcularPromediosConsensuados(rankings, interseccionNecesidades);
@@ -106,7 +109,7 @@ public class AsignacionServiceImpl implements AsignacionService {
       return Collections.singletonList(new Ranking("Combinacion", posicionesConsolidadas));
     }
 
-    // 4. Si una sola necesidad no coincidió en los N algoritmos, se devuelven todos por separado
+    // Si ninguna necesidad coincidió en los N algoritmos, se devuelven todos por separado
     return rankings;
   }
 
