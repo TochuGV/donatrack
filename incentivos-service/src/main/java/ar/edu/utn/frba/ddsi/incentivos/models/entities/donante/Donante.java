@@ -4,15 +4,20 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import lombok.AccessLevel;
+import lombok.Getter;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
+@Getter
 public class Donante {
   private Long id;
   private Categoria categoriaActual;
   private Progreso progresoActual;
-  private final List<Insignia> insignias = new ArrayList<>();
+  @Getter(AccessLevel.NONE)
+  private final List<Mision> misionesCompletadas = new ArrayList<>();
 
   public Donante(Categoria categoriaInicial) {
     this.categoriaActual = categoriaInicial;
@@ -28,8 +33,8 @@ public class Donante {
   }
 
   public void avanzar() {
-    Insignia insigniaGanada = progresoActual.getMisionAsociada().getInsignia();
-    if (insigniaGanada != null) this.insignias.add(insigniaGanada);
+    Mision misionCompletada = progresoActual.getMisionAsociada();
+    if (misionCompletada != null) this.misionesCompletadas.add(misionCompletada);
     Mision siguienteMision = categoriaActual.obtenerSiguienteMision(progresoActual.getMisionAsociada());
     if (siguienteMision != null) {
       this.progresoActual = new Progreso(siguienteMision);
@@ -45,5 +50,13 @@ public class Donante {
     } else {
       this.progresoActual = null;
     }
+  }
+
+  public List<Mision> obtenerMisionesCompletadas() {
+    return Collections.unmodifiableList(this.misionesCompletadas);
+  }
+
+  public List<Insignia> obtenerInsignias() {
+    return this.misionesCompletadas.stream().map(Mision::getInsignia).toList();
   }
 }
