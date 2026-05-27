@@ -1,14 +1,19 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Pais;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -29,12 +34,14 @@ public class EntidadBeneficiariaMapper {
       throw new IllegalArgumentException("Necesita agregar si o si un representante");
     }
 
-    List<Representante> representantes = request.representantes().stream().map(this::toEntity).toList();
+    List<Representante> representantes = request.representantes().stream()
+        .map(this::toEntity)
+        .collect(Collectors.toCollection(ArrayList::new));
 
     return new EntidadBeneficiaria(
-        0L,
+        null,
         request.razonSocial(),
-        request.direccion(),
+        toDireccion(request.direccion()),
         request.telefono(),
         representantes
     );
@@ -57,5 +64,9 @@ public class EntidadBeneficiariaMapper {
         TipoMedioContacto.valueOf(request.tipo().toUpperCase()),
         false
     );
+  }
+
+  private Direccion toDireccion(DireccionDTO dto) {
+    return new Direccion(dto.pais(), dto.provincia(), dto.ciudad(), dto.calle(), dto.altura(), dto.piso(), dto.departamento(), dto.codigoPostal());
   }
 }

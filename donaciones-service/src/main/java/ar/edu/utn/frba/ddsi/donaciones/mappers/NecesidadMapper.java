@@ -27,7 +27,7 @@ public class NecesidadMapper {
     Subcategoria subcategoria = this.toEntity(request.subcategoria());
 
     return new Necesidad(
-        0L,
+        null,
         subcategoria,
         request.descripcion(),
         request.periodo(),

@@ -1,17 +1,28 @@
 @startuml
 'https://plantuml.com/class-diagram
 
+class Donante {
+    - categoríaActual: Categoria
+    - misionActual: Progreso
+    - insignias: List<Insignia>
+
+    + registrarDonacion(donacion: Donacion): void
+    + avanzar(): void
+    + ascenderDeCategoria(): void
+}
+
 class Donacion {
     - fecha: LocalDate
     - cantidadBienes: Integer
-    - categoría: String // Ver si es el mejor nombre
+    - categoría: String
     - exitosa: boolean
 }
 
 class Mision {
-    - nombre: String
     - tipo: TipoMision
-    - cantidadRequerida: Integer
+    - cantidadObjetivo: Integer
+    - regla: Regla
+    - insignia: Insignia
 }
 
 enum TipoMision {
@@ -24,88 +35,89 @@ enum TipoMision {
 class Categoria {
     - nombre: String
     - misiones: List<Mision>
+    - siguienteCategoria: Categoria
 
     + obtenerPrimeraMision(): Mision
     + obtenerSiguienteMision(misionActual: Mision): Mision
+    + tieneSiguiente(): boolean
 }
 
-class Mapa {
-    - categorias: List<Categoria>
+class Progreso {
+    - cantidadActual: Integer
+    - misionAsociada: Mision
 
-    + obtenerCategoriaInicial(): Categoria
-    + obtenerSiguienteCategoria(categoriaActual: Categoria): Categoria
+    + incrementar(cantidad: Integer): void
+    + reiniciar(): void
+    + completado(): boolean
 }
 
-interface ProgresoMision {
-    + procesar(donacion: Donacion): void
+interface Regla {
+    + procesar(donacion: Donacion, progresoActual: Integer): Integer
 }
 
-class ProgresoRacha {
-    - mision: Mision
-    - cumplida: boolean
-    - mesesAcumulados: Integer
+class ReglaRacha {
     - ultimaFechaDonacion: LocalDate
 
-    + procesar(donacion: Donacion): void
+    + procesar(donacion: Donacion, progresoActual: Integer): Integer
     - esMesConsecutivo(fechaAnterior: LocalDate, fechaActual: LocalDate): boolean
-    - seRompioLaRacha(fechaAnterior: LocalDate, fechaActual: LocalDate): boolean
 }
 
-class ProgresoCompletitud {
-    - mision: Mision
-    - cumplida: boolean
+class ReglaCompletitud {
     - categoriasDonadas: Set<String>
 
-    + procesar(donacion: Donacion): void
+    + procesar(donacion: Donacion, progresoActual: Integer): Integer
 }
 
-class ProgresoHabilDonador {
-    - mision: Mision
-    - cumplida: boolean
+class ReglaHabilDonador {
 
-    + procesar(donacion: Donacion): void
+    + procesar(donacion: Donacion, progresoActual: Integer): Integer
 }
 
-class ProgresoDonacionesExitosas {
-    - mision: Mision
-    - cumplida: boolean
+class ReglaDonacionesExitosas {
     - cantidadDonacionesExitosas: Integer
 
-    + procesar(donacion: Donacion): void
+    + procesar(donacion: Donacion, progresoActual: Integer): Integer
 }
 
-class ProgresoFactory {
-    - crear(mision: Mision): ProgresoMision
+class ReglaFactory {
+    - crear(tipo: TipoMision): Regla
 }
 
-class Donante {
-    - categoríaActual: Categoria
-    - misionActual: ProgresoMision
-    - misionesCompletadas: List<Mision>
-
-    + inicializarMapa(mapa: Mapa): void
-    + registrarDonacion(donacion: Donacion, mapa: Mapa): void
-    + avanzar(mapa: Mapa): void
-    + ascenderDeCategoria(mapa: Mapa): void
+class Insignia {
+    - nombre: String
+    - foto: Foto
 }
 
-Mision --> TipoMision
-Categoria --> "*" Mision
-Mapa --> "*" Categoria
-ProgresoMision ..> Donacion
-
-ProgresoRacha ..|> ProgresoMision
-ProgresoCompletitud ..|> ProgresoMision
-ProgresoHabilDonador ..|> ProgresoMision
-ProgresoDonacionesExitosas ..|> ProgresoMision
-
-ProgresoFactory ..> Mision
-ProgresoFactory ..> ProgresoMision
+class Foto {
+    - descripcion: String
+    - url: String
+}
 
 Donante --> Categoria
-Donante --> ProgresoMision
-Donante --> "*" Mision
+Donante --> Progreso
+Donante -> "*" Insignia
 Donante ..> Donacion
-Donante ..> Mapa
+
+Mision --> TipoMision
+Mision --> Regla
+Mision ..> ReglaFactory
+Mision -> Insignia
+
+Progreso --> Mision
+
+Categoria --> "*" Mision
+Categoria --> Categoria
+
+Regla ..> Donacion
+
+ReglaRacha ..|> Regla
+ReglaCompletitud ..|> Regla
+ReglaHabilDonador ..|> Regla
+ReglaDonacionesExitosas ..|> Regla
+
+ReglaFactory ..> TipoMision
+ReglaFactory ..> Regla
+
+Insignia -> Foto
 
 @enduml
