@@ -48,7 +48,6 @@ public class AlgoritmoDeCompatibilidadSemantica implements Algoritmo{
 
   private double distLevenshtein(String nombreBien, String descripcionNecesidad){
     if (nombreBien == null || descripcionNecesidad == null) return 0.0;
-
     // Eliminamos tildes y convertimos a minúsculas con apache commons lang3
     String string1 = StringUtils.stripAccents(nombreBien.trim().toLowerCase());
     String string2 = StringUtils.stripAccents(descripcionNecesidad.trim().toLowerCase());
