@@ -13,7 +13,7 @@ public interface DonacionRepository {
   //List<Donacion> findByIdDonante(Long idDonante);
   Optional<DonacionSegmentada> patchEstadoById(Long idDonacion, EstadoDonacion nuevoEstado, String motivo);
   DonacionSegmentada save(DonacionSegmentada donacionSegmentadaAGuardar);
-  Optional<DonacionSegmentada>  deleteById(Long idDonacion);
+  Optional<DonacionSegmentada>  delete(Long idDonacion);
   List<DonacionSegmentada> getAllFiltered(FiltrosDonacion filtros);
   List<DonacionSegmentada> saveAll(List<DonacionSegmentada> donaciones);
 }

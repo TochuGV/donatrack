@@ -31,6 +31,7 @@ public class NecesidadMapper {
         subcategoria,
         request.descripcion(),
         request.periodo(),
+        true,
         request.cantidadObjetivo(),
         entidad
     );

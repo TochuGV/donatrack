@@ -9,6 +9,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import javax.swing.text.StyledEditorKit;
+
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -18,6 +20,8 @@ public class Necesidad {
   private Subcategoria subCategoria;
   private String descripcion;
   private Periodo periodo;
+  //se pone en false una vez que se cumple la necesidad
+  private Boolean estaActiva = true;
   private Integer cantidadObjetivo;
   private EntidadBeneficiaria entidadBeneficiaria;
 
@@ -30,6 +34,10 @@ public class Necesidad {
       throw new IllegalStateException("La necesidad no está correctamente inicializada");
     }
     return cantidadRecibida >= cantidadObjetivo;
+  }
+
+  public void completada() {
+    this.estaActiva = false;
   }
 
   public void cambiarDescripcion(String descripcion) {

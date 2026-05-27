@@ -39,10 +39,8 @@ public class InMemoryDonacionRepository implements DonacionRepository {
   */
   @Override
   public DonacionSegmentada save(DonacionSegmentada nuevaDonacionSegmentada){
-    if(nuevaDonacionSegmentada.getIdDonacion() != null) {
       nuevaDonacionSegmentada.setIdDonacion(generadorId.siguiente());
       donaciones.add(nuevaDonacionSegmentada);
-    }
     return nuevaDonacionSegmentada;
   }
 
@@ -65,7 +63,7 @@ public class InMemoryDonacionRepository implements DonacionRepository {
   }
 
   @Override
-  public Optional<DonacionSegmentada> deleteById(Long idDonacion){
+  public Optional<DonacionSegmentada> delete(Long idDonacion){
     //Retorna true si remueve algo
     Optional<DonacionSegmentada> donacionABorrar = this.findById(idDonacion);
 
@@ -85,6 +83,12 @@ public class InMemoryDonacionRepository implements DonacionRepository {
             d.estadoActual().getEstadoDonacion() == filtros.getEstadoDonacion())
         .filter(d -> filtros.getSubCategoria() == null ||
             d.getSubCategoria().equals(filtros.getSubCategoria()))
+        .filter(d -> filtros.getIdNecesidad() == null ||
+            d.getNecesidadAsignada().getId().equals(filtros.getIdNecesidad()))
+        .filter(d -> filtros.getEntidadBeneficiaria() == null ||
+            d.obtenerEntidadAsignada().equals(filtros.getEntidadBeneficiaria()))
+        .filter(d -> filtros.getFechaDespues() == null ||
+            d.fechaRegistro().after(filtros.getFechaDespues()))
         .collect(toList());
   }
 }

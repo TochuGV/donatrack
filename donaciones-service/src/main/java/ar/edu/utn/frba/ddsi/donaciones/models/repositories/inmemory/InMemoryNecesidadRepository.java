@@ -7,8 +7,11 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIdSecuencial;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Repository
 public class InMemoryNecesidadRepository implements NecesidadRepository {
@@ -23,6 +26,11 @@ public class InMemoryNecesidadRepository implements NecesidadRepository {
   @Override
   public Optional<Necesidad> findById(Long id) {
     return necesidades.stream().filter(necesidad -> necesidad.getId().equals(id)).findFirst();
+  }
+
+  @Override
+  public List<Necesidad> buscarNecesidadesActivas(){
+    return necesidades.stream().filter(necesidad -> necesidad.getEstaActiva()).toList();
   }
 
   @Override

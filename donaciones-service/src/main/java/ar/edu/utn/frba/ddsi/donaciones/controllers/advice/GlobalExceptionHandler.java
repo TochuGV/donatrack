@@ -6,10 +6,12 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -26,6 +28,17 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(ConflictException.class)
   public ResponseEntity<ErrorResponseDTO> handleConflict(ConflictException ex) {
     return build(HttpStatus.CONFLICT, "conflict", ex.getMessage());
+  }
+
+ @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ResponseEntity<ErrorResponseDTO> handleValidation(MethodArgumentNotValidException ex) {
+
+    // Mapeamos cada error al formato "campo: mensaje" y los unimos con comas
+    String errorMessage = ex.getBindingResult().getFieldErrors().stream()
+        .map(error -> error.getField() + ": " + error.getDefaultMessage())
+        .collect(Collectors.joining(", "));
+
+    return build(HttpStatus.BAD_REQUEST, "bad_request", errorMessage);
   }
 
   @ExceptionHandler(Exception.class)

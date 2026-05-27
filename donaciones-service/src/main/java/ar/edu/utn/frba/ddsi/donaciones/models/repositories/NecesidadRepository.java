@@ -13,6 +13,8 @@ public interface NecesidadRepository {
 
   Necesidad save(Necesidad necesidad);
 
+  List<Necesidad> buscarNecesidadesActivas();
+
   void delete(Necesidad necesidad);
 
   void deleteByEntidadBeneficiaria(EntidadBeneficiaria entidad);

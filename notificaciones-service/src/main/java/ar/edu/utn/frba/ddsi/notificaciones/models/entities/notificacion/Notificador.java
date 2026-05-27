@@ -10,27 +10,33 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.rea
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.Destinatario;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.TipoMedioContacto;
 import lombok.Setter;
+import org.springframework.stereotype.Component;
 
+@Component
 public class Notificador {
   @Setter
   private boolean testing = false;
 
-  public void enviarNotificacion(Destinatario destinatario, String mensaje) {
+  public Notificacion enviarNotificacion(Destinatario destinatario, String mensaje) {
     Notificacion notificacion = new Notificacion(destinatario, mensaje);
 
     try {
       CanalNotificacion canalNotificacion = obtenerCanalNotificacion(destinatario.getMedioContacto().getTipo());
-      canalNotificacion.contactar(notificacion);
+      String motivoFalla = canalNotificacion.contactar(notificacion);
 
-      // TODO: aca como esta simulado no deberia de fallar nunca, pero en un futuro habra un condicional.
-      notificacion.marcarComoCompletada();
+      if (motivoFalla == null) {
+        notificacion.marcarComoCompletada();
+      } else {
+        notificacion.marcarComoFallida(motivoFalla);
+      }
 
     } catch (Exception error) {
-      notificacion.marcarComoFallida(error.toString());
-      System.err.println("Error al notificar: " + error.getMessage());
+      notificacion.marcarComoFallida("Error interno inesperado: " + error.getMessage());
+      System.err.println("Error interno al notificar: " + error.getMessage());
     }
+
+    return notificacion;
   }
-  // TODO: luego la notificacion se deberia guardar para que perdure en el tiempo
 
   private CanalNotificacion obtenerCanalNotificacion(TipoMedioContacto tipo) {
     if (!testing) {

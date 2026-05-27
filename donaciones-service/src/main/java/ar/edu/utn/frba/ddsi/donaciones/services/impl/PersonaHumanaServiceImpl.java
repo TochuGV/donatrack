@@ -5,6 +5,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequ
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaHumanaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
@@ -85,10 +87,11 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
     this.repository.delete(persona);
   }
 
-  public PersonaHumana buscarPorId(Long id) {
+  private PersonaHumana buscarPorId(Long id) {
     return this.repository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna persona humana con el ID: " + id));
+            .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna persona humana con el ID: " + id));
   }
+
 
   private void validateCreateRequest(PersonaHumanaCreateRequestDTO request) {
     if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
@@ -104,12 +107,12 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
     if (request.apellido() == null || request.apellido().isBlank()) throw new BusinessException("El apellido es obligatorio");
     if (request.contactos() == null || request.contactos().isEmpty()) throw new BusinessException("Debe proporcionar al menos un medio de contacto.");
   }
-
+  
   private void validarContactosUnicos(List<MedioContacto> contactos, Long id) {
     contactos.forEach(medio -> {
       this.repository.findByMedioContacto(medio.getValor()).ifPresent(donanteExistente -> {
         if (!donanteExistente.getId().equals(id)) {
-          throw new IllegalArgumentException("El medio de contacto '" + medio.getValor() + "' ya se encuentra registrado.");
+          throw new ConflictException("El medio de contacto '" + medio.getValor() + "' ya se encuentra registrado.");
         }
       });
     });
@@ -119,7 +122,7 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
     if (contactosDTO != null && !contactosDTO.isEmpty()) {
       List<MedioContacto> nuevosContactos = this.mapper.toMediosContacto(contactosDTO);
       this.validarContactosUnicos(nuevosContactos, id);
-      persona.inicializarMediosContacto(nuevosContactos);
+      persona.reemplazarMediosContacto(nuevosContactos);
     }
   }
 }
