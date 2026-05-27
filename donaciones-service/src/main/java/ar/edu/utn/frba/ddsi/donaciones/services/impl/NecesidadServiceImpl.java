@@ -44,7 +44,7 @@ public class NecesidadServiceImpl implements NecesidadService {
     this.validateCreateRequest(request);
     Optional<EntidadBeneficiaria> entidad = this.entidadBeneficiariaRepository.findById(request.entidadId());
 
-    if (entidad.isPresent()) {
+    if (entidad.isPresent()) { //TODO: agregar entidadBeneficiaria al response de necesidad
       EntidadBeneficiaria entidadReal = entidad.get();
       Necesidad necesidad = this.mapper.toEntity(request, entidadReal);
       this.necesidadRepository.save(necesidad);
@@ -52,18 +52,17 @@ public class NecesidadServiceImpl implements NecesidadService {
     } else {
       throw new ResourceNotFoundException("No se encontró a ninguna entidad beneficiaria con el ID: " + request.entidadId());
     }
-
-
   }
 
   @Override
   public NecesidadResponseDTO update(Long necesidadId, NecesidadUpdateRequestDTO request) {
     Necesidad necesidad = necesidadRepository.findById(necesidadId).orElseThrow(IllegalArgumentException::new);
     this.validateUpdateRequest(request);
-
+    necesidad.cambiarDescripcion(request.descripcion());
+    necesidad.cambiarPeriodo(request.periodo());
+    necesidad.cambiarCantidadObjetivo(request.cantidadObjetivo());
     necesidadRepository.save(necesidad);
     return this.mapper.toResponse(necesidad);
-
   }
 
   @Override
