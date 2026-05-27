@@ -48,9 +48,8 @@ class Progreso {
     - cantidadObjetivo: Integer
     - cantidadActual: Integer
 
-    + incrementar(cantidad: Integer): void
-    + reiniciar(): void
     + completado(): boolean
+    + obtenerPorcentajeProgreso(): Double
 }
 
 interface Regla {

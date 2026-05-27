@@ -18,4 +18,8 @@ public class Progreso {
   public boolean completado() {
     return this.cantidadActual >= misionAsociada.getCantidadObjetivo();
   }
+
+  public Double obtenerPorcentajeProgreso() {
+    return (double) this.cantidadActual / misionAsociada.getCantidadObjetivo();
+  }
 }
