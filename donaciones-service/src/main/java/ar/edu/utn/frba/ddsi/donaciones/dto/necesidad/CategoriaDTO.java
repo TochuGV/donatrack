@@ -4,7 +4,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.TipoD
 
 public record CategoriaDTO(
     String nombre,
-    TipoDeProducto tipoDeProducto,
-    Long categoriaId
+    String tipoDeProducto
 ) {
 }
