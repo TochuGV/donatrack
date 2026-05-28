@@ -17,6 +17,6 @@ public class InMemorySubcategoriaRepository implements SubcategoriaRepository {
 
   @Override
   public Optional<Subcategoria> findById(Long idSubcategoriaBuscada){
-    return subcategorias.stream().filter(subcategoria -> subcategoria.getIdSubcategoria().equals(idSubcategoriaBuscada)).findFirst();
+    return subcategorias.stream().filter(subcategoria -> subcategoria.getId().equals(idSubcategoriaBuscada)).findFirst();
   }
 }

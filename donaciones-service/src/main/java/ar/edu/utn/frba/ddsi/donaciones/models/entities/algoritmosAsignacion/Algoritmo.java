@@ -7,7 +7,7 @@ import java.util.List;
 
 //Se le tendria que pasar las donaciones en deposito, y  las necesidades disponibles desde un service externo
 public interface Algoritmo {
-  //TODO: Implementar metodos de los algoritmos
+
   public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, MetricasAsignacion metricasAsignacion);
 
 }

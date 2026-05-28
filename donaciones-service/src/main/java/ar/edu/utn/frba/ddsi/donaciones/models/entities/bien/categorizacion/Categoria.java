@@ -6,9 +6,14 @@ import lombok.Getter;
 import java.util.List;
 
 @Getter
-@AllArgsConstructor
+
 public class Categoria {
+  private Long id;
   private String nombre;
   private TipoDeProducto tipoDeProducto;
-  private Long idCategoria;
+
+  public Categoria(String nombre, TipoDeProducto tipoDeProducto) {
+    this.nombre = nombre;
+    this.tipoDeProducto = tipoDeProducto;
+  }
 }

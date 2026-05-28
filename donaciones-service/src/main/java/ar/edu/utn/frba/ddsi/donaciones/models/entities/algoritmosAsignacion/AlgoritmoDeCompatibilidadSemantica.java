@@ -23,8 +23,7 @@ public class AlgoritmoDeCompatibilidadSemantica implements Algoritmo{
 
     List<PuntuacionNecesidad> puntuacionNecesidades = necesidades.stream()
         .map(necesidad -> calcularPuntaje(donacion, necesidad, progresoNecesidades))
-        .sorted(Comparator.comparingDouble(PuntuacionNecesidad::puntaje)
-        .reversed())
+        .sorted(Comparator.comparingDouble(PuntuacionNecesidad::puntaje).reversed())
         .limit(10)
         .toList();
 
@@ -71,5 +70,4 @@ public class AlgoritmoDeCompatibilidadSemantica implements Algoritmo{
   private double tipoNecesidad(Necesidad necesidad){
     return necesidad.esRecurrente() ? 0.5 : 1.0;
   }
-
 }

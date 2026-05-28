@@ -66,7 +66,7 @@ public class AsignacionServiceImpl implements AsignacionService {
     //CONSEGUIMOS TODAS LAS NECESIDADES ASOCIADAS A NECESIDADES PENDIENTES Y LUEGO CONSEGUIMOS LAS DONACIONES QUE RECIBIERON EN EL ULTIMO TRIMESTRE
     //Esto lo tenemos que hacer aparte porque agrupamos necesidades por subcategoria, y tenemos que tener una referencia a las entregas trimestrales
     //optimizacion uso un diccionario para facilitar el matcheo de necesidad con su entidad
-    MetricasAsignacion metricasAsignacion = this.pedirDatosExternos(necesidadesPendientes);
+    MetricasAsignacion metricasAsignacion = this.pedirMetricas(necesidadesPendientes);
     //rellena esta clase con todos los datos para cada algortimo(en el caso de prioridad por subatendido, necesita donaciones asociadas a entidadBen)
     //en el caso de compatibilidad semantica, necesita donaciones asociadas a entidad para una de las variables
 
@@ -111,7 +111,7 @@ public class AsignacionServiceImpl implements AsignacionService {
           .map(PuntuacionNecesidad::necesidad)
           .collect(Collectors.toSet());
 
-      // Operación matemática de intersección: borra lo que no coincide
+      // Operación de intersección, conservamos las necesidades que coinciden
       interseccionNecesidades.retainAll(necesidadesAlgoritmoActual);
     }
 
@@ -119,7 +119,6 @@ public class AsignacionServiceImpl implements AsignacionService {
     if (!interseccionNecesidades.isEmpty()) {
       // Consolidamos promediando los puntajes de las necesidades ganadoras?
       List<PuntuacionNecesidad> posicionesConsolidadas = calcularPromedios(rankings, interseccionNecesidades);
-
       return Collections.singletonList(new Ranking("Combinacion", posicionesConsolidadas));
     }
 
@@ -154,7 +153,7 @@ public class AsignacionServiceImpl implements AsignacionService {
     return this.donacionRepository.contarDonacionesSegun(null, necesidad.getId(),null,null);
   }
 
-  private MetricasAsignacion pedirDatosExternos(List<Necesidad> necesidadesPendientes){
+  private MetricasAsignacion pedirMetricas(List<Necesidad> necesidadesPendientes){
     Map<Long, Integer> entregasTrimestrales = necesidadesPendientes.stream()
         .map(Necesidad::getEntidadBeneficiaria)
         .distinct() //saca repetidos
