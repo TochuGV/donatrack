@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion;
 
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
