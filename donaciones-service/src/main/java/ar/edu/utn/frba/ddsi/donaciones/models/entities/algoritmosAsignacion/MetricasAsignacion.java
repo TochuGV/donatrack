@@ -6,7 +6,7 @@ import lombok.Getter;
 import java.util.Map;
 @AllArgsConstructor
 @Getter
-public class DatosExternos {
+public class MetricasAsignacion {
   private Map<Long, Integer> donacionesPorEntidadBeneficiaria;
   private Map<Long, Integer> donacionesPorNecesidad;
   //si hay mas algoritmos que requieren mas datosExternos, agregamos mas atributos aca,

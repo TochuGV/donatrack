@@ -18,8 +18,8 @@ public class AlgoritmoDeCompatibilidadSemantica implements Algoritmo{
   }
 
   @Override
-  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, DatosExternos datosExternos){
-    Map<Long, Integer> progresoNecesidades = datosExternos.getDonacionesPorNecesidad();
+  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, MetricasAsignacion metricasAsignacion){
+    Map<Long, Integer> progresoNecesidades = metricasAsignacion.getDonacionesPorNecesidad();
 
     List<PuntuacionNecesidad> puntuacionNecesidades = necesidades.stream()
         .map(necesidad -> calcularPuntaje(donacion, necesidad, progresoNecesidades))

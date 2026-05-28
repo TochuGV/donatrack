@@ -239,25 +239,25 @@ class Importacion {
 }
 
 interface Algoritmo {
-    + buscarCandidatos(donacion : DonacionSegmentada, necesidades : List<Necesidad> , datosExternos : DatosExternos): Ranking;
+    + buscarCandidatos(donacion : DonacionSegmentada, necesidades : List<Necesidad> , metricasAsignacion : MetricasAsignacion): Ranking;
 }
 
 class AlgoritmoDeCompatibilidadSemantica {
    - config:  ConfiguracionAlgoritmoSemantico;
-   + buscarCandidatos(donacion: DonacionSegmentada, necesidades: List<Necesidad> , datosExternos: DatosExternos): Ranking;
+   + buscarCandidatos(donacion: DonacionSegmentada, necesidades: List<Necesidad> , metricasAsignacion: MetricasAsignacion): Ranking;
    - calcularPuntaje (donacion: DonacionSegmentada, necesidad: Necesidad , entregasTrimestrales: Map<Long, Integer>): PuntuacionNecesidad;
 }
 
 class AlgoritmoDePrioridades {
     - config: ConfiguracionAlgoritmoPrioridades;
-    + buscarCandidatos(donacion: DonacionSegmentada, necesidades: List<Necesidad> , datosExternos: DatosExternos): Ranking;
-    - calcularPuntaje (donacion: DonacionSegmentada, necesidad: Necesidad , progresoNecesidades: Map<Long, Integer>): PuntuacionNecesidad;
+    + buscarCandidatos(donacion: DonacionSegmentada, necesidades: List<Necesidad> , metricasAsignacion: MetricasAsignacion): Ranking;
+    - calcularPuntaje (necesidad: Necesidad , progresoNecesidades: Map<Long, Integer>): PuntuacionNecesidad;
     - distLevenshtein(nombreBien: String, descripcionNecesidad: String): Double;
     - coberturaVolumen(cantDonacion: Integer, cantObjetivo: Integer) : Double;
     - tipoNecesidad(necesidad: Necesidad): Double;
 }
 
-class DatosExternos{
+class MetricasAsignacion {
     - donacionesPorEntidadBeneficiaria: Map<Long, Integer>;
     - donacionesPorNecesidad: Map<Long, Integer>;
 }
@@ -278,7 +278,7 @@ AlgoritmoDePrioridades ..|> Algoritmo
 AlgoritmoDePrioridades ..> PuntuacionNecesidad
 Algoritmo ..> "*"DonacionSegmentada
 Algoritmo ..> "*"Necesidad
-Algoritmo ..> DatosExternos
+Algoritmo ..> MetricasAsignacion
 Algoritmo ..> Ranking
 Ranking -> "*"PuntuacionNecesidad
 
