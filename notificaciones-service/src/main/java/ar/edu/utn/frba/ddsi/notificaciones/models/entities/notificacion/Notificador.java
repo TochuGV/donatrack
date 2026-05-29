@@ -21,15 +21,9 @@ public class Notificador {
     Notificacion notificacion = new Notificacion(destinatario, mensaje);
 
     try {
-      CanalNotificacion canalNotificacion = obtenerCanalNotificacion(destinatario.getMedioContacto().getTipo());
-      ResultadoEnvio resultado = canalNotificacion.contactar(notificacion);
-
-      if (resultado.exitoso()) {
-        notificacion.marcarComoCompletada();
-      } else {
-        notificacion.marcarComoFallida(resultado.motivoFalla());
-      }
-
+      CanalNotificacion canal = obtenerCanalNotificacion(destinatario.getMedioContacto().getTipo());
+      ResultadoEnvio resultado = canal.contactar(notificacion);
+      procesarResultado(notificacion, resultado);
     } catch (Exception error) {
       notificacion.marcarComoFallida("Hubo un error interno inesperado: " + error.getMessage());
       System.err.println("Hubo un error interno al notificar: " + error.getMessage());
@@ -58,5 +52,13 @@ public class Notificador {
       case SMS -> this.canalSMS;
       default -> throw new IllegalArgumentException("Tipo de medio de contacto desconocido: " + tipo);
     };
+  }
+
+  private void procesarResultado(Notificacion notificacion, ResultadoEnvio resultado) {
+    if (resultado.exitoso()) {
+      notificacion.marcarComoCompletada();
+    } else {
+      notificacion.marcarComoFallida(resultado.motivoFalla());
+    }
   }
 }

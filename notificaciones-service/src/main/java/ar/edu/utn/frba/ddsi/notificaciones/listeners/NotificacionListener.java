@@ -24,7 +24,6 @@ public class NotificacionListener {
         evento.valorContacto()
     );
     Destinatario destinatario = new Destinatario(evento.alias(), medio);
-
-    notificador.crearYEnviarNotificacion(destinatario, evento.mensaje());
+    notificador.notificar(destinatario, evento.mensaje());
   }
 }
