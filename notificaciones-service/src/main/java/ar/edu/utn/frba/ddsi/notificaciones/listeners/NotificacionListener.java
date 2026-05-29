@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.notificaciones.listeners;
 
 import ar.edu.utn.frba.ddsi.common.events.NotificacionEvent;
+import ar.edu.utn.frba.ddsi.common.events.QueueNames;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.Destinatario;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.TipoMedioContacto;
@@ -17,7 +18,7 @@ public class NotificacionListener {
     this.notificador = notificador;
   }
 
-  @RabbitListener(queues = "notificaciones.queue")
+  @RabbitListener(queues = QueueNames.NOTIFICACIONES)
   public void procesarNotificacion(NotificacionEvent evento) {
     MedioContacto medio = new MedioContacto(
         TipoMedioContacto.valueOf(evento.tipoContacto()),
