@@ -30,7 +30,7 @@ public class Bien {
   }*/
 
   public ClaveAgrupacion obtenerClaveAgrupacion() {
-    return new ClaveAgrupacion(getSubcategoria().getIdSubcategoria(), obtenerCondicionAgrupacion());
+    return new ClaveAgrupacion(getSubcategoria().getId(), obtenerCondicionAgrupacion());
   }
 
   public String obtenerCondicionAgrupacion(){

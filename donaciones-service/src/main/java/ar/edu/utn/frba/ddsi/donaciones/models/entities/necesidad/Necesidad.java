@@ -1,29 +1,31 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad;
 
-
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import javax.swing.text.StyledEditorKit;
 
 @Getter
-@NoArgsConstructor
-@AllArgsConstructor
 public class Necesidad {
   @Setter
   private Long id;
-  private Subcategoria subCategoria;
+  private final Subcategoria subcategoria;
   private String descripcion;
   private Periodo periodo;
-  //se pone en false una vez que se cumple la necesidad
-  private Boolean estaActiva = true;
+  private Boolean estaActiva = true; // Se pone en false una vez que se cumple la necesidad.
   private Integer cantidadObjetivo;
-  private EntidadBeneficiaria entidadBeneficiaria;
+  private final EntidadBeneficiaria entidadBeneficiaria;
+
+  public Necesidad(Subcategoria subcategoria, String descripcion, Periodo periodo, Integer cantidadObjetivo, EntidadBeneficiaria entidadBeneficiaria) {
+    this.subcategoria = subcategoria;
+    this.descripcion = descripcion;
+    this.periodo = periodo;
+    this.cantidadObjetivo = cantidadObjetivo;
+    this.entidadBeneficiaria = entidadBeneficiaria;
+  }
 
   public Boolean esRecurrente() {
     return this.periodo != null;
@@ -51,5 +53,4 @@ public class Necesidad {
   public void cambiarCantidadObjetivo(Integer cantidadObjetivo) {
     this.cantidadObjetivo = cantidadObjetivo;
   }
-
 }

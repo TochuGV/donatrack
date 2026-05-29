@@ -69,7 +69,7 @@ public class InMemoryDonacionRepository implements DonacionRepository {
         .filter(d -> filtros.getEstadoDonacion() == null ||
             d.estadoActual().getEstadoDonacion() == filtros.getEstadoDonacion())
         .filter(d -> filtros.getIdSubcategoria() == null ||
-            d.getSubCategoria().getIdSubcategoria().equals(filtros.getIdSubcategoria()))
+            d.getSubCategoria().getId().equals(filtros.getIdSubcategoria()))
         // Chequeamos tres cosas: Si el filtro tiene la necesidad, si la donacion tiene necesidad asignada y si la tiene, entonces se aplica el filtro.
         .filter(d -> filtros.getIdNecesidad() == null ||
             (d.getNecesidadAsignada() != null && d.getNecesidadAsignada().getId().equals(filtros.getIdNecesidad())))
@@ -92,7 +92,4 @@ public class InMemoryDonacionRepository implements DonacionRepository {
     List<DonacionSegmentada> donaciones = this.getAllFiltered(filtroEntidad);
     return donaciones.size();
   }
-
-
 }
-
