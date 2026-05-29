@@ -3,10 +3,10 @@ package ar.edu.utn.frba.ddsi.notificaciones.config;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.CanalNotificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.mocks.CorreoMock;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.mocks.SMSMock;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.mocks.WhatsappMock;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.mocks.WhatsAppMock;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.reales.CorreoReal;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.reales.SMSReal;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.reales.WhatsappReal;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.reales.WhatsAppReal;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,8 +24,8 @@ public class NotificacionesConfig {
 
   @Bean
   public CanalNotificacion canalWhatsApp() {
-    if ("real".equalsIgnoreCase(proveedorWhatsApp)) return new WhatsappReal();
-    return new WhatsappMock();
+    if ("real".equalsIgnoreCase(proveedorWhatsApp)) return new WhatsAppReal();
+    return new WhatsAppMock();
   }
 
   @Bean
