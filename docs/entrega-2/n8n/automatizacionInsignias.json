@@ -1,5 +1,5 @@
 {
-  "name": "My workflow",
+  "name": "Automatización de insignias",
   "nodes": [
     {
       "parameters": {
@@ -10,45 +10,11 @@
       "typeVersion": 2.1,
       "position": [
         -1040,
-        -360
+        -368
       ],
       "id": "07402369-dc3c-4c09-a57d-49a0cb83ecac",
       "name": "Webhook",
       "webhookId": "7d510aaa-0366-4a12-bd25-6e40f9a9609b"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "https://api.cloudflare.com/client/v4/accounts/5ee67959c517997724eebfd9311a84ba/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.0",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ prompt: $json.prompt }) }}",
-        "options": {
-          "response": {
-            "response": {
-              "responseFormat": "file",
-              "outputPropertyName": "image"
-            }
-          }
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        80,
-        -336
-      ],
-      "id": "a374f86b-7801-49a5-9697-1b7f120b5f81",
-      "name": "Cloudflare SDXL",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "xiM364Se6J7swDYO",
-          "name": "CLOUDLFARE_TOKEN"
-        }
-      },
-      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -106,8 +72,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -160,
-        -480
+        -400,
+        -192
       ],
       "id": "1377ed16-197f-4029-8a5b-0057a07ca60c",
       "name": "Sticky Note"
@@ -122,8 +88,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -400,
-        -176
+        -160,
+        -448
       ],
       "id": "099b4bf8-b272-4067-b872-16c7324f8568",
       "name": "Sticky Note1"
@@ -234,23 +200,47 @@
       "parameters": {
         "documentId": {
           "__rl": true,
+          "value": "1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs",
           "mode": "list",
-          "value": ""
+          "cachedResultName": "Historial publicaciones insignias",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
+          "value": "gid=0",
           "mode": "list",
-          "value": ""
-        }
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "usuario",
+              "lookupValue": "={{ $json.usuario }}"
+            },
+            {
+              "lookupColumn": "insignia",
+              "lookupValue": "={{ $json.insignia }}"
+            }
+          ]
+        },
+        "options": {}
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
         -816,
-        -360
+        -352
       ],
       "id": "2436d892-547e-4fcf-9707-4ac2015430b7",
       "name": "Obtener previas publicaciones",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0dMk6XLLdJQHGUHQ",
+          "name": "Google Sheets account"
+        }
+      },
       "onError": "continueErrorOutput"
     },
     {
@@ -265,12 +255,12 @@
           "conditions": [
             {
               "id": "73852ec9-d11f-44b8-8ee9-6d96c831d54d",
-              "leftValue": "",
+              "leftValue": "={{ $json.usuario }}",
               "rightValue": "",
               "operator": {
                 "type": "string",
-                "operation": "equals",
-                "name": "filter.operator.equals"
+                "operation": "notEmpty",
+                "singleValue": true
               }
             }
           ],
@@ -289,31 +279,67 @@
     },
     {
       "parameters": {
-        "additionalFields": {}
-      },
-      "type": "n8n-nodes-base.twitter",
-      "typeVersion": 2,
-      "position": [
-        304,
-        -240
-      ],
-      "id": "a3f69b54-2f4c-48f6-9033-30880c35b7e9",
-      "name": "Publicar tweet",
-      "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
         "operation": "append",
         "documentId": {
           "__rl": true,
+          "value": "1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs",
           "mode": "list",
-          "value": ""
+          "cachedResultName": "Historial publicaciones insignias",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
+          "value": "gid=0",
           "mode": "list",
-          "value": ""
-        }
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "usuario",
+              "displayName": "usuario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "insignia",
+              "displayName": "insignia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "descripcion",
+              "displayName": "descripcion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -323,6 +349,12 @@
       ],
       "id": "00a7306d-09c7-44e7-8377-25260f3a67f0",
       "name": "Actualizar planilla de publicaciones",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0dMk6XLLdJQHGUHQ",
+          "name": "Google Sheets account"
+        }
+      },
       "onError": "continueErrorOutput"
     },
     {
@@ -356,6 +388,60 @@
       ],
       "id": "1d2e2006-4192-4651-8cc0-c9a51b48dc00",
       "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cloudflare.com/client/v4/accounts/5ee67959c517997724eebfd9311a84ba/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.0",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ prompt: $json.prompt }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "image"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        80,
+        -336
+      ],
+      "id": "a374f86b-7801-49a5-9697-1b7f120b5f81",
+      "name": "Cloudflare API",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "xiM364Se6J7swDYO",
+          "name": "CLOUDLFARE_TOKEN"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.twitter",
+      "typeVersion": 2,
+      "position": [
+        304,
+        -240
+      ],
+      "id": "63028f1a-b25e-45c2-a0e9-454d69bb11b7",
+      "name": "Create Tweet",
+      "credentials": {
+        "twitterOAuth2Api": {
+          "id": "Q112tDN7kzv6mCLn",
+          "name": "X account"
+        }
+      },
+      "onError": "continueErrorOutput"
     }
   ],
   "pinData": {
@@ -381,29 +467,11 @@
         ]
       ]
     },
-    "Cloudflare SDXL": {
-      "main": [
-        [
-          {
-            "node": "Publicar tweet",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Callback error - API",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Crear Prompt": {
       "main": [
         [
           {
-            "node": "Cloudflare SDXL",
+            "node": "Cloudflare API",
             "type": "main",
             "index": 0
           }
@@ -457,24 +525,6 @@
         ]
       ]
     },
-    "Publicar tweet": {
-      "main": [
-        [
-          {
-            "node": "Actualizar planilla de publicaciones",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Callback error - Red Social",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Actualizar planilla de publicaciones": {
       "main": [
         [
@@ -492,6 +542,42 @@
           }
         ]
       ]
+    },
+    "Cloudflare API": {
+      "main": [
+        [
+          {
+            "node": "Create Tweet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error - API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Tweet": {
+      "main": [
+        [
+          {
+            "node": "Actualizar planilla de publicaciones",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error - Red Social",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -499,8 +585,9 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "95a29561-bcf2-4f07-8d12-f2f0a42c5955",
+  "versionId": "33c5dd24-05d1-4df1-a2db-e106da711875",
   "meta": {
+    "templateCredsSetupCompleted": true,
     "instanceId": "1c9d0d9963cc839132ea52837f09e1c1c1403e3986113c920a001ef34a250bce"
   },
   "id": "P97dMdA0Mi7DR9AV",
