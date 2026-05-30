@@ -9,7 +9,6 @@ public class ReglaFactory {
       case COMPLETITUD -> new ReglaCompletitud();
       case HABIL_DONADOR -> new ReglaHabilDonador();
       case DONACIONES_EXITOSAS -> new ReglaDonacionesExitosas();
-      default -> throw new IllegalArgumentException("Tipo de misión desconocida: " + tipo);
     };
   }
 }
