@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.reales;
 
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.CanalNotificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.ResultadoEnvio;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import com.sendgrid.*;
 import com.sendgrid.helpers.mail.Mail;
@@ -13,7 +14,7 @@ public class CorreoReal implements CanalNotificacion {
   private final String emailOrigen = "no-reply@donatrack.com"; // TODO: mover al .env, ¿quiza?
 
   @Override
-  public String contactar(Notificacion notificacion){
+  public ResultadoEnvio contactar(Notificacion notificacion){
     try {
       Email from = new Email(emailOrigen);
 
@@ -34,12 +35,13 @@ public class CorreoReal implements CanalNotificacion {
       Response response = sg.api(request);
 
       if (response.getStatusCode() >= 200 && response.getStatusCode() < 300) {
-        return null;
+        return ResultadoEnvio.exito();
       } else {
-        return "Error en la API de SendGrid. Status: " + response.getStatusCode();
+        return ResultadoEnvio.falla("Hubo un error en la API de SendGrid - Status: " + response.getStatusCode());
       }
+
     } catch (IOException e) {
-      return "Excepción al intentar contactar a la API: " + e.getMessage();
+      return ResultadoEnvio.falla("Hubo una excepción al intentar contactar a la API: " + e.getMessage());
     }
   }
 }

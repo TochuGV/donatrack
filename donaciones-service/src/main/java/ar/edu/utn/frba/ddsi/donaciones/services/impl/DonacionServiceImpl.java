@@ -43,45 +43,47 @@ public class DonacionServiceImpl implements DonacionService {
   }
 
   @Override
-  public List<DonacionResponse> getAllDonaciones() {
-    //debe haber una mejor forma de optimizar esto
-    return donacionRepository.findAll().stream().map(this.mapper::toResponse).toList();
+  public List<DonacionResponse> getAll() {
+    return this.donacionRepository.findAll().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
-  public DonacionResponse getDonacionPorId(Long idDonacion) {
-    //return (donacionRepository.findById(idDonacion).get());
-    //return mapper.toResponse(donacionRepository.findById(idDonacion).get());
-    return mapper.toResponse(donacionRepository.findById(idDonacion).orElseThrow(IllegalArgumentException::new));
+  public DonacionResponse getById(Long idDonacion) {
+    return this.mapper.toResponse(this.buscarPorId(idDonacion));
   }
 
   @Override
   public DonacionResponse cambiarEstadoDonacionPorId(Long idDonacion, CambiarEstadoDonacionRequest request) {
     this.validateUpdateRequest(request);
 
-    this.donacionRepository.findById(idDonacion).orElseThrow(IllegalArgumentException::new);
+    DonacionSegmentada donacionModificada = this.buscarPorId(idDonacion);
     EstadoDonacion nuevoEstado = EstadoDonacion.valueOf(request.nuevoEstado());
-    DonacionSegmentada donacionModificada = this.donacionRepository.patchEstadoById(idDonacion, nuevoEstado, request.motivo())
-        .orElseThrow(IllegalArgumentException::new);
-    return mapper.toResponse(donacionModificada);
+    donacionModificada.cambiarEstado(nuevoEstado, request.motivo());
+    this.donacionRepository.save(donacionModificada);
+    return this.mapper.toResponse(donacionModificada);
   }
 
   @Override
-  public DonacionResponse delete(Long idDonacion) {
-    return mapper.toResponse(donacionRepository.delete(idDonacion).orElseThrow(IllegalArgumentException::new));
+  public void delete(Long idDonacion) {
+    DonacionSegmentada donacionABorrar = this.buscarPorId(idDonacion);
+    this.donacionRepository.delete(donacionABorrar);
+  }
+
+  private DonacionSegmentada buscarPorId(Long id) {
+    return this.donacionRepository.findById(id)
+        .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna donacion con el ID: " + id));
   }
 
   @Override
-  public Long getIdDonantePorIdDonacion(Long idDonacion) {
-    return donacionRepository.findById(idDonacion).get().obtenerIdDonante();
+  public Long getIdDonantePorId(Long idDonacion) {
+    return this.buscarPorId(idDonacion).obtenerIdDonante();
   }
 
   @Override
-  public List<DonacionResponse> getAllFilteredDonaciones(FiltrosDonacion filtros) {
+  public List<DonacionResponse> getAllFiltered(FiltrosDonacion filtros) {
     //return donacionRepository.getAllFiltered(filtros).stream().map(donacionSegmentada -> this.mapper.toResponse(donacionSegmentada)).toList();
-    return donacionRepository.getAllFiltered(filtros).stream().map(this.mapper::toResponse).toList();
+    return this.donacionRepository.getAllFiltered(filtros).stream().map(this.mapper::toResponse).toList();
   }
-
 
   private void validateUpdateRequest(CambiarEstadoDonacionRequest request) {
     if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");

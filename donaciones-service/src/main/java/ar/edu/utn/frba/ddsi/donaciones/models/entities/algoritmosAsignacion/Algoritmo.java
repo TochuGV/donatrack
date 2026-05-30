@@ -10,5 +10,6 @@ import java.util.Map;
 //Se le tendria que pasar las donaciones en deposito, y  las necesidades disponibles desde un service externo
 public interface Algoritmo {
   //TODO: Implementar metodos de los algoritmos
-  Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, Map<EntidadBeneficiaria, Integer> entregasTrimestrales);
+  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, DatosExternos datosExternos);
+
 }

@@ -7,14 +7,15 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface DonacionService {
 
-  List<DonacionResponse> getAllDonaciones();
-  //List<DonacionResponse> getDonacionesPorIdDonante(long idDonante);
-  List<DonacionResponse> getAllFilteredDonaciones(FiltrosDonacion filtros);
-  DonacionResponse getDonacionPorId(Long idDonacion);
+  List<DonacionResponse> getAll();
+  //List<DonacionResponse> getPorIdDonante(long idDonante);
+  List<DonacionResponse> getAllFiltered(FiltrosDonacion filtros);
+  DonacionResponse getById(Long idDonacion);
   DonacionResponse cambiarEstadoDonacionPorId(Long idDonacion, CambiarEstadoDonacionRequest request);
-  DonacionResponse delete(Long idDonacion);
-  Long getIdDonantePorIdDonacion(Long idDonacion);
+  void delete(Long idDonacion);
+  Long getIdDonantePorId(Long idDonacion);
 }
