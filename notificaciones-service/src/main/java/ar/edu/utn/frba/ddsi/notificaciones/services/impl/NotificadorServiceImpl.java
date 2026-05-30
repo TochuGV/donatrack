@@ -18,8 +18,8 @@ public class NotificadorServiceImpl implements NotificadorService {
   }
 
   @Override
-  public Notificacion crearYEnviarNotificacion(Destinatario destinatario, String mensaje){ // TODO: cambiar el return a un DTO, o void quiza
+  public void notificar(Destinatario destinatario, String mensaje){
     Notificacion notificacion = notificador.enviarNotificacion(destinatario, mensaje);
-    return repository.save(notificacion);
+    repository.save(notificacion);
   }
 }

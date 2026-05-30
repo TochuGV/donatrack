@@ -11,7 +11,9 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.Entid
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -32,7 +34,9 @@ public class EntidadBeneficiariaMapper {
       throw new IllegalArgumentException("Necesita agregar si o si un representante");
     }
 
-    List<Representante> representantes = request.representantes().stream().map(this::toEntity).toList();
+    List<Representante> representantes = request.representantes().stream()
+        .map(this::toEntity)
+        .collect(Collectors.toCollection(ArrayList::new));
 
     return new EntidadBeneficiaria(
         null,
@@ -61,7 +65,8 @@ public class EntidadBeneficiariaMapper {
         false
     );
   }
+
   private Direccion toDireccion(DireccionDTO dto) {
-    return new Direccion(dto.pais(),dto.provincia(),dto.ciudad(),dto.calle(),dto.altura(),dto.piso(),dto.departamento(),dto.codigoPostal());
+    return new Direccion(dto.pais(), dto.provincia(), dto.ciudad(), dto.calle(), dto.altura(), dto.piso(), dto.departamento(), dto.codigoPostal());
   }
 }

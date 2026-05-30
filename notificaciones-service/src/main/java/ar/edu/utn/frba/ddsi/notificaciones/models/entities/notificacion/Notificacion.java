@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.Destina
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -13,12 +14,12 @@ import java.util.List;
 public class Notificacion {
   @Setter
   private Long id;
-  private Destinatario destinatario;
-  private String mensaje;
-  private LocalDate fechaCreacion;
+  private final Destinatario destinatario;
+  private final String mensaje;
+  private final LocalDate fechaCreacion;
 
-  @Getter(AccessLevel.NONE) // Para que no aplique el Getter de lombok y se use un metodo mas seguro
-  private List<RegistroEstadoNotificacion> historialEstadosNotificacion = new ArrayList<>();
+  @Getter(AccessLevel.NONE)
+  private final List<RegistroEstadoNotificacion> historialEstadosNotificacion = new ArrayList<>();
 
   public Notificacion(Destinatario destinatario, String mensaje) {
     this.destinatario = destinatario;
@@ -44,7 +45,7 @@ public class Notificacion {
     }
   }
 
-  public List<RegistroEstadoNotificacion> getHistorialEstadosNotificacion() {
+  public List<RegistroEstadoNotificacion> obtenerHistorialEstadosNotificacion() {
     return Collections.unmodifiableList(this.historialEstadosNotificacion);
   }
 }

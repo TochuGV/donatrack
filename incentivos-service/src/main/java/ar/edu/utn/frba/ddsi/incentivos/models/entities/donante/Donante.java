@@ -1,0 +1,62 @@
+package ar.edu.utn.frba.ddsi.incentivos.models.entities.donante;
+
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import lombok.AccessLevel;
+import lombok.Getter;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+@Getter
+public class Donante {
+  private Long id;
+  private Categoria categoriaActual;
+  private Progreso progresoActual;
+  @Getter(AccessLevel.NONE)
+  private final List<Mision> misionesCompletadas = new ArrayList<>();
+
+  public Donante(Categoria categoriaInicial) {
+    this.categoriaActual = categoriaInicial;
+    this.progresoActual = new Progreso(categoriaInicial.obtenerPrimeraMision());
+  }
+
+  public void registrarDonacion(Donacion donacion) {
+    if (progresoActual != null && progresoActual.getMisionAsociada() != null) {
+      Integer nuevoProgreso = progresoActual.getMisionAsociada().getRegla().procesar(donacion, progresoActual.getCantidadActual());
+      progresoActual.setCantidadActual(nuevoProgreso);
+      if(progresoActual.completado()) this.avanzar();
+    }
+  }
+
+  public void avanzar() {
+    Mision misionCompletada = progresoActual.getMisionAsociada();
+    if (misionCompletada != null) this.misionesCompletadas.add(misionCompletada);
+    Mision siguienteMision = categoriaActual.obtenerSiguienteMision(progresoActual.getMisionAsociada());
+    if (siguienteMision != null) {
+      this.progresoActual = new Progreso(siguienteMision);
+    } else {
+      this.ascenderDeCategoria();
+    }
+  }
+
+  public void ascenderDeCategoria() {
+    if (categoriaActual.tieneSiguiente()) {
+      this.categoriaActual = categoriaActual.getSiguienteCategoria();
+      this.progresoActual = new Progreso(categoriaActual.obtenerPrimeraMision());
+    } else {
+      this.progresoActual = null;
+    }
+  }
+
+  public List<Mision> obtenerMisionesCompletadas() {
+    return Collections.unmodifiableList(this.misionesCompletadas);
+  }
+
+  public List<Insignia> obtenerInsignias() {
+    return this.misionesCompletadas.stream().map(Mision::getInsignia).toList();
+  }
+}

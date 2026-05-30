@@ -6,7 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subca
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
-import java.util.Date;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -21,10 +21,7 @@ public class DonacionSegmentada {
   private List<ItemBien> bienesAsociados;
   //private String descripcion;
   private Subcategoria subCategoria;
-  //@Setter
-  //private EstadoDonacion estadoDonacion;
   private Necesidad necesidadAsignada;
-  //private PersonaDonante donante;
 
   private List<RegistroEstadoDonacion> historialEstadosDonacion;
   private LoteDeDonacion loteDonacion;
@@ -56,7 +53,7 @@ public class DonacionSegmentada {
         .sum();
   }
 
-  public Date fechaRegistro(){
+  public LocalDateTime fechaRegistro(){
     return this.loteDonacion.getFechaRegistro();
   }
 
@@ -67,7 +64,6 @@ public class DonacionSegmentada {
   public void cambiarEstado(EstadoDonacion nuevoEstado, String motivo) {
     RegistroEstadoDonacion estadoActual = historialEstadosDonacion.getLast();
     estadoActual.setFechaDeFinalizacion(LocalDateTime.now());
-
     historialEstadosDonacion.add(new RegistroEstadoDonacion(nuevoEstado, LocalDateTime.now(), null, motivo));
   }
 

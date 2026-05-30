@@ -46,4 +46,12 @@ public class InMemoryNecesidadRepository implements NecesidadRepository {
   public void delete(Necesidad necesidad) {
     necesidades.removeIf(c -> c.getId().equals(necesidad.getId()));
   }
+
+  @Override
+  public void deleteByEntidadBeneficiaria(EntidadBeneficiaria entidad) {
+    this.necesidades.removeIf(necesidad ->
+        necesidad.getEntidadBeneficiaria().equals(entidad)
+    );
+  }
+
 }
