@@ -1,0 +1,322 @@
+{
+  "name": "Ranking mensual",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9dcdefdc-d43a-4baf-86ef-0dc326e9e695",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c6fa81f9-6db9-4def-adf7-de53a0ff243c",
+      "name": "Obtener Donantes-Misiones ultimo mes",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        432,
+        0
+      ],
+      "id": "e64c55b7-91fc-4853-9f8a-eaaa3904ded9",
+      "name": "Ranking segun misiones"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        640,
+        0
+      ],
+      "id": "00091e01-a91b-41ec-bb26-7879c0f82231",
+      "name": "Crear planilla del ranking",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0dMk6XLLdJQHGUHQ",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        848,
+        0
+      ],
+      "id": "32a85420-1b4e-4598-b99c-bf91ef1febd4",
+      "name": "Publicar Top 3",
+      "webhookId": "fffbb3f1-e85a-44de-8199-8bd9f68c9288",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo al intentar obtener donantes desde el servicio de incentivos."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        432,
+        192
+      ],
+      "id": "8cc31ae2-3163-4ce3-b8c6-676cfc40e55d",
+      "name": "Callback error -GetDonantes"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo al intentar crear planilla del ranking mensual."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        848,
+        192
+      ],
+      "id": "6ef67f6a-c2dc-4465-ab44-61a42b032273",
+      "name": "Callback error -Crear ranking"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo al crear publicacion del Top 3 mensual."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1104,
+        192
+      ],
+      "id": "a9b949cb-fcde-485c-bef2-d6e021d5b081",
+      "name": "Callback error - Red Social"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Exito"
+            },
+            {
+              "name": "detalle",
+              "value": "=Ranking mensual creado y Top 3 publicado."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1104,
+        -16
+      ],
+      "id": "f08159ee-ad71-480e-8f67-685c45e47418",
+      "name": "Callback resultado"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Obtener Donantes-Misiones ultimo mes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Donantes-Misiones ultimo mes": {
+      "main": [
+        [
+          {
+            "node": "Ranking segun misiones",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error -GetDonantes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ranking segun misiones": {
+      "main": [
+        [
+          {
+            "node": "Crear planilla del ranking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear planilla del ranking": {
+      "main": [
+        [
+          {
+            "node": "Publicar Top 3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error -Crear ranking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publicar Top 3": {
+      "main": [
+        [
+          {
+            "node": "Callback resultado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error - Red Social",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "39b7bc3c-f4de-4c55-bdaf-2a88b73d0c8c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1c9d0d9963cc839132ea52837f09e1c1c1403e3986113c920a001ef34a250bce"
+  },
+  "id": "IRoXVc4eNjsmq6iv",
+  "tags": []
+}

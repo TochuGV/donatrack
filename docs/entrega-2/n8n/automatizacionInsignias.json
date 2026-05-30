@@ -152,7 +152,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        928,
+        944,
         -144
       ],
       "id": "7c990612-cff9-4f28-ac37-c81177c3d5f9",
@@ -714,7 +714,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "22b9d001-408b-4dd9-b8f6-4affec8ad353",
+  "versionId": "e1d2e457-b0ec-4294-8036-760e2c1e763c",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1c9d0d9963cc839132ea52837f09e1c1c1403e3986113c920a001ef34a250bce"
