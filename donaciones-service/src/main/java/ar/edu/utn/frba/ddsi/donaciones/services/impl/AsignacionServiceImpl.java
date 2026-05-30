@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 
+import ar.edu.utn.frba.ddsi.common.events.NotificacionEvent;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.Algoritmo;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.CandidatosAsignacionDonacion;
@@ -22,6 +23,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
@@ -39,12 +41,14 @@ public class AsignacionServiceImpl implements AsignacionService {
   private final List<Algoritmo> algoritmosAsignacion;
   // aca se guardan los rankings generados del dia
   private final AsignacionRepository asignacionRepository;
+  private final RabbitTemplate rabbitTemplate;
 
-  public AsignacionServiceImpl(DonacionRepository donacionRepository, NecesidadRepository necesidadRepository, List<Algoritmo> algoritmosAsignacion, AsignacionRepository asignacionRepository) {
+  public AsignacionServiceImpl(DonacionRepository donacionRepository, NecesidadRepository necesidadRepository, List<Algoritmo> algoritmosAsignacion, AsignacionRepository asignacionRepository, RabbitTemplate rabbitTemplate) {
     this.donacionRepository = donacionRepository;
     this.necesidadRepository = necesidadRepository;
     this.algoritmosAsignacion = algoritmosAsignacion;
     this.asignacionRepository = asignacionRepository;
+    this.rabbitTemplate = rabbitTemplate;
   }
   //se puede hacer una clase aparte scheduler para poder llevar a cabo esto
   //ademas de persistir la lista de rankings en alguna base de datos en lugar de guardala en memoria
@@ -186,11 +190,20 @@ public class AsignacionServiceImpl implements AsignacionService {
     donacion.asignarA(necesidad);
     donacionRepository.save(donacion);
 
-    Integer cantidadAsignadaAEntidad = donacionRepository.contarDonacionesSegun(necesidad.getEntidadBeneficiaria().getId(), null, null, null);
+    Integer cantidadAsignadaAEntidad = donacionRepository.contarDonacionesSegun(null, idNecesidadElegida, null, null);
     if (necesidad.estaSatisfecha(cantidadAsignadaAEntidad)) {
       necesidad.completada(); //TODO: AgregarLogica Dentro de Necesidad para verificar que se cumplio en el periodo correcto y pensar que pasa si, no se hizo
     }
-
+    //TODO: Aca se notificaria al donante tambien pero falta confirmacion de logica para  verificar que tipo de persona es el donante
+    EntidadBeneficiaria entidad = necesidad.getEntidadBeneficiaria();
+    //TODO: Verificar si es la mejor forma de notificar a la entidad Beneficiaria, ya que, son datos hardcodeados
+    NotificacionEvent eventoBeneficiario = new NotificacionEvent(
+        entidad.getRazonSocial(),
+        entidad.obtenerRepresentantes().getFirst().getMedioContacto().getValor(),
+        "CORREO",
+        "Se les ha asignado una nueva donación para cubrir la necesidad: " + necesidad.getDescripcion()
+    );
+    this.rabbitTemplate.convertAndSend("notificaciones.queue", eventoBeneficiario);
     // habria que limpiar este ranking del repositorio temporal porque ya se resolvió
     // asignacionRepository.eliminarPorAlgoritmo(idNecesidad); (me imagino algo asi)
   }
