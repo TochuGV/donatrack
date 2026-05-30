@@ -33,15 +33,15 @@ public class DonacionSegmentada {
     //this.donante = donante;
     this.historialEstadosDonacion = new ArrayList<>();
     this.historialEstadosDonacion.add(new RegistroEstadoDonacion(
-            EstadoDonacion.EN_DEPOSITO,
-            LocalDateTime.now(),
-            null,
-            "Donación registrada"
+        EstadoDonacion.EN_DEPOSITO,
+        LocalDateTime.now(),
+        null,
+        "Donación registrada"
     ));
   }
 
-  public EntidadBeneficiaria obtenerEntidadAsignada(){
-    if(this.necesidadAsignada != null)
+  public EntidadBeneficiaria obtenerEntidadAsignada() {
+    if (this.necesidadAsignada != null)
       return necesidadAsignada.getEntidadBeneficiaria();
     else
       return null;
@@ -53,11 +53,11 @@ public class DonacionSegmentada {
         .sum();
   }
 
-  public LocalDateTime fechaRegistro(){
+  public LocalDateTime fechaRegistro() {
     return this.loteDonacion.getFechaRegistro();
   }
 
-  public RegistroEstadoDonacion estadoActual(){
+  public RegistroEstadoDonacion estadoActual() {
     return this.getHistorialEstadosDonacion().getLast();
   }
 
@@ -67,11 +67,21 @@ public class DonacionSegmentada {
     historialEstadosDonacion.add(new RegistroEstadoDonacion(nuevoEstado, LocalDateTime.now(), null, motivo));
   }
 
-  public UnidadDeMedida obtenerUnidadDeMedida(){
+  public UnidadDeMedida obtenerUnidadDeMedida() {
     return bienesAsociados.getFirst().getUnidadDeMedida();
   }
 
   public Long obtenerIdDonante() {
     return loteDonacion.obtenerIdDonante();
+  }
+
+  public void asignarA(Necesidad necesidad) {
+    if (necesidad == null) {
+      throw new IllegalArgumentException("La necesidad para la asignación no puede ser nula");
+    }
+    this.necesidadAsignada = necesidad;
+    this.cambiarEstado(
+        EstadoDonacion.ASIGNACION_REALIZADA,
+        "Asignación confirmada por el administrador para la necesidad ID: " + necesidad.getId());
   }
 }

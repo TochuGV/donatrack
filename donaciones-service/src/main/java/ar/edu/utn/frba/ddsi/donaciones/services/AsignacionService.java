@@ -7,5 +7,10 @@ import java.util.List;
 
 public interface AsignacionService {
   List<CandidatosAsignacionDonacion> generarRankings();
+
   void cargarRankings();
+
+  List<CandidatosAsignacionDonacion> obtenerRankingsDelDia();
+
+  void confirmarAsignacionFinal(Long idDonacion, Long idNecesidadElegida);
 }
