@@ -22,6 +22,7 @@
     },
     {
       "parameters": {
+        "url": "http://localhost:8082/incentivos-service/donantes",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -36,12 +37,20 @@
     },
     {
       "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "cantidadMisiones",
+              "order": "descending"
+            }
+          ]
+        },
         "options": {}
       },
       "type": "n8n-nodes-base.sort",
       "typeVersion": 1,
       "position": [
-        432,
+        1104,
         0
       ],
       "id": "e64c55b7-91fc-4853-9f8a-eaaa3904ded9",
@@ -49,54 +58,25 @@
     },
     {
       "parameters": {
-        "operation": "create",
-        "documentId": {
-          "__rl": true,
-          "mode": "list",
-          "value": ""
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [
-        640,
-        0
-      ],
-      "id": "00091e01-a91b-41ec-bb26-7879c0f82231",
-      "name": "Crear planilla del ranking",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "0dMk6XLLdJQHGUHQ",
-          "name": "Google Sheets account"
-        }
-      },
-      "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
-        "resource": "message",
-        "guildId": {
-          "__rl": true,
-          "mode": "list",
-          "value": ""
-        },
-        "channelId": {
-          "__rl": true,
-          "mode": "list",
-          "value": ""
-        },
+        "authentication": "webhook",
+        "content": "=¡Top Donantes del mes! 😁😁\\n\\n\n\n{{ $json.data && $json.data.length > 0 ? $json.data.slice(0, 3).map((d, i) => `${i + 1}º ${d.nombre} - Misiones completadas: ${d.cantidadMisiones}`).join('\\n') : 'No hubo misiones completadas este mes.' }}",
         "options": {}
       },
       "type": "n8n-nodes-base.discord",
       "typeVersion": 2,
       "position": [
-        848,
-        0
+        1728,
+        -304
       ],
       "id": "32a85420-1b4e-4598-b99c-bf91ef1febd4",
       "name": "Publicar Top 3",
       "webhookId": "fffbb3f1-e85a-44de-8199-8bd9f68c9288",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "5PQSjlds7piGoYvF",
+          "name": "Discord Webhook account"
+        }
+      },
       "onError": "continueErrorOutput"
     },
     {
@@ -125,8 +105,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        432,
-        192
+        416,
+        176
       ],
       "id": "8cc31ae2-3163-4ce3-b8c6-676cfc40e55d",
       "name": "Callback error -GetDonantes"
@@ -157,8 +137,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        848,
-        192
+        1728,
+        -112
       ],
       "id": "6ef67f6a-c2dc-4465-ab44-61a42b032273",
       "name": "Callback error -Crear ranking"
@@ -189,8 +169,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        1104,
-        192
+        1984,
+        -112
       ],
       "id": "a9b949cb-fcde-485c-bef2-d6e021d5b081",
       "name": "Callback error - Red Social"
@@ -221,14 +201,331 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        1104,
-        -16
+        1984,
+        -304
       ],
       "id": "f08159ee-ad71-480e-8f67-685c45e47418",
       "name": "Callback resultado"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "misiones",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "ff53c8d8-6e78-4ce8-9b0e-b449a546749b",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "jsCode": "const agrupados = {};\n\nfor (const item of $input.all()) {\n  const donante = item.json;\n  \n  if (!agrupados[donante.id]) {\n    agrupados[donante.id] = {\n      id: donante.id,\n      nombre: donante.nombre,\n      cantidadMisiones: 0\n    };\n  }\n  agrupados[donante.id].cantidadMisiones++;\n}\n\nreturn Object.values(agrupados).map(data => ({ json: data }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "5b81d8e5-10bd-4ec0-b153-95e79dc07cb4",
+      "name": "Listar Donantes"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f1481d03-0507-4df1-b184-cb29d5ac1187",
+              "leftValue": "={{ DateTime.fromISO($json.misiones.fechaCompletada) }}",
+              "rightValue": "={{ $now.minus({months: 1}).startOf('month') }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "afterOrEquals"
+              }
+            },
+            {
+              "id": "bbe3e3d2-2c7f-4930-8ecf-b59f146f7629",
+              "leftValue": "={{ DateTime.fromISO($json.misiones.fechaCompletada) }}",
+              "rightValue": "={{ $now }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "beforeOrEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        656,
+        0
+      ],
+      "id": "a98481c0-b417-49c2-b697-9efec4d285f9",
+      "name": "Filtrar donantes activos ultimo mes"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1wq1WmE0w9ojpoVj1ZCp05mzPHcWlrcR0qlf97qobifo",
+          "mode": "list",
+          "cachedResultName": "Rankings Mensuales",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wq1WmE0w9ojpoVj1ZCp05mzPHcWlrcR0qlf97qobifo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "=ranking-{{ $now.toFormat('MM-yyyy') }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1312,
+        -304
+      ],
+      "id": "bd61ffbf-0c35-4c38-b9a6-cab3545fedd3",
+      "name": "Guardar ranking",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0dMk6XLLdJQHGUHQ",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "documentId": {
+          "__rl": true,
+          "value": "1wq1WmE0w9ojpoVj1ZCp05mzPHcWlrcR0qlf97qobifo",
+          "mode": "list",
+          "cachedResultName": "Rankings Mensuales",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wq1WmE0w9ojpoVj1ZCp05mzPHcWlrcR0qlf97qobifo/edit?usp=drivesdk"
+        },
+        "title": "=ranking-{{ $now.toFormat('MM-yyyy') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1312,
+        0
+      ],
+      "id": "17d63d60-7ba7-426b-86aa-17eafbd70bca",
+      "name": "Crear planilla del ranking2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0dMk6XLLdJQHGUHQ",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Ranking segun misiones').all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1312,
+        -144
+      ],
+      "id": "b6513e90-cf2f-4458-953e-7bc353a0b2ff",
+      "name": "Recuperar Datos"
+    },
+    {
+      "parameters": {
+        "content": "Filtra todas las misiones completadas desde el primer dia del mes anterior. Como el Trigger se ejecuta el primero de cada mes estaria tomando justo todas las misiones del ultimo mes",
+        "width": 224,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -176
+      ],
+      "id": "e95ebc68-78a9-496a-9045-6c56cc50d93a",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Se ejecuta 1 vez al mes, el primer día del mes.",
+        "height": 80,
+        "width": 150,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -96
+      ],
+      "id": "53e67210-85ef-4c61-91eb-dfbfe913174f",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "Podria tomar misiones de hace mas de 1 mes si no se ejecuta dentro del flujo normal, es decir, un dia que no sea primero del mes.",
+        "height": 144,
+        "width": 176,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        624,
+        144
+      ],
+      "id": "81b2956d-d834-4720-9bb0-ea6962dff9d7",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        -304
+      ],
+      "id": "36e8697d-2287-4f7f-a5cc-497737ca3596",
+      "name": "Aggregate"
     }
   ],
-  "pinData": {},
+  "pinData": {
+    "Obtener Donantes-Misiones ultimo mes": [
+      {
+        "json": {
+          "id": 1,
+          "nombre": "Juan Perez",
+          "misiones": [
+            {
+              "tipo": "DONACIONES_RECURRENTES",
+              "cantidadObjetivo": 5,
+              "fechaCompletada": "2026-04-15",
+              "insignia": "Corazón de Bronce"
+            },
+            {
+              "tipo": "MONTO_ACUMULADO",
+              "cantidadObjetivo": 10000,
+              "fechaCompletada": "2026-04-28",
+              "insignia": "Gran Filántropo"
+            },
+            {
+              "tipo": "DONACION_ESPECIAL",
+              "cantidadObjetivo": 1,
+              "fechaCompletada": "2026-05-10",
+              "insignia": "Héroe Local"
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "id": 2,
+          "nombre": "Maria Gomez",
+          "misiones": [
+            {
+              "tipo": "DONACIONES_RECURRENTES",
+              "cantidadObjetivo": 3,
+              "fechaCompletada": "2026-04-05",
+              "insignia": "Colaborador Frecuente"
+            },
+            {
+              "tipo": "DONACIONES_EPICAS",
+              "cantidadObjetivo": 3,
+              "fechaCompletada": "2026-05-05",
+              "insignia": "Colaborador Frecuente"
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "id": 3,
+          "nombre": "Carlos Lopez",
+          "misiones": [
+            {
+              "tipo": "MONTO_ACUMULADO",
+              "cantidadObjetivo": 5000,
+              "fechaCompletada": "2026-03-20",
+              "insignia": "Manos Solidarias"
+            },
+            {
+              "tipo": "INVITAR_AMIGO",
+              "cantidadObjetivo": 1,
+              "fechaCompletada": "2026-04-12",
+              "insignia": "Embajador"
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "id": 4,
+          "nombre": "Juan Perez JUANJUAN",
+          "misiones": [
+            {
+              "tipo": "DONACIONES_RECURRENTES",
+              "cantidadObjetivo": 5,
+              "fechaCompletada": "2026-04-15",
+              "insignia": "Corazón de Bronce"
+            },
+            {
+              "tipo": "MONTO_ACUMULADO",
+              "cantidadObjetivo": 10000,
+              "fechaCompletada": "2026-01-28",
+              "insignia": "Gran Filántropo"
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "id": 5,
+          "nombre": "walter",
+          "misiones": [
+            {
+              "tipo": "DONACIONES_RECURRENTES",
+              "cantidadObjetivo": 5,
+              "fechaCompletada": "2026-05-15",
+              "insignia": "Corazón de Bronce"
+            }
+          ]
+        }
+      }
+    ]
+  },
   "connections": {
     "Schedule Trigger": {
       "main": [
@@ -245,7 +542,7 @@
       "main": [
         [
           {
-            "node": "Ranking segun misiones",
+            "node": "Split Out",
             "type": "main",
             "index": 0
           }
@@ -263,25 +560,7 @@
       "main": [
         [
           {
-            "node": "Crear planilla del ranking",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Crear planilla del ranking": {
-      "main": [
-        [
-          {
-            "node": "Publicar Top 3",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Callback error -Crear ranking",
+            "node": "Crear planilla del ranking2",
             "type": "main",
             "index": 0
           }
@@ -305,6 +584,97 @@
           }
         ]
       ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Filtrar donantes activos ultimo mes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar Donantes": {
+      "main": [
+        [
+          {
+            "node": "Ranking segun misiones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar donantes activos ultimo mes": {
+      "main": [
+        [
+          {
+            "node": "Listar Donantes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar ranking": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error -Crear ranking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear planilla del ranking2": {
+      "main": [
+        [
+          {
+            "node": "Recuperar Datos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error -Crear ranking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recuperar Datos": {
+      "main": [
+        [
+          {
+            "node": "Guardar ranking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Publicar Top 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -312,7 +682,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "39b7bc3c-f4de-4c55-bdaf-2a88b73d0c8c",
+  "versionId": "f18a7934-1432-48b6-9df4-504259ac1557",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1c9d0d9963cc839132ea52837f09e1c1c1403e3986113c920a001ef34a250bce"
