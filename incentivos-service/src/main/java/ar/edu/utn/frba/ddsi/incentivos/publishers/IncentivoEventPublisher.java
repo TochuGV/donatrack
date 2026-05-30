@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.incentivos.publishers;
 
 import ar.edu.utn.frba.ddsi.common.events.NotificacionEvent;
+import ar.edu.utn.frba.ddsi.common.events.QueueNames;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
