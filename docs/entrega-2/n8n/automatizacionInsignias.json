@@ -129,34 +129,24 @@
     {
       "parameters": {
         "method": "POST",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        688,
-        96
-      ],
-      "id": "1ea8f474-a820-4c5c-83dd-c4c289550805",
-      "name": "Callback error - Red Social"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        464,
-        160
-      ],
-      "id": "c120a35e-1c79-4685-aa7d-c2f0dc3c3b24",
-      "name": "Callback error - API"
-    },
-    {
-      "parameters": {
-        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Exito"
+            },
+            {
+              "name": "detalle",
+              "value": "=Publicacion del usuario {{ $json.usuario }} creada."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -167,34 +157,6 @@
       ],
       "id": "7c990612-cff9-4f28-ac37-c81177c3d5f9",
       "name": "Callback resultado"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        -368,
-        -528
-      ],
-      "id": "120f7d27-ba10-40b3-bfd9-36795ea7f0ee",
-      "name": "Callback error - Duplicacion"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        928,
-        32
-      ],
-      "id": "d52ed706-efe8-42d1-942c-df7b88b1630f",
-      "name": "Callback error - SpreadSheets"
     },
     {
       "parameters": {
@@ -397,7 +359,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.cloudflare.com/client/v4/accounts/5ee67959c517997724eebfd9311a84ba/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.0",
+        "url": "=https://api.cloudflare.com/client/v4/accounts/5ee67959c517997724eebfd9311a84ba/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.0",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -468,7 +430,136 @@
           "id": "5PQSjlds7piGoYvF",
           "name": "Discord Webhook account"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo al actualizar planilla durante publicacion de usuario {{ $json.usuario }}."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        944,
+        32
+      ],
+      "id": "df1c975d-f4ac-49b8-aa6d-5a98a0705d11",
+      "name": "Callback error - SpreadSheets"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo al crear publicacion de usuario {{ $json.usuario }}."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        688,
+        80
+      ],
+      "id": "1ba70836-2d4e-474a-800c-71f7f38b108b",
+      "name": "Callback error - Red Social"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo con la API genAI durante publicacion de usuario {{ $json.usuario }}."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        144
+      ],
+      "id": "6dad92f6-1128-48fc-affa-7f094c57b52e",
+      "name": "Callback error - API"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=El usuario {{ $('Webhook').item.json.usuario }} ya realizo una publicacion de la insignia {{ $('Webhook').item.json.insignia }}."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -368,
+        -528
+      ],
+      "id": "9dfa34dd-a302-43a2-b4fa-e27dfa3565be",
+      "name": "Callback error - Duplicacion"
     }
   ],
   "pinData": {
@@ -607,6 +698,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Callback error - Red Social",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     }
@@ -616,7 +714,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "7214bad3-d164-4966-adaf-740a6c01212f",
+  "versionId": "22b9d001-408b-4dd9-b8f6-4affec8ad353",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1c9d0d9963cc839132ea52837f09e1c1c1403e3986113c920a001ef34a250bce"
