@@ -15,4 +15,9 @@ public class InMemoryDonanteRepository implements DonanteRepository {
   public Optional<Donante> findById(Long id) {
     return donantes.stream().filter(d -> d.getId().equals(id)).findFirst();
   }
+
+  @Override
+  public List<Donante> findAll() {
+    return new ArrayList<>(donantes);
+  }
 }

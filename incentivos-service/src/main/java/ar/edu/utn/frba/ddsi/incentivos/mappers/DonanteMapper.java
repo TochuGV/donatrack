@@ -4,16 +4,18 @@ import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
 import org.springframework.stereotype.Component;
 import java.util.List;
 
 @Component
 public class DonanteMapper {
-  public MisionCompletadaResponseDTO toResponse(Mision misionCompletada) {
+  public MisionCompletadaResponseDTO toResponse(MisionCompletada misionCompletada) {
     return new MisionCompletadaResponseDTO(
-        misionCompletada.getTipo().toString(),
-        misionCompletada.getCantidadObjetivo(),
-        misionCompletada.getInsignia().getNombre()
+        misionCompletada.getMision().getTipo().toString(),
+        misionCompletada.getMision().getCantidadObjetivo(),
+        misionCompletada.getFechaCompletada(),
+        misionCompletada.getMision().getInsignia().getNombre()
     );
   }
 
@@ -25,15 +27,26 @@ public class DonanteMapper {
     );
   }
 
-  public MetricasDonanteResponseDTO toResponse(Donante donante) {
+  public MetricasDonanteResponseDTO toMetricasResponse(Donante donante) {
     List<MisionCompletadaResponseDTO> misionesCompletadasDTO = donante.obtenerMisionesCompletadas().stream().map(this::toResponse).toList();
     MisionEnProgresoDTO misionActual = new MisionEnProgresoDTO(
         donante.getProgresoActual().getMisionAsociada().getTipo().toString(),
         donante.getProgresoActual().obtenerPorcentajeProgreso());
 
     return new MetricasDonanteResponseDTO(
+        donante.getId(),
+        donante.getNombre(),
         donante.getCategoriaActual().getNombre(),
         misionActual,
+        misionesCompletadasDTO
+    );
+  }
+
+  public DonanteResponseDTO toResponse(Donante donante) {
+    List<MisionCompletadaResponseDTO> misionesCompletadasDTO = donante.obtenerMisionesCompletadas().stream().map(this::toResponse).toList();
+    return new DonanteResponseDTO(
+        donante.getId(),
+        donante.getNombre(),
         misionesCompletadasDTO
     );
   }

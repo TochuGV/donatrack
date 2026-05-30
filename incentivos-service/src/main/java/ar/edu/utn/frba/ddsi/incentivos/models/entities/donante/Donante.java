@@ -4,9 +4,11 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
 import lombok.AccessLevel;
 import lombok.Getter;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -14,10 +16,11 @@ import java.util.List;
 @Getter
 public class Donante {
   private Long id;
+  private String nombre;
   private Categoria categoriaActual;
   private Progreso progresoActual;
   @Getter(AccessLevel.NONE)
-  private final List<Mision> misionesCompletadas = new ArrayList<>();
+  private final List<MisionCompletada> misionesCompletadas = new ArrayList<>();
 
   public Donante(Categoria categoriaInicial) {
     this.categoriaActual = categoriaInicial;
@@ -34,7 +37,7 @@ public class Donante {
 
   public void avanzar() {
     Mision misionCompletada = progresoActual.getMisionAsociada();
-    if (misionCompletada != null) this.misionesCompletadas.add(misionCompletada);
+    if (misionCompletada != null) this.misionesCompletadas.add(new MisionCompletada(misionCompletada, LocalDate.now()));
     Mision siguienteMision = categoriaActual.obtenerSiguienteMision(progresoActual.getMisionAsociada());
     if (siguienteMision != null) {
       this.progresoActual = new Progreso(siguienteMision);
@@ -52,11 +55,11 @@ public class Donante {
     }
   }
 
-  public List<Mision> obtenerMisionesCompletadas() {
+  public List<MisionCompletada> obtenerMisionesCompletadas() {
     return Collections.unmodifiableList(this.misionesCompletadas);
   }
 
   public List<Insignia> obtenerInsignias() {
-    return this.misionesCompletadas.stream().map(Mision::getInsignia).toList();
+    return this.misionesCompletadas.stream().map(MisionCompletada::getMision).map(Mision::getInsignia).toList();
   }
 }
