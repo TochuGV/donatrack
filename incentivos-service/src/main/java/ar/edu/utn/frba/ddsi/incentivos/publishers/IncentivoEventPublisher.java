@@ -20,7 +20,7 @@ public class IncentivoEventPublisher {
             "+14155238886",
             "¡Felicidades! Completaste la misión: " + mision.getTipo().toString()
     );
-    rabbitTemplate.convertAndSend(QueueNames.NOTIFICACIONES, evento);
+    //rabbitTemplate.convertAndSend(QueueNames.NOTIFICACIONES, evento);
   }
 
   public void publicarNotificacionCambioCategoria(Donante donante, Categoria categoria) {
@@ -30,6 +30,6 @@ public class IncentivoEventPublisher {
             "+14155238886",
             "¡Excelente! Ahora sos categoría: " + categoria.getNombre()
     );
-    rabbitTemplate.convertAndSend(QueueNames.NOTIFICACIONES, evento);
+    //rabbitTemplate.convertAndSend(QueueNames.NOTIFICACIONES, evento);
   }
 }
