@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories.inmemory;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.TipoDeProducto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.CategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
@@ -14,10 +15,16 @@ import java.util.Optional;
 @Repository
 public class InMemoryCategoriaRepository implements CategoriaRepository {
   private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
-  private final List<Categoria> categorias = new ArrayList<>();
 
+  private final List<Categoria> categorias = new ArrayList<>();
+  /*public InMemoryCategoriaRepository() {
+    Categoria categoria1 = new Categoria("categoria Generica", TipoDeProducto.GENERICO);
+    categoria1.setId(generadorId.siguiente());
+    categorias.add(categoria1);
+  }*/
   @Override
   public Optional<Categoria> findById(Long idCategoriaBuscada){
     return categorias.stream().filter(categoria -> categoria.getId().equals(idCategoriaBuscada)).findFirst();
   }
 }
+
