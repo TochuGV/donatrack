@@ -13,6 +13,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmenta
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.AsignacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
@@ -210,16 +212,41 @@ public class AsignacionServiceImpl implements AsignacionService {
     if (necesidad.estaSatisfecha(cantidadAsignadaAEntidad)) {
       necesidad.completada(); //TODO: Pensar como hacer para que si la necesidad se marca como completa vuelva a estar activa si es recurrente
     }
-    //TODO: Aca se notificaria al donante tambien pero falta confirmacion de logica para  verificar que tipo de persona es el donante
+
     EntidadBeneficiaria entidad = necesidad.getEntidadBeneficiaria();
     //TODO: Verificar si es la mejor forma de notificar a la entidad Beneficiaria, ya que, son datos hardcodeados
     NotificacionEvent eventoBeneficiario = new NotificacionEvent(
         entidad.getRazonSocial(),
+        entidad.obtenerRepresentantes().getFirst().getMedioContacto().getTipo().name(),
         entidad.obtenerRepresentantes().getFirst().getMedioContacto().getValor(),
-        "CORREO",
         "Se les ha asignado una nueva donación para cubrir la necesidad: " + necesidad.getDescripcion()
     );
     this.rabbitTemplate.convertAndSend("notificaciones.queue", eventoBeneficiario);
+
+    //notificacion al donante por asignacion a una donacion suya
+    String aliasDonante;
+    String tipoMedioContacto;
+    String valorMedioContacto;
+
+    if(donacion.getLoteDonacion().getDonanteHumano() != null){
+      PersonaHumana donante = donacion.getLoteDonacion().getDonanteHumano();
+      aliasDonante = donante.getNombre();
+      tipoMedioContacto = donante.obtenerMediosContacto().getFirst().getTipo().name();
+      valorMedioContacto = donante.obtenerMediosContacto().getFirst().getValor();
+    }else{
+      PersonaJuridica donante = donacion.getLoteDonacion().getDonanteJuridico();
+      aliasDonante = donante.getRazonSocial();
+      tipoMedioContacto = donante.obtenerMediosContacto().getFirst().getTipo().name();
+      valorMedioContacto = donante.obtenerMediosContacto().getFirst().getValor();
+    }
+    NotificacionEvent eventoDonante = new NotificacionEvent(
+        aliasDonante,
+        tipoMedioContacto,
+        valorMedioContacto,
+        "Una Donacion fue asignada a : " + entidad.getRazonSocial()
+    );
+    this.rabbitTemplate.convertAndSend("notificaciones.queue", eventoDonante);
+
     // habria que limpiar este ranking del repositorio temporal porque ya se resolvió
     // asignacionRepository.eliminarPorAlgoritmo(idNecesidad); (me imagino algo asi)
   }
