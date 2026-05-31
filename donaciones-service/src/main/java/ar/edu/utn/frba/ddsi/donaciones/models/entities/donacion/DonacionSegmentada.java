@@ -78,7 +78,7 @@ public class DonacionSegmentada {
   public void asignarA(Necesidad necesidad) {
     if (necesidad == null) {
       throw new IllegalArgumentException("La necesidad para la asignación no puede ser nula");
-    }
+    }// esta validacion se podria obviar por las que hacemos en el service
     this.necesidadAsignada = necesidad;
     this.cambiarEstado(
         EstadoDonacion.ASIGNACION_REALIZADA,

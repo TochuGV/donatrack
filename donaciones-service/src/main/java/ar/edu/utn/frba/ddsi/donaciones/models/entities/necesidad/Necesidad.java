@@ -4,6 +4,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 
+import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -24,6 +25,8 @@ public class Necesidad {
   private Boolean estaActiva = true;
   private Integer cantidadObjetivo;
   private EntidadBeneficiaria entidadBeneficiaria;
+  @Setter
+  private LocalDate fechaCreacion; // agrego para calcular periodo
 
   public Boolean esRecurrente() {
     return this.periodo != null;

@@ -155,7 +155,21 @@ public class AsignacionServiceImpl implements AsignacionService {
   }
 
   private Integer contarDonacionesAsociadasANecesidad(Necesidad necesidad) {
-    return this.donacionRepository.contarDonacionesSegun(null, necesidad.getId(), null, null);
+    //return this.donacionRepository.contarDonacionesSegun(null, necesidad.getId(), null, null);
+    // agrego logica para que si la necesidad es recurrente se cuente desde el dia que corresponde
+    LocalDate desde = null;
+
+    if (necesidad.esRecurrente()) {
+      desde = obtenerInicioPeriodoVigente(necesidad);
+    }
+
+    return this.donacionRepository.contarDonacionesSegun(
+        null,
+        necesidad.getId(),
+        null,
+        desde
+    );
+
   }
 
   private MetricasAsignacion pedirMetricas(List<Necesidad> necesidadesPendientes) {
@@ -190,9 +204,11 @@ public class AsignacionServiceImpl implements AsignacionService {
     donacion.asignarA(necesidad);
     donacionRepository.save(donacion);
 
-    Integer cantidadAsignadaAEntidad = donacionRepository.contarDonacionesSegun(null, idNecesidadElegida, null, null);
+    Integer cantidadAsignadaAEntidad = contarDonacionesAsociadasANecesidad(necesidad); // reutilizo el metodo ya creado en vez de acceder al repositorio directamente
+
+    //Integer cantidadAsignadaAEntidad = donacionRepository.contarDonacionesSegun(null, idNecesidadElegida, null, null);
     if (necesidad.estaSatisfecha(cantidadAsignadaAEntidad)) {
-      necesidad.completada(); //TODO: AgregarLogica Dentro de Necesidad para verificar que se cumplio en el periodo correcto y pensar que pasa si, no se hizo
+      necesidad.completada(); //TODO: Pensar como hacer para que si la necesidad se marca como completa vuelva a estar activa si es recurrente
     }
     //TODO: Aca se notificaria al donante tambien pero falta confirmacion de logica para  verificar que tipo de persona es el donante
     EntidadBeneficiaria entidad = necesidad.getEntidadBeneficiaria();
@@ -207,4 +223,48 @@ public class AsignacionServiceImpl implements AsignacionService {
     // habria que limpiar este ranking del repositorio temporal porque ya se resolvió
     // asignacionRepository.eliminarPorAlgoritmo(idNecesidad); (me imagino algo asi)
   }
+
+  // sirve para saber en cuando fue el inicio del periodo actual de la necesidad
+  // ya que si es recurrente y la necesidad no cumplio dicho periodo no se considera satisfecha
+
+  // quiza podria ir en el service de la necesidad?
+  private LocalDate obtenerInicioPeriodoVigente(Necesidad necesidad) {
+    LocalDate inicio = necesidad.getFechaCreacion();
+    LocalDate hoy = LocalDate.now();
+
+    while (true) {
+
+      LocalDate siguientePeriodo;
+
+      switch (necesidad.getPeriodo()) {
+        case DIARIO:
+          siguientePeriodo = inicio.plusDays(1);
+          break;
+
+        case SEMANAL:
+          siguientePeriodo = inicio.plusWeeks(1);
+          break;
+
+        case MENSUAL:
+          siguientePeriodo = inicio.plusMonths(1);
+          break;
+
+        case ANUAL:
+          siguientePeriodo = inicio.plusYears(1);
+          break;
+
+        default:
+          throw new IllegalStateException();
+      }
+
+      if (siguientePeriodo.isAfter(hoy)) {
+        return inicio;
+      }
+
+      inicio = siguientePeriodo;
+    }
+  }
+
 }
+
+
