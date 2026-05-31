@@ -1,12 +1,17 @@
 package ar.edu.utn.frba.ddsi.incentivos.services.impl;
 
+import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.InsigniaResponseDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.MetricasDonanteResponseDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.MisionCompletadaResponseDTO;
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.incentivos.mappers.DonanteMapper;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.ReferenciaExterna;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.DonanteRepository;
+import ar.edu.utn.frba.ddsi.incentivos.presets.SistemaIncentivos;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -15,10 +20,12 @@ import java.util.List;
 public class DonanteServiceImpl implements DonanteService {
   private DonanteRepository repository;
   private DonanteMapper mapper;
+  private SistemaIncentivos sistemaIncentivos;
 
-  public DonanteServiceImpl(DonanteRepository repository, DonanteMapper mapper) {
+  public DonanteServiceImpl(DonanteRepository repository, DonanteMapper mapper, SistemaIncentivos sistemaIncentivos) {
     this.repository = repository;
     this.mapper = mapper;
+    this.sistemaIncentivos = sistemaIncentivos;
   }
 
   @Override
@@ -38,8 +45,26 @@ public class DonanteServiceImpl implements DonanteService {
     return donante.obtenerInsignias().stream().map(this.mapper::toResponse).toList();
   }
 
+  public void procesarDonacion(ReferenciaExterna referenciaExterna, Donacion donacion){
+    Donante donante = this.buscarPorReferenciaExterna(referenciaExterna);
+    donante.registrarDonacion(donacion);
+    this.repository.save(donante);
+  }
+
+  private Donante crearNuevoDonante(ReferenciaExterna referencia) {
+    Categoria colaborador = this.sistemaIncentivos.getCategoriaInicial();
+    Donante nuevoDonante = new Donante(colaborador);
+    nuevoDonante.setReferencia(referencia);
+    return nuevoDonante;
+  }
+
   private Donante buscarPorId(Long id) {
     return this.repository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ningún donante con el ID: " + id));
+  }
+
+  private Donante buscarPorReferenciaExterna(ReferenciaExterna referenciaExterna) {
+    return this.repository.findByReferenciaExterna(referenciaExterna)
+        .orElseGet(() -> this.crearNuevoDonante(referenciaExterna));
   }
 }
