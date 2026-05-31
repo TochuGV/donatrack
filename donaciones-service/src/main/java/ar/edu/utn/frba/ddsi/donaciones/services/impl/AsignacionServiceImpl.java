@@ -18,6 +18,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJu
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.AsignacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
+import ar.edu.utn.frba.ddsi.donaciones.publishers.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.services.AsignacionService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 
@@ -43,19 +44,15 @@ public class AsignacionServiceImpl implements AsignacionService {
   private final List<Algoritmo> algoritmosAsignacion;
   // aca se guardan los rankings generados del dia
   private final AsignacionRepository asignacionRepository;
-  private final RabbitTemplate rabbitTemplate;
+  private final DonacionesEventPublisher donacionesEventPublisher;
 
-  public AsignacionServiceImpl(DonacionRepository donacionRepository, NecesidadRepository necesidadRepository, List<Algoritmo> algoritmosAsignacion, AsignacionRepository asignacionRepository, RabbitTemplate rabbitTemplate) {
+  public AsignacionServiceImpl(DonacionRepository donacionRepository, NecesidadRepository necesidadRepository, List<Algoritmo> algoritmosAsignacion, AsignacionRepository asignacionRepository, DonacionesEventPublisher donacionesEventPublisher) {
     this.donacionRepository = donacionRepository;
     this.necesidadRepository = necesidadRepository;
     this.algoritmosAsignacion = algoritmosAsignacion;
     this.asignacionRepository = asignacionRepository;
-    this.rabbitTemplate = rabbitTemplate;
+    this.donacionesEventPublisher = donacionesEventPublisher;
   }
-  //se puede hacer una clase aparte scheduler para poder llevar a cabo esto
-  //ademas de persistir la lista de rankings en alguna base de datos en lugar de guardala en memoria
-  //y crear un endpoint para acceder a los rankings de asignacion del dia
-
   @Override
   public void cargarRankings() {
     List<CandidatosAsignacionDonacion> rankingsDelDia = this.generarRankings();
@@ -206,46 +203,22 @@ public class AsignacionServiceImpl implements AsignacionService {
     donacion.asignarA(necesidad);
     donacionRepository.save(donacion);
 
-    Integer cantidadAsignadaAEntidad = contarDonacionesAsociadasANecesidad(necesidad); // reutilizo el metodo ya creado en vez de acceder al repositorio directamente
-
-    //Integer cantidadAsignadaAEntidad = donacionRepository.contarDonacionesSegun(null, idNecesidadElegida, null, null);
-    if (necesidad.estaSatisfecha(cantidadAsignadaAEntidad)) {
+    if (necesidad.estaSatisfecha(this.contarDonacionesAsociadasANecesidad(necesidad))) {
       necesidad.completada(); //TODO: Pensar como hacer para que si la necesidad se marca como completa vuelva a estar activa si es recurrente
     }
 
     EntidadBeneficiaria entidad = necesidad.getEntidadBeneficiaria();
-    //TODO: Verificar si es la mejor forma de notificar a la entidad Beneficiaria, ya que, son datos hardcodeados
-    NotificacionEvent eventoBeneficiario = new NotificacionEvent(
-        entidad.getRazonSocial(),
-        entidad.obtenerRepresentantes().getFirst().getMedioContacto().getTipo().name(),
-        entidad.obtenerRepresentantes().getFirst().getMedioContacto().getValor(),
-        "Se les ha asignado una nueva donación para cubrir la necesidad: " + necesidad.getDescripcion()
-    );
-    this.rabbitTemplate.convertAndSend("notificaciones.queue", eventoBeneficiario);
-
-    //notificacion al donante por asignacion a una donacion suya
-    String aliasDonante;
-    String tipoMedioContacto;
-    String valorMedioContacto;
+    this.donacionesEventPublisher.publicarNotificacionDonacionRecibida(entidad,necesidad);
 
     if(donacion.getLoteDonacion().getDonanteHumano() != null){
       PersonaHumana donante = donacion.getLoteDonacion().getDonanteHumano();
-      aliasDonante = donante.getNombre();
-      tipoMedioContacto = donante.obtenerMediosContacto().getFirst().getTipo().name();
-      valorMedioContacto = donante.obtenerMediosContacto().getFirst().getValor();
+      this.donacionesEventPublisher.publicarNotificacionDonacionAsignada(donante,necesidad);
+
     }else{
       PersonaJuridica donante = donacion.getLoteDonacion().getDonanteJuridico();
-      aliasDonante = donante.getRazonSocial();
-      tipoMedioContacto = donante.obtenerMediosContacto().getFirst().getTipo().name();
-      valorMedioContacto = donante.obtenerMediosContacto().getFirst().getValor();
+      this.donacionesEventPublisher.publicarNotificacionDonacionAsignada(donante,necesidad);
+
     }
-    NotificacionEvent eventoDonante = new NotificacionEvent(
-        aliasDonante,
-        tipoMedioContacto,
-        valorMedioContacto,
-        "Una Donacion fue asignada a : " + entidad.getRazonSocial()
-    );
-    this.rabbitTemplate.convertAndSend("notificaciones.queue", eventoDonante);
 
     // habria que limpiar este ranking del repositorio temporal porque ya se resolvió
     // asignacionRepository.eliminarPorAlgoritmo(idNecesidad); (me imagino algo asi)
