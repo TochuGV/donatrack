@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories.inmemory;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.CategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
@@ -19,5 +20,18 @@ public class InMemoryCategoriaRepository implements CategoriaRepository {
   @Override
   public Optional<Categoria> findById(Long idCategoriaBuscada){
     return categorias.stream().filter(categoria -> categoria.getId().equals(idCategoriaBuscada)).findFirst();
+  }
+
+  @Override
+  public Categoria save(Categoria categoria) {
+    if (categoria.getId() == null)
+      categoria.setId(generadorId.siguiente());
+    categorias.add(categoria);
+    return categoria;
+  }
+
+  @Override
+  public Integer contarCategorias() {
+    return categorias.size();
   }
 }
