@@ -15,6 +15,7 @@ public class DonacionesEventPublisher {
   private final RabbitTemplate rabbitTemplate;
 //TODO: Como sabes a cual medio de contacto enviar?
   public void publicarNotificacionDonacionAsignada(PersonaJuridica donante, Necesidad necesidad){
+
     NotificacionEvent eventoDonante = new NotificacionEvent(
         donante.getRazonSocial(),
         donante.obtenerMediosContacto().getFirst().getTipo().name(),
@@ -26,6 +27,13 @@ public class DonacionesEventPublisher {
   }
 
   public void publicarNotificacionDonacionAsignada(PersonaHumana donante, Necesidad necesidad){
+    /*NotificacionEvent eventoDonante = new NotificacionEvent(
+        donante.getNombre(),
+        donante.obtenerMedioFavorito().getTipo().name(),
+        donante.obtenerMedioFavorito().getValor(),
+        "Una Donacion fue asignada a : " + necesidad.getEntidadBeneficiaria().getRazonSocial()
+    );
+    this.rabbitTemplate.convertAndSend("notificaciones.queue", eventoDonante);*/
     NotificacionEvent eventoDonante = new NotificacionEvent(
         donante.getNombre(),
         donante.obtenerMediosContacto().getFirst().getTipo().name(),
@@ -33,9 +41,9 @@ public class DonacionesEventPublisher {
         "Una Donacion fue asignada a : " + necesidad.getEntidadBeneficiaria().getRazonSocial()
     );
     this.rabbitTemplate.convertAndSend("notificaciones.queue", eventoDonante);
-
   }
 
+  //TODO: Como sabes a cual medio de contacto enviar?
   public void publicarNotificacionDonacionRecibida(EntidadBeneficiaria entidad, Necesidad necesidad){
     NotificacionEvent eventoBeneficiario = new NotificacionEvent(
         entidad.getRazonSocial(),
@@ -44,6 +52,5 @@ public class DonacionesEventPublisher {
         "Se les ha asignado una nueva donación para cubrir la necesidad: " + necesidad.getDescripcion()
     );
     this.rabbitTemplate.convertAndSend("notificaciones.queue", eventoBeneficiario);
-
   }
 }
