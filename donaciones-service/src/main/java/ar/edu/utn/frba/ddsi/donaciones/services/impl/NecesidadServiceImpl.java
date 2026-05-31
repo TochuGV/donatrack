@@ -48,9 +48,6 @@ public class NecesidadServiceImpl implements NecesidadService {
     if (entidad.isPresent()) {
       EntidadBeneficiaria entidadReal = entidad.get();
       Necesidad necesidad = this.mapper.toEntity(request, entidadReal);
-
-      necesidad.setFechaCreacion(LocalDate.now());//seteo la fecha de creacion
-
       this.necesidadRepository.save(necesidad);
       return this.mapper.toResponse(necesidad);
     } else {
