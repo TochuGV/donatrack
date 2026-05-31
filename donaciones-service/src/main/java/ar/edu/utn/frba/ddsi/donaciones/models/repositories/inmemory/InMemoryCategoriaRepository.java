@@ -18,6 +18,6 @@ public class InMemoryCategoriaRepository implements CategoriaRepository {
 
   @Override
   public Optional<Categoria> findById(Long idCategoriaBuscada){
-    return categorias.stream().filter(categoria -> categoria.getIdCategoria().equals(idCategoriaBuscada)).findFirst();
+    return categorias.stream().filter(categoria -> categoria.getId().equals(idCategoriaBuscada)).findFirst();
   }
 }

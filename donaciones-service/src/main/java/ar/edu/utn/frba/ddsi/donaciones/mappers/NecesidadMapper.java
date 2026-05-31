@@ -36,21 +36,19 @@ public class NecesidadMapper {
         entidad
     );
   }
-
+  //TODO: PUEDE QUE HAYA QUE SACAR ESTOS MAPPERS
   public Subcategoria toEntity(SubcategoriaDTO request) {
     Categoria categoria = this.toEntity(request.categoria());
     return new Subcategoria(
         request.nombre(),
-        categoria,
-        request.subCategoriaId()
+        categoria
     );
   }
 
   public Categoria toEntity(CategoriaDTO request) {
     return new Categoria(
         request.nombre(),
-        request.tipoDeProducto(),
-        request.categoriaId()
+        request.tipoDeProducto()
     );
   }
 }

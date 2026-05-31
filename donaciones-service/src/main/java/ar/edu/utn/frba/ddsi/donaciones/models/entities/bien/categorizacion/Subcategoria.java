@@ -4,9 +4,14 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 @Getter
-@AllArgsConstructor
+
 public class Subcategoria {
-  private String nombre;
-  private Categoria categoria;
-  private Long idSubcategoria;
+  private Long id;
+  private final String nombre;
+  private final Categoria categoria;
+
+  public Subcategoria(String nombre, Categoria categoria){
+    this.nombre = nombre;
+    this.categoria = categoria;
+  }
 }
