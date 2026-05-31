@@ -28,8 +28,10 @@ public class PersonaHumana {
   private final List<MedioContacto> mediosContacto = new ArrayList<>();
 
   public PersonaHumana(String nombre, String apellido, LocalDate fechaNacimiento, Documento documento, Genero genero, Direccion direccion, List<MedioContacto> mediosContacto) {
-    if (nombre == null || nombre.isBlank()) throw new IllegalArgumentException("El nombre es obligatorio.");
-    if (apellido == null || apellido.isBlank()) throw new IllegalArgumentException("El apellido es obligatorio.");
+    if (nombre == null || nombre.isBlank())
+      throw new IllegalArgumentException("El nombre es obligatorio.");
+    if (apellido == null || apellido.isBlank())
+      throw new IllegalArgumentException("El apellido es obligatorio.");
     if (documento == null) throw new IllegalArgumentException("El documento es obligatorio.");
     if (genero == null) throw new IllegalArgumentException("El género es obligatorio.");
     if (direccion == null) throw new IllegalArgumentException("La dirección es obligatoria.");
@@ -52,8 +54,10 @@ public class PersonaHumana {
   }
 
   public PersonaHumana(String nombre, String apellido, Documento documento, List<MedioContacto> mediosContacto) {
-    if (nombre == null || nombre.isBlank()) throw new IllegalArgumentException("El nombre es obligatorio.");
-    if (apellido == null || apellido.isBlank()) throw new IllegalArgumentException("El apellido es obligatorio.");
+    if (nombre == null || nombre.isBlank())
+      throw new IllegalArgumentException("El nombre es obligatorio.");
+    if (apellido == null || apellido.isBlank())
+      throw new IllegalArgumentException("El apellido es obligatorio.");
     if (documento == null) throw new IllegalArgumentException("El documento es obligatorio.");
     if (mediosContacto == null || mediosContacto.isEmpty()) {
       throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
@@ -76,12 +80,12 @@ public class PersonaHumana {
 
   public void inicializarMediosContacto(List<MedioContacto> medios) {
     medios.stream()
-            .filter(this::esCorreoElectronico)
-            .forEach(this::agregarMedioContacto);
+        .filter(this::esCorreoElectronico)
+        .forEach(this::agregarMedioContacto);
 
     medios.stream()
-            .filter(contacto -> !esCorreoElectronico(contacto))
-            .forEach(this::agregarMedioContacto);
+        .filter(contacto -> !esCorreoElectronico(contacto))
+        .forEach(this::agregarMedioContacto);
   }
 
   public List<MedioContacto> obtenerMediosContacto() {
@@ -89,7 +93,8 @@ public class PersonaHumana {
   }
 
   public void agregarMedioContacto(MedioContacto medio) {
-    if (medio == null) throw new IllegalArgumentException("El medio de contacto no puede ser nulo.");
+    if (medio == null)
+      throw new IllegalArgumentException("El medio de contacto no puede ser nulo.");
 
     if (this.mediosContacto.isEmpty() && medio.getTipo() != TipoMedioContacto.CORREO) {
       throw new IllegalArgumentException("El primer medio de contacto debe ser un correo electrónico.");
@@ -147,8 +152,13 @@ public class PersonaHumana {
   // Luego, obtiene el primero de ese listado y lo marca como predeterminado.
   private MedioContacto obtenerMedioObligatorio() {
     return this.mediosContacto.stream()
-            .filter(this::esCorreoElectronico)
-            .findFirst()
-            .orElseThrow(() -> new IllegalArgumentException("Es obligatorio proveer un correo electrónico en la importación."));
+        .filter(this::esCorreoElectronico)
+        .findFirst()
+        .orElseThrow(() -> new IllegalArgumentException("Es obligatorio proveer un correo electrónico en la importación."));
+  }
+
+  public MedioContacto obtenerMedioFavorito() {
+    return this.mediosContacto.stream().filter(MedioContacto::isEsPreferido).
+        findFirst().orElseThrow(() -> new IllegalArgumentException("Es obligatorio tener un medio obligatorio"));
   }
 }

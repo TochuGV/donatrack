@@ -27,12 +27,16 @@ public class PersonaJuridica {
   private final List<Representante> representantes = new ArrayList<>();
 
   public PersonaJuridica(String razonSocial, Documento documento, TipoPersonaJuridica tipo, Rubro rubro, List<MedioContacto> mediosContacto, List<Representante> representantes) {
-    if (razonSocial == null || razonSocial.isBlank()) throw new IllegalArgumentException("La razón social es obligatoria.");
+    if (razonSocial == null || razonSocial.isBlank())
+      throw new IllegalArgumentException("La razón social es obligatoria.");
     if (documento == null) throw new IllegalArgumentException("El documento es obligatorio.");
-    if (tipo == null) throw new IllegalArgumentException("El tipo de persona juridica es obligatorio.");
+    if (tipo == null)
+      throw new IllegalArgumentException("El tipo de persona juridica es obligatorio.");
     if (rubro == null) throw new IllegalArgumentException("El rubro es obligatorio.");
-    if (mediosContacto == null || mediosContacto.isEmpty()) throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
-    if (representantes == null || representantes.isEmpty()) throw new IllegalArgumentException("Debe designar al menos un representante");
+    if (mediosContacto == null || mediosContacto.isEmpty())
+      throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
+    if (representantes == null || representantes.isEmpty())
+      throw new IllegalArgumentException("Debe designar al menos un representante");
 
     this.razonSocial = razonSocial;
     this.documento = documento;
@@ -46,9 +50,11 @@ public class PersonaJuridica {
   }
 
   public PersonaJuridica(String razonSocial, Documento documento, List<MedioContacto> mediosContacto) {
-    if (razonSocial == null || razonSocial.isBlank()) throw new IllegalArgumentException("La razón social es obligatoria.");
+    if (razonSocial == null || razonSocial.isBlank())
+      throw new IllegalArgumentException("La razón social es obligatoria.");
     if (documento == null) throw new IllegalArgumentException("El documento es obligatorio.");
-    if (mediosContacto == null || mediosContacto.isEmpty()) throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
+    if (mediosContacto == null || mediosContacto.isEmpty())
+      throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
 
     this.razonSocial = razonSocial;
     this.documento = documento;
@@ -60,7 +66,8 @@ public class PersonaJuridica {
   }
 
   public void agregarMedioContacto(MedioContacto medio) {
-    if (medio == null) throw new IllegalArgumentException("El medio de contacto no puede ser nulo.");
+    if (medio == null)
+      throw new IllegalArgumentException("El medio de contacto no puede ser nulo.");
     this.mediosContacto.add(medio);
   }
 
@@ -90,7 +97,8 @@ public class PersonaJuridica {
   }
 
   public void agregarRepresentante(Representante representante) {
-    if (representante == null) throw new IllegalArgumentException("El representante no puede ser nulo.");
+    if (representante == null)
+      throw new IllegalArgumentException("El representante no puede ser nulo.");
     this.representantes.add(representante);
   }
 
@@ -100,5 +108,10 @@ public class PersonaJuridica {
     }
 
     this.representantes.remove(representante);
+  }
+
+  public MedioContacto obtenerMedioFavorito() {
+    return this.mediosContacto.stream().filter(MedioContacto::isEsPreferido).
+        findFirst().orElseThrow(() -> new IllegalArgumentException("Es obligatorio tener un medio obligatorio"));
   }
 }

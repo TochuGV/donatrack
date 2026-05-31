@@ -15,20 +15,20 @@ public class IncentivoEventPublisher {
 
   public void publicarNotificacionMisionCumplida(Donante donante, Mision mision) {
     NotificacionEvent evento = new NotificacionEvent(
-            "Dante Medici",
-            "WHATSAPP",
-            "+14155238886",
-            "¡Felicidades! Completaste la misión: " + mision.getTipo().toString()
+        donante.obtenerNombreCompleto(),
+        donante.obtenerTipoContacto(),
+        donante.obtenerValorContacto(),
+        "¡Felicidades! Completaste la misión: " + mision.getTipo().toString()
     );
     rabbitTemplate.convertAndSend(QueueNames.NOTIFICACIONES, evento);
   }
 
   public void publicarNotificacionCambioCategoria(Donante donante, Categoria categoria) {
     NotificacionEvent evento = new NotificacionEvent(
-            "Dante Medici",
-            "WHATSAPP",
-            "+14155238886",
-            "¡Excelente! Ahora sos categoría: " + categoria.getNombre()
+        donante.obtenerNombreCompleto(),
+        donante.obtenerTipoContacto(),
+        donante.obtenerValorContacto(),
+        "¡Excelente! Ahora sos categoría: " + categoria.getNombre()
     );
     rabbitTemplate.convertAndSend(QueueNames.NOTIFICACIONES, evento);
   }
