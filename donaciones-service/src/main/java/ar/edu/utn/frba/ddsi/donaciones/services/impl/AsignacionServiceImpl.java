@@ -77,7 +77,7 @@ public class AsignacionServiceImpl implements AsignacionService {
 
     //AGRUPAMOS LAS NECESIDADES POR SUBCATEGORIA
     Map<Subcategoria, List<Necesidad>> necesidadesPorSubcat = necesidadesPendientes.stream()
-        .collect(Collectors.groupingBy(Necesidad::getSubCategoria));
+        .collect(Collectors.groupingBy(Necesidad::getSubcategoria));
 
     List<CandidatosAsignacionDonacion> rankingsFinales = new ArrayList<>();
 

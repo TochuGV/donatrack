@@ -92,7 +92,4 @@ public class InMemoryDonacionRepository implements DonacionRepository {
     List<DonacionSegmentada> donaciones = this.getAllFiltered(filtroEntidad);
     return donaciones.size();
   }
-
-
 }
-

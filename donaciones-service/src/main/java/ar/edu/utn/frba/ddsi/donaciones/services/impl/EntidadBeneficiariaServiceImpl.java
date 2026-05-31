@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiariaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
@@ -78,7 +79,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     if (request.razonSocial() == null || request.razonSocial().isBlank())
       throw new BusinessException("La razón social es obligatoria");
     if (request.direccion() == null)
-      throw new BusinessException("La dirección es obligatoria"); // TODO: Agregar un DTO para la dirección.
+      throw new BusinessException("La dirección es obligatoria");
     if (request.telefono() == null || request.telefono().isBlank())
       throw new BusinessException("El teléfono es obligatorio");
     if (request.representantes() == null || request.representantes().isEmpty())
@@ -98,9 +99,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   }
 
   private void actualizarRepresentantes(EntidadBeneficiaria entidad, List<RepresentanteDTO> representantes) {
-    List<Representante> nuevosRepresentantes = representantes.stream()
-        .map(this.mapper::toEntity)
-        .toList();
+    List<Representante> nuevosRepresentantes = representantes.stream().map(this.mapper::toEntity).toList();
     entidad.reemplazarRepresentantes(nuevosRepresentantes);
   }
-} //TODO: verificar si queremos dejar este metodo y despues agregar un metodo para elimianr representantes dentro de la entidad
+
+}
