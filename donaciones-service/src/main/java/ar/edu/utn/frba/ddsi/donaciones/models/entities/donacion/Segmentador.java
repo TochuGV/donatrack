@@ -27,7 +27,8 @@ public class Segmentador {
         .map(e ->
             new DonacionSegmentada(
                 e.getValue(),
-                e.getValue().getFirst().obtenerSubcategoria())
+                e.getValue().getFirst().obtenerSubcategoria(),
+                loteInicial)
        )
         .collect(toList());
 
