@@ -6,7 +6,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.Entid
 import lombok.Getter;
 import lombok.Setter;
 
-import javax.swing.text.StyledEditorKit;
 
 @Getter
 public class Necesidad {
@@ -35,7 +34,16 @@ public class Necesidad {
     if (cantidadRecibida == null || cantidadObjetivo == null) {
       throw new IllegalStateException("La necesidad no está correctamente inicializada");
     }
-    return cantidadRecibida >= cantidadObjetivo;
+
+    if (cantidadRecibida < this.cantidadObjetivo) {
+      return false;
+    }
+
+    if (!this.esRecurrente()) {
+      return true;
+    }
+
+    return !this.estaVencida(LocalDate.now());
   }
 
   public void completada() {

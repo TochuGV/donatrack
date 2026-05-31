@@ -11,6 +11,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
+import java.time.LocalDate;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 
@@ -47,6 +48,9 @@ public class NecesidadServiceImpl implements NecesidadService {
     if (entidad.isPresent()) {
       EntidadBeneficiaria entidadReal = entidad.get();
       Necesidad necesidad = this.mapper.toEntity(request, entidadReal);
+
+      necesidad.setFechaCreacion(LocalDate.now());//seteo la fecha de creacion
+
       this.necesidadRepository.save(necesidad);
       return this.mapper.toResponse(necesidad);
     } else {

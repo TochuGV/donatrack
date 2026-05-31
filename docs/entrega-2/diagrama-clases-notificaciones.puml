@@ -8,7 +8,9 @@ class Notificador {
 
     + enviarNotificacion(destinatario: Destinatario, mensaje: String): Notificacion
     + enviarNotificaciones(destinatarios: List<Destinatario>, mensaje: String): List<Notificacion>
+    - procesarResultado(notificacion: Notificacion, resultado: ResultadoEnvio): void
     - obtenerCanal(tipo: TipoMedioContacto): CanalNotificacion
+
 }
 
 class Notificacion {
@@ -54,37 +56,46 @@ enum TipoMedioContacto {
 }
 
 interface CanalNotificacion {
-    + contactar(notificacion: Notificacion): void
+    + contactar(notificacion: Notificacion): ResultadoEnvio
 }
 
 class WhatsAppReal {
-    + contactar(notificacion: Notificacion): void
+    + contactar(notificacion: Notificacion): ResultadoEnvio
 }
 
 class WhatsAppMock {
-    + contactar(notificacion: Notificacion): void
+    + contactar(notificacion: Notificacion): ResultadoEnvio
 }
 
 class SMSReal {
-    + contactar(notificacion: Notificacion): void
+    + contactar(notificacion: Notificacion): ResultadoEnvio
 }
 
 class SMSMock {
-    + contactar(notificacion: Notificacion): void
+    + contactar(notificacion: Notificacion): ResultadoEnvio
 }
 
 class CorreoReal {
-    + contactar(notificacion: Notificacion): void
+    + contactar(notificacion: Notificacion): ResultadoEnvio
 }
 
 class CorreoMock {
-    + contactar(notificacion: Notificacion): void
+    + contactar(notificacion: Notificacion): ResultadoEnvio
+}
+
+record ResultadoEnvio {
+    exitoso: boolean
+    motivoFalla?: String
+
+    + exito(): ResultadoEnvio
+    + falla(): ResultadoEnvio
 }
 
 Notificador ..> Notificacion
 Notificador --> CanalNotificacion
 Notificador ..> TipoMedioContacto
 Notificador ..>  Destinatario
+Notificador ...> ResultadoEnvio
 
 Notificacion --> "*" RegistroEstadoNotificacion
 Notificacion -> Destinatario
@@ -95,6 +106,7 @@ MedioContacto -> TipoMedioContacto
 RegistroEstadoNotificacion -> EstadoNotificacion
 
 CanalNotificacion ..> Notificacion
+CanalNotificacion .> ResultadoEnvio
 
 WhatsAppReal ..|> CanalNotificacion
 WhatsAppMock ..|> CanalNotificacion

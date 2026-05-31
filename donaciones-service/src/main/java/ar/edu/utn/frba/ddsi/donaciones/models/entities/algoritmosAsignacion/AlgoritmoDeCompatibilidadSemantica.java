@@ -18,13 +18,12 @@ public class AlgoritmoDeCompatibilidadSemantica implements Algoritmo{
   }
 
   @Override
-  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, DatosExternos datosExternos){
-    Map<Long, Integer> progresoNecesidades = datosExternos.getDonacionesPorNecesidad();
+  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, MetricasAsignacion metricasAsignacion){
+    Map<Long, Integer> progresoNecesidades = metricasAsignacion.getDonacionesPorNecesidad();
 
     List<PuntuacionNecesidad> puntuacionNecesidades = necesidades.stream()
         .map(necesidad -> calcularPuntaje(donacion, necesidad, progresoNecesidades))
-        .sorted(Comparator.comparingDouble(PuntuacionNecesidad::puntaje)
-        .reversed())
+        .sorted(Comparator.comparingDouble(PuntuacionNecesidad::puntaje).reversed())
         .limit(10)
         .toList();
 
@@ -71,5 +70,4 @@ public class AlgoritmoDeCompatibilidadSemantica implements Algoritmo{
   private double tipoNecesidad(Necesidad necesidad){
     return necesidad.esRecurrente() ? 0.5 : 1.0;
   }
-
 }

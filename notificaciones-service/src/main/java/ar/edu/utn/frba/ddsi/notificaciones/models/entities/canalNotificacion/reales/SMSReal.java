@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.reales;
 
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.CanalNotificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.ResultadoEnvio;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import com.twilio.Twilio;
 import com.twilio.exception.ApiException;
@@ -17,21 +18,22 @@ public class SMSReal implements CanalNotificacion {
   }
 
   @Override
-  public String contactar(Notificacion notificacion) {
+  public ResultadoEnvio contactar(Notificacion notificacion) {
     try {
       PhoneNumber to = new PhoneNumber(notificacion.getDestinatario().getMedioContacto().getValor());
       PhoneNumber from = new PhoneNumber(numeroOrigen);
       Message message = Message.creator(to, from, notificacion.getMensaje()).create();
 
       if (message.getSid() != null) {
-        return null;
+        return ResultadoEnvio.exito();
       } else {
-        return "Error desconocido al encolar el SMS en Twilio.";
+        return ResultadoEnvio.falla("Hubo un error desconocido al encolar el SMS en Twilio.");
       }
+
     } catch (ApiException e) {
-      return "Error en la API de Twilio: " + e.getMessage();
+      return ResultadoEnvio.falla("Hubo un error en la API de Twilio: " + e.getMessage());
     } catch (Exception e) {
-      return "Excepción inesperada: " + e.getMessage();
+      return ResultadoEnvio.falla("Hubo una excepción inesperada: " + e.getMessage());
     }
   }
 }

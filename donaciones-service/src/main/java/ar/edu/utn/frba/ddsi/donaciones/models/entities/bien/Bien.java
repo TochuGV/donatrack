@@ -34,9 +34,13 @@ public class Bien {
   }
 
   public String obtenerCondicionAgrupacion(){
-    if(fechaDeVencimiento != null) { return fechaDeVencimiento.toString(); }
-    if(estadoDeUso != null) { return estadoDeUso.name(); }
+    if(fechaDeVencimiento != null) return fechaDeVencimiento.toString();
+    if(estadoDeUso != null) return estadoDeUso.name();
     return "";
+  }
+
+  public Boolean estaVencido() {
+    return fechaDeVencimiento != null && fechaDeVencimiento.isBefore(LocalDate.now());
   }
 }
 
