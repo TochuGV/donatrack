@@ -26,5 +26,18 @@ public class InMemoryCategoriaRepository implements CategoriaRepository {
   public Optional<Categoria> findById(Long idCategoriaBuscada){
     return categorias.stream().filter(categoria -> categoria.getId().equals(idCategoriaBuscada)).findFirst();
   }
+
+  @Override
+  public Categoria save(Categoria categoria) {
+    if (categoria.getId() == null)
+      categoria.setId(generadorId.siguiente());
+    categorias.add(categoria);
+    return categoria;
+  }
+
+  @Override
+  public Integer contarCategorias() {
+    return categorias.size();
+  }
 }
 
