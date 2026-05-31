@@ -53,6 +53,7 @@ public class AsignacionServiceImpl implements AsignacionService {
     this.asignacionRepository = asignacionRepository;
     this.donacionesEventPublisher = donacionesEventPublisher;
   }
+
   @Override
   public void cargarRankings() {
     List<CandidatosAsignacionDonacion> rankingsDelDia = this.generarRankings();
@@ -123,7 +124,7 @@ public class AsignacionServiceImpl implements AsignacionService {
     if (!interseccionNecesidades.isEmpty()) {
       // Consolidamos promediando los puntajes de las necesidades ganadoras?
       List<PuntuacionNecesidad> posicionesConsolidadas = calcularPromedios(rankings, interseccionNecesidades);
-      return Collections.singletonList(new Ranking("Combinacion", posicionesConsolidadas));
+      return Collections.singletonList(new Ranking("Combinación", posicionesConsolidadas));
     }
 
     // Si ninguna necesidad coincidió en los N algoritmos, se devuelven todos por separado
@@ -155,26 +156,22 @@ public class AsignacionServiceImpl implements AsignacionService {
 
   private Integer contarDonacionesAsociadasANecesidad(Necesidad necesidad) {
     //return this.donacionRepository.contarDonacionesSegun(null, necesidad.getId(), null, null);
-    // agrego logica para que si la necesidad es recurrente se cuente desde el dia que corresponde
+    // agrego logica para que si la necesidad es recurrente se cuente desde el día que corresponde
+
     LocalDate desde = null;
 
     if (necesidad.esRecurrente()) {
-      desde = obtenerInicioPeriodoVigente(necesidad);
+      desde = necesidad.getFechaInicio();
     }
 
-    return this.donacionRepository.contarDonacionesSegun(
-        null,
-        necesidad.getId(),
-        null,
-        desde
-    );
+    return this.donacionRepository.contarDonacionesSegun(null, necesidad.getId(), null, desde);
 
   }
 
   private MetricasAsignacion pedirMetricas(List<Necesidad> necesidadesPendientes) {
     Map<Long, Integer> entregasTrimestrales = necesidadesPendientes.stream()
         .map(Necesidad::getEntidadBeneficiaria)
-        .distinct() //saca repetidos
+        .distinct() //elimina repetidos
         .collect(Collectors.toMap(
             EntidadBeneficiaria::getId,
             this::contarDonacionesUltimoTrimestre
@@ -203,68 +200,26 @@ public class AsignacionServiceImpl implements AsignacionService {
     donacion.asignarA(necesidad);
     donacionRepository.save(donacion);
 
+    // TODO: Hablar con el equipo sobre como funciona estaSatisfecha() porque hay cosas a tener en cuenta
     if (necesidad.estaSatisfecha(this.contarDonacionesAsociadasANecesidad(necesidad))) {
-      necesidad.completada(); //TODO: Pensar como hacer para que si la necesidad se marca como completa vuelva a estar activa si es recurrente
+      necesidad.completada();
     }
 
     EntidadBeneficiaria entidad = necesidad.getEntidadBeneficiaria();
-    this.donacionesEventPublisher.publicarNotificacionDonacionRecibida(entidad,necesidad);
+    this.donacionesEventPublisher.publicarNotificacionDonacionRecibida(entidad, necesidad);
 
-    if(donacion.getLoteDonacion().getDonanteHumano() != null){
+    if (donacion.getLoteDonacion().getDonanteHumano() != null) {
       PersonaHumana donante = donacion.getLoteDonacion().getDonanteHumano();
-      this.donacionesEventPublisher.publicarNotificacionDonacionAsignada(donante,necesidad);
+      this.donacionesEventPublisher.publicarNotificacionDonacionAsignada(donante, necesidad);
 
-    }else{
+    } else {
       PersonaJuridica donante = donacion.getLoteDonacion().getDonanteJuridico();
-      this.donacionesEventPublisher.publicarNotificacionDonacionAsignada(donante,necesidad);
+      this.donacionesEventPublisher.publicarNotificacionDonacionAsignada(donante, necesidad);
 
     }
-
     // habria que limpiar este ranking del repositorio temporal porque ya se resolvió
     // asignacionRepository.eliminarPorAlgoritmo(idNecesidad); (me imagino algo asi)
   }
-
-  // sirve para saber en cuando fue el inicio del periodo actual de la necesidad
-  // ya que si es recurrente y la necesidad no cumplio dicho periodo no se considera satisfecha
-
-  // quiza podria ir en el service de la necesidad?
-  private LocalDate obtenerInicioPeriodoVigente(Necesidad necesidad) {
-    LocalDate inicio = necesidad.getFechaCreacion();
-    LocalDate hoy = LocalDate.now();
-
-    while (true) {
-
-      LocalDate siguientePeriodo;
-
-      switch (necesidad.getPeriodo()) {
-        case DIARIO:
-          siguientePeriodo = inicio.plusDays(1);
-          break;
-
-        case SEMANAL:
-          siguientePeriodo = inicio.plusWeeks(1);
-          break;
-
-        case MENSUAL:
-          siguientePeriodo = inicio.plusMonths(1);
-          break;
-
-        case ANUAL:
-          siguientePeriodo = inicio.plusYears(1);
-          break;
-
-        default:
-          throw new IllegalStateException();
-      }
-
-      if (siguientePeriodo.isAfter(hoy)) {
-        return inicio;
-      }
-
-      inicio = siguientePeriodo;
-    }
-  }
-
 }
 
 
