@@ -27,10 +27,10 @@ public class DonacionSegmentada {
   private LoteDeDonacion loteDonacion;
 
   //bienes ya filtrados por subcategoria
-  public DonacionSegmentada(List<ItemBien> bienes, Subcategoria subCategoria) {
+  public DonacionSegmentada(List<ItemBien> bienes, Subcategoria subCategoria, LoteDeDonacion loteDeDonacion) {
     this.bienesAsociados = bienes;
     this.subCategoria = subCategoria;
-    //this.donante = donante;
+    this.loteDonacion = loteDeDonacion;
     this.historialEstadosDonacion = new ArrayList<>();
     this.historialEstadosDonacion.add(new RegistroEstadoDonacion(
         EstadoDonacion.EN_DEPOSITO,
