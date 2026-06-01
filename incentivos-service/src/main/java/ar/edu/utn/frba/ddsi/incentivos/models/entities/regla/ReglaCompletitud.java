@@ -10,8 +10,8 @@ public class ReglaCompletitud implements Regla {
 
   @Override
   public Integer procesar(Donacion donacion, Integer progresoActual) {
-    if (donacion.getCategoria() != null && !categoriasDonadas.contains(donacion.getCategoria())) {
-      categoriasDonadas.add(donacion.getCategoria());
+    if (donacion.getSubCategoria() != null && !categoriasDonadas.contains(donacion.getSubCategoria())) {
+      categoriasDonadas.add(donacion.getSubCategoria());
       return progresoActual + 1;
     }
     return progresoActual;
