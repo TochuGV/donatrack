@@ -158,13 +158,12 @@ public class AsignacionServiceImpl implements AsignacionService {
     //return this.donacionRepository.contarDonacionesSegun(null, necesidad.getId(), null, null);
     // agrego logica para que si la necesidad es recurrente se cuente desde el día que corresponde
 
-    LocalDate desde = null;
+    //LocalDate desde = null;
 
-    if (necesidad.esRecurrente()) {
-      desde = necesidad.getFechaInicio();
-    }
-
-    return this.donacionRepository.contarDonacionesSegun(null, necesidad.getId(), null, desde);
+    //if (necesidad.esRecurrente()) {
+     // desde = necesidad.getFechaInicio();
+   // }
+    return this.donacionRepository.cantidadDeBienesAsignadosANecesidad(necesidad.getId());
 
   }
 
