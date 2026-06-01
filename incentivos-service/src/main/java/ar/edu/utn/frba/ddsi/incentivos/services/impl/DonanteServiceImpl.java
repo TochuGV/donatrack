@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.services.impl;
 
+import ar.edu.utn.frba.ddsi.incentivos.dto.donante.DonanteResponseDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.InsigniaResponseDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.MetricasDonanteResponseDTO;
@@ -30,7 +31,7 @@ public class DonanteServiceImpl implements DonanteService {
 
   @Override
   public MetricasDonanteResponseDTO findMetricas(Long id) {
-    return this.mapper.toResponse(this.buscarPorId(id));
+    return this.mapper.toMetricasResponse(this.buscarPorId(id));
   }
 
   @Override
@@ -45,6 +46,12 @@ public class DonanteServiceImpl implements DonanteService {
     return donante.obtenerInsignias().stream().map(this.mapper::toResponse).toList();
   }
 
+  @Override
+  public List<DonanteResponseDTO> getAll() {
+    return this.repository.findAll().stream().map(this.mapper::toResponse).toList();
+  }
+  
+  @Override
   public void procesarDonacion(ReferenciaExterna referenciaExterna, Donacion donacion){
     Donante donante = this.buscarPorReferenciaExterna(referenciaExterna);
     donante.registrarDonacion(donacion);

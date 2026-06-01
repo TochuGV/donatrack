@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.controllers;
 
+import ar.edu.utn.frba.ddsi.incentivos.dto.donante.DonanteResponseDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.InsigniaResponseDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.MetricasDonanteResponseDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.MisionCompletadaResponseDTO;
@@ -14,6 +15,11 @@ public class DonanteController {
 
   public DonanteController(DonanteService donanteService) {
     this.service = donanteService;
+  }
+
+  @GetMapping
+  public List<DonanteResponseDTO> getDonantes() {
+    return this.service.getAll();
   }
 
   @GetMapping("/metricas/{id}")

@@ -4,7 +4,7 @@
 class Donante {
     - categoríaActual: Categoria
     - misionActual: Progreso
-    - insignias: List<Insignia>
+    - misionesCompletadas: List<MisionCompletada>
 
     + registrarDonacion(donacion: Donacion): void
     + avanzar(): void
@@ -16,6 +16,11 @@ class Donacion {
     - cantidadBienes: Integer
     - categoría: String
     - exitosa: boolean
+}
+
+class MisionCompletada {
+    - mision: Mision
+    - fecha: LocalDate
 }
 
 class Mision {
@@ -94,13 +99,15 @@ class Foto {
 
 Donante --> Categoria
 Donante --> Progreso
-Donante -> "*" Insignia
+Donante -> "*" MisionCompletada
 Donante ..> Donacion
 
 Mision --> TipoMision
 Mision --> Regla
 Mision ..> ReglaFactory
 Mision -> Insignia
+
+MisionCompletada --> Mision
 
 Progreso --> Mision
 

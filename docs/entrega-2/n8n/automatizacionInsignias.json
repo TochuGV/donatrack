@@ -1,0 +1,724 @@
+{
+  "name": "Automatización de insignias",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "7d510aaa-0366-4a12-bd25-6e40f9a9609b",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1040,
+        -368
+      ],
+      "id": "07402369-dc3c-4c09-a57d-49a0cb83ecac",
+      "name": "Webhook",
+      "webhookId": "7d510aaa-0366-4a12-bd25-6e40f9a9609b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6c076af0-7fa9-4b7e-8e06-c52fc55eb965",
+              "name": "prompt",
+              "value": "=A high-quality 3D digital badge representing the achievement \"{{ $('Webhook').item.json.insignia }}\" for a charity donation platform. The badge should symbolize that the user \"{{ $('Webhook').item.json.descripcion }}\". The design must feel rewarding, warm, and generous, without any text or words inside the image.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -144,
+        -336
+      ],
+      "id": "ffac41ca-3e8b-4047-9793-b68b87b5f454",
+      "name": "Crear Prompt"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8f0f8b6b-ab3b-4e38-ae2d-8ab5872a67ab",
+              "name": "post",
+              "value": "={{ $('Webhook').item.json.usuario }} acaba de conseguir la insignia {{ $('Webhook').item.json.insignia }}!!\n\nSumate vos también a transformar realidades. 💙 Ayudanos a seguir construyendo una red más fuerte y transparente junto a UTN Solidaria.\n📍 Conocé más y participá: [Link a DonaTrack]  #DonaTrack #UTNSolidaria #ImpactoPositivo #Solidaridad  \n  \n  ",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -368,
+        -336
+      ],
+      "id": "e1a827b0-2599-487a-be5c-51b48dcb4b08",
+      "name": "Pie de post"
+    },
+    {
+      "parameters": {
+        "content": "Se crea la descripcion que ira como pie de la publicacion en la red social elegida",
+        "height": 128,
+        "width": 150,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        -192
+      ],
+      "id": "1377ed16-197f-4029-8a5b-0057a07ca60c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Desarrollamos un prompt en ingles con el input recibido para generar la imagen",
+        "height": 96,
+        "width": 166,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -448
+      ],
+      "id": "099b4bf8-b272-4067-b872-16c7324f8568",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "Enviamos el prompt a la API elegida para generar la imagen de la insignia",
+        "height": 96,
+        "width": 166,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -448
+      ],
+      "id": "42320ea6-f3c7-4aee-8851-e213e0fc35f5",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "Publicamos la imagen generada junto con la descripción del post",
+        "height": 96,
+        "width": 166,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        432,
+        -336
+      ],
+      "id": "83541d94-51c4-48f7-bf47-4058db92f51f",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Exito"
+            },
+            {
+              "name": "detalle",
+              "value": "=Publicacion del usuario {{ $json.usuario }} creada."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        944,
+        -144
+      ],
+      "id": "7c990612-cff9-4f28-ac37-c81177c3d5f9",
+      "name": "Callback resultado"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs",
+          "mode": "list",
+          "cachedResultName": "Historial publicaciones insignias",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "usuario",
+              "lookupValue": "={{ $json.usuario }}"
+            },
+            {
+              "lookupColumn": "insignia",
+              "lookupValue": "={{ $json.insignia }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -816,
+        -352
+      ],
+      "id": "2436d892-547e-4fcf-9707-4ac2015430b7",
+      "name": "Obtener previas publicaciones",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0dMk6XLLdJQHGUHQ",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "73852ec9-d11f-44b8-8ee9-6d96c831d54d",
+              "leftValue": "={{ $json.usuario }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -592,
+        -432
+      ],
+      "id": "e5cb9ebc-ef45-4bf5-8077-7ca398451c86",
+      "name": "Duplicado?"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs",
+          "mode": "list",
+          "cachedResultName": "Historial publicaciones insignias",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "usuario": "={{ $('Webhook').item.json.usuario }}",
+            "insignia": "={{ $('Webhook').item.json.insignia }}",
+            "descripcion": "={{ $('Webhook').item.json.descripcion }}",
+            "fecha": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "usuario",
+              "displayName": "usuario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "insignia",
+              "displayName": "insignia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "descripcion",
+              "displayName": "descripcion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        688,
+        -128
+      ],
+      "id": "00a7306d-09c7-44e7-8377-25260f3a67f0",
+      "name": "Actualizar planilla de publicaciones",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0dMk6XLLdJQHGUHQ",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "content": "Obtenemos la planilla de publicaciones previas para evitar duplicados",
+        "height": 112,
+        "width": 150,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        -496
+      ],
+      "id": "91be7569-f326-4059-95a5-89093933ede8",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "Actualizamos la planilla de publicaciones",
+        "height": 80,
+        "width": 166,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        656,
+        -224
+      ],
+      "id": "1d2e2006-4192-4651-8cc0-c9a51b48dc00",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.cloudflare.com/client/v4/accounts/5ee67959c517997724eebfd9311a84ba/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.0",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ prompt: $json.prompt }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "imagen.png"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        80,
+        -336
+      ],
+      "id": "a374f86b-7801-49a5-9697-1b7f120b5f81",
+      "name": "Cloudflare API",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "xiM364Se6J7swDYO",
+          "name": "CLOUDLFARE_TOKEN"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nitems[0].binary['imagen.png'].fileName = 'imagen.png';\nitems[0].binary['imagen.png'].mimeType = 'image/png';\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        -432
+      ],
+      "id": "85ae2fcf-c3ed-4c1c-bf65-8f8ad1b6d9df",
+      "name": "Parsear de binario a png"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "={{ $('Pie de post').item.json.post }}",
+        "options": {},
+        "files": {
+          "values": [
+            {
+              "inputFieldName": "imagen.png"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        464,
+        -224
+      ],
+      "id": "81acf2f6-17f6-4522-86fa-e2f5884832d9",
+      "name": "Crear publicacion",
+      "webhookId": "ce7d4113-e318-42ef-963c-74c50d579031",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "5PQSjlds7piGoYvF",
+          "name": "Discord Webhook account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo al actualizar planilla durante publicacion de usuario {{ $json.usuario }}."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        944,
+        32
+      ],
+      "id": "df1c975d-f4ac-49b8-aa6d-5a98a0705d11",
+      "name": "Callback error - SpreadSheets"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo al crear publicacion de usuario {{ $json.usuario }}."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        688,
+        80
+      ],
+      "id": "1ba70836-2d4e-474a-800c-71f7f38b108b",
+      "name": "Callback error - Red Social"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo con la API genAI durante publicacion de usuario {{ $json.usuario }}."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        144
+      ],
+      "id": "6dad92f6-1128-48fc-affa-7f094c57b52e",
+      "name": "Callback error - API"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=El usuario {{ $('Webhook').item.json.usuario }} ya realizo una publicacion de la insignia {{ $('Webhook').item.json.insignia }}."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -368,
+        -528
+      ],
+      "id": "9dfa34dd-a302-43a2-b4fa-e27dfa3565be",
+      "name": "Callback error - Duplicacion"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "usuario": "Tobias Vallejos",
+          "insignia": "Gran persona",
+          "descripcion": "No hizo mucho la verdad"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Obtener previas publicaciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear Prompt": {
+      "main": [
+        [
+          {
+            "node": "Cloudflare API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pie de post": {
+      "main": [
+        [
+          {
+            "node": "Crear Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener previas publicaciones": {
+      "main": [
+        [
+          {
+            "node": "Duplicado?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error - SpreadSheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Duplicado?": {
+      "main": [
+        [
+          {
+            "node": "Callback error - Duplicacion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pie de post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar planilla de publicaciones": {
+      "main": [
+        [
+          {
+            "node": "Callback resultado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error - SpreadSheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cloudflare API": {
+      "main": [
+        [
+          {
+            "node": "Parsear de binario a png",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error - API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear de binario a png": {
+      "main": [
+        [
+          {
+            "node": "Crear publicacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear publicacion": {
+      "main": [
+        [
+          {
+            "node": "Actualizar planilla de publicaciones",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error - Red Social",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e1d2e457-b0ec-4294-8036-760e2c1e763c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1c9d0d9963cc839132ea52837f09e1c1c1403e3986113c920a001ef34a250bce"
+  },
+  "id": "P97dMdA0Mi7DR9AV",
+  "tags": []
+}
