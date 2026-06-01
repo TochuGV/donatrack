@@ -58,6 +58,7 @@ public class Necesidad {
 
   public void cambiarPeriodo(Periodo periodo) {
     this.periodo = periodo;
+    this.setFechaFinal(calcularFechaFinal());
   }
 
   public void cambiarCantidadObjetivo(Integer cantidadObjetivo) {
