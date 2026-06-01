@@ -73,7 +73,7 @@ public class AsignacionServiceImpl implements AsignacionService {
             Necesidad::getId,
             this::contarDonacionesAsociadasANecesidad
         ));
-    
+
     List<Necesidad> necesidadesPendientes = this.necesidadRepository.getAllFiltered(new FiltrosNecesidades(true, progresoNecesidades, null, null, null));
 
     //CONSEGUIMOS TODAS LAS NECESIDADES ASOCIADAS A NECESIDADES PENDIENTES Y LUEGO CONSEGUIMOS LAS DONACIONES QUE RECIBIERON EN EL ULTIMO TRIMESTRE
@@ -197,6 +197,12 @@ public class AsignacionServiceImpl implements AsignacionService {
 
     donacion.asignarA(necesidad);
     this.donacionRepository.save(donacion);
+
+    if (necesidad.estaSatisfecha(this.contarDonacionesAsociadasANecesidad(necesidad))
+        && !necesidad.esRecurrente()) {
+      necesidad.setFechaFinal(LocalDate.now());
+      this.necesidadRepository.save(necesidad);
+    }
 
     EntidadBeneficiaria entidad = necesidad.getEntidadBeneficiaria();
     this.donacionesEventPublisher.publicarNotificacionDonacionRecibida(entidad, necesidad);

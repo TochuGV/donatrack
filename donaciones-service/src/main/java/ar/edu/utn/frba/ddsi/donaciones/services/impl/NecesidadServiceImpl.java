@@ -81,21 +81,19 @@ public class NecesidadServiceImpl implements NecesidadService {
 
   @Override
   public void evaluacionDiariaNecesidadesVencidas() {
-    Map<Long, Integer> necesidadesSegunCantidadRecibida = this.cantidadesSegunNecesidades();
-    FiltrosNecesidades filtros = new FiltrosNecesidades(true, necesidadesSegunCantidadRecibida, true, true, LocalDate.now().minusDays(1));
+    FiltrosNecesidades filtros = new FiltrosNecesidades(null, null, true, true,
+        LocalDate.now().minusDays(1));
     List<Necesidad> necesidades = this.necesidadRepository.getAllFiltered(filtros);
-    necesidades.forEach(necesidad ->
-        this.necesidadRepository.save(
-            new Necesidad(
-                necesidad.getSubcategoria(),
-                necesidad.getDescripcion(),
-                necesidad.getPeriodo(),
-                necesidad.getCantidadObjetivo(),
-                necesidad.getEntidadBeneficiaria()
-            )
-        )
-    );
-    for (Necesidad necesidad : necesidades) necesidadRepository.save(necesidad);
+    for (Necesidad necesidad : necesidades)
+      this.necesidadRepository.save(
+          new Necesidad(
+              necesidad.getSubcategoria(),
+              necesidad.getDescripcion(),
+              necesidad.getPeriodo(),
+              necesidad.getCantidadObjetivo(),
+              necesidad.getEntidadBeneficiaria()
+          )
+      );
   }
 
 

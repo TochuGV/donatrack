@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad;
 
 import java.time.LocalDate;
-import org.springframework.cglib.core.Local;
 
 public enum Periodo {
   DIARIO {

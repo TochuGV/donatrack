@@ -48,12 +48,7 @@ public class Necesidad {
     if (cantidadRecibida == null || cantidadObjetivo == null)
       throw new IllegalStateException("La necesidad no está correctamente inicializada");
 
-    if (cantidadRecibida < this.cantidadObjetivo) return false;
-
-    if (!esRecurrente()) {
-      this.setFechaFinal(LocalDate.now());
-    }
-    return true;
+    return cantidadRecibida >= this.cantidadObjetivo;
   }
 
 
