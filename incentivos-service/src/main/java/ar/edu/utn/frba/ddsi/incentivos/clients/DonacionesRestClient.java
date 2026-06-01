@@ -30,9 +30,10 @@ public class DonacionesRestClient {
 
   public DonanteMedioContactoDTO buscarMedioDeContacto(ReferenciaExternaDTO referenciaExternaDTO){
     URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())
-            .path(referenciaExternaDTO.tipoDonante() + "/" + referenciaExternaDTO.id().toString())
+            .path("/donantes/" + referenciaExternaDTO.tipoDonante() + "/" + referenciaExternaDTO.id() + "/contacto")
             .build()
             .toUri();
     return restTemplate.getForObject(uri, DonanteMedioContactoDTO.class);
   }
+
 }

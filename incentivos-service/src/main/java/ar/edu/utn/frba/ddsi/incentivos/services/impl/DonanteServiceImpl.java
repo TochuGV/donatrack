@@ -62,7 +62,11 @@ public class DonanteServiceImpl implements DonanteService {
 
   @Override
   public void recibirNuevoDonante(ReferenciaExternaDTO referenciaDTO){
+    System.out.println("REFERENCIA RECIBIDA ID : " + referenciaDTO.id().toString() + " TIPO : " + referenciaDTO.tipoDonante());
     DonanteMedioContactoDTO donanteNombreContacto = this.client.buscarMedioDeContacto(referenciaDTO);
+    System.out.println("NOMBRE : " + donanteNombreContacto.alias());
+    System.out.println("TIPO CONTACTO : " + donanteNombreContacto.tipo());
+    System.out.println("VALOR CONTACTO : " + donanteNombreContacto.valor());
     ReferenciaExterna referencia = this.mapper.toEntity(referenciaDTO);
     this.crearNuevoDonante(referencia, donanteNombreContacto);
   }
@@ -70,7 +74,9 @@ public class DonanteServiceImpl implements DonanteService {
   private Donante crearNuevoDonante(ReferenciaExterna referencia, DonanteMedioContactoDTO donanteNombreContacto) {
     Categoria colaborador = this.sistemaIncentivos.getCategoriaInicial();
     MedioContacto contactoDonante = new MedioContacto(donanteNombreContacto.valor(), TipoMedioContacto.valueOf(donanteNombreContacto.tipo()));
-    return new Donante(referencia, donanteNombreContacto.alias(), contactoDonante ,colaborador);
+    Donante donanteNuevo = new Donante(referencia, donanteNombreContacto.alias(), contactoDonante ,colaborador);
+    this.repository.save(donanteNuevo);
+    return donanteNuevo;
   }
 
   private Donante buscarPorId(Long id) {

@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponseDTO;
@@ -21,10 +23,12 @@ import java.util.Optional;
 public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   private final PersonaHumanaRepository repository;
   private final PersonaHumanaMapper mapper;
+  private final IncentivosRestClient client;
 
-  public PersonaHumanaServiceImpl(PersonaHumanaRepository repository, PersonaHumanaMapper mapper) {
+  public PersonaHumanaServiceImpl(PersonaHumanaRepository repository, PersonaHumanaMapper mapper, IncentivosRestClient client) {
     this.repository = repository;
     this.mapper = mapper;
+    this.client = client;
   }
 
   @Override
@@ -42,7 +46,10 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
     this.validateCreateRequest(request);
     PersonaHumana persona = this.mapper.toEntity(request);
     this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
-    return this.mapper.toResponse(this.repository.save(persona));
+    PersonaHumanaResponseDTO responseHumana = this.mapper.toResponse(this.repository.save(persona));
+    System.out.println("ID A ENVIAR DE DONANTE HUMANO :" + responseHumana.id().toString());
+    client.enviarDonante(new ReferenciaExternaRequestDTO(responseHumana.id(), "HUMANA"));
+    return responseHumana;
   }
 
   @Override
