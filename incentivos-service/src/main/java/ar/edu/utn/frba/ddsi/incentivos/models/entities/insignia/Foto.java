@@ -1,11 +1,15 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.Setter;
 
-@AllArgsConstructor
 @Getter
+@Setter
 public class Foto {
   private String descripcion;
   private String url;
+
+  public Foto(String descripcion) {
+    this.descripcion = descripcion;
+  }
 }

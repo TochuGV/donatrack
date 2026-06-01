@@ -7,5 +7,6 @@ public record NecesidadCreateRequestDTO(
     SubcategoriaDTO subcategoria,
     Integer cantidadObjetivo,
     String descripcion,
-    Periodo periodo
-) {}
+    String periodo
+) {
+}

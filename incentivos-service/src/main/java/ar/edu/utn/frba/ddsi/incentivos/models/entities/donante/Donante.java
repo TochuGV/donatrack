@@ -7,15 +7,19 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+
 @Getter
 public class Donante {
-  private Long id;
+  private Long id;                        // ID DENTRO DEL REPO DE DONANTES EN INCENTIVOS
+  @Setter
+  private ReferenciaExterna referencia;   // ID DENTRO DEL REPO DE DONANTES EN DONACIONES, JUNTO CON EL TIPO DE PERSONA
   private String nombre;
   private Categoria categoriaActual;
   private Progreso progresoActual;

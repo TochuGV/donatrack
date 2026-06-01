@@ -6,5 +6,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subca
 import java.util.Optional;
 
 public interface SubcategoriaRepository {
-  public Optional<Subcategoria> findById(Long idSubcategoriaBuscada);
+  Optional<Subcategoria> findById(Long idSubcategoriaBuscada);
+  Subcategoria save(Subcategoria subcategoria);
 }

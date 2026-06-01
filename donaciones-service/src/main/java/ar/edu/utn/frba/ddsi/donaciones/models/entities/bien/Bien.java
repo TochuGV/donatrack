@@ -30,13 +30,17 @@ public class Bien {
   }*/
 
   public ClaveAgrupacion obtenerClaveAgrupacion() {
-    return new ClaveAgrupacion(getSubcategoria().getIdSubcategoria(), obtenerCondicionAgrupacion());
+    return new ClaveAgrupacion(getSubcategoria().getId(), obtenerCondicionAgrupacion());
   }
 
   public String obtenerCondicionAgrupacion(){
-    if(fechaDeVencimiento != null) { return fechaDeVencimiento.toString(); }
-    if(estadoDeUso != null) { return estadoDeUso.name(); }
+    if(fechaDeVencimiento != null) return fechaDeVencimiento.toString();
+    if(estadoDeUso != null) return estadoDeUso.name();
     return "";
+  }
+
+  public Boolean estaVencido() {
+    return fechaDeVencimiento != null && fechaDeVencimiento.isBefore(LocalDate.now());
   }
 }
 

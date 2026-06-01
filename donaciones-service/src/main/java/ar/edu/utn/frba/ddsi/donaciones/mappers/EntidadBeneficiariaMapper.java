@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.mappers;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponseDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.MedioContactoEntidadDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
@@ -58,11 +59,11 @@ public class EntidadBeneficiariaMapper {
     );
   }
 
-  public MedioContacto toEntity(MedioContactoDTO request) {
+  public MedioContacto toEntity(MedioContactoEntidadDTO request) {
     return new MedioContacto(
         request.valor(),
         TipoMedioContacto.valueOf(request.tipo().toUpperCase()),
-        false
+        request.esPreferido()
     );
   }
 

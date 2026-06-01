@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities.regla;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.TipoMision;
+import org.springframework.stereotype.Component;
 
+@Component
 public class ReglaFactory {
   public static Regla crear(TipoMision tipo) {
     return switch(tipo) {
