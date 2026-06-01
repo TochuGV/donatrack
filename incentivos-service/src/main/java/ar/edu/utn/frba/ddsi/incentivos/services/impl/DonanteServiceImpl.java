@@ -10,8 +10,10 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.ReferenciaExterna;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.TipoMedioContacto;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.incentivos.presets.SistemaIncentivos;
+import ar.edu.utn.frba.ddsi.incentivos.publishers.IncentivoEventPublisher;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -23,12 +25,14 @@ public class DonanteServiceImpl implements DonanteService {
   private final DonanteMapper mapper;
   private final SistemaIncentivos sistemaIncentivos;
   private final DonacionesRestClient client;
+  private final IncentivoEventPublisher incentivoEventPublisher;
 
-  public DonanteServiceImpl(DonanteRepository repository, DonanteMapper mapper, SistemaIncentivos sistemaIncentivos, DonacionesRestClient client) {
+  public DonanteServiceImpl(DonanteRepository repository, DonanteMapper mapper, SistemaIncentivos sistemaIncentivos, DonacionesRestClient client, IncentivoEventPublisher incentivoEventPublisher) {
     this.repository = repository;
     this.mapper = mapper;
     this.sistemaIncentivos = sistemaIncentivos;
     this.client = client;
+    this.incentivoEventPublisher = incentivoEventPublisher;
   }
 
   @Override
@@ -56,8 +60,25 @@ public class DonanteServiceImpl implements DonanteService {
   @Override
   public void procesarDonacion(ReferenciaExterna referenciaExterna, Donacion donacion){
     Donante donante = this.buscarPorReferenciaExterna(referenciaExterna);
+
+    int cantidadMisionesAnteriores = donante.obtenerMisionesCompletadas().size();
+    Categoria categoriaAnterior = donante.getCategoriaActual();
+
     donante.registrarDonacion(donacion);
     this.repository.save(donante);
+
+    List<MisionCompletada> misionesSiguientes = donante.obtenerMisionesCompletadas();
+    int cantidadMisionesSiguientes = misionesSiguientes.size();
+    Categoria categoriaSiguiente = donante.getCategoriaActual();
+
+    if (cantidadMisionesSiguientes > cantidadMisionesAnteriores) {
+      MisionCompletada ultimaMision = misionesSiguientes.get(cantidadMisionesSiguientes - 1);
+      this.incentivoEventPublisher.publicarNotificacionMisionCumplida(donante, ultimaMision.getMision());
+    }
+
+    if (categoriaAnterior != null && !categoriaAnterior.equals(categoriaSiguiente)) {
+      this.incentivoEventPublisher.publicarNotificacionCambioCategoria(donante, categoriaSiguiente);
+    }
   }
 
   @Override

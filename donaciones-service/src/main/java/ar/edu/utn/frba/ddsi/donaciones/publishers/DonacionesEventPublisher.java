@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 public class DonacionesEventPublisher {
   private final RabbitTemplate rabbitTemplate;
 
-//TODO: Como sabes a cual medio de contacto enviar?
+  //TODO: Como sabes a cual medio de contacto enviar?
   public void publicarNotificacionDonacionAsignada(PersonaJuridica donante, Necesidad necesidad){
 
     NotificacionEvent eventoDonante = new NotificacionEvent(
