@@ -18,6 +18,7 @@ import java.util.List;
 
 @Getter
 public class Donante {
+  @Setter
   private Long id;                        // ID DENTRO DEL REPO DE DONANTES EN INCENTIVOS
   @Setter
   private ReferenciaExterna referencia;   // ID DENTRO DEL REPO DE DONANTES EN DONACIONES, JUNTO CON EL TIPO DE PERSONA

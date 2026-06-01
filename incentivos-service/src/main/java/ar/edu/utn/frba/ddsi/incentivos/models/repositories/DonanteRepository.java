@@ -11,5 +11,5 @@ public interface DonanteRepository {
   List<Donante> findAll();
   Optional<Donante> findById(Long id);
   Optional<Donante> findByReferenciaExterna(ReferenciaExterna referenciaExterna);
-  void save(Donante donante);
+  Donante save(Donante donante);
 }

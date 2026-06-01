@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponseDTO;
@@ -21,10 +23,12 @@ import java.util.Optional;
 public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   private final PersonaJuridicaRepository repository;
   private final PersonaJuridicaMapper mapper;
+  private final IncentivosRestClient client;
 
-  public PersonaJuridicaServiceImpl(PersonaJuridicaRepository repository, PersonaJuridicaMapper mapper) {
+  public PersonaJuridicaServiceImpl(PersonaJuridicaRepository repository, PersonaJuridicaMapper mapper, IncentivosRestClient client) {
     this.repository = repository;
     this.mapper = mapper;
+    this.client = client;
   }
 
   @Override
@@ -42,7 +46,9 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     this.validateCreateRequest(request);
     PersonaJuridica persona = this.mapper.toEntity(request);
     this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
-    return this.mapper.toResponse(this.repository.save(persona));
+    PersonaJuridicaResponseDTO responseJuridica = this.mapper.toResponse(this.repository.save(persona));
+    client.enviarDonante(new ReferenciaExternaRequestDTO(responseJuridica.id(), "JURIDICA"));
+    return responseJuridica;
   }
 
   @Override
