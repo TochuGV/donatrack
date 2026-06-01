@@ -24,7 +24,8 @@ public class InMemoryNecesidadRepository implements NecesidadRepository {
 
   @Override
   public Optional<Necesidad> findById(Long id) {
-    return necesidades.stream().filter(necesidad -> necesidad.getId().equals(id)).findFirst();
+    return necesidades.stream().
+        filter(necesidad -> necesidad.getId().equals(id)).findFirst();
   }
 
   @Override
