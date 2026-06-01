@@ -33,12 +33,7 @@ public class Necesidad {
   }
 
   public LocalDate calcularFechaFinal() {
-    return switch (this.periodo) {
-      case DIARIO -> this.fechaInicio.plusDays(1);
-      case SEMANAL -> this.fechaInicio.plusWeeks(1);
-      case MENSUAL -> this.fechaInicio.plusMonths(1);
-      case ANUAL -> this.fechaInicio.plusYears(1);
-    };
+    return this.periodo.sumarPeriodo(this.getFechaInicio());
   }
 
   public Boolean estaActiva(Integer cantidadRecibida) {
