@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion;
 
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 
@@ -63,7 +64,7 @@ public class DonacionSegmentada {
 
   public void cambiarEstado(EstadoDonacion nuevoEstado, String motivo) {
     if(!this.estadoActual().getEstadoDonacion().puedeTransicionarA(nuevoEstado))
-      throw new IllegalStateException("Transición inválida: No es posible pasar desde " + estadoActual().getEstadoDonacion().name() + " a " + nuevoEstado.name());
+      throw new BusinessException("Transición inválida: No es posible pasar desde " + estadoActual().getEstadoDonacion().name() + " a " + nuevoEstado.name());
     this.estadoActual().setFechaDeFinalizacion(LocalDateTime.now());
     historialEstadosDonacion.add(new RegistroEstadoDonacion(nuevoEstado, LocalDateTime.now(), null, motivo));
   }
