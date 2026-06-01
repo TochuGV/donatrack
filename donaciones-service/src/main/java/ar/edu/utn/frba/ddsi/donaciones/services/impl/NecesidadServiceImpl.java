@@ -8,9 +8,11 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.NecesidadMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
+import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
 import java.time.LocalDate;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -21,12 +23,14 @@ import java.util.List;
 public class NecesidadServiceImpl implements NecesidadService {
   private final NecesidadRepository necesidadRepository;
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
+  private final DonacionRepository donacionRepository;
   private final NecesidadMapper mapper;
 
   public NecesidadServiceImpl(NecesidadRepository necesidadRepository,
-                              EntidadBeneficiariaRepository entidadBeneficiariaRepository, NecesidadMapper mapper) {
+                              EntidadBeneficiariaRepository entidadBeneficiariaRepository, DonacionRepository donacionRepository, NecesidadMapper mapper) {
     this.necesidadRepository = necesidadRepository;
     this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
+    this.donacionRepository = donacionRepository;
     this.mapper = mapper;
   }
 
@@ -73,13 +77,30 @@ public class NecesidadServiceImpl implements NecesidadService {
     this.necesidadRepository.delete(necesidad);
   }
 
+  @Override
+  public void evaluacionDiariaNecesidadesVencidas() {
+    FiltrosNecesidades filtros = new FiltrosNecesidades(null, null, true, true, LocalDate.now().minusDays(1));
+    List<Necesidad> necesidades = this.necesidadRepository.getAllFiltered(filtros);
+    necesidades.forEach(necesidad ->
+        this.necesidadRepository.save(
+            new Necesidad(
+                necesidad.getSubcategoria(),
+                necesidad.getDescripcion(),
+                necesidad.getPeriodo(),
+                necesidad.getCantidadObjetivo(),
+                necesidad.getEntidadBeneficiaria()
+            )
+        )
+    );
+    for (Necesidad necesidad : necesidades) necesidadRepository.save(necesidad);
+  }
 
   private void validateCreateRequest(NecesidadCreateRequestDTO request) {
     List<String> periodos = List.of("DIARIO", "SEMANAL", "MENSUAL", "ANUAL");
     if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
     if (request.entidadId() == null) throw new BusinessException("La entidad es obligatoria");
     if (request.subcategoria() == null)
-      throw new BusinessException("La subcategoría es obligatoria"); //TODO: esperar a generador de IDs para validar subcategoria
+      throw new BusinessException("La subcategoría es obligatoria");
     if (request.cantidadObjetivo() == null)
       throw new BusinessException("La cantidad objetivo es obligatoria");
     if (request.cantidadObjetivo() <= 0)

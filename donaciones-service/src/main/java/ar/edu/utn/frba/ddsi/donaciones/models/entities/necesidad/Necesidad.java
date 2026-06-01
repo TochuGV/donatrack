@@ -15,10 +15,12 @@ public class Necesidad {
   private final Subcategoria subcategoria;
   private String descripcion;
   private Periodo periodo;
-  private Boolean estaActiva = true; // Se pone en false una vez que se cumple la necesidad.
   private Integer cantidadObjetivo;
   private final EntidadBeneficiaria entidadBeneficiaria;
-  private final LocalDate fechaInicio;
+  @Setter
+  private LocalDate fechaInicio;
+  @Setter
+  private LocalDate fechaFinal;
 
   public Necesidad(Subcategoria subcategoria, String descripcion, Periodo periodo, Integer cantidadObjetivo, EntidadBeneficiaria entidadBeneficiaria) {
     this.subcategoria = subcategoria;
@@ -27,6 +29,20 @@ public class Necesidad {
     this.cantidadObjetivo = cantidadObjetivo;
     this.entidadBeneficiaria = entidadBeneficiaria;
     this.fechaInicio = LocalDate.now();
+    this.fechaFinal = periodo == null ? null : this.calcularFechaFinal();
+  }
+
+  public LocalDate calcularFechaFinal() {
+    return switch (this.periodo) {
+      case DIARIO -> this.fechaInicio.plusDays(1);
+      case SEMANAL -> this.fechaInicio.plusWeeks(1);
+      case MENSUAL -> this.fechaInicio.plusMonths(1);
+      case ANUAL -> this.fechaInicio.plusYears(1);
+    };
+  }
+
+  public Boolean estaActiva(Integer cantidadRecibida) {
+    return !this.estaSatisfecha(cantidadRecibida) && !this.estaVencida();
   }
 
   public Boolean esRecurrente() {
@@ -34,24 +50,17 @@ public class Necesidad {
   }
 
   public Boolean estaSatisfecha(Integer cantidadRecibida) {
-    if (cantidadRecibida == null || cantidadObjetivo == null) {
+    if (cantidadRecibida == null || cantidadObjetivo == null)
       throw new IllegalStateException("La necesidad no está correctamente inicializada");
-    }
 
-    if (cantidadRecibida < this.cantidadObjetivo) {
-      return false;
-    }
+    if (cantidadRecibida < this.cantidadObjetivo) return false;
 
-    if (!this.esRecurrente()) {
-      return true;
+    if (!esRecurrente()) {
+      this.setFechaFinal(LocalDate.now());
     }
-
-    return !this.estaVencida(LocalDate.now());
+    return true;
   }
 
-  public void completada() {
-    this.estaActiva = false;
-  }
 
   public void cambiarDescripcion(String descripcion) {
     this.descripcion = descripcion;
@@ -65,13 +74,10 @@ public class Necesidad {
     this.cantidadObjetivo = cantidadObjetivo;
   }
 
-  public boolean estaVencida(LocalDate hoy) {
-    LocalDate fechaLimiteCiclo = switch (this.periodo) {
-      case DIARIO -> this.fechaInicio.plusDays(1);
-      case SEMANAL -> this.fechaInicio.plusWeeks(1);
-      case MENSUAL -> this.fechaInicio.plusMonths(1);
-      case ANUAL -> this.fechaInicio.plusYears(1);
-    };
-    return hoy.isAfter(fechaLimiteCiclo);
+  public Boolean estaVencida() {
+    LocalDate fechaFinalizacion = this.calcularFechaFinal();
+    if (fechaFinalizacion == null)
+      return false;
+    return LocalDate.now().isAfter(fechaFinalizacion);
   }
 }

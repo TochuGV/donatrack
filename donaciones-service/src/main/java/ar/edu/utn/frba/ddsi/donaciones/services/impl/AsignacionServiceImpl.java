@@ -22,6 +22,7 @@ import ar.edu.utn.frba.ddsi.donaciones.publishers.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.services.AsignacionService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 
+import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -36,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AsignacionServiceImpl implements AsignacionService {
@@ -46,12 +48,14 @@ public class AsignacionServiceImpl implements AsignacionService {
   private final AsignacionRepository asignacionRepository;
   private final DonacionesEventPublisher donacionesEventPublisher;
 
+
   public AsignacionServiceImpl(DonacionRepository donacionRepository, NecesidadRepository necesidadRepository, List<Algoritmo> algoritmosAsignacion, AsignacionRepository asignacionRepository, DonacionesEventPublisher donacionesEventPublisher) {
     this.donacionRepository = donacionRepository;
     this.necesidadRepository = necesidadRepository;
     this.algoritmosAsignacion = algoritmosAsignacion;
     this.asignacionRepository = asignacionRepository;
     this.donacionesEventPublisher = donacionesEventPublisher;
+
   }
 
   @Override
@@ -66,7 +70,7 @@ public class AsignacionServiceImpl implements AsignacionService {
     filtroPorEstadoDeposito.setEstadoDonacion(EstadoDonacion.EN_DEPOSITO);
     List<DonacionSegmentada> donacionesEnDeposito = donacionRepository.getAllFiltered(filtroPorEstadoDeposito);
 
-    List<Necesidad> necesidadesPendientes = necesidadRepository.buscarNecesidadesActivas();
+    List<Necesidad> necesidadesPendientes = this.necesidadRepository.getAllFiltered(new FiltrosNecesidades(true, null, null));
 
     //CONSEGUIMOS TODAS LAS NECESIDADES ASOCIADAS A NECESIDADES PENDIENTES Y LUEGO CONSEGUIMOS LAS DONACIONES QUE RECIBIERON EN EL ULTIMO TRIMESTRE
     //Esto lo tenemos que hacer aparte porque agrupamos necesidades por subcategoria, y tenemos que tener una referencia a las entregas trimestrales
@@ -188,20 +192,20 @@ public class AsignacionServiceImpl implements AsignacionService {
     return this.asignacionRepository.findAll();
   }
 
+  @Transactional
   @Override
-  public void confirmarAsignacionFinal(Long idDonacion, Long idNecesidadElegida) {
-    DonacionSegmentada donacion = donacionRepository.findById(idDonacion)
+  public void confirmarAsignacion(Long idDonacion, Long idNecesidadElegida) {
+    DonacionSegmentada donacion = this.donacionRepository.findById(idDonacion)
         .orElseThrow(() -> new ResourceNotFoundException("No existe la donación con iD:" + idDonacion));
-
-    Necesidad necesidad = necesidadRepository.findById(idNecesidadElegida)
+    Necesidad necesidad = this.necesidadRepository.findById(idNecesidadElegida)
         .orElseThrow(() -> new ResourceNotFoundException("No existe la necesidad con iD:" + idNecesidadElegida));
 
     donacion.asignarA(necesidad);
-    donacionRepository.save(donacion);
+    this.donacionRepository.save(donacion);
 
-    // TODO: Hablar con el equipo sobre como funciona estaSatisfecha() porque hay cosas a tener en cuenta
     if (necesidad.estaSatisfecha(this.contarDonacionesAsociadasANecesidad(necesidad))) {
-      necesidad.completada();
+      necesidad.marcarComoInactiva();
+      //TODO: Falta crear una nuevaNecesidad con la fecha de Inicio del fin del periodo
     }
 
     EntidadBeneficiaria entidad = necesidad.getEntidadBeneficiaria();
