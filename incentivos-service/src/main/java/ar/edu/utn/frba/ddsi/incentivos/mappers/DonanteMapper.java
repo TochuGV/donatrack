@@ -4,6 +4,8 @@ import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.ReferenciaExterna;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
@@ -50,6 +52,13 @@ public class DonanteMapper {
         donante.getId(),
         donante.getNombre(),
         misionesCompletadasDTO
+    );
+  }
+
+  public ReferenciaExterna toEntity(ReferenciaExternaDTO referenciaExternaDTO) {
+    return new ReferenciaExterna(
+            referenciaExternaDTO.id(),
+            TipoDonante.valueOf(referenciaExternaDTO.tipoDonante().toUpperCase())
     );
   }
 }
