@@ -9,9 +9,9 @@ import com.twilio.rest.api.v2010.account.Message;
 import com.twilio.type.PhoneNumber;
 
 public class WhatsAppReal implements CanalNotificacion {
-  private final String accountSid = "TU_ACCOUNT_SID";          // TODO: mover al .env
-  private final String authToken = "TU_AUTH_TOKEN";            // TODO: mover al .env
-  private final String numeroOrigen = "whatsapp:+14155238886"; // TODO: mover al .env, ¿quiza?
+  private final String accountSid = "***REMOVED***";          // TODO: mover al .env
+  private final String authToken = "***REMOVED***";            // TODO: mover al .env
+  private final String numeroOrigen = "+141552388866"; // TODO: mover al .env, ¿quiza?
 
   public WhatsAppReal() {
     Twilio.init(accountSid, authToken);
@@ -21,7 +21,7 @@ public class WhatsAppReal implements CanalNotificacion {
   public ResultadoEnvio contactar(Notificacion notificacion) {
     try {
       PhoneNumber to = new PhoneNumber("whatsapp:" + notificacion.getDestinatario().getMedioContacto().getValor());
-      PhoneNumber from = new PhoneNumber(numeroOrigen);
+      PhoneNumber from = new PhoneNumber("whatsapp:" + numeroOrigen);
       Message message = Message.creator(to, from, notificacion.getMensaje()).create();
 
       if (message.getSid() != null) {
