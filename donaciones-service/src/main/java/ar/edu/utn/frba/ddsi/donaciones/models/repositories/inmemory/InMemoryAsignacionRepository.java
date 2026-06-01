@@ -38,4 +38,9 @@ public class InMemoryAsignacionRepository implements AsignacionRepository {
     rankings.clear();
   }
 
+  @Override
+  public void deleteByIdDonacion(Long idDonacion){
+    this.rankings.removeIf(candidatos -> candidatos.getDonacion().getIdDonacion().equals(idDonacion));
+
+  }
 }

@@ -240,8 +240,9 @@ public class AsignacionServiceImpl implements AsignacionService {
     } else {
       PersonaJuridica donante = donacion.getLoteDonacion().getDonanteJuridico();
       this.donacionesEventPublisher.publicarNotificacionDonacionAsignada(donante, necesidad);
-
     }
+
+    this.asignacionRepository.deleteByIdDonacion(idDonacion);
     // habria que limpiar este ranking del repositorio temporal porque ya se resolvió
     // asignacionRepository.eliminarPorAlgoritmo(idNecesidad); (me imagino algo asi)
   }

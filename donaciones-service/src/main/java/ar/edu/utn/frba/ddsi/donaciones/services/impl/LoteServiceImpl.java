@@ -95,6 +95,7 @@ public class LoteServiceImpl implements LoteService {
   private void validateCreateRequest(LoteDeDonacionRequest request) {
     if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
     if (request.descripcion() == null || request.descripcion().isBlank()) throw new BusinessException("La razón social es obligatoria");
+    if (request.idDonanteHumano() != null && request.idDonanteJuridico() != null) throw new BusinessException("Solo debe ingresarse un ID de donante.");
     if (request.idDonanteHumano() == null && request.idDonanteJuridico() == null) throw new BusinessException("El ID del donante es obligatorio.");
     if (request.bienes() == null || request.bienes().isEmpty()) throw new BusinessException("Debe proporcionar al menos un item bien.");
   }
