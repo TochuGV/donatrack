@@ -12,7 +12,7 @@ public class NecesidadScheduler {
     this.necesidadService = necesidadService;
   }
 
-  @Scheduled(cron = "0 0 5 * * ?", zone = "America/Argentina/Buenos_Aires")
+  @Scheduled(cron = "0 0 1 * * ?", zone = "America/Argentina/Buenos_Aires")
   public void evaluarNecesidadesRecurrentes() {
     this.necesidadService.evaluacionDiariaNecesidadesVencidas();
   }

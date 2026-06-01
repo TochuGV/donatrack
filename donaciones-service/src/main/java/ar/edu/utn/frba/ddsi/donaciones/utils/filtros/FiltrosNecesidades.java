@@ -21,5 +21,6 @@ public class FiltrosNecesidades {
     this.esRecurrente = esRecurrente;
     this.estaVencida = estaVencida;
     this.fechaFinalizacion = fechaFinalizacion;
+    this.cantidadesRecibidas = cantidadesRecibidas;
   }
 }

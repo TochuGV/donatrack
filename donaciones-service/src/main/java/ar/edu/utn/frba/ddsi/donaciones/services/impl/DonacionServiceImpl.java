@@ -64,13 +64,13 @@ public class DonacionServiceImpl implements DonacionService {
     donacionModificada.cambiarEstado(nuevoEstado, request.motivo());
     this.donacionRepository.save(donacionModificada);
 
-    if(nuevoEstado == EstadoDonacion.ENTREGADA){
-      String endpoint = "/donaciones/" + idDonacion.toString();
-      this.incentivosRestClient.enviarDonacion(new NotificacionDonacionDTO(endpoint));
+    if (nuevoEstado == EstadoDonacion.ENTREGADA) {
+      String url = "/donaciones/" + idDonacion.toString();
+      this.incentivosRestClient.enviarDonacion(new NotificacionDonacionDTO(url));
     }
-
     return this.mapper.toResponse(donacionModificada);
   }
+
 
   @Override
   public void delete(Long idDonacion) {
@@ -80,7 +80,7 @@ public class DonacionServiceImpl implements DonacionService {
 
   private DonacionSegmentada buscarPorId(Long id) {
     return this.donacionRepository.findById(id)
-        .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna donacion con el ID: " + id));
+            .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna donacion con el ID: " + id));
   }
 
   @Override

@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities.donante;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
@@ -17,16 +18,21 @@ import java.util.List;
 
 @Getter
 public class Donante {
+  @Setter
   private Long id;                        // ID DENTRO DEL REPO DE DONANTES EN INCENTIVOS
   @Setter
   private ReferenciaExterna referencia;   // ID DENTRO DEL REPO DE DONANTES EN DONACIONES, JUNTO CON EL TIPO DE PERSONA
   private String nombre;
+  private MedioContacto medioContacto;
   private Categoria categoriaActual;
   private Progreso progresoActual;
   @Getter(AccessLevel.NONE)
   private final List<MisionCompletada> misionesCompletadas = new ArrayList<>();
 
-  public Donante(Categoria categoriaInicial) {
+  public Donante(ReferenciaExterna referenciaExterna, String nombre, MedioContacto medioContacto, Categoria categoriaInicial) {
+    this.referencia = referenciaExterna;
+    this.nombre = nombre;
+    this.medioContacto = medioContacto;
     this.categoriaActual = categoriaInicial;
     this.progresoActual = new Progreso(categoriaInicial.obtenerPrimeraMision());
   }

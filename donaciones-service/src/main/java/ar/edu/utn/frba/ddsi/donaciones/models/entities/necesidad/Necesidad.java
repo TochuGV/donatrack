@@ -33,13 +33,9 @@ public class Necesidad {
   }
 
   public LocalDate calcularFechaFinal() {
-    return switch (this.periodo) {
-      case DIARIO -> this.fechaInicio.plusDays(1);
-      case SEMANAL -> this.fechaInicio.plusWeeks(1);
-      case MENSUAL -> this.fechaInicio.plusMonths(1);
-      case ANUAL -> this.fechaInicio.plusYears(1);
-    };
+    return this.periodo.sumarPeriodo(this.getFechaInicio());
   }
+    
 
   public Boolean estaActiva(Integer cantidadRecibida) {
     return !this.estaSatisfecha(cantidadRecibida) && !this.estaVencida();
@@ -53,12 +49,7 @@ public class Necesidad {
     if (cantidadRecibida == null || cantidadObjetivo == null)
       throw new IllegalStateException("La necesidad no está correctamente inicializada");
 
-    if (cantidadRecibida < this.cantidadObjetivo) return false;
-
-    if (!esRecurrente()) {
-      this.setFechaFinal(LocalDate.now());
-    }
-    return true;
+    return cantidadRecibida >= this.cantidadObjetivo;
   }
 
 
@@ -68,6 +59,7 @@ public class Necesidad {
 
   public void cambiarPeriodo(Periodo periodo) {
     this.periodo = periodo;
+    this.setFechaFinal(calcularFechaFinal());
   }
 
   public void cambiarCantidadObjetivo(Integer cantidadObjetivo) {

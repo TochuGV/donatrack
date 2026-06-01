@@ -151,4 +151,11 @@ public class PersonaHumana {
             .findFirst()
             .orElseThrow(() -> new IllegalArgumentException("Es obligatorio proveer un correo electrónico en la importación."));
   }
+
+  public MedioContacto obtenerMedioContactoPreferido() {
+    return this.mediosContacto.stream()
+        .filter(MedioContacto::isEsPreferido)
+        .findFirst()
+        .orElse(null);
+  }
 }
