@@ -2,10 +2,11 @@ package ar.edu.utn.frba.ddsi.incentivos.clients;
 
 import ar.edu.utn.frba.ddsi.incentivos.config.RestDonacionesProperties;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionDTO;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
-import java.util.Optional;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.net.URI;
 
 @Component
 public class DonacionesRestClient {
@@ -18,6 +19,11 @@ public class DonacionesRestClient {
   }
 
   public DonacionDTO buscarPorUrl(String url) {
-    return restTemplate.getForObject(url, DonacionDTO.class);
+    URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())
+            .path(url)
+            .build()
+            .toUri();
+    return restTemplate.getForObject(uri, DonacionDTO.class);
+
   }
 }
