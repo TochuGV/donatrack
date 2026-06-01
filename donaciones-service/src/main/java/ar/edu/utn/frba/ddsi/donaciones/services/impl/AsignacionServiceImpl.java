@@ -159,7 +159,16 @@ public class AsignacionServiceImpl implements AsignacionService {
   }
 
   private Integer contarDonacionesAsociadasANecesidad(Necesidad necesidad) {
-    return this.donacionRepository.contarDonacionesSegun(null, necesidad.getId(), null, null);
+    //return this.donacionRepository.contarDonacionesSegun(null, necesidad.getId(), null, null);
+    // agrego logica para que si la necesidad es recurrente se cuente desde el día que corresponde
+
+    //LocalDate desde = null;
+
+    //if (necesidad.esRecurrente()) {
+     // desde = necesidad.getFechaInicio();
+   // }
+    return this.donacionRepository.cantidadDeBienesAsignadosANecesidad(necesidad.getId());
+
   }
 
   private MetricasAsignacion pedirMetricas(List<Necesidad> necesidadesPendientes) {
