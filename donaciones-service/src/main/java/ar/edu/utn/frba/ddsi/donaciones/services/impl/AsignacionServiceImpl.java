@@ -27,7 +27,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
+
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
@@ -48,14 +48,12 @@ public class AsignacionServiceImpl implements AsignacionService {
   private final AsignacionRepository asignacionRepository;
   private final DonacionesEventPublisher donacionesEventPublisher;
 
-
   public AsignacionServiceImpl(DonacionRepository donacionRepository, NecesidadRepository necesidadRepository, List<Algoritmo> algoritmosAsignacion, AsignacionRepository asignacionRepository, DonacionesEventPublisher donacionesEventPublisher) {
     this.donacionRepository = donacionRepository;
     this.necesidadRepository = necesidadRepository;
     this.algoritmosAsignacion = algoritmosAsignacion;
     this.asignacionRepository = asignacionRepository;
     this.donacionesEventPublisher = donacionesEventPublisher;
-
   }
 
   @Override
@@ -70,7 +68,13 @@ public class AsignacionServiceImpl implements AsignacionService {
     filtroPorEstadoDeposito.setEstadoDonacion(EstadoDonacion.EN_DEPOSITO);
     List<DonacionSegmentada> donacionesEnDeposito = donacionRepository.getAllFiltered(filtroPorEstadoDeposito);
 
-    List<Necesidad> necesidadesPendientes = this.necesidadRepository.getAllFiltered(new FiltrosNecesidades(true, null, null));
+    Map<Long, Integer> progresoNecesidades = this.necesidadRepository.findAll().stream()
+        .collect(Collectors.toMap(
+            Necesidad::getId,
+            this::contarDonacionesAsociadasANecesidad
+        ));
+    
+    List<Necesidad> necesidadesPendientes = this.necesidadRepository.getAllFiltered(new FiltrosNecesidades(true, progresoNecesidades, null, null, null));
 
     //CONSEGUIMOS TODAS LAS NECESIDADES ASOCIADAS A NECESIDADES PENDIENTES Y LUEGO CONSEGUIMOS LAS DONACIONES QUE RECIBIERON EN EL ULTIMO TRIMESTRE
     //Esto lo tenemos que hacer aparte porque agrupamos necesidades por subcategoria, y tenemos que tener una referencia a las entregas trimestrales
@@ -159,16 +163,7 @@ public class AsignacionServiceImpl implements AsignacionService {
   }
 
   private Integer contarDonacionesAsociadasANecesidad(Necesidad necesidad) {
-    //return this.donacionRepository.contarDonacionesSegun(null, necesidad.getId(), null, null);
-    // agrego logica para que si la necesidad es recurrente se cuente desde el día que corresponde
-
-    //LocalDate desde = null;
-
-    //if (necesidad.esRecurrente()) {
-     // desde = necesidad.getFechaInicio();
-   // }
     return this.donacionRepository.cantidadDeBienesAsignadosANecesidad(necesidad.getId());
-
   }
 
   private MetricasAsignacion pedirMetricas(List<Necesidad> necesidadesPendientes) {
@@ -203,18 +198,12 @@ public class AsignacionServiceImpl implements AsignacionService {
     donacion.asignarA(necesidad);
     this.donacionRepository.save(donacion);
 
-    if (necesidad.estaSatisfecha(this.contarDonacionesAsociadasANecesidad(necesidad))) {
-      necesidad.marcarComoInactiva();
-      //TODO: Falta crear una nuevaNecesidad con la fecha de Inicio del fin del periodo
-    }
-
     EntidadBeneficiaria entidad = necesidad.getEntidadBeneficiaria();
     this.donacionesEventPublisher.publicarNotificacionDonacionRecibida(entidad, necesidad);
 
     if (donacion.getLoteDonacion().getDonanteHumano() != null) {
       PersonaHumana donante = donacion.getLoteDonacion().getDonanteHumano();
       this.donacionesEventPublisher.publicarNotificacionDonacionAsignada(donante, necesidad);
-
     } else {
       PersonaJuridica donante = donacion.getLoteDonacion().getDonanteJuridico();
       this.donacionesEventPublisher.publicarNotificacionDonacionAsignada(donante, necesidad);

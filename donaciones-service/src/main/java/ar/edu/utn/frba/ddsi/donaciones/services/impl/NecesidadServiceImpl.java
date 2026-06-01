@@ -14,7 +14,9 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -79,7 +81,8 @@ public class NecesidadServiceImpl implements NecesidadService {
 
   @Override
   public void evaluacionDiariaNecesidadesVencidas() {
-    FiltrosNecesidades filtros = new FiltrosNecesidades(null, null, true, true, LocalDate.now().minusDays(1));
+    Map<Long, Integer> necesidadesSegunCantidadRecibida = this.cantidadesSegunNecesidades();
+    FiltrosNecesidades filtros = new FiltrosNecesidades(true, necesidadesSegunCantidadRecibida, true, true, LocalDate.now().minusDays(1));
     List<Necesidad> necesidades = this.necesidadRepository.getAllFiltered(filtros);
     necesidades.forEach(necesidad ->
         this.necesidadRepository.save(
@@ -93,6 +96,19 @@ public class NecesidadServiceImpl implements NecesidadService {
         )
     );
     for (Necesidad necesidad : necesidades) necesidadRepository.save(necesidad);
+  }
+
+
+  private Map<Long, Integer> cantidadesSegunNecesidades() {
+    List<Necesidad> necesidades = this.necesidadRepository.findAll();
+    return necesidades.stream().collect(Collectors.toMap(
+        Necesidad::getId,
+        this::contarDonacionesAsociadasANecesidad
+    ));
+  }
+
+  private Integer contarDonacionesAsociadasANecesidad(Necesidad necesidad) {
+    return this.donacionRepository.cantidadDeBienesAsignadosANecesidad(necesidad.getId());
   }
 
   private void validateCreateRequest(NecesidadCreateRequestDTO request) {

@@ -27,6 +27,6 @@ public class AsignacionController {
       @RequestParam Long idDonacion,
       @RequestParam Long idNecesidadElegida
   ) {
-    asignacionService.confirmarAsignacionFinal(idDonacion, idNecesidadElegida);
+    asignacionService.confirmarAsignacion(idDonacion, idNecesidadElegida);
   }
 }
