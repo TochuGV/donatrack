@@ -8,11 +8,13 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 public class InMemoryAsignacionRepository implements AsignacionRepository {
   private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
   private final List<CandidatosAsignacionDonacion> rankings = new ArrayList<>();
+  private final AtomicLong idGenerator = new AtomicLong(1);
 
   @Override
   public List<CandidatosAsignacionDonacion> findAll(){return new ArrayList<>(rankings);}
@@ -25,7 +27,10 @@ public class InMemoryAsignacionRepository implements AsignacionRepository {
   @Override
   public List<CandidatosAsignacionDonacion> saveAll(List<CandidatosAsignacionDonacion> rankingsDelDia){
     this.limpiarRepositorio();
-    rankings.addAll(rankingsDelDia);
+    for(CandidatosAsignacionDonacion candidatoAsignacion : rankingsDelDia) {
+      candidatoAsignacion.setId(idGenerator.getAndIncrement());
+      rankings.add(candidatoAsignacion);
+    }
     return rankingsDelDia;
   }
 
@@ -33,4 +38,9 @@ public class InMemoryAsignacionRepository implements AsignacionRepository {
     rankings.clear();
   }
 
+  @Override
+  public void deleteByIdDonacion(Long idDonacion){
+    this.rankings.removeIf(candidatos -> candidatos.getDonacion().getIdDonacion().equals(idDonacion));
+
+  }
 }

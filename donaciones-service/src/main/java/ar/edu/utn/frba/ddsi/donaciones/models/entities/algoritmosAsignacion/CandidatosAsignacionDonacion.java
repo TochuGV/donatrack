@@ -8,11 +8,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @AllArgsConstructor
-
+@Getter
 public class CandidatosAsignacionDonacion {
-  @Setter @Getter
+  @Setter
   private Long id;
-  @Setter @Getter
+  @Setter
   private DonacionSegmentada donacion;
   private LocalDateTime fechaEjecucion;
   private List<Ranking> rankings;

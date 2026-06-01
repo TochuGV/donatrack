@@ -11,4 +11,5 @@ public interface AsignacionRepository {
   List<CandidatosAsignacionDonacion> findAll();
   Optional<CandidatosAsignacionDonacion> findByIdDonacion(Long idDonacionBuscada);
   List<CandidatosAsignacionDonacion> saveAll(List<CandidatosAsignacionDonacion> rankingsDelDia);
+  void deleteByIdDonacion(Long idDonacion);
 }

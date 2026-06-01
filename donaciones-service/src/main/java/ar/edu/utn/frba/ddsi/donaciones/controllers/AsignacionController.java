@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.CandidatosAsignacionDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.services.AsignacionService;
 import org.springframework.web.bind.annotation.*;
@@ -17,13 +18,21 @@ public class AsignacionController {
 
   // El Administrador consulta los rankings generados a la madrugada
   @GetMapping("/rankings")
-  public List<CandidatosAsignacionDonacion> obtenerRankingsDelDia() {
-    return asignacionService.obtenerRankingsDelDia();
+  public List<CandidatosAsignacionResponse> obtenerRankingsDelDia() {
+    return this.asignacionService.obtenerRankingsDelDia();
+  }
+
+  @PostMapping("/generar")
+  public void generarRankingsDelDia() {
+    this.asignacionService.cargarRankings();
   }
 
   // El Administrador elige una necesidad del ranking y confirma la asignación
-  @PostMapping
-  public void confirmarAsignacion(@RequestParam Long idDonacion, @RequestParam Long idNecesidadElegida) {
-    asignacionService.confirmarAsignacion(idDonacion, idNecesidadElegida);
+  @PostMapping("/confirmar")
+  public void confirmarAsignacion(
+      @RequestParam Long idDonacion,
+      @RequestParam Long idNecesidadElegida
+  ) {
+    this.asignacionService.confirmarAsignacion(idDonacion, idNecesidadElegida);
   }
 }
