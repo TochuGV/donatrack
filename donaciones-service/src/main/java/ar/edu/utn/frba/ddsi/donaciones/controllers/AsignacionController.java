@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.donaciones.controllers.advice;
+package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.CandidatosAsignacionDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.services.AsignacionService;

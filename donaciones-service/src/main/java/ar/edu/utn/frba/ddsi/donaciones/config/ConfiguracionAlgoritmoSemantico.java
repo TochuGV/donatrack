@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 
 @AllArgsConstructor
 @NoArgsConstructor
-@Component
 @Data //Solo para casos de debug para ver las variables sirve, sino @Setter y @Getter
 public class ConfiguracionAlgoritmoSemantico {
   private Double pesoTextual;

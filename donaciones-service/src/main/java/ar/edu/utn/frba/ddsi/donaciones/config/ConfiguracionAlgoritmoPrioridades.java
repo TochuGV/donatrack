@@ -7,7 +7,6 @@ import org.springframework.stereotype.Component;
 
 @AllArgsConstructor
 @NoArgsConstructor
-@Component
 @Data
 public class ConfiguracionAlgoritmoPrioridades {
   private Double factorSuavizado;

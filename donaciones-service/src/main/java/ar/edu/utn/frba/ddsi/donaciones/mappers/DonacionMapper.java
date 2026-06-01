@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
@@ -21,8 +22,9 @@ import java.util.List;
 @Component
 public class DonacionMapper {
   public DonacionResponse toResponse(DonacionSegmentada donacion){
-  return  new DonacionResponse(
+  return new DonacionResponse(
       donacion.getIdDonacion(),
+      this.toDTO(donacion.getLoteDonacion()),
       donacion.getSubCategoria().getNombre(),
       donacion.obtenerCantidadTotal(),
       donacion.obtenerUnidadDeMedida().toString(),
@@ -31,6 +33,14 @@ public class DonacionMapper {
     );
   }
 
+  public LoteDeDonacionDTO toDTO (LoteDeDonacion loteDeDonacion) {
+    return new LoteDeDonacionDTO(
+        loteDeDonacion.getIdLote(),
+        loteDeDonacion.getDescripcion(),
+        loteDeDonacion.getDonanteHumano() != null ? loteDeDonacion.getDonanteHumano().getId() : null,
+        loteDeDonacion.getDonanteJuridico() != null ? loteDeDonacion.getDonanteJuridico().getId() : null
+    );
+  }
   public LoteDeDonacionResponse toResponse(LoteDeDonacion loteDeDonacion) {
     return new LoteDeDonacionResponse(
         loteDeDonacion.getIdLote(),

@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.Entid
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
 
 @Getter
 public class Necesidad {
@@ -17,6 +18,7 @@ public class Necesidad {
   private Boolean estaActiva = true; // Se pone en false una vez que se cumple la necesidad.
   private Integer cantidadObjetivo;
   private final EntidadBeneficiaria entidadBeneficiaria;
+  private final LocalDate fechaInicio;
 
   public Necesidad(Subcategoria subcategoria, String descripcion, Periodo periodo, Integer cantidadObjetivo, EntidadBeneficiaria entidadBeneficiaria) {
     this.subcategoria = subcategoria;
@@ -24,6 +26,7 @@ public class Necesidad {
     this.periodo = periodo;
     this.cantidadObjetivo = cantidadObjetivo;
     this.entidadBeneficiaria = entidadBeneficiaria;
+    this.fechaInicio = LocalDate.now();
   }
 
   public Boolean esRecurrente() {
@@ -60,5 +63,15 @@ public class Necesidad {
 
   public void cambiarCantidadObjetivo(Integer cantidadObjetivo) {
     this.cantidadObjetivo = cantidadObjetivo;
+  }
+
+  public boolean estaVencida(LocalDate hoy) {
+    LocalDate fechaLimiteCiclo = switch (this.periodo) {
+      case DIARIO -> this.fechaInicio.plusDays(1);
+      case SEMANAL -> this.fechaInicio.plusWeeks(1);
+      case MENSUAL -> this.fechaInicio.plusMonths(1);
+      case ANUAL -> this.fechaInicio.plusYears(1);
+    };
+    return hoy.isAfter(fechaLimiteCiclo);
   }
 }

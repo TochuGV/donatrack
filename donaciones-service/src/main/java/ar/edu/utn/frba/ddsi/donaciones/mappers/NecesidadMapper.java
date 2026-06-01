@@ -13,6 +13,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Periodo;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+
 @Component
 public class NecesidadMapper {
   public NecesidadResponseDTO toResponse(Necesidad necesidad) {
