@@ -35,6 +35,7 @@ public class Necesidad {
   public LocalDate calcularFechaFinal() {
     return this.periodo.sumarPeriodo(this.getFechaInicio());
   }
+    
 
   public Boolean estaActiva(Integer cantidadRecibida) {
     return !this.estaSatisfecha(cantidadRecibida) && !this.estaVencida();

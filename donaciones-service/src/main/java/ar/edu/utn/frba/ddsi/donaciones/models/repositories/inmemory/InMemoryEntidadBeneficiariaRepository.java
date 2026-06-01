@@ -21,7 +21,9 @@ public class InMemoryEntidadBeneficiariaRepository implements EntidadBeneficiari
 
   @Override
   public Optional<EntidadBeneficiaria> findById(Long id) {
-    return entidades.stream().filter(entidad -> entidad.getId().equals(id)).findFirst();
+    return entidades.stream()
+        .filter(entidad -> entidad.getId().equals(id))
+        .findFirst();
   }
 
   @Override
@@ -32,7 +34,7 @@ public class InMemoryEntidadBeneficiariaRepository implements EntidadBeneficiari
     }
     return entidad;
   }
-  
+
   @Override
   public void delete(EntidadBeneficiaria entidad) {
     entidades.removeIf(c -> c.getId().equals(entidad.getId()));

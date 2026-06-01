@@ -14,6 +14,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representan
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -67,7 +68,6 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     this.necesidadRepository.deleteByEntidadBeneficiaria(entidad);
     this.entidadBeneficiariaRepository.delete(entidad);
   }
-
 
   private EntidadBeneficiaria buscarPorId(Long id) {
     return this.entidadBeneficiariaRepository.findById(id)
