@@ -12,5 +12,5 @@ public interface AsignacionService {
 
   List<CandidatosAsignacionDonacion> obtenerRankingsDelDia();
 
-  void confirmarAsignacionFinal(Long idDonacion, Long idNecesidadElegida);
+  void confirmarAsignacion(Long idDonacion, Long idNecesidadElegida);
 }
