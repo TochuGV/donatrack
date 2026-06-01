@@ -8,12 +8,17 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaJuridicaMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.publishers.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
+import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,10 +26,14 @@ import java.util.Optional;
 public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   private final PersonaJuridicaRepository repository;
   private final PersonaJuridicaMapper mapper;
+  private final DonacionRepository donacionRepository;
+  private final DonacionesEventPublisher publisher;
 
-  public PersonaJuridicaServiceImpl(PersonaJuridicaRepository repository, PersonaJuridicaMapper mapper) {
+  public PersonaJuridicaServiceImpl(PersonaJuridicaRepository repository, PersonaJuridicaMapper mapper, DonacionRepository donacionRepository, DonacionesEventPublisher publisher) {
     this.repository = repository;
     this.mapper = mapper;
+    this.donacionRepository = donacionRepository;
+    this.publisher = publisher;
   }
 
   @Override

@@ -53,4 +53,24 @@ public class DonacionesEventPublisher {
     );
     this.rabbitTemplate.convertAndSend("notificaciones.queue", eventoBeneficiario);
   }
+
+  public void publicarNotificacionUsuarioInactivo(PersonaJuridica donante){
+    NotificacionEvent eventoDonante = new NotificacionEvent(
+        donante.getRazonSocial(),
+        donante.obtenerMediosContacto().getFirst().getTipo().name(),
+        donante.obtenerMediosContacto().getFirst().getValor(),
+        "¡No has realizado donaciones en los últimos 20 dias! ¡Te extrañamos!"
+    );
+
+  }
+
+  public void publicarNotificacionUsuarioInactivo(PersonaHumana donante){
+    NotificacionEvent eventoDonante = new NotificacionEvent(
+        donante.getNombre(),
+        donante.obtenerMediosContacto().getFirst().getTipo().name(),
+        donante.obtenerMediosContacto().getFirst().getValor(),
+        "¡No has realizado donaciones en los últimos 20 días! ¡Te extrañanamos!"
+    );
+  }
+
 }
