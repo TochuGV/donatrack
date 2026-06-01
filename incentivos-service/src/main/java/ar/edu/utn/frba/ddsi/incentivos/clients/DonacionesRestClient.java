@@ -2,6 +2,8 @@ package ar.edu.utn.frba.ddsi.incentivos.clients;
 
 import ar.edu.utn.frba.ddsi.incentivos.config.RestDonacionesProperties;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.donante.DonanteMedioContactoDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.donante.ReferenciaExternaDTO;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -24,5 +26,13 @@ public class DonacionesRestClient {
             .build()
             .toUri();
     return restTemplate.getForObject(uri, DonacionDTO.class);
+  }
+
+  public DonanteMedioContactoDTO buscarMedioDeContacto(ReferenciaExternaDTO referenciaExternaDTO){
+    URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())
+            .path(referenciaExternaDTO.tipoDonante() + "/" + referenciaExternaDTO.id().toString())
+            .build()
+            .toUri();
+    return restTemplate.getForObject(uri, DonanteMedioContactoDTO.class);
   }
 }
