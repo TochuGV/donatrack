@@ -22,11 +22,8 @@ public class AsignacionController {
   }
 
   // El Administrador elige una necesidad del ranking y confirma la asignación
-  @PostMapping("/confirmar")
-  public void confirmarAsignacion(
-      @RequestParam Long idDonacion,
-      @RequestParam Long idNecesidadElegida
-  ) {
+  @PostMapping
+  public void confirmarAsignacion(@RequestParam Long idDonacion, @RequestParam Long idNecesidadElegida) {
     asignacionService.confirmarAsignacion(idDonacion, idNecesidadElegida);
   }
 }

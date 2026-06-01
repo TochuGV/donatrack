@@ -22,7 +22,7 @@ public class DonacionesEventPublisher {
         donante.getRazonSocial(),
         donante.obtenerMediosContacto().getFirst().getTipo().name(),
         donante.obtenerMediosContacto().getFirst().getValor(),
-        "Una Donacion fue asignada a : " + necesidad.getEntidadBeneficiaria().getRazonSocial()
+        "Una donación fue asignada a: " + necesidad.getEntidadBeneficiaria().getRazonSocial()
     );
     this.rabbitTemplate.convertAndSend(QueueNames.NOTIFICACIONES, eventoDonante);
 
@@ -33,7 +33,7 @@ public class DonacionesEventPublisher {
         donante.getNombre(),
         donante.obtenerMedioContactoPreferido().getTipo().name(),
         donante.obtenerMedioContactoPreferido().getValor(),
-        "Una Donacion fue asignada a : " + necesidad.getEntidadBeneficiaria().getRazonSocial()
+        "Una donación fue asignada a: " + necesidad.getEntidadBeneficiaria().getRazonSocial()
     );
     this.rabbitTemplate.convertAndSend(QueueNames.NOTIFICACIONES, eventoDonante);
   }
