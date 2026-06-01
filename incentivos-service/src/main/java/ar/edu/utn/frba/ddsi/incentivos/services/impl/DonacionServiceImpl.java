@@ -25,8 +25,8 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   public void recibirNotificacion(NotificacionDonacionDTO request) {
-    String endpoint = request.endpoint();
-    DonacionDTO donacionDTO = client.buscarPorUrl(endpoint);
+    String url = request.url();
+    DonacionDTO donacionDTO = client.buscarPorUrl(url);
 
     LoteDeDonacionDTO lote = donacionDTO.lote();
     Long id;
