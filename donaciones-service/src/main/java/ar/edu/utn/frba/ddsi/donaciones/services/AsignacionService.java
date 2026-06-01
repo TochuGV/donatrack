@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services;
 
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.CandidatosAsignacionDonacion;
 
 import java.util.List;
@@ -10,7 +11,7 @@ public interface AsignacionService {
 
   void cargarRankings();
 
-  List<CandidatosAsignacionDonacion> obtenerRankingsDelDia();
+  List<CandidatosAsignacionResponse> obtenerRankingsDelDia();
 
   void confirmarAsignacion(Long idDonacion, Long idNecesidadElegida);
 }
