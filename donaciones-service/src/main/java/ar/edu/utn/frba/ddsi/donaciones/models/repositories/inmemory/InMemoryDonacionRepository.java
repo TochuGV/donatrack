@@ -56,6 +56,8 @@ public class InMemoryDonacionRepository implements DonacionRepository {
     donaciones.removeIf(d -> d.getIdDonacion().equals(donacionSegmentadaABorrar.getIdDonacion()));
   }
 
+
+
   @Override
   public List<DonacionSegmentada> getAllFiltered(FiltrosDonacion filtros) {
     //paginación en un futuro?
@@ -80,6 +82,14 @@ public class InMemoryDonacionRepository implements DonacionRepository {
         .collect(toList());
   }
 
+  @Override
+  public Integer cantidadDeBienesAsignadosANecesidad(Long idNecesidad){
+    FiltrosDonacion filtroNecesidad = new FiltrosDonacion();
+    filtroNecesidad.setIdNecesidad(idNecesidad);
+    List<DonacionSegmentada> donaciones = this.getAllFiltered(filtroNecesidad);
+    return donaciones.stream().mapToInt(DonacionSegmentada::obtenerCantidadTotal).sum();
+
+  }
   @Override
   public Integer contarDonacionesSegun(Long idEntidad, Long idNecesidad, EstadoDonacion estado, LocalDate desde) {
     FiltrosDonacion filtroEntidad = new FiltrosDonacion();
