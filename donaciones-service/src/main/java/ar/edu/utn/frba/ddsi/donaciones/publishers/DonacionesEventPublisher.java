@@ -56,7 +56,7 @@ public class DonacionesEventPublisher {
         donante.obtenerMediosContacto().getFirst().getValor(),
         "¡No has realizado donaciones en los últimos 20 dias! ¡Te extrañamos!"
     );
-
+    this.rabbitTemplate.convertAndSend(QueueNames.NOTIFICACIONES, eventoDonante);
   }
 
   public void publicarNotificacionUsuarioInactivo(PersonaHumana donante){
@@ -66,6 +66,6 @@ public class DonacionesEventPublisher {
         donante.obtenerMediosContacto().getFirst().getValor(),
         "¡No has realizado donaciones en los últimos 20 días! ¡Te extrañanamos!"
     );
+    this.rabbitTemplate.convertAndSend(QueueNames.NOTIFICACIONES, eventoDonante);
   }
-
 }
