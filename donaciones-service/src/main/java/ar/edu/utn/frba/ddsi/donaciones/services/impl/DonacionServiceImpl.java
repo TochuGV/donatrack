@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
@@ -33,12 +34,14 @@ public class DonacionServiceImpl implements DonacionService {
 
   private final DonacionRepository donacionRepository;
   private final DonacionMapper mapper;
+  private final IncentivosRestClient incentivosRestClient;
   //private final LoteRepository loteRepository;
 
 
-  public DonacionServiceImpl(DonacionRepository donacionRepository, DonacionMapper mapper) {
+  public DonacionServiceImpl(DonacionRepository donacionRepository, DonacionMapper mapper, IncentivosRestClient incentivosRestClient) {
     this.donacionRepository = donacionRepository;
     this.mapper = mapper;
+    this.incentivosRestClient = incentivosRestClient;
     //this.loteRepository = loteRepository;
   }
 
@@ -60,6 +63,12 @@ public class DonacionServiceImpl implements DonacionService {
     EstadoDonacion nuevoEstado = EstadoDonacion.valueOf(request.nuevoEstado());
     donacionModificada.cambiarEstado(nuevoEstado, request.motivo());
     this.donacionRepository.save(donacionModificada);
+
+    if(nuevoEstado == EstadoDonacion.ENTREGADA){
+      String endpoint = "donaciones-service/donaciones/" + idDonacion.toString();
+      this.incentivosRestClient.enviarDonacion(new NotificacionDonacionDTO(endpoint));
+    }
+
     return this.mapper.toResponse(donacionModificada);
   }
 
