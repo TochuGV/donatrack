@@ -24,6 +24,5 @@ public class DonacionesRestClient {
             .build()
             .toUri();
     return restTemplate.getForObject(uri, DonacionDTO.class);
-
   }
 }

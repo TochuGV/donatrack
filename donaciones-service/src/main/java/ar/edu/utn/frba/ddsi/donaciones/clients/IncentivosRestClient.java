@@ -17,8 +17,11 @@ public class IncentivosRestClient {
     this.propiedades = propiedades;
   }
   public void enviarDonacion(NotificacionDonacionDTO request){
-    URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl()).path("/novedades/donaciones").build().toUri();
+    URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())
+            .path("/novedades/donaciones")
+            .build()
+            .toUri();
+    System.out.println(">>> URL de destino: " + uri.toString());
     restTemplate.postForObject(uri, request, Void.class);
   }
 }
-//base url : http://localhost:8082

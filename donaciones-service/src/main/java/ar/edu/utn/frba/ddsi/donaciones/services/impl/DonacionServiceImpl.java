@@ -65,7 +65,7 @@ public class DonacionServiceImpl implements DonacionService {
     this.donacionRepository.save(donacionModificada);
 
     if(nuevoEstado == EstadoDonacion.ENTREGADA){
-      String endpoint = "donaciones-service/donaciones/" + idDonacion.toString();
+      String endpoint = "/donaciones/" + idDonacion.toString();
       this.incentivosRestClient.enviarDonacion(new NotificacionDonacionDTO(endpoint));
     }
 
