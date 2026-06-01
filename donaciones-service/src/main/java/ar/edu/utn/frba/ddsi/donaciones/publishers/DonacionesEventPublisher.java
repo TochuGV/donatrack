@@ -31,8 +31,8 @@ public class DonacionesEventPublisher {
   public void publicarNotificacionDonacionAsignada(PersonaHumana donante, Necesidad necesidad){
     NotificacionEvent eventoDonante = new NotificacionEvent(
         donante.getNombre(),
-        donante.obtenerMediosContacto().getFirst().getTipo().name(),
-        donante.obtenerMediosContacto().getFirst().getValor(),
+        donante.obtenerMedioContactoPreferido().getTipo().name(),
+        donante.obtenerMedioContactoPreferido().getValor(),
         "Una Donacion fue asignada a : " + necesidad.getEntidadBeneficiaria().getRazonSocial()
     );
     this.rabbitTemplate.convertAndSend(QueueNames.NOTIFICACIONES, eventoDonante);
