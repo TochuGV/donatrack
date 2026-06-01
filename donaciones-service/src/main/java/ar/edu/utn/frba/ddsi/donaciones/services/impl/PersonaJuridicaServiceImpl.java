@@ -83,6 +83,30 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     this.repository.delete(persona);
   }
 
+  @Override
+  public void notificarDonantesInactivos() {
+    /*FiltrosDonacion donacionesRecientesDeDonante = new FiltrosDonacion();
+    donacionesRecientesDeDonante.setDesde(LocalDate.now().minusDays(20));
+    List<PersonaJuridica>donantes = this.repository.findAll();
+    for(PersonaJuridica donante : donantes){
+      donacionesRecientesDeDonante.setIdDonante(donante.getId());
+      List<DonacionSegmentada> donacionesRecientes = this.donacionRepository.getAllFiltered(donacionesRecientesDeDonante);
+      if(donacionesRecientes.isEmpty()){
+        this.publisher.publicarNotificacionUsuarioInactivo(donante);
+      }
+    }*/
+    FiltrosDonacion filtroUltimos20Dias = new FiltrosDonacion();
+    filtroUltimos20Dias.setDesde(LocalDate.now().minusDays(20));
+    this.repository.findAll().stream()
+        .filter(donante -> {
+
+          filtroUltimos20Dias.setIdDonante(donante.getId());
+
+          return this.donacionRepository.getAllFiltered(filtroUltimos20Dias).isEmpty();
+        })
+        .forEach(donante -> this.publisher.publicarNotificacionUsuarioInactivo(donante));
+  }
+
   private PersonaJuridica buscarPorId(Long id) {
     return this.repository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna persona juridica con el ID: " + id));

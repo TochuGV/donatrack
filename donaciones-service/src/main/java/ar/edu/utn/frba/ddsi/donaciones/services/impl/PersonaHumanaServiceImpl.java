@@ -8,23 +8,32 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaHumanaMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.publishers.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
+import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   private final PersonaHumanaRepository repository;
+  private final DonacionRepository donacionRepository;
   private final PersonaHumanaMapper mapper;
+  private final DonacionesEventPublisher publisher;
 
-  public PersonaHumanaServiceImpl(PersonaHumanaRepository repository, PersonaHumanaMapper mapper) {
+  public PersonaHumanaServiceImpl(PersonaHumanaRepository repository, DonacionRepository donacionRepository, PersonaHumanaMapper mapper, DonacionesEventPublisher publisher) {
     this.repository = repository;
+    this.donacionRepository = donacionRepository;
     this.mapper = mapper;
+    this.publisher = publisher;
   }
 
   @Override
@@ -85,6 +94,17 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   public void delete(Long id){
     PersonaHumana persona = this.buscarPorId(id);
     this.repository.delete(persona);
+  }
+  @Override
+  public void notificarDonantesInactivos() {
+    FiltrosDonacion filtroUltimos20Dias = new FiltrosDonacion();
+    filtroUltimos20Dias.setDesde(LocalDate.now().minusDays(20));
+    this.repository.findAll().stream()
+        .filter(donante -> {
+          filtroUltimos20Dias.setIdDonante(donante.getId());
+          return this.donacionRepository.getAllFiltered(filtroUltimos20Dias).isEmpty();
+        })
+        .forEach(donante -> this.publisher.publicarNotificacionUsuarioInactivo(donante));
   }
 
   private PersonaHumana buscarPorId(Long id) {
