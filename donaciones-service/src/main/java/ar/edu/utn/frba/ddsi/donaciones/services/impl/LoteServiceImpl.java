@@ -79,8 +79,10 @@ public class LoteServiceImpl implements LoteService {
   //estos metodos de aca se tendrian que pasar al mapper, el tema es que llaman a distintos services
   private ItemBien construirItemBien (ItemBienDTO itemRequest){
     Subcategoria subcategoria = this.subcategoriaRepository.findById(itemRequest.idSubcategoria()).get();
-    //Categoria categoriaMock = new Categoria("generico", TipoDeProducto.GENERICO, 1L);
-    //Subcategoria subcategoria = new Subcategoria("generica", categoriaMock, 1L);
+    //Categoria categoriaMock = new Categoria("generico", TipoDeProducto.GENERICO);
+    //categoriaMock.setId(0L);
+    //Subcategoria subcategoria = new Subcategoria("generica", categoriaMock);
+    //subcategoria.setId(0L);
     return this.mapper.toItemBien(itemRequest, subcategoria);
   }
 

@@ -29,6 +29,7 @@ public class EntidadBeneficiaria {
   }
 
   public void reemplazarRepresentantes(List<Representante> representantes) {
+    this.representantes.clear();
     this.representantes.addAll(representantes);
   }
 
@@ -36,12 +37,4 @@ public class EntidadBeneficiaria {
     this.telefono = telefono;
   }
 
-  /*
-  public void eliminarRepresentante(String nombre, String apellido) {
-    Representante representante = this.representantes.stream().filter(r ->
-            r.getNombre().equals(nombre) && r.getApellido().equals(apellido))
-        .findAny()
-        .orElseThrow(() -> new IllegalArgumentException("No se encontró el representante con esos criterios"));
-    this.representantes.remove(representante);
-  */
 }

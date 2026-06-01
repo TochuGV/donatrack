@@ -1,32 +1,38 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion;
 
+import ar.edu.utn.frba.ddsi.donaciones.config.ConfiguracionAlgoritmoPrioridades;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-import static java.util.stream.Collectors.toList;
-
 public class AlgoritmoDePrioridades implements Algoritmo{
-  private double factorSuavizado;
+  private final ConfiguracionAlgoritmoPrioridades config;
+  public AlgoritmoDePrioridades(ConfiguracionAlgoritmoPrioridades config) {
+    this.config = config;
+  }
+
   @Override
-  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, Map<EntidadBeneficiaria, Integer> entregasTrimestrales){
-    //iteramos por cada donacion, y por cada donacion, iteramos por cada necesidad
+  public Ranking buscarCandidatos(DonacionSegmentada donacion, List<Necesidad> necesidades, MetricasAsignacion metricasAsignacion){
+    Map<Long, Integer> entregasTrimestrales = metricasAsignacion.getDonacionesPorEntidadBeneficiaria();
 
-    List<PuntuacionEntidad> puntuacionEntidades = new ArrayList<>();
+    List<PuntuacionNecesidad> puntuacionNecesidades = necesidades.stream()
+        .map(necesidad -> calcularPuntaje(necesidad, entregasTrimestrales))
+        .sorted(Comparator.comparingDouble(PuntuacionNecesidad::puntaje)
+            .reversed())
+        .limit(10)
+        .toList();
 
-    for(Necesidad necesidad : necesidades){
-      EntidadBeneficiaria entidad = necesidad.getEntidadBeneficiaria();
+    return new Ranking("Prioridad a SubAtendidos" ,puntuacionNecesidades);
+  }
 
-      int donacionesRecibidas = entregasTrimestrales.getOrDefault(entidad, 0);
-      double prioridad = 1L/(factorSuavizado * donacionesRecibidas);
-      puntuacionEntidades.add(new PuntuacionEntidad(entidad, prioridad));
-    }
-    puntuacionEntidades.sort(Comparator.comparingDouble(PuntuacionEntidad::getPuntaje).reversed());
+  private PuntuacionNecesidad calcularPuntaje (Necesidad necesidad, Map<Long, Integer> entregasTrimestrales) {
+    Long entidadId = necesidad.getEntidadBeneficiaria().getId();;
+    int donacionesRecibidas = entregasTrimestrales.getOrDefault(entidadId, 0);
 
-    return new Ranking(donacion, puntuacionEntidades.stream().limit(10).toList());
+    double prioridad = 1.0 /(1 + (config.getFactorSuavizado() * donacionesRecibidas));
+
+    return new PuntuacionNecesidad(necesidad, prioridad);
   }
 }

@@ -1,14 +1,17 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.util.List;
+import lombok.Setter;
 
 @Getter
-@AllArgsConstructor
 public class Categoria {
-  private String nombre;
-  private TipoDeProducto tipoDeProducto;
-  private Long idCategoria;
+  @Setter
+  private Long id;
+  private final String nombre;
+  private final TipoDeProducto tipoDeProducto;
+
+  public Categoria(String nombre, TipoDeProducto tipoDeProducto) {
+    this.nombre = nombre;
+    this.tipoDeProducto = tipoDeProducto;
+  }
 }

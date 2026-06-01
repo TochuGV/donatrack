@@ -239,26 +239,51 @@ class Importacion {
 }
 
 interface Algoritmo {
-    + generarRanking(List<DonacionSegmentada>, List<Necesidad>) : List<EntidadBeneficiaria>
+    + buscarCandidatos(donacion : DonacionSegmentada, necesidades : List<Necesidad> , metricasAsignacion : MetricasAsignacion): Ranking
 }
 
 class AlgoritmoDeCompatibilidadSemantica {
-   + generarRanking(List<DonacionSegmentada>, List<Necesidad>) : List<EntidadBeneficiaria>
+   - config:  ConfiguracionAlgoritmoSemantico
+   + buscarCandidatos(donacion: DonacionSegmentada, necesidades: List<Necesidad> , metricasAsignacion: MetricasAsignacion): Ranking
+   - calcularPuntaje (donacion: DonacionSegmentada, necesidad: Necesidad , entregasTrimestrales: Map<Long, Integer>): PuntuacionNecesidad
 }
 
 class AlgoritmoDePrioridades {
-    + generarRanking(List<DonacionSegmentada>, List<Necesidad>) : List<EntidadBeneficiaria>
+    - config: ConfiguracionAlgoritmoPrioridades
+    + buscarCandidatos(donacion: DonacionSegmentada, necesidades: List<Necesidad> , metricasAsignacion: MetricasAsignacion): Ranking
+    - calcularPuntaje (necesidad: Necesidad , progresoNecesidades: Map<Long, Integer>): PuntuacionNecesidad
+    - distLevenshtein(nombreBien: String, descripcionNecesidad: String): Double
+    - coberturaVolumen(cantDonacion: Integer, cantObjetivo: Integer) : Double
+    - tipoNecesidad(necesidad: Necesidad): Double
+}
+
+class MetricasAsignacion {
+    - donacionesPorEntidadBeneficiaria: Map<Long, Integer>
+    - donacionesPorNecesidad: Map<Long, Integer>
+}
+
+record PuntuacionNecesidad{
+    - necesidad: Necesidad
+    - puntaje: Double
+}
+
+record Ranking{
+    - origen: String
+    - candidatos: List<PuntuacionNecesidad>
 }
 
 AlgoritmoDeCompatibilidadSemantica ..|> Algoritmo
+AlgoritmoDeCompatibilidadSemantica ..> PuntuacionNecesidad
 AlgoritmoDePrioridades ..|> Algoritmo
-
-Algoritmo ..> DonacionSegmentada
-Algoritmo ..> Necesidad
-Algoritmo ..> EntidadBeneficiaria
+AlgoritmoDePrioridades ..> PuntuacionNecesidad
+Algoritmo ..> "*"DonacionSegmentada
+Algoritmo ..> "*"Necesidad
+Algoritmo ..> MetricasAsignacion
+Algoritmo ..> Ranking
+Ranking -> "*"PuntuacionNecesidad
 
 PersonaHumana --> Documento
-PersonaHumana --> Genero
+PersonaHumana -> Genero
 PersonaHumana --> Direccion
 PersonaHumana --> "*" MedioContacto
 
@@ -268,8 +293,8 @@ PersonaJuridica --> Rubro
 PersonaJuridica --> "*" Representante
 PersonaJuridica --> "*" MedioContacto
 
-Documento --> TipoDocumento
-MedioContacto --> TipoMedioContacto
+Documento -> TipoDocumento
+MedioContacto -> TipoMedioContacto
 Representante --> MedioContacto
 
 LoteDeDonacion --> "*" DonacionSegmentada
@@ -283,18 +308,19 @@ DonacionSegmentada --> Necesidad
 DonacionSegmentada --> LoteDeDonacion
 
 RegistroEstadoDonacion --> EstadoDonacion
-ItemBien --> Bien
-Bien --> Foto
 
-Bien --> Subcategoria
-Bien --> EstadoDeUso
-Subcategoria --> Categoria
-Categoria --> TipoDeProducto
-ClaveAgrupacion --> Subcategoria
+ItemBien -> Bien
 ItemBien ..> ClaveAgrupacion
 
+Bien -> Foto
+Bien --> Subcategoria
+Bien --> EstadoDeUso
 Bien ..> ClaveAgrupacion
 Bien --> UnidadDeMedida
+
+Subcategoria --> Categoria
+Categoria -> TipoDeProducto
+ClaveAgrupacion --> Subcategoria
 
 EntidadBeneficiaria --> Direccion
 EntidadBeneficiaria --> "*" Representante
@@ -304,7 +330,7 @@ Necesidad --> Subcategoria
 
 Segmentador ..> LoteDeDonacion
 
-Importador --> "*" Importacion
+Importador -> "*" Importacion
 Importador ..> PersonaHumana
 Importador ..> PersonaJuridica
 

@@ -3,7 +3,7 @@
 
 class Donante {
     - categoríaActual: Categoria
-    - misionActual: Mision
+    - misionActual: Progreso
     - insignias: List<Insignia>
 
     + registrarDonacion(donacion: Donacion): void
@@ -20,11 +20,9 @@ class Donacion {
 
 class Mision {
     - tipo: TipoMision
-    - progreso: Progreso
+    - cantidadObjetivo: Integer
     - regla: Regla
     - insignia: Insignia
-
-    + recibirDonacion(donacion: Donacion): void
 }
 
 enum TipoMision {
@@ -45,39 +43,39 @@ class Categoria {
 }
 
 class Progreso {
-    - cantidadObjetivo: Integer
     - cantidadActual: Integer
+    - misionAsociada: Mision
 
     + completado(): boolean
     + obtenerPorcentajeProgreso(): Double
 }
 
 interface Regla {
-    + procesar(donacion: Donacion, progreso: Progreso): void
+    + procesar(donacion: Donacion, progresoActual: Integer): Integer
 }
 
 class ReglaRacha {
     - ultimaFechaDonacion: LocalDate
 
-    + procesar(donacion: Donacion, progreso: Progreso): void
+    + procesar(donacion: Donacion, progresoActual: Integer): Integer
     - esMesConsecutivo(fechaAnterior: LocalDate, fechaActual: LocalDate): boolean
 }
 
 class ReglaCompletitud {
     - categoriasDonadas: Set<String>
 
-    + procesar(donacion: Donacion, progreso: Progreso): void
+    + procesar(donacion: Donacion, progresoActual: Integer): Integer
 }
 
 class ReglaHabilDonador {
 
-    + procesar(donacion: Donacion, progreso: Progreso): void
+    + procesar(donacion: Donacion, progresoActual: Integer): Integer
 }
 
 class ReglaDonacionesExitosas {
     - cantidadDonacionesExitosas: Integer
 
-    + procesar(donacion: Donacion, progreso: Progreso): void
+    + procesar(donacion: Donacion, progresoActual: Integer): Integer
 }
 
 class ReglaFactory {
@@ -95,22 +93,21 @@ class Foto {
 }
 
 Donante --> Categoria
-Donante --> Mision
-Donante --> "*" Insignia
+Donante --> Progreso
+Donante -> "*" Insignia
 Donante ..> Donacion
 
 Mision --> TipoMision
-Mision --> Progreso
 Mision --> Regla
-Mision ..> Donacion
 Mision ..> ReglaFactory
-Mision --> Insignia
+Mision -> Insignia
+
+Progreso --> Mision
 
 Categoria --> "*" Mision
 Categoria --> Categoria
 
 Regla ..> Donacion
-Regla ..> Progreso
 
 ReglaRacha ..|> Regla
 ReglaCompletitud ..|> Regla

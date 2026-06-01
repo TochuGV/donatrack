@@ -11,6 +11,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
+import java.time.LocalDate;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 
@@ -52,41 +53,51 @@ public class NecesidadServiceImpl implements NecesidadService {
     } else {
       throw new ResourceNotFoundException("No se encontró a ninguna entidad beneficiaria con el ID: " + request.entidadId());
     }
-
-
   }
 
   @Override
   public NecesidadResponseDTO update(Long necesidadId, NecesidadUpdateRequestDTO request) {
     Necesidad necesidad = necesidadRepository.findById(necesidadId).orElseThrow(IllegalArgumentException::new);
     this.validateUpdateRequest(request);
-
+    necesidad.cambiarDescripcion(request.descripcion());
+    necesidad.cambiarPeriodo(request.periodo());
+    necesidad.cambiarCantidadObjetivo(request.cantidadObjetivo());
     necesidadRepository.save(necesidad);
     return this.mapper.toResponse(necesidad);
-
   }
 
   @Override
   public void delete(Long id) {
-    Necesidad necesidad = necesidadRepository.findById(id).orElseThrow(IllegalArgumentException::new);
+    Necesidad necesidad = necesidadRepository.findById(id).orElseThrow(() ->
+        new ResourceNotFoundException("No se encontro una necesidad con id: " + id));
     this.necesidadRepository.delete(necesidad);
   }
 
+
   private void validateCreateRequest(NecesidadCreateRequestDTO request) {
+    List<String> periodos = List.of("DIARIO", "SEMANAL", "MENSUAL", "ANUAL");
     if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
     if (request.entidadId() == null) throw new BusinessException("La entidad es obligatoria");
-    if (request.subcategoria() == null) throw new BusinessException("La subcategoría es obligatoria");
-    if (request.cantidadObjetivo() == null) throw new BusinessException("La cantidad objetivo es obligatoria");
-    if (request.cantidadObjetivo() <= 0) throw new BusinessException("La cantidad objetivo debe ser mayor a 0");
-    if (request.descripcion() == null || request.descripcion().isBlank()) throw new BusinessException("La descripción es obligatoria");
-    if (request.periodo() == null) throw new BusinessException("El período es obligatorio");
+    if (request.subcategoria() == null)
+      throw new BusinessException("La subcategoría es obligatoria"); //TODO: esperar a generador de IDs para validar subcategoria
+    if (request.cantidadObjetivo() == null)
+      throw new BusinessException("La cantidad objetivo es obligatoria");
+    if (request.cantidadObjetivo() <= 0)
+      throw new BusinessException("La cantidad objetivo debe ser mayor a 0");
+    if (request.descripcion() == null || request.descripcion().isBlank())
+      throw new BusinessException("La descripción es obligatoria");
+    if (request.periodo() != null && !periodos.contains(request.periodo().toUpperCase()))
+      throw new BusinessException("El período no es valido");
   }
 
   private void validateUpdateRequest(NecesidadUpdateRequestDTO request) {
     if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
-    if (request.descripcion() == null || request.descripcion().isBlank()) throw new BusinessException("La descripción es obligatoria");
+    if (request.descripcion() == null || request.descripcion().isBlank())
+      throw new BusinessException("La descripción es obligatoria");
     if (request.periodo() == null) throw new BusinessException("El período es obligatorio");
-    if (request.cantidadObjetivo() == null) throw new BusinessException("La cantidad objetivo es obligatoria");
-    if (request.cantidadObjetivo() <= 0) throw new BusinessException("La cantidad objetivo debe ser mayor a 0");
+    if (request.cantidadObjetivo() == null)
+      throw new BusinessException("La cantidad objetivo es obligatoria");
+    if (request.cantidadObjetivo() <= 0)
+      throw new BusinessException("La cantidad objetivo debe ser mayor a 0");
   }
 }

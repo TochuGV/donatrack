@@ -8,6 +8,8 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiariaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
@@ -58,18 +60,14 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     this.actualizarRepresentantes(entidad, request.representantes());
     entidadBeneficiariaRepository.save(entidad);
     return this.mapper.toResponse(entidad);
-
   }
 
-  @Override
   public void delete(Long id) {
-    /*
     EntidadBeneficiaria entidad = this.buscarPorId(id);
-    List<Necesidad> necesidades = necesidadRepository.findByEntidadBeneficiaria(entidad);
-    if (!necesidades.isEmpty()) necesidadRepository.deleteAll(necesidades); // TODO: Ver si hay un mejor nombre para el método
+    this.necesidadRepository.deleteByEntidadBeneficiaria(entidad);
     this.entidadBeneficiariaRepository.delete(entidad);
-     */
   }
+
 
   private EntidadBeneficiaria buscarPorId(Long id) {
     return this.entidadBeneficiariaRepository.findById(id)
@@ -78,24 +76,31 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
 
   private void validateCreateRequest(EntidadBeneficiariaCreateRequestDTO request) {
     if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
-    if (request.razonSocial() == null || request.razonSocial().isBlank()) throw new BusinessException("La razón social es obligatoria");
-    if (request.direccion() == null /*|| request.direccion().isBlank()*/) throw new BusinessException("La dirección es obligatoria"); // TODO: Agregar un DTO para la dirección.
-    if (request.telefono() == null || request.telefono().isBlank()) throw new BusinessException("El teléfono es obligatorio");
-    if (request.representantes() == null || request.representantes().isEmpty()) throw new BusinessException("Debe proporcionar al menos un representante");
+    if (request.razonSocial() == null || request.razonSocial().isBlank())
+      throw new BusinessException("La razón social es obligatoria");
+    if (request.direccion() == null)
+      throw new BusinessException("La dirección es obligatoria");
+    if (request.telefono() == null || request.telefono().isBlank())
+      throw new BusinessException("El teléfono es obligatorio");
+    if (request.representantes() == null || request.representantes().isEmpty())
+      throw new BusinessException("Debe proporcionar al menos un representante");
   }
 
   private void validateUpdateRequest(EntidadBeneficiariaUpdateRequestDTO request) {
     if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
-    if (request.razonSocial() == null || request.razonSocial().isBlank()) throw new BusinessException("La razón social es obligatoria");
-    if (request.direccion() == null /*|| request.direccion().isBlank()*/) throw new BusinessException("La dirección es obligatoria"); // TODO: Agregar un DTO para la dirección.
-    if (request.telefono() == null || request.telefono().isBlank()) throw new BusinessException("El teléfono es obligatorio");
-    if (request.representantes() == null || request.representantes().isEmpty()) throw new BusinessException("Debe proporcionar al menos un representante");
+    if (request.razonSocial() == null || request.razonSocial().isBlank())
+      throw new BusinessException("La razón social es obligatoria");
+    if (request.direccion() == null)
+      throw new BusinessException("La dirección es obligatoria");
+    if (request.telefono() == null || request.telefono().isBlank())
+      throw new BusinessException("El teléfono es obligatorio");
+    if (request.representantes() == null || request.representantes().isEmpty())
+      throw new BusinessException("Debe proporcionar al menos un representante");
   }
 
-  private void actualizarRepresentantes(EntidadBeneficiaria entidad, List<RepresentanteDTO> representantes){
-    List<Representante> nuevosRepresentantes = representantes.stream()
-            .map(this.mapper::toEntity)
-            .toList();
+  private void actualizarRepresentantes(EntidadBeneficiaria entidad, List<RepresentanteDTO> representantes) {
+    List<Representante> nuevosRepresentantes = representantes.stream().map(this.mapper::toEntity).toList();
     entidad.reemplazarRepresentantes(nuevosRepresentantes);
   }
+
 }
