@@ -10,6 +10,6 @@ public class RabbitConfig {
 
   @Bean
   public Queue myQueue() {
-    return new Queue(QueueNames.NOTIFICACIONES, true);
+    return new Queue(QueueNames.NOTIFICACIONES, true, false, false);
   }
 }
