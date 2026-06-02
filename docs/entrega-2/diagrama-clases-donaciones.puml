@@ -188,6 +188,7 @@ class Categoria {
 class Subcategoria {
     - nombre: String
     - categoria: Categoria
+    - unidadDeMedida: UnidadDeMedida
 }
 
 enum UnidadDeMedida {
