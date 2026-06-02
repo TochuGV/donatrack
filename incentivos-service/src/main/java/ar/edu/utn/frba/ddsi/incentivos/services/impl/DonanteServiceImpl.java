@@ -2,6 +2,8 @@ package ar.edu.utn.frba.ddsi.incentivos.services.impl;
 
 import ar.edu.utn.frba.ddsi.incentivos.clients.DonacionesRestClient;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
+import ar.edu.utn.frba.ddsi.incentivos.clients.N8nRestClient;
+import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.incentivos.mappers.DonanteMapper;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
@@ -11,6 +13,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.ReferenciaExterna
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.incentivos.presets.SistemaIncentivos;
 import ar.edu.utn.frba.ddsi.incentivos.publishers.IncentivoEventPublisher;
@@ -24,15 +27,17 @@ public class DonanteServiceImpl implements DonanteService {
   private final DonanteRepository repository;
   private final DonanteMapper mapper;
   private final SistemaIncentivos sistemaIncentivos;
+  private final N8nRestClient n8nClient;
   private final DonacionesRestClient client;
   private final IncentivoEventPublisher incentivoEventPublisher;
 
-  public DonanteServiceImpl(DonanteRepository repository, DonanteMapper mapper, SistemaIncentivos sistemaIncentivos, DonacionesRestClient client, IncentivoEventPublisher incentivoEventPublisher) {
+  public DonanteServiceImpl(DonanteRepository repository, DonanteMapper mapper, SistemaIncentivos sistemaIncentivos, DonacionesRestClient client, IncentivoEventPublisher incentivoEventPublisher, N8nRestClient n8nClient) {
     this.repository = repository;
     this.mapper = mapper;
     this.sistemaIncentivos = sistemaIncentivos;
     this.client = client;
     this.incentivoEventPublisher = incentivoEventPublisher;
+    this.n8nClient = n8nClient;
   }
 
   @Override
@@ -65,6 +70,7 @@ public class DonanteServiceImpl implements DonanteService {
     Categoria categoriaAnterior = donante.getCategoriaActual();
 
     donante.registrarDonacion(donacion);
+    if(donante.getProgresoActual().completado()) this.avanzarYPublicar(donante);
     this.repository.save(donante);
 
     List<MisionCompletada> misionesSiguientes = donante.obtenerMisionesCompletadas();
@@ -98,6 +104,15 @@ public class DonanteServiceImpl implements DonanteService {
     Donante donanteNuevo = new Donante(referencia, donanteNombreContacto.alias(), contactoDonante ,colaborador);
     this.repository.save(donanteNuevo);
     return donanteNuevo;
+  }
+
+  private void avanzarYPublicar(Donante donante){
+    Mision misionCompletada = donante.avanzar();
+    this.n8nClient.publicarAsync(new DonantePublicacionDTO(
+        donante.getNombre(),
+        misionCompletada != null ? misionCompletada.getInsignia().getNombre() : "Insignia solidaria",
+        misionCompletada != null ? misionCompletada.getInsignia().getFoto().getDescripcion() : "¡Has completado una mision!"
+    ));
   }
 
   private Donante buscarPorId(Long id) {
