@@ -560,6 +560,14 @@
                 }
               },
               "response": []
+            },
+            {
+              "name": "Obtener necesidades por Entidad",
+              "request": {
+                "method": "GET",
+                "header": []
+              },
+              "response": []
             }
           ]
         },
