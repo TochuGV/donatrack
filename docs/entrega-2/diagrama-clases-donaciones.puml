@@ -97,7 +97,7 @@ enum TipoMedioContacto {
 class ItemBien {
     - bien: Bien
     - cantidad: Integer
-
+    - unidadDeMedida: UnidadDeMedida
     + obtenerClaveAgrupacion(): ClaveAgrupacion
     + obtenerSubcategoria(): Subcategoria
     + obtenerDescripcion(): String
@@ -109,9 +109,10 @@ class Bien {
     - foto: Foto
     - fechaDeVencimiento?: LocalDate
     - estadoDeUso?: EstadoDeUso
-    - unidadDeMedida: UnidadDeMedida
+
     + obtenerClaveAgrupacion(): ClaveAgrupacion
     + obtenerCondicionAgrupacion(): String
+    + estaVencido(): Boolean
 }
 
 record ClaveAgrupacion {
@@ -136,6 +137,15 @@ class DonacionSegmentada {
     - historialEstadosDonacion: List<RegistroEstadoDonacion>
     - necesidadAsignada?: Necesidad
     - loteDeDonacion: LoteDeDonacion
+
+    + obtenerEntidadAsignada(): EntidadBeneficiaria
+    + obtenerCantidadTotal(): Integer
+    + obtenerFechaRegistro(): LocalDateTime
+    + estadoActual(): EstadoDonacion
+    + cambiarEstado(): void
+    + obtenerUnidadDeMedida(): UnidadDeMedida
+    + obtenerIdDonante(): Long
+    + asignarA(necesidad: Necesidad): void
 }
 
 class RegistroEstadoDonacion {
@@ -162,6 +172,8 @@ class LoteDeDonacion {
     - donanteJuridico?: PersonaJuridica
     - donacionesSegmentadas: List<DonacionSegmentada>
     - fechaRegistro: LocalDate
+
+    + obtenerIdDonante(): Long
 }
 
 class Segmentador {
@@ -207,12 +219,16 @@ class Necesidad {
     - descripcion: String
     - cantidadObjetivo: Integer
     - entidadBeneficiaria: EntidadBeneficiaria
+    - fechaInicio: LocalDate
+    - fechaFinal: LocalDate
 
-    + estaSatisfecha(cantidadRecibida: Integer): boolean
+    + calcularFechaFinal(): LocalDate
     + esRecurrente(): boolean
+    + estaSatisfecha(cantidadRecibida: Integer): boolean
     + cambiarDescripcion(descripcion: String): void
     + cambiarPeriodo(periodo: Periodo): void
     + cambiarCantidadObjetivo(cantidadObjetivo: Integer): void
+    + estaVencida(): boolean
 }
 
 enum Periodo {
@@ -242,14 +258,16 @@ interface Algoritmo {
     + buscarCandidatos(donacion : DonacionSegmentada, necesidades : List<Necesidad> , metricasAsignacion : MetricasAsignacion): Ranking
 }
 
-class AlgoritmoDeCompatibilidadSemantica {
+class AlgoritmoDePrioridades {
    - config:  ConfiguracionAlgoritmoSemantico
+
    + buscarCandidatos(donacion: DonacionSegmentada, necesidades: List<Necesidad> , metricasAsignacion: MetricasAsignacion): Ranking
    - calcularPuntaje (donacion: DonacionSegmentada, necesidad: Necesidad , entregasTrimestrales: Map<Long, Integer>): PuntuacionNecesidad
 }
 
-class AlgoritmoDePrioridades {
+class AlgoritmoDeCompatibilidadSemantica {
     - config: ConfiguracionAlgoritmoPrioridades
+
     + buscarCandidatos(donacion: DonacionSegmentada, necesidades: List<Necesidad> , metricasAsignacion: MetricasAsignacion): Ranking
     - calcularPuntaje (necesidad: Necesidad , progresoNecesidades: Map<Long, Integer>): PuntuacionNecesidad
     - distLevenshtein(nombreBien: String, descripcionNecesidad: String): Double
@@ -276,7 +294,7 @@ AlgoritmoDeCompatibilidadSemantica ..|> Algoritmo
 AlgoritmoDeCompatibilidadSemantica ..> PuntuacionNecesidad
 AlgoritmoDePrioridades ..|> Algoritmo
 AlgoritmoDePrioridades ..> PuntuacionNecesidad
-Algoritmo ..> "*"DonacionSegmentada
+Algoritmo ..> DonacionSegmentada
 Algoritmo ..> "*"Necesidad
 Algoritmo ..> MetricasAsignacion
 Algoritmo ..> Ranking
@@ -316,7 +334,7 @@ Bien -> Foto
 Bien --> Subcategoria
 Bien --> EstadoDeUso
 Bien ..> ClaveAgrupacion
-Bien --> UnidadDeMedida
+Subcategoria --> UnidadDeMedida
 
 Subcategoria --> Categoria
 Categoria -> TipoDeProducto

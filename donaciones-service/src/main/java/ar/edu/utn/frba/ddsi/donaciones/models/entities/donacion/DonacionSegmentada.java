@@ -20,7 +20,7 @@ public class DonacionSegmentada {
   @Setter
   private Long idDonacion;
   private List<ItemBien> bienesAsociados;
-  //private String descripcion;
+
   private Subcategoria subCategoria;
   private Necesidad necesidadAsignada;
 
@@ -70,7 +70,7 @@ public class DonacionSegmentada {
   }
 
   public UnidadDeMedida obtenerUnidadDeMedida() {
-    return bienesAsociados.getFirst().getUnidadDeMedida();
+    return subCategoria.getUnidadDeMedida();
   }
 
   public Long obtenerIdDonante() {
@@ -78,9 +78,9 @@ public class DonacionSegmentada {
   }
 
   public void asignarA(Necesidad necesidad) {
-    if (necesidad == null) {
-      throw new IllegalArgumentException("La necesidad para la asignación no puede ser nula");
-    }// esta validacion se podria obviar por las que hacemos en el service
+    if (!this.getSubCategoria().getId().equals(necesidad.getSubcategoria().getId())) {
+      throw new BusinessException("La subcategoría de la necesidad debe coincidir con la subcategoría de la donación");
+    }
     this.necesidadAsignada = necesidad;
     this.cambiarEstado(
         EstadoDonacion.ASIGNACION_REALIZADA,
