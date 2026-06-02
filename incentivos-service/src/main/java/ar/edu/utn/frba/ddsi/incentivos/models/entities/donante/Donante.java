@@ -41,11 +41,10 @@ public class Donante {
     if (progresoActual != null && progresoActual.getMisionAsociada() != null) {
       Integer nuevoProgreso = progresoActual.getMisionAsociada().getRegla().procesar(donacion, progresoActual.getCantidadActual());
       progresoActual.setCantidadActual(nuevoProgreso);
-      if(progresoActual.completado()) this.avanzar();
     }
   }
 
-  public void avanzar() {
+  public Mision avanzar() {
     Mision misionCompletada = progresoActual.getMisionAsociada();
     if (misionCompletada != null) this.misionesCompletadas.add(new MisionCompletada(misionCompletada, LocalDate.now()));
     Mision siguienteMision = categoriaActual.obtenerSiguienteMision(progresoActual.getMisionAsociada());
@@ -54,6 +53,7 @@ public class Donante {
     } else {
       this.ascenderDeCategoria();
     }
+    return misionCompletada;
   }
 
   public void ascenderDeCategoria() {
