@@ -89,8 +89,7 @@ public class NecesidadServiceImpl implements NecesidadService {
 
   @Override
   public void evaluacionDiariaNecesidadesVencidas() {
-    FiltrosNecesidades filtros = new FiltrosNecesidades(null, null, true, true,
-        LocalDate.now().minusDays(1));
+    FiltrosNecesidades filtros = new FiltrosNecesidades(null, null, true, true, LocalDate.now().minusDays(1), null);
     List<Necesidad> necesidades = this.necesidadRepository.getAllFiltered(filtros);
     for (Necesidad necesidad : necesidades)
       this.necesidadRepository.save(

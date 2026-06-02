@@ -3,18 +3,17 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiariaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
-import java.util.Optional;
+import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -24,6 +23,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final NecesidadRepository necesidadRepository;
   private final EntidadBeneficiariaMapper mapper;
+
 
   public EntidadBeneficiariaServiceImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepository, NecesidadRepository necesidadRepository, EntidadBeneficiariaMapper mapper) {
     this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
@@ -67,6 +67,13 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     EntidadBeneficiaria entidad = this.buscarPorId(id);
     this.necesidadRepository.deleteByEntidadBeneficiaria(entidad);
     this.entidadBeneficiariaRepository.delete(entidad);
+  }
+
+  @Override
+  public List<NecesidadEntidadResponseDTO> findNecesidadesByEntidadId(Long id) {
+    this.buscarPorId(id);
+    FiltrosNecesidades filtros = new FiltrosNecesidades(null, null, null, null, null, id);
+    return this.necesidadRepository.getAllFiltered(filtros).stream().map(this.mapper::toResponse).toList();
   }
 
   private EntidadBeneficiaria buscarPorId(Long id) {

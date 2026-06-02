@@ -65,6 +65,7 @@ public class InMemoryNecesidadRepository implements NecesidadRepository {
           LocalDate fechaFinal = n.getFechaFinal();
           return fechaFinal != null && fechaFinal.equals(filtros.getFechaFinalizacion());
         })
+        .filter(n -> filtros.getEntidadId() == null || n.getEntidadBeneficiaria().getId().equals(filtros.getEntidadId()))
         .toList();
   }
 }
