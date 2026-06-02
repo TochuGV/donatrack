@@ -63,13 +63,11 @@ public class DonacionMapper {
     Foto foto = itemRequest.urlFoto() != null
         ? new Foto(itemRequest.urlFoto(), itemRequest.descripcionFoto())
         : null;
-    UnidadDeMedida unidadDeMedida = UnidadDeMedida.valueOf(itemRequest.unidadDeMedida());
     Bien bien = new Bien(subcategoria, descripcion, fechaDeVencimiento, estadoDeUso, foto);
 
     return new ItemBien(
         bien,
-        itemRequest.cantidad(),
-        unidadDeMedida
+        itemRequest.cantidad()
     );
 
   }

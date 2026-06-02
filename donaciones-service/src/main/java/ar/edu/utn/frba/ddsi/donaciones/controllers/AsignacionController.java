@@ -22,7 +22,7 @@ public class AsignacionController {
     return this.asignacionService.obtenerRankingsDelDia();
   }
 
-  @PostMapping("/generar")
+  @PostMapping("/rankings")
   public void generarRankingsDelDia() {
     this.asignacionService.cargarRankings();
   }
