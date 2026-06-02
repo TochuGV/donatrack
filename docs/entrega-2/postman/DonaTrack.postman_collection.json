@@ -1,10 +1,9 @@
 {
   "info": {
-    "_postman_id": "5dbe3202-e584-4de3-9203-77cc826a1fc6",
+    "_postman_id": "e22f06f2-a806-43c9-9169-34e0d61715b6",
     "name": "DonaTrack",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "53821080",
-    "_collection_link": "https://go.postman.co/collection/53821080-5dbe3202-e584-4de3-9203-77cc826a1fc6?source=collection_link"
+    "_exporter_id": "25207904"
   },
   "item": [
     {
@@ -365,7 +364,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n  \"descripcion\": \"Donación general para campaña de invierno y comedor\",\r\n  \"idDonanteHumano\": 1,\r\n  \"idDonanteJuridico\": null,\r\n  \"bienes\": [\r\n    {\r\n      \"descripcion\": \"Paquetes de Arroz de 1kg\",\r\n      \"cantidad\": 50,\r\n      \"idSubcategoria\": 10,\r\n      \"unidadDeMedida\": \"UNIDADES\",\r\n      \"fechaDeVencimiento\": \"2027-05-10\",\r\n      \"estadoFisico\": \"NUEVO\",\r\n      \"urlFoto\": \"https://imgur.com/ejemplo_arroz.jpg\",\r\n      \"descripcionFoto\": \"Cajas selladas de arroz\"\r\n    },\r\n    {\r\n      \"descripcion\": \"Camperas de abrigo para adulto\",\r\n      \"cantidad\": 15,\r\n      \"idSubcategoria\": 25,\r\n      \"unidadDeMedida\": \"UNIDADES\",\r\n      \"fechaDeVencimiento\": null,\r\n      \"estadoFisico\": \"USADO\",\r\n      \"urlFoto\": null,\r\n      \"descripcionFoto\": null\r\n    },\r\n    {\r\n      \"descripcion\": \"Leche en polvo\",\r\n      \"cantidad\": 10,\r\n      \"idSubcategoria\": 12,\r\n      \"unidadDeMedida\": \"KILOS\",\r\n      \"fechaDeVencimiento\": \"2026-12-31\"\r\n    }\r\n  ]\r\n}",
+                  "raw": "{\r\n    \"descripcion\": \"Donación general para campaña de invierno y comedor\",\r\n    \"idDonanteHumano\": 1,\r\n    \"idDonanteJuridico\": null,\r\n    \"bienes\": [{\r\n        \"descripcion\" : \"Silla\",\r\n        \"cantidad\" : \"7\",\r\n        \"idSubcategoria\" : \"45\",\r\n        \"unidadDeMedida\" : \"UNIDADES\",\r\n        \"fechaDeVencimiento\" : null,\r\n        \"estadoFisico\" : \"NUEVO\",\r\n        \"urlFoto\" : \"https://imgur.com/ejemplo_sillas.jpg\",\r\n        \"descripcionFoto\" : \"Sillas plasticas apilables\"\r\n    },\r\n    {\r\n        \"descripcion\" : \"Silla\",\r\n        \"cantidad\" : \"2\",\r\n        \"idSubcategoria\" : \"45\",\r\n        \"unidadDeMedida\" : \"UNIDADES\",\r\n        \"fechaDeVencimiento\" : null,\r\n        \"estadoFisico\" : \"USADO\",\r\n        \"urlFoto\" : null,\r\n        \"descripcionFoto\" : null\r\n    },\r\n    {\r\n        \"descripcion\" : \"Leche larga vida\",\r\n        \"cantidad\" : \"1\",\r\n        \"idSubcategoria\" : \"2\",\r\n        \"unidadDeMedida\" : \"LITROS\",\r\n        \"fechaDeVencimiento\" : \"2026-04-19\",\r\n        \"estadoFisico\" : null,\r\n        \"urlFoto\" : null,\r\n        \"descripcionFoto\" : null\r\n    }]\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -542,7 +541,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"entidadId\": 1,\r\n    \"subcategoriaId\": 3,\r\n    \"cantidadObjetivo\": 5,\r\n    \"descripcion\": \"Hola123\",\r\n    \"periodo\": \"diario\"\r\n}",
+                  "raw": "{\r\n    \"entidadId\": 1,\r\n    \"subcategoriaId\": 45,\r\n    \"cantidadObjetivo\": 5,\r\n    \"descripcion\": \"Hola123\",\r\n    \"periodo\": \"diario\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -562,10 +561,27 @@
               "response": []
             },
             {
-              "name": "Obtener necesidades por Entidad",
+              "name": "Obtener necesidades por entidad beneficiaria",
               "request": {
                 "method": "GET",
-                "header": []
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias/:id/necesidades",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias",
+                    ":id",
+                    "necesidades"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
               },
               "response": []
             }
@@ -635,7 +651,10 @@
               "name": "Obtener rankings",
               "request": {
                 "method": "GET",
-                "header": []
+                "header": [],
+                "url": {
+                  "raw": ""
+                }
               },
               "response": []
             }
