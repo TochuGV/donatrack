@@ -96,6 +96,35 @@ Para que el administrador pueda asignar donaciones eficientemente a través de l
 
 ---
 
+## Donaciones:
+### Trazabilidad: 
+- Nuestra entidad de dominio DonacionSegmentada posee una lista de RegistroEstadoDonacion, la cual sirve para mantener registro del historial de las donaciones,la cual es una clase que posee el estado de donación (EN_DEPOSITO, ASIGNADA, etc), la fecha en la que dicho estado fue asignado, y la fecha en que dicho estado término, además de una razón de adoptar dichos estados en caso de que la entrega haya fallado. Para consultar el estado actual de una donación, se consulta el último elemento de su lista de Registro de Estados. El primer registro se crea apenas la donación se segmenta, en el estado llamado EN DEPÓSITO. Se creó una máquina de estados para permitir únicamente transiciones válidas entre estados.
+-En los casos donde se quiera cambiar de estado dicha Donación, se llama al método cambiarEstado, el cual setea la fecha de fin de Estado del estado anterior y agrega un nuevo RegistroEstadoDonacion a partir del nuevo estado pasado, el cual pasa a ser el estado actual.
+La trazabilidad se consulta junto con la donación, al hacer una petición de GET de una donación en particular.
+
+## Asignaciones y Algoritmos:
+### Scheduler :
+- La Clase AsignacionesScheduler que es la encargada de realizar el llamado al service de Asignaciones para que ejecute sus algoritmos todos los días a las 3 AM (momentos de poca carga en el sistema), los rankings son guardados en repositorio para que puedan ser consultados por los administradores a la mañana siguiente. También son eliminados los del día anterior.
+  
+## En cuanto a la representación de los algoritmos :
+- Decidimos utilizar entidades de dominio que contengan la lógica de negocio para cada algoritmo individual (compatibilidad semántica, prioridad a sub atendidos) e implementen la interfaz Algoritmo.  Estos algoritmos son inyectados al service de asignación y llamados polimórficamente con el método buscarCandidatos. 
+- Antes de generar los rankings, el service obtiene dinamicamente a traves de los repositorios todas las métricas que llegara a necesitar algún algoritmo en específico para poder funcionar (por ejemplo las donaciones recibidas por cada entidad beneficiaria el último trimestre).
+- Luego, por cada donación cuyo estado sea "EN_DEPOSITO", el service ejecuta todos los algoritmos mediante la llamada polimórfica buscarCandidatos, pasandole a cada algoritmo la donación a evaluar, la lista de necesidades sin satisfacer con misma subcategoría que la donación, y las métricas en caso que los necesite, esto nos va a dejar con una lista de rankings por cada algoritmo.
+-  Luego se verifica cuales son las necesidades que aparecen en todos los rankings, y crea un listado de todas las necesidades que aparecieron en todos los rankings, promediando sus puntajes a lo largo de todos los rankings. Caso contrario, muestra los rankings generados por todos los algoritmos de forma separada.
+## Momento de Obtención de Métricas De Asignación:
+- Al estar realizando la obtención de métricas de asignación desde el service de Asignaciones antes de pasarlas a cada algoritmo, se podría generar el riesgo de que haya problemas de sincronización de datos si, por ejemplo, en ese intervalo al ejecutar un algoritmo se asigna una donación a un ente (o algún otro suceso que pueda modificar las métricas), pero planteamos que ese riesgo se podría minimizar al estar corriendo las asignaciones a altas horas de la tarde, fuera de horario laboral, por lo que sería irrisorio pensar que podría suceder esto. Además, los administradores deberían saber que se corren los algoritmos a esta hora. De esta forma, ganamos eficiencia en nuestras entidades de Algoritmo, además de estar minimizando las responsabilidades delegadas a ellas
+
+## Pregunta de Discusión : Implementación de Tarea Asincrónica de posibles asignaciones frente a generación de posibles asignaciones sincronica:
+### En Tiempo Real:
+- Si el enfoque es en tiempo real, los cambios se realizan de inmediato. A nivel de experiencia de usuario es ideal. 
+- Como desventaja, si hay muchas donaciones para procesar en poco tiempo, puede colapsar el sistema tratando de generar posibles candidatos para las donaciones, introduciendo claros problemas de escalabilidad en nuestro proyecto, además de riesgos de desactualización de información relacionada a las métricas, ya que los algoritmos podrían correrse en horario pico, aumentando el riesgo de que las métricas a utilizar cambien momentos después de obtenerlas. 
+- Debemos pensar también que al hacerlo en horarios de alta frecuencia de usuarios y donaciones, podría suceder que se esté modificando información en nuestra base de datos, accediendo en forma de escritura, mientras los algoritmos necesitan hacerlo por medio de la lectura. Esta espera por bloqueos (locks) entre pedidos al sistema podría generar también esperas mayores a las deseadas, empeorando la UX (user experience).
+### De Forma Asincrónica:
+- Para esas donaciones se pueden visualizar sus posibles candidatos utilizando tareas programadas en segundo plano fuera de horarios pico, se corren algoritmos de manera controlada para asignar los posibles candidatos de las donaciones disponibles, minimizando la carga de nuestro sistema y la posibilidad de obtener métricas desactualizadas. 
+- La complejidad viene a raíz de la programación de estas tareas, ya sea por el control o por los posibles fallos, además de que la generación de rankings no se genera por demanda, sino que hay que esperar a que corran la tarea asincrónica necesaria.
+
+---
+
 # Video explicativo de flujos de n8n
 
 https://drive.google.com/file/d/19osDP4mGGIkkJPW50Q90f8gdXLoqQeK2/view?usp=sharing 
