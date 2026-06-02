@@ -34,12 +34,43 @@ public class CategoriaSeeder implements ApplicationRunner {
   private void cargarCategorias() {
     crearCategoria("Alimentos", TipoDeProducto.PERECIBLE, List.of(
         "Leche", "Arroz", "Fideos secos", "Aceite vegetal",
-        "Legumbres secas", "Harina", "Azucar", "Tomate en lata"
+         "Azucar"
     ));
 
+    crearCategoria("Lacteos", TipoDeProducto.PERECIBLE, List.of(
+        "Leche", "Queso Crema", "Queso", "Dulce de Leche", "Manteca", "Yogurt"
+    ));
+
+    crearCategoria("Harinas", TipoDeProducto.PERECIBLE, List.of(
+        "Fideos secos", "Harina"
+    ));
+
+    crearCategoria("Panificados", TipoDeProducto.PERECIBLE, List.of(
+        "Pan Lactal", "Pan Negro", "Pan Integral", "Galletitas de Agua"
+    ));
+
+    crearCategoria("Enlatados", TipoDeProducto.PERECIBLE, List.of(
+        "Tomate en lata", "Atun en Lata"
+    ));
+
+    crearCategoria("Granos", TipoDeProducto.PERECIBLE, List.of(
+        "Arroz"
+    ));
+
+
     crearCategoria("Vestimenta", TipoDeProducto.UTILIZABLE, List.of(
-        "Camperas de abrigo", "Remeras", "Pantalones",
-        "Ropa infantil", "Calzado", "Medias"
+        "Remeras", "Pantalones", "Ropa infantil"
+    ));
+
+    crearCategoria("Calzado", TipoDeProducto.UTILIZABLE, List.of(
+        "Zapatillas Adulto", "Zapatillas Infatniles", "Botas", "Botines"
+    ));
+
+    crearCategoria("Abrigo", TipoDeProducto.UTILIZABLE, List.of(
+        "Camperas", "Sacos", "Guantes", "Gorros", "Buzos", "Medias"
+    ));
+    crearCategoria("Ropa Interior", TipoDeProducto.UTILIZABLE, List.of(
+        "Ropa Interior Femenina", "Ropa Interior Masculina", "Ropa Interior Infantil"
     ));
 
     crearCategoria("Mobiliario", TipoDeProducto.UTILIZABLE, List.of(
