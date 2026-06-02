@@ -1,3 +1,25 @@
+# Diagrama de clases
+
+## Diagrama de Clases de Donaciones
+<img width="2792" height="1737" alt="diagrama-clases-donaciones" src="https://github.com/user-attachments/assets/d501d4d7-1921-4cba-8d54-1bd31ae818cf" />
+
+---
+
+## Diagrama de Clases de Notificaciones
+<img width="3026" height="727" alt="diagrama-clases-notificaciones" src="https://github.com/user-attachments/assets/ab59aff6-8ca7-483e-b419-6a59f94ba5a4" />
+
+---
+
+## Diagrama de Clases de Incentivos
+<img width="2325" height="1115" alt="diagrama-clases-incentivos" src="https://github.com/user-attachments/assets/2a432614-c0f8-4c5a-b1f6-1fb33ce36368" />
+
+---
+
+# Diagrama de Despliegue
+<img width="1754" height="1932" alt="Driagrama de despliegue  drawio" src="https://github.com/user-attachments/assets/e75ff31b-08ab-440b-befc-3e1337d2cee3" />
+
+---
+
 # Justificaciones de Diseño
 
 ## Necesidades
@@ -71,3 +93,9 @@ Para que el administrador pueda asignar donaciones eficientemente a través de l
 - Se decidió implementar este método, en una consulta que hicimos hace un tiempo nos hicieron la pregunta de cómo podríamos enviar más de una notificación para muchos destinatarios. No es algo que hayamos usado en la integración con los demás microservicios, pero para tenerlo como un método propio para utilizar dentro de Notificaciones, no estaba mal tenerlo a fines de Testing. Su funcionalidad consiste en repetir las veces necesarias el método ‘enviarNotificaciones()’ que contiene un único destinatario.
 ### ¿Qué pasaría si hay que cambiar la implementación real por otra?
 - En este momento, con crear una clase nueva que implemente la interfaz CanalNotificacion y se desarrolle la implementación para ese medio de contacto, alcanza.
+
+---
+
+# Video explicativo de flujos de n8n
+
+https://drive.google.com/file/d/19osDP4mGGIkkJPW50Q90f8gdXLoqQeK2/view?usp=sharing 
