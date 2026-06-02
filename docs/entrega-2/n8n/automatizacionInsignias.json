@@ -3,6 +3,7 @@
   "nodes": [
     {
       "parameters": {
+        "httpMethod": "POST",
         "path": "7d510aaa-0366-4a12-bd25-6e40f9a9609b",
         "options": {}
       },
@@ -23,7 +24,7 @@
             {
               "id": "6c076af0-7fa9-4b7e-8e06-c52fc55eb965",
               "name": "prompt",
-              "value": "=A high-quality 3D digital badge representing the achievement \"{{ $('Webhook').item.json.insignia }}\" for a charity donation platform. The badge should symbolize that the user \"{{ $('Webhook').item.json.descripcion }}\". The design must feel rewarding, warm, and generous, without any text or words inside the image.",
+              "value": "=A high-quality 3D digital badge representing the achievement \"{{ $('Webhook').item.json.body.insignia }}\" for a charity donation platform. The badge should symbolize that the user \"{{ $('Webhook').item.json.body.descripcion }}\". The design must feel rewarding, warm, and generous, without any text or words inside the image.",
               "type": "string"
             }
           ]
@@ -46,7 +47,7 @@
             {
               "id": "8f0f8b6b-ab3b-4e38-ae2d-8ab5872a67ab",
               "name": "post",
-              "value": "={{ $('Webhook').item.json.usuario }} acaba de conseguir la insignia {{ $('Webhook').item.json.insignia }}!!\n\nSumate vos también a transformar realidades. 💙 Ayudanos a seguir construyendo una red más fuerte y transparente junto a UTN Solidaria.\n📍 Conocé más y participá: [Link a DonaTrack]  #DonaTrack #UTNSolidaria #ImpactoPositivo #Solidaridad  \n  \n  ",
+              "value": "={{ $('Webhook').item.json.body.usuario }} acaba de conseguir la insignia {{ $('Webhook').item.json.body.insignia }}!!\n\nSumate vos también a transformar realidades. 💙 Ayudanos a seguir construyendo una red más fuerte y transparente junto a UTN Solidaria.\n📍 Conocé más y participá: [Link a DonaTrack]  #DonaTrack #UTNSolidaria #ImpactoPositivo #Solidaridad  \n  \n  ",
               "type": "string"
             }
           ]
@@ -139,7 +140,7 @@
             },
             {
               "name": "detalle",
-              "value": "=Publicacion del usuario {{ $json.usuario }} creada."
+              "value": "=Publicacion del usuario {{ $('Webhook').item.json.body.usuario }} creada."
             },
             {
               "name": "fecha",
@@ -178,11 +179,11 @@
           "values": [
             {
               "lookupColumn": "usuario",
-              "lookupValue": "={{ $json.usuario }}"
+              "lookupValue": "={{ $json.body.usuario }}"
             },
             {
               "lookupColumn": "insignia",
-              "lookupValue": "={{ $json.insignia }}"
+              "lookupValue": "={{ $json.body.insignia }}"
             }
           ]
         },
@@ -259,9 +260,9 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "usuario": "={{ $('Webhook').item.json.usuario }}",
-            "insignia": "={{ $('Webhook').item.json.insignia }}",
-            "descripcion": "={{ $('Webhook').item.json.descripcion }}",
+            "usuario": "={{ $('Webhook').item.json.body.usuario }}",
+            "insignia": "={{ $('Webhook').item.json.body.insignia }}",
+            "descripcion": "={{ $('Webhook').item.json.body.descripcion }}",
             "fecha": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
           },
           "matchingColumns": [],
@@ -359,7 +360,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://api.cloudflare.com/client/v4/accounts/5ee67959c517997724eebfd9311a84ba/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.0",
+        "url": "=https://api.cloudflare.com/client/v4/accounts/5ee67959c517997724eebfd9311a84ba/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -446,7 +447,7 @@
             },
             {
               "name": "detalle",
-              "value": "=Fallo al actualizar planilla durante publicacion de usuario {{ $json.usuario }}."
+              "value": "=Fallo al actualizar planilla durante una publicacion."
             },
             {
               "name": "fecha",
@@ -478,7 +479,7 @@
             },
             {
               "name": "detalle",
-              "value": "=Fallo al crear publicacion de usuario {{ $json.usuario }}."
+              "value": "=Fallo al crear publicacion de usuario {{ $('Webhook').item.json.body.usuario }}."
             },
             {
               "name": "fecha",
@@ -510,7 +511,7 @@
             },
             {
               "name": "detalle",
-              "value": "=Fallo con la API genAI durante publicacion de usuario {{ $json.usuario }}."
+              "value": "=Fallo con la API genAI durante publicacion de usuario {{ $('Webhook').item.json.body.usuario }}."
             },
             {
               "name": "fecha",
@@ -542,7 +543,7 @@
             },
             {
               "name": "detalle",
-              "value": "=El usuario {{ $('Webhook').item.json.usuario }} ya realizo una publicacion de la insignia {{ $('Webhook').item.json.insignia }}."
+              "value": "=El usuario {{ $('Webhook').item.json.body.usuario }} ya realizo una publicacion de la insignia {{ $('Webhook').item.json.body.insignia }}."
             },
             {
               "name": "fecha",
@@ -562,17 +563,7 @@
       "name": "Callback error - Duplicacion"
     }
   ],
-  "pinData": {
-    "Webhook": [
-      {
-        "json": {
-          "usuario": "Tobias Vallejos",
-          "insignia": "Gran persona",
-          "descripcion": "No hizo mucho la verdad"
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
     "Webhook": {
       "main": [
@@ -714,7 +705,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "e1d2e457-b0ec-4294-8036-760e2c1e763c",
+  "versionId": "53622fdd-1320-4980-a0b1-59ae0c4e9131",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1c9d0d9963cc839132ea52837f09e1c1c1403e3986113c920a001ef34a250bce"
