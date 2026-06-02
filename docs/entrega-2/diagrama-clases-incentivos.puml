@@ -2,13 +2,32 @@
 'https://plantuml.com/class-diagram
 
 class Donante {
+    - tipo: TipoDonante
+    - nombre: String
+    - medioContacto: MedioContacto
     - categoríaActual: Categoria
-    - misionActual: Progreso
+    - progresoActual: Progreso
     - misionesCompletadas: List<MisionCompletada>
 
     + registrarDonacion(donacion: Donacion): void
-    + avanzar(): void
+    + avanzar(): Mision
     + ascenderDeCategoria(): void
+}
+
+class MedioContacto {
+    - tipo: TipoMedioContacto
+    - valor: String
+}
+
+enum TipoMedioContacto {
+    WHATSAPP
+    CORREO
+    SMS
+}
+
+enum TipoDonante {
+    HUMANA
+    JURIDICA
 }
 
 class Donacion {
@@ -97,10 +116,15 @@ class Foto {
     - url: String
 }
 
+Donante --> TipoDonante
+Donante -> MedioContacto
 Donante --> Categoria
 Donante --> Progreso
 Donante -> "*" MisionCompletada
 Donante ..> Donacion
+Donante .> Mision
+
+MedioContacto -> TipoMedioContacto
 
 Mision --> TipoMision
 Mision --> Regla
