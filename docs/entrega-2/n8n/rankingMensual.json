@@ -22,21 +22,6 @@
     },
     {
       "parameters": {
-        "url": "http://localhost:8082/incentivos-service/donantes",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        208,
-        0
-      ],
-      "id": "c6fa81f9-6db9-4def-adf7-de53a0ff243c",
-      "name": "Obtener Donantes-Misiones ultimo mes",
-      "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
         "sortFieldsUi": {
           "sortField": [
             {
@@ -59,7 +44,7 @@
     {
       "parameters": {
         "authentication": "webhook",
-        "content": "=¡Top Donantes del mes! 😁😁\\n\\n\n\n{{ $json.data && $json.data.length > 0 ? $json.data.slice(0, 3).map((d, i) => `${i + 1}º ${d.nombre} - Misiones completadas: ${d.cantidadMisiones}`).join('\\n') : 'No hubo misiones completadas este mes.' }}",
+        "content": "=¡Top Donantes del mes! 😁😁\n\n{{ $json.data && $json.data.length > 0 ? $json.data.slice(0, 3).map((d, i) => `${i + 1}º ${d.nombre} - Misiones completadas: ${d.cantidadMisiones}`).join('\\n') : 'No hubo misiones completadas este mes.' }}",
         "options": {}
       },
       "type": "n8n-nodes-base.discord",
@@ -320,35 +305,6 @@
     },
     {
       "parameters": {
-        "operation": "create",
-        "documentId": {
-          "__rl": true,
-          "value": "1wq1WmE0w9ojpoVj1ZCp05mzPHcWlrcR0qlf97qobifo",
-          "mode": "list",
-          "cachedResultName": "Rankings Mensuales",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wq1WmE0w9ojpoVj1ZCp05mzPHcWlrcR0qlf97qobifo/edit?usp=drivesdk"
-        },
-        "title": "=ranking-{{ $now.toFormat('MM-yyyy') }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [
-        1312,
-        0
-      ],
-      "id": "17d63d60-7ba7-426b-86aa-17eafbd70bca",
-      "name": "Crear planilla del ranking2",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "0dMk6XLLdJQHGUHQ",
-          "name": "Google Sheets account"
-        }
-      },
-      "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
         "jsCode": "return $('Ranking segun misiones').all();"
       },
       "type": "n8n-nodes-base.code",
@@ -420,10 +376,54 @@
       ],
       "id": "36e8697d-2287-4f7f-a5cc-497737ca3596",
       "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "documentId": {
+          "__rl": true,
+          "value": "1wq1WmE0w9ojpoVj1ZCp05mzPHcWlrcR0qlf97qobifo",
+          "mode": "list",
+          "cachedResultName": "Rankings Mensuales",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wq1WmE0w9ojpoVj1ZCp05mzPHcWlrcR0qlf97qobifo/edit?usp=drivesdk"
+        },
+        "title": "=ranking-{{ $now.toFormat('MM-yyyy') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1312,
+        0
+      ],
+      "id": "17d63d60-7ba7-426b-86aa-17eafbd70bca",
+      "name": "Crear planilla del ranking",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0dMk6XLLdJQHGUHQ",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8082/incentivos-service/donantes",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        192,
+        0
+      ],
+      "id": "7e016aa9-537f-40b7-b77c-8b06f0b739bc",
+      "name": "Obtener Donantes-Misiones ultimo mes1",
+      "onError": "continueErrorOutput"
     }
   ],
   "pinData": {
-    "Obtener Donantes-Misiones ultimo mes": [
+    "Obtener Donantes-Misiones ultimo mes1": [
       {
         "json": {
           "id": 1,
@@ -523,6 +523,72 @@
             }
           ]
         }
+      },
+      {
+        "json": {
+          "id": 6,
+          "nombre": "Lucia Fernandez",
+          "misiones": [
+            {
+              "tipo": "INVITAR_AMIGO",
+              "cantidadObjetivo": 1,
+              "fechaCompletada": "2026-05-02",
+              "insignia": "Embajador"
+            },
+            {
+              "tipo": "DONACION_ESPECIAL",
+              "cantidadObjetivo": 1,
+              "fechaCompletada": "2026-05-18",
+              "insignia": "Héroe Local"
+            },
+            {
+              "tipo": "DONACION_EPICA",
+              "cantidadObjetivo": 1,
+              "fechaCompletada": "2026-05-18",
+              "insignia": "Héroe Local"
+            },
+            {
+              "tipo": "DONACION_COOL",
+              "cantidadObjetivo": 1,
+              "fechaCompletada": "2026-05-18",
+              "insignia": "Héroe Local"
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "id": 7,
+          "nombre": "Diego Ramirez",
+          "misiones": [
+            {
+              "tipo": "MONTO_ACUMULADO",
+              "cantidadObjetivo": 15000,
+              "fechaCompletada": "2026-05-22",
+              "insignia": "Gran Filántropo"
+            },
+            {
+              "tipo": "DONACIONES_RECURRENTES",
+              "cantidadObjetivo": 5,
+              "fechaCompletada": "2026-05-25",
+              "insignia": "Corazón de Bronce"
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "id": 8,
+          "nombre": "Sofia Martinez",
+          "misiones": [
+            {
+              "tipo": "DONACIONES_EPICAS",
+              "cantidadObjetivo": 3,
+              "fechaCompletada": "2026-05-28",
+              "insignia": "Colaborador Frecuente"
+            }
+          ]
+        }
       }
     ]
   },
@@ -531,25 +597,7 @@
       "main": [
         [
           {
-            "node": "Obtener Donantes-Misiones ultimo mes",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Obtener Donantes-Misiones ultimo mes": {
-      "main": [
-        [
-          {
-            "node": "Split Out",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Callback error -GetDonantes",
+            "node": "Obtener Donantes-Misiones ultimo mes1",
             "type": "main",
             "index": 0
           }
@@ -560,7 +608,7 @@
       "main": [
         [
           {
-            "node": "Crear planilla del ranking2",
+            "node": "Crear planilla del ranking",
             "type": "main",
             "index": 0
           }
@@ -636,24 +684,6 @@
         ]
       ]
     },
-    "Crear planilla del ranking2": {
-      "main": [
-        [
-          {
-            "node": "Recuperar Datos",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Callback error -Crear ranking",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Recuperar Datos": {
       "main": [
         [
@@ -675,6 +705,42 @@
           }
         ]
       ]
+    },
+    "Crear planilla del ranking": {
+      "main": [
+        [
+          {
+            "node": "Recuperar Datos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error -Crear ranking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Donantes-Misiones ultimo mes1": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error -GetDonantes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -682,7 +748,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "f18a7934-1432-48b6-9df4-504259ac1557",
+  "versionId": "1fe4902c-3fb0-4a60-b827-bfb8336b54ad",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1c9d0d9963cc839132ea52837f09e1c1c1403e3986113c920a001ef34a250bce"
