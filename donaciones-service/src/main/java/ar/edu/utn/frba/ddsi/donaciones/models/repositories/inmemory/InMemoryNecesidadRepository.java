@@ -4,14 +4,13 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.Entid
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIdSecuencial;
+import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
+import java.time.LocalDate;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Repository
 public class InMemoryNecesidadRepository implements NecesidadRepository {
@@ -25,12 +24,8 @@ public class InMemoryNecesidadRepository implements NecesidadRepository {
 
   @Override
   public Optional<Necesidad> findById(Long id) {
-    return necesidades.stream().filter(necesidad -> necesidad.getId().equals(id)).findFirst();
-  }
-
-  @Override
-  public List<Necesidad> buscarNecesidadesActivas(){
-    return necesidades.stream().filter(necesidad -> necesidad.getEstaActiva()).toList();
+    return necesidades.stream().
+        filter(necesidad -> necesidad.getId().equals(id)).findFirst();
   }
 
   @Override
@@ -54,4 +49,23 @@ public class InMemoryNecesidadRepository implements NecesidadRepository {
     );
   }
 
+  @Override
+  public List<Necesidad> getAllFiltered(FiltrosNecesidades filtros) {
+    return necesidades.stream()
+        .filter(n -> filtros.getEsRecurrente() == null || n.esRecurrente().equals(filtros.getEsRecurrente()))
+        .filter(n -> {
+          if (filtros.getEstaSatisfecha() == null || filtros.getCantidadesRecibidas() == null)
+            return true;
+          Integer cantidadRecibida = filtros.getCantidadesRecibidas().getOrDefault(n.getId(), 0);
+          return n.estaSatisfecha(cantidadRecibida).equals(filtros.getEstaSatisfecha());
+        })
+        .filter(n -> filtros.getEstaVencida() == null || n.estaVencida().equals(filtros.getEstaVencida()))
+        .filter(n -> {
+          if (filtros.getFechaFinalizacion() == null) return true;
+          LocalDate fechaFinal = n.getFechaFinal();
+          return fechaFinal != null && fechaFinal.equals(filtros.getFechaFinalizacion());
+        })
+        .filter(n -> filtros.getEntidadId() == null || n.getEntidadBeneficiaria().getId().equals(filtros.getEntidadId()))
+        .toList();
+  }
 }

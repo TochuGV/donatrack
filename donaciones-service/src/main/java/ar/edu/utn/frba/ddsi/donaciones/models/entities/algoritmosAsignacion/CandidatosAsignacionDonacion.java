@@ -1,0 +1,25 @@
+package ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@AllArgsConstructor
+@Getter
+public class CandidatosAsignacionDonacion {
+  @Setter
+  private Long id;
+  @Setter
+  private DonacionSegmentada donacion;
+  private LocalDateTime fechaEjecucion;
+  private List<Ranking> rankings;
+
+  public CandidatosAsignacionDonacion (DonacionSegmentada donacion, List<Ranking> rankings) {
+    this.donacion = donacion;
+    this.fechaEjecucion = LocalDateTime.now();
+    this.rankings = rankings;
+  }
+}

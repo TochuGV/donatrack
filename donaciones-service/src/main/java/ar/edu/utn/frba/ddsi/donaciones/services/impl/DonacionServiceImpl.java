@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
@@ -33,12 +34,14 @@ public class DonacionServiceImpl implements DonacionService {
 
   private final DonacionRepository donacionRepository;
   private final DonacionMapper mapper;
+  private final IncentivosRestClient incentivosRestClient;
   //private final LoteRepository loteRepository;
 
 
-  public DonacionServiceImpl(DonacionRepository donacionRepository, DonacionMapper mapper) {
+  public DonacionServiceImpl(DonacionRepository donacionRepository, DonacionMapper mapper, IncentivosRestClient incentivosRestClient) {
     this.donacionRepository = donacionRepository;
     this.mapper = mapper;
+    this.incentivosRestClient = incentivosRestClient;
     //this.loteRepository = loteRepository;
   }
 
@@ -60,8 +63,14 @@ public class DonacionServiceImpl implements DonacionService {
     EstadoDonacion nuevoEstado = EstadoDonacion.valueOf(request.nuevoEstado());
     donacionModificada.cambiarEstado(nuevoEstado, request.motivo());
     this.donacionRepository.save(donacionModificada);
+
+    if (nuevoEstado == EstadoDonacion.ENTREGADA) {
+      String url = "/donaciones/" + idDonacion.toString();
+      this.incentivosRestClient.enviarDonacion(new NotificacionDonacionDTO(url));
+    }
     return this.mapper.toResponse(donacionModificada);
   }
+
 
   @Override
   public void delete(Long idDonacion) {
@@ -71,7 +80,7 @@ public class DonacionServiceImpl implements DonacionService {
 
   private DonacionSegmentada buscarPorId(Long id) {
     return this.donacionRepository.findById(id)
-        .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna donacion con el ID: " + id));
+            .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna donacion con el ID: " + id));
   }
 
   @Override

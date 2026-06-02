@@ -79,8 +79,10 @@ public class LoteServiceImpl implements LoteService {
   //estos metodos de aca se tendrian que pasar al mapper, el tema es que llaman a distintos services
   private ItemBien construirItemBien (ItemBienDTO itemRequest){
     Subcategoria subcategoria = this.subcategoriaRepository.findById(itemRequest.idSubcategoria()).get();
-    //Categoria categoriaMock = new Categoria("generico", TipoDeProducto.GENERICO, 1L);
-    //Subcategoria subcategoria = new Subcategoria("generica", categoriaMock, 1L);
+    //Categoria categoriaMock = new Categoria("generico", TipoDeProducto.GENERICO);
+    //categoriaMock.setId(0L);
+    //Subcategoria subcategoria = new Subcategoria("generica", categoriaMock);
+    //subcategoria.setId(0L);
     return this.mapper.toItemBien(itemRequest, subcategoria);
   }
 
@@ -93,6 +95,7 @@ public class LoteServiceImpl implements LoteService {
   private void validateCreateRequest(LoteDeDonacionRequest request) {
     if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
     if (request.descripcion() == null || request.descripcion().isBlank()) throw new BusinessException("La razón social es obligatoria");
+    if (request.idDonanteHumano() != null && request.idDonanteJuridico() != null) throw new BusinessException("Solo debe ingresarse un ID de donante.");
     if (request.idDonanteHumano() == null && request.idDonanteJuridico() == null) throw new BusinessException("El ID del donante es obligatorio.");
     if (request.bienes() == null || request.bienes().isEmpty()) throw new BusinessException("Debe proporcionar al menos un item bien.");
   }

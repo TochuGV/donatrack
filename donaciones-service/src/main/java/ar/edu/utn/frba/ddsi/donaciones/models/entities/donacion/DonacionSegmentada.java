@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion;
 
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 
@@ -19,7 +20,7 @@ public class DonacionSegmentada {
   @Setter
   private Long idDonacion;
   private List<ItemBien> bienesAsociados;
-  //private String descripcion;
+
   private Subcategoria subCategoria;
   private Necesidad necesidadAsignada;
 
@@ -27,21 +28,21 @@ public class DonacionSegmentada {
   private LoteDeDonacion loteDonacion;
 
   //bienes ya filtrados por subcategoria
-  public DonacionSegmentada(List<ItemBien> bienes, Subcategoria subCategoria) {
+  public DonacionSegmentada(List<ItemBien> bienes, Subcategoria subCategoria, LoteDeDonacion loteDeDonacion) {
     this.bienesAsociados = bienes;
     this.subCategoria = subCategoria;
-    //this.donante = donante;
+    this.loteDonacion = loteDeDonacion;
     this.historialEstadosDonacion = new ArrayList<>();
     this.historialEstadosDonacion.add(new RegistroEstadoDonacion(
-            EstadoDonacion.EN_DEPOSITO,
-            LocalDateTime.now(),
-            null,
-            "Donación registrada"
+        EstadoDonacion.EN_DEPOSITO,
+        LocalDateTime.now(),
+        null,
+        "Donación registrada"
     ));
   }
 
-  public EntidadBeneficiaria obtenerEntidadAsignada(){
-    if(this.necesidadAsignada != null)
+  public EntidadBeneficiaria obtenerEntidadAsignada() {
+    if (this.necesidadAsignada != null)
       return necesidadAsignada.getEntidadBeneficiaria();
     else
       return null;
@@ -53,25 +54,36 @@ public class DonacionSegmentada {
         .sum();
   }
 
-  public LocalDateTime fechaRegistro(){
+  public LocalDateTime fechaRegistro() {
     return this.loteDonacion.getFechaRegistro();
   }
 
-  public RegistroEstadoDonacion estadoActual(){
+  public RegistroEstadoDonacion estadoActual() {
     return this.getHistorialEstadosDonacion().getLast();
   }
 
   public void cambiarEstado(EstadoDonacion nuevoEstado, String motivo) {
-    RegistroEstadoDonacion estadoActual = historialEstadosDonacion.getLast();
-    estadoActual.setFechaDeFinalizacion(LocalDateTime.now());
+    if(!this.estadoActual().getEstadoDonacion().puedeTransicionarA(nuevoEstado))
+      throw new BusinessException("Transición inválida: No es posible pasar desde " + estadoActual().getEstadoDonacion().name() + " a " + nuevoEstado.name());
+    this.estadoActual().setFechaDeFinalizacion(LocalDateTime.now());
     historialEstadosDonacion.add(new RegistroEstadoDonacion(nuevoEstado, LocalDateTime.now(), null, motivo));
   }
 
-  public UnidadDeMedida obtenerUnidadDeMedida(){
-    return bienesAsociados.getFirst().getUnidadDeMedida();
+  public UnidadDeMedida obtenerUnidadDeMedida() {
+    return subCategoria.getUnidadDeMedida();
   }
 
   public Long obtenerIdDonante() {
     return loteDonacion.obtenerIdDonante();
+  }
+
+  public void asignarA(Necesidad necesidad) {
+    if (!this.getSubCategoria().getId().equals(necesidad.getSubcategoria().getId())) {
+      throw new BusinessException("La subcategoría de la necesidad debe coincidir con la subcategoría de la donación");
+    }
+    this.necesidadAsignada = necesidad;
+    this.cambiarEstado(
+        EstadoDonacion.ASIGNACION_REALIZADA,
+        "Asignación confirmada por el administrador para la necesidad ID: " + necesidad.getId());
   }
 }

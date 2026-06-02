@@ -9,9 +9,9 @@ import com.twilio.rest.api.v2010.account.Message;
 import com.twilio.type.PhoneNumber;
 
 public class SMSReal implements CanalNotificacion {
-  private final String accountSid = "TU_ACCOUNT_SID";   // TODO: mover al .env
-  private final String authToken = "TU_AUTH_TOKEN";     // TODO: mover al .env
-  private final String numeroOrigen = "+14155238886";    // TODO: mover al .env, ¿quiza?
+  private final String accountSid = "***REMOVED***";   // TODO: mover al .env
+  private final String authToken = "***REMOVED***";     // TODO: mover al .env
+  private final String numeroOrigen = "+16573156916";    // TODO: mover al .env, ¿quiza?
 
   public SMSReal() {
     Twilio.init(accountSid, authToken);

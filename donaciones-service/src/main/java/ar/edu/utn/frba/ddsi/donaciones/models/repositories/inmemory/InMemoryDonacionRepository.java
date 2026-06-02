@@ -33,12 +33,10 @@ public class InMemoryDonacionRepository implements DonacionRepository {
 
   @Override
   public DonacionSegmentada save(DonacionSegmentada nuevaDonacionSegmentada){
-    if (nuevaDonacionSegmentada.getIdDonacion() == null) {
+    if (nuevaDonacionSegmentada.getIdDonacion() == null)
       nuevaDonacionSegmentada.setIdDonacion(generadorId.siguiente());
-      donaciones.add(nuevaDonacionSegmentada);
-      return nuevaDonacionSegmentada;
-    }
-    delete(nuevaDonacionSegmentada);
+    else
+      delete(nuevaDonacionSegmentada);
     donaciones.add(nuevaDonacionSegmentada);
     return nuevaDonacionSegmentada;
   }
@@ -58,6 +56,8 @@ public class InMemoryDonacionRepository implements DonacionRepository {
     donaciones.removeIf(d -> d.getIdDonacion().equals(donacionSegmentadaABorrar.getIdDonacion()));
   }
 
+
+
   @Override
   public List<DonacionSegmentada> getAllFiltered(FiltrosDonacion filtros) {
     //paginación en un futuro?
@@ -69,7 +69,7 @@ public class InMemoryDonacionRepository implements DonacionRepository {
         .filter(d -> filtros.getEstadoDonacion() == null ||
             d.estadoActual().getEstadoDonacion() == filtros.getEstadoDonacion())
         .filter(d -> filtros.getIdSubcategoria() == null ||
-            d.getSubCategoria().getIdSubcategoria().equals(filtros.getIdSubcategoria()))
+            d.getSubCategoria().getId().equals(filtros.getIdSubcategoria()))
         // Chequeamos tres cosas: Si el filtro tiene la necesidad, si la donacion tiene necesidad asignada y si la tiene, entonces se aplica el filtro.
         .filter(d -> filtros.getIdNecesidad() == null ||
             (d.getNecesidadAsignada() != null && d.getNecesidadAsignada().getId().equals(filtros.getIdNecesidad())))
@@ -83,6 +83,14 @@ public class InMemoryDonacionRepository implements DonacionRepository {
   }
 
   @Override
+  public Integer cantidadDeBienesAsignadosANecesidad(Long idNecesidad){
+    FiltrosDonacion filtroNecesidad = new FiltrosDonacion();
+    filtroNecesidad.setIdNecesidad(idNecesidad);
+    List<DonacionSegmentada> donaciones = this.getAllFiltered(filtroNecesidad);
+    return donaciones.stream().mapToInt(DonacionSegmentada::obtenerCantidadTotal).sum();
+
+  }
+  @Override
   public Integer contarDonacionesSegun(Long idEntidad, Long idNecesidad, EstadoDonacion estado, LocalDate desde) {
     FiltrosDonacion filtroEntidad = new FiltrosDonacion();
     filtroEntidad.setIdEntidad(idEntidad);
@@ -92,7 +100,4 @@ public class InMemoryDonacionRepository implements DonacionRepository {
     List<DonacionSegmentada> donaciones = this.getAllFiltered(filtroEntidad);
     return donaciones.size();
   }
-
-
 }
-

@@ -1,15 +1,20 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.CategoriaEntidadDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponseDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.MedioContactoEntidadDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.SubcategoriaEntidadDTO;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Pais;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,15 +63,38 @@ public class EntidadBeneficiariaMapper {
     );
   }
 
-  public MedioContacto toEntity(MedioContactoDTO request) {
+  public MedioContacto toEntity(MedioContactoEntidadDTO request) {
     return new MedioContacto(
         request.valor(),
         TipoMedioContacto.valueOf(request.tipo().toUpperCase()),
-        false
+        request.esPreferido()
     );
   }
 
   private Direccion toDireccion(DireccionDTO dto) {
     return new Direccion(dto.pais(), dto.provincia(), dto.ciudad(), dto.calle(), dto.altura(), dto.piso(), dto.departamento(), dto.codigoPostal());
+  }
+
+  public NecesidadEntidadResponseDTO toResponse(Necesidad necesidad) {
+    return new NecesidadEntidadResponseDTO(
+        necesidad.getCantidadObjetivo(),
+        toResponse(necesidad.getSubcategoria()),
+        necesidad.getDescripcion(),
+        necesidad.getPeriodo().toString()
+    );
+  }
+
+  public SubcategoriaEntidadDTO toResponse(Subcategoria subcategoria) {
+    return new SubcategoriaEntidadDTO(
+        subcategoria.getNombre(),
+        toResponse(subcategoria.getCategoria())
+    );
+  }
+
+  public CategoriaEntidadDTO toResponse(Categoria categoria) {
+    return new CategoriaEntidadDTO(
+        categoria.getNombre(),
+        categoria.getTipoDeProducto().toString()
+    );
   }
 }

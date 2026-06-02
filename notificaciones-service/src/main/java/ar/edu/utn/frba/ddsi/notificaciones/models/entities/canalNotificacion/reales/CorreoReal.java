@@ -10,8 +10,8 @@ import com.sendgrid.helpers.mail.objects.Email;
 import java.io.IOException;
 
 public class CorreoReal implements CanalNotificacion {
-  private final String apiKey = "TU_SENDGRID_API_KEY";         // TODO: mover al .env
-  private final String emailOrigen = "no-reply@donatrack.com"; // TODO: mover al .env, ¿quiza?
+  private final String apiKey = "***REMOVED***";
+  private final String emailOrigen = "walterhugoelperro@gmail.com"; // TODO: mover al .env, ¿quiza?
 
   @Override
   public ResultadoEnvio contactar(Notificacion notificacion){

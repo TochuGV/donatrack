@@ -9,6 +9,7 @@ public record LoteDeDonacionRequest(
   @NotBlank(message = "Se debe especificar una descripcion")
   String descripcion,
 
+  
   Long idDonanteHumano,
   Long idDonanteJuridico,
 

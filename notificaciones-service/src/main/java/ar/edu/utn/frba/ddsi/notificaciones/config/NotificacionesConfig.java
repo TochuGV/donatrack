@@ -13,13 +13,13 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class NotificacionesConfig {
-  @Value("{notificaciones.proveedor.whatsapp:mock}")
+  @Value("${notificaciones.proveedor.whatsapp:mock}")
   private String proveedorWhatsApp;
 
-  @Value("{notificaciones.proveedor.correo:mock}")
+  @Value("${notificaciones.proveedor.correo:mock}")
   private String proveedorCorreo;
 
-  @Value("{notificaciones.proveedor.sms:mock}")
+  @Value("${notificaciones.proveedor.sms:mock}")
   private String proveedorSMS;
 
   @Bean

@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponseDTO;
@@ -8,12 +10,17 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaJuridicaMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.publishers.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
+import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,10 +28,16 @@ import java.util.Optional;
 public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   private final PersonaJuridicaRepository repository;
   private final PersonaJuridicaMapper mapper;
+  private final DonacionRepository donacionRepository;
+  private final DonacionesEventPublisher publisher;
+  private final IncentivosRestClient client;
 
-  public PersonaJuridicaServiceImpl(PersonaJuridicaRepository repository, PersonaJuridicaMapper mapper) {
+  public PersonaJuridicaServiceImpl(PersonaJuridicaRepository repository, PersonaJuridicaMapper mapper, DonacionRepository donacionRepository, DonacionesEventPublisher publisher, IncentivosRestClient client) {
     this.repository = repository;
     this.mapper = mapper;
+    this.donacionRepository = donacionRepository;
+    this.publisher = publisher;
+    this.client = client;
   }
 
   @Override
@@ -42,7 +55,9 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     this.validateCreateRequest(request);
     PersonaJuridica persona = this.mapper.toEntity(request);
     this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
-    return this.mapper.toResponse(this.repository.save(persona));
+    PersonaJuridicaResponseDTO responseJuridica = this.mapper.toResponse(this.repository.save(persona));
+    client.enviarDonante(new ReferenciaExternaRequestDTO(responseJuridica.id(), "JURIDICA"));
+    return responseJuridica;
   }
 
   @Override
@@ -81,6 +96,30 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   public void delete(Long id){
     PersonaJuridica persona = this.buscarPorId(id);
     this.repository.delete(persona);
+  }
+
+  @Override
+  public void notificarDonantesInactivos() {
+    /*FiltrosDonacion donacionesRecientesDeDonante = new FiltrosDonacion();
+    donacionesRecientesDeDonante.setDesde(LocalDate.now().minusDays(20));
+    List<PersonaJuridica>donantes = this.repository.findAll();
+    for(PersonaJuridica donante : donantes){
+      donacionesRecientesDeDonante.setIdDonante(donante.getId());
+      List<DonacionSegmentada> donacionesRecientes = this.donacionRepository.getAllFiltered(donacionesRecientesDeDonante);
+      if(donacionesRecientes.isEmpty()){
+        this.publisher.publicarNotificacionUsuarioInactivo(donante);
+      }
+    }*/
+    FiltrosDonacion filtroUltimos20Dias = new FiltrosDonacion();
+    filtroUltimos20Dias.setDesde(LocalDate.now().minusDays(20));
+    this.repository.findAll().stream()
+        .filter(donante -> {
+
+          filtroUltimos20Dias.setIdDonante(donante.getId());
+
+          return this.donacionRepository.getAllFiltered(filtroUltimos20Dias).isEmpty();
+        })
+        .forEach(donante -> this.publisher.publicarNotificacionUsuarioInactivo(donante));
   }
 
   private PersonaJuridica buscarPorId(Long id) {

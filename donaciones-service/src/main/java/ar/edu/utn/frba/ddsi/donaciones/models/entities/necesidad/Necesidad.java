@@ -1,44 +1,57 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad;
 
-
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import javax.swing.text.StyledEditorKit;
+import java.time.LocalDate;
 
 @Getter
-@NoArgsConstructor
-@AllArgsConstructor
 public class Necesidad {
   @Setter
   private Long id;
-  private Subcategoria subCategoria;
+  private final Subcategoria subcategoria;
   private String descripcion;
   private Periodo periodo;
-  //se pone en false una vez que se cumple la necesidad
-  private Boolean estaActiva = true;
   private Integer cantidadObjetivo;
-  private EntidadBeneficiaria entidadBeneficiaria;
+  private final EntidadBeneficiaria entidadBeneficiaria;
+  @Setter
+  private LocalDate fechaInicio;
+  @Setter
+  private LocalDate fechaFinal;
+
+  public Necesidad(Subcategoria subcategoria, String descripcion, Periodo periodo, Integer cantidadObjetivo, EntidadBeneficiaria entidadBeneficiaria) {
+    this.subcategoria = subcategoria;
+    this.descripcion = descripcion;
+    this.periodo = periodo;
+    this.cantidadObjetivo = cantidadObjetivo;
+    this.entidadBeneficiaria = entidadBeneficiaria;
+    this.fechaInicio = LocalDate.now();
+    this.fechaFinal = periodo == null ? null : this.calcularFechaFinal();
+  }
+
+  public LocalDate calcularFechaFinal() {
+    return this.periodo.sumarPeriodo(this.getFechaInicio());
+  }
+    
+
+  public Boolean estaActiva(Integer cantidadRecibida) {
+    return !this.estaSatisfecha(cantidadRecibida) && !this.estaVencida();
+  }
 
   public Boolean esRecurrente() {
     return this.periodo != null;
   }
 
   public Boolean estaSatisfecha(Integer cantidadRecibida) {
-    if (cantidadRecibida == null || cantidadObjetivo == null) {
+    if (cantidadRecibida == null || cantidadObjetivo == null)
       throw new IllegalStateException("La necesidad no está correctamente inicializada");
-    }
-    return cantidadRecibida >= cantidadObjetivo;
+
+    return cantidadRecibida >= this.cantidadObjetivo;
   }
 
-  public void completada() {
-    this.estaActiva = false;
-  }
 
   public void cambiarDescripcion(String descripcion) {
     this.descripcion = descripcion;
@@ -46,10 +59,17 @@ public class Necesidad {
 
   public void cambiarPeriodo(Periodo periodo) {
     this.periodo = periodo;
+    this.setFechaFinal(calcularFechaFinal());
   }
 
   public void cambiarCantidadObjetivo(Integer cantidadObjetivo) {
     this.cantidadObjetivo = cantidadObjetivo;
   }
 
+  public Boolean estaVencida() {
+    LocalDate fechaFinalizacion = this.calcularFechaFinal();
+    if (fechaFinalizacion == null)
+      return false;
+    return LocalDate.now().isAfter(fechaFinalizacion);
+  }
 }

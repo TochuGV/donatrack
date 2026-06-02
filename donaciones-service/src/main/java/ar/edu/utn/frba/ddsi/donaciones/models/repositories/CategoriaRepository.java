@@ -5,5 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categ
 import java.util.Optional;
 
 public interface CategoriaRepository {
-  public Optional<Categoria> findById(Long idCategoriaBuscada);
+  Optional<Categoria> findById(Long idCategoriaBuscada);
+  Categoria save(Categoria categoria);
+  Integer contarCategorias();
 }

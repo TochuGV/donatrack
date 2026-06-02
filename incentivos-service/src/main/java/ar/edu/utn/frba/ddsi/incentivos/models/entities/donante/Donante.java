@@ -2,47 +2,74 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities.donante;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
-public class Donante {
-  private Categoria categoriaActual;
-  private Progreso misionActual;
-  private final List<Insignia> insignias = new ArrayList<>();
 
-  public Donante(Categoria categoriaInicial) {
+@Getter
+public class Donante {
+  @Setter
+  private Long id;                        // ID DENTRO DEL REPO DE DONANTES EN INCENTIVOS
+  @Setter
+  private ReferenciaExterna referencia;   // ID DENTRO DEL REPO DE DONANTES EN DONACIONES, JUNTO CON EL TIPO DE PERSONA
+  private String nombre;
+  private MedioContacto medioContacto;
+  private Categoria categoriaActual;
+  private Progreso progresoActual;
+  @Getter(AccessLevel.NONE)
+  private final List<MisionCompletada> misionesCompletadas = new ArrayList<>();
+
+  public Donante(ReferenciaExterna referenciaExterna, String nombre, MedioContacto medioContacto, Categoria categoriaInicial) {
+    this.referencia = referenciaExterna;
+    this.nombre = nombre;
+    this.medioContacto = medioContacto;
     this.categoriaActual = categoriaInicial;
-    this.misionActual = new Progreso(categoriaInicial.obtenerPrimeraMision());
+    this.progresoActual = new Progreso(categoriaInicial.obtenerPrimeraMision());
   }
 
   public void registrarDonacion(Donacion donacion) {
-    if (misionActual != null && misionActual.getMisionAsociada() != null) {
-      Integer nuevoProgreso = misionActual.getMisionAsociada().getRegla().procesar(donacion, misionActual.getCantidadActual());
-      misionActual.setCantidadActual(nuevoProgreso);
-      if(misionActual.completado()) this.avanzar();
+    if (progresoActual != null && progresoActual.getMisionAsociada() != null) {
+      Integer nuevoProgreso = progresoActual.getMisionAsociada().getRegla().procesar(donacion, progresoActual.getCantidadActual());
+      progresoActual.setCantidadActual(nuevoProgreso);
     }
   }
 
-  public void avanzar() {
-    Insignia insigniaGanada = misionActual.getMisionAsociada().getInsignia();
-    if (insigniaGanada != null) this.insignias.add(insigniaGanada);
-    Mision siguienteMision = categoriaActual.obtenerSiguienteMision(misionActual.getMisionAsociada()); // TODO: Acá queda medio raro el parámetro.
+  public Mision avanzar() {
+    Mision misionCompletada = progresoActual.getMisionAsociada();
+    if (misionCompletada != null) this.misionesCompletadas.add(new MisionCompletada(misionCompletada, LocalDate.now()));
+    Mision siguienteMision = categoriaActual.obtenerSiguienteMision(progresoActual.getMisionAsociada());
     if (siguienteMision != null) {
-      this.misionActual = new Progreso(siguienteMision);
+      this.progresoActual = new Progreso(siguienteMision);
     } else {
       this.ascenderDeCategoria();
     }
+    return misionCompletada;
   }
 
   public void ascenderDeCategoria() {
     if (categoriaActual.tieneSiguiente()) {
       this.categoriaActual = categoriaActual.getSiguienteCategoria();
-      this.misionActual = new Progreso(categoriaActual.obtenerPrimeraMision());
+      this.progresoActual = new Progreso(categoriaActual.obtenerPrimeraMision());
     } else {
-      this.misionActual = null;
+      this.progresoActual = null;
     }
+  }
+
+  public List<MisionCompletada> obtenerMisionesCompletadas() {
+    return Collections.unmodifiableList(this.misionesCompletadas);
+  }
+
+  public List<Insignia> obtenerInsignias() {
+    return this.misionesCompletadas.stream().map(MisionCompletada::getMision).map(Mision::getInsignia).toList();
   }
 }
