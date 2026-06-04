@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.reales;
 
+import ar.edu.utn.frba.ddsi.notificaciones.config.SendGridProperties;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.CanalNotificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.ResultadoEnvio;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
@@ -10,13 +11,19 @@ import com.sendgrid.helpers.mail.objects.Email;
 import java.io.IOException;
 
 public class CorreoReal implements CanalNotificacion {
-  private final String apiKey = "***REMOVED***";
-  private final String emailOrigen = "walterhugoelperro@gmail.com"; // TODO: mover al .env, ¿quiza?
+  private final SendGridProperties sendGridProperties;
+
+  public CorreoReal(SendGridProperties sendGridProperties) {
+    this.sendGridProperties = sendGridProperties;
+  }
 
   @Override
   public ResultadoEnvio contactar(Notificacion notificacion){
     try {
-      Email from = new Email(emailOrigen);
+      Email from = new Email(sendGridProperties.getEmailOrigen());
+
+      System.out.println(sendGridProperties.getApiKey());
+      System.out.println(sendGridProperties.getEmailOrigen());
 
       Email to = new Email(notificacion.getDestinatario().getMedioContacto().getValor());
 
@@ -25,7 +32,7 @@ public class CorreoReal implements CanalNotificacion {
 
       Mail mail = new Mail(from, asunto, to, content);
 
-      SendGrid sg = new SendGrid(apiKey);
+      SendGrid sg = new SendGrid(sendGridProperties.getApiKey());
       Request request = new Request();
 
       request.setMethod(Method.POST);
