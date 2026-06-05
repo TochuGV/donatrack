@@ -127,7 +127,7 @@ La trazabilidad se consulta junto con la donación, al hacer una petición de GE
 
 # Video explicativo de flujos de n8n
 
-https://drive.google.com/file/d/19osDP4mGGIkkJPW50Q90f8gdXLoqQeK2/view?usp=sharing 
+https://drive.google.com/file/d/104U6X2VPfsYdbLP_UrzGt8kTkgKvgsFq/view
 
 # Video explicativo del flujo de notificaciones
 
