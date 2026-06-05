@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.reales;
 
+import ar.edu.utn.frba.ddsi.notificaciones.config.TwilioProperties;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.CanalNotificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.ResultadoEnvio;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
@@ -9,19 +10,18 @@ import com.twilio.rest.api.v2010.account.Message;
 import com.twilio.type.PhoneNumber;
 
 public class SMSReal implements CanalNotificacion {
-  private final String accountSid = "***REMOVED***";   // TODO: mover al .env
-  private final String authToken = "***REMOVED***";     // TODO: mover al .env
-  private final String numeroOrigen = "+16573156916";    // TODO: mover al .env, ¿quiza?
+  private final TwilioProperties twilioProperties;
 
-  public SMSReal() {
-    Twilio.init(accountSid, authToken);
+  public SMSReal(TwilioProperties twilioProperties) {
+    this.twilioProperties = twilioProperties;
+    Twilio.init(twilioProperties.getAccountSid(), twilioProperties.getAuthToken());
   }
 
   @Override
   public ResultadoEnvio contactar(Notificacion notificacion) {
     try {
       PhoneNumber to = new PhoneNumber(notificacion.getDestinatario().getMedioContacto().getValor());
-      PhoneNumber from = new PhoneNumber(numeroOrigen);
+      PhoneNumber from = new PhoneNumber(twilioProperties.getPhoneNumberSms());
       Message message = Message.creator(to, from, notificacion.getMensaje()).create();
 
       if (message.getSid() != null) {

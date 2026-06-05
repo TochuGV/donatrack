@@ -22,21 +22,29 @@ public class NotificacionesConfig {
   @Value("${notificaciones.proveedor.sms:mock}")
   private String proveedorSMS;
 
+  private final TwilioProperties twilioProperties;
+  private final SendGridProperties sendGridProperties;
+
+  public NotificacionesConfig(TwilioProperties twilioProperties, SendGridProperties sendGridProperties) {
+    this.twilioProperties = twilioProperties;
+    this.sendGridProperties = sendGridProperties;
+  }
+
   @Bean
   public CanalNotificacion canalWhatsApp() {
-    if ("real".equalsIgnoreCase(proveedorWhatsApp)) return new WhatsAppReal();
+    if ("real".equalsIgnoreCase(proveedorWhatsApp)) return new WhatsAppReal(twilioProperties);
     return new WhatsAppMock();
   }
 
   @Bean
   public CanalNotificacion canalCorreo() {
-    if ("real".equalsIgnoreCase(proveedorCorreo)) return new CorreoReal();
+    if ("real".equalsIgnoreCase(proveedorCorreo)) return new CorreoReal(sendGridProperties);
     return new CorreoMock();
   }
 
   @Bean
   public CanalNotificacion canalSMS() {
-    if ("real".equalsIgnoreCase(proveedorSMS)) return new SMSReal();
+    if ("real".equalsIgnoreCase(proveedorSMS)) return new SMSReal(twilioProperties);
     return new SMSMock();
   }
 }
