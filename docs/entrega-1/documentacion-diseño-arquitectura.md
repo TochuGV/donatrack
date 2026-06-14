@@ -26,7 +26,7 @@ https://www.youtube.com/watch?v=3FF9xIjXhUc
 
 ### Diagrama de Clases de Donaciones  
   
-<img width="2061" height="985" alt="Diagrama de Clases de Donaciones" src="" />
+<img width="2061" height="985" alt="Diagrama de Clases de Donaciones" src="https://github.com/user-attachments/assets/efb9480c-3e74-497f-9d43-53afd4acc97c" />
 
 #### Persona donante
 - Al solo haber personas jurídicas y humanas, no nos interesa agregar otro tipo de persona, es decir, somos conscientes de que no podemos crear un nuevo tipo de persona en tiempo de ejecución, pero esto nunca pasaría, ya que no existen más tipos.
