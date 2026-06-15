@@ -2,9 +2,7 @@
 'https://plantuml.com/class-diagram
 
 class Notificador {
-    - canalWhatsApp: CanalNotificacion
-    - canalCorreo: CanalNotificacion
-    - canalSMS: CanalNotificacion
+    - canales: List<CanalNotificacion>
 
     + enviarNotificacion(destinatario: Destinatario, mensaje: String): Notificacion
     + enviarNotificaciones(destinatarios: List<Destinatario>, mensaje: String): List<Notificacion>
@@ -57,30 +55,55 @@ enum TipoMedioContacto {
 
 interface CanalNotificacion {
     + contactar(notificacion: Notificacion): ResultadoEnvio
+    + obtenerTipoMedioContacto(): TipoMedioContacto
 }
 
-class WhatsAppReal {
-    + contactar(notificacion: Notificacion): ResultadoEnvio
+class MockConnector {
+    + simularEnvio(notificacion: Notificacion): String
 }
 
-class WhatsAppMock {
-    + contactar(notificacion: Notificacion): ResultadoEnvio
+class TwilioConnector {
+    + enviarMensaje(destino: String, origen: String, mensaje: String): void
 }
 
-class SMSReal {
-    + contactar(notificacion: Notificacion): ResultadoEnvio
+class SendGridConnector {
+    + enviarCorreoElectronico(destino: String, mensaje: String): void
 }
 
-class SMSMock {
+class TwilioWhatsAppAdapter {
+    - adaptee: TwilioConnector
     + contactar(notificacion: Notificacion): ResultadoEnvio
+    + obtenerTipoMedioContacto(): TipoMedioContacto
 }
 
-class CorreoReal {
+class TwilioSMSAdapter {
+    - adaptee: TwilioConnector
     + contactar(notificacion: Notificacion): ResultadoEnvio
+    + obtenerTipoMedioContacto(): TipoMedioContacto
 }
 
-class CorreoMock {
+class SendGridCorreoAdapter {
+    - adaptee: SendGridConnector
     + contactar(notificacion: Notificacion): ResultadoEnvio
+    + obtenerTipoMedioContacto(): TipoMedioContacto
+}
+
+class MockWhatsAppAdapter {
+    - adaptee: MockConnector
+    + contactar(notificacion: Notificacion): ResultadoEnvio
+    + obtenerTipoMedioContacto(): TipoMedioContacto
+}
+
+class MockSMSAdapter {
+    - adaptee: MockConnector
+    + contactar(notificacion: Notificacion): ResultadoEnvio
+    + obtenerTipoMedioContacto(): TipoMedioContacto
+}
+
+class MockCorreoAdapter {
+    - adaptee: MockConnector
+    + contactar(notificacion: Notificacion): ResultadoEnvio
+    + obtenerTipoMedioContacto(): TipoMedioContacto
 }
 
 record ResultadoEnvio {
@@ -108,11 +131,21 @@ RegistroEstadoNotificacion -> EstadoNotificacion
 CanalNotificacion ..> Notificacion
 CanalNotificacion .> ResultadoEnvio
 
-WhatsAppReal ..|> CanalNotificacion
-WhatsAppMock ..|> CanalNotificacion
-SMSReal ..|> CanalNotificacion
-SMSMock ..|> CanalNotificacion
-CorreoReal ..|> CanalNotificacion
-CorreoMock ..|> CanalNotificacion
+TwilioWhatsAppAdapter ..|> CanalNotificacion
+TwilioSMSAdapter ..|> CanalNotificacion
+SendGridCorreoAdapter ..|> CanalNotificacion
+MockWhatsAppAdapter ..|> CanalNotificacion
+MockSMSAdapter ..|> CanalNotificacion
+MockCorreoAdapter ..|> CanalNotificacion
+
+
+MockConnector <-- MockWhatsAppAdapter
+MockConnector <-- MockSMSAdapter
+MockConnector <-- MockCorreoAdapter
+
+TwilioConnector <-- TwilioWhatsAppAdapter
+TwilioConnector <-- TwilioSMSAdapter
+
+SendGridConnector <-- SendGridCorreoAdapter
 
 @enduml
