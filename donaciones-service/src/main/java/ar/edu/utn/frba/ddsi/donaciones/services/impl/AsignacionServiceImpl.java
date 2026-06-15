@@ -1,9 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 
-import ar.edu.utn.frba.ddsi.common.events.NotificacionEvent;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.PuntajeNecesidadDTO;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.AsignacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.Algoritmo;
@@ -34,16 +33,11 @@ import java.util.Collections;
 
 import org.springframework.stereotype.Service;
 
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
-
-import static java.util.stream.Collectors.toList;
 
 @Service
 public class AsignacionServiceImpl implements AsignacionService {
@@ -198,6 +192,12 @@ public class AsignacionServiceImpl implements AsignacionService {
     }
 
     this.asignacionRepository.deleteByIdDonacion(idDonacion);
+  }
+
+  @Override
+  public PuntajeNecesidadDTO obtenerPuestoCandidatoPorDonacion(Long idDonacion, String algoritmo, Integer puesto) {
+   PuntuacionNecesidad puntuacionNecesidad = this.asignacionRepository.findByPuestoCandidatoDonacion(idDonacion, algoritmo, puesto).get();
+   return this.mapper.puntuacionToDTO(puntuacionNecesidad);
   }
 }
 

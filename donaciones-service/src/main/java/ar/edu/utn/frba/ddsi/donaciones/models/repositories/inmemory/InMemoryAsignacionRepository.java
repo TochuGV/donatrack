@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories.inmemory;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.CandidatosAsignacionDonacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.PuntuacionNecesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.AsignacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIdSecuencial;
 import org.springframework.stereotype.Repository;
@@ -22,6 +22,14 @@ public class InMemoryAsignacionRepository implements AsignacionRepository {
   @Override
   public Optional<CandidatosAsignacionDonacion> findByIdDonacion(Long idDonacionBuscada){
     return this.rankings.stream().filter(candidatos -> candidatos.getDonacion().getIdDonacion().equals(idDonacionBuscada)).findFirst();
+  }
+
+  @Override
+  public Optional<PuntuacionNecesidad> findByPuestoCandidatoDonacion(Long idDonacionBuscada, String algoritmo, Integer puesto) {
+    return this.findByIdDonacion(idDonacionBuscada).get().getRankings()
+        .stream().filter(ranking -> ranking.origen().equals(algoritmo))
+        .findFirst()
+        .map(ranking -> ranking.obtenerPorPuesto(puesto));
   }
 
   @Override

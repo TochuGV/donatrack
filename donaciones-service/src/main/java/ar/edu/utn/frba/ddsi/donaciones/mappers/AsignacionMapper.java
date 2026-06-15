@@ -33,11 +33,12 @@ public class AsignacionMapper {
     );
   }
 
-  private PuntajeNecesidadDTO puntuacionToDTO(PuntuacionNecesidad puntuacion) {
+  public PuntajeNecesidadDTO puntuacionToDTO(PuntuacionNecesidad puntuacion) {
     return new PuntajeNecesidadDTO(
         puntuacion.necesidad().getId(),
         puntuacion.necesidad().getEntidadBeneficiaria().getRazonSocial(),
-        puntuacion.puntaje()
+        puntuacion.puntaje(),
+        puntuacion.puesto()
     );
   }
 }

@@ -57,7 +57,7 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
     this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
     PersonaHumanaResponseDTO responseHumana = this.mapper.toResponse(this.repository.save(persona));
     System.out.println("ID A ENVIAR DE DONANTE HUMANO :" + responseHumana.id().toString());
-    client.enviarDonante(new ReferenciaExternaRequestDTO(responseHumana.id(), "HUMANA"));
+    //client.enviarDonante(new ReferenciaExternaRequestDTO(responseHumana.id(), "HUMANA"));
     return responseHumana;
   }
 

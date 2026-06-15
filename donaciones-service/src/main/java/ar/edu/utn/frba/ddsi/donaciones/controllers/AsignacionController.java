@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.CandidatosAsignacionDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.PuntajeNecesidadDTO;
 import ar.edu.utn.frba.ddsi.donaciones.services.AsignacionService;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -20,6 +20,11 @@ public class AsignacionController {
   @GetMapping("/rankings")
   public List<CandidatosAsignacionResponse> obtenerRankingsDelDia() {
     return this.asignacionService.obtenerRankingsDelDia();
+  }
+
+  @GetMapping("/rankings/{id}")
+  public PuntajeNecesidadDTO obtenerPuestoPorAlgoritmo (@PathVariable Long id, @RequestParam String algoritmoOrigen, @RequestParam Integer puesto) {
+    return this.asignacionService.obtenerPuestoCandidatoPorDonacion(id, algoritmoOrigen, puesto);
   }
 
   @PostMapping("/rankings")

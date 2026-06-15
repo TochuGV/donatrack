@@ -4,10 +4,13 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import java.util.Objects;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.Setter;
 
 public final class PuntuacionNecesidad {
   private final Necesidad necesidad;
   private final Double puntaje;
+  @Setter
+  private Integer puesto;
 
   public PuntuacionNecesidad(
       Necesidad necesidad,
@@ -24,6 +27,8 @@ public final class PuntuacionNecesidad {
   public Double puntaje() {
     return puntaje;
   }
+
+  public Integer puesto() { return  puesto; }
 
   @Override
   public boolean equals(Object obj) {

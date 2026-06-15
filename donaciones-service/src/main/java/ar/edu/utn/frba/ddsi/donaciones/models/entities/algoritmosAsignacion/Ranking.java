@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
+import lombok.Getter;
 
 import java.util.List;
 import java.util.Objects;
@@ -15,6 +16,9 @@ public final class Ranking {
   ) {
     this.origen = origen;
     this.candidatos = candidatos;
+    for (int i = 0; i < this.candidatos.size(); i++) {
+      this.candidatos.get(i).setPuesto(i + 1);
+    }
   }
 
   public String origen() {
@@ -23,6 +27,13 @@ public final class Ranking {
 
   public List<PuntuacionNecesidad> candidatos() {
     return candidatos;
+  }
+
+  public PuntuacionNecesidad obtenerPorPuesto(Integer puesto) {
+    return this.candidatos().stream()
+        .filter(candidato -> candidato.puesto().equals(puesto))
+        .findFirst()
+        .orElseThrow(() -> new IllegalArgumentException("El puesto " + puesto + " no existe en este ranking."));
   }
 
   @Override
