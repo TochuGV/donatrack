@@ -13,9 +13,7 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class Notificador {
-  private final CanalNotificacion canalWhatsApp;
-  private final CanalNotificacion canalCorreo;
-  private final CanalNotificacion canalSMS;
+  private final List<CanalNotificacion> canales;
 
   public Notificacion enviarNotificacion(Destinatario destinatario, String mensaje) {
     Notificacion notificacion = new Notificacion(destinatario, mensaje);
@@ -46,12 +44,10 @@ public class Notificador {
   }
 
   private CanalNotificacion obtenerCanalNotificacion(TipoMedioContacto tipo) {
-    return switch (tipo) {
-      case WHATSAPP -> this.canalWhatsApp;
-      case CORREO -> this.canalCorreo;
-      case SMS -> this.canalSMS;
-      default -> throw new IllegalArgumentException("Tipo de medio de contacto desconocido: " + tipo);
-    };
+    return canales.stream()
+      .filter(canal -> canal.obtenerTipoMedioContacto() == tipo)
+      .findFirst()
+      .orElseThrow(() -> new IllegalArgumentException("No hay un adaptador configurado para: " + tipo));
   }
 
   private void procesarResultado(Notificacion notificacion, ResultadoEnvio resultado) {
