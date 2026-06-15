@@ -25,6 +25,7 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 import static java.util.stream.Collectors.toList;
 
@@ -55,6 +56,7 @@ public class DonacionServiceImpl implements DonacionService {
     return this.mapper.toResponse(this.buscarPorId(idDonacion));
   }
 
+  @Transactional
   @Override
   public DonacionResponse cambiarEstadoDonacionPorId(Long idDonacion, CambiarEstadoDonacionRequest request) {
     this.validateUpdateRequest(request);

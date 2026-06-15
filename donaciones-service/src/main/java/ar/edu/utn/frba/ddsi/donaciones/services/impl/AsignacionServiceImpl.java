@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.AsignacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.Algoritmo;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.CandidatosAsignacionDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.Matchmaker;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.MetricasAsignacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.PuntuacionNecesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.Ranking;
@@ -53,14 +54,15 @@ public class AsignacionServiceImpl implements AsignacionService {
   private final AsignacionRepository asignacionRepository;
   private final DonacionesEventPublisher donacionesEventPublisher;
   private final AsignacionMapper mapper;
-
-  public AsignacionServiceImpl(DonacionRepository donacionRepository, NecesidadRepository necesidadRepository, List<Algoritmo> algoritmosAsignacion, AsignacionRepository asignacionRepository, DonacionesEventPublisher donacionesEventPublisher, AsignacionMapper mapper) {
+  private final Matchmaker matchmaker;
+  public AsignacionServiceImpl(DonacionRepository donacionRepository, NecesidadRepository necesidadRepository, List<Algoritmo> algoritmosAsignacion, AsignacionRepository asignacionRepository, DonacionesEventPublisher donacionesEventPublisher, AsignacionMapper mapper, Matchmaker matchmaker) {
     this.donacionRepository = donacionRepository;
     this.necesidadRepository = necesidadRepository;
     this.algoritmosAsignacion = algoritmosAsignacion;
     this.asignacionRepository = asignacionRepository;
     this.donacionesEventPublisher = donacionesEventPublisher;
     this.mapper = mapper;
+    this.matchmaker = matchmaker;
   }
 
   @Override
@@ -122,7 +124,7 @@ public class AsignacionServiceImpl implements AsignacionService {
           .filter(ranking -> !ranking.candidatos().isEmpty())
           .toList();
 
-      List<Ranking> rankingCombinado = combinarRankings(donacion, rankingsPorDonacion);
+      List<Ranking> rankingCombinado = matchmaker.combinarRankings(donacion, rankingsPorDonacion);
       if (!rankingCombinado.isEmpty())
         rankingsFinales.add(new CandidatosAsignacionDonacion(donacion, rankingCombinado));
     }
@@ -142,53 +144,6 @@ public class AsignacionServiceImpl implements AsignacionService {
     return this.necesidadRepository.getAllFiltered(new FiltrosNecesidades(false, progresoNecesidades, null, null, null, null));
   }
 
-  private List<Ranking> combinarRankings(DonacionSegmentada donacion, List<Ranking> rankings) {
-    if (rankings.size() <= 1)
-      return rankings;
-
-    // Extraemos las necesidades SOLO del primer ranking para usarlas de campeón
-    Set<Necesidad> interseccionNecesidades = rankings.getFirst().candidatos().stream()
-        .map(PuntuacionNecesidad::necesidad)
-        .collect(Collectors.toCollection(HashSet::new));
-
-    // Reducimos el set reteniendo solo las que aparecen en TODOS los demás rankings
-    for (int i = 1; i < rankings.size(); i++) {
-      Set<Necesidad> necesidadesAlgoritmoActual = rankings.get(i).candidatos().stream()
-          .map(PuntuacionNecesidad::necesidad)
-          .collect(Collectors.toSet());
-
-      // Operación de intersección, conservamos las necesidades que coinciden
-      interseccionNecesidades.retainAll(necesidadesAlgoritmoActual);
-    }
-
-    // Si sobrevivió alguna necesidad, hay acuerdo entre los N algoritmos
-    if (!interseccionNecesidades.isEmpty()) {
-      // Consolidamos promediando los puntajes de las necesidades ganadoras?
-      List<PuntuacionNecesidad> posicionesConsolidadas = calcularPromedios(rankings, interseccionNecesidades);
-      return Collections.singletonList(new Ranking("Combinación", posicionesConsolidadas));
-    }
-
-    // Si ninguna necesidad coincidió en los N algoritmos, se devuelven todos por separado
-    return rankings;
-  }
-
-  private List<PuntuacionNecesidad> calcularPromedios(List<Ranking> rankings, Set<Necesidad> necesidadesGanadoras) {
-    Map<Necesidad, Double> acumuladorPuntajes = new HashMap<>();
-    int totalAlgoritmos = rankings.size();
-
-    for (Ranking r : rankings) {
-      for (PuntuacionNecesidad p : r.candidatos()) {
-        if (necesidadesGanadoras.contains(p.necesidad())) {
-          acumuladorPuntajes.merge(p.necesidad(), p.puntaje(), Double::sum);
-        }
-      }
-    }
-
-    return acumuladorPuntajes.entrySet().stream()
-        .map(e -> new PuntuacionNecesidad(e.getKey(), e.getValue() / totalAlgoritmos))
-        .sorted(Comparator.comparingDouble(PuntuacionNecesidad::puntaje).reversed())
-        .toList();
-  }
 
   private Integer contarDonacionesUltimoTrimestre(EntidadBeneficiaria entidad) {
     LocalDate trimestre = LocalDate.now().minusMonths(3);
