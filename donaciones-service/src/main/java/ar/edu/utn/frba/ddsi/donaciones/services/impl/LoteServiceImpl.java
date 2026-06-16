@@ -83,7 +83,7 @@ public class LoteServiceImpl implements LoteService {
     //categoriaMock.setId(0L);
     //Subcategoria subcategoria = new Subcategoria("generica", categoriaMock);
     //subcategoria.setId(0L);
-    return this.mapper.toItemBien(itemRequest, subcategoria);
+    return this.mapper.toEntity(itemRequest, subcategoria);
   }
 
   private List<ItemBien> construirItems (List<ItemBienDTO> itemsRequest) {

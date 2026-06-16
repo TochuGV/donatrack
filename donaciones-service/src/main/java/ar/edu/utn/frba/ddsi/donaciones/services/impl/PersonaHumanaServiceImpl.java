@@ -147,7 +147,7 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
 
   private void actualizarContactos(PersonaHumana persona, List<MedioContactoHumanoDTO> contactosDTO, Long id) {
     if (contactosDTO != null && !contactosDTO.isEmpty()) {
-      List<MedioContacto> nuevosContactos = this.mapper.toMediosContacto(contactosDTO);
+      List<MedioContacto> nuevosContactos = this.mapper.toEntity(contactosDTO);
       this.validarContactosUnicos(nuevosContactos, id);
       persona.reemplazarMediosContacto(nuevosContactos);
     }

@@ -18,26 +18,26 @@ import java.util.List;
 public class PersonaJuridicaMapper {
   public PersonaJuridica toEntity(PersonaJuridicaCreateRequestDTO request) {
     return new PersonaJuridica(
-            request.razonSocial(),
-            toDocumento(request.documento()),
-            toMediosContacto(request.contactos())
+      request.razonSocial(),
+      toEntity(request.documento()),
+      toEntity(request.contactos())
     );
   }
 
   public PersonaJuridicaResponseDTO toResponse(PersonaJuridica persona) {
     return new PersonaJuridicaResponseDTO(
-            persona.getId(),
-            persona.getRazonSocial(),
-            toDocumentoDTO(persona.getDocumento()),
-            toMediosContactoDTO(persona.obtenerMediosContacto())
+      persona.getId(),
+      persona.getRazonSocial(),
+      toResponse(persona.getDocumento()),
+      toResponse(persona.obtenerMediosContacto())
     );
   }
 
-  private Documento toDocumento(DocumentoDTO dto) {
+  private Documento toEntity(DocumentoDTO dto) {
     return new Documento(TipoDocumento.valueOf(dto.tipo()), dto.numero());
   }
 
-  public List<MedioContacto> toMediosContacto(List<MedioContactoDTO> contactos) {
+  public List<MedioContacto> toEntity(List<MedioContactoDTO> contactos) {
     if (contactos == null || contactos.isEmpty()) {
       return new ArrayList<>();
     }
@@ -47,11 +47,11 @@ public class PersonaJuridicaMapper {
             .toList();
   }
 
-  private DocumentoDTO toDocumentoDTO(Documento documento) {
+  private DocumentoDTO toResponse(Documento documento) {
     return new DocumentoDTO(documento.getTipo().name(), documento.getValor());
   }
 
-  private List<MedioContactoDTO> toMediosContactoDTO(List<MedioContacto> contactos) {
+  private List<MedioContactoDTO> toResponse(List<MedioContacto> contactos) {
     return contactos.stream()
             .map(c -> new MedioContactoDTO(c.getTipo().name(), c.getValor()))
             .toList();

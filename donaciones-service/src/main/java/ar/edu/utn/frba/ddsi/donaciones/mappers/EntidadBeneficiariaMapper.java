@@ -23,6 +23,24 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class EntidadBeneficiariaMapper {
+  public EntidadBeneficiaria toEntity(EntidadBeneficiariaCreateRequestDTO request) {
+    if (request.representantes() == null) {
+      throw new IllegalArgumentException("Necesita agregar si o si un representante");
+    }
+
+    List<Representante> representantes = request.representantes().stream()
+      .map(this::toEntity)
+      .collect(Collectors.toCollection(ArrayList::new));
+
+    return new EntidadBeneficiaria(
+      null,
+      request.razonSocial(),
+      toEntity(request.direccion()),
+      request.telefono(),
+      representantes
+    );
+  }
+
   public EntidadBeneficiariaResponseDTO toResponse(EntidadBeneficiaria entidad) {
     return new EntidadBeneficiariaResponseDTO(
         entidad.getId(),
@@ -33,29 +51,8 @@ public class EntidadBeneficiariaMapper {
     );
   }
 
-
-  public EntidadBeneficiaria toEntity(EntidadBeneficiariaCreateRequestDTO request) {
-    if (request.representantes() == null) {
-      throw new IllegalArgumentException("Necesita agregar si o si un representante");
-    }
-
-    List<Representante> representantes = request.representantes().stream()
-        .map(this::toEntity)
-        .collect(Collectors.toCollection(ArrayList::new));
-
-    return new EntidadBeneficiaria(
-        null,
-        request.razonSocial(),
-        toDireccion(request.direccion()),
-        request.telefono(),
-        representantes
-    );
-  }
-
   public Representante toEntity(RepresentanteDTO request) {
-
     MedioContacto medioContacto = this.toEntity(request.medioDeContacto());
-
     return new Representante(
         request.nombre(),
         request.apellido(),
@@ -63,7 +60,7 @@ public class EntidadBeneficiariaMapper {
     );
   }
 
-  public MedioContacto toEntity(MedioContactoEntidadDTO request) {
+  private MedioContacto toEntity(MedioContactoEntidadDTO request) {
     return new MedioContacto(
         request.valor(),
         TipoMedioContacto.valueOf(request.tipo().toUpperCase()),
@@ -71,7 +68,7 @@ public class EntidadBeneficiariaMapper {
     );
   }
 
-  private Direccion toDireccion(DireccionDTO dto) {
+  private Direccion toEntity(DireccionDTO dto) {
     return new Direccion(dto.pais(), dto.provincia(), dto.ciudad(), dto.calle(), dto.altura(), dto.piso(), dto.departamento(), dto.codigoPostal());
   }
 
@@ -84,14 +81,14 @@ public class EntidadBeneficiariaMapper {
     );
   }
 
-  public SubcategoriaEntidadDTO toResponse(Subcategoria subcategoria) {
+  private SubcategoriaEntidadDTO toResponse(Subcategoria subcategoria) {
     return new SubcategoriaEntidadDTO(
         subcategoria.getNombre(),
         toResponse(subcategoria.getCategoria())
     );
   }
 
-  public CategoriaEntidadDTO toResponse(Categoria categoria) {
+  private CategoriaEntidadDTO toResponse(Categoria categoria) {
     return new CategoriaEntidadDTO(
         categoria.getNombre(),
         categoria.getTipoDeProducto().toString()
