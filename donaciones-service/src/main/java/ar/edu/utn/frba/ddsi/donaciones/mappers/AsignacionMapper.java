@@ -16,24 +16,24 @@ public class AsignacionMapper {
         candidatosAsignacion.getDonacion().getIdDonacion(),
         candidatosAsignacion.getRankings()
             .stream()
-            .map(this::rankingToDTO)
+            .map(this::toResponse)
             .toList(),
         candidatosAsignacion.getFechaEjecucion(),
         candidatosAsignacion.getDonacion().getLoteDonacion().getDescripcion()
     );
   }
 
-  private RankingDTO rankingToDTO(Ranking ranking) {
+  private RankingDTO toResponse(Ranking ranking) {
     return new RankingDTO(
-        ranking.candidatos()
-            .stream()
-            .map(this::puntuacionToDTO)
-            .toList(),
-        ranking.origen()
+      ranking.candidatos()
+        .stream()
+        .map(this::toResponse)
+        .toList(),
+      ranking.origen()
     );
   }
 
-  private PuntajeNecesidadDTO puntuacionToDTO(PuntuacionNecesidad puntuacion) {
+  private PuntajeNecesidadDTO toResponse(PuntuacionNecesidad puntuacion) {
     return new PuntajeNecesidadDTO(
         puntuacion.necesidad().getId(),
         puntuacion.necesidad().getEntidadBeneficiaria().getRazonSocial(),

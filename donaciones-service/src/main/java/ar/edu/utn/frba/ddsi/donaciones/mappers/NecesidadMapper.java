@@ -21,14 +21,28 @@ public class NecesidadMapper {
     return new NecesidadResponseDTO(
         necesidad.getId(),
         necesidad.getCantidadObjetivo(),
-        this.toSubcategoriaDTO(necesidad.getSubcategoria()),
+        this.toResponse(necesidad.getSubcategoria()),
         necesidad.getDescripcion(),
         necesidad.getPeriodo() != null ? necesidad.getPeriodo().toString() : null,
-        this.toEntidadBeneficiariaDTO(necesidad.getEntidadBeneficiaria())
+        this.toResponse(necesidad.getEntidadBeneficiaria())
     );
   }
 
-  private EntidadBeneficiariaDTO toEntidadBeneficiariaDTO(EntidadBeneficiaria entidadBeneficiaria) {
+  private SubcategoriaDTO toResponse(Subcategoria subcategoria) {
+    return new SubcategoriaDTO(
+      subcategoria.getNombre(),
+      this.toResponse(subcategoria.getCategoria())
+    );
+  }
+
+  private CategoriaDTO toResponse(Categoria categoria) {
+    return new CategoriaDTO(
+      categoria.getNombre(),
+      categoria.getTipoDeProducto().toString()
+    );
+  }
+
+  private EntidadBeneficiariaDTO toResponse(EntidadBeneficiaria entidadBeneficiaria) {
     return new EntidadBeneficiariaDTO(
         entidadBeneficiaria.getId(),
         entidadBeneficiaria.getRazonSocial()
@@ -42,20 +56,6 @@ public class NecesidadMapper {
         request.periodo() != null ? Periodo.valueOf(request.periodo().toUpperCase()) : null,
         request.cantidadObjetivo(),
         entidad
-    );
-  }
-
-  public SubcategoriaDTO toSubcategoriaDTO(Subcategoria subcategoria) {
-    return new SubcategoriaDTO(
-        subcategoria.getNombre(),
-        this.toCategoriaDTO(subcategoria.getCategoria())
-    );
-  }
-
-  private CategoriaDTO toCategoriaDTO(Categoria categoria) {
-    return new CategoriaDTO(
-        categoria.getNombre(),
-        categoria.getTipoDeProducto().toString()
     );
   }
 }
