@@ -8,6 +8,7 @@ class Donante {
     - categoríaActual: Categoria
     - progresoActual: Progreso
     - misionesCompletadas: List<MisionCompletada>
+    - categoriasCompletadas: List<CategoriaCompletada>
 
     + registrarDonacion(donacion: Donacion): void
     + avanzar(): Mision
@@ -37,11 +38,6 @@ class Donacion {
     - exitosa: boolean
 }
 
-class MisionCompletada {
-    - mision: Mision
-    - fecha: LocalDate
-}
-
 class Mision {
     - tipo: TipoMision
     - cantidadObjetivo: Integer
@@ -56,6 +52,11 @@ enum TipoMision {
     DONACIONES_EXITOSAS
 }
 
+class MisionCompletada {
+    - mision: Mision
+    - fecha: LocalDate
+}
+
 class Categoria {
     - nombre: String
     - misiones: List<Mision>
@@ -64,6 +65,11 @@ class Categoria {
     + obtenerPrimeraMision(): Mision
     + obtenerSiguienteMision(misionActual: Mision): Mision
     + tieneSiguiente(): boolean
+}
+
+class CategoriaCompletada {
+    - categoria: Categoria
+    - fecha: LocalDate
 }
 
 class Progreso {
@@ -121,6 +127,7 @@ Donante -> MedioContacto
 Donante --> Categoria
 Donante --> Progreso
 Donante -> "*" MisionCompletada
+Donante -> "*" CategoriaCompletada
 Donante ..> Donacion
 Donante .> Mision
 
@@ -132,6 +139,7 @@ Mision ..> ReglaFactory
 Mision -> Insignia
 
 MisionCompletada --> Mision
+CategoriaCompletada --> Categoria
 
 Progreso --> Mision
 

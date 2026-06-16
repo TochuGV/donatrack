@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities.donante;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.CategoriaCompletada;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
@@ -15,7 +16,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-
 @Getter
 public class Donante {
   @Setter
@@ -28,6 +28,8 @@ public class Donante {
   private Progreso progresoActual;
   @Getter(AccessLevel.NONE)
   private final List<MisionCompletada> misionesCompletadas = new ArrayList<>();
+  @Getter(AccessLevel.NONE)
+  private final List<CategoriaCompletada> categoriasCompletadas = new ArrayList<>();
 
   public Donante(ReferenciaExterna referenciaExterna, String nombre, MedioContacto medioContacto, Categoria categoriaInicial) {
     this.referencia = referenciaExterna;
@@ -58,6 +60,7 @@ public class Donante {
 
   public void ascenderDeCategoria() {
     if (categoriaActual.tieneSiguiente()) {
+      this.categoriasCompletadas.add(new CategoriaCompletada(this.categoriaActual, LocalDate.now()));
       this.categoriaActual = categoriaActual.getSiguienteCategoria();
       this.progresoActual = new Progreso(categoriaActual.obtenerPrimeraMision());
     } else {
@@ -67,6 +70,10 @@ public class Donante {
 
   public List<MisionCompletada> obtenerMisionesCompletadas() {
     return Collections.unmodifiableList(this.misionesCompletadas);
+  }
+
+  public List<CategoriaCompletada> obtenerCategoriasCompletadas() {
+    return Collections.unmodifiableList(this.categoriasCompletadas);
   }
 
   public List<Insignia> obtenerInsignias() {
