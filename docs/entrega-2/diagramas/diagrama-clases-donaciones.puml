@@ -281,15 +281,24 @@ class MetricasAsignacion {
     - donacionesPorNecesidad: Map<Long, Integer>
 }
 
-record PuntuacionNecesidad{
+class PuntuacionNecesidad{
     - necesidad: Necesidad
     - puntaje: Double
+    - puesto: Integer
 }
 
-record Ranking{
+class Ranking{
     - origen: String
     - candidatos: List<PuntuacionNecesidad>
 }
+
+class Matchmaker{
+    + combinarRankings (donacion : DonacionSegmentada, rankings : List<Ranking>) : List<Ranking>;
+    - calcularPromedios (rankings : List<Ranking>, necesidadesGanadoras : Set<Necesidad> ) : List<PuntuacionNecesidad>
+}
+
+Matchmaker ..|>"*" Ranking
+Matchmaker ..|>"*" PuntuacionNecesidad
 
 AlgoritmoDeCompatibilidadSemantica ..|> Algoritmo
 AlgoritmoDeCompatibilidadSemantica ..> PuntuacionNecesidad
@@ -347,7 +356,7 @@ Necesidad --> EntidadBeneficiaria
 Necesidad --> Periodo
 Necesidad --> Subcategoria
 
-Segmentador ..> LoteDeDonacion
+Segmentador .> LoteDeDonacion
 
 Importador -> "*" Importacion
 Importador ..> PersonaHumana

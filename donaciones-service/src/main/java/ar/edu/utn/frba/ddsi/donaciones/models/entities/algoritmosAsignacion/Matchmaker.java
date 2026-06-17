@@ -15,8 +15,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class Matchmaker {
 
-
-
   public List<Ranking> combinarRankings(DonacionSegmentada donacion, List<Ranking> rankings) {
     if (rankings.size() <= 1)
       return rankings;
