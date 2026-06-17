@@ -53,9 +53,77 @@ enum TipoMedioContacto {
     SMS
 }
 
+record ResultadoEnvio {
+    exitoso: boolean
+    motivoFalla?: String
+
+    + exito(): ResultadoEnvio
+    + falla(): ResultadoEnvio
+}
+
 interface CanalNotificacion {
     + contactar(notificacion: Notificacion): ResultadoEnvio
     + obtenerTipoMedioContacto(): TipoMedioContacto
+}
+
+class CanalWhatsApp {
+    - adapter: WhatsAppAdapter
+    + contactar(notificacion: Notificacion): ResultadoEnvio
+    + obtenerTipoMedioContacto(): TipoMedioContacto
+}
+
+class CanalSMS {
+    - adapter: SMSAdapter
+    + contactar(notificacion: Notificacion): ResultadoEnvio
+    + obtenerTipoMedioContacto(): TipoMedioContacto
+}
+
+class CanalCorreo {
+    - adapter: CorreoAdapter
+    + contactar(notificacion: Notificacion): ResultadoEnvio
+    + obtenerTipoMedioContacto(): TipoMedioContacto
+}
+
+interface WhatsAppAdapter {
+    + enviarWhatsApp(notificacion: Notificacion): ResultadoEnvio
+}
+
+interface SMSAdapter {
+    + enviarSMS(notificacion: Notificacion): ResultadoEnvio
+}
+
+interface CorreoAdapter {
+    + enviarCorreo(notificacion: Notificacion): ResultadoEnvio
+}
+
+class TwilioWhatsAppAdapter {
+    - adaptee: TwilioConnector
+    + enviarWhatsApp(notificacion: Notificacion): ResultadoEnvio
+}
+
+class TwilioSMSAdapter {
+    - adaptee: TwilioConnector
+    + enviarSMS(notificacion: Notificacion): ResultadoEnvio
+}
+
+class SendGridCorreoAdapter {
+    - adaptee: SendGridConnector
+    + enviarCorreo(notificacion: Notificacion): ResultadoEnvio
+}
+
+class MockWhatsAppAdapter {
+    - adaptee: MockConnector
+    + enviarWhatsApp(notificacion: Notificacion): ResultadoEnvio
+}
+
+class MockSMSAdapter {
+    - adaptee: MockConnector
+    + enviarSMS(notificacion: Notificacion): ResultadoEnvio
+}
+
+class MockCorreoAdapter {
+    - adaptee: MockConnector
+    + enviarCorreo(notificacion: Notificacion): ResultadoEnvio
 }
 
 class MockConnector {
@@ -68,50 +136,6 @@ class TwilioConnector {
 
 class SendGridConnector {
     + enviarCorreoElectronico(destino: String, mensaje: String): void
-}
-
-class TwilioWhatsAppAdapter {
-    - adaptee: TwilioConnector
-    + contactar(notificacion: Notificacion): ResultadoEnvio
-    + obtenerTipoMedioContacto(): TipoMedioContacto
-}
-
-class TwilioSMSAdapter {
-    - adaptee: TwilioConnector
-    + contactar(notificacion: Notificacion): ResultadoEnvio
-    + obtenerTipoMedioContacto(): TipoMedioContacto
-}
-
-class SendGridCorreoAdapter {
-    - adaptee: SendGridConnector
-    + contactar(notificacion: Notificacion): ResultadoEnvio
-    + obtenerTipoMedioContacto(): TipoMedioContacto
-}
-
-class MockWhatsAppAdapter {
-    - adaptee: MockConnector
-    + contactar(notificacion: Notificacion): ResultadoEnvio
-    + obtenerTipoMedioContacto(): TipoMedioContacto
-}
-
-class MockSMSAdapter {
-    - adaptee: MockConnector
-    + contactar(notificacion: Notificacion): ResultadoEnvio
-    + obtenerTipoMedioContacto(): TipoMedioContacto
-}
-
-class MockCorreoAdapter {
-    - adaptee: MockConnector
-    + contactar(notificacion: Notificacion): ResultadoEnvio
-    + obtenerTipoMedioContacto(): TipoMedioContacto
-}
-
-record ResultadoEnvio {
-    exitoso: boolean
-    motivoFalla?: String
-
-    + exito(): ResultadoEnvio
-    + falla(): ResultadoEnvio
 }
 
 Notificador ..> Notificacion
@@ -131,21 +155,31 @@ RegistroEstadoNotificacion -> EstadoNotificacion
 CanalNotificacion ..> Notificacion
 CanalNotificacion .> ResultadoEnvio
 
-TwilioWhatsAppAdapter ..|> CanalNotificacion
-TwilioSMSAdapter ..|> CanalNotificacion
-SendGridCorreoAdapter ..|> CanalNotificacion
-MockWhatsAppAdapter ..|> CanalNotificacion
-MockSMSAdapter ..|> CanalNotificacion
-MockCorreoAdapter ..|> CanalNotificacion
+CanalNotificacion <|.. CanalWhatsApp
+CanalNotificacion <|.. CanalSMS
+CanalNotificacion <|.. CanalCorreo
+
+CanalWhatsApp ---> WhatsAppAdapter
+CanalSMS ---> SMSAdapter
+CanalCorreo ---> CorreoAdapter
 
 
-MockConnector <-- MockWhatsAppAdapter
-MockConnector <-- MockSMSAdapter
-MockConnector <-- MockCorreoAdapter
+WhatsAppAdapter <|.. TwilioWhatsAppAdapter
+WhatsAppAdapter <|.. MockWhatsAppAdapter
 
-TwilioConnector <-- TwilioWhatsAppAdapter
-TwilioConnector <-- TwilioSMSAdapter
+SMSAdapter <|.. TwilioSMSAdapter
+SMSAdapter <|.. MockSMSAdapter
 
-SendGridConnector <-- SendGridCorreoAdapter
+CorreoAdapter <|.. SendGridCorreoAdapter
+CorreoAdapter <|.. MockCorreoAdapter
+
+MockWhatsAppAdapter --> MockConnector
+MockSMSAdapter --> MockConnector
+MockCorreoAdapter --> MockConnector
+
+TwilioWhatsAppAdapter --> TwilioConnector
+TwilioSMSAdapter --> TwilioConnector
+
+SendGridCorreoAdapter --> SendGridConnector
 
 @enduml

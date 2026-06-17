@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion;
 
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.CanalNotificacion;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.ResultadoEnvio;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canales.CanalNotificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canales.ResultadoEnvio;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.Destinatario;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.TipoMedioContacto;
 import lombok.RequiredArgsConstructor;

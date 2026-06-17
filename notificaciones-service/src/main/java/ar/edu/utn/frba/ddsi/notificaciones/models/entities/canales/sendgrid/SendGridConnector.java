@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.sendgrid;
+package ar.edu.utn.frba.ddsi.notificaciones.models.entities.canales.sendgrid;
 
 import ar.edu.utn.frba.ddsi.notificaciones.config.SendGridProperties;
 import com.sendgrid.Method;
@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 public class SendGridConnector {
   private final SendGridProperties properties;
 
-  public boolean enviarCorreoElectronico(String destino, String mensaje) {
+  public boolean enviarCorreo(String destino, String mensaje) {
     try {
       Email from = new Email(properties.getEmailOrigen());
       Email to = new Email(destino);

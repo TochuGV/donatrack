@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.twilio;
+package ar.edu.utn.frba.ddsi.notificaciones.models.entities.canales.twilio;
 
 import ar.edu.utn.frba.ddsi.notificaciones.config.TwilioProperties;
 import com.twilio.Twilio;

@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion.mock;
+package ar.edu.utn.frba.ddsi.notificaciones.models.entities.canales.mock;
 
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.Destinatario;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
