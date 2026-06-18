@@ -33,7 +33,6 @@ public class EntidadBeneficiariaMapper {
       .collect(Collectors.toCollection(ArrayList::new));
 
     return new EntidadBeneficiaria(
-      null,
       request.razonSocial(),
       toEntity(request.direccion()),
       request.telefono(),
