@@ -55,6 +55,7 @@ enum TipoMision {
 class MisionCompletada {
     - mision: Mision
     - fecha: LocalDate
+    - insigniaObtenida: InsigniaObtenida
 }
 
 class Categoria {
@@ -114,12 +115,28 @@ class ReglaFactory {
 
 class Insignia {
     - nombre: String
-    - foto: Foto
+    - descripcion: String
 }
 
 class Foto {
     - descripcion: String
     - url: String
+}
+
+class InsigniaObtenida {
+    - insignia: Insignia
+    - foto: Foto
+}
+
+class RankingMensual {
+    - fecha: LocalDate
+    - posiciones: List<PosicionRanking>
+}
+
+class PosicionRanking {
+    - donante: Donante
+    - cantidadMisionesCompletadas: Integer
+    - posicion: Integer
 }
 
 Donante --> TipoDonante
@@ -139,6 +156,7 @@ Mision ..> ReglaFactory
 Mision -> Insignia
 
 MisionCompletada --> Mision
+MisionCompletada --> InsigniaObtenida
 CategoriaCompletada --> Categoria
 
 Progreso --> Mision
@@ -156,6 +174,12 @@ ReglaDonacionesExitosas ..|> Regla
 ReglaFactory ..> TipoMision
 ReglaFactory ..> Regla
 
-Insignia -> Foto
+InsigniaObtenida -> Foto
+InsigniaObtenida --> Insignia
+
+RankingMensual -> "*" PosicionRanking
+
+PosicionRanking -> Donante
+
 
 @enduml
