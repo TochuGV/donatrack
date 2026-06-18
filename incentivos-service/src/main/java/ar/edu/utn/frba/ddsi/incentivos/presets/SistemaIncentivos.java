@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.presets;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Foto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.TipoMision;
@@ -20,10 +19,10 @@ public class SistemaIncentivos { // Aca se establecen todas las instancias de ca
   }
 
   private void inicializarRecompensas() {
-    Insignia insigniaRacha = new Insignia("Racha Solidaria", new Foto("Por donar durante varios meses consecutivos."));
-    Insignia insigniaCompletitud = new Insignia("Explorador de Causas", new Foto("Por hacer donaciones en diversas categorías distintas."));
-    Insignia insigniaHabil = new Insignia("Gran Donador", new Foto("Por realizar una donación que supere cierta cantidad de bienes."));
-    Insignia insigniaExitosas = new Insignia("Impacto Real", new Foto("Por lograr cierta cantidad donaciones recibidas exitosamente por la entidad."));
+    Insignia insigniaRacha = new Insignia("Racha Solidaria", "Por donar durante varios meses consecutivos.");
+    Insignia insigniaCompletitud = new Insignia("Explorador de Causas", "Por hacer donaciones en diversas categorías distintas.");
+    Insignia insigniaHabil = new Insignia("Gran Donador", "Por realizar una donación que supere cierta cantidad de bienes.");
+    Insignia insigniaExitosas = new Insignia("Impacto Real", "Por lograr cierta cantidad donaciones recibidas exitosamente por la entidad.");
 
     Mision racha = new Mision(TipoMision.RACHA, 1, ReglaFactory.crear(TipoMision.RACHA), insigniaRacha);
     Mision completitud = new Mision(TipoMision.COMPLETITUD, 1, ReglaFactory.crear(TipoMision.COMPLETITUD), insigniaCompletitud);

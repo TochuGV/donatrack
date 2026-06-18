@@ -108,11 +108,13 @@ public class DonanteServiceImpl implements DonanteService {
 
   private void avanzarYPublicar(Donante donante){
     Mision misionCompletada = donante.avanzar();
-    this.n8nClient.publicarAsync(new DonantePublicacionDTO(
-        donante.getNombre(),
-        misionCompletada != null ? misionCompletada.getInsignia().getNombre() : "Insignia solidaria",
-        misionCompletada != null ? misionCompletada.getInsignia().getFoto().getDescripcion() : "¡Has completado una mision!"
-    ));
+    if (misionCompletada != null) {
+      this.n8nClient.publicarAsync(new DonantePublicacionDTO(
+          donante.getNombre(),
+          misionCompletada.getInsignia().getNombre(),
+          misionCompletada.getInsignia().getDescripcion()
+      ));
+    }
   }
 
   private Donante buscarPorId(Long id) {

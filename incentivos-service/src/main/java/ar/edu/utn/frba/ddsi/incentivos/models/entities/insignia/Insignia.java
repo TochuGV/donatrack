@@ -7,5 +7,5 @@ import lombok.Getter;
 @Getter
 public class Insignia {
   private String nombre;
-  private Foto foto;
+  private String descripcion;
 }

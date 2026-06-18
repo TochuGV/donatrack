@@ -5,11 +5,11 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class Foto {
+public class Imagen {
   private String descripcion;
   private String url;
 
-  public Foto(String descripcion) {
+  public Imagen(String descripcion) {
     this.descripcion = descripcion;
   }
 }

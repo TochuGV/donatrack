@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.CategoriaComple
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
 import lombok.AccessLevel;
@@ -48,7 +49,11 @@ public class Donante {
 
   public Mision avanzar() {
     Mision misionCompletada = progresoActual.getMisionAsociada();
-    if (misionCompletada != null) this.misionesCompletadas.add(new MisionCompletada(misionCompletada, LocalDate.now()));
+    if (misionCompletada != null) {
+      this.misionesCompletadas.add(new MisionCompletada(misionCompletada,
+                                  LocalDate.now(),
+                                  new InsigniaObtenida(misionCompletada.getInsignia()))); // Se instancia la insignia obtenia con la imagen en null
+    }
     Mision siguienteMision = categoriaActual.obtenerSiguienteMision(progresoActual.getMisionAsociada());
     if (siguienteMision != null) {
       this.progresoActual = new Progreso(siguienteMision);
@@ -76,7 +81,7 @@ public class Donante {
     return Collections.unmodifiableList(this.categoriasCompletadas);
   }
 
-  public List<Insignia> obtenerInsignias() {
-    return this.misionesCompletadas.stream().map(MisionCompletada::getMision).map(Mision::getInsignia).toList();
+  public List<InsigniaObtenida> obtenerInsignias() {
+    return this.misionesCompletadas.stream().map(MisionCompletada::getInsigniaObtenida).toList();
   }
 }

@@ -1,13 +1,10 @@
 package ar.edu.utn.frba.ddsi.incentivos.mappers;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.ReferenciaExterna;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
 import org.springframework.stereotype.Component;
 import java.util.List;
@@ -23,10 +20,11 @@ public class DonanteMapper {
     );
   }
 
-  public InsigniaResponseDTO toResponse(Insignia insignia) {
-    FotoDTO fotoDTO = new FotoDTO(insignia.getFoto().getDescripcion(), insignia.getFoto().getUrl());
+  public InsigniaResponseDTO toResponse(InsigniaObtenida insigniaObtenida) {
+    ImagenDTO fotoDTO = null;
+    if (insigniaObtenida.getImagen() != null) fotoDTO = new ImagenDTO(insigniaObtenida.getImagen().getDescripcion(), insigniaObtenida.getImagen().getUrl());
     return new InsigniaResponseDTO(
-        insignia.getNombre(),
+        insigniaObtenida.getInsignia().getNombre(),
         fotoDTO
     );
   }
