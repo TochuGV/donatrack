@@ -118,14 +118,14 @@ class Insignia {
     - descripcion: String
 }
 
-class Foto {
+class Imagen {
     - descripcion: String
     - url: String
 }
 
 class InsigniaObtenida {
     - insignia: Insignia
-    - foto: Foto
+    - imagen: Imagen
 }
 
 class RankingMensual {
@@ -174,7 +174,7 @@ ReglaDonacionesExitosas ..|> Regla
 ReglaFactory ..> TipoMision
 ReglaFactory ..> Regla
 
-InsigniaObtenida -> Foto
+InsigniaObtenida -> Imagen
 InsigniaObtenida --> Insignia
 
 RankingMensual -> "*" PosicionRanking
