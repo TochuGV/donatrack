@@ -11,13 +11,13 @@ public class RankingMensual {
   private LocalDate fecha;
   private List<PosicionRanking> posiciones;
 
-  public RankingMensual() {
+  public RankingMensual() { // Nose si se va a usar, pero por las dudas viste
     this.fecha = LocalDate.now();
     this.posiciones = new ArrayList<>();
   }
 
-  public RankingMensual(List<PosicionRanking> posiciones) {
-    this.fecha = LocalDate.now();
+  public RankingMensual(LocalDate fecha, List<PosicionRanking> posiciones) {
+    this.fecha = fecha;
     this.posiciones = posiciones != null ? new ArrayList<>(posiciones) : new ArrayList<>();
   }
 

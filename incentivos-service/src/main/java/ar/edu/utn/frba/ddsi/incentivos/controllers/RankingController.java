@@ -1,12 +1,10 @@
 package ar.edu.utn.frba.ddsi.incentivos.controllers;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingRequestDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingDTO;
 import ar.edu.utn.frba.ddsi.incentivos.services.RankingService;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/rankings")
@@ -17,8 +15,13 @@ public class RankingController {
     this.service = service;
   }
 
+  @GetMapping
+  public List<RankingDTO> getDonantes() {
+    return this.service.getAll();
+  }
+
   @PostMapping
-  public void recibirRankingMensual(@Valid @RequestBody RankingRequestDTO request) {
-    this.service.crearRankingMensual(request);
+  public void recibirRankingMensual(@Valid @RequestBody RankingDTO request) {
+    this.service.crear(request);
   }
 }
