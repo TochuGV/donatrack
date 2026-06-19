@@ -13,4 +13,5 @@ public class MisionCompletada {
   private Mision mision;
   private LocalDate fechaCompletada;
   private InsigniaObtenida insigniaObtenida;
+  private Integer nroMisionCompletada; // Es una forma de llevar registro en que orden fue completando el donante y, a su vez, una especie de ID
 }

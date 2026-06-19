@@ -21,11 +21,11 @@ public class DonanteMapper {
   }
 
   public InsigniaResponseDTO toResponse(InsigniaObtenida insigniaObtenida) {
-    ImagenDTO fotoDTO = null;
-    if (insigniaObtenida.getImagen() != null) fotoDTO = new ImagenDTO(insigniaObtenida.getImagen().getDescripcion(), insigniaObtenida.getImagen().getUrl());
+    ImagenDTO imagenDTO = null;
+    if (insigniaObtenida.getImagen() != null) imagenDTO = new ImagenDTO(insigniaObtenida.getImagen().getDescripcion(), insigniaObtenida.getImagen().getUrl());
     return new InsigniaResponseDTO(
         insigniaObtenida.getInsignia().getNombre(),
-        fotoDTO
+        imagenDTO
     );
   }
 

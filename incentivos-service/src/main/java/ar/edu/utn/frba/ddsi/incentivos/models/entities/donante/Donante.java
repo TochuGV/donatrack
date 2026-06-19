@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.CategoriaCompletada;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Imagen;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
@@ -47,13 +48,16 @@ public class Donante {
     }
   }
 
-  public Mision avanzar() {
-    Mision misionCompletada = progresoActual.getMisionAsociada();
-    if (misionCompletada != null) {
-      this.misionesCompletadas.add(new MisionCompletada(misionCompletada,
-                                  LocalDate.now(),
-                                  new InsigniaObtenida(misionCompletada.getInsignia()))); // Se instancia la insignia obtenia con la imagen en null
-    }
+  public MisionCompletada avanzar() {
+    Mision mision = progresoActual.getMisionAsociada();
+
+    MisionCompletada misionCompletada = new MisionCompletada(mision,
+        LocalDate.now(),
+        new InsigniaObtenida(mision.getInsignia(), new Imagen("", "")), // Se instancia la insignia obtenia con la imagen en "" por si falla n8n que no quede null
+        this.misionesCompletadas.toArray().length + 1);
+
+    this.misionesCompletadas.add(misionCompletada);
+
     Mision siguienteMision = categoriaActual.obtenerSiguienteMision(progresoActual.getMisionAsociada());
     if (siguienteMision != null) {
       this.progresoActual = new Progreso(siguienteMision);

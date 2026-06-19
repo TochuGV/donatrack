@@ -12,6 +12,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.ReferenciaExterna;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.TipoMedioContacto;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Imagen;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.DonanteRepository;
@@ -98,6 +99,22 @@ public class DonanteServiceImpl implements DonanteService {
     this.crearNuevoDonante(referencia, donanteNombreContacto);
   }
 
+  @Override
+  public void actualizarImagenMision(Long id, Integer nroMision, ImagenDTO request) {
+    Donante donante = this.buscarPorId(id);
+
+    MisionCompletada mision = donante.obtenerMisionesCompletadas().stream()
+        .filter(m -> m.getNroMisionCompletada().equals(nroMision))
+        .findFirst()
+        .orElseThrow(() -> new RuntimeException("Misión no encontrada"));
+
+    Imagen imagen = mision.getInsigniaObtenida().getImagen();
+    imagen.setUrl(request.url());
+    imagen.setDescripcion(request.descripcion());
+    
+    this.repository.save(donante);
+  }
+
   private Donante crearNuevoDonante(ReferenciaExterna referencia, DonanteMedioContactoDTO donanteNombreContacto) {
     Categoria colaborador = this.sistemaIncentivos.getCategoriaInicial();
     MedioContacto contactoDonante = new MedioContacto(donanteNombreContacto.valor(), TipoMedioContacto.valueOf(donanteNombreContacto.tipo()));
@@ -107,12 +124,14 @@ public class DonanteServiceImpl implements DonanteService {
   }
 
   private void avanzarYPublicar(Donante donante){
-    Mision misionCompletada = donante.avanzar();
+    MisionCompletada misionCompletada = donante.avanzar();
     if (misionCompletada != null) {
       this.n8nClient.publicarAsync(new DonantePublicacionDTO(
+          donante.getId(),
           donante.getNombre(),
-          misionCompletada.getInsignia().getNombre(),
-          misionCompletada.getInsignia().getDescripcion()
+          misionCompletada.getMision().getInsignia().getNombre(),
+          misionCompletada.getMision().getInsignia().getDescripcion(),
+          misionCompletada.getNroMisionCompletada()
       ));
     }
   }

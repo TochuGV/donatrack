@@ -12,4 +12,5 @@ public interface DonanteService {
   List<InsigniaResponseDTO> findInsignias(Long id);
   void procesarDonacion(ReferenciaExterna referenciaExterna, Donacion donacion);
   void recibirNuevoDonante(ReferenciaExternaDTO request);
+  void actualizarImagenMision(Long id, Integer nroMision, ImagenDTO request);
 }

@@ -12,4 +12,9 @@ public class Imagen {
   public Imagen(String descripcion) {
     this.descripcion = descripcion;
   }
+
+  public Imagen(String descripcion, String url) {
+    this.descripcion = descripcion;
+    this.url = url;
+  }
 }
