@@ -1,0 +1,132 @@
+@startuml
+'https://plantuml.com/class-diagram
+class Camion {
+    - patente: Patente
+    - capacidadEnVolumen: Medida
+    - altura: Medida
+    - capacidadDeCarga: Medida
+    - disponible: Boolean
+    - rutaAsignada: Ruta
+    - chofer: Chofer
+
+}
+
+class Chofer {
+   - nombre: String
+   - apellido: String
+}
+
+class Patente {
+    - clave: String
+}
+
+class Medida {
+    - valor: Double
+    - unidad: Unidad
+}
+
+class Ruta{
+  - entregas: List<Entrega>
+  - completada: Boolean
+  + obtenerEntregaActual(): Entrega
+}
+
+class Entrega {
+    - destino: Direccion
+    - donaciones: List<Donacion>
+    - historialEstadosEntrega: List<RegistroEstadoEntrega>
+
+    + estadoActual(): EstadoEntrega
+    + cambiarEstado(): void
+}
+
+class RegistroEstadoEntrega {
+    - estado: EstadoEntrega
+    - fechaInicio: LocalDateTime
+    - fechaFin: LocalDateTime
+    - motivo: String
+}
+enum EstadoEntrega {
+  PENDIENTE
+  EN_TRASLADO
+  ENTREGADA
+  NO_RECIBIDA
+}
+
+class Direccion {
+    - pais: Pais
+    - provincia: Provincia
+    - ciudad: Ciudad
+    - calle: Calle
+    - altura: Integer
+    - piso?: Integer
+    - departamento?: String
+    - codigoPostal: String
+}
+
+class Ubicacion {
+  - latitud: Double
+  - longitud: Double
+}
+
+class Donacion {
+    - donante: Destinatario
+    - entidadBeneficiaria: Destinatario
+    - foto: Foto
+}
+
+class Foto {
+    - url: String
+    - descripcion: String
+}
+
+enum Unidad {
+    METROS_CUBICOS
+    METROS
+    KILOGRAMOS
+}
+
+
+class Dashboard{
+  - ubicacionesCamiones: List<UbicacionCamion>
+}
+
+class UbicacionCamion{
+  - camion: Camion
+  - ubicacion: Ubicacion
+}
+
+class Destinatario {
+    - alias: String
+    - medioContacto: MedioContacto
+}
+
+class MedioContacto {
+    - tipo: TipoMedioContacto
+    - valor: String
+}
+
+enum TipoMedioContacto {
+    WHATSAPP
+    CORREO
+    SMS
+}
+
+Camion-->Patente
+Camion-->Medida
+Camion-->Ruta
+Ruta-->"*"Entrega
+Camion-->Chofer
+Medida-->Unidad
+Entrega-->Direccion
+Entrega-->"*"Donacion
+Entrega-->"*"RegistroEstadoEntrega
+RegistroEstadoEntrega-->EstadoEntrega
+Donacion-->Destinatario
+Donacion-->Foto
+Destinatario-->MedioContacto
+MedioContacto-->TipoMedioContacto
+Dashboard-->"*"UbicacionCamion
+UbicacionCamion-->Ubicacion
+UbicacionCamion-->Camion
+@enduml
