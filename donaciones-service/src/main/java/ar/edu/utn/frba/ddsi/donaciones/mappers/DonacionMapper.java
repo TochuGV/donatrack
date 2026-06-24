@@ -33,7 +33,7 @@ public class DonacionMapper {
     );
   }
 
-  public LoteDeDonacionDTO toDTO (LoteDeDonacion loteDeDonacion) {
+  public LoteDeDonacionDTO toDTO (LoteDeDonacion loteDeDonacion) { // No se puede renombrar a 'toResponse'.
     return new LoteDeDonacionDTO(
         loteDeDonacion.getIdLote(),
         loteDeDonacion.getDescripcion(),
@@ -54,7 +54,7 @@ public class DonacionMapper {
     );
   }
 
-  public ItemBien toItemBien(ItemBienDTO itemRequest, Subcategoria subcategoria){
+  public ItemBien toEntity(ItemBienDTO itemRequest, Subcategoria subcategoria){
     String descripcion = itemRequest.descripcion();
     LocalDate fechaDeVencimiento = itemRequest.fechaDeVencimiento() != null
         ? itemRequest.fechaDeVencimiento()

@@ -18,28 +18,28 @@ import java.util.List;
 public class PersonaHumanaMapper {
   public PersonaHumana toEntity(PersonaHumanaCreateRequestDTO request) {
     return new PersonaHumana(
-            request.nombre(),
-            request.apellido(),
-            toDocumento(request.documento()),
-            toMediosContacto(request.contactos())
+      request.nombre(),
+      request.apellido(),
+      toEntity(request.documento()),
+      toEntity(request.contactos())
     );
   }
 
   public PersonaHumanaResponseDTO toResponse(PersonaHumana persona) {
     return new PersonaHumanaResponseDTO(
-            persona.getId(),
-            persona.getNombre(),
-            persona.getApellido(),
-            toDocumentoDTO(persona.getDocumento()),
-            toMediosContactoDTO(persona.obtenerMediosContacto())
+      persona.getId(),
+      persona.getNombre(),
+      persona.getApellido(),
+      toResponse(persona.getDocumento()),
+      toResponse(persona.obtenerMediosContacto())
     );
   }
 
-  private Documento toDocumento(DocumentoDTO dto) {
+  private Documento toEntity(DocumentoDTO dto) {
     return new Documento(TipoDocumento.valueOf(dto.tipo()), dto.numero());
   }
 
-  public List<MedioContacto> toMediosContacto(List<MedioContactoHumanoDTO> contactos) { // TODO: Revisar que este método sea público, ya que se necesita para actualizar los medios de contacto.
+  public List<MedioContacto> toEntity(List<MedioContactoHumanoDTO> contactos) { // TODO: Revisar que este método sea público, ya que se necesita para actualizar los medios de contacto.
     if (contactos == null || contactos.isEmpty()) {
       return new ArrayList<>();
     }
@@ -49,11 +49,11 @@ public class PersonaHumanaMapper {
             .toList();
   }
 
-  private DocumentoDTO toDocumentoDTO(Documento documento) {
+  private DocumentoDTO toResponse(Documento documento) {
     return new DocumentoDTO(documento.getTipo().name(), documento.getValor());
   }
 
-  private List<MedioContactoHumanoDTO> toMediosContactoDTO(List<MedioContacto> contactos) {
+  private List<MedioContactoHumanoDTO> toResponse(List<MedioContacto> contactos) {
     return contactos.stream()
             .map(c -> new MedioContactoHumanoDTO(c.getTipo().name(), c.getValor(), c.isEsPreferido()))
             .toList();
