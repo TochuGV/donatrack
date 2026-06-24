@@ -1,8 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 
-import ar.edu.utn.frba.ddsi.common.events.NotificacionEvent;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.AsignacionMapper;
@@ -21,7 +19,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJu
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.AsignacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
-import ar.edu.utn.frba.ddsi.donaciones.publishers.DonacionesEventPublisher;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.services.AsignacionService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 
@@ -41,8 +39,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
-
-import static java.util.stream.Collectors.toList;
 
 @Service
 public class AsignacionServiceImpl implements AsignacionService {
