@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.events;
 
-import ar.edu.utn.frba.ddsi.notificaciones.events.dto.DonacionAsignadaDonanteEvent;
-import ar.edu.utn.frba.ddsi.notificaciones.events.dto.DonacionAsignadaEntidadEvent;
-import ar.edu.utn.frba.ddsi.notificaciones.events.dto.DonanteInactivoEvent;
-import ar.edu.utn.frba.ddsi.notificaciones.events.dto.MedioContactoEvent;
+import ar.edu.utn.frba.ddsi.notificaciones.events.dto.*;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.Destinatario;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.TipoMedioContacto;
@@ -32,6 +29,18 @@ public class NotificacionListener {
   @RabbitListener(queues = "${donatrack.events.queues.asignacion-donante}")
   public void procesarNotificacionAsignacionDonante(DonacionAsignadaDonanteEvent evento) {
     String mensaje = "Una donación fue asignada a: " + evento.razonSocialEntidad();
+    procesarNotificacion(evento.alias(), evento.medioContacto(), mensaje);
+  }
+
+  @RabbitListener(queues = "${donatrack.events.queues.mision-cumplida}")
+  public void procesarNotificacionMisionCumplida(MisionCumplidaEvent evento) {
+    String mensaje = "¡Felicidades! Completaste la misión: " + evento.nombreMision();
+    procesarNotificacion(evento.alias(), evento.medioContacto(), mensaje);
+  }
+
+  @RabbitListener(queues = "${donatrack.events.queues.cambio-categoria}")
+  public void procesarNotificacionCambioCategoria(CategoriaCambiadaEvent evento) {
+    String mensaje = "¡Excelente! Ascendiste a categoría: " + evento.nombreNuevaCategoria();
     procesarNotificacion(evento.alias(), evento.medioContacto(), mensaje);
   }
 
