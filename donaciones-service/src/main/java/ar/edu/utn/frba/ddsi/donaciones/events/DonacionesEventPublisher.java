@@ -35,7 +35,7 @@ public class DonacionesEventPublisher {
     this.donacionAsignadaEntidadRoutingKey = donacionAsignadaEntidadRoutingKey;
     this.donacionAsignadaDonanteRoutingKey = donacionAsignadaDonanteRoutingKey;
   }
-  //"¡No has realizado donaciones en los últimos 20 dias! ¡Te extrañamos!"
+
   public void publicarNotificacionUsuarioInactivo(PersonaHumana donante){
     DonanteInactivoEvent event = toEvent(donante);
     try {
@@ -44,7 +44,7 @@ public class DonacionesEventPublisher {
       System.err.println("Hubo un error enviando el evento de donante inactivo a RabbitMQ: " + e.getMessage());
     }
   }
-  //"¡No has realizado donaciones en los últimos 20 dias! ¡Te extrañamos!"
+
   public void publicarNotificacionUsuarioInactivo(PersonaJuridica donante){
     DonanteInactivoEvent event = toEvent(donante);
     try {
@@ -53,7 +53,7 @@ public class DonacionesEventPublisher {
       System.err.println("Hubo un error enviando el evento de donante inactivo a RabbitMQ: " + e.getMessage());
     }
   }
-  //"Se les ha asignado una nueva donación para cubrir la necesidad: " + necesidad.getDescripcion()
+
   public void publicarNotificacionDonacionRecibida(EntidadBeneficiaria entidadBeneficiaria, Necesidad necesidad){
     DonacionAsignadaEntidadEvent event = toEvent(entidadBeneficiaria, necesidad);
     try {
@@ -62,7 +62,7 @@ public class DonacionesEventPublisher {
       System.err.println("Hubo un error enviando el evento de donación asignada a una entidad: " + e.getMessage());
     }
   }
-  //"Una donación fue asignada a: " + necesidad.getEntidadBeneficiaria().getRazonSocial()
+
   public void publicarNotificacionDonacionAsignada(PersonaJuridica donante, Necesidad necesidad){
     DonacionAsignadaDonanteEvent event = toEvent(donante, necesidad);
     try {
@@ -71,7 +71,7 @@ public class DonacionesEventPublisher {
       System.err.println("Hubo un error enviando el evento de donación asignada a una persona donante: " + e.getMessage());
     }
   }
-  //"Una donación fue asignada a: " + necesidad.getEntidadBeneficiaria().getRazonSocial()
+
   public void publicarNotificacionDonacionAsignada(PersonaHumana donante, Necesidad necesidad){
     DonacionAsignadaDonanteEvent event = toEvent(donante, necesidad);
     try {
