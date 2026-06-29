@@ -7,7 +7,6 @@ class Camion {
   - capacidadDeCarga: Medida
   - disponible: Boolean
   - chofer: Chofer
-
 }
 
 class Chofer {
@@ -96,8 +95,7 @@ enum Unidad {
   KILOGRAMOS
 }
 
-
-class Dashboard {
+class Mapa {
   - ubicacionesCamiones: List<UbicacionCamion>
 }
 
@@ -122,8 +120,8 @@ enum TipoMedioContacto {
   SMS
 }
 
-Camion-->Patente
 Camion-->Medida
+Camion-->Chofer
 
 GeneradorDeRutas.>"*"Ruta
 GeneradorDeRutas..>"*"Entrega
@@ -132,8 +130,6 @@ GeneradorDeRutas..>"*"Camion
 Ruta-->Camion
 Ruta-->"*"Parada
 Ruta --> Medida
-
-Camion-->Chofer
 
 Medida-->Unidad
 
@@ -155,7 +151,7 @@ Destinatario-->MedioContacto
 
 MedioContacto-->TipoMedioContacto
 
-Dashboard-->"*"UbicacionCamion
+Mapa-->"*"UbicacionCamion
 
 UbicacionCamion-->Ubicacion
 UbicacionCamion-->Camion
