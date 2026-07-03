@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.notificaciones.models.entities.canalNotificacion;
+package ar.edu.utn.frba.ddsi.notificaciones.models.entities.canales;
 
 public record ResultadoEnvio(
         boolean exitoso,
