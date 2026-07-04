@@ -88,11 +88,7 @@ public class DonanteServiceImpl implements DonanteService {
 
   @Override
   public void recibirNuevoDonante(ReferenciaExternaDTO referenciaDTO){
-    System.out.println("REFERENCIA RECIBIDA ID : " + referenciaDTO.id().toString() + " TIPO : " + referenciaDTO.tipoDonante());
     DonanteMedioContactoDTO donanteNombreContacto = this.client.buscarMedioDeContacto(referenciaDTO);
-    System.out.println("NOMBRE : " + donanteNombreContacto.alias());
-    System.out.println("TIPO CONTACTO : " + donanteNombreContacto.tipo());
-    System.out.println("VALOR CONTACTO : " + donanteNombreContacto.valor());
     ReferenciaExterna referencia = this.mapper.toEntity(referenciaDTO);
     this.crearNuevoDonante(referencia, donanteNombreContacto);
   }
