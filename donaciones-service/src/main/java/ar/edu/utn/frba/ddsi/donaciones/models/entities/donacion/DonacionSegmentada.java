@@ -4,8 +4,9 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Medida;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 
 import lombok.Getter;
@@ -54,6 +55,24 @@ public class DonacionSegmentada {
         .sum();
   }
 
+  public Medida obtenerVolumen() {
+    Double volumenTotal = this.bienesAsociados.stream()
+        .map(ItemBien::obtenerVolumenTotal)
+        .mapToDouble(Medida::getValor)
+        .sum();
+
+    return new Medida(volumenTotal, Unidad.CENTIMETRO_CUB);
+  }
+
+  public Medida obtenerPeso() {
+    Double pesoTotal = this.bienesAsociados.stream()
+        .map(ItemBien::obtenerPesoTotal)
+        .mapToDouble(Medida::getValor)
+        .sum();
+
+    return new Medida(pesoTotal, this.obtenerUnidadDePeso());
+  }
+
   public LocalDateTime fechaRegistro() {
     return this.loteDonacion.getFechaRegistro();
   }
@@ -63,14 +82,14 @@ public class DonacionSegmentada {
   }
 
   public void cambiarEstado(EstadoDonacion nuevoEstado, String motivo) {
-    if(!this.estadoActual().getEstadoDonacion().puedeTransicionarA(nuevoEstado))
+    if (!this.estadoActual().getEstadoDonacion().puedeTransicionarA(nuevoEstado))
       throw new BusinessException("Transición inválida: No es posible pasar desde " + estadoActual().getEstadoDonacion().name() + " a " + nuevoEstado.name());
     this.estadoActual().setFechaDeFinalizacion(LocalDateTime.now());
     historialEstadosDonacion.add(new RegistroEstadoDonacion(nuevoEstado, LocalDateTime.now(), null, motivo));
   }
 
-  public UnidadDeMedida obtenerUnidadDeMedida() {
-    return subCategoria.getUnidadDeMedida();
+  public Unidad obtenerUnidadDePeso() {
+    return subCategoria.getUnidadDePeso();
   }
 
   public Long obtenerIdDonante() {
