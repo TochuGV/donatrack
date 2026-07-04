@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
@@ -80,7 +81,7 @@ public class DonacionServiceImpl implements DonacionService {
 
   private DonacionSegmentada buscarPorId(Long id) {
     return this.donacionRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna donacion con el ID: " + id));
+        .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna donacion con el ID: " + id));
   }
 
   @Override
@@ -88,6 +89,15 @@ public class DonacionServiceImpl implements DonacionService {
     return this.buscarPorId(idDonacion).obtenerIdDonante();
   }
 
+  /*
+  @Override
+  public List<EntregaResponse> obtenerEntregasDelDia() {
+    FiltrosDonacion filtros = new FiltrosDonacion();
+    filtros.setEstadoDonacion(EstadoDonacion.ASIGNACION_REALIZADA);
+    return this.donacionRepository.getAllFiltered(filtros).stream().map(this.mapper::toEntregaResponse).toList();
+
+  }
+ */  //TODO: Dedicir si vamos a usar una API y que API Usar : API Google o OpenStreetMap (Nominatim API)
   @Override
   public List<DonacionResponse> getAllFiltered(FiltrosDonacion filtros) {
     //return donacionRepository.getAllFiltered(filtros).stream().map(donacionSegmentada -> this.mapper.toResponse(donacionSegmentada)).toList();
@@ -96,7 +106,9 @@ public class DonacionServiceImpl implements DonacionService {
 
   private void validateUpdateRequest(CambiarEstadoDonacionRequest request) {
     if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
-    if (request.nuevoEstado() == null) throw new BusinessException("El nuevo estado es obligatorio.");
-    if (request.motivo() == null || request.motivo().isBlank()) throw new BusinessException("Debe proporcionar un motivo para el cambio.");
+    if (request.nuevoEstado() == null)
+      throw new BusinessException("El nuevo estado es obligatorio.");
+    if (request.motivo() == null || request.motivo().isBlank())
+      throw new BusinessException("Debe proporcionar un motivo para el cambio.");
   }
 }

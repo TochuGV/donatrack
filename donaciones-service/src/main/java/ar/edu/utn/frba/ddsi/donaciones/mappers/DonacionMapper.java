@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.EstadoDeUso;
@@ -19,6 +20,15 @@ import java.time.LocalDate;
 
 @Component
 public class DonacionMapper {
+  //TODO: 
+  /*
+  public EntregaResponse toEntregaResponse(DonacionSegmentada donacion) {
+    return new EntregaResponse(
+        null,
+        null
+    );
+  }*/
+
   public DonacionResponse toResponse(DonacionSegmentada donacion) {
     return new DonacionResponse(
         donacion.getIdDonacion(),
@@ -72,6 +82,5 @@ public class DonacionMapper {
         bien,
         itemRequest.cantidad()
     );
-
   }
 }
