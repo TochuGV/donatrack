@@ -1,0 +1,8 @@
+package ar.edu.utn.frba.ddsi.logistica.dto.camion;
+
+import jakarta.validation.constraints.NotNull;
+
+public record CamionUpdateRequest(
+    @NotNull(message = "Se debe especificar un chofer")
+    ChoferDTO chofer
+) {}
