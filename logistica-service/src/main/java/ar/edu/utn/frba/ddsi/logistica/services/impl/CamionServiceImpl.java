@@ -37,7 +37,7 @@ public class CamionServiceImpl implements CamionService {
   }
 
   @Override
-  public CamionResponse cambiarChofer(Long idCamion, CamionUpdateRequest request) {
+  public CamionResponse actualizarChofer(Long idCamion, CamionUpdateRequest request) {
     Camion camionAModificar = this.buscarPorId(idCamion);
     camionAModificar.setChofer(this.mapper.toEntity(request.chofer()));
     this.repository.save(camionAModificar);

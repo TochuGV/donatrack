@@ -3,7 +3,6 @@ package ar.edu.utn.frba.ddsi.logistica.controllers;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionUpdateRequest;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.services.CamionService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -37,7 +36,7 @@ public class CamionController {
 
   @PatchMapping("/{id}")
   public CamionResponse update(@PathVariable Long id, @Valid @RequestBody CamionUpdateRequest request) {
-    return this.service.cambiarChofer(id, request);
+    return this.service.actualizarChofer(id, request);
   }
 
   @DeleteMapping("/{id}")
@@ -45,5 +44,7 @@ public class CamionController {
   public void delete(@PathVariable Long id) {
     this.service.delete(id);
   }
+
+
 
 }

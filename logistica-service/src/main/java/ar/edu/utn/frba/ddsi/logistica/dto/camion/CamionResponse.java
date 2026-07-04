@@ -8,5 +8,6 @@ public record CamionResponse(
     MedidaDTO capacidadEnVolumen,
     MedidaDTO altura,
     MedidaDTO capacidadDeCarga,
-    ChoferDTO chofer
+    ChoferDTO chofer,
+    boolean disponible
 ) {}

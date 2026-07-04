@@ -19,7 +19,8 @@ public class CamionMapper {
         this.toDto(camion.getCapacidadDeCarga()),
         this.toDto(camion.getCapacidadDeCarga()),
         this.toDto(camion.getCapacidadDeCarga()),
-        this.toDto(camion.getChofer())
+        this.toDto(camion.getChofer()),
+        camion.isDisponible()
     );
   }
 
