@@ -33,7 +33,7 @@ public class LoteServiceImpl implements LoteService {
   private final DonacionMapper mapper;
   private final Segmentador segmentador;
   private final SubcategoriaRepository subcategoriaRepository;
-  private final CategoriaRepository categoriaRepository;
+  private final CategoriaRepository categoriaRepository; //TOdO: puede volar
   private final PersonaJuridicaRepository personaJuridicaRepository;
   private final PersonaHumanaRepository personaHumanaRepository;
 

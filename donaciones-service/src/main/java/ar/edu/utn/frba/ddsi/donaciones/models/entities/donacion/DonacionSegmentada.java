@@ -4,7 +4,6 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 
@@ -69,8 +68,8 @@ public class DonacionSegmentada {
     historialEstadosDonacion.add(new RegistroEstadoDonacion(nuevoEstado, LocalDateTime.now(), null, motivo));
   }
 
-  public UnidadDeMedida obtenerUnidadDeMedida() {
-    return subCategoria.getUnidadDeMedida();
+  public Unidad obtenerUnidadDePeso() {
+    return subCategoria.getUnidadDePeso();
   }
 
   public Long obtenerIdDonante() {

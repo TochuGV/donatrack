@@ -3,21 +3,17 @@ package ar.edu.utn.frba.ddsi.donaciones.mappers;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.EstadoDeUso;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.LoteDeDonacion;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @Component
 public class DonacionMapper {

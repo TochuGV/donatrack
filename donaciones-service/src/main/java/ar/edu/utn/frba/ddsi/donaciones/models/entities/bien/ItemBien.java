@@ -1,7 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.UnidadDeMedida;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Medida;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ClaveAgrupacion;
 import lombok.Getter;
 @Getter

@@ -110,9 +110,9 @@ class Bien {
     - foto: Foto
     - fechaDeVencimiento?: LocalDate
     - estadoDeUso?: EstadoDeUso
-    - base: Medida
-    - altura: Medida
+    - largo: Medida
     - ancho: Medida
+    - altura: Medida
     - peso: Medida
 
     + obtenerClaveAgrupacion(): ClaveAgrupacion
