@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 import static java.util.stream.Collectors.toList;
+
 @Service
 public class LoteServiceImpl implements LoteService {
   private final LoteRepository loteRepository;
@@ -37,7 +38,7 @@ public class LoteServiceImpl implements LoteService {
   private final PersonaJuridicaRepository personaJuridicaRepository;
   private final PersonaHumanaRepository personaHumanaRepository;
 
-  public LoteServiceImpl(LoteRepository loteRepository, DonacionRepository donacionRepository, DonacionMapper mapper, Segmentador segmentador,SubcategoriaRepository subcategoriaRepository, CategoriaRepository categoriaRepository, PersonaJuridicaRepository personaJuridicaRepository, PersonaHumanaRepository personaHumanaRepository){
+  public LoteServiceImpl(LoteRepository loteRepository, DonacionRepository donacionRepository, DonacionMapper mapper, Segmentador segmentador, SubcategoriaRepository subcategoriaRepository, CategoriaRepository categoriaRepository, PersonaJuridicaRepository personaJuridicaRepository, PersonaHumanaRepository personaHumanaRepository) {
     this.loteRepository = loteRepository;
     this.donacionRepository = donacionRepository;
     this.mapper = mapper;
@@ -49,7 +50,7 @@ public class LoteServiceImpl implements LoteService {
   }
 
   @Override
-  public LoteDeDonacionResponse registrarCarga (LoteDeDonacionRequest request) {
+  public LoteDeDonacionResponse registrarCarga(LoteDeDonacionRequest request) {
     this.validateCreateRequest(request); //TODO: SACAR ESTO. ID UNICO?
 
     List<ItemBien> items = construirItems(request.bienes());
@@ -62,13 +63,13 @@ public class LoteServiceImpl implements LoteService {
     return mapper.toResponse(loteDeDonacion);
   }
 
-  private LoteDeDonacion construirLoteDeDonacion (LoteDeDonacionRequest request, List<ItemBien> items) {
-    if(request.idDonanteHumano() != null){
+  private LoteDeDonacion construirLoteDeDonacion(LoteDeDonacionRequest request, List<ItemBien> items) {
+    if (request.idDonanteHumano() != null) {
       PersonaHumana donante = this.personaHumanaRepository.findById(request.idDonanteHumano())
           .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna persona humana con el ID: " + request.idDonanteHumano()));
       //PersonaHumana donante = null; // para testing
       return new LoteDeDonacion(donante, request.descripcion(), items);
-    }else{
+    } else {
       PersonaJuridica donante = this.personaJuridicaRepository.findById(request.idDonanteJuridico())
           .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna persona humana con el ID: " + request.idDonanteJuridico()));
       //PersonaJuridica donante = null;
@@ -77,7 +78,7 @@ public class LoteServiceImpl implements LoteService {
   }
 
   //estos metodos de aca se tendrian que pasar al mapper, el tema es que llaman a distintos services
-  private ItemBien construirItemBien (ItemBienDTO itemRequest){
+  private ItemBien construirItemBien(ItemBienDTO itemRequest) {
     Subcategoria subcategoria = this.subcategoriaRepository.findById(itemRequest.idSubcategoria()).get();
     //Categoria categoriaMock = new Categoria("generico", TipoDeProducto.GENERICO);
     //categoriaMock.setId(0L);
@@ -86,7 +87,7 @@ public class LoteServiceImpl implements LoteService {
     return this.mapper.toEntity(itemRequest, subcategoria);
   }
 
-  private List<ItemBien> construirItems (List<ItemBienDTO> itemsRequest) {
+  private List<ItemBien> construirItems(List<ItemBienDTO> itemsRequest) {
     return itemsRequest.stream()
         .map(this::construirItemBien)
         .collect(toList());
@@ -94,9 +95,13 @@ public class LoteServiceImpl implements LoteService {
 
   private void validateCreateRequest(LoteDeDonacionRequest request) {
     if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
-    if (request.descripcion() == null || request.descripcion().isBlank()) throw new BusinessException("La razón social es obligatoria");
-    if (request.idDonanteHumano() != null && request.idDonanteJuridico() != null) throw new BusinessException("Solo debe ingresarse un ID de donante.");
-    if (request.idDonanteHumano() == null && request.idDonanteJuridico() == null) throw new BusinessException("El ID del donante es obligatorio.");
-    if (request.bienes() == null || request.bienes().isEmpty()) throw new BusinessException("Debe proporcionar al menos un item bien.");
+    if (request.descripcion() == null || request.descripcion().isBlank())
+      throw new BusinessException("La razón social es obligatoria");
+    if (request.idDonanteHumano() != null && request.idDonanteJuridico() != null)
+      throw new BusinessException("Solo debe ingresarse un ID de donante.");
+    if (request.idDonanteHumano() == null && request.idDonanteJuridico() == null)
+      throw new BusinessException("El ID del donante es obligatorio.");
+    if (request.bienes() == null || request.bienes().isEmpty())
+      throw new BusinessException("Debe proporcionar al menos un item bien.");
   }
 }

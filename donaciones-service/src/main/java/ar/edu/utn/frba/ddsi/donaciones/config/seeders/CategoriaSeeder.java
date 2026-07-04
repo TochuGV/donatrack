@@ -144,7 +144,8 @@ public class CategoriaSeeder implements ApplicationRunner {
     ));
   }
 
-  private record SubcategoriaData(String nombre, UnidadDeMedida unidadDeMedida) {}
+  private record SubcategoriaData(String nombre, Unidad unidadDeMedida) {
+  }
 
   private void crearCategoria(String nombre, TipoDeProducto tipo,
                               List<SubcategoriaData> nombreSubcategorias) {
