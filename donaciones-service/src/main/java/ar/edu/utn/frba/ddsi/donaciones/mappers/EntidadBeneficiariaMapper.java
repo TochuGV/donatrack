@@ -28,7 +28,7 @@ public class EntidadBeneficiariaMapper {
 
     return new EntidadBeneficiaria(
       request.razonSocial(),
-      toEntity(request.direccion().calle(), ubicacionDTO),
+      toEntity(request.direccion(), ubicacionDTO),
       request.telefono(),
       representantes
     );
@@ -61,8 +61,8 @@ public class EntidadBeneficiariaMapper {
     );
   }
 
-  private Direccion toEntity(String calle, UbicacionDTO ubicacionDTO) {
-    return new Direccion(new Ubicacion(ubicacionDTO.latitud(), ubicacionDTO.longitud()), calle);
+  public Direccion toEntity(DireccionDTO direccionDTO, UbicacionDTO ubicacionDTO) {
+    return new Direccion(new Ubicacion(ubicacionDTO.latitud(), ubicacionDTO.longitud()), direccionDTO.calle(),  direccionDTO.altura(),  direccionDTO.ciudad(),  direccionDTO.provincia(),  direccionDTO.pais());
   }
 
   public NecesidadEntidadResponseDTO toResponse(Necesidad necesidad) {

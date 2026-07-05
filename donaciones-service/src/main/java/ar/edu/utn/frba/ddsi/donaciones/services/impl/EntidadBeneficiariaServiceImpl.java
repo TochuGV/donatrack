@@ -43,7 +43,9 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   public EntidadBeneficiariaResponseDTO create(EntidadBeneficiariaCreateRequestDTO request) {
     this.validateCreateRequest(request);
     UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
-    // TODO: Tirar error y validar que la ubicacion no sea null
+    if (ubicacionDTO == null) {
+      throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+    }
     EntidadBeneficiaria entidad = this.mapper.toEntity(request, ubicacionDTO);
     entidadBeneficiariaRepository.save(entidad);
     return this.mapper.toResponse(entidad);
@@ -55,8 +57,14 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   public EntidadBeneficiariaResponseDTO update(Long id, EntidadBeneficiariaUpdateRequestDTO request) {
     EntidadBeneficiaria entidad = this.buscarPorId(id);
     this.validateUpdateRequest(request);
+
+    UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
+    if (ubicacionDTO == null) {
+      throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+    }
+
     entidad.setRazonSocial(request.razonSocial());
-    entidad.setDireccion(request.direccion());
+    entidad.setDireccion(this.mapper.toEntity(request.direccion(), ubicacionDTO));
     entidad.cambiarTelefono(request.telefono());
     this.actualizarRepresentantes(entidad, request.representantes());
     entidadBeneficiariaRepository.save(entidad);

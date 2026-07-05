@@ -50,6 +50,10 @@ enum TipoDocumento {
 class Direccion {
   - ubicacion: Ubicacion
   - calle: String
+  - altura: Integer
+  - ciudad: String
+  - provincia: String
+  - pais: String
 }
 
 class Ubicacion {

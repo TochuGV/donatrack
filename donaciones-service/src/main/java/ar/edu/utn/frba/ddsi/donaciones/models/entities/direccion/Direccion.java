@@ -10,4 +10,8 @@ import lombok.Setter;
 public class Direccion {
   private Ubicacion ubicacion;
   private String calle;
+  private Integer altura;
+  private String ciudad;
+  private String provincia;
+  private String pais;
 }
