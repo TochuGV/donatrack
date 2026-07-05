@@ -27,6 +27,7 @@ public class RutaServiceImpl implements RutaService{
         stream().filter(Camion::isDisponible).toList();
     List<EntregaDTO> entregasDelDia = client.buscarEntregasDelDia();
     System.out.println("ENTREGAS DEL DIA" + entregasDelDia);
-    //TODO: obtener donaciones ASIGNADAS
+    //TODO: instanciar y persistir Entregas (crear repo de entregas)
+    //TODO: usar los nuevos ids de entregas para armar el DTO request al componente externo
   }
 }
