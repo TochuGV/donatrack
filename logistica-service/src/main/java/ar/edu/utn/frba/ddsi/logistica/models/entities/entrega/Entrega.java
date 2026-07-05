@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.logistica.models.entities.entrega;
 
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Direccion;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;

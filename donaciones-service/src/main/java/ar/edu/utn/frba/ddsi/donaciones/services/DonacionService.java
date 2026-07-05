@@ -13,17 +13,11 @@ import java.util.Optional;
 public interface DonacionService {
 
   List<DonacionResponse> getAll();
-
   //List<DonacionResponse> getPorIdDonante(long idDonante);
   List<DonacionResponse> getAllFiltered(FiltrosDonacion filtros);
-
   DonacionResponse getById(Long idDonacion);
-
   DonacionResponse cambiarEstadoDonacionPorId(Long idDonacion, CambiarEstadoDonacionRequest request);
-
   void delete(Long idDonacion);
-
   Long getIdDonantePorId(Long idDonacion);
-
   //List<EntregaResponse> obtenerEntregasDelDia();
 }

@@ -1,12 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria;
 
+
+// Se mantiene este DTO por posibles futuros cambios de estructura de direccion, aunque sea un solo atributo
 public record DireccionDTO (
-  String pais,
-  String provincia, // Provincia
-  String ciudad, // Ciudad
-  String calle, // Calle
-  Integer altura,
-  Integer piso,
-  String departamento,
-  String codigoPostal
+    String calle
 ){}

@@ -70,7 +70,7 @@ enum EstadoEntrega {
 
 class Direccion {
   - ubicacion: Ubicacion
-  - direccion: String
+  - calle: String
 }
 
 class Ubicacion {
