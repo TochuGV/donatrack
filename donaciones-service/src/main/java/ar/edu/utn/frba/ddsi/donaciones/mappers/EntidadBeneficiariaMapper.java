@@ -38,6 +38,7 @@ public class EntidadBeneficiariaMapper {
     return new EntidadBeneficiariaResponseDTO(
         entidad.getId(),
         entidad.getRazonSocial(),
+        //TODO: MAPPEAR ESTO A UN RESPONSE
         entidad.getDireccion(),
         entidad.getTelefono(),
         entidad.obtenerRepresentantes()
