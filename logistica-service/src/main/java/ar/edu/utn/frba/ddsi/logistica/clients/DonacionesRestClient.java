@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.logistica.clients;
 
 import ar.edu.utn.frba.ddsi.logistica.config.RestDonacionesProperties;
-import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
+import ar.edu.utn.frba.ddsi.logistica.dto.entrega.DonacionEntregaDTO;
 import java.net.URI;
 import java.util.Collections;
 import java.util.List;
@@ -19,7 +19,7 @@ public class DonacionesRestClient {
     this.propiedades = propiedades;
   }
 
-  public List<EntregaDTO> buscarEntregasDelDia() {
+  public List<DonacionEntregaDTO> buscarEntregasDelDia() {
     URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())
         .path("/entregas")
         .build()
@@ -27,7 +27,7 @@ public class DonacionesRestClient {
 
     try {
       // Pedimos un Array en lugar de una Lista
-      EntregaDTO[] arrayRespuesta = restTemplate.getForObject(uri, EntregaDTO[].class);
+      DonacionEntregaDTO[] arrayRespuesta = restTemplate.getForObject(uri, DonacionEntregaDTO[].class);
 
       if (arrayRespuesta != null) {
         return List.of(arrayRespuesta); // En Java 11+ List.of o Arrays.asList

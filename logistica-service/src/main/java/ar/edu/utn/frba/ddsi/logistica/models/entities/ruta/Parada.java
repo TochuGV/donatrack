@@ -12,5 +12,5 @@ import java.time.LocalDateTime;
 public class Parada {
   private Integer numero;
   private LocalDateTime horaDeLlegada;
-  private Entrega entregaAsociada;
+  private Long idEntregaAsociada;
 }

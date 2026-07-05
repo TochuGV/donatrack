@@ -1,11 +1,12 @@
 package ar.edu.utn.frba.ddsi.logistica.models.entities.contacto;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 @Getter
-@RequiredArgsConstructor
+@AllArgsConstructor
 @Setter
 public class Contacto {
   private String alias;
