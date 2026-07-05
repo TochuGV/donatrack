@@ -7,7 +7,7 @@ import ar.edu.utn.frba.ddsi.logistica.dto.medioContacto.MedioContactoDTO;
 public record EntregaDTO(
     Long donacionId,
     MedioContactoDTO contactoDonante,
-    MedioContactoDTO contactoDestinatario,
+    MedioContactoDTO contactoEntidad,
     UbicacionDTO ubicacion,
     DireccionDTO direccion,
     Double volumen,
