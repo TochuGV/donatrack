@@ -42,7 +42,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   @Override
   public EntidadBeneficiariaResponseDTO create(EntidadBeneficiariaCreateRequestDTO request) {
     this.validateCreateRequest(request);
-    UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion().calle()); // TODO: obtenerCordenadas(request.calle());
+    UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
+    // TODO: Tirar error y validar que la ubicacion no sea null
     EntidadBeneficiaria entidad = this.mapper.toEntity(request, ubicacionDTO);
     entidadBeneficiariaRepository.save(entidad);
     return this.mapper.toResponse(entidad);
