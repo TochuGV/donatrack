@@ -49,7 +49,7 @@ class Entrega {
   - volumen: Medida
   - historialEstadosEntrega: List<RegistroEstadoEntrega>
 
-  + estadoActual(): EstadoEntrega
+  + obtenerEstadoActual(): EstadoEntrega
   + cambiarEstado(): void
 }
 
@@ -70,7 +70,7 @@ enum EstadoEntrega {
 
 class Direccion {
   - ubicacion: Ubicacion
-  - direccion: String
+  - calle: String
 }
 
 class Ubicacion {
@@ -79,8 +79,8 @@ class Ubicacion {
 }
 
 class Donacion {
-  - donante: Destinatario
-  - entidadBeneficiaria: Destinatario
+  - donante: Contacto
+  - entidadBeneficiaria: Contacto
   - foto?: Foto
 }
 
@@ -92,7 +92,7 @@ class Foto {
 enum Unidad {
   METROS_CUBICOS
   METROS
-  KILOGRAMOS
+  GRAMOS
 }
 
 class Mapa {
@@ -104,7 +104,7 @@ class UbicacionCamion {
   - ubicacion: Ubicacion
 }
 
-class Destinatario {
+class Contacto {
   - alias: String
   - medioContacto: MedioContacto
 }
@@ -144,10 +144,10 @@ Direccion--->Ubicacion
 
 RegistroEstadoEntrega-->EstadoEntrega
 
-Donacion-->Destinatario
+Donacion-->Contacto
 Donacion-->Foto
 
-Destinatario-->MedioContacto
+Contacto-->MedioContacto
 
 MedioContacto-->TipoMedioContacto
 

@@ -5,17 +5,13 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Getter
-@Setter
-@NoArgsConstructor
 @AllArgsConstructor
+@Getter
 public class Direccion {
-  private String pais; // Pais
-  private String provincia; // Provincia
-  private String ciudad; // Ciudad
-  private String calle; // Calle
+  private Ubicacion ubicacion;
+  private String calle;
   private Integer altura;
-  private Integer piso;
-  private String departamento;
-  private String codigoPostal;
+  private String ciudad;
+  private String provincia;
+  private String pais;
 }

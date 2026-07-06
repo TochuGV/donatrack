@@ -1,16 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.CategoriaEntidadDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.MedioContactoEntidadDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.SubcategoriaEntidadDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Ubicacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioContacto;
@@ -23,7 +17,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class EntidadBeneficiariaMapper {
-  public EntidadBeneficiaria toEntity(EntidadBeneficiariaCreateRequestDTO request) {
+  public EntidadBeneficiaria toEntity(EntidadBeneficiariaCreateRequestDTO request, UbicacionDTO ubicacionDTO) {
     if (request.representantes() == null) {
       throw new IllegalArgumentException("Necesita agregar si o si un representante");
     }
@@ -34,7 +28,7 @@ public class EntidadBeneficiariaMapper {
 
     return new EntidadBeneficiaria(
       request.razonSocial(),
-      toEntity(request.direccion()),
+      toEntity(request.direccion(), ubicacionDTO),
       request.telefono(),
       representantes
     );
@@ -44,6 +38,7 @@ public class EntidadBeneficiariaMapper {
     return new EntidadBeneficiariaResponseDTO(
         entidad.getId(),
         entidad.getRazonSocial(),
+        //TODO: MAPPEAR ESTO A UN RESPONSE
         entidad.getDireccion(),
         entidad.getTelefono(),
         entidad.obtenerRepresentantes()
@@ -67,8 +62,8 @@ public class EntidadBeneficiariaMapper {
     );
   }
 
-  private Direccion toEntity(DireccionDTO dto) {
-    return new Direccion(dto.pais(), dto.provincia(), dto.ciudad(), dto.calle(), dto.altura(), dto.piso(), dto.departamento(), dto.codigoPostal());
+  public Direccion toEntity(DireccionDTO direccionDTO, UbicacionDTO ubicacionDTO) {
+    return new Direccion(new Ubicacion(ubicacionDTO.latitud(), ubicacionDTO.longitud()), direccionDTO.calle(),  direccionDTO.altura(),  direccionDTO.ciudad(),  direccionDTO.provincia(),  direccionDTO.pais());
   }
 
   public NecesidadEntidadResponseDTO toResponse(Necesidad necesidad) {

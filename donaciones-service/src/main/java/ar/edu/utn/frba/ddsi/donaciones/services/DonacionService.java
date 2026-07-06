@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CambiarEstadoDonacionRequest
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 
 import java.util.List;
@@ -18,4 +19,5 @@ public interface DonacionService {
   DonacionResponse cambiarEstadoDonacionPorId(Long idDonacion, CambiarEstadoDonacionRequest request);
   void delete(Long idDonacion);
   Long getIdDonantePorId(Long idDonacion);
+  //List<EntregaResponse> obtenerEntregasDelDia();
 }

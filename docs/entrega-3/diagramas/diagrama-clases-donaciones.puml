@@ -48,14 +48,17 @@ enum TipoDocumento {
 }
 
 class Direccion {
-    - pais: Pais
-    - provincia: Provincia
-    - ciudad: Ciudad
-    - calle: Calle
-    - altura: Integer
-    - piso?: Integer
-    - departamento?: String
-    - codigoPostal: String
+  - ubicacion: Ubicacion
+  - calle: String
+  - altura: Integer
+  - ciudad: String
+  - provincia: String
+  - pais: String
+}
+
+class Ubicacion {
+  - latitud: Double
+  - longitud: Double
 }
 
 class Rubro {
@@ -366,5 +369,7 @@ Segmentador ..> LoteDeDonacion
 Importador -> "*" Importacion
 Importador ..> PersonaHumana
 Importador ..> PersonaJuridica
+
+Direccion -> Ubicacion
 
 @enduml
