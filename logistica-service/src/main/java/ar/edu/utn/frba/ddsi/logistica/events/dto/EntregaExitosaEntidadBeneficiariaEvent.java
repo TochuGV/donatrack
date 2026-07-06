@@ -7,5 +7,4 @@ public record EntregaExitosaEntidadBeneficiariaEvent(
   DonacionEvent donacion,
   ComprobanteEntregaEvent comprobante,
   String donante // Nombre del donante.
-) {
-}
+) {}

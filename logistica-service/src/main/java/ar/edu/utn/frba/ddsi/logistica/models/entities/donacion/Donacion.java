@@ -2,11 +2,12 @@ package ar.edu.utn.frba.ddsi.logistica.models.entities.donacion;
 
 import ar.edu.utn.frba.ddsi.logistica.models.entities.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+
 @Getter
 public class Donacion {
+  private Long id;
   private Contacto donante;
   private Contacto entidadBeneficiaria;
   private Medida peso;
@@ -20,5 +21,4 @@ public class Donacion {
     this.peso = peso;
     this.volumen = volumen;
   }
-
 }
