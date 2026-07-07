@@ -7,7 +7,6 @@ import ar.edu.utn.frba.ddsi.logistica.mappers.RutaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.GeneradorRutas;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Parada;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
@@ -37,7 +36,7 @@ public class RutaServiceImpl implements RutaService{
 
   @Override
   public List<RutaResponse> getAll() {
-    return null/*this.repository.findAll().stream().map(this.mapper::toResponse).toList();*/;
+    return this.repository.findAll().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
@@ -57,7 +56,7 @@ public class RutaServiceImpl implements RutaService{
     }
 
     int loteSize = 100;
-    int cantidadLote = (int) Math.ceil(((double) (entregas.toArray().length) / loteSize));
+    int cantidadLote = (int) Math.ceil((double) entregas.size() / loteSize);
 
     for (int i = 0; i < cantidadLote; i++) {
       int inicio = i * loteSize;
@@ -75,12 +74,16 @@ public class RutaServiceImpl implements RutaService{
 
   @Override
   public void procesarRutasGeneradas(RoutingResponse payload) {
-    List<RoutingResponse.Route> rutasDTO = payload.data().routes();
-    List<Ruta> rutasGeneradas = rutasDTO.stream()
+    List<Ruta> rutasGeneradas = payload.data().routes().stream()
         .map(route -> {
           Camion camion = camionRepository.findById(Long.parseLong(route.truckId()))
               .orElseThrow(() -> new RuntimeException("Camion no encontrado: " + route.truckId()));
-          return mapper.toEntity(route, camion);
+
+          List<Entrega> entregas = route.stops().stream()
+              .map(stop -> entregaService.asignarEntrega(Long.parseLong(stop.deliveryCode())))
+              .toList();
+
+          return mapper.toEntity(route, camion, entregas);
         })
         .toList();
 
@@ -91,12 +94,4 @@ public class RutaServiceImpl implements RutaService{
 
     rutasGeneradas.forEach(this.repository::save);
   }
-/*
-  private void asignarEntregasDeRutas(List<Ruta> rutas) {
-    List<Long> entregasId = rutas.stream()
-        .flatMap(ruta -> ruta.getParadas().stream().map(Parada::getIdEntregaAsociada))
-        .toList();
-
-    this.entregaService.asignarEntregas(entregasId);
-  }*/
 }

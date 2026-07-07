@@ -98,4 +98,11 @@ public class EntregaServiceImpl implements EntregaService {
     return this.repository.findById(id)
         .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna entrega con el ID: " + id));
   }
+
+  @Override
+  public Entrega asignarEntrega(Long id) {
+    Entrega entrega = this.buscarPorId(id);
+    entrega.cambiarEstado(EstadoEntrega.ASIGNADA, "Se asigno una entrega a una ruta.");
+    return this.repository.save(entrega);
+  }
 }

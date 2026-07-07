@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 @Getter
 public class Donacion {
+  private Long id;
   private Contacto donante;
   private Contacto entidadBeneficiaria;
   private Medida peso;
