@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.ddsi.logistica.controllers;
 
+import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
+import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -16,13 +18,15 @@ import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
+import java.util.List;
 
 @RestController
 @RequestMapping("/logistica/rutas")
 @RequiredArgsConstructor
 public class RutaController {
   private final RutaService rutaService;
-  private final ObjectMapper objectMapper; // ← Spring Boot lo provee automáticamente
+  private final ObjectMapper objectMapper;
+  private final RutaService service;
 
   @Value("${rest-routing.callback-secret}")
   private String clientSecret;
@@ -49,6 +53,11 @@ public class RutaController {
     }
 
     return ResponseEntity.ok("Rutas recibidas y procesadas con éxito.");
+  }
+
+  @GetMapping
+  public List<RutaResponse> getAll() {
+    return this.service.getAll();
   }
 
   private boolean esSignatureValida(String signatureRecibida, String rawBody) {

@@ -5,4 +5,7 @@ import java.util.List;
 
 public interface EntregaService {
   List<EntregaDTO> obtenerEntregasDelDia();
+  List<EntregaDTO> obtenerEntregasPendientes();
+  //void asignarEntregas(List<Long> entregasId);
+
 }
