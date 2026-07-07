@@ -26,8 +26,8 @@ public class GeneradorRutasAPIAdapter implements GeneradorRutasAPI{
   }
 
   @Override
-  public List<Ruta> generarRutas(List<EntregaDTO> entregas, List<Camion> camiones) {
-    return this.generadorRutasAPIConnector.generarRutas(entregas, camiones);
+  public void generarRutas(List<EntregaDTO> entregas, List<Camion> camiones) {
+    this.generadorRutasAPIConnector.generarRutas(entregas, camiones);
   }
 
 }

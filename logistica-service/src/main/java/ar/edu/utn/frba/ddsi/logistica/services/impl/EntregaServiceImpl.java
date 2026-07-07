@@ -61,6 +61,7 @@ public class EntregaServiceImpl implements EntregaService {
     }
 
     entregas.forEach(repository::save);
+
     return entregas.stream().map(mapper::toResponse).toList();
   }
 

@@ -7,5 +7,5 @@ import java.util.List;
 public interface GeneradorRutasAPI {
   void registrarWebhookAlArrancar();
   void actualizarWebhookAlArrancar();
-  List<Ruta> generarRutas(List<EntregaDTO> entregas, List<Camion> camiones);
+  void generarRutas(List<EntregaDTO> entregas, List<Camion> camiones);
 }

@@ -71,52 +71,51 @@ public class GeneradorRutasAPIConnector {
     }
   }
 
-  public List<Ruta> generarRutas(List<EntregaDTO> entregas, List<Camion> camiones) {
+  public void generarRutas(List<EntregaDTO> entregas, List<Camion> camiones) {
 
     URI uri = UriComponentsBuilder
-      .fromUriString(properties.getBaseUrl())
-      .path("/plan-route")
-      .build()
-      .toUri();
+        .fromUriString(properties.getBaseUrl())
+        .path("/plan-route")
+        .build()
+        .toUri();
 
     List<DeliveryDTO> deliveryDTOs = entregas.stream()
         .map(e -> new DeliveryDTO(
-          e.id(),
-          e.ubicacion().latitud(),
-          e.ubicacion().longitud(),
-          e.direccion().calle() + " " + e.direccion().altura() + ", " + e.direccion().provincia(),
-          e.peso(),
-          e.volumen()
+            e.id(),
+            e.ubicacion().latitud(),
+            e.ubicacion().longitud(),
+            e.direccion().calle() + " " + e.direccion().altura() + ", " + e.direccion().provincia(),
+            e.peso(),
+            e.volumen()
         )).toList();
 
     List<TruckDTO> truckDTOs = camiones.stream()
         .map(c -> new TruckDTO(
-          c.getPatente(),
-          c.getCapacidadDeCarga().getValor(),
-          c.getCapacidadEnVolumen().getValor()))
+            c.getId().toString(),
+            c.getCapacidadDeCarga().getValor(),
+            c.getCapacidadEnVolumen().getValor()))
         .toList();
 
     RoutingRequest request = new RoutingRequest(
         UUID.randomUUID().toString(),
         new TimeWindowDTO(
-          LocalDateTime.parse("2026-09-21T09:00:00"),
-          LocalDateTime.parse("2026-09-21T18:00:00")
+            LocalDateTime.parse("2026-09-21T09:00:00"),
+            LocalDateTime.parse("2026-09-21T18:00:00")
         ),
-        new WarehouseDTO(
-          -34.3556,
-          -58.42015,
-          "Av. Corrientes 1234, CABA"),
+        new WarehouseDTO(-34.3556, -58.42015, "Av. Corrientes 1234, CABA"),
         deliveryDTOs,
         truckDTOs
     );
 
+    HttpHeaders headers = new HttpHeaders();
+    headers.set("Authorization", properties.getKey());
+    HttpEntity<RoutingRequest> requestEntity = new HttpEntity<>(request, headers);
+
     try {
-      restTemplate.postForObject(uri, request, String.class);
+      restTemplate.postForObject(uri, requestEntity, String.class);
       log.info("Petición de cálculo enviada. Esperando callback en ngrok...");
     } catch (Exception e) {
       log.error("Error al solicitar cálculo de rutas: {}", e.getMessage());
     }
-
-    return List.of();
   }
 }

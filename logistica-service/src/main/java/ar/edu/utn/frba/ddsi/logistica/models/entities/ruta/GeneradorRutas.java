@@ -13,7 +13,7 @@ import java.util.List;
 public class GeneradorRutas {
   private GeneradorRutasAPI generadorRutasAPI;
 
-  public List<Ruta> generarRutas(List<EntregaDTO> entregas, List<Camion> camiones){
-    return this.generadorRutasAPI.generarRutas(entregas, camiones);
+  public void generarRutas(List<EntregaDTO> entregas, List<Camion> camiones){
+    this.generadorRutasAPI.generarRutas(entregas, camiones);
   }
 }
