@@ -44,7 +44,8 @@ public class EntregaMapper {
   public Map<Ubicacion, Donacion> toEntityUbicacionDonacion(DonacionEntregaDTO entrega) {
     return Map.of(
         this.toEntity(entrega.ubicacion()),
-        new Donacion(this.toEntity(entrega.contactoDonante())
+        new Donacion(entrega.donacionId()
+            , this.toEntity(entrega.contactoDonante())
             , this.toEntity(entrega.contactoEntidad())
             , new Medida(entrega.peso(), Unidad.GRAMOS),
               new Medida(entrega.volumen(), Unidad.METROS_CUBICOS)

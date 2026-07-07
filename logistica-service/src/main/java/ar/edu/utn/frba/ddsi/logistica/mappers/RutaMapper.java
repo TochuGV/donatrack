@@ -18,7 +18,6 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Chofer;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.contacto.MedioContacto;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.contacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Foto;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
@@ -155,6 +154,7 @@ public class RutaMapper {
   }
 
   public FotoDTO toDto(Foto foto) {
+    if (foto == null) return null;
     return new FotoDTO(foto.getUrl(), foto.getDescripcion());
   }
 

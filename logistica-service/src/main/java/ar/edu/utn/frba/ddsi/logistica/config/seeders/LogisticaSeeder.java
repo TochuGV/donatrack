@@ -78,13 +78,12 @@ public class LogisticaSeeder implements ApplicationRunner {
     Contacto entidadComedor = new Contacto("Comedor Los Piletones", new MedioContacto(TipoMedioContacto.CORREO, "walterhugoelperro@gmail.com"));
 
     Donacion donacionLeche = new Donacion(
-        donante, entidadComedor,
+        1L, donante, entidadComedor,
         new Medida(1000.0, Unidad.GRAMOS),
         new Medida(0.002, Unidad.METROS_CUBICOS)
     );
-
     Donacion donacionSillas = new Donacion(
-        donante, entidadComedor,
+        2L, donante, entidadComedor,
         new Medida(1000.0, Unidad.GRAMOS),
         new Medida(0.00075, Unidad.METROS_CUBICOS)
     );

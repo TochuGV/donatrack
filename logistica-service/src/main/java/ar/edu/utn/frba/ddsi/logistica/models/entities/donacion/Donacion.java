@@ -15,7 +15,8 @@ public class Donacion {
   @Setter
   private Foto foto;
 
-  public Donacion(Contacto donante, Contacto entidadBeneficiaria, Medida peso, Medida volumen) {
+  public Donacion(Long id, Contacto donante, Contacto entidadBeneficiaria, Medida peso, Medida volumen) {
+    this.id = id;
     this.donante = donante;
     this.entidadBeneficiaria = entidadBeneficiaria;
     this.peso = peso;
