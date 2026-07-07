@@ -1,6 +1,9 @@
 package ar.edu.utn.frba.ddsi.notificaciones.events;
 
 import ar.edu.utn.frba.ddsi.notificaciones.events.dto.*;
+import ar.edu.utn.frba.ddsi.notificaciones.events.dto.donaciones.*;
+import ar.edu.utn.frba.ddsi.notificaciones.events.dto.incentivos.*;
+import ar.edu.utn.frba.ddsi.notificaciones.events.dto.logistica.*;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.Destinatario;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.TipoMedioContacto;

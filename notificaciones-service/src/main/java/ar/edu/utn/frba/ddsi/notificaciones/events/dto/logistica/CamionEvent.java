@@ -1,9 +1,9 @@
-package ar.edu.utn.frba.ddsi.notificaciones.events.dto;
+package ar.edu.utn.frba.ddsi.notificaciones.events.dto.logistica;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record EntregaEvent(
+public record CamionEvent(
   Long id,
-  DireccionEvent destino
+  String patente
 ) {}

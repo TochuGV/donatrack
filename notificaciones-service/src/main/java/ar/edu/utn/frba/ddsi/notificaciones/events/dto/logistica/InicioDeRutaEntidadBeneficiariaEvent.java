@@ -1,9 +1,10 @@
-package ar.edu.utn.frba.ddsi.notificaciones.events.dto;
+package ar.edu.utn.frba.ddsi.notificaciones.events.dto.logistica;
 
+import ar.edu.utn.frba.ddsi.notificaciones.events.dto.MedioContactoEvent;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record InicioDeRutaDonanteEvent(
+public record InicioDeRutaEntidadBeneficiariaEvent(
   String alias,
   MedioContactoEvent medioContacto,
   String enlaceSeguimiento

@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.notificaciones.events.dto;
+package ar.edu.utn.frba.ddsi.notificaciones.events.dto.logistica;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
