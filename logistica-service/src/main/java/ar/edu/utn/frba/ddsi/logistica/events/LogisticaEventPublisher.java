@@ -53,7 +53,7 @@ public class LogisticaEventPublisher {
   }
 
   public void publicarNotificacionInicioRuta(Ruta ruta){
-    //String enlaceSeguimiento = ruta.getEnlaceSeguimiento(); // TODO: Hay que agregar el atributo al método
+    String enlaceSeguimiento = ruta.getEnlaceSeguimiento(); // TODO: Hay que agregar el atributo al método
     List<Donacion> donacionesTotales = ruta.obtenerParadas().stream()
       .map(Parada::getEntregaAsociada)
       .flatMap(entrega -> entrega.obtenerDonaciones().stream())
@@ -66,7 +66,7 @@ public class LogisticaEventPublisher {
       .collect(Collectors.groupingBy(Donacion::getEntidadBeneficiaria));
 
     donantes.keySet().forEach(donante -> {
-      InicioDeRutaDonanteEvent event = toInicioDeRutaDonanteEvent(donante, "EnlaceSeguimiento");
+      InicioDeRutaDonanteEvent event = toInicioDeRutaDonanteEvent(donante, enlaceSeguimiento);
       try {
         this.rabbitTemplate.convertAndSend(exchange, rutaInicioDonanteRoutingKey, event);
       } catch (AmqpException e) {
@@ -75,7 +75,7 @@ public class LogisticaEventPublisher {
     });
 
     entidadesBeneficiarias.keySet().forEach(entidad -> {
-      InicioDeRutaEntidadBeneficiariaEvent event = toInicioDeRutaEntidadBeneficiariaEvent(entidad, "EnlaceSeguimiento");
+      InicioDeRutaEntidadBeneficiariaEvent event = toInicioDeRutaEntidadBeneficiariaEvent(entidad, enlaceSeguimiento);
       try {
         this.rabbitTemplate.convertAndSend(exchange, rutaInicioEntidadBeneficiariaRoutingKey, event);
       } catch (AmqpException e) {

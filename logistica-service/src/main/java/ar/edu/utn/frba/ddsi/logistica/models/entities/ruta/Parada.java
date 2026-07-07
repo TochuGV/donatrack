@@ -7,10 +7,11 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-@Getter
 @AllArgsConstructor
+@Getter
+@Setter
 public class Parada {
   private Integer numero;
   private LocalDateTime horaDeLlegada;
-  private Long idEntregaAsociada; // TODO: Tiene que tener la entrega total, no solo el ID.
+  private Entrega entregaAsociada;
 }
