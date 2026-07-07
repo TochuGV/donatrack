@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Parada;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Direccion;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
@@ -53,7 +54,7 @@ public class LogisticaEventPublisher {
   }
 
   public void publicarNotificacionInicioRuta(Ruta ruta){
-    String enlaceSeguimiento = ruta.getEnlaceSeguimiento(); // TODO: Hay que agregar el atributo al método
+    String enlaceSeguimiento = ruta.getEnlaceSeguimiento();
     List<Donacion> donacionesTotales = ruta.obtenerParadas().stream()
       .map(Parada::getEntregaAsociada)
       .flatMap(entrega -> entrega.obtenerDonaciones().stream())
@@ -161,7 +162,7 @@ public class LogisticaEventPublisher {
 
   private EntregaExitosaDonanteEvent toEntregaExitosaDonanteEvent(Entrega entrega, Ruta ruta, Contacto donante, List<Donacion> donaciones) {
     return new EntregaExitosaDonanteEvent(
-      entrega.getId(),
+      toEvent(entrega),
       donante.getAlias(),
       toEvent(donante.getMedioContacto()),
       toEvent(donaciones),
@@ -172,7 +173,7 @@ public class LogisticaEventPublisher {
 
   private EntregaExitosaEntidadBeneficiariaEvent toEntregaExitosaEntidadBeneficiariaEvent(Entrega entrega, Ruta ruta, Contacto entidad, List<Donacion> donaciones) {
     return new EntregaExitosaEntidadBeneficiariaEvent(
-      entrega.getId(),
+      toEvent(entrega),
       entidad.getAlias(),
       toEvent(entidad.getMedioContacto()),
       toEvent(donaciones),
@@ -183,7 +184,7 @@ public class LogisticaEventPublisher {
 
   private EntregaNoSatisfactoriaDonanteEvent toEntregaNoSatisfactoriaDonanteEvent(Entrega entrega, Contacto donante, List<Donacion> donaciones, String motivo) {
     return new EntregaNoSatisfactoriaDonanteEvent(
-      entrega.getId(),
+      toEvent(entrega),
       donante.getAlias(),
       toEvent(donante.getMedioContacto()),
       toEvent(donaciones),
@@ -193,7 +194,7 @@ public class LogisticaEventPublisher {
 
   private EntregaNoSatisfactoriaEntidadBeneficiariaEvent toEntregaNoSatisfactoriaEntidadBeneficiariaEvent(Entrega entrega, Contacto entidad, List<Donacion> donaciones, String motivo) {
     return new EntregaNoSatisfactoriaEntidadBeneficiariaEvent(
-      entrega.getId(),
+      toEvent(entrega),
       entidad.getAlias(),
       toEvent(entidad.getMedioContacto()),
       toEvent(donaciones),
@@ -203,7 +204,7 @@ public class LogisticaEventPublisher {
 
   private EntregaNoSatisfactoriaAdminEvent toEntregaNoSatisfactoriaAdminEvent(Entrega entrega, String motivo) {
     return new EntregaNoSatisfactoriaAdminEvent(
-      entrega.getId(),
+      toEvent(entrega),
       motivo
     );
   }
@@ -234,6 +235,19 @@ public class LogisticaEventPublisher {
     return new CamionEvent(
       camion.getId(),
       camion.getPatente()
+    );
+  }
+
+  private EntregaEvent toEvent(Entrega entrega) {
+    return new EntregaEvent(
+      entrega.getId(),
+      toEvent(entrega.getDestino())
+    );
+  }
+
+  private DireccionEvent toEvent(Direccion direccion) {
+    return new DireccionEvent(
+      direccion.getCalle()
     );
   }
 

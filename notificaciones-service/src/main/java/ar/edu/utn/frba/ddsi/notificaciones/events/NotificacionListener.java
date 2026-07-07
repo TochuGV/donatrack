@@ -61,7 +61,7 @@ public class NotificacionListener {
     String comprobante = (evento.comprobante() != null)
       ? (evento.comprobante().fecha() + " " + evento.comprobante().hora())
       : "fecha/hora desconocida";
-    String mensaje = "Tu entrega (ID: " + evento.id() + ") fue entregada correctamente a: " + evento.entidadBeneficiaria()
+    String mensaje = "Tu entrega (ID: " + evento.entrega() + ") fue entregada correctamente a: " + evento.entidadBeneficiaria()
       + ". Comprobante: " + comprobante;
     procesarNotificacion(evento.alias(), evento.medioContacto(), mensaje);
   }
@@ -71,26 +71,26 @@ public class NotificacionListener {
     String comprobante = (evento.comprobante() != null)
       ? (evento.comprobante().fecha() + " " + evento.comprobante().hora())
       : "fecha/hora desconocida";
-    String mensaje = "La entrega (ID: " + evento.id() + ") fue recibida correctamente. Donante: " + evento.donante()
+    String mensaje = "La entrega (ID: " + evento.entrega() + ") fue recibida correctamente. Donante: " + evento.donante()
       + ". Comprobante: " + comprobante;
     procesarNotificacion(evento.alias(), evento.medioContacto(), mensaje);
   }
 
   @RabbitListener(queues = "${donatrack.events.queues.entrega-no-satisfactoria-donante}")
   public void procesarNotificacionEntregaNoSatisfactoriaDonante(EntregaNoSatisfactoriaDonanteEvent evento) {
-    String mensaje = "No se pudo completar la entrega (ID: " + evento.id() + "): " + evento.motivo();
+    String mensaje = "No se pudo completar la entrega (ID: " + evento.entrega() + "): " + evento.motivo();
     procesarNotificacion(evento.alias(), evento.medioContacto(), mensaje);
   }
 
   @RabbitListener(queues = "${donatrack.events.queues.entrega-no-satisfactoria-entidad-beneficiaria}")
   public void procesarNotificacionEntregaNoSatisfactoriaEntidad(EntregaNoSatisfactoriaEntidadBeneficiariaEvent evento) {
-    String mensaje = "No se pudo completar la entrega (ID: " + evento.id() + "): " + evento.motivo();
+    String mensaje = "No se pudo completar la entrega (ID: " + evento.entrega() + "): " + evento.motivo();
     procesarNotificacion(evento.alias(), evento.medioContacto(), mensaje);
   }
 
   @RabbitListener(queues = "${donatrack.events.queues.entrega-no-satisfactoria-admin}")
   public void procesarNotificacionEntregaNoSatisfactoriaAdmin(EntregaNoSatisfactoriaAdminEvent evento) {
-    String mensaje = "Alerta: entrega fallida (ID: " + evento.id() + "): " + evento.motivo();
+    String mensaje = "Alerta: entrega fallida (ID: " + evento.entrega() + "): " + evento.motivo();
     // Actualmente no hay destinatario/medio incluido en el evento admin.
     // Implementación mínima: registrar la alerta en logs; si quieres notificar a admins vía NotificadorService,
     // necesitas proporcionar un Destinatario o configurar un medio/alias de admin en propiedades.

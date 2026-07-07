@@ -19,7 +19,7 @@ public class Entrega {
   private Long id;
   private Direccion destino;
   @Getter(AccessLevel.NONE)
-  private List<Donacion> donaciones = new ArrayList<>();;
+  private List<Donacion> donaciones = new ArrayList<>();
   private Medida peso;
   private Medida volumen;
   @Getter(AccessLevel.NONE)
@@ -41,7 +41,6 @@ public class Entrega {
   }
 
   public void cambiarEstado(EstadoEntrega nuevoEstado, String motivo) {
-    // TODO: Implementar logica de maquina de estado para validar transicion
     this.estadoActual().setFechaFin(LocalDateTime.now());
     historialEstadosEntrega.add(new RegistroEstadoEntrega(nuevoEstado, motivo));
   }
