@@ -34,6 +34,27 @@ public class RabbitMQConfig {
   @Value("${donatrack.events.queues.cambio-categoria}")
   private String cambioCategoriaQueueName;
 
+  @Value("${donatrack.events.queues.ruta-inicio-donante}")
+  private String rutaInicioDonanteQueueName;
+
+  @Value("${donatrack.events.queues.ruta-inicio-entidad-beneficiaria}")
+  private String rutaInicioEntidadQueueName;
+
+  @Value("${donatrack.events.queues.entrega-exitosa-donante}")
+  private String entregaExitosaDonanteQueueName;
+
+  @Value("${donatrack.events.queues.entrega-exitosa-entidad-beneficiaria}")
+  private String entregaExitosaEntidadQueueName;
+
+  @Value("${donatrack.events.queues.entrega-no-satisfactoria-donante}")
+  private String entregaNoSatisfactoriaDonanteQueueName;
+
+  @Value("${donatrack.events.queues.entrega-no-satisfactoria-entidad-beneficiaria}")
+  private String entregaNoSatisfactoriaEntidadQueueName;
+
+  @Value("${donatrack.events.queues.entrega-no-satisfactoria-admin}")
+  private String entregaNoSatisfactoriaAdminQueueName;
+
   @Value("${donatrack.events.routing-keys.inactividad}")
   private String inactividadRoutingKey;
 
@@ -48,6 +69,27 @@ public class RabbitMQConfig {
 
   @Value("${donatrack.events.routing-keys.cambio-categoria}")
   private String cambioCategoriaRoutingKey;
+
+  @Value("${donatrack.events.routing-keys.ruta-inicio-donante}")
+  private String rutaInicioDonanteRoutingKey;
+
+  @Value("${donatrack.events.routing-keys.ruta-inicio-entidad-beneficiaria}")
+  private String rutaInicioEntidadRoutingKey;
+
+  @Value("${donatrack.events.routing-keys.entrega-exitosa-donante}")
+  private String entregaExitosaDonanteRoutingKey;
+
+  @Value("${donatrack.events.routing-keys.entrega-exitosa-entidad-beneficiaria}")
+  private String entregaExitosaEntidadRoutingKey;
+
+  @Value("${donatrack.events.routing-keys.entrega-no-satisfactoria-donante}")
+  private String entregaNoSatisfactoriaDonanteRoutingKey;
+
+  @Value("${donatrack.events.routing-keys.entrega-no-satisfactoria-entidad-beneficiaria}")
+  private String entregaNoSatisfactoriaEntidadRoutingKey;
+
+  @Value("${donatrack.events.routing-keys.entrega-no-satisfactoria-admin}")
+  private String entregaNoSatisfactoriaAdminRoutingKey;
 
   @Bean
   public DirectExchange eventosExchange() {
@@ -80,6 +122,41 @@ public class RabbitMQConfig {
   }
 
   @Bean
+  public Queue rutaInicioDonanteQueue() {
+    return QueueBuilder.durable(rutaInicioDonanteQueueName).build();
+  }
+
+  @Bean
+  public Queue rutaInicioEntidadQueue() {
+    return QueueBuilder.durable(rutaInicioEntidadQueueName).build();
+  }
+
+  @Bean
+  public Queue entregaExitosaDonanteQueue() {
+    return QueueBuilder.durable(entregaExitosaDonanteQueueName).build();
+  }
+
+  @Bean
+  public Queue entregaExitosaEntidadQueue() {
+    return QueueBuilder.durable(entregaExitosaEntidadQueueName).build();
+  }
+
+  @Bean
+  public Queue entregaNoSatisfactoriaDonanteQueue() {
+    return QueueBuilder.durable(entregaNoSatisfactoriaDonanteQueueName).build();
+  }
+
+  @Bean
+  public Queue entregaNoSatisfactoriaEntidadQueue() {
+    return QueueBuilder.durable(entregaNoSatisfactoriaEntidadQueueName).build();
+  }
+
+  @Bean
+  public Queue entregaNoSatisfactoriaAdminQueue() {
+    return QueueBuilder.durable(entregaNoSatisfactoriaAdminQueueName).build();
+  }
+
+  @Bean
   public Binding inactividadBinding(Queue inactividadQueue, DirectExchange eventosExchange) {
     return BindingBuilder.bind(inactividadQueue).to(eventosExchange).with(inactividadRoutingKey);
   }
@@ -102,6 +179,41 @@ public class RabbitMQConfig {
   @Bean
   public Binding cambioCategoriaBinding(Queue cambioCategoriaQueue, DirectExchange eventosExchange) {
     return BindingBuilder.bind(cambioCategoriaQueue).to(eventosExchange).with(cambioCategoriaRoutingKey);
+  }
+
+  @Bean
+  public Binding rutaInicioDonanteBinding(Queue rutaInicioDonanteQueue, DirectExchange eventosExchange) {
+    return BindingBuilder.bind(rutaInicioDonanteQueue).to(eventosExchange).with(rutaInicioDonanteRoutingKey);
+  }
+
+  @Bean
+  public Binding rutaInicioEntidadBinding(Queue rutaInicioEntidadQueue, DirectExchange eventosExchange) {
+    return BindingBuilder.bind(rutaInicioEntidadQueue).to(eventosExchange).with(rutaInicioEntidadRoutingKey);
+  }
+
+  @Bean
+  public Binding entregaExitosaDonanteBinding(Queue entregaExitosaDonanteQueue, DirectExchange eventosExchange) {
+    return BindingBuilder.bind(entregaExitosaDonanteQueue).to(eventosExchange).with(entregaExitosaDonanteRoutingKey);
+  }
+
+  @Bean
+  public Binding entregaExitosaEntidadBinding(Queue entregaExitosaEntidadQueue, DirectExchange eventosExchange) {
+    return BindingBuilder.bind(entregaExitosaEntidadQueue).to(eventosExchange).with(entregaExitosaEntidadRoutingKey);
+  }
+
+  @Bean
+  public Binding entregaNoSatisfactoriaDonanteBinding(Queue entregaNoSatisfactoriaDonanteQueue, DirectExchange eventosExchange) {
+    return BindingBuilder.bind(entregaNoSatisfactoriaDonanteQueue).to(eventosExchange).with(entregaNoSatisfactoriaDonanteRoutingKey);
+  }
+
+  @Bean
+  public Binding entregaNoSatisfactoriaEntidadBinding(Queue entregaNoSatisfactoriaEntidadQueue, DirectExchange eventosExchange) {
+    return BindingBuilder.bind(entregaNoSatisfactoriaEntidadQueue).to(eventosExchange).with(entregaNoSatisfactoriaEntidadRoutingKey);
+  }
+
+  @Bean
+  public Binding entregaNoSatisfactoriaAdminBinding(Queue entregaNoSatisfactoriaAdminQueue, DirectExchange eventosExchange) {
+    return BindingBuilder.bind(entregaNoSatisfactoriaAdminQueue).to(eventosExchange).with(entregaNoSatisfactoriaAdminRoutingKey);
   }
 
   @Bean

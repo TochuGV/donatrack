@@ -1,11 +1,12 @@
 package ar.edu.utn.frba.ddsi.logistica.events.dto;
 
+import java.util.List;
+
 public record EntregaExitosaEntidadBeneficiariaEvent(
-  Long id,
+  EntregaEvent entrega,
   String alias,
   MedioContactoEvent medioContacto,
-  DonacionEvent donacion,
+  List<DonacionEvent> donaciones,
   ComprobanteEntregaEvent comprobante,
   String donante // Nombre del donante.
-) {
-}
+) {}

@@ -6,10 +6,11 @@ import lombok.Getter;
 
 import java.time.LocalDateTime;
 
-@Getter
 @AllArgsConstructor
+@Getter
+@Setter
 public class Parada {
   private Integer numero;
   private LocalDateTime horaDeLlegada;
-  private Entrega EntregaAsociada;
+  private Entrega entregaAsociada;
 }
