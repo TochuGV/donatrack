@@ -13,5 +13,4 @@ public record DonacionEntregaDTO(
     DireccionDTO direccion,
     Double volumen,
     Double peso
-) {
-}
+) {}
