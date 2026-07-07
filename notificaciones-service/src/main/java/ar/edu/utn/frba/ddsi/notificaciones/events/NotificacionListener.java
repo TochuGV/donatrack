@@ -25,13 +25,13 @@ public class NotificacionListener {
 
   @RabbitListener(queues = "${donatrack.events.queues.asignacion-entidad}")
   public void procesarNotificacionAsignacionEntidad(DonacionAsignadaEntidadEvent evento) {
-    String mensaje = "Se les ha asignado una nueva donación para cubrir la necesidad: " + evento.descripcionNecesidad();
+    String mensaje = "Se les ha asignado una nueva donación para cubrir la necesidad: " + evento.descripcionNecesidad(); // TODO: No necesitaría la donación en particular?
     procesarNotificacion(evento.alias(), evento.medioContacto(), mensaje);
   }
 
   @RabbitListener(queues = "${donatrack.events.queues.asignacion-donante}")
   public void procesarNotificacionAsignacionDonante(DonacionAsignadaDonanteEvent evento) {
-    String mensaje = "Una donación fue asignada a: " + evento.razonSocialEntidad();
+    String mensaje = "Una donación fue asignada a: " + evento.razonSocialEntidad(); // TODO: No necesitaría la donación en particular?
     procesarNotificacion(evento.alias(), evento.medioContacto(), mensaje);
   }
 
