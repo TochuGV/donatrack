@@ -7,7 +7,7 @@ public record EntregaDTO(
     String id,
     UbicacionDTO ubicacion,
     DireccionDTO direccion,
-    Double volumen,
-    Double peso
+    Double peso,
+    Double volumen
 ) {
 }

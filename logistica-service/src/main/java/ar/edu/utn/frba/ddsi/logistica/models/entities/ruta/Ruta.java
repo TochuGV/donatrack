@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -11,9 +12,11 @@ import java.util.Collections;
 import java.util.List;
 
 @Getter
+@Setter
 public class Ruta {
-  private List<Parada> paradas = new ArrayList<>();
-  private boolean completada;
+  private Long id;
+  private List<Parada> paradas = new ArrayList<>();;
+  private boolean completada = false;
   private Camion camionAsociado;
   private Medida distancia;
   private Integer duracionEnMinutos;
@@ -21,6 +24,15 @@ public class Ruta {
   private LocalDateTime tiempoFinalEstimado;
   private String enlaceSeguimiento;
 
+  public Ruta (List<Parada> paradas, Camion camionAsociado, Medida distancia, Integer duracionEnMinutos, LocalDateTime tiempoInicioEstimado, LocalDateTime tiempoFinalEstimado){
+    this.paradas = paradas;
+    this.camionAsociado = camionAsociado;
+    this.distancia = distancia;
+    this.duracionEnMinutos = duracionEnMinutos;
+    this.tiempoInicioEstimado = tiempoInicioEstimado;
+    this.tiempoFinalEstimado = tiempoFinalEstimado;
+  }
+  
   public List<Parada> obtenerParadas() {
     return Collections.unmodifiableList(this.paradas);
   }

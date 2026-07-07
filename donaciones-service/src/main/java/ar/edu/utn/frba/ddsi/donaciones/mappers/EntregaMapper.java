@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.mappers;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entrega.ContactoEntregaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
@@ -15,12 +16,18 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class EntregaMapper {
-  public EntregaResponse toResponse(DonacionSegmentada donacion, MedioContacto contactoDonante) {
-    EntidadBeneficiaria destinatario = donacion.getNecesidadAsignada().getEntidadBeneficiaria();
+  public EntregaResponse toResponse(DonacionSegmentada donacion, MedioContacto medioContactoDonante) {
+    String aliasDonante = donacion.getLoteDonacion().getDonanteHumano() != null ? // TODO: mover al service
+        donacion.getLoteDonacion().getDonanteHumano().getNombre() + donacion.getLoteDonacion().getDonanteHumano().getApellido(): // TODO: mover al service
+        donacion.getLoteDonacion().getDonanteJuridico().getRazonSocial();// TODO: mover al service
+
+    EntidadBeneficiaria destinatario = donacion.getNecesidadAsignada().getEntidadBeneficiaria(); // TODO: mover al service
+    ContactoEntregaDTO contactoDonante = new ContactoEntregaDTO(aliasDonante, this.toDTO(medioContactoDonante));
+    ContactoEntregaDTO contactoEntidad= new ContactoEntregaDTO(destinatario.getRazonSocial(), this.toDTO(destinatario.obtenerRepresentantes().getFirst().getMedioContacto()));
     return new EntregaResponse(
-        donacion.getIdDonacion(), //posiblemente sacarlo
-        this.toDTO(contactoDonante),
-        this.toDTO(destinatario.obtenerRepresentantes().getFirst().getMedioContacto()),
+        donacion.getIdDonacion(),
+        contactoDonante,
+        contactoEntidad,
         this.toDTO(destinatario.getDireccion().getUbicacion()),
         this.toDTO(destinatario.getDireccion()),
         donacion.obtenerVolumen().getValor(),
@@ -29,8 +36,8 @@ public class EntregaMapper {
   }
   public MedioContactoDTO toDTO(MedioContacto medioContacto) {
     return new MedioContactoDTO(
-        medioContacto.getValor(),
-        medioContacto.getTipo().name()
+        medioContacto.getTipo().name(),
+        medioContacto.getValor()
     );
   }
   public DireccionDTO toDTO(Direccion direccion){

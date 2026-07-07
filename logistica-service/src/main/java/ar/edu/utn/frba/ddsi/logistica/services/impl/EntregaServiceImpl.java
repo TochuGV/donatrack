@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.mappers.EntregaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Unidad;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Direccion;
@@ -61,7 +62,16 @@ public class EntregaServiceImpl implements EntregaService {
     }
 
     entregas.forEach(repository::save);
+
     return entregas.stream().map(mapper::toResponse).toList();
+  }
+
+  @Override
+  public List<EntregaDTO> obtenerEntregasPendientes() {
+    List<Entrega> entregasPendientes = this.repository.findAll().stream()
+        .filter(e -> e.estadoActual().getEstadoEntrega() == EstadoEntrega.PENDIENTE).toList();
+
+    return entregasPendientes.stream().map(mapper::toResponse).toList();
   }
 
   private Map<Ubicacion, List<Donacion>> agruparDonacionesPorUbicacion(List<DonacionEntregaDTO> entregasDelDia) {
@@ -75,5 +85,24 @@ public class EntregaServiceImpl implements EntregaService {
     }
 
     return donacionesPorUbicacion;
+  }
+/*
+  @Override
+  public void asignarEntregas(List<Long> entregasId){
+    List<Entrega> entregas = entregasId.stream().map(id -> this.buscarPorId(id)).toList();
+    entregas.forEach(entrega -> entrega.cambiarEstado(EstadoEntrega.ASIGNADA, "sin motivo"));
+    entregas.forEach(repository::save);
+  }*/
+
+  private Entrega buscarPorId(Long id) {
+    return this.repository.findById(id)
+        .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna entrega con el ID: " + id));
+  }
+
+  @Override
+  public Entrega asignarEntrega(Long id) {
+    Entrega entrega = this.buscarPorId(id);
+    entrega.cambiarEstado(EstadoEntrega.ASIGNADA, "Se asigno una entrega a una ruta.");
+    return this.repository.save(entrega);
   }
 }

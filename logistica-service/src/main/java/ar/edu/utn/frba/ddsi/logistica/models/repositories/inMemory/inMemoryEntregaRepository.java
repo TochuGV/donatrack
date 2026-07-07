@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.repositories.EntregaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
@@ -18,4 +19,15 @@ public class inMemoryEntregaRepository implements EntregaRepository {
     }
     return entrega;
   }
+
+  @Override
+  public List<Entrega> findAll(){
+    return new ArrayList<>(entregas);
+  }
+
+  @Override
+  public Optional<Entrega> findById(Long idEntrega){
+    return this.entregas.stream().filter(entrega -> entrega.getId().equals(idEntrega)).findFirst();
+  }
+
 }

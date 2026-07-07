@@ -38,11 +38,10 @@ public class Bien {
 
 
   public Medida obtenerVolumen() {
-    return new Medida(
-        getLargo().getValor() * getAncho().getValor() * getAltura().getValor(),
-        Unidad.CENTIMETRO_CUB
-    );
-    // getLargo().getValor() * getAncho().getValor() * getAltura().getValor();
+    double l = largo != null && largo.getValor() != null ? largo.getValor() : 0.0;
+    double a = ancho != null && ancho.getValor() != null ? ancho.getValor() : 0.0;
+    double h = altura != null && altura.getValor() != null ? altura.getValor() : 0.0;
+    return new Medida(l * a * h, Unidad.CENTIMETRO_CUB);
   }
 
 
