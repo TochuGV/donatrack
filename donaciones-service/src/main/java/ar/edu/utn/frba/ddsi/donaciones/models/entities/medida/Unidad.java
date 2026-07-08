@@ -4,5 +4,5 @@ public enum Unidad {
   CENTIMETROS,
   CENTIMETRO_CUB,
   KILOGRAMOS,
-  LITROS //TODO: Verificar si dejamos LITROS
+  LITROS
 }

@@ -21,7 +21,27 @@ class Medida {
 }
 
 class GeneradorDeRutas {
-  + generarRutas(camiones: List<Camion>, entregas: List<Entrega>): List<Ruta>
+  - generadorRutasAPI: GeneradorRutasAPI
+  + generarRutas(camiones: List<Camion>, entregas: List<EntregaDTO>): void
+}
+
+interface GeneradorRutasAPI {
+  + registrarWebhookAlArrancar(): void
+  + actualizarWebhookAlArrancar(): void
+  + generarRutas(entregas: List<EntregaDTO> ,camiones: List<Camion>): void
+}
+
+class GeneradorRutasAPIAdapter{
+  + generadorRutasAPIConnector: GeneradorRutasAPIConnector
+  + registrarWebhookAlArrancar(): void
+  + actualizarWebhookAlArrancar(): void
+  + generarRutas(entregas: List<EntregaDTO> ,camiones: List<Camion>): void
+}
+
+class GeneradorRutasAPIConnector{
+  + registrarWebhookAlArrancar(): void
+  + actualizarWebhookAlArrancar(): void
+  + generarRutas(entregas: List<EntregaDTO> ,camiones: List<Camion>): void
 }
 
 class Ruta {
@@ -32,7 +52,10 @@ class Ruta {
   - duracionMins: Integer
   - tiempoInicioEstimado: LocalDateTime
   - tiempoFinalEstimado: LocalDateTime
+  - enlaceSeguimiento: String
+
   + obtenerParadaActual(): Parada
+  + obtenerParadas(): List<Parada>
 
 }
 
@@ -42,17 +65,20 @@ class Parada {
   - entregaAsociada: Entrega
 }
 
+
+
 class Entrega {
-  - codigo: String
   - destino: Direccion
   - donaciones: List<Donacion>
   - peso: Medida
   - volumen: Medida
   - historialEstadosEntrega: List<RegistroEstadoEntrega>
-  - enlaceSeguimiento: String
 
-  + obtenerEstadoActual(): EstadoEntrega
+  + obtenerHistorialEstadosEntrega(): List<RegistroEstadoEntrega>
   + cambiarEstado(): void
+  + estadoActual(): RegistroEstadoEntrega
+  + obtenerDonaciones(): List<Donacion>
+  + agregarDonaciones(donaciones: Donacion...): void
 }
 
 class RegistroEstadoEntrega {
@@ -73,6 +99,10 @@ enum EstadoEntrega {
 class Direccion {
   - ubicacion: Ubicacion
   - calle: String
+  - altura: Integer
+  - ciudad: String
+  - provincia: String
+  - pais: String
 }
 
 class Ubicacion {
@@ -83,6 +113,8 @@ class Ubicacion {
 class Donacion {
   - donante: Contacto
   - entidadBeneficiaria: Contacto
+  - peso: Medida
+  - volumen: Medida
   - foto?: Foto
 }
 
@@ -125,9 +157,13 @@ enum TipoMedioContacto {
 Camion-->Medida
 Camion-->Chofer
 
-GeneradorDeRutas.>"*"Ruta
+
 GeneradorDeRutas..>"*"Entrega
 GeneradorDeRutas..>"*"Camion
+GeneradorDeRutas-->GeneradorRutasAPI
+
+GeneradorRutasAPI <|.. GeneradorRutasAPIAdapter
+GeneradorRutasAPIAdapter--> GeneradorRutasAPIConnector
 
 Ruta-->Camion
 Ruta-->"*"Parada

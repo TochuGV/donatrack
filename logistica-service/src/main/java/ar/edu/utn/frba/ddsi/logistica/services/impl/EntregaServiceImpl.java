@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
 import ar.edu.utn.frba.ddsi.logistica.clients.DonacionesRestClient;
+import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.DonacionEntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
+import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.logistica.mappers.EntregaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
@@ -53,7 +55,7 @@ public class EntregaServiceImpl implements EntregaService {
 
       Entrega entrega = new Entrega(
           destino,
-          new Medida(pesoTotal, Unidad.GRAMOS),
+          new Medida(pesoTotal, Unidad.KILOGRAMOS),
           new Medida(volumenTotal, Unidad.METROS_CUBICOS)
       );
       entrega.agregarDonaciones(donaciones.toArray(new Donacion[0]));
@@ -63,7 +65,7 @@ public class EntregaServiceImpl implements EntregaService {
 
     entregas.forEach(repository::save);
 
-    return entregas.stream().map(mapper::toResponse).toList();
+    return entregas.stream().map(mapper::toDto).toList();
   }
 
   @Override
@@ -71,7 +73,51 @@ public class EntregaServiceImpl implements EntregaService {
     List<Entrega> entregasPendientes = this.repository.findAll().stream()
         .filter(e -> e.estadoActual().getEstadoEntrega() == EstadoEntrega.PENDIENTE).toList();
 
-    return entregasPendientes.stream().map(mapper::toResponse).toList();
+    return entregasPendientes.stream().map(mapper::toDto).toList();
+  }
+
+  @Override
+  public List<EntregaResponse> getAll() {
+    return this.repository.findAll().stream().map(this.mapper::toResponse).toList();
+  }
+
+  @Override
+  public EntregaResponse getById(Long id) {
+    return this.mapper.toResponse(this.buscarPorId(id));
+  }
+
+  @Override
+  public EntregaResponse cambiarEstadoEntrega(Long id, CambioEstadoEntregaRequest request) {
+    Entrega entrega = this.buscarPorId(id);
+    EstadoEntrega nuevoEstado = EstadoEntrega.valueOf(request.nuevoEstado());
+    entrega.cambiarEstado(nuevoEstado, request.motivo());
+
+    this.actualizarEstadoDonacionesEntrega(entrega, nuevoEstado, request.motivo());
+
+    return this.mapper.toResponse(this.repository.save(entrega));
+  }
+
+  @Override
+  public void delete(Long id) {
+    Entrega entregaABorrar = this.buscarPorId(id);
+    this.repository.delete(entregaABorrar);
+  }
+
+  @Override
+  public Entrega asignarEntrega(Long id) {
+    Entrega entrega = this.buscarPorId(id);
+    EstadoEntrega nuevoEstado = EstadoEntrega.ASIGNADA;
+    String motivo = "La entrega fue asignada a una ruta";
+    entrega.cambiarEstado(nuevoEstado, motivo);
+
+    this.actualizarEstadoDonacionesEntrega(entrega, nuevoEstado, motivo);
+
+    return entrega;
+  }
+
+  private void actualizarEstadoDonacionesEntrega(Entrega entrega, EstadoEntrega nuevoEstado, String motivo) {
+    String nuevoEstadoDonacion = this.convertirAEstadoDonacion(nuevoEstado);
+    entrega.obtenerDonaciones().forEach(d -> this.client.cambiarEstadoDonacion(d.getId(), nuevoEstadoDonacion, motivo));
   }
 
   private Map<Ubicacion, List<Donacion>> agruparDonacionesPorUbicacion(List<DonacionEntregaDTO> entregasDelDia) {
@@ -86,23 +132,20 @@ public class EntregaServiceImpl implements EntregaService {
 
     return donacionesPorUbicacion;
   }
-/*
-  @Override
-  public void asignarEntregas(List<Long> entregasId){
-    List<Entrega> entregas = entregasId.stream().map(id -> this.buscarPorId(id)).toList();
-    entregas.forEach(entrega -> entrega.cambiarEstado(EstadoEntrega.ASIGNADA, "sin motivo"));
-    entregas.forEach(repository::save);
-  }*/
+
+  private String convertirAEstadoDonacion(EstadoEntrega estadoEntrega) {
+    return switch (estadoEntrega) {
+      case PENDIENTE -> "ASIGNACION_REALIZADA";
+      case ASIGNADA -> "LISTA_PARA_ENTREGAR";
+      case EN_TRASLADO -> "EN_TRASLADO";
+      case ENTREGADA -> "ENTREGADA";
+      default -> "ENTREGA_FALLIDA";
+    };
+  }
 
   private Entrega buscarPorId(Long id) {
     return this.repository.findById(id)
         .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna entrega con el ID: " + id));
   }
 
-  @Override
-  public Entrega asignarEntrega(Long id) {
-    Entrega entrega = this.buscarPorId(id);
-    entrega.cambiarEstado(EstadoEntrega.ASIGNADA, "Se asigno una entrega a una ruta.");
-    return this.repository.save(entrega);
-  }
 }

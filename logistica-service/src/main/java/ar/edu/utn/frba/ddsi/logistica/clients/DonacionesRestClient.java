@@ -1,10 +1,15 @@
 package ar.edu.utn.frba.ddsi.logistica.clients;
 
 import ar.edu.utn.frba.ddsi.logistica.config.RestDonacionesProperties;
+import ar.edu.utn.frba.ddsi.logistica.dto.donacion.CambioEstadoDonacionRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.DonacionEntregaDTO;
 import java.net.URI;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -13,6 +18,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class DonacionesRestClient {
   private final RestTemplate restTemplate;
   private final RestDonacionesProperties propiedades;
+  private static final Logger log = LoggerFactory.getLogger(DonacionesRestClient.class);
 
   public DonacionesRestClient(RestTemplate restTemplate, RestDonacionesProperties propiedades) {
     this.restTemplate = restTemplate;
@@ -26,17 +32,33 @@ public class DonacionesRestClient {
         .toUri();
 
     try {
-      // Pedimos un Array en lugar de una Lista
       DonacionEntregaDTO[] arrayRespuesta = restTemplate.getForObject(uri, DonacionEntregaDTO[].class);
 
       if (arrayRespuesta != null) {
-        return List.of(arrayRespuesta); // En Java 11+ List.of o Arrays.asList
+        return List.of(arrayRespuesta);
       }
     } catch (Exception e) {
-      System.err.println("Error al obtener las entregas: " + e.getMessage());
+      log.error("Error al obtener las entregas: {}", e.getMessage());
     }
 
     return Collections.emptyList();
+  }
+
+  public void cambiarEstadoDonacion(Long id, String nuevoEstado, String motivo) {
+    URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())
+        .path("/donaciones/{id}")
+        .buildAndExpand(id)
+        .toUri();
+
+    CambioEstadoDonacionRequest requestBody = new CambioEstadoDonacionRequest(nuevoEstado, motivo);
+
+    try {
+      HttpEntity<CambioEstadoDonacionRequest> requestEntity = new HttpEntity<>(requestBody);
+      restTemplate.patchForObject(uri, requestEntity, Void.class);
+      log.info("Estado de donación {} actualizado a {}", id, nuevoEstado);
+    } catch (Exception e) {
+      log.error("Error al actualizar estado de donación {}: {}", id, e.getMessage());
+    }
   }
 
 }

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.models.entities.entrega;
 
+import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Direccion;
@@ -41,6 +42,8 @@ public class Entrega {
   }
 
   public void cambiarEstado(EstadoEntrega nuevoEstado, String motivo) {
+    if (!this.estadoActual().getEstadoEntrega().puedeTransicionarA(nuevoEstado))
+      throw new BusinessException("Transición inválida: No es posible pasar desde " + estadoActual().getEstadoEntrega().name() + " a " + nuevoEstado.name());
     this.estadoActual().setFechaFin(LocalDateTime.now());
     historialEstadosEntrega.add(new RegistroEstadoEntrega(nuevoEstado, motivo));
   }

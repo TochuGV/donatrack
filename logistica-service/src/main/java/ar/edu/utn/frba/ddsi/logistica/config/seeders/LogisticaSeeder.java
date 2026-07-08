@@ -40,7 +40,7 @@ public class LogisticaSeeder implements ApplicationRunner {
     log.info("Iniciando inyección de datos de prueba para Logística");
 
     cargarCamiones();
-    cargarEntregas();
+    //cargarEntregas();
 
     log.info("Datos de prueba inyectados exitosamente");
   }
@@ -51,7 +51,7 @@ public class LogisticaSeeder implements ApplicationRunner {
         "AB123CD",
         new Medida(15.5, Unidad.METROS_CUBICOS),
         new Medida(2.1, Unidad.METROS),
-        new Medida(3500000.0, Unidad.GRAMOS), // TODO: Cambiar a KG
+        new Medida(3500.0, Unidad.KILOGRAMOS),
         chofer1
     );
 
@@ -60,7 +60,7 @@ public class LogisticaSeeder implements ApplicationRunner {
         "EF456GH",
         new Medida(45.0, Unidad.METROS_CUBICOS),
         new Medida(3.5, Unidad.METROS),
-        new Medida(12000000.0, Unidad.GRAMOS),
+        new Medida(12000.0, Unidad.KILOGRAMOS),
         chofer2
     );
 
@@ -78,20 +78,19 @@ public class LogisticaSeeder implements ApplicationRunner {
     Contacto entidadComedor = new Contacto("Comedor Los Piletones", new MedioContacto(TipoMedioContacto.CORREO, "walterhugoelperro@gmail.com"));
 
     Donacion donacionLeche = new Donacion(
-        donante, entidadComedor,
-        new Medida(1000.0, Unidad.GRAMOS),
+        1L, donante, entidadComedor,
+        new Medida(1.0, Unidad.KILOGRAMOS),
         new Medida(0.002, Unidad.METROS_CUBICOS)
     );
-
     Donacion donacionSillas = new Donacion(
-        donante, entidadComedor,
-        new Medida(1000.0, Unidad.GRAMOS),
+        2L, donante, entidadComedor,
+        new Medida(1.0, Unidad.KILOGRAMOS),
         new Medida(0.00075, Unidad.METROS_CUBICOS)
     );
 
     Entrega entrega = new Entrega(
         destComedor,
-        new Medida(2000.0, Unidad.GRAMOS),
+        new Medida(2.0, Unidad.KILOGRAMOS),
         new Medida(0.00275, Unidad.METROS_CUBICOS)
     );
 

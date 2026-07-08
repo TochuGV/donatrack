@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entrega.ContactoEntregaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entrega.EntregaResponse;
@@ -11,7 +10,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Ubicacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -30,7 +28,7 @@ public class EntregaMapper {
         contactoEntidad,
         this.toDTO(destinatario.getDireccion().getUbicacion()),
         this.toDTO(destinatario.getDireccion()),
-        donacion.obtenerVolumen().getValor(),
+        donacion.obtenerVolumen().getValor()/1000000,
         donacion.obtenerPeso().getValor()
     );
   }

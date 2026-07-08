@@ -12,7 +12,7 @@ public class GeneracionRutasSchedulers {
     this.service = service;
   }
 
-  @Scheduled(fixedRate = 10000)
+  @Scheduled(initialDelay = 15000, fixedRate = 60000)
   //@Scheduled(cron = "0 0 2 * * ?", zone = "America/Argentina/Buenos_Aires")
   public void generarRutasDiarias() {
     this.service.generarRutas();

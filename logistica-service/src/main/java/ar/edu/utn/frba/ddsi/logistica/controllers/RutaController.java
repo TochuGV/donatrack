@@ -1,9 +1,13 @@
 package ar.edu.utn.frba.ddsi.logistica.controllers;
 
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionResponse;
+import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
+import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
+import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,10 +25,9 @@ import java.util.HexFormat;
 import java.util.List;
 
 @RestController
-@RequestMapping("/logistica/rutas")
+@RequestMapping("/rutas")
 @RequiredArgsConstructor
 public class RutaController {
-  private final RutaService rutaService;
   private final ObjectMapper objectMapper;
   private final RutaService service;
 
@@ -47,7 +50,7 @@ public class RutaController {
 
     try {
       RoutingResponse payload = objectMapper.readValue(rawBody, RoutingResponse.class);
-      rutaService.procesarRutasGeneradas(payload);
+      service.procesarRutasGeneradas(payload);
     } catch (Exception e) {
       log.error("Error interno procesando las rutas: {}", e.getMessage());
     }
@@ -58,6 +61,21 @@ public class RutaController {
   @GetMapping
   public List<RutaResponse> getAll() {
     return this.service.getAll();
+  }
+
+  @GetMapping("/{id}")
+  public RutaResponse getById(@PathVariable Long id) {
+    return this.service.getById(id);
+  }
+
+  @GetMapping("/{camionId}")
+  public RutaResponse getByCamionId(@PathVariable Long camionId) {
+    return this.service.getByCamionId(camionId);
+  }
+
+  @PatchMapping("/{id}")
+  public RutaResponse update(@PathVariable Long id, @Valid @RequestBody CambioEstadoRutaRequest request) {
+    return this.service.cambiarEstadoRuta(id, request);
   }
 
   private boolean esSignatureValida(String signatureRecibida, String rawBody) {

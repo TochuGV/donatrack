@@ -123,7 +123,7 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
 
     donacionSegmentadaRepository.saveAll(donacionesSegmentadas);
 
-    System.out.println("✅ Seeder ejecutado: Entidad, Necesidad, Donante y Lote segmentado creados con éxito.");
+    System.out.println("Seeder ejecutado: Entidad, Necesidad, Donante y Lote segmentado creados con éxito.");
   }
 
 
