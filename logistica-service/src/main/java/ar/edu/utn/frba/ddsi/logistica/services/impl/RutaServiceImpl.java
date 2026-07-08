@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
+import ar.edu.utn.frba.ddsi.logistica.events.LogisticaEventPublisher;
 import ar.edu.utn.frba.ddsi.logistica.mappers.RutaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
@@ -30,13 +31,15 @@ public class RutaServiceImpl implements RutaService{
   private final EntregaService entregaService;
   private final GeneradorRutas generadorRutas;
   private final RutaMapper mapper;
+  private final LogisticaEventPublisher publisher;
 
-  public RutaServiceImpl(RutaRepository repository, CamionRepository camionRepository, EntregaService entregaService, GeneradorRutas generadorRutas, RutaMapper mapper) {
+  public RutaServiceImpl(RutaRepository repository, CamionRepository camionRepository, EntregaService entregaService, GeneradorRutas generadorRutas, RutaMapper mapper, LogisticaEventPublisher publisher) {
     this.repository = repository;
     this.camionRepository = camionRepository;
     this.entregaService = entregaService;
     this.generadorRutas = generadorRutas;
     this.mapper = mapper;
+    this.publisher = publisher;
   }
 
   @Override
@@ -135,17 +138,26 @@ public class RutaServiceImpl implements RutaService{
     List<Entrega> entregas = ruta.obtenerParadas().stream().map(Parada::getEntregaAsociada).toList();
 
     if (nuevoEstado == EstadoRuta.EN_PROCESO){
-      CambioEstadoEntregaRequest cambioEstadoEntrega = new CambioEstadoEntregaRequest(EstadoEntrega.EN_TRASLADO.toString(),
-          "A iniciado la ruta.");
+      CambioEstadoEntregaRequest cambioEstadoEntrega = new CambioEstadoEntregaRequest(
+        EstadoEntrega.EN_TRASLADO.toString(),
+        "Ha iniciado la ruta."
+      );
       entregas.forEach(e -> this.entregaService.cambiarEstadoEntrega(e.getId(), cambioEstadoEntrega));
+      this.publisher.publicarNotificacionInicioRuta(ruta);
     }
 
     else if (nuevoEstado == EstadoRuta.FINALIZADA) {
-      CambioEstadoEntregaRequest cambioEstadoEntrega = new CambioEstadoEntregaRequest(EstadoEntrega.NO_RECIBIDA.toString(),
-          "A finalizado la ruta y no fue entregada.");
+      String motivo = "Ha finalizado la ruta y no fue entregada.";
+
+      CambioEstadoEntregaRequest cambioEstadoEntrega = new CambioEstadoEntregaRequest(
+        EstadoEntrega.NO_RECIBIDA.toString(),
+        motivo
+      );
+
       entregas.forEach(e -> {
-        if (e.estadoActual().getEstadoEntrega() == EstadoEntrega.EN_TRASLADO){
+        if (e.estadoActual().getEstadoEntrega() == EstadoEntrega.EN_TRASLADO) {
           this.entregaService.cambiarEstadoEntrega(e.getId(), cambioEstadoEntrega);
+          this.publisher.publicarNotificacionEntregaNoSatisfactoria(e, motivo);
         }
       });
     }

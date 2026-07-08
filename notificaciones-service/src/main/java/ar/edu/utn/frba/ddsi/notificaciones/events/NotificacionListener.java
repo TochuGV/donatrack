@@ -12,6 +12,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.stream.Collectors;
+
 @Component
 @RequiredArgsConstructor
 public class NotificacionListener {
@@ -49,51 +53,126 @@ public class NotificacionListener {
 
   @RabbitListener(queues = "${donatrack.events.queues.ruta-inicio-donante}")
   public void procesarNotificacionInicioRutaDonante(InicioDeRutaDonanteEvent evento) {
-    String mensaje = "Tu ruta ha comenzado. Seguimiento: " + evento.enlaceSeguimiento();
+    String donaciones = evento.donaciones().stream()
+      .map(donacion -> "#" + donacion.id())
+      .collect(Collectors.joining(", "));
+
+    String mensaje = String.format(
+      "¡El camión ya inició su recorrido! Tus donaciones (%s) están en camino. Podés seguir el trayecto en: %s",
+      donaciones,
+      evento.enlaceSeguimiento() != null ? evento.enlaceSeguimiento() : "Enlace no disponible"
+    );
     procesarNotificacion(evento.alias(), evento.medioContacto(), mensaje);
   }
 
   @RabbitListener(queues = "${donatrack.events.queues.ruta-inicio-entidad-beneficiaria}")
   public void procesarNotificacionInicioRutaEntidad(InicioDeRutaEntidadBeneficiariaEvent evento) {
-    String mensaje = "La ruta para la entrega ha comenzado. Seguimiento: " + evento.enlaceSeguimiento();
+    String donaciones = evento.donaciones().stream()
+      .map(donacion -> "#" + donacion.id())
+      .collect(Collectors.joining(", "));
+
+    String mensaje = String.format(
+      "¡El camión ya inició su recorrido! Las donaciones (%s) van en camino a su establecimiento. Podés seguir el trayecto en: %s",
+      donaciones,
+      evento.enlaceSeguimiento() != null ? evento.enlaceSeguimiento() : "Enlace no disponible"
+    );
     procesarNotificacion(evento.alias(), evento.medioContacto(), mensaje);
   }
 
   @RabbitListener(queues = "${donatrack.events.queues.entrega-exitosa-donante}")
   public void procesarNotificacionEntregaExitosaDonante(EntregaExitosaDonanteEvent evento) {
-    String comprobante = (evento.comprobante() != null)
-      ? (evento.comprobante().fecha() + " " + evento.comprobante().hora())
-      : "fecha/hora desconocida";
-    String mensaje = "Tu entrega (ID: " + evento.entrega() + ") fue entregada correctamente a: " + evento.entidadBeneficiaria()
-      + ". Comprobante: " + comprobante;
+    String donaciones = evento.donaciones().stream()
+      .map(donacion -> "#" + donacion.id())
+      .collect(Collectors.joining(", "));
+
+    String comprobante = "N/A";
+    if (evento.comprobante() != null) {
+      String hora = LocalTime.parse(evento.comprobante().hora()).format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+      String fechaHora = evento.comprobante().fecha() + " " + hora;
+      String camionResponsable = (evento.comprobante().camion() != null) ? evento.comprobante().camion().patente() : "Desconocido"; // FIXME: Por ahora solo es la patente.
+      comprobante = String.format("%s (Camión: %s)", fechaHora, camionResponsable);
+    }
+
+    String mensaje = String.format(
+      "¡La entrega fue recibida! Tu entrega (#%d) con destino a %s fue completada correctamente. Entidad beneficiaria: %s. Donaciones entregadas: (%s). Comprobante: %s",
+      evento.entrega().id(),
+      evento.entrega().destino().calle(),
+      evento.entidadBeneficiaria(),
+      donaciones,
+      comprobante
+    );
     procesarNotificacion(evento.alias(), evento.medioContacto(), mensaje);
   }
 
   @RabbitListener(queues = "${donatrack.events.queues.entrega-exitosa-entidad-beneficiaria}")
   public void procesarNotificacionEntregaExitosaEntidad(EntregaExitosaEntidadBeneficiariaEvent evento) {
-    String comprobante = (evento.comprobante() != null)
-      ? (evento.comprobante().fecha() + " " + evento.comprobante().hora())
-      : "fecha/hora desconocida";
-    String mensaje = "La entrega (ID: " + evento.entrega() + ") fue recibida correctamente. Donante: " + evento.donante()
-      + ". Comprobante: " + comprobante;
+    String donaciones = evento.donaciones().stream()
+      .map(donacion -> "#" + donacion.id())
+      .collect(Collectors.joining(", "));
+
+    String comprobante = "N/A";
+    if (evento.comprobante() != null) {
+      String hora = LocalTime.parse(evento.comprobante().hora()).format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+      String fechaHora = evento.comprobante().fecha() + " " + hora;
+      String camionResponsable = (evento.comprobante().camion() != null) ? evento.comprobante().camion().patente() : "Desconocido"; // FIXME: Por ahora solo es la patente.
+      comprobante = String.format("%s (Camión: %s)", fechaHora, camionResponsable);
+    }
+
+    String mensaje = String.format(
+      "¡Recibiste una entrega! La entrega (#%d) con destino a %s fue recibida correctamente. Donante: %s. Donaciones recibidas: (%s). Comprobante: %s",
+      evento.entrega().id(),
+      evento.entrega().destino().calle(),
+      evento.donante(),
+      donaciones,
+      comprobante
+    );
+
     procesarNotificacion(evento.alias(), evento.medioContacto(), mensaje);
   }
 
   @RabbitListener(queues = "${donatrack.events.queues.entrega-no-satisfactoria-donante}")
   public void procesarNotificacionEntregaNoSatisfactoriaDonante(EntregaNoSatisfactoriaDonanteEvent evento) {
-    String mensaje = "No se pudo completar la entrega (ID: " + evento.entrega() + "): " + evento.motivo();
+    String donaciones = evento.donaciones().stream()
+      .map(donacion -> "#" + donacion.id())
+      .collect(Collectors.joining(", "));
+
+    String mensaje = String.format(
+      "No se pudo completar la entrega (#%d) con destino a %s. Tus donaciones afectadas: (%s). Motivo: %s",
+      evento.entrega().id(),
+      evento.entrega().destino().calle(),
+      donaciones,
+      evento.motivo()
+    );
+
     procesarNotificacion(evento.alias(), evento.medioContacto(), mensaje);
   }
 
   @RabbitListener(queues = "${donatrack.events.queues.entrega-no-satisfactoria-entidad-beneficiaria}")
   public void procesarNotificacionEntregaNoSatisfactoriaEntidad(EntregaNoSatisfactoriaEntidadBeneficiariaEvent evento) {
-    String mensaje = "No se pudo completar la entrega (ID: " + evento.entrega() + "): " + evento.motivo();
+    String donaciones = evento.donaciones().stream()
+      .map(donacion -> "#" + donacion.id())
+      .collect(Collectors.joining(", "));
+
+    String mensaje = String.format(
+      "No se pudo completar la entrega (#%d) con destino a %s. Las donaciones esperadas: (%s). Motivo: %s",
+      evento.entrega().id(),
+      evento.entrega().destino().calle(),
+      donaciones,
+      evento.motivo()
+    );
     procesarNotificacion(evento.alias(), evento.medioContacto(), mensaje);
   }
 
   @RabbitListener(queues = "${donatrack.events.queues.entrega-no-satisfactoria-admin}")
   public void procesarNotificacionEntregaNoSatisfactoriaAdmin(EntregaNoSatisfactoriaAdminEvent evento) {
-    String mensaje = "Alerta: entrega fallida (ID: " + evento.entrega() + "): " + evento.motivo();
+    String mensaje = String.format(
+      "ALERTA: Entrega fallida (#%d) con destino a %s. Motivo: %s",
+      evento.entrega().id(),
+      evento.entrega().destino().calle(),
+      evento.motivo()
+    );
+
+    // TODO: Se podrían incluir el listado donaciones que no fueron entregadas.
     // Actualmente no hay destinatario/medio incluido en el evento admin.
     // Implementación mínima: registrar la alerta en logs; si quieres notificar a admins vía NotificadorService,
     // necesitas proporcionar un Destinatario o configurar un medio/alias de admin en propiedades.

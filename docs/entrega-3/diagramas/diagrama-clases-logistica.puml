@@ -46,7 +46,7 @@ class GeneradorRutasAPIConnector{
 
 class Ruta {
   - paradas: List<Parada>
-  - completada: Boolean
+  - historialEstadosRuta: List<RegistroEstadoRuta>
   - camionAsignado: Camion
   - distancia: Medida
   - duracionMins: Integer
@@ -57,6 +57,18 @@ class Ruta {
   + obtenerParadaActual(): Parada
   + obtenerParadas(): List<Parada>
 
+}
+
+class RegistroEstadoRuta {
+  - estadoRuta: EstadoRuta
+  - fechaInicio: LocalDateTime
+  - fechaFin: LocalDateTime
+}
+
+enum EstadoRuta {
+  PENDIENTE
+  EN_PROCESO
+  FINALIZADA
 }
 
 class Parada {
@@ -129,7 +141,7 @@ enum Unidad {
   GRAMOS
 }
 
-class Mapa {
+class Dashboard {
   - ubicacionesCamiones: List<UbicacionCamion>
 }
 
@@ -168,6 +180,9 @@ GeneradorRutasAPIAdapter--> GeneradorRutasAPIConnector
 Ruta-->Camion
 Ruta-->"*"Parada
 Ruta --> Medida
+Ruta->"*"RegistroEstadoRuta
+
+RegistroEstadoRuta->EstadoRuta
 
 Medida-->Unidad
 
@@ -189,7 +204,7 @@ Contacto-->MedioContacto
 
 MedioContacto-->TipoMedioContacto
 
-Mapa-->"*"UbicacionCamion
+Dashboard-->"*"UbicacionCamion
 
 UbicacionCamion-->Ubicacion
 UbicacionCamion-->Camion
