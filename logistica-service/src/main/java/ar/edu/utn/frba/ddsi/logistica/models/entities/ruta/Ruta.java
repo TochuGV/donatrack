@@ -16,7 +16,7 @@ import java.util.List;
 public class Ruta {
   private Long id;
   private List<Parada> paradas = new ArrayList<>();;
-  private boolean completada = false;
+  private boolean completada = false; // FIXME: Puede no ir (no debe ir)
   private Camion camionAsociado;
   private Medida distancia;
   private Integer duracionEnMinutos;

@@ -30,4 +30,10 @@ public class inMemoryEntregaRepository implements EntregaRepository {
     return this.entregas.stream().filter(entrega -> entrega.getId().equals(idEntrega)).findFirst();
   }
 
+  @Override
+  public void delete(Entrega entregaABorrar) {
+    if (entregaABorrar.getId() == null)
+      return;
+    entregas.removeIf(c -> c.getId().equals(entregaABorrar.getId()));
+    }
 }

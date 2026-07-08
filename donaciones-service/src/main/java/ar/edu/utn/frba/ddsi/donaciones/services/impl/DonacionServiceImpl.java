@@ -24,6 +24,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepositor
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -71,7 +72,6 @@ public class DonacionServiceImpl implements DonacionService {
     }
     return this.mapper.toResponse(donacionModificada);
   }
-
 
   @Override
   public void delete(Long idDonacion) {

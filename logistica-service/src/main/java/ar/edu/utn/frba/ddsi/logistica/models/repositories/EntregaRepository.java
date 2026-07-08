@@ -8,4 +8,5 @@ public interface EntregaRepository {
   Entrega save(Entrega entrega);
   List<Entrega> findAll();
   Optional<Entrega> findById(Long idEntrega);
+  void delete(Entrega entrega);
 }

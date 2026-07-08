@@ -21,7 +21,7 @@ import java.util.HexFormat;
 import java.util.List;
 
 @RestController
-@RequestMapping("/logistica/rutas")
+@RequestMapping("/rutas")
 @RequiredArgsConstructor
 public class RutaController {
   private final RutaService rutaService;

@@ -45,6 +45,4 @@ public class CamionController {
     this.service.delete(id);
   }
 
-
-
 }
