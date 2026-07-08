@@ -6,6 +6,7 @@ import java.util.List;
 
 public interface RutaService {
   List<RutaResponse> getAll();
+  RutaResponse getById(Long id);
   void generarRutas();
   void procesarRutasGeneradas(RoutingResponse payload);
 }

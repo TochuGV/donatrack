@@ -42,6 +42,16 @@ public class RutaServiceImpl implements RutaService{
   }
 
   @Override
+  public RutaResponse getById(Long id) {
+    return this.mapper.toResponse(this.findById(id));
+  }
+
+  private Ruta findById(Long id){
+    return this.repository.findById(id)
+        .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna ruta con el ID: " + id));
+  }
+
+  @Override
   public void generarRutas() {
     List<Camion> camionesDisponibles = this.camionRepository.findAll().
         stream().filter(Camion::isDisponible).toList();

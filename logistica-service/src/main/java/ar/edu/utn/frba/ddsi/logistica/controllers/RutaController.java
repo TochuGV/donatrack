@@ -60,6 +60,11 @@ public class RutaController {
     return this.service.getAll();
   }
 
+  @GetMapping("/{id}")
+  public RutaResponse getById(@PathVariable Long id) {
+    return this.service.getById(id);
+  }
+
   private boolean esSignatureValida(String signatureRecibida, String rawBody) {
     if (signatureRecibida == null || !signatureRecibida.startsWith("sha256=")) return false;
 
