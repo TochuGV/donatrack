@@ -24,6 +24,14 @@ public class InMemoryRutaRepository  implements RutaRepository {
   }
 
   @Override
+  public Optional<Ruta> findByEntregaId(Long id) {
+    return rutas.stream()
+      .filter(r -> r.getParadas().stream()
+        .anyMatch(parada -> parada.getEntregaAsociada().getId().equals(id))
+      )
+      .findFirst();
+  }
+  @Override
   public Optional<Ruta> findByCamionId(Long id) {
     return rutas.stream().filter(r -> r.getCamionAsociado().getId().equals(id)).findFirst();
   }

@@ -5,16 +5,20 @@ import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.DonacionEntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
+import ar.edu.utn.frba.ddsi.logistica.events.LogisticaEventPublisher;
 import ar.edu.utn.frba.ddsi.logistica.mappers.EntregaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Unidad;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Direccion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.EntregaRepository;
+import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
+import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -27,11 +31,14 @@ public class EntregaServiceImpl implements EntregaService {
   private final EntregaRepository repository;
   private final DonacionesRestClient client;
   private final EntregaMapper mapper;
-
-  public EntregaServiceImpl(EntregaRepository repository, DonacionesRestClient client, EntregaMapper mapper) {
+  private final LogisticaEventPublisher publisher;
+  private final RutaRepository rutaRepository;
+  public EntregaServiceImpl(EntregaRepository repository, DonacionesRestClient client, EntregaMapper mapper, LogisticaEventPublisher publisher, RutaRepository rutaRepository) {
     this.repository = repository;
     this.client = client;
     this.mapper = mapper;
+    this.publisher = publisher;
+    this.rutaRepository = rutaRepository;
   }
 
   @Override
@@ -118,6 +125,12 @@ public class EntregaServiceImpl implements EntregaService {
   private void actualizarEstadoDonacionesEntrega(Entrega entrega, EstadoEntrega nuevoEstado, String motivo) {
     String nuevoEstadoDonacion = this.convertirAEstadoDonacion(nuevoEstado);
     entrega.obtenerDonaciones().forEach(d -> this.client.cambiarEstadoDonacion(d.getId(), nuevoEstadoDonacion, motivo));
+    if (nuevoEstadoDonacion.equals(EstadoEntrega.ENTREGADA.toString())) {
+      Ruta ruta = this.rutaRepository.findByEntregaId(entrega.getId())
+        .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna ruta con la entrega de ID: " + entrega.getId())
+      );
+      this.publisher.publicarNotificacionEntregaExitosa(entrega, ruta);
+    }
   }
 
   private Map<Ubicacion, List<Donacion>> agruparDonacionesPorUbicacion(List<DonacionEntregaDTO> entregasDelDia) {

@@ -66,8 +66,8 @@ public class LogisticaEventPublisher {
     Map<Contacto, List<Donacion>> entidadesBeneficiarias = donacionesTotales.stream()
       .collect(Collectors.groupingBy(Donacion::getEntidadBeneficiaria));
 
-    donantes.keySet().forEach(donante -> {
-      InicioDeRutaDonanteEvent event = toInicioDeRutaDonanteEvent(donante, enlaceSeguimiento);
+    donantes.forEach((donante, donaciones) -> {
+      InicioDeRutaDonanteEvent event = toInicioDeRutaDonanteEvent(donante, donaciones, enlaceSeguimiento);
       try {
         this.rabbitTemplate.convertAndSend(exchange, rutaInicioDonanteRoutingKey, event);
       } catch (AmqpException e) {
@@ -75,8 +75,8 @@ public class LogisticaEventPublisher {
       }
     });
 
-    entidadesBeneficiarias.keySet().forEach(entidad -> {
-      InicioDeRutaEntidadBeneficiariaEvent event = toInicioDeRutaEntidadBeneficiariaEvent(entidad, enlaceSeguimiento);
+    entidadesBeneficiarias.forEach((entidad, donaciones) -> {
+      InicioDeRutaEntidadBeneficiariaEvent event = toInicioDeRutaEntidadBeneficiariaEvent(entidad, donaciones, enlaceSeguimiento);
       try {
         this.rabbitTemplate.convertAndSend(exchange, rutaInicioEntidadBeneficiariaRoutingKey, event);
       } catch (AmqpException e) {
@@ -144,18 +144,20 @@ public class LogisticaEventPublisher {
     }
   }
 
-  private InicioDeRutaDonanteEvent toInicioDeRutaDonanteEvent(Contacto donante, String enlace) {
+  private InicioDeRutaDonanteEvent toInicioDeRutaDonanteEvent(Contacto donante, List<Donacion> donaciones, String enlace) {
     return new InicioDeRutaDonanteEvent(
       donante.getAlias(),
       toEvent(donante.getMedioContacto()),
+      toEvent(donaciones),
       enlace
     );
   }
 
-  private InicioDeRutaEntidadBeneficiariaEvent toInicioDeRutaEntidadBeneficiariaEvent(Contacto entidadBeneficiaria, String enlace) {
+  private InicioDeRutaEntidadBeneficiariaEvent toInicioDeRutaEntidadBeneficiariaEvent(Contacto entidadBeneficiaria, List<Donacion> donaciones, String enlace) {
     return new InicioDeRutaEntidadBeneficiariaEvent(
       entidadBeneficiaria.getAlias(),
       toEvent(entidadBeneficiaria.getMedioContacto()),
+      toEvent(donaciones),
       enlace
     );
   }
@@ -222,11 +224,11 @@ public class LogisticaEventPublisher {
   }
 
   private ComprobanteEntregaEvent toEvent(Entrega entrega, Camion camion) {
-    LocalDateTime fechaFinEstadoFinal = entrega.estadoActual().getFechaFin();
+    LocalDateTime fechaInicioEstadoFinal = entrega.estadoActual().getFechaInicio();
 
     return new ComprobanteEntregaEvent(
-      fechaFinEstadoFinal.toLocalDate().toString(),
-      fechaFinEstadoFinal.toLocalTime().toString(),
+      fechaInicioEstadoFinal.toLocalDate().toString(),
+      fechaInicioEstadoFinal.toLocalTime().toString(),
       toEvent(camion)
     );
   }

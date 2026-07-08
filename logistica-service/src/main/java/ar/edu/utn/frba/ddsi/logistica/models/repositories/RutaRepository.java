@@ -8,6 +8,7 @@ import java.util.Optional;
 public interface RutaRepository {
   List<Ruta> findAll();
   Optional<Ruta> findById(Long id);
+  Optional<Ruta> findByEntregaId(Long idEntrega);
   Optional<Ruta> findByCamionId(Long id);
   Ruta save(Ruta ruta);
 }
