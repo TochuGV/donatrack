@@ -40,7 +40,7 @@ public class LogisticaSeeder implements ApplicationRunner {
     log.info("Iniciando inyección de datos de prueba para Logística");
 
     cargarCamiones();
-    cargarEntregas();
+    //cargarEntregas();
 
     log.info("Datos de prueba inyectados exitosamente");
   }

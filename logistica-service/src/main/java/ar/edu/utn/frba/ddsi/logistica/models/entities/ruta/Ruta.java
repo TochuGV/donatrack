@@ -16,8 +16,8 @@ import java.util.List;
 @Setter
 public class Ruta {
   private Long id;
-  private List<Parada> paradas = new ArrayList<>();;
-  private List<RegistroEstadoRuta> historialEstadosRuta;
+  private List<Parada> paradas = new ArrayList<>();
+  private List<RegistroEstadoRuta> historialEstadosRuta = new ArrayList<>();
   private Camion camionAsociado;
   private Medida distancia;
   private Integer duracionEnMinutos;
