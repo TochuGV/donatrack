@@ -123,7 +123,7 @@ public class EntregaMapper {
         new Donacion(entrega.donacionId()
             , this.toEntity(entrega.contactoDonante())
             , this.toEntity(entrega.contactoEntidad())
-            , new Medida(entrega.peso(), Unidad.GRAMOS),
+            , new Medida(entrega.peso(), Unidad.KILOGRAMOS),
               new Medida(entrega.volumen(), Unidad.METROS_CUBICOS)
         )
     );

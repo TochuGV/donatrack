@@ -55,7 +55,7 @@ public class EntregaServiceImpl implements EntregaService {
 
       Entrega entrega = new Entrega(
           destino,
-          new Medida(pesoTotal, Unidad.GRAMOS),
+          new Medida(pesoTotal, Unidad.KILOGRAMOS),
           new Medida(volumenTotal, Unidad.METROS_CUBICOS)
       );
       entrega.agregarDonaciones(donaciones.toArray(new Donacion[0]));
