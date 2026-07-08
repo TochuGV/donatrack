@@ -8,7 +8,7 @@ import java.util.List;
 public record RutaResponse(
     Long id,
     List<ParadaDTO> paradas,
-    boolean completada,
+    List<RegistroEstadoRutaDTO> historialEstadosRuta,
     CamionResponse camionAsociado,
     MedidaDTO distancia,
     Integer duracionEnMinutos,

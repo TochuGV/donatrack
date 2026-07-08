@@ -29,10 +29,11 @@ public class InMemoryRutaRepository  implements RutaRepository {
   }
 
   @Override
-  public void save(Ruta ruta) {
+  public Ruta save(Ruta ruta) {
     if (ruta.getId() == null) {
       ruta.setId(idGenerator.getAndIncrement());
       rutas.add(ruta);
     }
+    return ruta;
   }
 }

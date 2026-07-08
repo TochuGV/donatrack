@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.logistica.dto.medida.MedidaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.medioContacto.ContactoDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.medioContacto.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.ParadaDTO;
+import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RegistroEstadoRutaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Chofer;
@@ -25,6 +26,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.RegistroEstadoEntr
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Unidad;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Parada;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.RegistroEstadoRuta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Direccion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
@@ -64,12 +66,20 @@ public class RutaMapper {
     return new RutaResponse(
         ruta.getId(),
         ruta.getParadas().stream().map(this::toDto).toList(),
-        ruta.isCompletada(),
+        ruta.obtenerHistorialEstadosRuta().stream().map(this::toDto).toList(),
         this.toResponse(ruta.getCamionAsociado()),
         this.toDto(ruta.getDistancia()),
         ruta.getDuracionEnMinutos(),
         ruta.getTiempoInicioEstimado(),
         ruta.getTiempoFinalEstimado()
+    );
+  }
+
+  public RegistroEstadoRutaDTO toDto(RegistroEstadoRuta registroEstadoRuta) {
+    return new RegistroEstadoRutaDTO(
+        String.valueOf(registroEstadoRuta.getEstadoRuta()),
+        registroEstadoRuta.getFechaInicio(),
+        registroEstadoRuta.getFechaFin()
     );
   }
 

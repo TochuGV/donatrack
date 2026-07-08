@@ -1,14 +1,17 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
-import ar.edu.utn.frba.ddsi.logistica.dto.donacion.CambioEstadoDonacionRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
+import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.mappers.RutaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.EstadoRuta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.GeneradorRutas;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Parada;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
@@ -115,5 +118,36 @@ public class RutaServiceImpl implements RutaService{
     }
 
     rutasGeneradas.forEach(this.repository::save);
+  }
+
+  @Override
+  public RutaResponse cambiarEstadoRuta(Long id, CambioEstadoRutaRequest request) {
+    Ruta ruta = this.findById(id);
+    EstadoRuta nuevoEstado = EstadoRuta.valueOf(request.nuevoEstado());
+    ruta.cambiarEstado(nuevoEstado);
+
+    this.actualizarEstadoEntregasRuta(ruta, nuevoEstado);
+
+    return this.mapper.toResponse(this.repository.save(ruta));
+  }
+
+  private void actualizarEstadoEntregasRuta(Ruta ruta, EstadoRuta nuevoEstado) {
+    List<Entrega> entregas = ruta.obtenerParadas().stream().map(Parada::getEntregaAsociada).toList();
+
+    if (nuevoEstado == EstadoRuta.EN_PROCESO){
+      CambioEstadoEntregaRequest cambioEstadoEntrega = new CambioEstadoEntregaRequest(EstadoEntrega.EN_TRASLADO.toString(),
+          "A iniciado la ruta.");
+      entregas.forEach(e -> this.entregaService.cambiarEstadoEntrega(e.getId(), cambioEstadoEntrega));
+    }
+
+    else if (nuevoEstado == EstadoRuta.FINALIZADA) {
+      CambioEstadoEntregaRequest cambioEstadoEntrega = new CambioEstadoEntregaRequest(EstadoEntrega.NO_RECIBIDA.toString(),
+          "A finalizado la ruta y no fue entregada.");
+      entregas.forEach(e -> {
+        if (e.estadoActual().getEstadoEntrega() == EstadoEntrega.EN_TRASLADO){
+          this.entregaService.cambiarEstadoEntrega(e.getId(), cambioEstadoEntrega);
+        }
+      });
+    }
   }
 }

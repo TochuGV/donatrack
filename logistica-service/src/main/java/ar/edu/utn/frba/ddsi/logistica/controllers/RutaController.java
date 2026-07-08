@@ -1,9 +1,13 @@
 package ar.edu.utn.frba.ddsi.logistica.controllers;
 
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionResponse;
+import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
+import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
+import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -67,6 +71,11 @@ public class RutaController {
   @GetMapping("/{camionId}")
   public RutaResponse getByCamionId(@PathVariable Long camionId) {
     return this.service.getByCamionId(camionId);
+  }
+
+  @PatchMapping("/{id}")
+  public RutaResponse update(@PathVariable Long id, @Valid @RequestBody CambioEstadoRutaRequest request) {
+    return this.service.cambiarEstadoRuta(id, request);
   }
 
   private boolean esSignatureValida(String signatureRecibida, String rawBody) {

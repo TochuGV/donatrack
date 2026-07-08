@@ -9,5 +9,5 @@ public interface RutaRepository {
   List<Ruta> findAll();
   Optional<Ruta> findById(Long id);
   Optional<Ruta> findByCamionId(Long id);
-  void save(Ruta ruta);
+  Ruta save(Ruta ruta);
 }
