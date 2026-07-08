@@ -46,9 +46,19 @@ public class RutaServiceImpl implements RutaService{
     return this.mapper.toResponse(this.findById(id));
   }
 
+  @Override
+  public RutaResponse getByCamionId(Long camionId) {
+    return this.mapper.toResponse(this.findByCamionId(camionId));
+  }
+
   private Ruta findById(Long id){
     return this.repository.findById(id)
         .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna ruta con el ID: " + id));
+  }
+
+  private Ruta findByCamionId(Long id){
+    return this.repository.findByCamionId(id)
+        .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna ruta asociada a un camion con ID: " + id));
   }
 
   @Override

@@ -24,6 +24,11 @@ public class InMemoryRutaRepository  implements RutaRepository {
   }
 
   @Override
+  public Optional<Ruta> findByCamionId(Long id) {
+    return rutas.stream().filter(r -> r.getCamionAsociado().getId().equals(id)).findFirst();
+  }
+
+  @Override
   public void save(Ruta ruta) {
     if (ruta.getId() == null) {
       ruta.setId(idGenerator.getAndIncrement());

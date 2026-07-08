@@ -24,7 +24,6 @@ import java.util.List;
 @RequestMapping("/rutas")
 @RequiredArgsConstructor
 public class RutaController {
-  private final RutaService rutaService;
   private final ObjectMapper objectMapper;
   private final RutaService service;
 
@@ -47,7 +46,7 @@ public class RutaController {
 
     try {
       RoutingResponse payload = objectMapper.readValue(rawBody, RoutingResponse.class);
-      rutaService.procesarRutasGeneradas(payload);
+      service.procesarRutasGeneradas(payload);
     } catch (Exception e) {
       log.error("Error interno procesando las rutas: {}", e.getMessage());
     }
@@ -63,6 +62,11 @@ public class RutaController {
   @GetMapping("/{id}")
   public RutaResponse getById(@PathVariable Long id) {
     return this.service.getById(id);
+  }
+
+  @GetMapping("/{camionId}")
+  public RutaResponse getByCamionId(@PathVariable Long camionId) {
+    return this.service.getByCamionId(camionId);
   }
 
   private boolean esSignatureValida(String signatureRecibida, String rawBody) {
