@@ -26,22 +26,16 @@ class GeneradorDeRutas {
 }
 
 interface GeneradorRutasAPI {
-  + registrarWebhookAlArrancar(): void
-  + actualizarWebhookAlArrancar(): void
-  + generarRutas(entregas: List<EntregaDTO> ,camiones: List<Camion>): void
+  + generarRutas(entregas: List<EntregaDTO>, camiones: List<Camion>): void
 }
 
-class GeneradorRutasAPIAdapter{
+class GeneradorRutasAPIAdapter {
   + generadorRutasAPIConnector: GeneradorRutasAPIConnector
-  + registrarWebhookAlArrancar(): void
-  + actualizarWebhookAlArrancar(): void
-  + generarRutas(entregas: List<EntregaDTO> ,camiones: List<Camion>): void
+  + generarRutas(entregas: List<EntregaDTO>, camiones: List<Camion>): void
 }
 
-class GeneradorRutasAPIConnector{
-  + registrarWebhookAlArrancar(): void
-  + actualizarWebhookAlArrancar(): void
-  + generarRutas(entregas: List<EntregaDTO> ,camiones: List<Camion>): void
+class GeneradorRutasAPIConnector {
+  + generarRutas(entregas: List<EntregaDTO>, camiones: List<Camion>): void
 }
 
 class Ruta {
@@ -56,7 +50,9 @@ class Ruta {
 
   + obtenerParadaActual(): Parada
   + obtenerParadas(): List<Parada>
-
+  + obtenerEstadoActual(): RegistroEstadoRuta
+  + cambiarEstado(EstadoRuta nuevoEstado): void
+  + obtenerHistorialEstadosRuta(): List<RegistroEstadoRuta>
 }
 
 class RegistroEstadoRuta {
@@ -77,8 +73,6 @@ class Parada {
   - entregaAsociada: Entrega
 }
 
-
-
 class Entrega {
   - destino: Direccion
   - donaciones: List<Donacion>
@@ -90,7 +84,7 @@ class Entrega {
   + cambiarEstado(): void
   + estadoActual(): RegistroEstadoEntrega
   + obtenerDonaciones(): List<Donacion>
-  + agregarDonaciones(donaciones: Donacion...): void
+  + agregarDonaciones(donaciones: List<Donacion>): void
 }
 
 class RegistroEstadoEntrega {
@@ -127,7 +121,7 @@ class Donacion {
   - entidadBeneficiaria: Contacto
   - peso: Medida
   - volumen: Medida
-  - foto?: Foto
+  - foto: Foto
 }
 
 class Foto {
@@ -139,15 +133,6 @@ enum Unidad {
   METROS_CUBICOS
   METROS
   GRAMOS
-}
-
-class Dashboard {
-  - ubicacionesCamiones: List<UbicacionCamion>
-}
-
-class UbicacionCamion {
-  - camion: Camion
-  - ubicacion: Ubicacion
 }
 
 class Contacto {
@@ -166,47 +151,59 @@ enum TipoMedioContacto {
   SMS
 }
 
-Camion-->Medida
-Camion-->Chofer
+class Dashboard {
+  + registrarInicioViaje(ruta: Ruta): Viaje
+  + actualizarUbicacionViaje(patente: String, nuevaUbicacion: Ubicacion): void
+}
 
+class Viaje {
+  - ruta: Ruta
+  - ubicacionActual: Ubicacion
+  - fechaUltimaActualizacion: LocalDateTime
 
-GeneradorDeRutas..>"*"Entrega
-GeneradorDeRutas..>"*"Camion
-GeneradorDeRutas-->GeneradorRutasAPI
+  + actualizarUbicacion(ubicacion: Ubicacion): void
+  + calcularPorcentajeAvance(): Double
+  + obtenerCamion(): Camion
+}
+
+Camion --> Medida
+Camion --> Chofer
+
+GeneradorDeRutas ..> "*" Entrega
+GeneradorDeRutas ..> "*" Camion
+GeneradorDeRutas --> GeneradorRutasAPI
 
 GeneradorRutasAPI <|.. GeneradorRutasAPIAdapter
-GeneradorRutasAPIAdapter--> GeneradorRutasAPIConnector
+GeneradorRutasAPIAdapter --> GeneradorRutasAPIConnector
 
-Ruta-->Camion
-Ruta-->"*"Parada
+Ruta --> Camion
+Ruta --> "*" Parada
 Ruta --> Medida
-Ruta->"*"RegistroEstadoRuta
+Ruta -> "*" RegistroEstadoRuta
 
-RegistroEstadoRuta->EstadoRuta
+RegistroEstadoRuta -> EstadoRuta
 
-Medida-->Unidad
+Medida --> Unidad
 
-Parada-->Entrega
+Parada --> Entrega
 
-Entrega-->Direccion
-Entrega-->"*"Donacion
-Entrega-->"*"RegistroEstadoEntrega
-Entrega-->Medida
+Entrega --> Direccion
+Entrega --> "*" Donacion
+Entrega --> "*" RegistroEstadoEntrega
+Entrega --> Medida
 
-Direccion--->Ubicacion
+Direccion ---> Ubicacion
 
-RegistroEstadoEntrega-->EstadoEntrega
+RegistroEstadoEntrega --> EstadoEntrega
 
-Donacion-->Contacto
-Donacion-->Foto
+Donacion --> Contacto
+Donacion --> Foto
 
-Contacto-->MedioContacto
+Contacto --> MedioContacto
+MedioContacto --> TipoMedioContacto
 
-MedioContacto-->TipoMedioContacto
-
-Dashboard-->"*"UbicacionCamion
-
-UbicacionCamion-->Ubicacion
-UbicacionCamion-->Camion
+Dashboard ..> Viaje
+Viaje --> Ruta
+Viaje --> Ubicacion
 
 @enduml

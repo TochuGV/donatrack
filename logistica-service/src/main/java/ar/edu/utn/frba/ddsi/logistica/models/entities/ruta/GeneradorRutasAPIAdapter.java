@@ -15,15 +15,6 @@ public class GeneradorRutasAPIAdapter implements GeneradorRutasAPI{
     this.generadorRutasAPIConnector = generadorRutasAPIConnector;
   }
 
-  @Override
-  public void registrarWebhookAlArrancar() {
-    this.generadorRutasAPIConnector.registrarWebhookAlArrancar();
-  }
-
-  @Override
-  public void actualizarWebhookAlArrancar() {
-    this.generadorRutasAPIConnector.actualizarWebhookAlArrancar();
-  }
 
   @Override
   public void generarRutas(List<EntregaDTO> entregas, List<Camion> camiones) {
