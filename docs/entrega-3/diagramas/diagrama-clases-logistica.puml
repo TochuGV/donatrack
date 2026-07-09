@@ -26,22 +26,17 @@ class GeneradorDeRutas {
 }
 
 interface GeneradorRutasAPI {
-  + registrarWebhookAlArrancar(): void
-  + actualizarWebhookAlArrancar(): void
-  + generarRutas(entregas: List<EntregaDTO> ,camiones: List<Camion>): void
+  + generarRutas(entregas: List<EntregaDTO>, camiones: List<Camion>): void
 }
 
-class GeneradorRutasAPIAdapter{
+class GeneradorRutasAPIAdapter {
   + generadorRutasAPIConnector: GeneradorRutasAPIConnector
-  + registrarWebhookAlArrancar(): void
-  + actualizarWebhookAlArrancar(): void
-  + generarRutas(entregas: List<EntregaDTO> ,camiones: List<Camion>): void
+
+  + generarRutas(entregas: List<EntregaDTO>, camiones: List<Camion>): void
 }
 
-class GeneradorRutasAPIConnector{
-  + registrarWebhookAlArrancar(): void
-  + actualizarWebhookAlArrancar(): void
-  + generarRutas(entregas: List<EntregaDTO> ,camiones: List<Camion>): void
+class GeneradorRutasAPIConnector {
+  + generarRutas(entregas: List<EntregaDTO>, camiones: List<Camion>): void
 }
 
 class Ruta {
@@ -56,7 +51,9 @@ class Ruta {
 
   + obtenerParadaActual(): Parada
   + obtenerParadas(): List<Parada>
-
+  + obtenerEstadoActual(): RegistroEstadoRuta
+  + cambiarEstado(EstadoRuta nuevoEstado): void
+  + obtenerHistorialEstadosRuta(): List<RegistroEstadoRuta>
 }
 
 class RegistroEstadoRuta {
@@ -76,8 +73,6 @@ class Parada {
   - horaDeLlegada: LocalDateTime
   - entregaAsociada: Entrega
 }
-
-
 
 class Entrega {
   - destino: Direccion
@@ -141,13 +136,34 @@ enum Unidad {
   GRAMOS
 }
 
-class Dashboard {
-  - ubicacionesCamiones: List<UbicacionCamion>
+class Dashboard{
+  - localizadorGps: LocalizadorGps
+
+  + actualizarUbicacion(viaje: Viaje): Ubicación
+  + iniciarViaje(ruta: Ruta): Viaje
+  + consultarUbicacion(viaje: Viaje): Ubicación
+  + consultarAvanceViaje(viaje: Viaje): Double
 }
 
-class UbicacionCamion {
-  - camion: Camion
-  - ubicacion: Ubicacion
+class Viaje {
+  - ruta: Ruta
+  - ubicacionActual: Ubicación
+  - fechaUltimaActualizacion: LocalDateTime
+  - completado: boolean
+}
+
+interface LocalizadorGps {
+  + consultarUbicacion(ubicacion: Ubicacion): Ubicacion
+}
+
+class GoogleGpsAdapter implements LocalizadorGps {
+  - googleGpsConnector: GoogleGpsConnector
+
+  + consultarUbicacion(ubicacion: Ubicacion): Ubicacion
+}
+
+class GoogleGpsConnector {
+  + consultarUbicacion(lat: Double, lon: Double): Map<lat: Double, lon: Double>
 }
 
 class Contacto {
@@ -167,7 +183,7 @@ enum TipoMedioContacto {
 }
 
 Camion-->Medida
-Camion-->Chofer
+Camion->Chofer
 
 
 GeneradorDeRutas..>"*"Entrega
@@ -204,9 +220,13 @@ Contacto-->MedioContacto
 
 MedioContacto-->TipoMedioContacto
 
-Dashboard-->"*"UbicacionCamion
+Dashboard ..> Viaje
+Dashboard -> LocalizadorGps
+Dashboard ..> Ubicacion
 
-UbicacionCamion-->Ubicacion
-UbicacionCamion-->Camion
+Viaje --> Ruta
+Viaje --> Ubicacion
+
+GoogleGpsAdapter -> GoogleGpsConnector
 
 @enduml
