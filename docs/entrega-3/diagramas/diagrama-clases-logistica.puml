@@ -26,16 +26,16 @@ class GeneradorDeRutas {
 }
 
 interface GeneradorRutasAPI {
-  + generarRutas(entregas: List<EntregaDTO>, camiones: List<Camion>): void
+  + generarRutas(entregas: List<Entrega>, camiones: List<Camion>): void
 }
 
 class GeneradorRutasAPIAdapter {
   + generadorRutasAPIConnector: GeneradorRutasAPIConnector
-  + generarRutas(entregas: List<EntregaDTO>, camiones: List<Camion>): void
+  + generarRutas(entregas: List<Entrega>, camiones: List<Camion>): void
 }
 
 class GeneradorRutasAPIConnector {
-  + generarRutas(entregas: List<EntregaDTO>, camiones: List<Camion>): void
+  + generarRutas(entregas: List<Entrega>, camiones: List<Camion>): void
 }
 
 class Ruta {
