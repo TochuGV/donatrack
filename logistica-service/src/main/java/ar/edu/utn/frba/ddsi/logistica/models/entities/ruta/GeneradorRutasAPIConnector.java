@@ -26,50 +26,6 @@ public class GeneradorRutasAPIConnector {
   private final RestRutasProperties properties;
   private static final Logger log = LoggerFactory.getLogger(GeneradorRutasAPIConnector.class);
 
-  public void registrarWebhookAlArrancar() {
-    log.info("Iniciando registro de Webhook en la API de Rutas...");
-
-    URI uri = UriComponentsBuilder
-        .fromUriString(properties.getBaseUrl())
-        .path("/groups")
-        .build()
-        .toUri();
-
-    ConfigPostDTO body = new ConfigPostDTO(properties.getGroupName(), properties.getCallbackUrl());
-    HttpHeaders headers = new HttpHeaders();
-    headers.set("Authorization", properties.getKey());
-    HttpEntity<ConfigPostDTO> requestEntity = new HttpEntity<>(body, headers);
-
-    try {
-      restTemplate.patchForObject(uri, requestEntity, Void.class);
-      log.info("Webhook registrado nativamente con API Key.");
-    } catch (Exception e) {
-      log.error("Error al registrar el Webhook: {}", e.getMessage());
-    }
-  }
-
-  @PostConstruct
-  public void actualizarWebhookAlArrancar() {
-    log.info("Iniciando actualizacion de Webhook en la API de Rutas...");
-
-    URI uri = UriComponentsBuilder
-      .fromUriString(properties.getBaseUrl())
-      .path("/groups/me")
-      .build()
-      .toUri();
-
-    ConfigPatchDTO body = new ConfigPatchDTO(properties.getCallbackUrl());
-    HttpHeaders headers = new HttpHeaders();
-    headers.set("Authorization", properties.getKey());
-    HttpEntity<ConfigPatchDTO> requestEntity = new HttpEntity<>(body, headers);
-
-    try {
-      restTemplate.patchForObject(uri, requestEntity, Void.class);
-      log.info("Webhook actualizado nativamente con API Key.");
-    } catch (Exception e) {
-      log.error("Error al actualizar el Webhook: {}", e.getMessage());
-    }
-  }
 
   public void generarRutas(List<EntregaDTO> entregas, List<Camion> camiones) {
 

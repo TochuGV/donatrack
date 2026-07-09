@@ -78,7 +78,7 @@ public class RutaController {
     return this.service.cambiarEstadoRuta(id, request);
   }
 
-  private boolean esSignatureValida(String signatureRecibida, String rawBody) {
+ private boolean esSignatureValida(String signatureRecibida, String rawBody) {
     if (signatureRecibida == null || !signatureRecibida.startsWith("sha256=")) return false;
 
     try {
