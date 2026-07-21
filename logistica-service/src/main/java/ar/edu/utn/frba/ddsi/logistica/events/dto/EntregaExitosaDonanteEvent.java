@@ -4,8 +4,7 @@ import java.util.List;
 
 public record EntregaExitosaDonanteEvent(
   EntregaEvent entrega,
-  String alias,
-  MedioContactoEvent medioContacto,
+  DestinatarioEvent destinatario,
   List<DonacionEvent> donaciones,
   ComprobanteEntregaEvent comprobante,
   String entidadBeneficiaria // Razón social de la entidad beneficiaria.

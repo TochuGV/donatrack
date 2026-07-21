@@ -1,20 +1,22 @@
 package ar.edu.utn.frba.ddsi.logistica.events;
 
-import ar.edu.utn.frba.ddsi.logistica.events.dto.*;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.EntregaExitosaDonanteEvent;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.EntregaExitosaEntidadBeneficiariaEvent;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.EntregaNoSatisfactoriaAdminEvent;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.EntregaNoSatisfactoriaDonanteEvent;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.EntregaNoSatisfactoriaEntidadBeneficiariaEvent;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.InicioDeRutaDonanteEvent;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.InicioDeRutaEntidadBeneficiariaEvent;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.contacto.Contacto;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.contacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Parada;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Direccion;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -30,6 +32,7 @@ public class LogisticaEventPublisher {
   private final String entregaNoSatisfactoriaDonanteRoutingKey;
   private final String entregaNoSatisfactoriaEntidadBeneficiariaRoutingKey;
   private final String entregaNoSatisfactoriaAdminRoutingKey;
+  private final LogisticaEventMapper mapper;
 
   public LogisticaEventPublisher(
     RabbitTemplate rabbitTemplate,
@@ -40,7 +43,8 @@ public class LogisticaEventPublisher {
     @Value("${donatrack.events.routing-keys.entrega-exitosa.entidad-beneficiaria}") String entregaExitosaEntidadBeneficiariaRoutingKey,
     @Value("${donatrack.events.routing-keys.entrega-no-satisfactoria.donante}") String entregaNoSatisfactoriaDonanteRoutingKey,
     @Value("${donatrack.events.routing-keys.entrega-no-satisfactoria.entidad-beneficiaria}") String entregaNoSatisfactoriaEntidadBeneficiariaRoutingKey,
-    @Value("${donatrack.events.routing-keys.entrega-no-satisfactoria.admin}") String entregaNoSatisfactoriaAdminRoutingKey
+    @Value("${donatrack.events.routing-keys.entrega-no-satisfactoria.admin}") String entregaNoSatisfactoriaAdminRoutingKey,
+    LogisticaEventMapper mapper
     ) {
     this.rabbitTemplate = rabbitTemplate;
     this.exchange = exchange;
@@ -51,6 +55,7 @@ public class LogisticaEventPublisher {
     this.entregaNoSatisfactoriaDonanteRoutingKey = entregaNoSatisfactoriaDonanteRoutingKey;
     this.entregaNoSatisfactoriaEntidadBeneficiariaRoutingKey = entregaNoSatisfactoriaEntidadBeneficiariaRoutingKey;
     this.entregaNoSatisfactoriaAdminRoutingKey = entregaNoSatisfactoriaAdminRoutingKey;
+    this.mapper = mapper;
   }
 
   public void publicarNotificacionInicioRuta(Ruta ruta){
@@ -67,7 +72,7 @@ public class LogisticaEventPublisher {
       .collect(Collectors.groupingBy(Donacion::getEntidadBeneficiaria));
 
     donantes.forEach((donante, donaciones) -> {
-      InicioDeRutaDonanteEvent event = toInicioDeRutaDonanteEvent(donante, donaciones, enlaceSeguimiento);
+      InicioDeRutaDonanteEvent event = this.mapper.toInicioDeRutaDonanteEvent(donante, donaciones, enlaceSeguimiento);
       try {
         this.rabbitTemplate.convertAndSend(exchange, rutaInicioDonanteRoutingKey, event);
       } catch (AmqpException e) {
@@ -76,7 +81,7 @@ public class LogisticaEventPublisher {
     });
 
     entidadesBeneficiarias.forEach((entidad, donaciones) -> {
-      InicioDeRutaEntidadBeneficiariaEvent event = toInicioDeRutaEntidadBeneficiariaEvent(entidad, donaciones, enlaceSeguimiento);
+      InicioDeRutaEntidadBeneficiariaEvent event = this.mapper.toInicioDeRutaEntidadBeneficiariaEvent(entidad, donaciones, enlaceSeguimiento);
       try {
         this.rabbitTemplate.convertAndSend(exchange, rutaInicioEntidadBeneficiariaRoutingKey, event);
       } catch (AmqpException e) {
@@ -93,7 +98,7 @@ public class LogisticaEventPublisher {
       .collect(Collectors.groupingBy(Donacion::getEntidadBeneficiaria));
 
     donantes.forEach((donante, donaciones) -> {
-      EntregaExitosaDonanteEvent event = toEntregaExitosaDonanteEvent(entrega, ruta, donante, donaciones);
+      EntregaExitosaDonanteEvent event = this.mapper.toEntregaExitosaDonanteEvent(entrega, ruta, donante, donaciones);
       try {
         this.rabbitTemplate.convertAndSend(exchange, entregaExitosaDonanteRoutingKey, event);
       } catch (AmqpException e) {
@@ -102,7 +107,7 @@ public class LogisticaEventPublisher {
     });
 
     entidadesBeneficiarias.forEach((entidad, donaciones) -> {
-      EntregaExitosaEntidadBeneficiariaEvent event = toEntregaExitosaEntidadBeneficiariaEvent(entrega, ruta, entidad, donaciones);
+      EntregaExitosaEntidadBeneficiariaEvent event = this.mapper.toEntregaExitosaEntidadBeneficiariaEvent(entrega, ruta, entidad, donaciones);
       try {
         this.rabbitTemplate.convertAndSend(exchange, entregaExitosaEntidadBeneficiariaRoutingKey, event);
       } catch (AmqpException e) {
@@ -119,7 +124,7 @@ public class LogisticaEventPublisher {
       .collect(Collectors.groupingBy(Donacion::getEntidadBeneficiaria));
 
     donantes.forEach((donante, donaciones) -> {
-      EntregaNoSatisfactoriaDonanteEvent event = toEntregaNoSatisfactoriaDonanteEvent(entrega, donante, donaciones, motivo);
+      EntregaNoSatisfactoriaDonanteEvent event = this.mapper.toEntregaNoSatisfactoriaDonanteEvent(entrega, donante, donaciones, motivo);
       try {
         this.rabbitTemplate.convertAndSend(exchange, entregaNoSatisfactoriaDonanteRoutingKey, event);
       } catch (AmqpException e) {
@@ -128,7 +133,7 @@ public class LogisticaEventPublisher {
     });
 
     entidadesBeneficiarias.forEach((entidad, donaciones) -> {
-      EntregaNoSatisfactoriaEntidadBeneficiariaEvent event = toEntregaNoSatisfactoriaEntidadBeneficiariaEvent(entrega, entidad, donaciones, motivo);
+      EntregaNoSatisfactoriaEntidadBeneficiariaEvent event = this.mapper.toEntregaNoSatisfactoriaEntidadBeneficiariaEvent(entrega, entidad, donaciones, motivo);
       try {
         this.rabbitTemplate.convertAndSend(exchange, entregaNoSatisfactoriaEntidadBeneficiariaRoutingKey, event);
       } catch (AmqpException e) {
@@ -136,127 +141,11 @@ public class LogisticaEventPublisher {
       }
     });
 
-    EntregaNoSatisfactoriaAdminEvent event = toEntregaNoSatisfactoriaAdminEvent(entrega, motivo);
+    EntregaNoSatisfactoriaAdminEvent event = this.mapper.toEntregaNoSatisfactoriaAdminEvent(entrega, motivo);
     try {
       this.rabbitTemplate.convertAndSend(exchange, entregaNoSatisfactoriaAdminRoutingKey, event);
     } catch (AmqpException e) {
       System.err.println("Hubo un error enviando la alerta de entrega fallida a los administradores: " + e.getMessage());
     }
-  }
-
-  private InicioDeRutaDonanteEvent toInicioDeRutaDonanteEvent(Contacto donante, List<Donacion> donaciones, String enlace) {
-    return new InicioDeRutaDonanteEvent(
-      donante.getAlias(),
-      toEvent(donante.getMedioContacto()),
-      toEvent(donaciones),
-      enlace
-    );
-  }
-
-  private InicioDeRutaEntidadBeneficiariaEvent toInicioDeRutaEntidadBeneficiariaEvent(Contacto entidadBeneficiaria, List<Donacion> donaciones, String enlace) {
-    return new InicioDeRutaEntidadBeneficiariaEvent(
-      entidadBeneficiaria.getAlias(),
-      toEvent(entidadBeneficiaria.getMedioContacto()),
-      toEvent(donaciones),
-      enlace
-    );
-  }
-
-  private EntregaExitosaDonanteEvent toEntregaExitosaDonanteEvent(Entrega entrega, Ruta ruta, Contacto donante, List<Donacion> donaciones) {
-    return new EntregaExitosaDonanteEvent(
-      toEvent(entrega),
-      donante.getAlias(),
-      toEvent(donante.getMedioContacto()),
-      toEvent(donaciones),
-      toEvent(entrega, ruta.getCamionAsociado()),
-      donaciones.getFirst().getEntidadBeneficiaria().getAlias()
-    );
-  }
-
-  private EntregaExitosaEntidadBeneficiariaEvent toEntregaExitosaEntidadBeneficiariaEvent(Entrega entrega, Ruta ruta, Contacto entidad, List<Donacion> donaciones) {
-    return new EntregaExitosaEntidadBeneficiariaEvent(
-      toEvent(entrega),
-      entidad.getAlias(),
-      toEvent(entidad.getMedioContacto()),
-      toEvent(donaciones),
-      toEvent(entrega, ruta.getCamionAsociado()),
-      donaciones.getFirst().getDonante().getAlias()
-    );
-  }
-
-  private EntregaNoSatisfactoriaDonanteEvent toEntregaNoSatisfactoriaDonanteEvent(Entrega entrega, Contacto donante, List<Donacion> donaciones, String motivo) {
-    return new EntregaNoSatisfactoriaDonanteEvent(
-      toEvent(entrega),
-      donante.getAlias(),
-      toEvent(donante.getMedioContacto()),
-      toEvent(donaciones),
-      motivo
-    );
-  }
-
-  private EntregaNoSatisfactoriaEntidadBeneficiariaEvent toEntregaNoSatisfactoriaEntidadBeneficiariaEvent(Entrega entrega, Contacto entidad, List<Donacion> donaciones, String motivo) {
-    return new EntregaNoSatisfactoriaEntidadBeneficiariaEvent(
-      toEvent(entrega),
-      entidad.getAlias(),
-      toEvent(entidad.getMedioContacto()),
-      toEvent(donaciones),
-      motivo
-    );
-  }
-
-  private EntregaNoSatisfactoriaAdminEvent toEntregaNoSatisfactoriaAdminEvent(Entrega entrega, String motivo) {
-    return new EntregaNoSatisfactoriaAdminEvent(
-      toEvent(entrega),
-      motivo
-    );
-  }
-
-  private DonacionEvent toEvent(Donacion donacion) {
-    return new DonacionEvent(
-      donacion.getId()
-    );
-  }
-
-  private List<DonacionEvent> toEvent(List<Donacion> donaciones) {
-    return donaciones.stream()
-      .map(this::toEvent)
-      .toList();
-  }
-
-  private ComprobanteEntregaEvent toEvent(Entrega entrega, Camion camion) {
-    LocalDateTime fechaInicioEstadoFinal = entrega.estadoActual().getFechaInicio();
-
-    return new ComprobanteEntregaEvent(
-      fechaInicioEstadoFinal.toLocalDate().toString(),
-      fechaInicioEstadoFinal.toLocalTime().toString(),
-      toEvent(camion)
-    );
-  }
-
-  private CamionEvent toEvent(Camion camion) {
-    return new CamionEvent(
-      camion.getId(),
-      camion.getPatente()
-    );
-  }
-
-  private EntregaEvent toEvent(Entrega entrega) {
-    return new EntregaEvent(
-      entrega.getId(),
-      toEvent(entrega.getDestino())
-    );
-  }
-
-  private DireccionEvent toEvent(Direccion direccion) {
-    return new DireccionEvent(
-      direccion.getCalle()
-    );
-  }
-
-  private MedioContactoEvent toEvent(MedioContacto medio) {
-    return new MedioContactoEvent(
-      medio.getTipo().name(),
-      medio.getValor()
-    );
   }
 }
