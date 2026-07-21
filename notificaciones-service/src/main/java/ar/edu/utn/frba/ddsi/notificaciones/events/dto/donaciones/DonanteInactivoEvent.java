@@ -1,10 +1,9 @@
 package ar.edu.utn.frba.ddsi.notificaciones.events.dto.donaciones;
 
-import ar.edu.utn.frba.ddsi.notificaciones.events.dto.MedioContactoEvent;
+import ar.edu.utn.frba.ddsi.notificaciones.events.dto.DestinatarioEvent;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record DonanteInactivoEvent(
-  String alias,
-  MedioContactoEvent medioContacto
+  DestinatarioEvent destinatario
 ) {}
