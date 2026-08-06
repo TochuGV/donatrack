@@ -4,8 +4,7 @@ import java.util.List;
 
 public record EntregaNoSatisfactoriaEntidadBeneficiariaEvent(
   EntregaEvent entrega,
-  String alias,
-  MedioContactoEvent medioContacto,
+  DestinatarioEvent destinatario,
   List<DonacionEvent> donaciones,
   String motivo
 ) {}
