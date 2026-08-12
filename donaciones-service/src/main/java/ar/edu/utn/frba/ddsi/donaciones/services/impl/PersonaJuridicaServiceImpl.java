@@ -10,12 +10,11 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaJuridicaMapper;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.publishers.DonacionesEventPublisher;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Service;
@@ -152,7 +151,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
 
   private void actualizarContactos(PersonaJuridica persona, List<MedioContactoDTO> contactosDTO, Long id) {
     if (contactosDTO != null && !contactosDTO.isEmpty()) {
-      List<MedioContacto> nuevosContactos = this.mapper.toMediosContacto(contactosDTO);
+      List<MedioContacto> nuevosContactos = this.mapper.toEntity(contactosDTO);
       this.validarContactosUnicos(nuevosContactos, id);
       persona.reemplazarMediosContacto(nuevosContactos);
     }

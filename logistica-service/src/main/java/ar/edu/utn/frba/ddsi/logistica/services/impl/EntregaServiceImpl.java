@@ -1,0 +1,164 @@
+package ar.edu.utn.frba.ddsi.logistica.services.impl;
+
+import ar.edu.utn.frba.ddsi.logistica.clients.DonacionesRestClient;
+import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
+import ar.edu.utn.frba.ddsi.logistica.dto.entrega.DonacionEntregaDTO;
+import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
+import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
+import ar.edu.utn.frba.ddsi.logistica.events.LogisticaEventPublisher;
+import ar.edu.utn.frba.ddsi.logistica.mappers.EntregaMapper;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Unidad;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Direccion;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
+import ar.edu.utn.frba.ddsi.logistica.models.repositories.EntregaRepository;
+import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
+import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
+import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class EntregaServiceImpl implements EntregaService {
+  private final EntregaRepository repository;
+  private final DonacionesRestClient client;
+  private final EntregaMapper mapper;
+  private final LogisticaEventPublisher publisher;
+  private final RutaRepository rutaRepository;
+  public EntregaServiceImpl(EntregaRepository repository, DonacionesRestClient client, EntregaMapper mapper, LogisticaEventPublisher publisher, RutaRepository rutaRepository) {
+    this.repository = repository;
+    this.client = client;
+    this.mapper = mapper;
+    this.publisher = publisher;
+    this.rutaRepository = rutaRepository;
+  }
+
+  @Override
+  public List<EntregaDTO> obtenerEntregasDelDia() {
+    List<DonacionEntregaDTO> entregasDelDia = client.buscarEntregasDelDia();
+
+    Map<Ubicacion, List<Donacion>> donacionesPorUbicacion = this.agruparDonacionesPorUbicacion(entregasDelDia);
+
+    List<Entrega> entregas = new ArrayList<>();
+    for (Map.Entry<Ubicacion, List<Donacion>> entry : donacionesPorUbicacion.entrySet()) {
+      Ubicacion ubicacion = entry.getKey();
+      List<Donacion> donaciones = entry.getValue();
+
+      double pesoTotal = donaciones.stream().mapToDouble(d -> d.getPeso().getValor()).sum();
+      double volumenTotal = donaciones.stream().mapToDouble(d -> d.getVolumen().getValor()).sum();
+
+      DonacionEntregaDTO dtoRepresentativo = entregasDelDia.stream()
+          .filter(dto -> mapper.toEntity(dto.ubicacion()).equals(ubicacion))
+          .findFirst().get();
+      Direccion destino = mapper.toEntity(dtoRepresentativo.direccion(), dtoRepresentativo.ubicacion());
+
+      Entrega entrega = new Entrega(
+          destino,
+          new Medida(pesoTotal, Unidad.KILOGRAMOS),
+          new Medida(volumenTotal, Unidad.METROS_CUBICOS)
+      );
+      entrega.agregarDonaciones(donaciones.toArray(new Donacion[0]));
+      entregas.add(entrega);
+
+    }
+
+    entregas.forEach(repository::save);
+
+    return entregas.stream().map(mapper::toDto).toList();
+  }
+
+  @Override
+  public List<EntregaDTO> obtenerEntregasPendientes() {
+    List<Entrega> entregasPendientes = this.repository.findAll().stream()
+        .filter(e -> e.estadoActual().getEstadoEntrega() == EstadoEntrega.PENDIENTE).toList();
+
+    return entregasPendientes.stream().map(mapper::toDto).toList();
+  }
+
+  @Override
+  public List<EntregaResponse> getAll() {
+    return this.repository.findAll().stream().map(this.mapper::toResponse).toList();
+  }
+
+  @Override
+  public EntregaResponse getById(Long id) {
+    return this.mapper.toResponse(this.buscarPorId(id));
+  }
+
+  @Override
+  public EntregaResponse cambiarEstadoEntrega(Long id, CambioEstadoEntregaRequest request) {
+    Entrega entrega = this.buscarPorId(id);
+    EstadoEntrega nuevoEstado = EstadoEntrega.valueOf(request.nuevoEstado());
+    entrega.cambiarEstado(nuevoEstado, request.motivo());
+
+    this.actualizarEstadoDonacionesEntrega(entrega, nuevoEstado, request.motivo());
+
+    return this.mapper.toResponse(this.repository.save(entrega));
+  }
+
+  @Override
+  public void delete(Long id) {
+    Entrega entregaABorrar = this.buscarPorId(id);
+    this.repository.delete(entregaABorrar);
+  }
+
+  @Override
+  public Entrega asignarEntrega(Long id) {
+    Entrega entrega = this.buscarPorId(id);
+    EstadoEntrega nuevoEstado = EstadoEntrega.ASIGNADA;
+    String motivo = "La entrega fue asignada a una ruta";
+    entrega.cambiarEstado(nuevoEstado, motivo);
+
+    this.actualizarEstadoDonacionesEntrega(entrega, nuevoEstado, motivo);
+
+    return entrega;
+  }
+
+  private void actualizarEstadoDonacionesEntrega(Entrega entrega, EstadoEntrega nuevoEstado, String motivo) {
+    String nuevoEstadoDonacion = this.convertirAEstadoDonacion(nuevoEstado);
+    entrega.obtenerDonaciones().forEach(d -> this.client.cambiarEstadoDonacion(d.getId(), nuevoEstadoDonacion, motivo));
+    if (nuevoEstadoDonacion.equals(EstadoEntrega.ENTREGADA.toString())) {
+      Ruta ruta = this.rutaRepository.findByEntregaId(entrega.getId())
+        .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna ruta con la entrega de ID: " + entrega.getId())
+      );
+      this.publisher.publicarNotificacionEntregaExitosa(entrega, ruta);
+    }
+  }
+
+  private Map<Ubicacion, List<Donacion>> agruparDonacionesPorUbicacion(List<DonacionEntregaDTO> entregasDelDia) {
+    Map<Ubicacion, List<Donacion>> donacionesPorUbicacion = new HashMap<>();
+
+    for (DonacionEntregaDTO dto : entregasDelDia) {
+      Map<Ubicacion, Donacion> par = mapper.toEntityUbicacionDonacion(dto);
+      Ubicacion ubicacion = par.keySet().iterator().next();
+      Donacion donacion = par.get(ubicacion);
+      donacionesPorUbicacion.computeIfAbsent(ubicacion, k -> new ArrayList<>()).add(donacion);
+    }
+
+    return donacionesPorUbicacion;
+  }
+
+  private String convertirAEstadoDonacion(EstadoEntrega estadoEntrega) {
+    return switch (estadoEntrega) {
+      case PENDIENTE -> "ASIGNACION_REALIZADA";
+      case ASIGNADA -> "LISTA_PARA_ENTREGAR";
+      case EN_TRASLADO -> "EN_TRASLADO";
+      case ENTREGADA -> "ENTREGADA";
+      default -> "ENTREGA_FALLIDA";
+    };
+  }
+
+  private Entrega buscarPorId(Long id) {
+    return this.repository.findById(id)
+        .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna entrega con el ID: " + id));
+  }
+
+}

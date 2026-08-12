@@ -67,7 +67,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "url": "http://localhost:8082/callbacks",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -99,7 +99,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "url": "http://localhost:8082/callbacks",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -131,7 +131,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "url": "http://localhost:8082/callbacks",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -163,7 +163,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "url": "http://localhost:8082/callbacks",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -408,7 +408,7 @@
     },
     {
       "parameters": {
-        "url": "http://localhost:8082/incentivos-service/donantes",
+        "url": "http://localhost:8082/donantes",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",

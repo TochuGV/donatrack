@@ -1,10 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
+import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiariaMapper;
@@ -23,12 +20,13 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final NecesidadRepository necesidadRepository;
   private final EntidadBeneficiariaMapper mapper;
+  private final GeoCodingClient clienteUbicacion;
 
-
-  public EntidadBeneficiariaServiceImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepository, NecesidadRepository necesidadRepository, EntidadBeneficiariaMapper mapper) {
+  public EntidadBeneficiariaServiceImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepository, NecesidadRepository necesidadRepository, EntidadBeneficiariaMapper mapper, GeoCodingClient clienteUbicacion) {
     this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
     this.necesidadRepository = necesidadRepository;
     this.mapper = mapper;
+    this.clienteUbicacion = clienteUbicacion;
   }
 
   @Override
@@ -44,7 +42,11 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   @Override
   public EntidadBeneficiariaResponseDTO create(EntidadBeneficiariaCreateRequestDTO request) {
     this.validateCreateRequest(request);
-    EntidadBeneficiaria entidad = this.mapper.toEntity(request);
+    UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
+    if (ubicacionDTO == null) {
+      throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+    }
+    EntidadBeneficiaria entidad = this.mapper.toEntity(request, ubicacionDTO);
     entidadBeneficiariaRepository.save(entidad);
     return this.mapper.toResponse(entidad);
   }
@@ -55,8 +57,14 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   public EntidadBeneficiariaResponseDTO update(Long id, EntidadBeneficiariaUpdateRequestDTO request) {
     EntidadBeneficiaria entidad = this.buscarPorId(id);
     this.validateUpdateRequest(request);
+
+    UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
+    if (ubicacionDTO == null) {
+      throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+    }
+
     entidad.setRazonSocial(request.razonSocial());
-    entidad.setDireccion(request.direccion());
+    entidad.setDireccion(this.mapper.toEntity(request.direccion(), ubicacionDTO));
     entidad.cambiarTelefono(request.telefono());
     this.actualizarRepresentantes(entidad, request.representantes());
     entidadBeneficiariaRepository.save(entidad);

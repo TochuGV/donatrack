@@ -11,6 +11,13 @@ import java.util.List;
 
 @Component
 public class DonanteMapper {
+  public ReferenciaExterna toEntity(ReferenciaExternaDTO referenciaExternaDTO) {
+    return new ReferenciaExterna(
+      referenciaExternaDTO.id(),
+      TipoDonante.valueOf(referenciaExternaDTO.tipoDonante().toUpperCase())
+    );
+  }
+
   public MisionCompletadaResponseDTO toResponse(MisionCompletada misionCompletada) {
     return new MisionCompletadaResponseDTO(
         misionCompletada.getMision().getTipo().toString(),
@@ -50,13 +57,6 @@ public class DonanteMapper {
         donante.getId(),
         donante.getNombre(),
         misionesCompletadasDTO
-    );
-  }
-
-  public ReferenciaExterna toEntity(ReferenciaExternaDTO referenciaExternaDTO) {
-    return new ReferenciaExterna(
-            referenciaExternaDTO.id(),
-            TipoDonante.valueOf(referenciaExternaDTO.tipoDonante().toUpperCase())
     );
   }
 }

@@ -3,7 +3,6 @@ package ar.edu.utn.frba.ddsi.incentivos.services.impl;
 import ar.edu.utn.frba.ddsi.incentivos.clients.DonacionesRestClient;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
 import ar.edu.utn.frba.ddsi.incentivos.clients.N8nRestClient;
-import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.incentivos.mappers.DonanteMapper;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
@@ -17,7 +16,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.incentivos.presets.SistemaIncentivos;
-import ar.edu.utn.frba.ddsi.incentivos.publishers.IncentivoEventPublisher;
+import ar.edu.utn.frba.ddsi.incentivos.events.IncentivosEventPublisher;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -30,9 +29,9 @@ public class DonanteServiceImpl implements DonanteService {
   private final SistemaIncentivos sistemaIncentivos;
   private final N8nRestClient n8nClient;
   private final DonacionesRestClient client;
-  private final IncentivoEventPublisher incentivoEventPublisher;
+  private final IncentivosEventPublisher incentivoEventPublisher;
 
-  public DonanteServiceImpl(DonanteRepository repository, DonanteMapper mapper, SistemaIncentivos sistemaIncentivos, DonacionesRestClient client, IncentivoEventPublisher incentivoEventPublisher, N8nRestClient n8nClient) {
+  public DonanteServiceImpl(DonanteRepository repository, DonanteMapper mapper, SistemaIncentivos sistemaIncentivos, DonacionesRestClient client, IncentivosEventPublisher incentivoEventPublisher, N8nRestClient n8nClient) {
     this.repository = repository;
     this.mapper = mapper;
     this.sistemaIncentivos = sistemaIncentivos;
@@ -90,11 +89,7 @@ public class DonanteServiceImpl implements DonanteService {
 
   @Override
   public void recibirNuevoDonante(ReferenciaExternaDTO referenciaDTO){
-    System.out.println("REFERENCIA RECIBIDA ID : " + referenciaDTO.id().toString() + " TIPO : " + referenciaDTO.tipoDonante());
     DonanteMedioContactoDTO donanteNombreContacto = this.client.buscarMedioDeContacto(referenciaDTO);
-    System.out.println("NOMBRE : " + donanteNombreContacto.alias());
-    System.out.println("TIPO CONTACTO : " + donanteNombreContacto.tipo());
-    System.out.println("VALOR CONTACTO : " + donanteNombreContacto.valor());
     ReferenciaExterna referencia = this.mapper.toEntity(referenciaDTO);
     this.crearNuevoDonante(referencia, donanteNombreContacto);
   }

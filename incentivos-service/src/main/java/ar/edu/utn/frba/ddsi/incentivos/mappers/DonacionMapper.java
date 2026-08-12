@@ -6,7 +6,6 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class DonacionMapper {
-
   public Donacion toEntity(DonacionDTO donacionDTO) {
     return new Donacion(
         donacionDTO.idDonacion(),

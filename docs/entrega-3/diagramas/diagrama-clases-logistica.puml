@@ -1,0 +1,209 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+class Camion {
+  - patente: String
+  - capacidadEnVolumen: Medida
+  - altura: Medida
+  - capacidadDeCarga: Medida
+  - disponible: Boolean
+  - chofer: Chofer
+}
+
+class Chofer {
+  - nombre: String
+  - apellido: String
+}
+
+class Medida {
+  - valor: Double
+  - unidad: Unidad
+}
+
+class GeneradorDeRutas {
+  - generadorRutasAPI: GeneradorRutasAPI
+  + generarRutas(camiones: List<Camion>, entregas: List<EntregaDTO>): void
+}
+
+interface GeneradorRutasAPI {
+  + generarRutas(entregas: List<Entrega>, camiones: List<Camion>): void
+}
+
+class GeneradorRutasAPIAdapter {
+  + generadorRutasAPIConnector: GeneradorRutasAPIConnector
+  + generarRutas(entregas: List<Entrega>, camiones: List<Camion>): void
+}
+
+class GeneradorRutasAPIConnector {
+  + generarRutas(entregas: List<Entrega>, camiones: List<Camion>): void
+}
+
+class Ruta {
+  - paradas: List<Parada>
+  - historialEstadosRuta: List<RegistroEstadoRuta>
+  - camionAsignado: Camion
+  - distancia: Medida
+  - duracionMins: Integer
+  - tiempoInicioEstimado: LocalDateTime
+  - tiempoFinalEstimado: LocalDateTime
+  - enlaceSeguimiento: String
+
+  + obtenerParadaActual(): Parada
+  + obtenerParadas(): List<Parada>
+  + obtenerEstadoActual(): RegistroEstadoRuta
+  + cambiarEstado(EstadoRuta nuevoEstado): void
+  + obtenerHistorialEstadosRuta(): List<RegistroEstadoRuta>
+}
+
+class RegistroEstadoRuta {
+  - estadoRuta: EstadoRuta
+  - fechaInicio: LocalDateTime
+  - fechaFin: LocalDateTime
+}
+
+enum EstadoRuta {
+  PENDIENTE
+  EN_PROCESO
+  FINALIZADA
+}
+
+class Parada {
+  - numero: Integer
+  - horaDeLlegada: LocalDateTime
+  - entregaAsociada: Entrega
+}
+
+class Entrega {
+  - destino: Direccion
+  - donaciones: List<Donacion>
+  - peso: Medida
+  - volumen: Medida
+  - historialEstadosEntrega: List<RegistroEstadoEntrega>
+
+  + obtenerHistorialEstadosEntrega(): List<RegistroEstadoEntrega>
+  + cambiarEstado(): void
+  + estadoActual(): RegistroEstadoEntrega
+  + obtenerDonaciones(): List<Donacion>
+  + agregarDonaciones(donaciones: List<Donacion>): void
+}
+
+class RegistroEstadoEntrega {
+  - estado: EstadoEntrega
+  - fechaInicio: LocalDateTime
+  - fechaFin: LocalDateTime
+  - motivo: String
+}
+
+enum EstadoEntrega {
+  PENDIENTE
+  ASIGNADA
+  EN_TRASLADO
+  ENTREGADA
+  NO_RECIBIDA
+}
+
+class Direccion {
+  - ubicacion: Ubicacion
+  - calle: String
+  - altura: Integer
+  - ciudad: String
+  - provincia: String
+  - pais: String
+}
+
+class Ubicacion {
+  - latitud: Double
+  - longitud: Double
+}
+
+class Donacion {
+  - donante: Contacto
+  - entidadBeneficiaria: Contacto
+  - peso: Medida
+  - volumen: Medida
+  - foto: Foto
+}
+
+class Foto {
+  - url: String
+  - descripcion: String
+}
+
+enum Unidad {
+  METROS_CUBICOS
+  METROS
+  GRAMOS
+}
+
+class Contacto {
+  - alias: String
+  - medioContacto: MedioContacto
+}
+
+class MedioContacto {
+  - tipo: TipoMedioContacto
+  - valor: String
+}
+
+enum TipoMedioContacto {
+  WHATSAPP
+  CORREO
+  SMS
+}
+
+class Dashboard {
+  + registrarInicioViaje(ruta: Ruta): Viaje
+  + actualizarUbicacionViaje(patente: String, nuevaUbicacion: Ubicacion): void
+}
+
+class Viaje {
+  - ruta: Ruta
+  - ubicacionActual: Ubicacion
+  - fechaUltimaActualizacion: LocalDateTime
+
+  + actualizarUbicacion(ubicacion: Ubicacion): void
+  + calcularPorcentajeAvance(): Double
+  + obtenerCamion(): Camion
+}
+
+Camion --> Medida
+Camion --> Chofer
+
+GeneradorDeRutas ..> "*" Entrega
+GeneradorDeRutas ..> "*" Camion
+GeneradorDeRutas --> GeneradorRutasAPI
+
+GeneradorRutasAPI <|.. GeneradorRutasAPIAdapter
+GeneradorRutasAPIAdapter --> GeneradorRutasAPIConnector
+
+Ruta --> Camion
+Ruta --> "*" Parada
+Ruta --> Medida
+Ruta -> "*" RegistroEstadoRuta
+
+RegistroEstadoRuta -> EstadoRuta
+
+Medida --> Unidad
+
+Parada --> Entrega
+
+Entrega --> Direccion
+Entrega --> "*" Donacion
+Entrega --> "*" RegistroEstadoEntrega
+Entrega --> Medida
+
+Direccion ---> Ubicacion
+
+RegistroEstadoEntrega --> EstadoEntrega
+
+Donacion --> Contacto
+Donacion --> Foto
+
+Contacto --> MedioContacto
+MedioContacto --> TipoMedioContacto
+
+Dashboard ..> Viaje
+Viaje --> Ruta
+Viaje --> Ubicacion
+
+@enduml
