@@ -4,7 +4,7 @@
 
 ### Diagrama de Despliegue
 
-<img width="1375" height="1057" alt="image" src="https://github.com/user-attachments/assets/bbbbf494-99c8-4d63-a3c9-bb5d2f6c875d" />
+<img width="1385" height="1057" alt="DiagramaDeDespliegue (1)" src="https://github.com/user-attachments/assets/69440eac-48fe-46eb-ac0e-e827b8694395" />
 
 ---
 
