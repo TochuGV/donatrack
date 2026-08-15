@@ -10,4 +10,8 @@ import lombok.Setter;
 public class InsigniaObtenida {
   private Insignia insignia;
   private Imagen imagen;
+
+  public InsigniaObtenida(Insignia insignia) {
+    this.insignia = insignia;
+  }
 }

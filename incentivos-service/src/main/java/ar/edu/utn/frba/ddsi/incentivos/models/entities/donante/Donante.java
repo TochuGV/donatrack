@@ -53,7 +53,7 @@ public class Donante {
 
     MisionCompletada misionCompletada = new MisionCompletada(mision,
         LocalDate.now(),
-        new InsigniaObtenida(mision.getInsignia(), new Imagen("", "")), // Se instancia la insignia obtenia con la imagen en "" por si falla n8n que no quede null
+        new InsigniaObtenida(mision.getInsignia()),
         this.misionesCompletadas.toArray().length + 1);
 
     this.misionesCompletadas.add(misionCompletada);

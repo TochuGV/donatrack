@@ -12,6 +12,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.ReferenciaExterna
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Imagen;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.DonanteRepository;
@@ -103,9 +104,8 @@ public class DonanteServiceImpl implements DonanteService {
         .findFirst()
         .orElseThrow(() -> new RuntimeException("Misión no encontrada"));
 
-    Imagen imagen = mision.getInsigniaObtenida().getImagen();
-    imagen.setUrl(request.url());
-    imagen.setDescripcion(request.descripcion());
+    InsigniaObtenida insigniaObtenida = mision.getInsigniaObtenida();
+    insigniaObtenida.setImagen(new Imagen(request.descripcion(), request.url()));
     
     this.repository.save(donante);
   }
