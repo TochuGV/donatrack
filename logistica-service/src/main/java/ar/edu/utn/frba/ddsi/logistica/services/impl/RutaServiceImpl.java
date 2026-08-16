@@ -19,7 +19,10 @@ import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
 import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -101,26 +104,31 @@ public class RutaServiceImpl implements RutaService{
   }
 
   @Override
+  @Async("generadorRutasExecutor")
+  @Transactional
   public void procesarRutasGeneradas(RoutingResponse payload) {
-    List<Ruta> rutasGeneradas = payload.data().routes().stream()
-        .map(route -> {
-          Camion camion = camionRepository.findById(Long.parseLong(route.truckId()))
-              .orElseThrow(() -> new RuntimeException("Camion no encontrado: " + route.truckId()));
+    try {
+      List<Ruta> rutasGeneradas = payload.data().routes().stream()
+              .map(route -> {
+                Camion camion = camionRepository.findById(Long.parseLong(route.truckId()))
+                        .orElseThrow(() -> new RuntimeException("Camion no encontrado: " + route.truckId()));
 
-          List<Entrega> entregas = route.stops().stream()
-              .map(stop -> entregaService.asignarEntrega(Long.parseLong(stop.deliveryCode())))
+                List<Entrega> entregas = route.stops().stream()
+                        .map(stop -> entregaService.asignarEntrega(Long.parseLong(stop.deliveryCode())))
+                        .toList();
+
+                return mapper.toEntity(route, camion, entregas);
+              })
               .toList();
 
-          return mapper.toEntity(route, camion, entregas);
-        })
-        .toList();
-
-    List<RoutingResponse.UnassignedDelivery> unassignedDeliveries = payload.data().unassignedDeliveries();
-    if (unassignedDeliveries != null && !unassignedDeliveries.isEmpty()) {
-      // TODO: En principio no habria que hacer nada, ya que ya estan en el repo y con estado pendiente
+      rutasGeneradas.forEach(this.repository::save);
+      log.info("Rutas generadas y guardadas exitosamente");
+    } catch (Exception e) {
+      log.error("Fallo guardando las rutas asíncronamente. Motivo: {}", e.getMessage(), e);
+      throw e;
     }
-
-    rutasGeneradas.forEach(this.repository::save);
+    // TODO: Cambiar lógica de búsqueda en repositorios. Sugerencia de Bulk Fetch (Búsqueda en lote), como también nos dijeron que hagamos entre servicios pedir en cantidad y no de a uno (+ performance y - llamadas HTTP)
+    // REVISAR ESTO EN TODOS LADOS DONDE SE HACE UN FIND BY ID, ESTO PUEDE SER UN PROBLEMA DE PERFORMANCE
   }
 
   @Override
