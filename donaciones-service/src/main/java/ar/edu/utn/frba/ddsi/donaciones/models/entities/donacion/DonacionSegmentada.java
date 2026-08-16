@@ -9,6 +9,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.ReferenciaDonante;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -94,6 +95,10 @@ public class DonacionSegmentada {
 
   public Long obtenerIdDonante() {
     return loteDonacion.obtenerIdDonante();
+  }
+
+  public ReferenciaDonante obtenerReferenciaDonante() {
+    return this.loteDonacion.obtenerReferenciaDonante();
   }
 
   public void asignarA(Necesidad necesidad) {
