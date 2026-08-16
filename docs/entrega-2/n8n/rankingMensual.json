@@ -1,5 +1,5 @@
 {
-  "name": "Ranking mensual",
+  "name": "Ranking Mensual",
   "nodes": [
     {
       "parameters": {
@@ -420,6 +420,24 @@
       "id": "7e016aa9-537f-40b7-b77c-8b06f0b739bc",
       "name": "Obtener Donantes-Misiones ultimo mes1",
       "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/rankings",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ fecha: $now.toFormat('yyyy-MM-dd'), posiciones: $('Ranking segun misiones').all().map((item, index) => ({ idDonante: item.json.id, cantidadMisionesCompletadas: item.json.cantidadMisiones, posicion: index + 1 })) }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2192,
+        -304
+      ],
+      "id": "ce8f40b5-214f-40ef-b19f-caa301a7ac04",
+      "name": "Instanciar Ranking"
     }
   ],
   "pinData": {
@@ -741,6 +759,17 @@
           }
         ]
       ]
+    },
+    "Callback resultado": {
+      "main": [
+        [
+          {
+            "node": "Instanciar Ranking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -748,7 +777,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "1fe4902c-3fb0-4a60-b827-bfb8336b54ad",
+  "versionId": "cf901cb1-04b6-49b3-828b-deb1e5fb17c3",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1c9d0d9963cc839132ea52837f09e1c1c1403e3986113c920a001ef34a250bce"
