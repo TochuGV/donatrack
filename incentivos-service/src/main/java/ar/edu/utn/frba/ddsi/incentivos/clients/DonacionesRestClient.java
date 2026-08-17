@@ -9,6 +9,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
+import java.util.List;
 
 @Component
 public class DonacionesRestClient {
@@ -26,6 +27,17 @@ public class DonacionesRestClient {
             .build()
             .toUri();
     return restTemplate.getForObject(uri, DonacionDTO.class);
+  }
+
+  public List<DonacionDTO> buscarPorIds(List<Long> ids) {
+    URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())
+        .path("/donaciones")
+        .queryParam("ids", ids)
+        .build()
+        .toUri();
+
+    DonacionDTO[] response = restTemplate.getForObject(uri, DonacionDTO[].class);
+    return response != null ? List.of(response) : List.of();
   }
 
   public DonanteMedioContactoDTO buscarMedioDeContacto(ReferenciaExternaDTO referenciaExternaDTO){

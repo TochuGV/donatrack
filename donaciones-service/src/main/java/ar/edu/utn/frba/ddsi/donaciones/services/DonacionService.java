@@ -8,6 +8,7 @@ import java.util.List;
 public interface DonacionService {
 
   List<DonacionResponse> getAll();
+  List<DonacionResponse> getAllByIds(List<Long> ids);
   //List<DonacionResponse> getPorIdDonante(long idDonante);
   List<DonacionResponse> getAllFiltered(FiltrosDonacion filtros);
   DonacionResponse getById(Long idDonacion);

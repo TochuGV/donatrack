@@ -12,23 +12,20 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-
+import java.util.Objects;
 
 @Service
 public class DonacionServiceImpl implements DonacionService {
-
   private final DonacionRepository donacionRepository;
   private final DonacionMapper mapper;
   private final IncentivosRestClient incentivosRestClient;
-  //private final LoteRepository loteRepository;
-
 
   public DonacionServiceImpl(DonacionRepository donacionRepository, DonacionMapper mapper, IncentivosRestClient incentivosRestClient) {
     this.donacionRepository = donacionRepository;
     this.mapper = mapper;
     this.incentivosRestClient = incentivosRestClient;
-    //this.loteRepository = loteRepository;
   }
 
   @Override
@@ -37,20 +34,23 @@ public class DonacionServiceImpl implements DonacionService {
   }
 
   @Override
-  public DonacionResponse getById(Long idDonacion) {
-    return this.mapper.toResponse(this.buscarPorId(idDonacion));
+  public DonacionResponse getById(Long id) {
+    return this.mapper.toResponse(this.buscarPorId(id));
+  }
+
+  @Override
+  public List<DonacionResponse> getAllByIds(List<Long> ids) {
+    return this.donacionRepository.findAllByIds(ids).stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
   public DonacionResponse cambiarEstadoDonacionPorId(Long idDonacion, CambioEstadoDonacionRequest request) {
     this.validateUpdateRequest(request);
-
     DonacionSegmentada donacionModificada = this.actualizarEstadoDonacion(idDonacion, request.nuevoEstado(), request.motivo());
 
-    if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA) {
-      String url = "/donaciones/" + idDonacion.toString();
-      this.incentivosRestClient.enviarDonacion(new NotificacionDonacionDTO(url));
-    }
+    if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA)
+      this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(Collections.singletonList(donacionModificada.getIdDonacion())));
+
     return this.mapper.toResponse(donacionModificada);
   }
 
@@ -62,11 +62,10 @@ public class DonacionServiceImpl implements DonacionService {
     for(Long id : donacionesIds){
       DonacionSegmentada donacionModificada = this.actualizarEstadoDonacion(id, request.nuevoEstado(), request.motivo());
       donacionesModificadas.add(donacionModificada);
-      if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA) {
-        String url = "/donaciones/" + id.toString();
-        this.incentivosRestClient.enviarDonacion(new NotificacionDonacionDTO(url));
-      }
     }
+
+    if (Objects.equals(request.nuevoEstado(), String.valueOf(EstadoDonacion.ENTREGADA)))
+      this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(donacionesIds));
 
     return donacionesModificadas.stream().map(this.mapper::toResponse).toList();
   }
@@ -82,7 +81,6 @@ public class DonacionServiceImpl implements DonacionService {
     EstadoDonacion estado = EstadoDonacion.valueOf(nuevoEstado);
     donacionModificada.cambiarEstado(estado, motivo);
     this.donacionRepository.save(donacionModificada);
-
     return donacionModificada;
   }
 
@@ -95,8 +93,6 @@ public class DonacionServiceImpl implements DonacionService {
   public Long getIdDonantePorId(Long idDonacion) {
     return this.buscarPorId(idDonacion).obtenerIdDonante();
   }
-
-
 
   @Override
   public List<DonacionResponse> getAllFiltered(FiltrosDonacion filtros) {

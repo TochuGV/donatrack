@@ -24,6 +24,11 @@ public class DonacionController {
     return this.donacionService.getAll();
   }
 
+  @GetMapping(params = "ids")
+  public List<DonacionResponse> getAllByIds(@RequestParam List<Long> ids) {
+    return this.donacionService.getAllByIds(ids);
+  }
+
   @GetMapping("/{id}")
   public DonacionResponse getById(@PathVariable Long id) {
     return this.donacionService.getById(id);

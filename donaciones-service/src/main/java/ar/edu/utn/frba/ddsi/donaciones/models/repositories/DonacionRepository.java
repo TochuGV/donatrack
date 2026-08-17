@@ -17,6 +17,7 @@ public interface DonacionRepository {
   void delete(DonacionSegmentada donacionSegmentadaABorrar);
   List<DonacionSegmentada> getAllFiltered(FiltrosDonacion filtros);
   List<DonacionSegmentada> saveAll(List<DonacionSegmentada> donaciones);
+  List<DonacionSegmentada> findAllByIds(List<Long> ids);
   Integer contarDonacionesSegun(Long idEntidad, Long idNecesidad, EstadoDonacion estado, LocalDate desde);
   Integer cantidadDeBienesAsignadosANecesidad(Long idNecesidad);
 }
