@@ -124,7 +124,9 @@ public class EntregaServiceImpl implements EntregaService {
 
   private void actualizarEstadoDonacionesEntrega(Entrega entrega, EstadoEntrega nuevoEstado, String motivo) {
     String nuevoEstadoDonacion = this.convertirAEstadoDonacion(nuevoEstado);
-    entrega.obtenerDonaciones().forEach(d -> this.client.cambiarEstadoDonacion(d.getId(), nuevoEstadoDonacion, motivo));
+    List<Long> donacionesIds = entrega.obtenerDonaciones().stream().map(Donacion::getId).toList();
+    this.client.cambiarEstadoDonaciones(donacionesIds, nuevoEstadoDonacion, motivo);
+
     if (nuevoEstadoDonacion.equals(EstadoEntrega.ENTREGADA.toString())) {
       Ruta ruta = this.rutaRepository.findByEntregaId(entrega.getId())
         .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna ruta con la entrega de ID: " + entrega.getId())

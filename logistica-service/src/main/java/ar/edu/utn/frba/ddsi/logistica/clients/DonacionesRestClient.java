@@ -1,12 +1,12 @@
 package ar.edu.utn.frba.ddsi.logistica.clients;
 
 import ar.edu.utn.frba.ddsi.logistica.config.RestDonacionesProperties;
+import ar.edu.utn.frba.ddsi.logistica.dto.donacion.CambioEstadoDonacionesRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.donacion.CambioEstadoDonacionRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.DonacionEntregaDTO;
 import java.net.URI;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpEntity;
@@ -60,5 +60,23 @@ public class DonacionesRestClient {
       log.error("Error al actualizar estado de donación {}: {}", id, e.getMessage());
     }
   }
+
+  public void cambiarEstadoDonaciones(List<Long> ids, String nuevoEstado, String motivo) {
+    URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())
+        .path("/donaciones")
+        .buildAndExpand(ids)
+        .toUri();
+
+    CambioEstadoDonacionesRequest requestBody = new CambioEstadoDonacionesRequest(ids, nuevoEstado, motivo);
+
+    try {
+      HttpEntity<CambioEstadoDonacionesRequest> requestEntity = new HttpEntity<>(requestBody);
+      restTemplate.patchForObject(uri, requestEntity, Void.class);
+      log.info("Estado de donación {} actualizado a {}", ids, nuevoEstado);
+    } catch (Exception e) {
+      log.error("Error al actualizar estado de donación {}: {}", ids, e.getMessage());
+    }
+  }
+
 
 }
