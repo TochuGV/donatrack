@@ -22,7 +22,10 @@ import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -129,10 +132,15 @@ public class RutaServiceImpl implements RutaService{
   }
 
   @Override
+  @Async("generadorRutasExecutor")
+  @Transactional
   public void procesarRutasGeneradas(RoutingResponse payload) {
-
-    if (payload.data() != null && payload.data().routes() != null) {
-      this.guardarRuta(payload.request_id(), payload.data());
+    try {
+      if (payload.data() != null && payload.data().routes() != null)
+        this.guardarRuta(payload.request_id(), payload.data());
+    } catch (Exception e) {
+      log.error("Fallo guardando las rutas asíncronamente. Motivo: {}", e.getMessage(), e);
+      throw e;
     }
   }
 
@@ -158,6 +166,7 @@ public class RutaServiceImpl implements RutaService{
 
     rutasGeneradas.forEach(this.repository::save);
     this.solicitudesPendientes.remove(requestId);
+    // TODO: persistir las requestIds
   }
 
 

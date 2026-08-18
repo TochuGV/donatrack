@@ -25,7 +25,6 @@ public class EntregaServiceImpl implements EntregaService {
 
   @Override
   public List<EntregaResponse> obtenerEntregasDelDia(){
-
     FiltrosDonacion filtro = new FiltrosDonacion();
     filtro.setEstadoDonacion(EstadoDonacion.ASIGNACION_REALIZADA);
     List<DonacionSegmentada> donaciones = this.donacionRepository.getAllFiltered(filtro);
