@@ -30,6 +30,16 @@ public class InMemoryDonacionRepository implements DonacionRepository {
   }
 
   @Override
+  public List<DonacionSegmentada> findAllByIds(List<Long> ids) {
+    List<DonacionSegmentada> donacionesEncontradas = new ArrayList<>();
+    for(Long id : ids) {
+      Optional<DonacionSegmentada> donacion = this.findById(id);
+      donacion.ifPresent(donacionesEncontradas::add);
+    }
+    return donacionesEncontradas;
+  }
+
+  @Override
   public Optional<DonacionSegmentada> findById(Long idDonacionBuscada){
     return this.donaciones.stream().filter(donacion -> donacion.getIdDonacion().equals(idDonacionBuscada)).findFirst();
   }

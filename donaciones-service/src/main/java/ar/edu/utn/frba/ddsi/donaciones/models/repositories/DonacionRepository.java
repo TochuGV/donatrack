@@ -18,6 +18,7 @@ public interface DonacionRepository {
   List<DonacionSegmentada> getAllFiltered(FiltrosDonacion filtros);
   List<DonacionSegmentada> saveAll(List<DonacionSegmentada> donaciones);
   Set<ReferenciaDonante> obtenerReferenciasDonantesActivosDesde(LocalDate desde);
+  List<DonacionSegmentada> findAllByIds(List<Long> ids);
   Integer contarDonacionesSegun(Long idEntidad, Long idNecesidad, EstadoDonacion estado, LocalDate desde);
   Integer cantidadDeBienesAsignadosANecesidad(Long idNecesidad);
 }

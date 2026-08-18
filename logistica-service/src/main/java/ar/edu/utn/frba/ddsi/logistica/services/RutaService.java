@@ -12,5 +12,7 @@ public interface RutaService {
   RutaResponse getByCamionId(Long camionId);
   void generarRutas();
   void procesarRutasGeneradas(RoutingResponse payload);
+  void realizarPolling();
   RutaResponse cambiarEstadoRuta(Long id, CambioEstadoRutaRequest request);
+
 }
