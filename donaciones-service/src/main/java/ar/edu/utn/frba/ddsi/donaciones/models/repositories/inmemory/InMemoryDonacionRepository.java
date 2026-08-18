@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.repositories.inmemory;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.ReferenciaDonante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIdSecuencial;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
@@ -13,8 +14,10 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toSet;
 
 @Repository
 public class InMemoryDonacionRepository implements DonacionRepository {
@@ -90,6 +93,15 @@ public class InMemoryDonacionRepository implements DonacionRepository {
         .filter(d -> fechaFinal == null ||
             !d.fechaRegistro().isAfter(fechaFinal))
         .collect(toList());
+  }
+
+  @Override
+  public Set<ReferenciaDonante> obtenerReferenciasDonantesActivosDesde(LocalDate desde) {
+    LocalDateTime inicio = desde.atStartOfDay();
+    return this.donaciones.stream()
+      .filter(d -> !d.fechaRegistro().isBefore(inicio))
+      .map(DonacionSegmentada::obtenerReferenciaDonante)
+      .collect(toSet());
   }
 
   @Override
