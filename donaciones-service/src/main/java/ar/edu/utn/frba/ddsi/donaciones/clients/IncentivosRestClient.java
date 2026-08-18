@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.clients;
 
 import ar.edu.utn.frba.ddsi.donaciones.config.RestIncentivosProperties;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.NotificacionDonacionDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.NovedadDonacionesDTO;
 import java.net.URI;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequestDTO;
@@ -19,21 +19,28 @@ public class IncentivosRestClient {
     this.propiedades = propiedades;
   }
 
-  public void enviarDonacion(NotificacionDonacionDTO request){
+  public void enviarDonaciones(NovedadDonacionesDTO request){
+    URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())
+        .path("/novedades/donaciones")
+        .build()
+        .toUri();
+    restTemplate.postForObject(uri, request, Void.class);
+  }
+  /* TODO: no se usa más, ya que siempre se envia una lista, aunque sea un solo elemento
+  public void enviarDonacion(NovedadDonacionesDTO request){
     URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())
             .path("/novedades/donaciones")
             .build()
             .toUri();
     System.out.println(">>> URL de destino: " + uri.toString());
     restTemplate.postForObject(uri, request, Void.class);
-  }
+  }*/
 
   public void enviarDonante(ReferenciaExternaRequestDTO request){
     URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())
             .path("/novedades/donantes")
             .build()
             .toUri();
-    System.out.println(">>> URL de destino: " + uri.toString());
     restTemplate.postForObject(uri, request, Void.class);
   }
 }

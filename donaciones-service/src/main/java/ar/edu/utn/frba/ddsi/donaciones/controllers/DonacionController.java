@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CambiarEstadoDonacionRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.LoteService;
 import jakarta.validation.Valid;
@@ -27,6 +24,11 @@ public class DonacionController {
     return this.donacionService.getAll();
   }
 
+  @GetMapping(params = "ids")
+  public List<DonacionResponse> getAllByIds(@RequestParam List<Long> ids) {
+    return this.donacionService.getAllByIds(ids);
+  }
+
   @GetMapping("/{id}")
   public DonacionResponse getById(@PathVariable Long id) {
     return this.donacionService.getById(id);
@@ -39,8 +41,13 @@ public class DonacionController {
   }
 
   @PatchMapping("/{id}")
-  public DonacionResponse update(@PathVariable Long id, @Valid @RequestBody CambiarEstadoDonacionRequest request) {
+  public DonacionResponse update(@PathVariable Long id, @Valid @RequestBody CambioEstadoDonacionRequest request) {
     return this.donacionService.cambiarEstadoDonacionPorId(id, request);
+  }
+
+  @PatchMapping
+  public List<DonacionResponse> updateAll(@Valid @RequestBody CambioEstadoDonacionesRequest request) {
+    return this.donacionService.cambiarEstadoDonacionesPorId(request);
   }
 
   @DeleteMapping("/{id}")

@@ -99,13 +99,13 @@
       "parameters": {
         "content": "Enviamos el prompt a la API elegida para generar la imagen de la insignia",
         "height": 96,
-        "width": 166,
+        "width": 170,
         "color": 6
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        48,
+        272,
         -448
       ],
       "id": "42320ea6-f3c7-4aee-8851-e213e0fc35f5",
@@ -114,15 +114,15 @@
     {
       "parameters": {
         "content": "Publicamos la imagen generada junto con la descripción del post",
-        "height": 96,
-        "width": 166,
+        "height": 80,
+        "width": 182,
         "color": 6
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        432,
-        -336
+        672,
+        -144
       ],
       "id": "83541d94-51c4-48f7-bf47-4058db92f51f",
       "name": "Sticky Note3"
@@ -153,8 +153,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        944,
-        -144
+        1184,
+        32
       ],
       "id": "7c990612-cff9-4f28-ac37-c81177c3d5f9",
       "name": "Callback resultado"
@@ -312,8 +312,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        688,
-        -128
+        928,
+        48
       ],
       "id": "00a7306d-09c7-44e7-8377-25260f3a67f0",
       "name": "Actualizar planilla de publicaciones",
@@ -351,8 +351,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        656,
-        -224
+        896,
+        -48
       ],
       "id": "1d2e2006-4192-4651-8cc0-c9a51b48dc00",
       "name": "Sticky Note5"
@@ -360,12 +360,12 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://api.cloudflare.com/client/v4/accounts/5ee67959c517997724eebfd9311a84ba/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.",
+        "url": "=https://api.cloudflare.com/client/v4/accounts/5ee67959c517997724eebfd9311a84ba/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.0",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ prompt: $json.prompt }) }}",
+        "jsonBody": "={{ JSON.stringify({ prompt: $('Crear Prompt').item.json.prompt }) }}",
         "options": {
           "response": {
             "response": {
@@ -378,7 +378,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        80,
+        320,
         -336
       ],
       "id": "a374f86b-7801-49a5-9697-1b7f120b5f81",
@@ -398,7 +398,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        272,
+        512,
         -432
       ],
       "id": "85ae2fcf-c3ed-4c1c-bf65-8f8ad1b6d9df",
@@ -420,8 +420,8 @@
       "type": "n8n-nodes-base.discord",
       "typeVersion": 2,
       "position": [
-        464,
-        -224
+        704,
+        -48
       ],
       "id": "81acf2f6-17f6-4522-86fa-e2f5884832d9",
       "name": "Crear publicacion",
@@ -460,8 +460,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        944,
-        32
+        1184,
+        208
       ],
       "id": "df1c975d-f4ac-49b8-aa6d-5a98a0705d11",
       "name": "Callback error - SpreadSheets"
@@ -492,8 +492,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        688,
-        80
+        928,
+        256
       ],
       "id": "1ba70836-2d4e-474a-800c-71f7f38b108b",
       "name": "Callback error - Red Social"
@@ -524,8 +524,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        448,
-        144
+        688,
+        320
       ],
       "id": "6dad92f6-1128-48fc-affa-7f094c57b52e",
       "name": "Callback error - API"
@@ -561,6 +561,168 @@
       ],
       "id": "9dfa34dd-a302-43a2-b4fa-e27dfa3565be",
       "name": "Callback error - Duplicacion"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://localhost:8082/incentivos-service/donantes/{{ $('Webhook').item.json.body.idDonante }}/insignias/{{ $('Webhook').item.json.body.nroMisionCompletada }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "descripcion",
+              "value": "={{ $('Crear Descripcion Imagen').item.json.descripcion }}"
+            },
+            {
+              "name": "url",
+              "value": "={{ $('Subir imagen a la nube').item.json.webViewLink }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1392,
+        32
+      ],
+      "id": "eaa860ee-b8ef-4a9b-9412-4c5106865642",
+      "name": "Actualizar Imagen de insignia"
+    },
+    {
+      "parameters": {
+        "content": "Volvemos al back para guardar la imagen creada",
+        "height": 80,
+        "width": 150,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        -64
+      ],
+      "id": "5c4b6eba-68ed-4279-a759-ece1826dd62a",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "512db437-1ca9-40d5-9e22-7bb7579411d5",
+              "name": "descripcion",
+              "value": "=Imagen ilustrativa de la insignia {{ $('Webhook').item.json.body.insignia }} obtenida por {{ $('Webhook').item.json.body.usuario }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        96,
+        -336
+      ],
+      "id": "73ae2715-319d-4a45-bb1b-06eb4702be71",
+      "name": "Crear Descripcion Imagen"
+    },
+    {
+      "parameters": {
+        "content": "Persistimos la imagen en la nube para obtener la url",
+        "height": 80,
+        "width": 150,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        688,
+        -608
+      ],
+      "id": "2f8f9378-38cb-450d-8789-6e72caa7072a",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "imagen.png",
+        "name": "=donante{{ $('Webhook').item.json.body.idDonante }}-mision{{ $('Webhook').item.json.body.nroMisionCompletada }}-{{ $('Webhook').item.json.body.insignia }}.png",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1drfW_JQ8dG3YTOA83xnIOCMR0zXZCvc_",
+          "mode": "list",
+          "cachedResultName": "Imagenes insignias",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1drfW_JQ8dG3YTOA83xnIOCMR0zXZCvc_"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        704,
+        -512
+      ],
+      "id": "75fab864-85b7-4af7-a672-22645bd75795",
+      "name": "Subir imagen a la nube",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "hKs9hQ3j7nYmK5ru",
+          "name": "Google Drive account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8082/incentivos-service/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo al subir imagen a la nube."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        928,
+        -496
+      ],
+      "id": "d2b2ac38-1574-4243-9908-aca0c981f60d",
+      "name": "Callback error - Drive"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nitems[0].binary = $('Parsear de binario a png').first().binary;\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        -320
+      ],
+      "id": "3b8418e3-4f94-4dd0-aee8-7c107c5236fe",
+      "name": "Recuperar imagen"
     }
   ],
   "pinData": {},
@@ -580,7 +742,7 @@
       "main": [
         [
           {
-            "node": "Cloudflare API",
+            "node": "Crear Descripcion Imagen",
             "type": "main",
             "index": 0
           }
@@ -674,7 +836,7 @@
       "main": [
         [
           {
-            "node": "Crear publicacion",
+            "node": "Subir imagen a la nube",
             "type": "main",
             "index": 0
           }
@@ -698,6 +860,57 @@
           }
         ]
       ]
+    },
+    "Callback resultado": {
+      "main": [
+        [
+          {
+            "node": "Actualizar Imagen de insignia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear Descripcion Imagen": {
+      "main": [
+        [
+          {
+            "node": "Cloudflare API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subir imagen a la nube": {
+      "main": [
+        [
+          {
+            "node": "Recuperar imagen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error - Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recuperar imagen": {
+      "main": [
+        [
+          {
+            "node": "Crear publicacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -705,7 +918,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "53622fdd-1320-4980-a0b1-59ae0c4e9131",
+  "versionId": "90c8d195-1e64-4334-a654-0ebd738641e3",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1c9d0d9963cc839132ea52837f09e1c1c1403e3986113c920a001ef34a250bce"

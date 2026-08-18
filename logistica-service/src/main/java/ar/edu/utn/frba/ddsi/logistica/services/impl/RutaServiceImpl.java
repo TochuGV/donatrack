@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
+import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.PollingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
@@ -18,6 +19,8 @@ import ar.edu.utn.frba.ddsi.logistica.models.repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
 import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -35,6 +38,8 @@ public class RutaServiceImpl implements RutaService{
   private final GeneradorRutas generadorRutas;
   private final RutaMapper mapper;
   private final LogisticaEventPublisher publisher;
+
+  private final Set<String> solicitudesPendientes = ConcurrentHashMap.newKeySet();
 
   public RutaServiceImpl(RutaRepository repository, CamionRepository camionRepository, EntregaService entregaService, GeneradorRutas generadorRutas, RutaMapper mapper, LogisticaEventPublisher publisher) {
     this.repository = repository;
@@ -96,9 +101,32 @@ public class RutaServiceImpl implements RutaService{
 
       log.info("Enviando las entregas del dia y los camiones disponibles al componente externo...");
       try {
-        this.generadorRutas.generarRutas(loteEntrega, camionesDisponibles);
+        String requestId = this.generadorRutas.generarRutas(loteEntrega, camionesDisponibles);
+        log.info("GUARDANDO ID DE REQUEST NUEVA");
+        this.solicitudesPendientes.add(requestId);
       } catch (Exception e) {
         log.warn("Error al interactuar con el generador de rutas: {}", e.getMessage());
+      }
+    }
+  }
+
+  @Override
+  public void realizarPolling() {
+    if (this.solicitudesPendientes.isEmpty()) return;
+    log.info("Iniciando polling de fallback para {} solicitudes pendientes...", this.solicitudesPendientes.size());
+    List<String> idsPendientes = new ArrayList<>(this.solicitudesPendientes);
+
+    for (String requestId : idsPendientes) {
+      try {
+        PollingResponse response = this.generadorRutas.consultarEstadoPlanificacion(requestId);
+        if (response != null && "COMPLETED".equals(response.status()) && response.result() != null) {
+          log.info("¡Fallback exitoso! Recuperadas las rutas para el ID: {}", requestId);
+          this.guardarRuta(requestId, response.result());
+        } else if (response != null && "ERROR".equals(response.status())) {
+          log.error("Error para request {}. {}", requestId, response.error());
+        }
+      } catch (Exception e) {
+        log.error("Error durante el polling del ID {}: {}", requestId, e.getMessage());
       }
     }
   }
@@ -108,28 +136,39 @@ public class RutaServiceImpl implements RutaService{
   @Transactional
   public void procesarRutasGeneradas(RoutingResponse payload) {
     try {
-      List<Ruta> rutasGeneradas = payload.data().routes().stream()
-              .map(route -> {
-                Camion camion = camionRepository.findById(Long.parseLong(route.truckId()))
-                        .orElseThrow(() -> new RuntimeException("Camion no encontrado: " + route.truckId()));
-
-                List<Entrega> entregas = route.stops().stream()
-                        .map(stop -> entregaService.asignarEntrega(Long.parseLong(stop.deliveryCode())))
-                        .toList();
-
-                return mapper.toEntity(route, camion, entregas);
-              })
-              .toList();
-
-      rutasGeneradas.forEach(this.repository::save);
-      log.info("Rutas generadas y guardadas exitosamente");
+      if (payload.data() != null && payload.data().routes() != null)
+        this.guardarRuta(payload.request_id(), payload.data());
     } catch (Exception e) {
       log.error("Fallo guardando las rutas asíncronamente. Motivo: {}", e.getMessage(), e);
       throw e;
     }
-    // TODO: Cambiar lógica de búsqueda en repositorios. Sugerencia de Bulk Fetch (Búsqueda en lote), como también nos dijeron que hagamos entre servicios pedir en cantidad y no de a uno (+ performance y - llamadas HTTP)
-    // REVISAR ESTO EN TODOS LADOS DONDE SE HACE UN FIND BY ID, ESTO PUEDE SER UN PROBLEMA DE PERFORMANCE
   }
+
+
+  private void guardarRuta(String requestId, RoutingResponse.Data resultadoRequest){
+    if (requestId == null || !this.solicitudesPendientes.contains(requestId)) {
+      log.error("¡ALERTA! Se recibió un callback/polling con un RequestId desconocido o ya procesado: {}", requestId);
+      throw new IllegalArgumentException("RequestId inválido o no reconocido: " + requestId);
+    }
+    List<Ruta> rutasGeneradas = resultadoRequest.routes().stream()
+        .map(route -> {
+          Camion camion = camionRepository.findById(Long.parseLong(route.truckId()))
+              .orElseThrow(() -> new RuntimeException("Camion no encontrado: " + route.truckId()));
+
+          List<Entrega> entregas = route.stops().stream()
+              .map(stop -> entregaService.asignarEntrega(Long.parseLong(stop.deliveryCode())))
+              .toList();
+
+          return mapper.toEntity(route, camion, entregas);
+        })
+        .toList();
+
+
+    rutasGeneradas.forEach(this.repository::save);
+    this.solicitudesPendientes.remove(requestId);
+    // TODO: persistir las requestIds
+  }
+
 
   @Override
   public RutaResponse cambiarEstadoRuta(Long id, CambioEstadoRutaRequest request) {
