@@ -11,6 +11,8 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -27,7 +29,7 @@ public class GeneradorRutasAPIConnector {
   private static final Logger log = LoggerFactory.getLogger(GeneradorRutasAPIConnector.class);
 
 
-  public void generarRutas(List<EntregaDTO> entregas, List<Camion> camiones) {
+  public String generarRutas(List<EntregaDTO> entregas, List<Camion> camiones) {
 
     URI uri = UriComponentsBuilder
         .fromUriString(properties.getBaseUrl())
@@ -52,8 +54,9 @@ public class GeneradorRutasAPIConnector {
             c.getCapacidadEnVolumen().getValor()))
         .toList();
 
+    String requestId = UUID.randomUUID().toString();
     RoutingRequest request = new RoutingRequest(
-        UUID.randomUUID().toString(),
+        requestId,
         new TimeWindowDTO(
             LocalDateTime.parse("2026-09-21T09:00:00"),
             LocalDateTime.parse("2026-09-21T18:00:00")
@@ -69,9 +72,33 @@ public class GeneradorRutasAPIConnector {
 
     try {
       restTemplate.postForObject(uri, requestEntity, String.class);
-      log.info("Petición de cálculo enviada. Esperando callback en ngrok...");
+      log.info("Petición de cálculo enviada con ID {}. Esperando callback...", requestId);
+      return requestId;
     } catch (Exception e) {
       log.error("Error al solicitar cálculo de rutas: {}", e.getMessage());
+      return null;
+    }
+  }
+
+  public PollingResponse consultarEstadoPlanificacion(String requestId) {
+    URI uri = UriComponentsBuilder
+        .fromUriString(properties.getBaseUrl())
+        .path("/plan-route/{id}")
+        .buildAndExpand(requestId)
+        .toUri();
+
+    HttpHeaders headers = new HttpHeaders();
+    headers.set("Authorization", properties.getKey());
+    HttpEntity<Void> requestEntity = new HttpEntity<>(headers);
+
+    try {
+      ResponseEntity<PollingResponse> response = restTemplate.exchange(
+          uri, HttpMethod.GET, requestEntity, PollingResponse.class
+      );
+      return response.getBody();
+    } catch (Exception e) {
+      log.debug("Planificación {} aún no está lista o no existe.", requestId);
+      return null;
     }
   }
 }

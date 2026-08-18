@@ -12,9 +12,15 @@ public class GeneracionRutasSchedulers {
     this.service = service;
   }
 
+  //@Scheduled(cron = "0 0 2 * * ?")
   @Scheduled(initialDelay = 15000, fixedRate = 60000)
-  //@Scheduled(cron = "0 0 2 * * ?", zone = "America/Argentina/Buenos_Aires")
   public void generarRutasDiarias() {
     this.service.generarRutas();
+  }
+
+  //@Scheduled(cron = "0 5 2 * * ?")
+  @Scheduled(initialDelay = 60000, fixedRate = 60000)
+  public void ejecutarPollingDeEmergencia() {
+    this.service.realizarPolling();
   }
 }
