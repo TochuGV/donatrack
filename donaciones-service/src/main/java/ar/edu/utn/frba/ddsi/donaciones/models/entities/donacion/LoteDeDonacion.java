@@ -26,12 +26,14 @@ public class LoteDeDonacion {
     this.descripcion = descripcion;
     this.bienesAsociados = itemBienes;
     this.donanteHumano = donanteHumano;
+    this.fechaRegistro = LocalDateTime.now();
   }
 
   public LoteDeDonacion(PersonaJuridica donanteJuridico, String descripcion, List<ItemBien> itemBienes) {
     this.descripcion = descripcion;
     this.bienesAsociados = itemBienes;
     this.donanteJuridico = donanteJuridico;
+    this.fechaRegistro = LocalDateTime.now();
   }
 
   public Long obtenerIdDonante() {

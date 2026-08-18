@@ -12,6 +12,7 @@ public class InactividadScheduler {
     this.personaDonanteService = personaDonanteService;
   }
 
+  //@Scheduled(fixedRate = 30000) (A modo de prueba)
   @Scheduled(cron = "0 0 1 * * ?", zone = "America/Argentina/Buenos_Aires")
   public void notificarDonantesInactivos(){
     this.personaDonanteService.notificarDonantesInactivos();
