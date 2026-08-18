@@ -40,6 +40,7 @@ public class RutaServiceImpl implements RutaService{
   private final LogisticaEventPublisher publisher;
 
   private final Set<String> solicitudesPendientes = ConcurrentHashMap.newKeySet();
+  private final Set<String> solicitudesRealizadas = ConcurrentHashMap.newKeySet();
 
   public RutaServiceImpl(RutaRepository repository, CamionRepository camionRepository, EntregaService entregaService, GeneradorRutas generadorRutas, RutaMapper mapper, LogisticaEventPublisher publisher) {
     this.repository = repository;
@@ -104,6 +105,7 @@ public class RutaServiceImpl implements RutaService{
         String requestId = this.generadorRutas.generarRutas(loteEntrega, camionesDisponibles);
         log.info("GUARDANDO ID DE REQUEST NUEVA");
         this.solicitudesPendientes.add(requestId);
+        this.solicitudesRealizadas.add(requestId);
       } catch (Exception e) {
         log.warn("Error al interactuar con el generador de rutas: {}", e.getMessage());
       }
