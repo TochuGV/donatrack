@@ -1,0 +1,166 @@
+@startuml
+!theme plain
+skinparam linetype ortho
+hide circle
+hide empty members
+
+entity PersonaHumana {
+    * id : BIGINT <<PK>>
+    --
+    nombre : VARCHAR(50)
+    apellido : VARCHAR(50)
+    fechaNacimiento : DATE
+    tipoDocumento : VARCHAR(4)
+    valorDocumento : VARCHAR(20)
+    genero : VARCHAR(9)
+    latitud : FLOAT
+    longitud : FLOAT
+    calle : VARCHAR(50)
+    altura : INTEGER
+    ciudad : VARCHAR(50)
+    provincia : VARCHAR(50)
+    pais : VARCHAR(50)
+}
+
+entity PersonaJuridica {
+    * id : BIGINT <<PK>>
+    --
+    razonSocial : VARCHAR(50)
+    tipoDocumento : VARCHAR(4)
+    valorDocumento : VARCHAR(20)
+    tipoPersonaJuridica : VARCHAR(14)
+    nombreRubro : VARCHAR(50)
+    descripcionRubro : TEXT
+}
+
+entity MedioContactoPersonaHumana {
+    * id : BIGINT <<PK>>
+    --
+    tipo : VARCHAR(10)
+    valor : VARCHAR(50)
+    esPreferido: BOOLEAN
+}
+
+entity MedioContactoPersonaJuridica {
+    * id : BIGINT <<PK>>
+    --
+    tipo : VARCHAR(10)
+    valor : VARCHAR(50)
+}
+
+entity Representante {
+    * id : BIGINT <<PK>>
+    --
+    nombre : VARCHAR(50)
+    apellido : VARCHAR(50)
+    tipoMedioContacto : VARCHAR(10)
+    valorMedioContacto : VARCHAR(50)
+    # personaJuridicaId : BIGINT <<FK>>
+    # entidadBeneficiariaId : BIGINT <<FK>>
+}
+
+entity EntidadBeneficiaria {
+    * id : BIGINT <<PK>>
+    --
+    razonSocial : VARCHAR(50)
+    latitud : FLOAT
+    longitud : FLOAT
+    calle : VARCHAR(50)
+    altura : INTEGER
+    ciudad : VARCHAR(50)
+    provincia : VARCHAR(50)
+    pais : VARCHAR(50)
+    telefono : VARCHAR(20)
+}
+
+entity LoteDeDonacion {
+    * id : BIGINT <<PK>>
+    --
+    descripcion : TEXT
+    fechaRegistro : DATE
+    # personaHumanaId : BIGINT <<FK>>
+    # personaJuridicaId : BIGINT <<FK>>
+}
+
+entity DonacionSegmentada {
+    * id : BIGINT <<PK>>
+    --
+    # subcategoriaId : BIGINT <<FK>>
+    # necesidadId : BIGINT <<FK>>
+}
+
+entity RegistroEstadoDonacion {
+    * id : BIGINT <<PK>>
+    --
+    estado : VARCHAR(20)
+    fechaInicio : DATETIME
+    fechaFin : DATETIME
+    motivo : TEXT
+    # donacionSegmentadaId : BIGINT <<FK>>
+}
+
+entity ItemBien {
+    * id : BIGINT <<PK>>
+    --
+    cantidad : INTEGER
+    # bienId : BIGINT <<FK>>
+}
+
+entity Bien {
+    * id : BIGINT <<PK>>
+    --
+    descripcion: TEXT
+    urlFoto: VARCHAR(100)
+    descripcionFoto: TEXT
+    fechaVencimiento: DATE
+    estadoUso: VARCHAR(5)
+    largoEnMetros : FLOAT
+    anchoEnMetros : FLOAT
+    alturaEnMetros : FLOAT
+    pesoEnGramosOLitros : FLOAT
+    # subcategoriaId: BIGINT <<FK>>
+}
+
+entity Subcategoria {
+    * id : BIGINT <<PK>>
+    --
+    nombre : VARCHAR(50)
+    unidadDeMedida : VARCHAR(6)
+    # categoriaId : BIGINT <<FK>>
+}
+
+entity Categoria {
+    * id : BIGINT <<PK>>
+    --
+    nombre : VARCHAR(50)
+    tipoProducto : VARCHAR(10)
+}
+
+entity Necesidad {
+    * id : BIGINT <<PK>>
+    --
+    periodo : VARCHAR(7)
+    descripcion : TEXT
+    cantidadObjetivo : INTEGER
+    fechaInicio : DATE
+    fechaFinal : DATE
+    # entidadBeneficiariaId : BIGINT <<FK>>
+    # subcategoriaId : BIGINT <<FK>>
+}
+
+PersonaHumana ||--|{ MedioContactoPersonaHumana
+PersonaJuridica ||--|{ MedioContactoPersonaJuridica
+PersonaJuridica |o--|{ Representante
+EntidadBeneficiaria |o--|{ Representante
+Categoria ||-|{ Subcategoria
+Necesidad ||-o{ DonacionSegmentada
+EntidadBeneficiaria ||--o{ Necesidad
+Bien |o--|| Subcategoria
+ItemBien ||--|| Bien
+DonacionSegmentada |o--|{ RegistroEstadoDonacion
+PersonaJuridica |o--|{ LoteDeDonacion
+PersonaHumana |o--|{ LoteDeDonacion
+LoteDeDonacion ||--|{ DonacionSegmentada
+LoteDeDonacion ||--|{ ItemBien
+
+@enduml

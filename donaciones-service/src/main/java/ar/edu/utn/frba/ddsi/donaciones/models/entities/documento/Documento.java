@@ -11,5 +11,5 @@ import lombok.Setter;
 @AllArgsConstructor
 public class Documento {
     private TipoDocumento tipo;
-    private String valor; // TODO: Podría ser 'Integer'?
+    private String valor;
 }
