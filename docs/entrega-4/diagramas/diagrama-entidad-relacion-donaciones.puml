@@ -109,10 +109,14 @@ entity Bien {
     descripcionFoto: TEXT <<NULL>>
     fechaVencimiento: DATE <<NULL>>
     estadoUso: VARCHAR(5) <<NULL>>
-    largoEnMetros : FLOAT
-    anchoEnMetros : FLOAT
-    alturaEnMetros : FLOAT
-    pesoEnGramosOLitros : FLOAT
+    largoValor : FLOAT
+    largoUnidad : VARCHAR(10)
+    anchoValor : FLOAT
+    anchoUnidad : VARCHAR(10)
+    alturaValor : FLOAT
+    alturaUnidad : VARCHAR(10)
+    pesoValor : FLOAT
+    pesoUnidad : VARCHAR(10)
     # subcategoriaId: BIGINT <<FK>>
 }
 
@@ -146,7 +150,7 @@ entity Necesidad {
 entity CandidatosAsignacionDonacion {
     * id : BIGINT <<PK>>
     --
-    fechaDeEjecuion : DATE
+    fechaDeEjecucion : DATE
     # donacionSegmentadaId : BIGINT <<FK>>
 }
 
