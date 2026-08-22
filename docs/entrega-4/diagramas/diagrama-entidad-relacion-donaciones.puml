@@ -33,19 +33,14 @@ entity PersonaJuridica {
     descripcionRubro : TEXT
 }
 
-entity MedioContactoPersonaHumana {
+entity MedioContacto {
     * id : BIGINT <<PK>>
     --
     tipo : VARCHAR(10)
     valor : VARCHAR(50)
-    esPreferido: BOOLEAN
-}
-
-entity MedioContactoPersonaJuridica {
-    * id : BIGINT <<PK>>
-    --
-    tipo : VARCHAR(10)
-    valor : VARCHAR(50)
+    esPreferido: BOOLEAN <<NULL>>
+    # personaHumanaId <<FK>> <<NULL>>
+    # personaJuridicaId <<FK>> <<NULL>>
 }
 
 entity Representante {
@@ -148,19 +143,48 @@ entity Necesidad {
     # subcategoriaId : BIGINT <<FK>>
 }
 
-PersonaHumana ||--|{ MedioContactoPersonaHumana
-PersonaJuridica ||--|{ MedioContactoPersonaJuridica
+entity CandidatosAsignacionDonacion {
+    * id : BIGINT <<PK>>
+    --
+    fechaDeEjecuion : DATE
+    # donacionSegmentadaId : BIGINT <<FK>>
+}
+
+entity Ranking{
+    * id : BIGINT <<PK>>
+    --
+    origen : VARCHAR (25)
+    # candidatosAsignacionDonacionId : BIGINT <<FK>>
+}
+
+entity PuntuacionNecesidad{
+    * id : BIGINT <<PK>>
+    --
+    puntaje : FLOAT
+    # rankingId : BIGINT <<FK>>
+    # necesidadId : BIGINT <<FK>>
+}
+
+PersonaHumana ||--|{ MedioContacto
+PersonaJuridica ||--|{ MedioContacto
 PersonaJuridica |o--|{ Representante
 EntidadBeneficiaria |o--|{ Representante
 Categoria ||-|{ Subcategoria
-Necesidad ||-o{ DonacionSegmentada
-EntidadBeneficiaria ||--o{ Necesidad
+Necesidad }o--|| Subcategoria
+EntidadBeneficiaria ||-o{ Necesidad
 Bien |o--|| Subcategoria
 ItemBien ||--|| Bien
 DonacionSegmentada |o--|{ RegistroEstadoDonacion
+DonacionSegmentada ||-|{ ItemBien
+DonacionSegmentada }o--|| Subcategoria
+DonacionSegmentada }o--o| Necesidad
 PersonaJuridica |o--|{ LoteDeDonacion
 PersonaHumana |o--|{ LoteDeDonacion
-LoteDeDonacion ||--|{ DonacionSegmentada
+LoteDeDonacion ||-|{ DonacionSegmentada
 LoteDeDonacion ||--|{ ItemBien
+CandidatosAsignacionDonacion ||-||DonacionSegmentada
+CandidatosAsignacionDonacion ||--|{ Ranking
+Ranking ||--|{ PuntuacionNecesidad
+PuntuacionNecesidad }o--|| Necesidad
 
 @enduml

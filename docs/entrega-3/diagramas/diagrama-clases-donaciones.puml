@@ -304,15 +304,28 @@ record Ranking {
     - candidatos: List<PuntuacionNecesidad>
 }
 
+class CandidatosAsignacionDonacion {
+  - donacion: DonacionSegmentada
+  - fechaDeEjecucion: LocalDateTime
+  - rankings: List<Ranking>
+}
+
 AlgoritmoDeCompatibilidadSemantica ..|> Algoritmo
 AlgoritmoDeCompatibilidadSemantica ..> PuntuacionNecesidad
 AlgoritmoDePrioridades ..|> Algoritmo
 AlgoritmoDePrioridades ..> PuntuacionNecesidad
+
 Algoritmo ..> DonacionSegmentada
 Algoritmo ..> "*"Necesidad
 Algoritmo ..> MetricasAsignacion
 Algoritmo ..> Ranking
+
 Ranking -> "*"PuntuacionNecesidad
+
+PuntuacionNecesidad --> Necesidad
+
+CandidatosAsignacionDonacion --> "*" Ranking
+CandidatosAsignacionDonacion --> DonacionSegmentada
 
 PersonaHumana --> Documento
 PersonaHumana -> Genero
