@@ -55,8 +55,8 @@ entity Representante {
     apellido : VARCHAR(50)
     tipoMedioContacto : VARCHAR(10)
     valorMedioContacto : VARCHAR(50)
-    # personaJuridicaId : BIGINT <<FK>>
-    # entidadBeneficiariaId : BIGINT <<FK>>
+    # personaJuridicaId : BIGINT <<FK>> <<NULL>>
+    # entidadBeneficiariaId : BIGINT <<FK>> <<NULL>>
 }
 
 entity EntidadBeneficiaria {
@@ -78,15 +78,15 @@ entity LoteDeDonacion {
     --
     descripcion : TEXT
     fechaRegistro : DATE
-    # personaHumanaId : BIGINT <<FK>>
-    # personaJuridicaId : BIGINT <<FK>>
+    # personaHumanaId : BIGINT <<FK>> <<NULL>>
+    # personaJuridicaId : BIGINT <<FK>> <<NULL>>
 }
 
 entity DonacionSegmentada {
     * id : BIGINT <<PK>>
     --
     # subcategoriaId : BIGINT <<FK>>
-    # necesidadId : BIGINT <<FK>>
+    # necesidadId : BIGINT <<FK>> <<NULL>>
 }
 
 entity RegistroEstadoDonacion {
@@ -94,7 +94,7 @@ entity RegistroEstadoDonacion {
     --
     estado : VARCHAR(20)
     fechaInicio : DATETIME
-    fechaFin : DATETIME
+    fechaFin : DATETIME <<NULL>>
     motivo : TEXT
     # donacionSegmentadaId : BIGINT <<FK>>
 }
@@ -110,10 +110,10 @@ entity Bien {
     * id : BIGINT <<PK>>
     --
     descripcion: TEXT
-    urlFoto: VARCHAR(100)
-    descripcionFoto: TEXT
-    fechaVencimiento: DATE
-    estadoUso: VARCHAR(5)
+    urlFoto: VARCHAR(100) <<NULL>>
+    descripcionFoto: TEXT <<NULL>>
+    fechaVencimiento: DATE <<NULL>>
+    estadoUso: VARCHAR(5) <<NULL>>
     largoEnMetros : FLOAT
     anchoEnMetros : FLOAT
     alturaEnMetros : FLOAT
@@ -139,11 +139,11 @@ entity Categoria {
 entity Necesidad {
     * id : BIGINT <<PK>>
     --
-    periodo : VARCHAR(7)
+    periodo : VARCHAR(7) <<NULL>>
     descripcion : TEXT
     cantidadObjetivo : INTEGER
     fechaInicio : DATE
-    fechaFinal : DATE
+    fechaFinal : DATE <<NULL>>
     # entidadBeneficiariaId : BIGINT <<FK>>
     # subcategoriaId : BIGINT <<FK>>
 }
