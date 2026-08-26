@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.incentivos.services.impl;
 
-import ar.edu.utn.frba.ddsi.incentivos.clients.DonacionesRestClient;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
 import ar.edu.utn.frba.ddsi.incentivos.clients.N8nRestClient;
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.ResourceNotFoundException;
@@ -8,13 +7,10 @@ import ar.edu.utn.frba.ddsi.incentivos.mappers.DonanteMapper;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.ReferenciaExterna;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.TipoMedioContacto;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Imagen;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.incentivos.presets.SistemaIncentivos;
 import ar.edu.utn.frba.ddsi.incentivos.events.IncentivosEventPublisher;
@@ -29,14 +25,12 @@ public class DonanteServiceImpl implements DonanteService {
   private final DonanteMapper mapper;
   private final SistemaIncentivos sistemaIncentivos;
   private final N8nRestClient n8nClient;
-  private final DonacionesRestClient client;
   private final IncentivosEventPublisher incentivoEventPublisher;
 
-  public DonanteServiceImpl(DonanteRepository repository, DonanteMapper mapper, SistemaIncentivos sistemaIncentivos, DonacionesRestClient client, IncentivosEventPublisher incentivoEventPublisher, N8nRestClient n8nClient) {
+  public DonanteServiceImpl(DonanteRepository repository, DonanteMapper mapper, SistemaIncentivos sistemaIncentivos, IncentivosEventPublisher incentivoEventPublisher, N8nRestClient n8nClient) {
     this.repository = repository;
     this.mapper = mapper;
     this.sistemaIncentivos = sistemaIncentivos;
-    this.client = client;
     this.incentivoEventPublisher = incentivoEventPublisher;
     this.n8nClient = n8nClient;
   }
@@ -64,8 +58,8 @@ public class DonanteServiceImpl implements DonanteService {
   }
   
   @Override
-  public void procesarDonacion(ReferenciaExterna referenciaExterna, Donacion donacion){
-    Donante donante = this.buscarPorReferenciaExterna(referenciaExterna);
+  public void procesarDonacion(Long id, TipoDonante tipoDonante, Donacion donacion){
+    Donante donante = this.buscarPorTipoDonanteYId(id, tipoDonante);
 
     int cantidadMisionesAnteriores = donante.obtenerMisionesCompletadas().size();
     Categoria categoriaAnterior = donante.getCategoriaActual();
@@ -90,9 +84,8 @@ public class DonanteServiceImpl implements DonanteService {
 
   @Override
   public void recibirNuevoDonante(ReferenciaExternaDTO referenciaDTO){
-    DonanteMedioContactoDTO donanteNombreContacto = this.client.buscarMedioDeContacto(referenciaDTO);
-    ReferenciaExterna referencia = this.mapper.toEntity(referenciaDTO);
-    this.crearNuevoDonante(referencia, donanteNombreContacto);
+    Donante donanteNuevo = this.mapper.toEntity(referenciaDTO, this.sistemaIncentivos.getCategoriaInicial());
+    this.repository.save(donanteNuevo);
   }
 
   @Override
@@ -108,14 +101,6 @@ public class DonanteServiceImpl implements DonanteService {
     insigniaObtenida.setImagen(new Imagen(request.descripcion(), request.url()));
     
     this.repository.save(donante);
-  }
-
-  private Donante crearNuevoDonante(ReferenciaExterna referencia, DonanteMedioContactoDTO donanteNombreContacto) {
-    Categoria colaborador = this.sistemaIncentivos.getCategoriaInicial();
-    MedioContacto contactoDonante = new MedioContacto(donanteNombreContacto.valor(), TipoMedioContacto.valueOf(donanteNombreContacto.tipo()));
-    Donante donanteNuevo = new Donante(referencia, donanteNombreContacto.alias(), contactoDonante ,colaborador);
-    this.repository.save(donanteNuevo);
-    return donanteNuevo;
   }
 
   private void avanzarYPublicar(Donante donante){
@@ -136,8 +121,8 @@ public class DonanteServiceImpl implements DonanteService {
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ningún donante con el ID: " + id));
   }
 
-  private Donante buscarPorReferenciaExterna(ReferenciaExterna referenciaExterna) {
-    Optional<Donante> donanteExistente = this.repository.findByReferenciaExterna(referenciaExterna);
+  private Donante buscarPorTipoDonanteYId(Long id, TipoDonante tipoDonante) {
+    Optional<Donante> donanteExistente = this.repository.findByTipoDonanteYId(id, tipoDonante);
     if (donanteExistente.isPresent())
       return donanteExistente.get();
     else

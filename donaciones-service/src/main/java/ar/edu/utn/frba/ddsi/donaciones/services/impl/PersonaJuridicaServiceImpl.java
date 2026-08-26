@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponseDTO;
@@ -47,7 +46,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     PersonaJuridica persona = this.mapper.toEntity(request);
     this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
     PersonaJuridicaResponseDTO responseJuridica = this.mapper.toResponse(this.repository.save(persona));
-    client.enviarDonante(new ReferenciaExternaRequestDTO(responseJuridica.id(), "JURIDICA"));
+    client.enviarDonante(this.mapper.toDTO(persona));
     return responseJuridica;
   }
 
@@ -60,7 +59,6 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     this.repository.save(persona);
     return this.mapper.toResponse(persona);
   } // TODO: Ver si es necesario un método 'reemplazarContactos'
-
   @Override
   public void procesarDonanteImportado(PersonaJuridicaCreateRequestDTO request) { // FIXME: Revisar si es mejor crear un DTO separado o utilizar el de creación.
     String email = request.contactos().stream()

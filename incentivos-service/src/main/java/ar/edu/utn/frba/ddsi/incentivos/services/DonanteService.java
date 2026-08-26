@@ -2,7 +2,8 @@ package ar.edu.utn.frba.ddsi.incentivos.services;
 
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.ReferenciaExterna;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
+
 import java.util.List;
 
 public interface DonanteService {
@@ -10,7 +11,7 @@ public interface DonanteService {
   MetricasDonanteResponseDTO findMetricas(Long id);
   List<MisionCompletadaResponseDTO> findMisionesCompletadas(Long id);
   List<InsigniaResponseDTO> findInsignias(Long id);
-  void procesarDonacion(ReferenciaExterna referenciaExterna, Donacion donacion);
+  void procesarDonacion(Long id, TipoDonante tipoDonante, Donacion donacion);
   void recibirNuevoDonante(ReferenciaExternaDTO request);
   void actualizarImagenMision(Long id, Integer nroMision, ImagenDTO request);
 }

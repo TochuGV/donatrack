@@ -4,8 +4,6 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.CategoriaCompletada;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Imagen;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
@@ -21,9 +19,9 @@ import java.util.List;
 @Getter
 public class Donante {
   @Setter
-  private Long id;                        // ID DENTRO DEL REPO DE DONANTES EN INCENTIVOS
+  private Long id;
   @Setter
-  private ReferenciaExterna referencia;   // ID DENTRO DEL REPO DE DONANTES EN DONACIONES, JUNTO CON EL TIPO DE PERSONA
+  private TipoDonante tipoDonante;
   private String nombre;
   private MedioContacto medioContacto;
   private Categoria categoriaActual;
@@ -33,8 +31,9 @@ public class Donante {
   @Getter(AccessLevel.NONE)
   private final List<CategoriaCompletada> categoriasCompletadas = new ArrayList<>();
 
-  public Donante(ReferenciaExterna referenciaExterna, String nombre, MedioContacto medioContacto, Categoria categoriaInicial) {
-    this.referencia = referenciaExterna;
+  public Donante(Long id, TipoDonante tipoDonante, String nombre, MedioContacto medioContacto, Categoria categoriaInicial) {
+    this.id = id;
+    this.tipoDonante = tipoDonante;
     this.nombre = nombre;
     this.medioContacto = medioContacto;
     this.categoriaActual = categoriaInicial;

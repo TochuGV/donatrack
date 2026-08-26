@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponseDTO;
@@ -47,7 +46,7 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
     PersonaHumana persona = this.mapper.toEntity(request);
     this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
     PersonaHumanaResponseDTO responseHumana = this.mapper.toResponse(this.repository.save(persona));
-    client.enviarDonante(new ReferenciaExternaRequestDTO(responseHumana.id(), "HUMANA"));
+    client.enviarDonante(this.mapper.toDTO(persona));
     return responseHumana;
   }
 

@@ -26,15 +26,6 @@ public class IncentivosRestClient {
         .toUri();
     restTemplate.postForObject(uri, request, Void.class);
   }
-  /* TODO: no se usa más, ya que siempre se envia una lista, aunque sea un solo elemento
-  public void enviarDonacion(NovedadDonacionesDTO request){
-    URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())
-            .path("/novedades/donaciones")
-            .build()
-            .toUri();
-    System.out.println(">>> URL de destino: " + uri.toString());
-    restTemplate.postForObject(uri, request, Void.class);
-  }*/
 
   public void enviarDonante(ReferenciaExternaRequestDTO request){
     URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())

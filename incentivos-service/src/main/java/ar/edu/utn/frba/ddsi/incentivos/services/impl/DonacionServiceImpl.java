@@ -5,7 +5,6 @@ import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.LoteDeDonacionDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.NovedadDonacionesDTO;
 import ar.edu.utn.frba.ddsi.incentivos.mappers.DonacionMapper;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.ReferenciaExterna;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonacionService;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
@@ -42,8 +41,8 @@ public class DonacionServiceImpl implements DonacionService {
         id = lote.idDonanteJuridico();
         tipoDonante = TipoDonante.JURIDICA;
       }
-      ReferenciaExterna referencia = new ReferenciaExterna(id, tipoDonante);
-      donanteService.procesarDonacion(referencia, mapper.toEntity(donacionDTO));
+
+      donanteService.procesarDonacion(id, tipoDonante, mapper.toEntity(donacionDTO));
     }
   }
 }
