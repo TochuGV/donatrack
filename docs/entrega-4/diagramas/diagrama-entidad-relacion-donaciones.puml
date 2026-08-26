@@ -176,7 +176,7 @@ EntidadBeneficiaria |o--|{ Representante
 Categoria ||-|{ Subcategoria
 Necesidad }o--|| Subcategoria
 EntidadBeneficiaria ||-o{ Necesidad
-Bien |o--|| Subcategoria
+Bien }o--|| Subcategoria
 ItemBien ||--|| Bien
 DonacionSegmentada |o--|{ RegistroEstadoDonacion
 DonacionSegmentada ||-|{ ItemBien

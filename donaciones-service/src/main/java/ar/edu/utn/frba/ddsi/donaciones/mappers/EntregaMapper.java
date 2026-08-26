@@ -21,7 +21,7 @@ public class EntregaMapper {
 
     EntidadBeneficiaria destinatario = donacion.getNecesidadAsignada().getEntidadBeneficiaria(); // TODO: mover al service
     ContactoEntregaDTO contactoDonante = new ContactoEntregaDTO(aliasDonante, this.toDTO(medioContactoDonante));
-    ContactoEntregaDTO contactoEntidad= new ContactoEntregaDTO(destinatario.getRazonSocial(), this.toDTO(destinatario.obtenerRepresentantes().getFirst().getMedioContacto()));
+    ContactoEntregaDTO contactoEntidad = new ContactoEntregaDTO(destinatario.getRazonSocial(), this.toDTO(destinatario.obtenerRepresentantes().getFirst().getMedioContacto()));
     return new EntregaResponse(
         donacion.getIdDonacion(),
         contactoDonante,

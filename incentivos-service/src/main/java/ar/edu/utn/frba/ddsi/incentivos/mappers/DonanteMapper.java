@@ -1,9 +1,11 @@
 package ar.edu.utn.frba.ddsi.incentivos.mappers;
 
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.ReferenciaExterna;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
 import org.springframework.stereotype.Component;
@@ -11,10 +13,21 @@ import java.util.List;
 
 @Component
 public class DonanteMapper {
-  public ReferenciaExterna toEntity(ReferenciaExternaDTO referenciaExternaDTO) {
-    return new ReferenciaExterna(
-      referenciaExternaDTO.id(),
-      TipoDonante.valueOf(referenciaExternaDTO.tipoDonante().toUpperCase())
+
+  public Donante toEntity(ReferenciaExternaDTO referenciaDTO, Categoria categoriaInicial) {
+    return new Donante(
+      referenciaDTO.id(),
+      TipoDonante.valueOf(referenciaDTO.tipoDonante()),
+      referenciaDTO.nombre(),
+      this.toEntity(referenciaDTO.medioContacto()),
+      categoriaInicial
+    );
+  }
+
+  private MedioContacto toEntity(MedioContactoDTO medioContactoDTO){
+    return new MedioContacto(
+      medioContactoDTO.valor(),
+      TipoMedioContacto.valueOf(medioContactoDTO.tipo())
     );
   }
 

@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponseDTO;
@@ -9,6 +11,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioCo
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.Documento;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.TipoDocumento;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -32,6 +35,22 @@ public class PersonaHumanaMapper {
       persona.getApellido(),
       toResponse(persona.getDocumento()),
       toResponse(persona.obtenerMediosContacto())
+    );
+  }
+
+  public ReferenciaExternaRequestDTO toDTO (PersonaHumana persona) {
+    return new ReferenciaExternaRequestDTO(
+      persona.getId(),
+      "HUMANA",
+      persona.getNombre(),
+      this.toResponse(persona.obtenerMedioContactoPreferido())
+    );
+  }
+
+  private MedioContactoDTO toResponse (MedioContacto medioContacto) {
+    return new MedioContactoDTO(
+      medioContacto.getTipo().toString(),
+      medioContacto.getValor()
     );
   }
 

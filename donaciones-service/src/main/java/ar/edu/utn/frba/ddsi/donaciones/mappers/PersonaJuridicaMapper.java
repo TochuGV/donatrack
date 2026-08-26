@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO;
@@ -30,6 +31,22 @@ public class PersonaJuridicaMapper {
       persona.getRazonSocial(),
       toResponse(persona.getDocumento()),
       toResponse(persona.obtenerMediosContacto())
+    );
+  }
+
+  public ReferenciaExternaRequestDTO toDTO(PersonaJuridica persona) {
+    return new ReferenciaExternaRequestDTO(
+      persona.getId(),
+      "JURIDICA",
+      persona.getRazonSocial(),
+      this.toResponse(persona.obtenerMediosContacto().getFirst())
+      );
+  }
+
+  private MedioContactoDTO toResponse(MedioContacto medioContacto) {
+    return new MedioContactoDTO(
+      medioContacto.getTipo().toString(),
+      medioContacto.getValor()
     );
   }
 
