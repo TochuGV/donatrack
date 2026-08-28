@@ -1,15 +1,26 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto;
 
-import lombok.AllArgsConstructor;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@AllArgsConstructor
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
-@Setter
+@Embeddable
 public class MedioContacto {
-  TipoMedioContacto tipo;
-  String valor;
+  @Enumerated (EnumType.STRING)
+  @Column(name="tipoMedioContacto", nullable = false)
+  private TipoMedioContacto tipo;
+
+  @Column(name="valorMedioContacto")
+  private String valor;
+
+  public MedioContacto(TipoMedioContacto tipo, String valor) {
+    this.tipo = tipo;
+    this.valor = valor;
+  }
 }
