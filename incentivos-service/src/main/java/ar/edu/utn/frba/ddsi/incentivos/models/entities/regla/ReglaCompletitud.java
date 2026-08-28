@@ -5,7 +5,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
 import java.util.HashSet;
 import java.util.Set;
 
-public class ReglaCompletitud implements Regla {
+public class ReglaCompletitud extends Regla {
   private final Set<String> categoriasDonadas = new HashSet<>();
 
   @Override

@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 import java.time.Period;
 import java.time.chrono.ChronoLocalDate;
 
-public class ReglaRacha implements Regla {
+public class ReglaRacha extends Regla {
   private LocalDate ultimaFechaDonacion;
 
   @Override
@@ -17,7 +17,7 @@ public class ReglaRacha implements Regla {
     return mantieneRacha ? progresoActual + 1 : 1;
   }
 
-  public boolean esMesConsecutivo(LocalDate fechaAnterior, LocalDateTime fechaActual) {
+  private boolean esMesConsecutivo(LocalDate fechaAnterior, LocalDateTime fechaActual) {
     if (fechaAnterior.isAfter(ChronoLocalDate.from(fechaActual))) return false;
     Period periodo = Period.between(fechaAnterior.withDayOfMonth(1), LocalDate.from(fechaActual.withDayOfMonth(1)));
     return periodo.getMonths() == 1 && periodo.getYears() == 0;
