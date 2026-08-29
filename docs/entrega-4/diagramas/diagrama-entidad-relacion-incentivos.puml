@@ -124,7 +124,7 @@ Insignia ||--o{ InsigniaObtenida
 
 RankingMensual ||--|{ PosicionRanking
 
-PosicionRanking |o--|| Donante
+PosicionRanking }o--|| Donante
 
 Mision }|--|| Regla
 
