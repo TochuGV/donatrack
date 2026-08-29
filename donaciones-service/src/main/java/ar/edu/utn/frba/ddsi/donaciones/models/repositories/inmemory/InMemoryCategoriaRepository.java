@@ -34,10 +34,5 @@ public class InMemoryCategoriaRepository implements CategoriaRepository {
     categorias.add(categoria);
     return categoria;
   }
-
-  @Override
-  public Integer contarCategorias() {
-    return categorias.size();
-  }
 }
 

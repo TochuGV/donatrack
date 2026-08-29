@@ -7,5 +7,4 @@ import java.util.Optional;
 public interface CategoriaRepository {
   Optional<Categoria> findById(Long idCategoriaBuscada);
   Categoria save(Categoria categoria);
-  Integer contarCategorias();
 }

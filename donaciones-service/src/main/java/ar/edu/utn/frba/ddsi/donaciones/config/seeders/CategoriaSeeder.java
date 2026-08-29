@@ -30,7 +30,7 @@ public class CategoriaSeeder implements ApplicationRunner {
 
   @Override
   public void run(ApplicationArguments args) {
-    if (categoriaRepository.contarCategorias() > 0) return;
+    //if (categoriaRepository.contarCategorias() > 0) return;
     cargarCategorias();
   }
 
