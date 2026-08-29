@@ -11,7 +11,7 @@ entity Donante {
 	nombre : VARCHAR(50)
 	tipoMedioContacto : VARCHAR(8)
 	valorMedioContacto : VARCHAR(25)
-	# categoriaActual : BIGINT <<FK>>
+	# categoriaActualId : BIGINT <<FK>>
 	# progresoId : BIGINT <<FK>>
 }
 
@@ -19,21 +19,23 @@ entity Progreso {
 	* id : BIGINT <<PK>>
 	--
 	cantidadActual : INTEGER
-	# misionAsociada : BIGINT <<FK>>
+	# misionAsociadaId : BIGINT <<FK>>
 }
 
 entity Categoria {
 	* id : BIGINT <<PK>>
 	--
 	nombre : VARCHAR(50)
-	# siguienteCategoria : BIGINT <<FK>>
+	# siguienteCategoriaId : BIGINT <<FK>>
 }
 
 entity CategoriaCompletada {
 	* id : BIGINT <<PK>>
 	--
 	fecha : DATE
-	# categoria : BIGINT <<FK>>
+	# categoriaId : BIGINT <<FK>>
+	# donanteId : BIGINT <<FK>>
+    # tipoDonante : VARCHAR(8) <<FK>>
 }
 
 entity MisionPorCategoria {
@@ -55,8 +57,10 @@ entity MisionCompletada {
 	--
 	fecha : DATE
 	nroMisionCompletada : INTEGER
-	# mision : BIGINT <<FK>>
+	# misionId : BIGINT <<FK>>
 	# insigniaCompletadaId : BIGINT <<FK>>
+	# donanteId : BIGINT <<FK>>
+    # tipoDonante : VARCHAR(8) <<FK>>
 }
 
 entity Insignia {
@@ -126,7 +130,7 @@ RankingMensual ||--|{ PosicionRanking
 
 PosicionRanking }o--|| Donante
 
-Mision }|--|| Regla
+Mision }o--|| Regla
 
 Regla ||--o{ CategoriaDonada
 
