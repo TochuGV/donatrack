@@ -33,6 +33,7 @@ public class DonacionMapper {
     return new DonacionResponse(
         donacion.getIdDonacion(),
         this.toDTO(donacion.getLoteDonacion()),
+        donacion.getSubCategoria().getCategoria().getNombre(),
         donacion.getSubCategoria().getNombre(),
         donacion.obtenerCantidadTotal(),
         donacion.obtenerUnidadDePeso().toString(),

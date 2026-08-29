@@ -11,6 +11,7 @@ public class Donacion {
   private Long id;
   private LocalDateTime fecha;
   private Integer cantidadBienes;
+  private String categoria;
   private String subCategoria;
   private boolean exitosa;
 }
