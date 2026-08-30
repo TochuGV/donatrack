@@ -21,7 +21,7 @@ public class InMemoryAsignacionRepository implements AsignacionRepository {
 
   @Override
   public Optional<CandidatosAsignacionDonacion> findByIdDonacion(Long idDonacionBuscada){
-    return this.rankings.stream().filter(candidatos -> candidatos.getDonacion().getIdDonacion().equals(idDonacionBuscada)).findFirst();
+    return this.rankings.stream().filter(candidatos -> candidatos.getDonacion().getId().equals(idDonacionBuscada)).findFirst();
   }
 
   @Override
@@ -40,7 +40,7 @@ public class InMemoryAsignacionRepository implements AsignacionRepository {
 
   @Override
   public void deleteByIdDonacion(Long idDonacion){
-    this.rankings.removeIf(candidatos -> candidatos.getDonacion().getIdDonacion().equals(idDonacion));
+    this.rankings.removeIf(candidatos -> candidatos.getDonacion().getId().equals(idDonacion));
 
   }
 }

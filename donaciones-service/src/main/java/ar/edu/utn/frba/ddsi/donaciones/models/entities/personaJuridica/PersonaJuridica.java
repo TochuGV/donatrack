@@ -48,7 +48,6 @@ public class PersonaJuridica {
   @Embedded
   private Rubro rubro;
 
-
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
   @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)

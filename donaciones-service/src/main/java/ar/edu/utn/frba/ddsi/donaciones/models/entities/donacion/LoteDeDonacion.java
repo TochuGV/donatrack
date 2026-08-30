@@ -5,21 +5,44 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.Referencia
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.TipoDonante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+@NoArgsConstructor(access  = AccessLevel.PROTECTED)
 @Getter
 @Setter
+@Entity
+@Table(name = "LoteDeDonacion")
 public class LoteDeDonacion {
-  private Long idLote;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @Column(name = "descripcion", columnDefinition = "TEXT", nullable = false)
   private String descripcion;
+
+  @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  @JoinColumn(name="loteDeDonacionId", referencedColumnName = "id")
   private List<ItemBien> bienesAsociados;
+
+  @ManyToOne
+  @JoinColumn(name = "personaHumanaId")
   private PersonaHumana donanteHumano;
+
+  @ManyToOne
+  @JoinColumn(name = "personaJuridicaId", nullable = false)
   private PersonaJuridica donanteJuridico;
+
+  @OneToMany(mappedBy = "loteDonacion", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   private List<DonacionSegmentada> donacionesSegmentadas;
+
+  @Column(name = "fechaRegistro", columnDefinition = "DATE", nullable = false)
   private LocalDateTime fechaRegistro;
 
   public LoteDeDonacion(PersonaHumana donanteHumano, String descripcion, List<ItemBien> itemBienes) {

@@ -35,6 +35,4 @@ public class Representante {
   @OneToOne
   @JoinColumn(name = "medioContactoId")
   private MedioContacto medioContacto;
-  //AVISO: NO SE PUEDE HACER QUE MEDIO DE CONTACTO SEA UNA ENTIDAD Y QUE SEA EMBEBIBLE A LA VEZ
-  //ESTO HAY QUE CAMBIARLO YA SEA EN DOMINIO O EN PERSISTENCIA
 }

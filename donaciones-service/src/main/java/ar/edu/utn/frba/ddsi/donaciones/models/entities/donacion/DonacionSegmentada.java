@@ -10,7 +10,10 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.ReferenciaDonante;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
@@ -18,15 +21,33 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Entity
+@Table(name = "DonacionSegmentada")
 public class DonacionSegmentada {
   @Setter
-  private Long idDonacion;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+  @JoinColumn(name = "donacionSegmentadaId", referencedColumnName = "id")
   private List<ItemBien> bienesAsociados;
 
+  @ManyToOne
+  @JoinColumn(name = "subcategoriaId", nullable = false)
   private Subcategoria subCategoria;
+
+  @ManyToOne
+  @JoinColumn(name = "necesidadId")
   private Necesidad necesidadAsignada;
 
+  @OneToMany
+  @JoinColumn(name="donacionSegmentadaId", referencedColumnName = "id")
   private List<RegistroEstadoDonacion> historialEstadosDonacion;
+
+  @ManyToOne
+  @JoinColumn(name="loteDeDonacionId", referencedColumnName = "id")
   private LoteDeDonacion loteDonacion;
 
   //bienes ya filtrados por subcategoria
@@ -37,8 +58,6 @@ public class DonacionSegmentada {
     this.historialEstadosDonacion = new ArrayList<>();
     this.historialEstadosDonacion.add(new RegistroEstadoDonacion(
         EstadoDonacion.EN_DEPOSITO,
-        LocalDateTime.now(),
-        null,
         "Donación registrada"
     ));
   }
@@ -86,7 +105,7 @@ public class DonacionSegmentada {
     if (!this.estadoActual().getEstadoDonacion().puedeTransicionarA(nuevoEstado))
       throw new BusinessException("Transición inválida: No es posible pasar desde " + estadoActual().getEstadoDonacion().name() + " a " + nuevoEstado.name());
     this.estadoActual().setFechaDeFinalizacion(LocalDateTime.now());
-    historialEstadosDonacion.add(new RegistroEstadoDonacion(nuevoEstado, LocalDateTime.now(), null, motivo));
+    historialEstadosDonacion.add(new RegistroEstadoDonacion(nuevoEstado, motivo));
   }
 
   public Unidad obtenerUnidadDePeso() {

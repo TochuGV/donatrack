@@ -41,13 +41,13 @@ public class InMemoryDonacionRepository implements DonacionRepository {
 
   @Override
   public Optional<DonacionSegmentada> findById(Long idDonacionBuscada){
-    return this.donaciones.stream().filter(donacion -> donacion.getIdDonacion().equals(idDonacionBuscada)).findFirst();
+    return this.donaciones.stream().filter(donacion -> donacion.getId().equals(idDonacionBuscada)).findFirst();
   }
 
   @Override
   public DonacionSegmentada save(DonacionSegmentada nuevaDonacionSegmentada){
-    if (nuevaDonacionSegmentada.getIdDonacion() == null)
-      nuevaDonacionSegmentada.setIdDonacion(generadorId.siguiente());
+    if (nuevaDonacionSegmentada.getId() == null)
+      nuevaDonacionSegmentada.setId(generadorId.siguiente());
     else
       delete(nuevaDonacionSegmentada);
     donaciones.add(nuevaDonacionSegmentada);
@@ -63,13 +63,11 @@ public class InMemoryDonacionRepository implements DonacionRepository {
 
   @Override
   public void delete(DonacionSegmentada donacionSegmentadaABorrar){
-    if (donacionSegmentadaABorrar.getIdDonacion() == null) {
+    if (donacionSegmentadaABorrar.getId() == null) {
       return;
     }
-    donaciones.removeIf(d -> d.getIdDonacion().equals(donacionSegmentadaABorrar.getIdDonacion()));
+    donaciones.removeIf(d -> d.getId().equals(donacionSegmentadaABorrar.getId()));
   }
-
-
 
   @Override
   public List<DonacionSegmentada> getAllFiltered(FiltrosDonacion filtros) {

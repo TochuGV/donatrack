@@ -49,7 +49,7 @@ public class DonacionServiceImpl implements DonacionService {
     DonacionSegmentada donacionModificada = this.actualizarEstadoDonacion(idDonacion, request.nuevoEstado(), request.motivo());
 
     if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA)
-      this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(Collections.singletonList(donacionModificada.getIdDonacion())));
+      this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(Collections.singletonList(donacionModificada.getId())));
 
     return this.mapper.toResponse(donacionModificada);
   }

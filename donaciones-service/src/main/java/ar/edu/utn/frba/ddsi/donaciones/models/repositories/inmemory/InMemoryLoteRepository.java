@@ -17,7 +17,7 @@ public class InMemoryLoteRepository implements LoteRepository {
 
   @Override
   public LoteDeDonacion save(LoteDeDonacion loteDeDonacion){
-    loteDeDonacion.setIdLote(generadorId.siguiente());
+    loteDeDonacion.setId(generadorId.siguiente());
     lotes.add(loteDeDonacion);
     return loteDeDonacion;
   }

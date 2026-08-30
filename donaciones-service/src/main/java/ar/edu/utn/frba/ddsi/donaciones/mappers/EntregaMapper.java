@@ -23,7 +23,7 @@ public class EntregaMapper {
     ContactoEntregaDTO contactoDonante = new ContactoEntregaDTO(aliasDonante, this.toDTO(medioContactoDonante));
     ContactoEntregaDTO contactoEntidad = new ContactoEntregaDTO(destinatario.getRazonSocial(), this.toDTO(destinatario.obtenerRepresentantes().getFirst().getMedioContacto()));
     return new EntregaResponse(
-        donacion.getIdDonacion(),
+        donacion.getId(),
         contactoDonante,
         contactoEntidad,
         this.toDTO(destinatario.getDireccion().getUbicacion()),

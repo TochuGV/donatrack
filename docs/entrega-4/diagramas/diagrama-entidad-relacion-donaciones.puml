@@ -81,6 +81,7 @@ entity DonacionSegmentada {
     --
     # subcategoriaId : BIGINT <<FK>>
     # necesidadId : BIGINT <<FK>> <<NULL>>
+    # loteDeDonacionId : BIGINT <<FK>>
 }
 
 entity RegistroEstadoDonacion {
@@ -98,6 +99,8 @@ entity ItemBien {
     --
     cantidad : INTEGER
     # bienId : BIGINT <<FK>>
+    # loteDeDonacionId : BIGINT <<FK>>
+    # donacionSegmentadaId : BIGINT <<FK>>
 }
 
 entity Bien {
