@@ -5,36 +5,74 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.TipoMedioContacto;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.DonanteRepository;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.*;
 
 import ar.edu.utn.frba.ddsi.incentivos.presets.SistemaIncentivos;
+import ar.edu.utn.frba.ddsi.incentivos.services.impl.DonacionServiceImpl;
+import ch.qos.logback.classic.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Component
 @Order(1)
 public class IncentivosSeeder implements ApplicationRunner {
 
-  private final DonanteRepository repository;
+  private final DonanteRepository donanteRepository;
+  private final CategoriaRepository categoriaRepository;
+  private final MisionRepository misionRepository;
+  private final ReglaRepository reglaRepository;
+  private final InsigniaRepository insigniaRepository;
   private final SistemaIncentivos sistemaIncentivos;
+  private static final Logger log = (Logger) LoggerFactory.getLogger(IncentivosSeeder.class);
 
-  public IncentivosSeeder(DonanteRepository repository, SistemaIncentivos sistemaIncentivos) {
-    this.repository = repository;
+  public IncentivosSeeder(DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, MisionRepository misionRepository, ReglaRepository reglaRepository, InsigniaRepository insigniaRepository, SistemaIncentivos sistemaIncentivos) {
+    this.donanteRepository = donanteRepository;
+    this.categoriaRepository = categoriaRepository;
+    this.misionRepository = misionRepository;
+    this.reglaRepository = reglaRepository;
+    this.insigniaRepository = insigniaRepository;
     this.sistemaIncentivos = sistemaIncentivos;
   }
 
   @Override
   @Transactional
   public void run(ApplicationArguments args) {
-    Categoria colaborador = this.sistemaIncentivos.getCategoriaInicial();
+    Categoria actual = this.sistemaIncentivos.getCategoriaInicial();
+
+    List<Categoria> categoriasEnReversa = new ArrayList<>();
+    while (actual != null) {
+      categoriasEnReversa.addFirst(actual); // Invierte el orden
+      actual = actual.getSiguienteCategoria();
+    }
+
+    for (Categoria categoria : categoriasEnReversa) {
+      if (categoria.obtenerMisiones() != null) {
+        for (Mision mision : categoria.obtenerMisiones()) {
+          if (mision.getRegla() != null) {
+            this.reglaRepository.save(mision.getRegla());
+          }
+          if (mision.getInsignia() != null) {
+            this.insigniaRepository.save(mision.getInsignia());
+          }
+          this.misionRepository.save(mision);
+        }
+      }
+      this.categoriaRepository.save(categoria);
+    }
+
     MedioContacto contactoDonante = new MedioContacto("juan.perez@gmail.com", TipoMedioContacto.CORREO);
     String alias = "JuanPerez";
-    Donante donanteNuevo = new Donante(1L, TipoDonante.HUMANA, alias, contactoDonante, colaborador);
-    this.repository.save(donanteNuevo);
+    Donante donanteNuevo = new Donante(1L, TipoDonante.HUMANA, alias, contactoDonante, this.sistemaIncentivos.getCategoriaInicial());
+    this.donanteRepository.save(donanteNuevo);
 
-    System.out.println(" Seeder Incentivos: Donante inicializado y sincronizado con ID 1 (JuanPerez).");
+    log.info("Seeder Incentivos: Donante inicializado y sincronizado con ID 1 (JuanPerez).");
   }
 }

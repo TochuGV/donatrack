@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.incentivos.controllers;
 
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -20,25 +21,26 @@ public class DonanteController {
   }
 
   @GetMapping("/{id}/metricas")
-  public MetricasDonanteResponseDTO getMetricas(@PathVariable Long id) {
-    return this.service.findMetricas(id);
+  public MetricasDonanteResponseDTO getMetricas(@PathVariable Long id, @RequestParam TipoDonante tipoDonante) {
+    return this.service.findMetricas(id, tipoDonante);
   }
 
   @GetMapping("/{id}/misiones")
-  public List<MisionCompletadaResponseDTO> getMisionesCompletadas(@PathVariable Long id) {
-    return this.service.findMisionesCompletadas(id);
+  public List<MisionCompletadaResponseDTO> getMisionesCompletadas(@PathVariable Long id, @RequestParam TipoDonante tipoDonante) {
+    return this.service.findMisionesCompletadas(id, tipoDonante);
   }
 
   @GetMapping("/{id}/insignias")
-  public List<InsigniaResponseDTO> getInsignias(@PathVariable Long id) {
-    return this.service.findInsignias(id);
+  public List<InsigniaResponseDTO> getInsignias(@PathVariable Long id, @RequestParam TipoDonante tipoDonante) {
+    return this.service.findInsignias(id, tipoDonante);
   }
 
   @PatchMapping("/{id}/insignias/{nroMision}")
   public void actualizarImagenInsignia(
       @PathVariable Long id,
+      @RequestParam TipoDonante tipoDonante,
       @PathVariable Integer nroMision,
       @RequestBody ImagenDTO request) {
-    this.service.actualizarImagenMision(id, nroMision, request);
+    this.service.actualizarImagenMision(id, tipoDonante, nroMision, request);
   }
 }

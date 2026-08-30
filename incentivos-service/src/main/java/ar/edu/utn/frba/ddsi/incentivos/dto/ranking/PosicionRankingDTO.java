@@ -1,7 +1,10 @@
 package ar.edu.utn.frba.ddsi.incentivos.dto.ranking;
 
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
+
 public record PosicionRankingDTO(
     Long idDonante,
+    TipoDonante tipoDonante,
     Integer cantidadMisionesCompletadas,
     Integer posicion
 ) {}
