@@ -7,9 +7,8 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.Med
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -17,18 +16,40 @@ import java.util.Collections;
 import java.util.List;
 
 @Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Entity
+@Table(name = "Donante")
+@IdClass(DonanteId.class)
 public class Donante {
-  @Setter
+  @Id
   private Long id;
+
+  @Id
   @Setter
+  @Enumerated(EnumType.STRING)
+  @Column(name = "tipoDonante", columnDefinition = "VARCHAR(8)", nullable = false)
   private TipoDonante tipoDonante;
+
+  @Column(name = "nombre", columnDefinition = "VARCHAR(50)", nullable = false)
   private String nombre;
+
+  @Embedded
   private MedioContacto medioContacto;
+
+  @ManyToOne
+  @JoinColumn(name = "categoriaActualId")
   private Categoria categoriaActual;
+
+  @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+  @JoinColumn(name = "progresoId")
   private Progreso progresoActual;
+
   @Getter(AccessLevel.NONE)
+  @OneToMany(mappedBy = "donante", cascade = CascadeType.ALL)
   private final List<MisionCompletada> misionesCompletadas = new ArrayList<>();
+
   @Getter(AccessLevel.NONE)
+  @OneToMany(mappedBy = "donante", cascade = CascadeType.ALL)
   private final List<CategoriaCompletada> categoriasCompletadas = new ArrayList<>();
 
   public Donante(Long id, TipoDonante tipoDonante, String nombre, MedioContacto medioContacto, Categoria categoriaInicial) {
@@ -68,7 +89,7 @@ public class Donante {
 
   public void ascenderDeCategoria() {
     if (categoriaActual.tieneSiguiente()) {
-      this.categoriasCompletadas.add(new CategoriaCompletada(this.categoriaActual, LocalDate.now()));
+      this.categoriasCompletadas.add(new CategoriaCompletada(this.categoriaActual, LocalDate.now(), this));
       this.categoriaActual = categoriaActual.getSiguienteCategoria();
       this.progresoActual = new Progreso(categoriaActual.obtenerPrimeraMision());
     } else {

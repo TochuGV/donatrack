@@ -1,25 +1,42 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-@AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
+@Entity
+@Table(name = "Categoria")
 public class Categoria {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
   @Setter
+  @Column(name="nombre", columnDefinition = "VARCHAR(50)", nullable = false)
   private String nombre;
+
   @Setter
+  @OneToOne
+  @JoinColumn(name = "siguienteCategoriaId")
   private Categoria siguienteCategoria;
 
   @Getter(AccessLevel.NONE)
+  @ManyToMany
+  @JoinTable(name = "MisionPorCategoria", joinColumns = @JoinColumn(name="categoriaId"), inverseJoinColumns = @JoinColumn(name="misionId"))
+  @OrderColumn(name = "posicion")
   private List<Mision> misiones = new ArrayList<>();
+
+  public Categoria(String nombre, Categoria siguienteCategoria, List<Mision> misiones) {
+    this.nombre = nombre;
+    this.siguienteCategoria = siguienteCategoria;
+    this.misiones = misiones;
+  }
 
   public Mision obtenerPrimeraMision() {
     if (misiones != null && !misiones.isEmpty()) return misiones.getFirst();

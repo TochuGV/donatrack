@@ -39,6 +39,8 @@ entity CategoriaCompletada {
 entity MisionPorCategoria {
 	* misionId : BIGINT <<PK, FK>>
 	* categoriaId : BIGINT <<PK, FK>>
+	--
+	posicion : INTEGER
 }
 
 entity Mision {
