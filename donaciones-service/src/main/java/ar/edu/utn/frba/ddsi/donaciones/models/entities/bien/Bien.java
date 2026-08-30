@@ -38,7 +38,7 @@ public class Bien {
   @JoinColumn(name="subcategoriaId")
   private Subcategoria subcategoria;
 
-  @Column(name = "nombre", columnDefinition = "TEXT", nullable = false)
+  @Column(name = "descripcion", columnDefinition = "TEXT", nullable = false)
   private String descripcion;
 
   @Embedded

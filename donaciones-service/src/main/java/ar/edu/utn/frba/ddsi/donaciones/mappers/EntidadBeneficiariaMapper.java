@@ -48,6 +48,7 @@ public class EntidadBeneficiariaMapper {
   public Representante toEntity(RepresentanteDTO request) {
     MedioContacto medioContacto = this.toEntity(request.medioDeContacto());
     return new Representante(
+        null,
         request.nombre(),
         request.apellido(),
         medioContacto

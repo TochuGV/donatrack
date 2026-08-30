@@ -3,8 +3,22 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.Documento;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.ArrayList;
@@ -13,17 +27,38 @@ import java.util.List;
 
 @Getter
 @Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Entity
+@Table(name = "PersonaJuridica")
 public class PersonaJuridica {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
+
+  @Column(name = "razonSocial", columnDefinition = "VARCHAR(50)", nullable = false)
   private String razonSocial;
+
+  @Embedded
   private Documento documento;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "tipoPersonaJuridica", columnDefinition = "VARCHAR(14)",nullable = false)
   private TipoPersonaJuridica tipo;
+
+  @Embedded
   private Rubro rubro;
+
+
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
+  @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  @JoinColumn(name="personaJuridicaId")
   private final List<MedioContacto> mediosContacto = new ArrayList<>();
+
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
+  @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  @JoinColumn(name="personaJuridicaId")
   private final List<Representante> representantes = new ArrayList<>();
 
   public PersonaJuridica(String razonSocial, Documento documento, TipoPersonaJuridica tipo, Rubro rubro, List<MedioContacto> mediosContacto, List<Representante> representantes) {

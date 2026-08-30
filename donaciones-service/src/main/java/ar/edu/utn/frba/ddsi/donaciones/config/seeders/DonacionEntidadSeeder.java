@@ -132,12 +132,9 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
 
     Direccion direccion = new Direccion(ubicacion, "Medrano", 951, "CABA", "Buenos Aires", "Argentina");
 
-    MedioContacto medioRep = new MedioContacto();
-    medioRep.setValor("walterhugoelperro@gmail.com");
-    medioRep.setTipo(TipoMedioContacto.CORREO);
-    medioRep.setEsPreferido(true);
+    MedioContacto medioRep = new MedioContacto(null, "walterhugoelperro@gmail.com", TipoMedioContacto.CORREO, true);
 
-    Representante representante = new Representante("Ivan", "Ales", medioRep);
+    Representante representante = new Representante(null,"Ivan", "Ales", medioRep);
 
     return new EntidadBeneficiaria(
         "Comedor Los Piletones",
@@ -148,17 +145,14 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
   }
 
   private PersonaHumana crearPersonaHumana() {
-    Documento dni = new Documento();
-    dni.setTipo(TipoDocumento.DNI);
-    dni.setValor("35123456");
+    Documento dni = new Documento(TipoDocumento.DNI, "35123456");
+    //dni.setTipo(TipoDocumento.DNI);
+    //dni.setValor("35123456");
     Ubicacion ubicacion = new Ubicacion(-34.5986, -58.4201);
     Direccion direccionDonante = new Direccion(ubicacion,"Av. Corrientes", 1234, "CABA", "Buenos Aires", "Argentina");
 
 
-    MedioContacto emailContacto = new MedioContacto();
-    emailContacto.setValor("juan.perez@gmail.com");
-    emailContacto.setTipo(TipoMedioContacto.CORREO);
-    emailContacto.setEsPreferido(true);
+    MedioContacto emailContacto = new MedioContacto(null, "juan.perez@gmail.com", TipoMedioContacto.CORREO, true);
 
     return new PersonaHumana(
         "Juan",
