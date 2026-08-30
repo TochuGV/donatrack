@@ -1,13 +1,19 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities.regla;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
 import java.time.chrono.ChronoLocalDate;
 
+@Entity
+@DiscriminatorValue("RACHA")
 public class ReglaRacha extends Regla {
+  @Column(name = "ultimaFechaDonacion")
   private LocalDate ultimaFechaDonacion;
 
   @Override

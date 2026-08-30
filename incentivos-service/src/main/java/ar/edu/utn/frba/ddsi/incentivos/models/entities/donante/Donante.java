@@ -40,8 +40,7 @@ public class Donante {
   @JoinColumn(name = "categoriaActualId")
   private Categoria categoriaActual;
 
-  @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-  @JoinColumn(name = "progresoId")
+  @Embedded
   private Progreso progresoActual;
 
   @Getter(AccessLevel.NONE)
@@ -74,7 +73,8 @@ public class Donante {
     MisionCompletada misionCompletada = new MisionCompletada(mision,
         LocalDate.now(),
         new InsigniaObtenida(mision.getInsignia()),
-        this.misionesCompletadas.toArray().length + 1);
+        this.misionesCompletadas.toArray().length + 1,
+            this);
 
     this.misionesCompletadas.add(misionCompletada);
 
@@ -93,7 +93,7 @@ public class Donante {
       this.categoriaActual = categoriaActual.getSiguienteCategoria();
       this.progresoActual = new Progreso(categoriaActual.obtenerPrimeraMision());
     } else {
-      this.progresoActual = null;
+      this.progresoActual = new Progreso(null);
     }
   }
 

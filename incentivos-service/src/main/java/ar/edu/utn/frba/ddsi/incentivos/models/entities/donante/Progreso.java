@@ -11,19 +11,14 @@ import java.math.RoundingMode;
 
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Entity
-@Table(name = "Progreso")
+@Embeddable
 public class Progreso {
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
-
   @Setter
   @Column(name = "cantidadActual", nullable = false)
   private Integer cantidadActual;
 
   @ManyToOne
-  @JoinColumn(name = "misionAsociadaId", nullable = false)
+  @JoinColumn(name = "misionAsociadaId")
   private Mision misionAsociada;
 
   public Progreso(Mision misionAsociada) {
