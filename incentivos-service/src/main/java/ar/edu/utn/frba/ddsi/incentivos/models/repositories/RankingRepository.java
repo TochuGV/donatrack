@@ -1,9 +1,7 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.repositories;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual;
-import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface RankingRepository {
-  void save(RankingMensual rankingMensual);
-  List<RankingMensual> findAll();
+public interface RankingRepository extends JpaRepository<RankingMensual, Long> {
 }
