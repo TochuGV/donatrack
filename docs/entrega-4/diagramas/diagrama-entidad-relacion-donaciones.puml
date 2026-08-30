@@ -48,8 +48,7 @@ entity Representante {
     --
     nombre : VARCHAR(50)
     apellido : VARCHAR(50)
-    tipoMedioContacto : VARCHAR(10)
-    valorMedioContacto : VARCHAR(50)
+    # medioContactoId : BIGINT <<FK>>
     # personaJuridicaId : BIGINT <<FK>> <<NULL>>
     # entidadBeneficiariaId : BIGINT <<FK>> <<NULL>>
 }
@@ -190,5 +189,5 @@ CandidatosAsignacionDonacion ||-||DonacionSegmentada
 CandidatosAsignacionDonacion ||--|{ Ranking
 Ranking ||--|{ PuntuacionNecesidad
 PuntuacionNecesidad }o--|| Necesidad
-
+Representante |o-|| MedioContacto
 @enduml
