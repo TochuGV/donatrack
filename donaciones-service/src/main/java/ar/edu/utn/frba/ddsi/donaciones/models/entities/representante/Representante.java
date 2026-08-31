@@ -1,15 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.representante;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
-import jakarta.persistence.Column;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -32,7 +24,7 @@ public class Representante {
   @Column(name = "apellido", columnDefinition = "VARCHAR(50)", nullable = false)
   private String apellido;
 
-  @OneToOne
+  @OneToOne(cascade = CascadeType.ALL)
   @JoinColumn(name = "medioContactoId")
   private MedioContacto medioContacto;
 }

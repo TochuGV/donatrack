@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @Setter
 @Entity
 @AllArgsConstructor
-@Table(name = "LoteDeDonacion")
+@Table(name = "RegistroEstadoDonacion")
 public class RegistroEstadoDonacion {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -23,7 +23,7 @@ public class RegistroEstadoDonacion {
   @Column(name = "fechaDeRegistro", columnDefinition = "DATE", nullable = false)
   private LocalDateTime fechaDeRegistro;
 
-  @Column(name = "fechaDeFinalizacion", columnDefinition = "DATE", nullable = false)
+  @Column(name = "fechaDeFinalizacion", columnDefinition = "DATE")
   private LocalDateTime fechaDeFinalizacion;
 
   @Column(name = "motivo", columnDefinition = "TEXT", nullable = false)

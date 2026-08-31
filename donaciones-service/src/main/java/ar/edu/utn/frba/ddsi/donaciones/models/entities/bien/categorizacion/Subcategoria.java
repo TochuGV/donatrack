@@ -35,8 +35,8 @@ public class Subcategoria {
   private Categoria categoria;
 
   @Enumerated(EnumType.STRING)
-  @Column(name = "unidadDePeso", columnDefinition = "VARCHAR(6)",nullable = false)
-  private Unidad unidadDePeso; //para saber si el peso se mide con gramos o litros
+  @Column(name = "unidadDePeso", columnDefinition = "VARCHAR(25)", nullable = false)
+  private Unidad unidadDePeso;
 
   public Subcategoria(String nombre, Categoria categoria, Unidad unidadDePeso) {
     this.nombre = nombre;

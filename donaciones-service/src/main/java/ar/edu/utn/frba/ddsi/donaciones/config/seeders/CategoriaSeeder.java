@@ -6,7 +6,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.TipoD
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.CategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIdSecuencial;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -19,8 +18,6 @@ import java.util.List;
 public class CategoriaSeeder implements ApplicationRunner {
   private final CategoriaRepository categoriaRepository;
   private final SubcategoriaRepository subcategoriaRepository;
-  private final GeneradorIdSecuencial generadorCategorias = new GeneradorIdSecuencial();
-  private final GeneradorIdSecuencial generadorSubcategorias = new GeneradorIdSecuencial();
 
   public CategoriaSeeder(CategoriaRepository categoriaRepository,
                          SubcategoriaRepository subcategoriaRepository) {
@@ -30,7 +27,6 @@ public class CategoriaSeeder implements ApplicationRunner {
 
   @Override
   public void run(ApplicationArguments args) {
-    //if (categoriaRepository.contarCategorias() > 0) return;
     cargarCategorias();
   }
 
@@ -150,10 +146,14 @@ public class CategoriaSeeder implements ApplicationRunner {
 
   private void crearCategoria(String nombre, TipoDeProducto tipo,
                               List<SubcategoriaData> nombreSubcategorias) {
+
+    // 1. Instanciamos la categoría
     Categoria categoria = new Categoria(nombre, tipo);
-    categoria.setId(generadorCategorias.siguiente());
+
+    // 2. La guardamos (Hibernate le asignará el ID autoincremental automáticamente en MySQL)
     categoriaRepository.save(categoria);
 
+    // 3. Iteramos y guardamos las subcategorías vinculadas a esa categoría ya persistida
     nombreSubcategorias.forEach(subcategoriaData -> {
       Subcategoria sub = new Subcategoria(subcategoriaData.nombre(), categoria, subcategoriaData.unidadDeMedida());
       subcategoriaRepository.save(sub);

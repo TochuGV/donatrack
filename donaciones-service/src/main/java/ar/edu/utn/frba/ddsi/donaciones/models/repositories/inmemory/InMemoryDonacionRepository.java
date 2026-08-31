@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.donaciones.models.repositories.inmemory;
+/*package ar.edu.utn.frba.ddsi.donaciones.models.repositories.inmemory;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
@@ -120,4 +120,4 @@ public class InMemoryDonacionRepository implements DonacionRepository {
     List<DonacionSegmentada> donaciones = this.getAllFiltered(filtroEntidad);
     return donaciones.size();
   }
-}
+}*/

@@ -15,7 +15,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "LoteDeDonacion")
+@Table(name = "EntidadBeneficiaria")
 public class EntidadBeneficiaria {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,7 +32,7 @@ public class EntidadBeneficiaria {
 
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
-  @OneToMany
+  @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
   @JoinColumn(name = "entidadBeneficiariaId", referencedColumnName = "id")
   private List<Representante> representantes = new ArrayList<>();
 

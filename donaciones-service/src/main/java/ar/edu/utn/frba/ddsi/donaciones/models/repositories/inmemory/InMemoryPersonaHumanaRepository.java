@@ -1,3 +1,4 @@
+/*
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories.inmemory;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
@@ -60,4 +61,4 @@ public class InMemoryPersonaHumanaRepository implements PersonaHumanaRepository 
   public void delete(PersonaHumana donante) {
     donantes.removeIf(c -> c.getId().equals(donante.getId()));
   }
-}
+}*/

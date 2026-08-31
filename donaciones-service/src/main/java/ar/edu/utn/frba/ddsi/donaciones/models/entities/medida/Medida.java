@@ -20,6 +20,6 @@ public class Medida {
   @Column(name="valorMedida",  columnDefinition = "FLOAT")
   private Double valor;
   @Enumerated(EnumType.STRING)
-  @Column(name = "unidad", columnDefinition = "VARCHAR(6)",nullable = false)
+  @Column(name = "unidad", columnDefinition = "VARCHAR(25)",nullable = false)
   private Unidad unidad;
 }

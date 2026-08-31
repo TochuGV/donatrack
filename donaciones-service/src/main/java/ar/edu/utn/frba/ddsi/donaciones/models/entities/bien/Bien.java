@@ -57,28 +57,28 @@ public class Bien {
   @Embedded
   @AttributeOverrides({
       @AttributeOverride(name = "valor", column = @Column(name = "largoValor", columnDefinition = "FLOAT")),
-      @AttributeOverride(name = "unidad", column = @Column(name = "largoUnidad", columnDefinition = "VARCHAR(10)"))
+      @AttributeOverride(name = "unidad", column = @Column(name = "largoUnidad", columnDefinition = "VARCHAR(25)"))
   })
   private Medida largo;
 
   @Embedded
   @AttributeOverrides({
       @AttributeOverride(name = "valor", column = @Column(name = "anchoValor", columnDefinition = "FLOAT")),
-      @AttributeOverride(name = "unidad", column = @Column(name = "anchoUnidad", columnDefinition = "VARCHAR(10)"))
+      @AttributeOverride(name = "unidad", column = @Column(name = "anchoUnidad", columnDefinition = "VARCHAR(25)"))
   })
   private Medida ancho;
 
   @Embedded
   @AttributeOverrides({
       @AttributeOverride(name = "valor", column = @Column(name = "alturaValor", columnDefinition = "FLOAT")),
-      @AttributeOverride(name = "unidad", column = @Column(name = "alturaUnidad", columnDefinition = "VARCHAR(10)"))
+      @AttributeOverride(name = "unidad", column = @Column(name = "alturaUnidad", columnDefinition = "VARCHAR(25)"))
   })
   private Medida altura;
 
   @Embedded
   @AttributeOverrides({
       @AttributeOverride(name = "valor", column = @Column(name = "pesoValor", columnDefinition = "FLOAT")),
-      @AttributeOverride(name = "unidad", column = @Column(name = "pesoUnidad", columnDefinition = "VARCHAR(10)"))
+      @AttributeOverride(name = "unidad", column = @Column(name = "pesoUnidad", columnDefinition = "VARCHAR(25)"))
   })
   private Medida peso;
 

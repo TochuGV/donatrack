@@ -84,7 +84,7 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     );
     necesidadRepository.save(necesidad);
 
-    PersonaHumana donante = crearPersonaHumana();
+    PersonaHumana donante = personaRepository.saveAndFlush(crearPersonaHumana());
     personaRepository.save(donante);
 
 
@@ -110,7 +110,6 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
         new Medida(0.5, Unidad.KILOGRAMOS)
     );
     ItemBien itemSilla = new ItemBien(bienSilla, 2);
-
 
     LoteDeDonacion lote = new LoteDeDonacion(
         donante,
@@ -143,7 +142,6 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
         List.of(representante)
     );
   }
-
   private PersonaHumana crearPersonaHumana() {
     Documento dni = new Documento(TipoDocumento.DNI, "35123456");
     //dni.setTipo(TipoDocumento.DNI);
@@ -164,4 +162,5 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
         List.of(emailContacto)
     );
   }
+
 }

@@ -36,7 +36,7 @@ public class LoteDeDonacion {
   private PersonaHumana donanteHumano;
 
   @ManyToOne
-  @JoinColumn(name = "personaJuridicaId", nullable = false)
+  @JoinColumn(name = "personaJuridicaId")
   private PersonaJuridica donanteJuridico;
 
   @OneToMany(mappedBy = "loteDonacion", fetch = FetchType.LAZY, cascade = CascadeType.ALL)

@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.donaciones.models.repositories.inmemory;
+/*package ar.edu.utn.frba.ddsi.donaciones.models.repositories.inmemory;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
@@ -68,4 +68,4 @@ public class InMemoryNecesidadRepository implements NecesidadRepository {
         .filter(n -> filtros.getEntidadId() == null || n.getEntidadBeneficiaria().getId().equals(filtros.getEntidadId()))
         .toList();
   }
-}
+}*/

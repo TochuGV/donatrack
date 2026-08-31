@@ -62,7 +62,8 @@ public class AsignacionServiceImpl implements AsignacionService {
   @Override
   public void cargarRankings() {
     List<CandidatosAsignacionDonacion> rankingsDelDia = this.generarRankings();
-    this.asignacionRepository.saveAll(rankingsDelDia);
+    asignacionRepository.deleteAll();
+    asignacionRepository.saveAll(rankingsDelDia);
   }
 
   @Override
@@ -238,7 +239,7 @@ public class AsignacionServiceImpl implements AsignacionService {
       this.donacionesEventPublisher.publicarNotificacionDonacionAsignada(donante, necesidad);
     }
 
-    this.asignacionRepository.deleteByIdDonacion(idDonacion);
+    this.asignacionRepository.deleteByDonacion_Id(idDonacion);
   }
 }
 

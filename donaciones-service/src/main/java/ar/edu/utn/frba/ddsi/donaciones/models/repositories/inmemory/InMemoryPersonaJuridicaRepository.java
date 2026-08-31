@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.donaciones.models.repositories.inmemory;
+/*package ar.edu.utn.frba.ddsi.donaciones.models.repositories.inmemory;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.TipoDocumento;
@@ -60,4 +60,4 @@ public class InMemoryPersonaJuridicaRepository implements PersonaJuridicaReposit
   public void delete(PersonaJuridica donante) {
     donantes.removeIf(c -> c.getId().equals(donante.getId()));
   }
-}
+}*/

@@ -9,7 +9,7 @@ import java.util.Objects;
 @Getter
 @Setter
 @Entity
-@Table(name = "LoteDeDonacion")
+@Table(name = "PuntuacionNecesidad")
 public class PuntuacionNecesidad {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -20,7 +20,7 @@ public class PuntuacionNecesidad {
   private Necesidad necesidad;
 
   @Column(name = "puntaje", columnDefinition = "FLOAT", nullable = false)
-  private Double puntaje;
+  private Double puntaje = 0d;
 
   public PuntuacionNecesidad(
       Necesidad necesidad,

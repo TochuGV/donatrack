@@ -42,7 +42,7 @@ public class DonacionSegmentada {
   @JoinColumn(name = "necesidadId")
   private Necesidad necesidadAsignada;
 
-  @OneToMany
+  @OneToMany(cascade = CascadeType.ALL)
   @JoinColumn(name="donacionSegmentadaId", referencedColumnName = "id")
   private List<RegistroEstadoDonacion> historialEstadosDonacion;
 
