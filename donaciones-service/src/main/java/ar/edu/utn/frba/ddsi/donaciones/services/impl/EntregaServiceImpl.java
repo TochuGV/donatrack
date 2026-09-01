@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conEstadoActual;
+
 import ar.edu.utn.frba.ddsi.donaciones.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntregaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
@@ -11,6 +13,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntregaService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import java.util.List;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -25,9 +28,11 @@ public class EntregaServiceImpl implements EntregaService {
 
   @Override
   public List<EntregaResponse> obtenerEntregasDelDia(){
-    FiltrosDonacion filtro = new FiltrosDonacion();
-    filtro.setEstadoDonacion(EstadoDonacion.ASIGNACION_REALIZADA);
-    List<DonacionSegmentada> donaciones = this.donacionRepository.getAllFiltered(filtro);
+    FiltrosDonacion filtroPorEstadoDeposito = new FiltrosDonacion();
+    filtroPorEstadoDeposito.setEstadoDonacion(EstadoDonacion.ASIGNACION_REALIZADA);
+    Specification<DonacionSegmentada> spec = Specification
+        .where(conEstadoActual(filtroPorEstadoDeposito.getEstadoDonacion()));
+    List<DonacionSegmentada> donaciones = donacionRepository.findAll(spec);
     return donaciones.stream().map(donacion -> this.mapper.toResponse(donacion, this.obtenerContactoDonante(donacion))).toList();
   }
 

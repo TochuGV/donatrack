@@ -1,6 +1,14 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conEntidad;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conEstadoActual;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conIdDonante;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conNecesidad;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conSubcategoria;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaDesde;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaHasta;
+
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.AsignacionMapper;
@@ -29,6 +37,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 
 
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
@@ -70,7 +79,9 @@ public class AsignacionServiceImpl implements AsignacionService {
   public List<CandidatosAsignacionDonacion> generarRankings() {
     FiltrosDonacion filtroPorEstadoDeposito = new FiltrosDonacion();
     filtroPorEstadoDeposito.setEstadoDonacion(EstadoDonacion.EN_DEPOSITO);
-    List<DonacionSegmentada> donacionesEnDeposito = donacionRepository.getAllFiltered(filtroPorEstadoDeposito);
+    Specification<DonacionSegmentada> spec = Specification
+        .where(conEstadoActual(filtroPorEstadoDeposito.getEstadoDonacion()));
+    List<DonacionSegmentada> donacionesEnDeposito = donacionRepository.findAll(spec);
 
     // CONSEGUIMOS TODAS LAS NECESIDADES ASOCIADAS A NECESIDADES PENDIENTES Y LUEGO CONSEGUIMOS LAS DONACIONES QUE RECIBIERON EN EL ULTIMO TRIMESTRE
     // Esto lo tenemos que hacer aparte porque agrupamos necesidades por subcategoria, y tenemos que tener una referencia a las entregas trimestrales
@@ -189,11 +200,27 @@ public class AsignacionServiceImpl implements AsignacionService {
 
   private Integer contarDonacionesUltimoTrimestre(EntidadBeneficiaria entidad) {
     LocalDate trimestre = LocalDate.now().minusMonths(3);
-    return this.donacionRepository.contarDonacionesSegun(entidad.getId(), null, EstadoDonacion.ENTREGADA, trimestre);
+    //return this.donacionRepository.contarDonacionesSegun(entidad.getId(), null, EstadoDonacion.ENTREGADA, trimestre);
+    FiltrosDonacion filtroEntidad = new FiltrosDonacion();
+    filtroEntidad.setEstadoDonacion(EstadoDonacion.ENTREGADA);
+    filtroEntidad.setDesde(trimestre);
+    Specification<DonacionSegmentada> spec = Specification
+        .where(conEstadoActual(filtroEntidad.getEstadoDonacion()))
+        .and(creadaDesde(filtroEntidad.getDesde().atStartOfDay()));
+    return donacionRepository.findAll(spec).size();
+
   }
 
   private Integer contarDonacionesAsociadasANecesidad(Necesidad necesidad) {
-    return this.donacionRepository.cantidadDeBienesAsignadosANecesidad(necesidad.getId());
+    //return this.donacionRepository.cantidadDeBienesAsignadosANecesidad(necesidad.getId());
+    FiltrosDonacion filtroNecesidad = new FiltrosDonacion();
+    filtroNecesidad.setIdNecesidad(necesidad.getId());
+    Specification<DonacionSegmentada> spec = Specification
+        .where(conNecesidad(filtroNecesidad.getIdNecesidad()));
+    return this.donacionRepository.findAll(spec)
+        .stream()
+        .mapToInt(DonacionSegmentada::obtenerCantidadTotal)
+        .sum();
   }
 
   private Map<Long, Integer> obtenerEntregasTrimestrales(List<Necesidad> necesidadesPendientes) {

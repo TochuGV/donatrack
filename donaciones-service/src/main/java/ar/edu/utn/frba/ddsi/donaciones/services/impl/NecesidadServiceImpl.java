@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.*;
+
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequestDTO;
@@ -7,6 +9,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.NecesidadMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
@@ -14,11 +17,13 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRe
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
+import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -113,7 +118,15 @@ public class NecesidadServiceImpl implements NecesidadService {
   }
 
   private Integer contarDonacionesAsociadasANecesidad(Necesidad necesidad) {
-    return this.donacionRepository.cantidadDeBienesAsignadosANecesidad(necesidad.getId());
+    //return this.donacionRepository.cantidadDeBienesAsignadosANecesidad(necesidad.getId());
+    FiltrosDonacion filtroNecesidad = new FiltrosDonacion();
+    filtroNecesidad.setIdNecesidad(necesidad.getId());
+    Specification<DonacionSegmentada> spec = Specification
+        .where(conNecesidad(filtroNecesidad.getIdNecesidad()));
+    return this.donacionRepository.findAll(spec)
+        .stream()
+        .mapToInt(DonacionSegmentada::obtenerCantidadTotal)
+        .sum();
   }
 
   private void validateCreateRequest(NecesidadCreateRequestDTO request) {

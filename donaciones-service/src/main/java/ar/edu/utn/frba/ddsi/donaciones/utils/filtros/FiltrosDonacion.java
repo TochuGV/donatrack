@@ -16,15 +16,17 @@ import lombok.Setter;
 @Getter
 @NoArgsConstructor
 public class FiltrosDonacion {
-  private Long idDonante;
+  private Long idDonanteHumano;
+  private Long idDonanteJuridico;
   private EstadoDonacion estadoDonacion;
   private Long idSubcategoria;
   private Long idNecesidad;
   private Long idEntidad;
   private LocalDate desde;
   private LocalDate hasta;
-  public FiltrosDonacion(Long idDonante, EstadoDonacion estadoDonacion, Long idSubcategoria, Long idNecesidad, Long idEntidad, LocalDate desde, LocalDate hasta) {
-    this.idDonante = idDonante;
+  public FiltrosDonacion(Long idDonanteHumano, Long idDonanteJuridico, EstadoDonacion estadoDonacion, Long idSubcategoria, Long idNecesidad, Long idEntidad, LocalDate desde, LocalDate hasta) {
+    this.idDonanteHumano = idDonanteHumano;
+    this.idDonanteJuridico = idDonanteJuridico;
     this.estadoDonacion = estadoDonacion;
     this.idSubcategoria = idSubcategoria;
     this.idNecesidad = idNecesidad;
