@@ -1,16 +1,22 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.conEntidad;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.conFechaFinalizacion;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.esRecurrente;
+
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiariaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -73,15 +79,18 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
 
   public void delete(Long id) {
     EntidadBeneficiaria entidad = this.buscarPorId(id);
-    this.necesidadRepository.deleteByEntidadBeneficiaria(entidad);
+
+    this.necesidadRepository.deleteByEntidadBeneficiaria_Id(id);
     this.entidadBeneficiariaRepository.delete(entidad);
   }
 
   @Override
   public List<NecesidadEntidadResponseDTO> findNecesidadesByEntidadId(Long id) {
-    this.buscarPorId(id);
+    //this.buscarPorId(id);
     FiltrosNecesidades filtros = new FiltrosNecesidades(null, null, null, null, null, id);
-    return this.necesidadRepository.getAllFiltered(filtros).stream().map(this.mapper::toResponse).toList();
+    Specification<Necesidad> spec = Specification
+        .where(conEntidad(filtros.getEntidadId()));
+    return this.necesidadRepository.findAll(spec).stream().map(this.mapper::toResponse).toList();
   }
 
   private EntidadBeneficiaria buscarPorId(Long id) {

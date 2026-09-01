@@ -68,11 +68,12 @@ public class EntidadBeneficiariaMapper {
   }
 
   public NecesidadEntidadResponseDTO toResponse(Necesidad necesidad) {
+    String periodo = necesidad.getPeriodo() != null ? necesidad.getPeriodo().toString() :  null;
     return new NecesidadEntidadResponseDTO(
         necesidad.getCantidadObjetivo(),
         toResponse(necesidad.getSubcategoria()),
         necesidad.getDescripcion(),
-        necesidad.getPeriodo().toString()
+        periodo
     );
   }
 

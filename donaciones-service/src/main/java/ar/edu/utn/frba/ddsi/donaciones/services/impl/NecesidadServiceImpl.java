@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.*;
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.*;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequestDTO;
@@ -95,7 +96,13 @@ public class NecesidadServiceImpl implements NecesidadService {
   @Override
   public void evaluacionDiariaNecesidadesVencidas() {
     FiltrosNecesidades filtros = new FiltrosNecesidades(null, null, true, true, LocalDate.now().minusDays(1), null);
-    List<Necesidad> necesidades = this.necesidadRepository.getAllFiltered(filtros);
+    Specification<Necesidad> spec = Specification
+        .where(conFechaFinalizacion(filtros.getFechaFinalizacion()))
+        .and(esRecurrente(filtros.getEsRecurrente()));
+    List<Necesidad> necesidades = this.necesidadRepository.findAll(spec)
+        .stream()
+        .filter(n -> n.estaVencida().equals(true))
+        .toList();
     for (Necesidad necesidad : necesidades)
       this.necesidadRepository.save(
           new Necesidad(

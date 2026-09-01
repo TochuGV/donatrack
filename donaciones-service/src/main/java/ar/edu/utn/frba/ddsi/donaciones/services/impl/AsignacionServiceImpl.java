@@ -147,7 +147,8 @@ public class AsignacionServiceImpl implements AsignacionService {
   }
 
   private List<Necesidad> obtenerNecesidadesActivas(Map<Long, Integer> progresoNecesidades) {
-    return this.necesidadRepository.getAllFiltered(new FiltrosNecesidades(false, progresoNecesidades, null, null, null, null));
+
+    return this.necesidadRepository.getNecesidadesActivas(new FiltrosNecesidades(false, progresoNecesidades, null, null, null, null));
   }
 
   private List<Ranking> combinarRankings(DonacionSegmentada donacion, List<Ranking> rankings) {

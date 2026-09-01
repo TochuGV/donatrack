@@ -1,0 +1,30 @@
+package ar.edu.utn.frba.ddsi.donaciones.utils.filtros;
+
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
+import org.springframework.data.jpa.domain.Specification;
+import java.time.LocalDate;
+
+public class NecesidadEspecificaciones {
+
+  public static Specification<Necesidad> esRecurrente(Boolean recurrente) {
+    return (root, query, cb) -> recurrente == null ?
+        cb.conjunction() :
+        cb.equal(root.get("esRecurrente"), recurrente); // Asumiendo que es un campo booleano
+  }
+
+  public static Specification<Necesidad> conFechaFinalizacion(LocalDate fecha) {
+    return (root, query, cb) -> fecha == null ?
+        cb.conjunction() :
+        cb.equal(root.get("fechaFinal"), fecha);
+  }
+
+  public static Specification<Necesidad> noVencio() {
+    return (root, query, cb) -> cb.isNull(root.get("fechaFinal"));
+  }
+
+  public static Specification<Necesidad> conEntidad(Long entidadId) {
+    return (root, query, cb) -> entidadId == null ?
+        cb.conjunction() :
+        cb.equal(root.get("entidadBeneficiaria").get("id"), entidadId);
+  }
+}
