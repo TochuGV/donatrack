@@ -107,14 +107,14 @@ public class LogisticaEventMapper {
 
   private CamionEvent toEvent(Camion camion) {
     return new CamionEvent(
-      camion.getId(),
+      camion.getId().toHexString(),
       camion.getPatente()
     );
   }
 
   private EntregaEvent toEvent(Entrega entrega) {
     return new EntregaEvent(
-      entrega.getId(),
+      entrega.getId().toHexString(),
       toEvent(entrega.getDestino())
     );
   }

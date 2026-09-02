@@ -23,6 +23,8 @@ public class MorphiaRutaRepository implements RutaRepository {
 
   @Override
   public Optional<Ruta> findById(String id) {
+    if (isInvalidId(id)) return Optional.empty();
+
     return Optional.ofNullable(
       this.datastore.find(Ruta.class).filter(Filters.eq("_id", new ObjectId(id))).first()
     );
@@ -30,6 +32,8 @@ public class MorphiaRutaRepository implements RutaRepository {
 
   @Override
   public Optional<Ruta> findByEntregaId(String id) {
+    if (isInvalidId(id)) return Optional.empty();
+
     return Optional.ofNullable(
       this.datastore.find(Ruta.class).filter(Filters.eq("paradas.entregaAsociada", new ObjectId(id))).first()
     );
@@ -37,6 +41,8 @@ public class MorphiaRutaRepository implements RutaRepository {
 
   @Override
   public Optional<Ruta> findByCamionId(String id) {
+    if (isInvalidId(id)) return Optional.empty();
+
     return Optional.ofNullable(
       this.datastore.find(Ruta.class).filter(Filters.eq("camionAsociado", new ObjectId(id))).first()
     );
@@ -46,5 +52,9 @@ public class MorphiaRutaRepository implements RutaRepository {
   public Ruta save(Ruta ruta) {
     this.datastore.save(ruta);
     return ruta;
+  }
+
+  private boolean isInvalidId(String id) {
+    return id == null || !ObjectId.isValid(id);
   }
 }

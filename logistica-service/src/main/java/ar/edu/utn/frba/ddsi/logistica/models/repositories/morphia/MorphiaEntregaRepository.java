@@ -23,6 +23,8 @@ public class MorphiaEntregaRepository implements EntregaRepository {
 
   @Override
   public Optional<Entrega> findById(String id) {
+    if (isInvalidId(id)) return Optional.empty();
+
     return Optional.ofNullable(
       this.datastore.find(Entrega.class).filter(Filters.eq("_id", new ObjectId(id))).first()
     );
@@ -37,5 +39,9 @@ public class MorphiaEntregaRepository implements EntregaRepository {
   @Override
   public void delete(Entrega entrega) {
     this.datastore.delete(entrega);
+  }
+
+  private boolean isInvalidId(String id) {
+    return id == null || !ObjectId.isValid(id);
   }
 }
