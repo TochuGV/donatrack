@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;
 import lombok.RequiredArgsConstructor;
+import org.bson.types.ObjectId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -21,27 +22,23 @@ public class MorphiaRutaRepository implements RutaRepository {
   }
 
   @Override
-  public Optional<Ruta> findById(Long id) {
+  public Optional<Ruta> findById(String id) {
     return Optional.ofNullable(
-      this.datastore.find(Ruta.class).filter(Filters.eq("_id", id)).first()
+      this.datastore.find(Ruta.class).filter(Filters.eq("_id", new ObjectId(id))).first()
     );
   }
 
   @Override
-  public Optional<Ruta> findByEntregaId(Long id) {
+  public Optional<Ruta> findByEntregaId(String id) {
     return Optional.ofNullable(
-      this.datastore.find(Ruta.class)
-        .filter(Filters.eq("paradas.entregaAsociada._id", id))
-        .first()
+      this.datastore.find(Ruta.class).filter(Filters.eq("paradas.entregaAsociada", new ObjectId(id))).first()
     );
   }
 
   @Override
-  public Optional<Ruta> findByCamionId(Long id) {
+  public Optional<Ruta> findByCamionId(String id) {
     return Optional.ofNullable(
-      this.datastore.find(Ruta.class)
-        .filter(Filters.eq("camionAsociado._id", id))
-        .first()
+      this.datastore.find(Ruta.class).filter(Filters.eq("camionAsociado", new ObjectId(id))).first()
     );
   }
 

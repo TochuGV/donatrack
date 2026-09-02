@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.repositories.CamionRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;
 import lombok.RequiredArgsConstructor;
+import org.bson.types.ObjectId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -21,9 +22,9 @@ public class MorphiaCamionRepository implements CamionRepository {
   }
 
   @Override
-  public Optional<Camion> findById(Long id) {
+  public Optional<Camion> findById(String id) {
     return Optional.ofNullable(
-      this.datastore.find(Camion.class).filter(Filters.eq("_id", id)).first()
+      this.datastore.find(Camion.class).filter(Filters.eq("_id", new ObjectId(id))).first()
     );
   }
 

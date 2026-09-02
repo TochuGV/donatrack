@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.repositories.EntregaRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;
 import lombok.RequiredArgsConstructor;
+import org.bson.types.ObjectId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -21,9 +22,9 @@ public class MorphiaEntregaRepository implements EntregaRepository {
   }
 
   @Override
-  public Optional<Entrega> findById(Long id) {
+  public Optional<Entrega> findById(String id) {
     return Optional.ofNullable(
-      this.datastore.find(Entrega.class).filter(Filters.eq("_id", id)).first()
+      this.datastore.find(Entrega.class).filter(Filters.eq("_id", new ObjectId(id))).first()
     );
   }
 
