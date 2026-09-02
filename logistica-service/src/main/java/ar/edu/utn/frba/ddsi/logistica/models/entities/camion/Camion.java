@@ -1,18 +1,26 @@
 package ar.edu.utn.frba.ddsi.logistica.models.entities.camion;
 
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
+import dev.morphia.annotations.Entity;
+import dev.morphia.annotations.Id;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.bson.types.ObjectId;
 
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
-@Setter
+@Entity("camion")
 public class Camion {
-  private Long id;
+  @Id
+  private ObjectId id;
   private String patente;
   private Medida capacidadEnVolumen;
   private Medida altura;
   private Medida capacidadDeCarga;
   private boolean disponible;
+  @Setter
   private Chofer chofer;
 
   public Camion(String patente, Medida capacidadEnVolumen, Medida altura, Medida capacidadDeCarga, Chofer chofer){
