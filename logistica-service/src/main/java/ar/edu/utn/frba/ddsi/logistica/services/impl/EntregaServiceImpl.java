@@ -71,7 +71,6 @@ public class EntregaServiceImpl implements EntregaService {
     }
 
     entregas.forEach(repository::save);
-
     return entregas.stream().map(mapper::toDto).toList();
   }
 
@@ -98,9 +97,7 @@ public class EntregaServiceImpl implements EntregaService {
     Entrega entrega = this.buscarPorId(id);
     EstadoEntrega nuevoEstado = EstadoEntrega.valueOf(request.nuevoEstado());
     entrega.cambiarEstado(nuevoEstado, request.motivo());
-
     this.actualizarEstadoDonacionesEntrega(entrega, nuevoEstado, request.motivo());
-
     return this.mapper.toResponse(this.repository.save(entrega));
   }
 
@@ -116,10 +113,8 @@ public class EntregaServiceImpl implements EntregaService {
     EstadoEntrega nuevoEstado = EstadoEntrega.ASIGNADA;
     String motivo = "La entrega fue asignada a una ruta";
     entrega.cambiarEstado(nuevoEstado, motivo);
-
     this.actualizarEstadoDonacionesEntrega(entrega, nuevoEstado, motivo);
-
-    return entrega;
+    return this.repository.save(entrega);
   }
 
   private void actualizarEstadoDonacionesEntrega(Entrega entrega, EstadoEntrega nuevoEstado, String motivo) {
