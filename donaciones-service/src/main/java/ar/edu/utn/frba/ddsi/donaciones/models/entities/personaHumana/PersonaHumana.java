@@ -44,7 +44,7 @@ public class PersonaHumana {
   @Column(name = "apellido", columnDefinition = "VARCHAR(50)", nullable = false)
   private String apellido;
 
-  @Column(name = "fechaNacimiento", columnDefinition = "DATE", nullable = false)
+  @Column(name = "fechaNacimiento", columnDefinition = "DATE")
   private LocalDate fechaNacimiento;
 
   @Embedded

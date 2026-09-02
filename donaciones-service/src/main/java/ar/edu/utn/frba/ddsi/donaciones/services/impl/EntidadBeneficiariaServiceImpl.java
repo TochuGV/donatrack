@@ -49,9 +49,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   public EntidadBeneficiariaResponseDTO create(EntidadBeneficiariaCreateRequestDTO request) {
     this.validateCreateRequest(request);
     UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
-    if (ubicacionDTO == null) {
+    if (ubicacionDTO == null)
       throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
-    }
     EntidadBeneficiaria entidad = this.mapper.toEntity(request, ubicacionDTO);
     entidadBeneficiariaRepository.save(entidad);
     return this.mapper.toResponse(entidad);

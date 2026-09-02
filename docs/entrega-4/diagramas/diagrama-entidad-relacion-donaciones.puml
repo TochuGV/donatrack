@@ -31,6 +31,13 @@ entity PersonaJuridica {
     tipoPersonaJuridica : VARCHAR(14)
     nombreRubro : VARCHAR(50)
     descripcionRubro : TEXT
+    latitud : FLOAT
+    longitud : FLOAT
+    calle : VARCHAR(50)
+    altura : INTEGER
+    ciudad : VARCHAR(50)
+    provincia : VARCHAR(50)
+    pais : VARCHAR(50)
 }
 
 entity MedioContacto {

@@ -10,6 +10,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,10 +35,12 @@ public class LoteDeDonacion {
 
   @ManyToOne
   @JoinColumn(name = "personaHumanaId")
+  @OnDelete(action = OnDeleteAction.SET_NULL)
   private PersonaHumana donanteHumano;
 
   @ManyToOne
   @JoinColumn(name = "personaJuridicaId")
+  @OnDelete(action = OnDeleteAction.SET_NULL)
   private PersonaJuridica donanteJuridico;
 
   @OneToMany(mappedBy = "loteDonacion", fetch = FetchType.LAZY, cascade = CascadeType.ALL)

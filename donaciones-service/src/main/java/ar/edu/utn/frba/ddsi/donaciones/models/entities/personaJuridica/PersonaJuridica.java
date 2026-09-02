@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.Documento;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
@@ -60,7 +61,10 @@ public class PersonaJuridica {
   @JoinColumn(name="personaJuridicaId")
   private final List<Representante> representantes = new ArrayList<>();
 
-  public PersonaJuridica(String razonSocial, Documento documento, TipoPersonaJuridica tipo, Rubro rubro, List<MedioContacto> mediosContacto, List<Representante> representantes) {
+  @Embedded
+  private Direccion direccion;
+
+  public PersonaJuridica(String razonSocial, Documento documento, TipoPersonaJuridica tipo, Rubro rubro, List<MedioContacto> mediosContacto, List<Representante> representantes, Direccion direccion) {
     if (razonSocial == null || razonSocial.isBlank()) throw new IllegalArgumentException("La razón social es obligatoria.");
     if (documento == null) throw new IllegalArgumentException("El documento es obligatorio.");
     if (tipo == null) throw new IllegalArgumentException("El tipo de persona juridica es obligatorio.");
@@ -72,6 +76,7 @@ public class PersonaJuridica {
     this.documento = documento;
     this.tipo = tipo;
     this.rubro = rubro;
+    this.direccion = direccion;
     mediosContacto.forEach(this::agregarMedioContacto);
     representantes.forEach(this::agregarRepresentante);
 

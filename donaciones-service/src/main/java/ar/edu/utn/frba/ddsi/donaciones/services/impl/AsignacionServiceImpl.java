@@ -8,6 +8,7 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaci
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conSubcategoria;
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaDesde;
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaHasta;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.noVencio;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
@@ -147,8 +148,18 @@ public class AsignacionServiceImpl implements AsignacionService {
   }
 
   private List<Necesidad> obtenerNecesidadesActivas(Map<Long, Integer> progresoNecesidades) {
+    FiltrosNecesidades filtros = (new FiltrosNecesidades(false, progresoNecesidades, null, null, null, null));
+    Specification<Necesidad> spec = Specification.where(noVencio());
 
-    return this.necesidadRepository.getNecesidadesActivas(new FiltrosNecesidades(false, progresoNecesidades, null, null, null, null));
+    List<Necesidad> necesidadesNoVencidas = this.necesidadRepository.findAll(spec);
+    return necesidadesNoVencidas.stream()
+          .filter(n -> {
+            if (filtros.getEstaSatisfecha() == null || filtros.getCantidadesRecibidas() == null)
+              return true;
+            Integer cantidadRecibida = filtros.getCantidadesRecibidas().getOrDefault(n.getId(), 0);
+            return n.estaSatisfecha(cantidadRecibida).equals(filtros.getEstaSatisfecha());
+          })
+          .toList();
   }
 
   private List<Ranking> combinarRankings(DonacionSegmentada donacion, List<Ranking> rankings) {

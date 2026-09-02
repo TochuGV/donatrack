@@ -22,7 +22,7 @@ public class Ranking {
   @Column(name = "origen", columnDefinition = "VARCHAR(25)", nullable = false)
   private String origen;
 
-  @OneToMany
+  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name = "rankingId", referencedColumnName = "id")
   private List<PuntuacionNecesidad> candidatos;
 

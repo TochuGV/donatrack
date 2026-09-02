@@ -70,7 +70,10 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
               nombre,
               apellido,
               documento,
-              contactosHumanos);
+              contactosHumanos,
+              null,
+              null,
+              null);
       this.personaHumanaService.procesarDonanteImportado(humanaCreateDTO);
     } else if (record.get(ColumnasCSV.TIPO_PERSONA).trim().equalsIgnoreCase("JURIDICA")) {
       String razonSocial = record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL);
@@ -84,7 +87,11 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
       PersonaJuridicaCreateRequestDTO juridicaCreateDTO = new PersonaJuridicaCreateRequestDTO(
               razonSocial,
               documento,
-              contactosJuridicos);
+              null,
+              null,
+              contactosJuridicos,
+              null,
+              null);
       this.personaJuridicaService.procesarDonanteImportado(juridicaCreateDTO);
     }
   }

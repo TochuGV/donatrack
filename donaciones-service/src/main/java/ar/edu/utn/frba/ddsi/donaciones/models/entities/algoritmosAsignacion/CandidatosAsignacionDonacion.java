@@ -25,7 +25,7 @@ public class CandidatosAsignacionDonacion {
   @Column(name = "fechaEjecucion", columnDefinition = "DATE", nullable = false)
   private LocalDateTime fechaEjecucion;
 
-  @OneToMany
+  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name = "candidatosAsignacionDonacionId", referencedColumnName = "id")
   private List<Ranking> rankings;
 

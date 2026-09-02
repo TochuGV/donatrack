@@ -11,11 +11,15 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor
 @Embeddable
 public class Ubicacion {
-  @Column(name = "latitud", columnDefinition = "FLOAT", nullable = false)
+  @Column(name = "latitud", columnDefinition = "FLOAT")
   private Double latitud;
-  @Column(name = "longitud", columnDefinition = "FLOAT", nullable = false)
+  @Column(name = "longitud", columnDefinition = "FLOAT")
   private Double longitud;
+
+  public Ubicacion(Double latitud, Double longitud) {
+    this.latitud = latitud;
+    this.longitud = longitud;
+  }
 }

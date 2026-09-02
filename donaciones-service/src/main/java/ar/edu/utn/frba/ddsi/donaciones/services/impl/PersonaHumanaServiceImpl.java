@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponseDTO;
@@ -9,6 +11,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaHumanaMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
@@ -23,11 +26,13 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   private final PersonaHumanaRepository repository;
   private final PersonaHumanaMapper mapper;
   private final IncentivosRestClient client;
+  private final GeoCodingClient clienteUbicacion;
 
-  public PersonaHumanaServiceImpl(PersonaHumanaRepository repository, PersonaHumanaMapper mapper, IncentivosRestClient client) {
+  public PersonaHumanaServiceImpl(PersonaHumanaRepository repository, PersonaHumanaMapper mapper, IncentivosRestClient client, GeoCodingClient clienteUbicacion) {
     this.repository = repository;
     this.mapper = mapper;
     this.client = client;
+    this.clienteUbicacion = clienteUbicacion;
   }
 
   @Override
@@ -43,7 +48,11 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   @Override
   public PersonaHumanaResponseDTO create(PersonaHumanaCreateRequestDTO request) {
     this.validateCreateRequest(request);
-    PersonaHumana persona = this.mapper.toEntity(request);
+    UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
+    if (ubicacionDTO == null) {
+      throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+    }
+    PersonaHumana persona = this.mapper.toEntity(request, ubicacionDTO);
     this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
     PersonaHumanaResponseDTO responseHumana = this.mapper.toResponse(this.repository.save(persona));
     client.enviarDonante(this.mapper.toDTO(persona));

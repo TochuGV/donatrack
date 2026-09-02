@@ -27,4 +27,10 @@ public class Representante {
   @OneToOne(cascade = CascadeType.ALL)
   @JoinColumn(name = "medioContactoId")
   private MedioContacto medioContacto;
+
+  public Representante(String nombre, String apellido, MedioContacto medioContacto){
+    this.nombre = nombre;
+    this.apellido = apellido;
+    this.medioContacto = medioContacto;
+  }
 }

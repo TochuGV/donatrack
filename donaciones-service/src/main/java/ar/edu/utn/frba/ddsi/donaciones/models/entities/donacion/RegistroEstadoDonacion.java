@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@AllArgsConstructor
 @Table(name = "RegistroEstadoDonacion")
 public class RegistroEstadoDonacion {
   @Id

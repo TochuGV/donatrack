@@ -27,6 +27,7 @@ class PersonaJuridica {
     - rubro: Rubro
     - mediosContacto: List<MedioContacto>
     - representantes: List<Representante>
+    - direccion: Direccion
 
     + obtenerMediosContacto(): List<MedioContacto>
     + agregarMedioContacto(medio: MedioContacto): void
@@ -337,6 +338,7 @@ PersonaJuridica --> TipoPersonaJuridica
 PersonaJuridica --> Rubro
 PersonaJuridica --> "*" Representante
 PersonaJuridica --> "*" MedioContacto
+PersonaJuridica --> Direccion
 
 Documento -> TipoDocumento
 MedioContacto -> TipoMedioContacto

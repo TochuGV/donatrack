@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
@@ -48,18 +49,16 @@ public class EntidadBeneficiariaMapper {
   public Representante toEntity(RepresentanteDTO request) {
     MedioContacto medioContacto = this.toEntity(request.medioDeContacto());
     return new Representante(
-        null,
         request.nombre(),
         request.apellido(),
         medioContacto
     );
   }
 
-  private MedioContacto toEntity(MedioContactoEntidadDTO request) {
+  private MedioContacto toEntity(MedioContactoDTO request) {
     return new MedioContacto(
         request.valor(),
-        TipoMedioContacto.valueOf(request.tipo().toUpperCase()),
-        request.esPreferido()
+        TipoMedioContacto.valueOf(request.tipo().toUpperCase())
     );
   }
 
