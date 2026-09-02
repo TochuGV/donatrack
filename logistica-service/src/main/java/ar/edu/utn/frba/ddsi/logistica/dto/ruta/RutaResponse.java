@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record RutaResponse(
-    Long id,
+    String id,
     List<ParadaDTO> paradas,
     List<RegistroEstadoRutaDTO> historialEstadosRuta,
     CamionResponse camionAsociado,

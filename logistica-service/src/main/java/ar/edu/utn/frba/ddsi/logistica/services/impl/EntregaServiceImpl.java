@@ -18,7 +18,6 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
-import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -33,6 +32,7 @@ public class EntregaServiceImpl implements EntregaService {
   private final EntregaMapper mapper;
   private final LogisticaEventPublisher publisher;
   private final RutaRepository rutaRepository;
+
   public EntregaServiceImpl(EntregaRepository repository, DonacionesRestClient client, EntregaMapper mapper, LogisticaEventPublisher publisher, RutaRepository rutaRepository) {
     this.repository = repository;
     this.client = client;
@@ -89,12 +89,12 @@ public class EntregaServiceImpl implements EntregaService {
   }
 
   @Override
-  public EntregaResponse getById(Long id) {
+  public EntregaResponse getById(String id) {
     return this.mapper.toResponse(this.buscarPorId(id));
   }
 
   @Override
-  public EntregaResponse cambiarEstadoEntrega(Long id, CambioEstadoEntregaRequest request) {
+  public EntregaResponse cambiarEstadoEntrega(String id, CambioEstadoEntregaRequest request) {
     Entrega entrega = this.buscarPorId(id);
     EstadoEntrega nuevoEstado = EstadoEntrega.valueOf(request.nuevoEstado());
     entrega.cambiarEstado(nuevoEstado, request.motivo());
@@ -105,13 +105,13 @@ public class EntregaServiceImpl implements EntregaService {
   }
 
   @Override
-  public void delete(Long id) {
+  public void delete(String id) {
     Entrega entregaABorrar = this.buscarPorId(id);
     this.repository.delete(entregaABorrar);
   }
 
   @Override
-  public Entrega asignarEntrega(Long id) {
+  public Entrega asignarEntrega(String id) {
     Entrega entrega = this.buscarPorId(id);
     EstadoEntrega nuevoEstado = EstadoEntrega.ASIGNADA;
     String motivo = "La entrega fue asignada a una ruta";
@@ -128,7 +128,7 @@ public class EntregaServiceImpl implements EntregaService {
     this.client.cambiarEstadoDonaciones(donacionesIds, nuevoEstadoDonacion, motivo);
 
     if (nuevoEstadoDonacion.equals(EstadoEntrega.ENTREGADA.toString())) {
-      Ruta ruta = this.rutaRepository.findByEntregaId(entrega.getId())
+      Ruta ruta = this.rutaRepository.findByEntregaId(entrega.getId().toHexString())
         .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna ruta con la entrega de ID: " + entrega.getId())
       );
       this.publisher.publicarNotificacionEntregaExitosa(entrega, ruta);
@@ -158,9 +158,8 @@ public class EntregaServiceImpl implements EntregaService {
     };
   }
 
-  private Entrega buscarPorId(Long id) {
+  private Entrega buscarPorId(String id) {
     return this.repository.findById(id)
         .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna entrega con el ID: " + id));
   }
-
 }

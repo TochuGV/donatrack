@@ -27,14 +27,6 @@ import java.util.Map;
 
 @Component
 public class EntregaMapper {
-/*
-  public Entrega toEntityEntrega(DonacionEntregaDTO entrega){
-    return new Entrega(this.toEntity(entrega.direccion(),
-        entrega.ubicacion()),
-        new Medida(entrega.peso(), Unidad.GRAMOS),
-        new Medida(entrega.volumen(), Unidad.METROS_CUBICOS));
-  }*/
-
   public EntregaResponse toResponse(Entrega entrega){
     return new EntregaResponse(
         entrega.getId().toString(),

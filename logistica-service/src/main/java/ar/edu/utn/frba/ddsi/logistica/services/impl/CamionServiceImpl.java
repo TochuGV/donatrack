@@ -15,6 +15,7 @@ import java.util.List;
 public class CamionServiceImpl implements CamionService {
   private final CamionRepository repository;
   private final CamionMapper mapper;
+
   public CamionServiceImpl(CamionRepository repository, CamionMapper mapper){
     this.repository = repository;
     this.mapper = mapper;
@@ -26,8 +27,8 @@ public class CamionServiceImpl implements CamionService {
   }
 
   @Override
-  public CamionResponse getById(Long idCamion) {
-    return this.mapper.toResponse(this.buscarPorId(idCamion));
+  public CamionResponse getById(String id) {
+    return this.mapper.toResponse(this.buscarPorId(id));
   }
 
   @Override
@@ -37,20 +38,20 @@ public class CamionServiceImpl implements CamionService {
   }
 
   @Override
-  public CamionResponse actualizarChofer(Long idCamion, CamionUpdateRequest request) {
-    Camion camionAModificar = this.buscarPorId(idCamion);
+  public CamionResponse actualizarChofer(String id, CamionUpdateRequest request) {
+    Camion camionAModificar = this.buscarPorId(id);
     camionAModificar.setChofer(this.mapper.toEntity(request.chofer()));
     this.repository.save(camionAModificar);
     return this.mapper.toResponse(camionAModificar);
   }
 
   @Override
-  public void delete(Long idCamion) {
-    Camion camionABorrar = this.buscarPorId(idCamion);
+  public void delete(String id) {
+    Camion camionABorrar = this.buscarPorId(id);
     this.repository.delete(camionABorrar);
   }
 
-  private Camion buscarPorId(Long id) {
+  private Camion buscarPorId(String id) {
     return this.repository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ningun camion con el ID: " + id));
   }

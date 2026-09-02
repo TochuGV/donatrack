@@ -3,7 +3,7 @@ package ar.edu.utn.frba.ddsi.logistica.dto.camion;
 import ar.edu.utn.frba.ddsi.logistica.dto.medida.MedidaDTO;
 
 public record CamionResponse(
-    Long Id,
+    String id,
     String patente,
     MedidaDTO capacidadEnVolumen,
     MedidaDTO altura,

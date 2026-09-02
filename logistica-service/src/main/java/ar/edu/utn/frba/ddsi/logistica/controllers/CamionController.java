@@ -24,7 +24,7 @@ public class CamionController {
   }
 
   @GetMapping("/{id}")
-  public CamionResponse getById(@PathVariable Long id) {
+  public CamionResponse getById(@PathVariable String id) {
     return this.service.getById(id);
   }
 
@@ -35,14 +35,13 @@ public class CamionController {
   }
 
   @PatchMapping("/{id}")
-  public CamionResponse update(@PathVariable Long id, @Valid @RequestBody CamionUpdateRequest request) {
+  public CamionResponse update(@PathVariable String id, @Valid @RequestBody CamionUpdateRequest request) {
     return this.service.actualizarChofer(id, request);
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void delete(@PathVariable Long id) {
+  public void delete(@PathVariable String id) {
     this.service.delete(id);
   }
-
 }
