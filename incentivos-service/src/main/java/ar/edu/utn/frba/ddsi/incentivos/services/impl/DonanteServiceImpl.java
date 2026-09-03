@@ -36,19 +36,19 @@ public class DonanteServiceImpl implements DonanteService {
   }
 
   @Override
-  public MetricasDonanteResponseDTO findMetricas(Long id) {
-    return this.mapper.toMetricasResponse(this.buscarPorId(id));
+  public MetricasDonanteResponseDTO findMetricas(Long id, TipoDonante tipoDonante) {
+    return this.mapper.toMetricasResponse(this.buscarDonante(id, tipoDonante));
   }
 
   @Override
-  public List<MisionCompletadaResponseDTO> findMisionesCompletadas(Long id) {
-    Donante donante = this.buscarPorId(id);
+  public List<MisionCompletadaResponseDTO> findMisionesCompletadas(Long id, TipoDonante tipoDonante) {
+    Donante donante = this.buscarDonante(id, tipoDonante);
     return donante.obtenerMisionesCompletadas().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
-  public List<InsigniaResponseDTO> findInsignias(Long id) {
-    Donante donante = this.buscarPorId(id);
+  public List<InsigniaResponseDTO> findInsignias(Long id, TipoDonante tipoDonante) {
+    Donante donante = this.buscarDonante(id, tipoDonante);
     return donante.obtenerInsignias().stream().map(this.mapper::toResponse).toList();
   }
 
@@ -59,7 +59,7 @@ public class DonanteServiceImpl implements DonanteService {
   
   @Override
   public void procesarDonacion(Long id, TipoDonante tipoDonante, Donacion donacion){
-    Donante donante = this.buscarPorTipoDonanteYId(id, tipoDonante);
+    Donante donante = this.buscarDonante(id, tipoDonante);
 
     int cantidadMisionesAnteriores = donante.obtenerMisionesCompletadas().size();
     Categoria categoriaAnterior = donante.getCategoriaActual();
@@ -89,13 +89,13 @@ public class DonanteServiceImpl implements DonanteService {
   }
 
   @Override
-  public void actualizarImagenMision(Long id, Integer nroMision, ImagenDTO request) {
-    Donante donante = this.buscarPorId(id);
+  public void actualizarImagenMision(Long id, TipoDonante tipoDonante, Integer nroMision, ImagenDTO request) {
+    Donante donante = this.buscarDonante(id, tipoDonante);
 
     MisionCompletada mision = donante.obtenerMisionesCompletadas().stream()
         .filter(m -> m.getNroMisionCompletada().equals(nroMision))
         .findFirst()
-        .orElseThrow(() -> new RuntimeException("Misión no encontrada"));
+        .orElseThrow(() -> new ResourceNotFoundException("Misión no encontrada"));
 
     InsigniaObtenida insigniaObtenida = mision.getInsigniaObtenida();
     insigniaObtenida.setImagen(new Imagen(request.descripcion(), request.url()));
@@ -116,16 +116,8 @@ public class DonanteServiceImpl implements DonanteService {
     }
   }
 
-  private Donante buscarPorId(Long id) {
-    return this.repository.findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ningún donante con el ID: " + id));
-  }
-
-  private Donante buscarPorTipoDonanteYId(Long id, TipoDonante tipoDonante) {
-    Optional<Donante> donanteExistente = this.repository.findByTipoDonanteYId(id, tipoDonante);
-    if (donanteExistente.isPresent())
-      return donanteExistente.get();
-    else
-      throw new ResourceNotFoundException("No se encontró a ningún donante");
+  private Donante buscarDonante(Long id, TipoDonante tipoDonante) {
+    return this.repository.findByIdAndTipoDonante(id, tipoDonante)
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ningún donante con el ID: " + id + "(" + tipoDonante + ")"));
   }
 }

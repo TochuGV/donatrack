@@ -2,26 +2,27 @@ package ar.edu.utn.frba.ddsi.incentivos.mappers;
 
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.PosicionRankingDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingDTO;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.PosicionRanking;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual;
 import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
 public class RankingMapper {
   public RankingMensual toEntity(RankingDTO rankingDTO) {
-    List<PosicionRanking> posiciones = rankingDTO.posiciones()
-        .stream()
-        .map(this::toEntity)
-        .toList();
-
-    return new RankingMensual(rankingDTO.fecha(), posiciones);
+    return new RankingMensual(rankingDTO.fecha());
   }
 
-  private PosicionRanking toEntity(PosicionRankingDTO posicionDTO) {
-    return new PosicionRanking(posicionDTO.idDonante(),
-        posicionDTO.cantidadMisionesCompletadas(),
-        posicionDTO.posicion());
+  public PosicionRanking toEntity(PosicionRankingDTO posicionDTO, Donante donante, RankingMensual rankingMensual) {
+    return new PosicionRanking(
+            donante,
+            posicionDTO.cantidadMisionesCompletadas(),
+            posicionDTO.posicion(),
+            rankingMensual
+    );
   }
 
   public RankingDTO toResponse(RankingMensual ranking) {
@@ -35,7 +36,8 @@ public class RankingMapper {
 
   private PosicionRankingDTO toResponse(PosicionRanking posicion) {
     return new PosicionRankingDTO(
-        posicion.getIdDonante(),
+        posicion.getDonante().getId(),
+        posicion.getDonante().getTipoDonante(),
         posicion.getCantidadMisionesCompletadas(),
         posicion.getPosicion()
     );
