@@ -6,5 +6,5 @@ import java.time.LocalDateTime;
 public record ParadaDTO(
     Integer numero,
     LocalDateTime horaDeLlegada,
-    EntregaResponse EntregaAsociada
+    EntregaResponse entregaAsociada
 ) {}

@@ -8,10 +8,10 @@ import java.util.List;
 
 public interface DonanteService {
   List<DonanteResponseDTO> getAll();
-  MetricasDonanteResponseDTO findMetricas(Long id);
-  List<MisionCompletadaResponseDTO> findMisionesCompletadas(Long id);
-  List<InsigniaResponseDTO> findInsignias(Long id);
+  MetricasDonanteResponseDTO findMetricas(Long id, TipoDonante tipoDonante);
+  List<MisionCompletadaResponseDTO> findMisionesCompletadas(Long id, TipoDonante tipoDonante);
+  List<InsigniaResponseDTO> findInsignias(Long id, TipoDonante tipoDonante);
   void procesarDonacion(Long id, TipoDonante tipoDonante, Donacion donacion);
   void recibirNuevoDonante(ReferenciaExternaDTO request);
-  void actualizarImagenMision(Long id, Integer nroMision, ImagenDTO request);
+  void actualizarImagenMision(Long id, TipoDonante tipoDonante, Integer nroMision, ImagenDTO request);
 }

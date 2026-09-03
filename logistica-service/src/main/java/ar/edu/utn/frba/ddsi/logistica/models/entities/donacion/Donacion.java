@@ -2,10 +2,15 @@ package ar.edu.utn.frba.ddsi.logistica.models.entities.donacion;
 
 import ar.edu.utn.frba.ddsi.logistica.models.entities.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
+import dev.morphia.annotations.Entity;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
+@Entity
 public class Donacion {
   private Long id;
   private Contacto donante;

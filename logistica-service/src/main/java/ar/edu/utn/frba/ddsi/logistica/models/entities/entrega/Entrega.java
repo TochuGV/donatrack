@@ -4,9 +4,12 @@ import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Direccion;
+import dev.morphia.annotations.Entity;
+import dev.morphia.annotations.Id;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.Setter;
+import lombok.NoArgsConstructor;
+import org.bson.types.ObjectId;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -14,10 +17,12 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
+@Entity("entrega")
 public class Entrega {
-  @Setter
-  private Long id;
+  @Id
+  private ObjectId id;
   private Direccion destino;
   @Getter(AccessLevel.NONE)
   private List<Donacion> donaciones = new ArrayList<>();
@@ -33,6 +38,14 @@ public class Entrega {
     this.historialEstadosEntrega.add(new RegistroEstadoEntrega(EstadoEntrega.PENDIENTE, "Estado inicial"));
   }
 
+  public List<Donacion> obtenerDonaciones() {
+    return Collections.unmodifiableList(this.donaciones);
+  }
+
+  public void agregarDonaciones(Donacion ... donaciones) {
+    this.donaciones.addAll(Arrays.asList(donaciones));
+  }
+
   public List<RegistroEstadoEntrega> obtenerHistorialEstadosEntrega() {
     return Collections.unmodifiableList(this.historialEstadosEntrega);
   }
@@ -42,18 +55,11 @@ public class Entrega {
   }
 
   public void cambiarEstado(EstadoEntrega nuevoEstado, String motivo) {
-    if (!this.estadoActual().getEstadoEntrega().puedeTransicionarA(nuevoEstado))
+    if (!this.estadoActual().getEstadoEntrega().puedeTransicionarA(nuevoEstado)) {
       throw new BusinessException("Transición inválida: No es posible pasar desde " + estadoActual().getEstadoEntrega().name() + " a " + nuevoEstado.name());
+    }
     this.estadoActual().setFechaFin(LocalDateTime.now());
     historialEstadosEntrega.add(new RegistroEstadoEntrega(nuevoEstado, motivo));
-  }
-
-  public List<Donacion> obtenerDonaciones() {
-    return Collections.unmodifiableList(this.donaciones);
-  }
-
-  public void agregarDonaciones(Donacion ... donaciones) {
-    this.donaciones.addAll(Arrays.asList(donaciones));
   }
 }
 

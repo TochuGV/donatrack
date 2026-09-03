@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 public class CamionMapper {
   public CamionResponse toResponse(Camion camion){
     return new CamionResponse(
-        camion.getId(),
+        camion.getId().toHexString(),
         camion.getPatente(),
         this.toDto(camion.getCapacidadDeCarga()),
         this.toDto(camion.getCapacidadDeCarga()),

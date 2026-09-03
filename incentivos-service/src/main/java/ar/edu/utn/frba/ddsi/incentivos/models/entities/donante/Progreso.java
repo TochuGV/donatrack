@@ -1,16 +1,25 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities.donante;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 @Getter
-@Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Embeddable
 public class Progreso {
+  @Setter
+  @Column(name = "cantidadActual", nullable = false)
   private Integer cantidadActual;
-  private final Mision misionAsociada;
+
+  @ManyToOne
+  @JoinColumn(name = "misionAsociadaId")
+  private Mision misionAsociada;
 
   public Progreso(Mision misionAsociada) {
     this.cantidadActual = 0;

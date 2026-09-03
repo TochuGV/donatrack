@@ -4,7 +4,7 @@ import ar.edu.utn.frba.ddsi.logistica.dto.medida.MedidaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.medioContacto.ContactoDTO;
 
 public record DonacionDTO(
-    Long donacionId,
+    Long id,
     ContactoDTO contactoDonante,
     ContactoDTO contactoEntidad,
     MedidaDTO volumen,
