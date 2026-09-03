@@ -31,8 +31,9 @@ public class DonacionMapper {
 
   public DonacionResponse toResponse(DonacionSegmentada donacion) {
     return new DonacionResponse(
-        donacion.getIdDonacion(),
+        donacion.getId(),
         this.toDTO(donacion.getLoteDonacion()),
+        donacion.getSubCategoria().getCategoria().getNombre(),
         donacion.getSubCategoria().getNombre(),
         donacion.obtenerCantidadTotal(),
         donacion.obtenerUnidadDePeso().toString(),
@@ -43,7 +44,7 @@ public class DonacionMapper {
 
   public LoteDeDonacionDTO toDTO(LoteDeDonacion loteDeDonacion) { // No se puede renombrar a 'toResponse'.
     return new LoteDeDonacionDTO(
-        loteDeDonacion.getIdLote(),
+        loteDeDonacion.getId(),
         loteDeDonacion.getDescripcion(),
         loteDeDonacion.getDonanteHumano() != null ? loteDeDonacion.getDonanteHumano().getId() : null,
         loteDeDonacion.getDonanteJuridico() != null ? loteDeDonacion.getDonanteJuridico().getId() : null
@@ -52,7 +53,7 @@ public class DonacionMapper {
 
   public LoteDeDonacionResponse toResponse(LoteDeDonacion loteDeDonacion) {
     return new LoteDeDonacionResponse(
-        loteDeDonacion.getIdLote(),
+        loteDeDonacion.getId(),
         loteDeDonacion.getDescripcion(),
         loteDeDonacion.getDonanteHumano() != null ? loteDeDonacion.getDonanteHumano().getId() : null,
         loteDeDonacion.getDonanteJuridico() != null ? loteDeDonacion.getDonanteJuridico().getId() : null,
@@ -72,7 +73,7 @@ public class DonacionMapper {
     Foto foto = itemRequest.urlFoto() != null
         ? new Foto(itemRequest.urlFoto(), itemRequest.descripcionFoto())
         : null;
-    Medida ancho = new Medida(itemRequest.ancho(), Unidad.CENTIMETROS); //TODO: Verificar si dejamos CENTRIMETROS o cambiar a METROS
+    Medida ancho = new Medida(itemRequest.ancho(), Unidad.CENTIMETROS); //TODO: Verificar si dejamos CENTIMETROS o cambiar a METROS
     Medida largo = new Medida(itemRequest.largo(), Unidad.CENTIMETROS);
     Medida altura = new Medida(itemRequest.altura(), Unidad.CENTIMETROS);
     Medida peso = new Medida(itemRequest.peso(), Unidad.KILOGRAMOS);

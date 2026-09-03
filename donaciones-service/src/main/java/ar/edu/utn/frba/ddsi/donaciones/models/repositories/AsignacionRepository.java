@@ -1,15 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories;
 
-
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.CandidatosAsignacionDonacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-import java.util.List;
 import java.util.Optional;
 
-public interface AsignacionRepository {
-  List<CandidatosAsignacionDonacion> findAll();
-  Optional<CandidatosAsignacionDonacion> findByIdDonacion(Long idDonacionBuscada);
-  List<CandidatosAsignacionDonacion> saveAll(List<CandidatosAsignacionDonacion> rankingsDelDia);
-  void deleteByIdDonacion(Long idDonacion);
+@Repository
+public interface AsignacionRepository extends JpaRepository<CandidatosAsignacionDonacion, Long> {
+  Optional<CandidatosAsignacionDonacion> findByDonacion_Id(Long idDonacionBuscada);
+  void deleteByDonacion_Id(Long idDonacion);
 }

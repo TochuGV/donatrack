@@ -5,19 +5,35 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+@NoArgsConstructor(access  = AccessLevel.PROTECTED)
 @Getter
 @Setter
+@Entity
+@Table(name = "EntidadBeneficiaria")
 public class EntidadBeneficiaria {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
+
+  @Column(name = "razonSocial", columnDefinition = "VARCHAR(50)", nullable = false)
   private String razonSocial;
+
+  @Embedded
   private Direccion direccion;
+
+  @Column(name = "telefono", columnDefinition = "VARCHAR(20)", nullable = false)
   private String telefono;
+
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
+  @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+  @JoinColumn(name = "entidadBeneficiariaId", referencedColumnName = "id")
   private List<Representante> representantes = new ArrayList<>();
 
   public EntidadBeneficiaria(String razonSocial, Direccion direccion, String telefono, List<Representante> representantes) {

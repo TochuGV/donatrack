@@ -31,6 +31,13 @@ entity PersonaJuridica {
     tipoPersonaJuridica : VARCHAR(14)
     nombreRubro : VARCHAR(50)
     descripcionRubro : TEXT
+    latitud : FLOAT
+    longitud : FLOAT
+    calle : VARCHAR(50)
+    altura : INTEGER
+    ciudad : VARCHAR(50)
+    provincia : VARCHAR(50)
+    pais : VARCHAR(50)
 }
 
 entity MedioContacto {
@@ -48,8 +55,7 @@ entity Representante {
     --
     nombre : VARCHAR(50)
     apellido : VARCHAR(50)
-    tipoMedioContacto : VARCHAR(10)
-    valorMedioContacto : VARCHAR(50)
+    # medioContactoId : BIGINT <<FK>>
     # personaJuridicaId : BIGINT <<FK>> <<NULL>>
     # entidadBeneficiariaId : BIGINT <<FK>> <<NULL>>
 }
@@ -82,6 +88,7 @@ entity DonacionSegmentada {
     --
     # subcategoriaId : BIGINT <<FK>>
     # necesidadId : BIGINT <<FK>> <<NULL>>
+    # loteDeDonacionId : BIGINT <<FK>>
 }
 
 entity RegistroEstadoDonacion {
@@ -99,6 +106,8 @@ entity ItemBien {
     --
     cantidad : INTEGER
     # bienId : BIGINT <<FK>>
+    # loteDeDonacionId : BIGINT <<FK>>
+    # donacionSegmentadaId : BIGINT <<FK>>
 }
 
 entity Bien {
@@ -190,5 +199,5 @@ CandidatosAsignacionDonacion ||-||DonacionSegmentada
 CandidatosAsignacionDonacion ||--|{ Ranking
 Ranking ||--|{ PuntuacionNecesidad
 PuntuacionNecesidad }o--|| Necesidad
-
+Representante |o-|| MedioContacto
 @enduml

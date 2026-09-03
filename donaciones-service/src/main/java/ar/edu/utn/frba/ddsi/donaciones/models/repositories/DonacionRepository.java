@@ -4,21 +4,19 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmenta
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.ReferenciaDonante;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
-public interface DonacionRepository {
-  List<DonacionSegmentada> findAll();
-  Optional<DonacionSegmentada> findById(Long idDonacion);
-  DonacionSegmentada save(DonacionSegmentada donacionSegmentadaAGuardar);
-  void delete(DonacionSegmentada donacionSegmentadaABorrar);
-  List<DonacionSegmentada> getAllFiltered(FiltrosDonacion filtros);
-  List<DonacionSegmentada> saveAll(List<DonacionSegmentada> donaciones);
-  Set<ReferenciaDonante> obtenerReferenciasDonantesActivosDesde(LocalDate desde);
-  List<DonacionSegmentada> findAllByIds(List<Long> ids);
-  Integer contarDonacionesSegun(Long idEntidad, Long idNecesidad, EstadoDonacion estado, LocalDate desde);
-  Integer cantidadDeBienesAsignadosANecesidad(Long idNecesidad);
+@Repository
+public interface DonacionRepository extends
+    JpaRepository<DonacionSegmentada, Long>,
+    JpaSpecificationExecutor<DonacionSegmentada> {
 }

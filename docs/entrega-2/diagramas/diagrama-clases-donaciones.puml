@@ -281,12 +281,12 @@ class MetricasAsignacion {
     - donacionesPorNecesidad: Map<Long, Integer>
 }
 
-record PuntuacionNecesidad{
+class PuntuacionNecesidad{
     - necesidad: Necesidad
     - puntaje: Double
 }
 
-record Ranking{
+class Ranking{
     - origen: String
     - candidatos: List<PuntuacionNecesidad>
 }

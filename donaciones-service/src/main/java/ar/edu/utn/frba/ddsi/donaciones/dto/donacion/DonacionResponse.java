@@ -5,11 +5,11 @@ import java.time.LocalDateTime;
 public record DonacionResponse(
     Long idDonacion,
     LoteDeDonacionDTO lote,
+    String categoria,
     String subcategoria,
     Integer cantidad,
     String unidadDeMedida,
     String estadoDonacion,
-    //Long idNecesidad,
     LocalDateTime fechaRegistro
 ) {
 }

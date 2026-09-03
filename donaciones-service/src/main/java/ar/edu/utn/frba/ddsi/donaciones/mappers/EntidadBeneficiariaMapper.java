@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
@@ -54,11 +55,10 @@ public class EntidadBeneficiariaMapper {
     );
   }
 
-  private MedioContacto toEntity(MedioContactoEntidadDTO request) {
+  private MedioContacto toEntity(MedioContactoDTO request) {
     return new MedioContacto(
         request.valor(),
-        TipoMedioContacto.valueOf(request.tipo().toUpperCase()),
-        request.esPreferido()
+        TipoMedioContacto.valueOf(request.tipo().toUpperCase())
     );
   }
 
@@ -67,11 +67,12 @@ public class EntidadBeneficiariaMapper {
   }
 
   public NecesidadEntidadResponseDTO toResponse(Necesidad necesidad) {
+    String periodo = necesidad.getPeriodo() != null ? necesidad.getPeriodo().toString() :  null;
     return new NecesidadEntidadResponseDTO(
         necesidad.getCantidadObjetivo(),
         toResponse(necesidad.getSubcategoria()),
         necesidad.getDescripcion(),
-        necesidad.getPeriodo().toString()
+        periodo
     );
   }
 

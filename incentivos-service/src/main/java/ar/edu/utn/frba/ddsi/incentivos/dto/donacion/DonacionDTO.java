@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 public record DonacionDTO(
     Long idDonacion,
     LoteDeDonacionDTO lote,
+    String categoria,
     String subcategoria,
     Integer cantidad,
     String unidadDeMedida,

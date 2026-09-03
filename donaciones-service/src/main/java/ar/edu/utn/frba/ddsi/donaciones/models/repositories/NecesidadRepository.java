@@ -1,23 +1,21 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories;
 
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.noVencio;
+
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
-
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
-public interface NecesidadRepository {
-  List<Necesidad> findAll();
-
-  Optional<Necesidad> findById(Long id);
-
-  Necesidad save(Necesidad necesidad);
-
-  void delete(Necesidad necesidad);
-
-  void deleteByEntidadBeneficiaria(EntidadBeneficiaria entidad);
-
-  List<Necesidad> getAllFiltered(FiltrosNecesidades filtros);
-
+@Repository
+public interface NecesidadRepository extends
+    JpaRepository<Necesidad, Long>,
+    JpaSpecificationExecutor<Necesidad>{
+  void deleteByEntidadBeneficiaria_Id(Long entidadId);
 }

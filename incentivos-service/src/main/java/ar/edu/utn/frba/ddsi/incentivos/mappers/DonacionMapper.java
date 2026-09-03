@@ -11,6 +11,7 @@ public class DonacionMapper {
         donacionDTO.idDonacion(),
         donacionDTO.fechaRegistro(),
         donacionDTO.cantidad(),
+        donacionDTO.categoria(),
         donacionDTO.subcategoria(),
         true
     );

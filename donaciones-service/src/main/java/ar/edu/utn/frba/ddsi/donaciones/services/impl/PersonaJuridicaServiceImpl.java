@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponseDTO;
@@ -23,11 +25,13 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   private final PersonaJuridicaRepository repository;
   private final PersonaJuridicaMapper mapper;
   private final IncentivosRestClient client;
+  private final GeoCodingClient clienteUbicacion;
 
-  public PersonaJuridicaServiceImpl(PersonaJuridicaRepository repository, PersonaJuridicaMapper mapper, IncentivosRestClient client) {
+  public PersonaJuridicaServiceImpl(PersonaJuridicaRepository repository, PersonaJuridicaMapper mapper, IncentivosRestClient client, GeoCodingClient clienteUbicacion) {
     this.repository = repository;
     this.mapper = mapper;
     this.client = client;
+    this.clienteUbicacion = clienteUbicacion;
   }
 
   @Override
@@ -43,7 +47,10 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   @Override
   public PersonaJuridicaResponseDTO create(PersonaJuridicaCreateRequestDTO request) {
     this.validateCreateRequest(request);
-    PersonaJuridica persona = this.mapper.toEntity(request);
+    UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
+    if (ubicacionDTO == null)
+      throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+    PersonaJuridica persona = this.mapper.toEntity(request, ubicacionDTO);
     this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
     PersonaJuridicaResponseDTO responseJuridica = this.mapper.toResponse(this.repository.save(persona));
     client.enviarDonante(this.mapper.toDTO(persona));
@@ -117,7 +124,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
 
   private void actualizarContactos(PersonaJuridica persona, List<MedioContactoDTO> contactosDTO, Long id) {
     if (contactosDTO != null && !contactosDTO.isEmpty()) {
-      List<MedioContacto> nuevosContactos = this.mapper.toEntity(contactosDTO);
+      List<MedioContacto> nuevosContactos = this.mapper.toEntityContactos(contactosDTO);
       this.validarContactosUnicos(nuevosContactos, id);
       persona.reemplazarMediosContacto(nuevosContactos);
     }

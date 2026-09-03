@@ -8,14 +8,9 @@ import java.util.List;
 
 public interface NecesidadService {
   List<NecesidadResponseDTO> findAll();
-
   NecesidadResponseDTO findById(Long id);
-
   NecesidadResponseDTO create(NecesidadCreateRequestDTO request);
-
   NecesidadResponseDTO update(Long id, NecesidadUpdateRequestDTO request);
-
   void delete(Long id);
-
   void evaluacionDiariaNecesidadesVencidas();
 }

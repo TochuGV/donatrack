@@ -1,17 +1,36 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
-@AllArgsConstructor
+@NoArgsConstructor(access  = AccessLevel.PROTECTED)
 @Getter
 @Setter
+@Entity
+@Table(name = "RegistroEstadoDonacion")
 public class RegistroEstadoDonacion {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "estadoDonacion", columnDefinition = "VARCHAR(20)")
   private EstadoDonacion estadoDonacion;
+
+  @Column(name = "fechaDeRegistro", columnDefinition = "DATE", nullable = false)
   private LocalDateTime fechaDeRegistro;
+
+  @Column(name = "fechaDeFinalizacion", columnDefinition = "DATE")
   private LocalDateTime fechaDeFinalizacion;
+
+  @Column(name = "motivo", columnDefinition = "TEXT", nullable = false)
   private String motivo;
+
+  public RegistroEstadoDonacion (EstadoDonacion estadoDonacion, String motivo) {
+    this.estadoDonacion = estadoDonacion;
+    this.motivo = motivo;
+    this.fechaDeRegistro = LocalDateTime.now();
+  }
 }

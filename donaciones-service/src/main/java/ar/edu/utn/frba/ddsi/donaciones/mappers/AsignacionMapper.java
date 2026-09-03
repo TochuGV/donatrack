@@ -13,7 +13,7 @@ public class AsignacionMapper {
   public CandidatosAsignacionResponse toResponse(CandidatosAsignacionDonacion candidatosAsignacion) {
     return new CandidatosAsignacionResponse(
         candidatosAsignacion.getId(),
-        candidatosAsignacion.getDonacion().getIdDonacion(),
+        candidatosAsignacion.getDonacion().getId(),
         candidatosAsignacion.getRankings()
             .stream()
             .map(this::toResponse)

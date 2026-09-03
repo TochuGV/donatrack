@@ -3,8 +3,23 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.Documento;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
@@ -15,16 +30,37 @@ import java.util.List;
 
 @Getter
 @Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Entity
+@Table(name = "PersonaHumana")
 public class PersonaHumana {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
+
+  @Column(name = "nombre", columnDefinition = "VARCHAR(50)", nullable = false)
   private String nombre;
+
+  @Column(name = "apellido", columnDefinition = "VARCHAR(50)", nullable = false)
   private String apellido;
+
+  @Column(name = "fechaNacimiento", columnDefinition = "DATE")
   private LocalDate fechaNacimiento;
+
+  @Embedded
   private Documento documento;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "genero", columnDefinition = "VARCHAR(9)",nullable = false)
   private Genero genero;
+
+  @Embedded
   private Direccion direccion;
+
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
+  @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  @JoinColumn(name="personaHumanaId")
   private final List<MedioContacto> mediosContacto = new ArrayList<>();
 
   public PersonaHumana(String nombre, String apellido, LocalDate fechaNacimiento, Documento documento, Genero genero, Direccion direccion, List<MedioContacto> mediosContacto) {

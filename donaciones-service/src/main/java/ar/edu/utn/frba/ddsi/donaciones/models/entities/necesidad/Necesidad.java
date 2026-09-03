@@ -3,23 +3,48 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 
+import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
 
+@NoArgsConstructor(access  = AccessLevel.PROTECTED)
 @Getter
+@Setter
+@Entity
+@Table(name = "Necesidad")
 public class Necesidad {
   @Setter
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
-  private final Subcategoria subcategoria;
+
+  @ManyToOne
+  @JoinColumn(name = "subcategoriaId", nullable = false)
+  private Subcategoria subcategoria;
+
+  @Column(name = "descripcion", columnDefinition = "TEXT", nullable = false)
   private String descripcion;
+
+  @JoinColumn(name = "periodo", columnDefinition = "VARCHAR(8)")
   private Periodo periodo;
+
+  @Column(name = "cantidadObjetivo", columnDefinition = "INTEGER")
   private Integer cantidadObjetivo;
-  private final EntidadBeneficiaria entidadBeneficiaria;
+
+  @ManyToOne
+  @JoinColumn(name = "entidadBeneficiariaId", nullable = false)
+  private EntidadBeneficiaria entidadBeneficiaria;
+
   @Setter
+  @Column(name = "fechaInicio", columnDefinition = "DATE", nullable = false)
   private LocalDate fechaInicio;
+
   @Setter
+  @Column(name = "fechaFinal", columnDefinition = "DATE")
   private LocalDate fechaFinal;
 
   public Necesidad(Subcategoria subcategoria, String descripcion, Periodo periodo, Integer cantidadObjetivo, EntidadBeneficiaria entidadBeneficiaria) {
