@@ -16,7 +16,7 @@ public class MedioContacto {
   @Column(name="tipoMedioContacto", nullable = false)
   private TipoMedioContacto tipo;
 
-  @Column(name="valorMedioContacto")
+  @Column(name="valorMedioContacto", nullable = false)
   private String valor;
 
   public MedioContacto(TipoMedioContacto tipo, String valor) {
