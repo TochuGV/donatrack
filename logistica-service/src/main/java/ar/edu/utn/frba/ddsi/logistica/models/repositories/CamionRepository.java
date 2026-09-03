@@ -6,7 +6,7 @@ import java.util.Optional;
 
 public interface CamionRepository {
   List<Camion> findAll();
-  Optional<Camion> findById(Long id);
+  Optional<Camion> findById(String id);
   Camion save(Camion camion);
   void delete(Camion camion);
 }

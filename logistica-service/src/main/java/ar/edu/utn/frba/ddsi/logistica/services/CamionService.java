@@ -7,9 +7,9 @@ import java.util.List;
 
 public interface CamionService {
   List<CamionResponse> getAll();
-  CamionResponse getById(Long idCamion);
+  CamionResponse getById(String id);
   CamionResponse registrarCamion(CamionRequest request);
-  CamionResponse actualizarChofer(Long idCamion, CamionUpdateRequest request);
-  void delete(Long idCamion);
+  CamionResponse actualizarChofer(String id, CamionUpdateRequest request);
+  void delete(String id);
 
 }

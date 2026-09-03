@@ -7,6 +7,6 @@ import java.util.Optional;
 public interface EntregaRepository {
   Entrega save(Entrega entrega);
   List<Entrega> findAll();
-  Optional<Entrega> findById(Long idEntrega);
+  Optional<Entrega> findById(String id);
   void delete(Entrega entrega);
 }

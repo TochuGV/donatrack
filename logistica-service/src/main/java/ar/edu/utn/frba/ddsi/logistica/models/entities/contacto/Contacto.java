@@ -1,13 +1,17 @@
 package ar.edu.utn.frba.ddsi.logistica.models.entities.contacto;
 
+import dev.morphia.annotations.Entity;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
+@Getter
 @Setter
+@Entity
 public class Contacto {
   private String alias;
   private MedioContacto medioContacto;

@@ -69,7 +69,7 @@ public class LogisticaSeeder implements ApplicationRunner {
 
     log.info("Camiones inyectados: {} y {}", camionChico.getPatente(), camionGrande.getPatente());
   }
-
+  /*
   private void cargarEntregas() {
     Ubicacion ubiComedor = new Ubicacion(-34.5986, -58.4201);
     Direccion destComedor = new Direccion(ubiComedor, "Medrano", 951, "CABA", "Buenos Aires", "Argentina");
@@ -99,5 +99,5 @@ public class LogisticaSeeder implements ApplicationRunner {
     entrega.cambiarEstado(EstadoEntrega.ASIGNADA, "Asignación automática desde Seeder sincronizado");
 
     this.entregaRepository.save(entrega);
-  }
+  }*/
 }

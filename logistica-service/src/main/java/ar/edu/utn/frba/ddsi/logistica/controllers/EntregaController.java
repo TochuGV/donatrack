@@ -23,20 +23,18 @@ public class EntregaController {
   }
 
   @GetMapping("/{id}")
-  public EntregaResponse getById(@PathVariable Long id) {
+  public EntregaResponse getById(@PathVariable String id) {
     return this.service.getById(id);
   }
 
   @PatchMapping("/{id}")
-  public EntregaResponse update(@PathVariable Long id, @Valid @RequestBody CambioEstadoEntregaRequest request) {
+  public EntregaResponse update(@PathVariable String id, @Valid @RequestBody CambioEstadoEntregaRequest request) {
     return this.service.cambiarEstadoEntrega(id, request);
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void delete(@PathVariable Long id) {
+  public void delete(@PathVariable String id) {
     this.service.delete(id);
   }
-
 }
-

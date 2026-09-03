@@ -64,7 +64,7 @@ public class RutaMapper {
 
   public RutaResponse toResponse(Ruta ruta) {
     return new RutaResponse(
-        ruta.getId(),
+        ruta.getId().toHexString(),
         ruta.getParadas().stream().map(this::toDto).toList(),
         ruta.obtenerHistorialEstadosRuta().stream().map(this::toDto).toList(),
         this.toResponse(ruta.getCamionAsociado()),
@@ -114,7 +114,7 @@ public class RutaMapper {
 
   private CamionResponse toResponse(Camion camion){
     return new CamionResponse(
-        camion.getId(),
+        camion.getId().toHexString(),
         camion.getPatente(),
         this.toDto(camion.getCapacidadDeCarga()),
         this.toDto(camion.getCapacidadDeCarga()),

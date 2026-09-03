@@ -1,8 +1,5 @@
 package ar.edu.utn.frba.ddsi.logistica.controllers;
 
-import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionResponse;
-import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
-import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
@@ -64,21 +61,21 @@ public class RutaController {
   }
 
   @GetMapping("/{id}")
-  public RutaResponse getById(@PathVariable Long id) {
+  public RutaResponse getById(@PathVariable String id) {
     return this.service.getById(id);
   }
 
   @GetMapping("/{camionId}")
-  public RutaResponse getByCamionId(@PathVariable Long camionId) {
+  public RutaResponse getByCamionId(@PathVariable String camionId) {
     return this.service.getByCamionId(camionId);
   }
 
   @PatchMapping("/{id}")
-  public RutaResponse update(@PathVariable Long id, @Valid @RequestBody CambioEstadoRutaRequest request) {
+  public RutaResponse update(@PathVariable String id, @Valid @RequestBody CambioEstadoRutaRequest request) {
     return this.service.cambiarEstadoRuta(id, request);
   }
 
- private boolean esSignatureValida(String signatureRecibida, String rawBody) {
+  private boolean esSignatureValida(String signatureRecibida, String rawBody) {
     if (signatureRecibida == null || !signatureRecibida.startsWith("sha256=")) return false;
 
     try {
