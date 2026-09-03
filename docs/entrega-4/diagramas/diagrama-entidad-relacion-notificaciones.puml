@@ -16,7 +16,7 @@ entity Destinatario {
 	* id : BIGINT <<PK>>
 	--
 	alias : VARCHAR(50)
-    valorContacto : VARCHAR(50)
+    valorMedioContacto : VARCHAR(50)
     tipoMedioContacto : VARCHAR(25)
 }
 
@@ -26,7 +26,7 @@ entity RegistroEstadoNotificacion {
 	estado : VARCHAR(20)
     fechaInicio : DATETIME
     fechaFin : DATETIME <<NULL>>
-    motivo : TEXT
+    motivo : TEXT <<NULL>>
     # notificacionId : BIGINT <<FK>>
 
 }
