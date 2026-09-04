@@ -20,6 +20,7 @@ entity PersonaHumana {
     ciudad : VARCHAR(50)
     provincia : VARCHAR(50)
     pais : VARCHAR(50)
+    # importacionId : BIGINT <<FK>> <<NULL>>
 }
 
 entity PersonaJuridica {
@@ -38,6 +39,7 @@ entity PersonaJuridica {
     ciudad : VARCHAR(50)
     provincia : VARCHAR(50)
     pais : VARCHAR(50)
+    # importacionId : BIGINT <<FK>> <<NULL>>
 }
 
 entity MedioContacto {
@@ -178,6 +180,14 @@ entity PuntuacionNecesidad{
     # necesidadId : BIGINT <<FK>>
 }
 
+entity Importacion {
+	* id : BIGINT <<PK>>
+	--
+	fecha : DATE
+	exitos : INTEGER
+	fallos : INTEGER
+}
+
 PersonaHumana ||--|{ MedioContacto
 PersonaJuridica ||--|{ MedioContacto
 PersonaJuridica |o--|{ Representante
@@ -200,4 +210,7 @@ CandidatosAsignacionDonacion ||--|{ Ranking
 Ranking ||--|{ PuntuacionNecesidad
 PuntuacionNecesidad }o--|| Necesidad
 Representante |o-|| MedioContacto
+Importacion |o--o{ PersonaJuridica
+Importacion |o--o{ PersonaHumana
+
 @enduml

@@ -12,7 +12,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.Importacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.Importador;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
-import ar.edu.utn.frba.ddsi.donaciones.services.ImportadorDonantesService;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.ImportacionRepository;
+import ar.edu.utn.frba.ddsi.donaciones.services.ImportacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
 import org.apache.commons.csv.CSVRecord;
@@ -20,20 +21,22 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class ImportadorDonantesServiceImpl implements ImportadorDonantesService {
+public class ImportacionServiceImpl implements ImportacionService {
 
+  private final ImportacionRepository repository;
   private final PersonaHumanaService personaHumanaService;
   private final PersonaJuridicaService personaJuridicaService;
   private final Importador importador;
   private final PersonaHumanaMapper mapperHumana;
   private final PersonaJuridicaMapper mapperJuridica;
 
-  public ImportadorDonantesServiceImpl(PersonaHumanaService personaHumanaService, PersonaJuridicaService personaJuridicaService, Importador importador, PersonaHumanaMapper mapperHumana, PersonaJuridicaMapper mapperJuridica) {
+  public ImportacionServiceImpl(PersonaHumanaService personaHumanaService, PersonaJuridicaService personaJuridicaService, Importador importador, PersonaHumanaMapper mapperHumana, PersonaJuridicaMapper mapperJuridica, ImportacionRepository repository) {
     this.personaHumanaService = personaHumanaService;
     this.personaJuridicaService = personaJuridicaService;
     this.importador = importador;
     this.mapperHumana = mapperHumana;
     this.mapperJuridica = mapperJuridica;
+    this.repository = repository;
   }
 
   @Override
@@ -55,7 +58,7 @@ public class ImportadorDonantesServiceImpl implements ImportadorDonantesService 
         numeroFila++;
       }
 
-      importador.registrarImportacion(importacion);
+      this.repository.save(importacion);
   }
 
   private void procesarRecord(CSVRecord record, Importacion importacion) {
