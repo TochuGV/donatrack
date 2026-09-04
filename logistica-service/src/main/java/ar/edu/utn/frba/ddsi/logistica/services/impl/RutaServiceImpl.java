@@ -20,7 +20,6 @@ import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
 import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
 
-import java.util.Collections;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import lombok.extern.slf4j.Slf4j;
@@ -69,9 +68,7 @@ public class RutaServiceImpl implements RutaService {
 
   @Override
   public void generarRutas() {
-    Camion camion = this.camionRepository.findById("6a98810646fb1c2aed5333ab").orElseThrow();
-    //TODO: FILTRAR EN MONGO
-    List<Camion> camionesDisponibles = Collections.singletonList(camion);
+    List<Camion> camionesDisponibles = this.camionRepository.findRandomAvailable(10);
     List<EntregaDTO> entregasPendientes = entregaService.obtenerEntregasPendientes();
     List<EntregaDTO> entregasDelDia = entregaService.obtenerEntregasDelDia();
 
