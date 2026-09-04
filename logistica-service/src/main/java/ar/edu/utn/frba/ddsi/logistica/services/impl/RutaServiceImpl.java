@@ -143,6 +143,11 @@ public class RutaServiceImpl implements RutaService {
     EstadoRuta nuevoEstado = EstadoRuta.valueOf(request.nuevoEstado());
     ruta.cambiarEstado(nuevoEstado);
     this.actualizarEstadoEntregasRuta(ruta, nuevoEstado);
+    if (nuevoEstado == EstadoRuta.FINALIZADA) {
+      Camion camionAsociado = ruta.getCamionAsociado();
+      camionAsociado.liberar();
+      this.camionRepository.save(camionAsociado);
+    }
     return this.mapper.toResponse(this.repository.save(ruta));
   }
 
@@ -165,6 +170,8 @@ public class RutaServiceImpl implements RutaService {
       .map(route -> {
         Camion camion = camionRepository.findById(route.truckId())
           .orElseThrow(() -> new RuntimeException("Camion no encontrado: " + route.truckId()));
+        camion.asignarRuta();
+        this.camionRepository.save(camion);
 
         List<Entrega> entregas = route.stops().stream()
           .map(stop -> entregaService.asignarEntrega(stop.deliveryCode()))
@@ -176,7 +183,6 @@ public class RutaServiceImpl implements RutaService {
 
     rutasGeneradas.forEach(this.repository::save);
     this.solicitudesPendientes.remove(requestId);
-    // TODO: persistir las requestIds
   }
 
   private void actualizarEstadoEntregasRuta(Ruta ruta, EstadoRuta nuevoEstado) {

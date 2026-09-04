@@ -31,4 +31,12 @@ public class Camion {
     this.disponible = true;
     this.chofer = chofer;
   }
+
+  public void asignarRuta() {
+    this.disponible = false;
+  }
+
+  public void liberar() {
+    this.disponible = true;
+  }
 }
