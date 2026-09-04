@@ -67,7 +67,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     return this.mapper.toResponse(persona);
   } // TODO: Ver si es necesario un método 'reemplazarContactos'
   @Override
-  public void procesarDonanteImportado(PersonaJuridicaCreateRequestDTO request) { // FIXME: Revisar si es mejor crear un DTO separado o utilizar el de creación.
+  public PersonaJuridicaResponseDTO procesarDonanteImportado(PersonaJuridicaCreateRequestDTO request) { // FIXME: Revisar si es mejor crear un DTO separado o utilizar el de creación.
     String email = request.contactos().stream()
             .filter(c -> c.tipo().equalsIgnoreCase("CORREO"))
             .map(MedioContactoDTO::valor)
@@ -82,9 +82,9 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
       PersonaJuridica persona = donanteExistente.get();
       if (request.razonSocial() != null) persona.setRazonSocial(request.razonSocial());
       this.actualizarContactos(persona, request.contactos(), persona.getId());
-      this.repository.save(persona);
+      return this.mapper.toResponse(this.repository.save(persona));
     } else {
-      this.create(request);
+      return this.create(request);
     }
   }
 

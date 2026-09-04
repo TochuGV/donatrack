@@ -150,4 +150,12 @@ public class PersonaJuridicaMapper {
       ubicacion.getLongitud()
     );
   }
+
+  public PersonaJuridica toEntityImportada(PersonaJuridicaResponseDTO juridicaDTO) {
+    return new PersonaJuridica(
+      juridicaDTO.razonSocial(),
+      this.toEntity(juridicaDTO.documento()),
+      this.toEntityContactos(juridicaDTO.contactos())
+    );
+  }
 }
