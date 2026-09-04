@@ -16,9 +16,6 @@ public class MorphiaConfig {
 
   @Bean
   public Datastore datastore(MongoClient mongoClient, MongoProperties properties) {
-    Datastore datastore = Morphia.createDatastore(mongoClient, properties.getDatabase());
-    datastore.getMapper().mapPackage("ar.edu.utn.frba.ddsi.logistica.models.entities");
-    datastore.ensureIndexes();
-    return datastore;
+    return Morphia.createDatastore(mongoClient, properties.getDatabase());
   }
 }
