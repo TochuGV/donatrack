@@ -2,18 +2,10 @@ package ar.edu.utn.frba.ddsi.logistica.config.seeders;
 
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Chofer;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.contacto.Contacto;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.contacto.MedioContacto;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.contacto.TipoMedioContacto;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Unidad;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Direccion;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.CamionRepository;
-import ar.edu.utn.frba.ddsi.logistica.models.repositories.EntregaRepository;
+import dev.morphia.Datastore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -28,20 +20,19 @@ public class LogisticaSeeder implements ApplicationRunner {
   private static final Logger log = LoggerFactory.getLogger(LogisticaSeeder.class);
 
   private final CamionRepository camionRepository;
-  private final EntregaRepository entregaRepository;
+  private final Datastore datastore;
 
-  public LogisticaSeeder(EntregaRepository entregaRepository, CamionRepository camionRepository) {
+  public LogisticaSeeder(CamionRepository camionRepository, Datastore datastore) {
     this.camionRepository = camionRepository;
-    this.entregaRepository = entregaRepository;
+    this.datastore = datastore;
   }
 
   @Override
   public void run(ApplicationArguments args) {
     log.info("Iniciando inyección de datos de prueba para Logística");
-
+    this.datastore.getDatabase().drop();
+    log.debug("Iniciando inyección de datos de prueba para Logística");
     cargarCamiones();
-    //cargarEntregas();
-
     log.info("Datos de prueba inyectados exitosamente");
   }
 
@@ -69,35 +60,4 @@ public class LogisticaSeeder implements ApplicationRunner {
 
     log.info("Camiones inyectados: {} y {}", camionChico.getPatente(), camionGrande.getPatente());
   }
-  /*
-  private void cargarEntregas() {
-    Ubicacion ubiComedor = new Ubicacion(-34.5986, -58.4201);
-    Direccion destComedor = new Direccion(ubiComedor, "Medrano", 951, "CABA", "Buenos Aires", "Argentina");
-
-    Contacto donante = new Contacto("Juan Perez", new MedioContacto(TipoMedioContacto.CORREO, "juan.perez@gmail.com"));
-    Contacto entidadComedor = new Contacto("Comedor Los Piletones", new MedioContacto(TipoMedioContacto.CORREO, "walterhugoelperro@gmail.com"));
-
-    Donacion donacionLeche = new Donacion(
-        1L, donante, entidadComedor,
-        new Medida(1.0, Unidad.KILOGRAMOS),
-        new Medida(0.002, Unidad.METROS_CUBICOS)
-    );
-    Donacion donacionSillas = new Donacion(
-        2L, donante, entidadComedor,
-        new Medida(1.0, Unidad.KILOGRAMOS),
-        new Medida(0.00075, Unidad.METROS_CUBICOS)
-    );
-
-    Entrega entrega = new Entrega(
-        destComedor,
-        new Medida(2.0, Unidad.KILOGRAMOS),
-        new Medida(0.00275, Unidad.METROS_CUBICOS)
-    );
-
-    entrega.agregarDonaciones(donacionLeche, donacionSillas);
-
-    entrega.cambiarEstado(EstadoEntrega.ASIGNADA, "Asignación automática desde Seeder sincronizado");
-
-    this.entregaRepository.save(entrega);
-  }*/
 }
