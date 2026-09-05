@@ -29,6 +29,16 @@ public class MorphiaCamionRepository implements CamionRepository {
   }
 
   @Override
+  public List<Camion> findRandomAvailable(int cantidad) {
+    try (var cursor = this.datastore.aggregate(Camion.class)
+      .match(Filters.eq("disponible", true))
+      .sample(cantidad)
+      .execute(Camion.class)) {
+      return cursor.toList();
+    }
+  }
+
+  @Override
   public Camion save(Camion camion) {
     this.datastore.save(camion);
     return camion;
