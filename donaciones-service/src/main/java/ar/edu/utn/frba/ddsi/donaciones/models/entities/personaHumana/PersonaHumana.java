@@ -59,7 +59,7 @@ public class PersonaHumana {
 
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
-  @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  @OneToMany(cascade = CascadeType.ALL)
   @JoinColumn(name="personaHumanaId")
   private final List<MedioContacto> mediosContacto = new ArrayList<>();
 

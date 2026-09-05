@@ -24,7 +24,7 @@ public class Representante {
   @Column(name = "apellido", columnDefinition = "VARCHAR(50)", nullable = false)
   private String apellido;
 
-  @OneToOne(cascade = CascadeType.ALL)
+  @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name = "medioContactoId")
   private MedioContacto medioContacto;
 

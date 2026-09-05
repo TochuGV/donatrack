@@ -47,7 +47,6 @@ public class PersonaHumanaMapper {
       this.toDTO(persona.getDireccion().getUbicacion()),
       persona.getGenero().toString(),
       persona.getFechaNacimiento()
-
     );
   }
 

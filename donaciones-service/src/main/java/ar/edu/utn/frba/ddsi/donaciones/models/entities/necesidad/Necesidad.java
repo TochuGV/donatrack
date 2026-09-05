@@ -22,7 +22,7 @@ public class Necesidad {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @ManyToOne
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "subcategoriaId", nullable = false)
   private Subcategoria subcategoria;
 
@@ -35,7 +35,7 @@ public class Necesidad {
   @Column(name = "cantidadObjetivo", columnDefinition = "INTEGER")
   private Integer cantidadObjetivo;
 
-  @ManyToOne
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "entidadBeneficiariaId", nullable = false)
   private EntidadBeneficiaria entidadBeneficiaria;
 

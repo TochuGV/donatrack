@@ -29,11 +29,11 @@ public class Importacion {
   @Column(name = "fallos", columnDefinition = "INTEGER", nullable = false)
   private Integer fallos = 0;
 
-  @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name="importacionId")
   private List<PersonaHumana> personasHumanas = new ArrayList<>();
 
-  @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name="importacionId")
   private List<PersonaJuridica> personasJuridicas = new ArrayList<>();
 

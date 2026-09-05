@@ -30,23 +30,23 @@ public class DonacionSegmentada {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+  @OneToMany(cascade = CascadeType.PERSIST)
   @JoinColumn(name = "donacionSegmentadaId", referencedColumnName = "id")
   private List<ItemBien> bienesAsociados;
 
-  @ManyToOne
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "subcategoriaId", nullable = false)
   private Subcategoria subCategoria;
 
-  @ManyToOne
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "necesidadId")
   private Necesidad necesidadAsignada;
 
-  @OneToMany(cascade = CascadeType.ALL)
+  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name="donacionSegmentadaId", referencedColumnName = "id")
   private List<RegistroEstadoDonacion> historialEstadosDonacion;
 
-  @ManyToOne
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name="loteDeDonacionId", referencedColumnName = "id")
   private LoteDeDonacion loteDonacion;
 

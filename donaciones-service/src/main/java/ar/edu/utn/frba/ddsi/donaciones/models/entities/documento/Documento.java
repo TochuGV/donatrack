@@ -21,5 +21,4 @@ public class Documento {
     private TipoDocumento tipo;
     @Column(name = "valorDocumento", columnDefinition = "VARCHAR(20)",nullable = false)
     private String valor;
-    //dante
 }

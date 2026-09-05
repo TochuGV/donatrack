@@ -51,13 +51,13 @@ public class PersonaJuridica {
 
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
-  @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name="personaJuridicaId")
   private final List<MedioContacto> mediosContacto = new ArrayList<>();
 
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
-  @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name="personaJuridicaId")
   private final List<Representante> representantes = new ArrayList<>();
 

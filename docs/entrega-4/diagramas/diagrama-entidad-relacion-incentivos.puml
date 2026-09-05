@@ -11,15 +11,9 @@ entity Donante {
 	nombre : VARCHAR(50)
 	tipoMedioContacto : VARCHAR(8)
 	valorMedioContacto : VARCHAR(25)
+	cantidadMisionActual : INTEGER
 	# categoriaActual : BIGINT <<FK>>
-	# progresoId : BIGINT <<FK>>
-}
-
-entity Progreso {
-	* id : BIGINT <<PK>>
-	--
-	cantidadActual : INTEGER
-	# misionAsociada : BIGINT <<FK>>
+	# misionActual : BIGINT <<FK>>
 }
 
 entity Categoria {
@@ -69,7 +63,7 @@ entity Insignia {
 }
 
 entity InsigniaObtenida {
-	* id : BIGINT <<PK>> ??
+	* id : BIGINT <<PK>>
 	--
 	descripcionImagen : TEXT
 	urlImagen : TEXT
@@ -105,12 +99,9 @@ entity CategoriaDonada {
 	# reglaId : BIGINT <<FK>>
 }
 
-Donante }o--|| Categoria
-Donante ||--|| Progreso
+Donante }o-|| Categoria
 Donante ||--o{ MisionCompletada
 Donante ||--o{ CategoriaCompletada
-
-Progreso }o--|| Mision
 
 Categoria |o--o| Categoria
 Categoria ||--o{ MisionPorCategoria
@@ -118,9 +109,9 @@ Categoria ||--o{ CategoriaCompletada
 
 Mision ||--o{ MisionPorCategoria
 Mision }|--|| Insignia
-Mision ||--o{ MisionCompletada
+Mision ||-o{ MisionCompletada
 
-MisionCompletada ||--|| InsigniaObtenida
+MisionCompletada ||-|| InsigniaObtenida
 
 Insignia ||--o{ InsigniaObtenida
 
@@ -130,6 +121,6 @@ PosicionRanking |o--|| Donante
 
 Mision }|--|| Regla
 
-Regla ||--o{ CategoriaDonada
+Regla ||-o{ CategoriaDonada
 
 @enduml

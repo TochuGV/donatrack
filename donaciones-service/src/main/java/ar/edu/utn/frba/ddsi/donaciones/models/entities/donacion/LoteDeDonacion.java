@@ -33,17 +33,17 @@ public class LoteDeDonacion {
   @JoinColumn(name="loteDeDonacionId", referencedColumnName = "id")
   private List<ItemBien> bienesAsociados;
 
-  @ManyToOne
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "personaHumanaId")
   @OnDelete(action = OnDeleteAction.SET_NULL)
   private PersonaHumana donanteHumano;
 
-  @ManyToOne
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "personaJuridicaId")
   @OnDelete(action = OnDeleteAction.SET_NULL)
   private PersonaJuridica donanteJuridico;
 
-  @OneToMany(mappedBy = "loteDonacion", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  @OneToMany(mappedBy = "loteDonacion", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
   private List<DonacionSegmentada> donacionesSegmentadas;
 
   @Column(name = "fechaRegistro", columnDefinition = "DATE", nullable = false)
