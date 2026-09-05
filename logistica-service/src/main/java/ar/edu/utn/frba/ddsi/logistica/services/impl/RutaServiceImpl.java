@@ -69,6 +69,7 @@ public class RutaServiceImpl implements RutaService {
   @Override
   public void generarRutas() {
     List<Camion> camionesDisponibles = this.camionRepository.findRandomAvailable(10);
+
     List<EntregaDTO> entregasPendientes = entregaService.obtenerEntregasPendientes();
     List<EntregaDTO> entregasDelDia = entregaService.obtenerEntregasDelDia();
 

@@ -18,6 +18,8 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -32,6 +34,7 @@ public class EntregaServiceImpl implements EntregaService {
   private final EntregaMapper mapper;
   private final LogisticaEventPublisher publisher;
   private final RutaRepository rutaRepository;
+  private static final Logger logger = LoggerFactory.getLogger(EntregaServiceImpl.class);
 
   public EntregaServiceImpl(EntregaRepository repository, DonacionesRestClient client, EntregaMapper mapper, LogisticaEventPublisher publisher, RutaRepository rutaRepository) {
     this.repository = repository;
@@ -66,6 +69,7 @@ public class EntregaServiceImpl implements EntregaService {
           new Medida(volumenTotal, Unidad.METROS_CUBICOS)
       );
       entrega.agregarDonaciones(donaciones.toArray(new Donacion[0]));
+      this.actualizarEstadoDonacionesEntrega(entrega, EstadoEntrega.PENDIENTE, "Estado inicial de la entrega.");
       entregas.add(entrega);
 
     }
@@ -76,8 +80,12 @@ public class EntregaServiceImpl implements EntregaService {
 
   @Override
   public List<EntregaDTO> obtenerEntregasPendientes() {
+    logger.info("Obteniendo entregas pendientes...");
     List<Entrega> entregasPendientes = this.repository.findAll().stream()
         .filter(e -> e.estadoActual().getEstadoEntrega() == EstadoEntrega.PENDIENTE).toList();
+
+    if (entregasPendientes.isEmpty())
+      logger.info("No hay entregas pendientes.");
 
     return entregasPendientes.stream().map(mapper::toDto).toList();
   }
@@ -113,7 +121,6 @@ public class EntregaServiceImpl implements EntregaService {
     EstadoEntrega nuevoEstado = EstadoEntrega.ASIGNADA;
     String motivo = "La entrega fue asignada a una ruta";
     entrega.cambiarEstado(nuevoEstado, motivo);
-    this.actualizarEstadoDonacionesEntrega(entrega, nuevoEstado, motivo);
     return this.repository.save(entrega);
   }
 
@@ -145,8 +152,7 @@ public class EntregaServiceImpl implements EntregaService {
 
   private String convertirAEstadoDonacion(EstadoEntrega estadoEntrega) {
     return switch (estadoEntrega) {
-      case PENDIENTE -> "ASIGNACION_REALIZADA";
-      case ASIGNADA -> "LISTA_PARA_ENTREGAR";
+      case PENDIENTE -> "LISTA_PARA_ENTREGAR";
       case EN_TRASLADO -> "EN_TRASLADO";
       case ENTREGADA -> "ENTREGADA";
       default -> "ENTREGA_FALLIDA";
