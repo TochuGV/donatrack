@@ -125,4 +125,13 @@ public class PersonaHumanaMapper {
       ubicacion.longitud()
     );
   }
+
+  public PersonaHumana toEntityImportada(PersonaHumanaResponseDTO humanaDTO) {
+    return new PersonaHumana(
+      humanaDTO.nombre(),
+      humanaDTO.apellido(),
+      this.toEntity(humanaDTO.documento()),
+      this.toEntity(humanaDTO.contactos())
+    );
+  }
 }

@@ -254,16 +254,15 @@ enum Periodo {
 }
 
 class Importador {
-    - historialImportaciones: List<Importacion>
-
     + importarDesdeRuta(ruta: String): Importacion
-    + obtenerHistorialPorPeriodo(inicio: LocalDate, fin: LocalDate): List<Importacion>
 }
 
 class Importacion {
     - fecha: LocalDate
     - exitos: Integer
     - fallos: Integer
+    - personasHumanas: List<PersonaHumana>
+    - personasJuridicas: List<PersonaJuridica>
 
     + registrarExito(): void
     + registrarFallo(): void
@@ -381,9 +380,10 @@ Necesidad --> Subcategoria
 
 Segmentador ..> LoteDeDonacion
 
-Importador -> "*" Importacion
-Importador ..> PersonaHumana
-Importador ..> PersonaJuridica
+Importador ..> Importacion
+
+Importacion --> "*" PersonaHumana
+Importacion --> "*" PersonaJuridica
 
 Direccion -> Ubicacion
 

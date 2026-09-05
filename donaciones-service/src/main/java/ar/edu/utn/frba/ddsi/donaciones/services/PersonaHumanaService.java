@@ -11,6 +11,6 @@ public interface PersonaHumanaService {
   PersonaHumanaResponseDTO findById(Long id);
   PersonaHumanaResponseDTO create(PersonaHumanaCreateRequestDTO request);
   PersonaHumanaResponseDTO update(Long id, PersonaHumanaUpdateRequestDTO request);
-  void procesarDonanteImportado(PersonaHumanaCreateRequestDTO request);
+  PersonaHumanaResponseDTO procesarDonanteImportado(PersonaHumanaCreateRequestDTO request);
   void delete(Long id);
 }

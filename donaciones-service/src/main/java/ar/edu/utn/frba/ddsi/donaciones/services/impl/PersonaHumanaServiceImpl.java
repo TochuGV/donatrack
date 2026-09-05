@@ -71,7 +71,7 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   }
 
   @Override
-  public void procesarDonanteImportado(PersonaHumanaCreateRequestDTO request) { // FIXME: Revisar si es mejor crear un DTO separado o utilizar el de creación.
+  public PersonaHumanaResponseDTO procesarDonanteImportado(PersonaHumanaCreateRequestDTO request) { // FIXME: Revisar si es mejor crear un DTO separado o utilizar el de creación.
     String email = request.contactos().stream()
             .filter(c -> c.tipo().equalsIgnoreCase("CORREO"))
             .map(MedioContactoHumanoDTO::valor)
@@ -89,9 +89,9 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
       if (request.apellido() != null) persona.setApellido(request.apellido());
 
       this.actualizarContactos(persona, request.contactos(), persona.getId());
-      this.repository.save(persona);
+      return this.mapper.toResponse(this.repository.save(persona));
     } else {
-      this.create(request);
+      return this.create(request);
     }
   }
 
