@@ -18,6 +18,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.dashboard.Viaje;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.EstadoRuta;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.generadorRutas.EstadoRequestIdRuta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.generadorRutas.GeneradorRutas;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Parada;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
@@ -74,6 +75,8 @@ public class RutaServiceImpl implements RutaService {
 
   @Override
   public void generarRutas() {
+    this.limpiarRequestsPendientes();
+
     List<Camion> camionesDisponibles = this.camionRepository.findRandomAvailable(10);
 
     List<EntregaDTO> entregasPendientes = entregaService.obtenerEntregasPendientes();
@@ -240,7 +243,7 @@ public class RutaServiceImpl implements RutaService {
       .toList();
 
     rutasGeneradas.forEach(this.repository::save);
-    requestId.realizada();
+    requestId.cambiarEstado(EstadoRequestIdRuta.REALIZADO);
     this.requestIdRutaRepository.save(requestId);
   }
 
@@ -271,5 +274,11 @@ public class RutaServiceImpl implements RutaService {
         }
       });
     }
+  }
+
+  private void limpiarRequestsPendientes(){
+    List<RequestIdRuta> requestsVencidas = this.requestIdRutaRepository.findAllPendientes();
+    requestsVencidas.forEach(requestIdRuta -> requestIdRuta.cambiarEstado(EstadoRequestIdRuta.FALLIDO));
+    this.requestIdRutaRepository.saveAll(requestsVencidas);
   }
 }

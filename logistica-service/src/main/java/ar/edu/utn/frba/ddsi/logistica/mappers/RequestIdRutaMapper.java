@@ -15,9 +15,8 @@ public class RequestIdRutaMapper {
   public RequestIdRutaResponse toResponse (RequestIdRuta requestIdRuta) {
     return new RequestIdRutaResponse(
       requestIdRuta.getId(),
-      requestIdRuta.isPendiente(),
-      requestIdRuta.getFechaConsulta(),
-      requestIdRuta.getFechaRealizacion()
+      requestIdRuta.estadoActual().getEstadoRequestIdRuta().toString(),
+      requestIdRuta.estadoActual().getFecha()
     );
   }
 }

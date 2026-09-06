@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 
 public record RequestIdRutaResponse(
   String requestId,
-  boolean pendiente,
-  LocalDateTime fechaConsulta,
-  LocalDateTime fechaRealizacion
+  String estadoActual,
+  LocalDateTime fechaConsulta
+//  LocalDateTime fechaRealizacion
 ) {}

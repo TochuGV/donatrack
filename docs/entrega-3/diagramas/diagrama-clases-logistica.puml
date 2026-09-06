@@ -166,6 +166,21 @@ class Viaje {
   + obtenerCamion(): Camion
 }
 
+class RequestIdRuta {
+	- historialEstadosRequestRuta: List<RegistroEstadoRequestRuta>
+}
+
+class RegistroEstadoRequestRuta {
+	- estadoRequestIdRuta: EstadoRequestIdRuta
+	- fecha: LocalDateTime
+}
+
+enum EstadoRequestIdRuta {
+	PENDIENTE
+	REALIZADO
+	FALLIDO
+}
+
 Camion --> Medida
 Camion --> Chofer
 
@@ -180,6 +195,7 @@ Ruta --> Camion
 Ruta --> "*" Parada
 Ruta --> Medida
 Ruta -> "*" RegistroEstadoRuta
+Ruta -> RequestIdRuta
 
 RegistroEstadoRuta -> EstadoRuta
 
@@ -203,7 +219,11 @@ Contacto --> MedioContacto
 MedioContacto --> TipoMedioContacto
 
 Dashboard ..> Viaje
+
 Viaje --> Ruta
 Viaje --> Ubicacion
+
+RequestIdRuta --> "*" RegistroEstadoRequestRuta
+RegistroEstadoRequestRuta -> EstadoRequestIdRuta
 
 @enduml

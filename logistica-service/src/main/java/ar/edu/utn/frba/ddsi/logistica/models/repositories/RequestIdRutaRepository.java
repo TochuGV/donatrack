@@ -9,5 +9,5 @@ public interface RequestIdRutaRepository {
   Optional<RequestIdRuta> findById(String requestId);
   RequestIdRuta save(RequestIdRuta requestId);
   List<RequestIdRuta> findAllPendientes();
-
+  void saveAll(List<RequestIdRuta> requests);
 }

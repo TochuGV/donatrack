@@ -32,6 +32,7 @@ public class Ruta {
   private LocalDateTime tiempoInicioEstimado;
   private LocalDateTime tiempoFinalEstimado;
   private String enlaceSeguimiento;
+  @Reference(idOnly = true)
   private RequestIdRuta requestIdRuta;
 
   public Ruta (List<Parada> paradas, Camion camionAsociado, Medida distancia, Integer duracionEnMinutos, LocalDateTime tiempoInicioEstimado, LocalDateTime tiempoFinalEstimado, RequestIdRuta requestIdRuta){

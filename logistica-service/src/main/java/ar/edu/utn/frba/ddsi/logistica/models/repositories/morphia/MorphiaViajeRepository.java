@@ -40,7 +40,7 @@ public class MorphiaViajeRepository implements ViajeRepository {
     if (isInvalidId(id)) return Optional.empty();
 
     return Optional.ofNullable(
-      this.datastore.find(Viaje.class).filter(Filters.eq("ruta", new ObjectId(id))).first()
+      this.datastore.find(Viaje.class).filter(Filters.eq("ruta._id", new ObjectId(id))).first()
     );
   }
 

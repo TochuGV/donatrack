@@ -5,7 +5,6 @@ import ar.edu.utn.frba.ddsi.logistica.models.repositories.RequestIdRutaRepositor
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;
 import lombok.RequiredArgsConstructor;
-import org.bson.types.ObjectId;
 import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
@@ -40,9 +39,14 @@ public class MorphiaRequestIdRutaRepository implements RequestIdRutaRepository {
   @Override
   public List<RequestIdRuta> findAllPendientes() {
     return this.datastore.find(RequestIdRuta.class)
-      .filter(Filters.eq("pendiente", true))
+      .filter(Filters.size("historialEstadosRequestRuta", 1)) // El estado inicial, pendiente.
       .stream()
       .toList();
+  }
+
+  @Override
+  public void saveAll(List<RequestIdRuta> requests) {
+    this.datastore.save(requests);
   }
 
 }
