@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.logistica.models.entities.ruta;
+package ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.generadorRutas;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -8,7 +8,6 @@ import ar.edu.utn.frba.ddsi.logistica.config.WareHouseConfig;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.*;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;

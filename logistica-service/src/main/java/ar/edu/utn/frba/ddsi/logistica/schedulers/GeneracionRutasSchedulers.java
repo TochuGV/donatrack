@@ -19,8 +19,8 @@ public class GeneracionRutasSchedulers {
   }
 
   //@Scheduled(cron = "0 5 2 * * ?")
-  @Scheduled(initialDelay = 60000, fixedRate = 60000)
-  public void ejecutarPollingDeEmergencia() {
-    this.service.realizarPolling();
-  }
+  //@Scheduled(initialDelay = 60000, fixedRate = 60000)
+  //public void ejecutarPollingDeEmergencia() {
+   // this.service.realizarPolling();
+  //}
 }

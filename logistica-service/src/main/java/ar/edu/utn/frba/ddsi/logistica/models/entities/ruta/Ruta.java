@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.logistica.models.entities.ruta;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.generadorRutas.RequestIdRuta;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.annotations.Reference;
@@ -31,8 +32,9 @@ public class Ruta {
   private LocalDateTime tiempoInicioEstimado;
   private LocalDateTime tiempoFinalEstimado;
   private String enlaceSeguimiento;
+  private RequestIdRuta requestIdRuta;
 
-  public Ruta (List<Parada> paradas, Camion camionAsociado, Medida distancia, Integer duracionEnMinutos, LocalDateTime tiempoInicioEstimado, LocalDateTime tiempoFinalEstimado){
+  public Ruta (List<Parada> paradas, Camion camionAsociado, Medida distancia, Integer duracionEnMinutos, LocalDateTime tiempoInicioEstimado, LocalDateTime tiempoFinalEstimado, RequestIdRuta requestIdRuta){
     this.paradas = paradas;
     this.historialEstadosRuta.add(new RegistroEstadoRuta(EstadoRuta.PENDIENTE));
     this.camionAsociado = camionAsociado;
@@ -40,6 +42,7 @@ public class Ruta {
     this.duracionEnMinutos = duracionEnMinutos;
     this.tiempoInicioEstimado = tiempoInicioEstimado;
     this.tiempoFinalEstimado = tiempoFinalEstimado;
+    this.requestIdRuta = requestIdRuta;
   }
   
   public List<Parada> obtenerParadas() {

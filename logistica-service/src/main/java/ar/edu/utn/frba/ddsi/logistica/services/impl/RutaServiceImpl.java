@@ -1,24 +1,30 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
+import static java.util.stream.Collectors.toList;
+
 import ar.edu.utn.frba.ddsi.logistica.config.WareHouseConfig;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.PollingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
+import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RequestIdRutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.events.LogisticaEventPublisher;
+import ar.edu.utn.frba.ddsi.logistica.mappers.RequestIdRutaMapper;
 import ar.edu.utn.frba.ddsi.logistica.mappers.RutaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.dashboard.Viaje;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.EstadoRuta;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.GeneradorRutas;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.generadorRutas.GeneradorRutas;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Parada;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.generadorRutas.RequestIdRuta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.CamionRepository;
+import ar.edu.utn.frba.ddsi.logistica.models.repositories.RequestIdRutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.ViajeRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
@@ -45,11 +51,11 @@ public class RutaServiceImpl implements RutaService {
   private final EntregaService entregaService;
   private final GeneradorRutas generadorRutas;
   private final RutaMapper mapper;
+  private final RequestIdRutaMapper requestIdMapper;
   private final LogisticaEventPublisher publisher;
-  private final Set<String> solicitudesPendientes = ConcurrentHashMap.newKeySet();
-  private final Set<String> solicitudesRealizadas = ConcurrentHashMap.newKeySet();
   private final ViajeRepository viajeRepository;
   private final WareHouseConfig wareHouseConfig;
+  private final RequestIdRutaRepository requestIdRutaRepository;
 
   @Override
   public List<RutaResponse> getAll() {
@@ -93,8 +99,7 @@ public class RutaServiceImpl implements RutaService {
       try {
         String requestId = this.generadorRutas.generarRutas(loteEntrega, camionesDisponibles);
         log.info("GUARDANDO ID DE REQUEST NUEVA");
-        this.solicitudesPendientes.add(requestId);
-        this.solicitudesRealizadas.add(requestId);
+        requestIdRutaRepository.save(new RequestIdRuta(requestId));
       } catch (Exception e) {
         log.warn("Error al interactuar con el generador de rutas: {}", e.getMessage());
       }
@@ -106,8 +111,12 @@ public class RutaServiceImpl implements RutaService {
   @Transactional
   public void procesarRutasGeneradas(RoutingResponse payload) {
     try {
-      if (payload.data() != null && payload.data().routes() != null)
-        this.guardarRuta(payload.request_id(), payload.data());
+      if (payload.data() != null && payload.data().routes() != null) {
+        RequestIdRuta requestIdRuta = this.requestIdRutaRepository.findById(payload.request_id())
+          .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna request con el ID: " + payload.request_id()));
+
+        this.guardarRuta(requestIdRuta, payload.data());
+      }
     } catch (Exception e) {
       log.error("Fallo guardando las rutas asíncronamente. Motivo: {}", e.getMessage(), e);
       throw e;
@@ -115,29 +124,54 @@ public class RutaServiceImpl implements RutaService {
   }
 
   @Override
-  public void realizarPolling() {
-    if (this.solicitudesPendientes.isEmpty()) {
-      log.debug("No hay solicitudes pendientes");
-      return;
-    }
-    log.info("Iniciando polling de fallback para {} solicitudes pendientes...", this.solicitudesPendientes.size());
-    List<String> idsPendientes = new ArrayList<>(this.solicitudesPendientes);
+  public List<RequestIdRutaResponse> realizarPolling() {
+    List<RequestIdRuta> idsPendientes = this.requestIdRutaRepository.findAllPendientes();
 
-    for (String requestId : idsPendientes) {
+    if (idsPendientes.isEmpty()) {
+      log.debug("No hay solicitudes pendientes");
+      return null;
+    }
+    log.info("Iniciando polling de fallback para {} solicitudes pendientes...", idsPendientes.size());
+
+    for (RequestIdRuta requestActual : idsPendientes) {
+      String requestId = requestActual.getId();
       try {
-        PollingResponse response = this.generadorRutas.consultarEstadoPlanificacion(requestId);
-        if (response != null && "COMPLETED".equals(response.status()) && response.result() != null) {
-          log.info("¡Fallback exitoso! Recuperadas las rutas para el ID: {}", requestId);
-          this.guardarRuta(requestId, response.result());
-        } else if (response != null && "ERROR".equals(response.status())) {
-          log.error("Error para request {}. {}", requestId, response.error());
-        }
+        procesarRequestId(requestActual);
       } catch (Exception e) {
         log.error("Error durante el polling del ID {}: {}", requestId, e.getMessage());
       }
     }
+
+    return idsPendientes.stream().map(requestIdMapper::toResponse).toList();
   }
 
+  @Override
+  public RequestIdRutaResponse realizarPollingById(String requestId) {
+    RequestIdRuta requestIdPendiente = this.requestIdRutaRepository.findById(requestId).
+      orElseThrow(() -> new IllegalArgumentException("No se encontro la request " + requestId));
+
+    log.info("Iniciando polling de fallback para la request {}", requestId);
+
+    try {
+      procesarRequestId(requestIdPendiente);
+    } catch (Exception e) {
+      log.error("Error durante el polling del ID {}: {}", requestId, e.getMessage());
+      return null;
+    }
+    return this.requestIdMapper.toResponse(requestIdPendiente);
+  }
+
+  private void procesarRequestId(RequestIdRuta requestActual) {
+    String requestId = requestActual.getId();
+    PollingResponse response = this.generadorRutas.consultarEstadoPlanificacion(requestId);
+    if (response != null && "COMPLETED".equals(response.status()) && response.result() != null) {
+      log.info("¡Fallback exitoso! Recuperadas las rutas para el ID: {}", requestId);
+      this.guardarRuta(requestActual, response.result());
+    } else if (response != null && "ERROR".equals(response.status())) {
+      log.error("Error para request {}. {}", requestId, response.error());
+    }
+  }
+  
   @Override
   public RutaResponse cambiarEstadoRuta(String id, CambioEstadoRutaRequest request) {
     Ruta ruta = this.findById(id);
@@ -184,10 +218,11 @@ public class RutaServiceImpl implements RutaService {
       .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna ruta asociada a un camion con ID: " + id));
   }
 
-  private void guardarRuta(String requestId, RoutingResponse.Data resultadoRequest){
-    if (requestId == null || !this.solicitudesPendientes.contains(requestId)) {
-      log.error("¡ALERTA! Se recibió un callback/polling con un RequestId desconocido o ya procesado: {}", requestId);
-      throw new IllegalArgumentException("RequestId inválido o no reconocido: " + requestId);
+  private void guardarRuta(RequestIdRuta requestId, RoutingResponse.Data resultadoRequest){
+    if (requestId == null || !requestId.isPendiente()) {
+      assert requestId != null;
+      log.error("¡ALERTA! Se recibió un callback/polling con un RequestId desconocido o ya procesado: {}", requestId.getId());
+      throw new IllegalArgumentException("RequestId inválido o no reconocido: " + requestId.getId());
     }
     List<Ruta> rutasGeneradas = resultadoRequest.routes().stream()
       .map(route -> {
@@ -200,12 +235,13 @@ public class RutaServiceImpl implements RutaService {
           .map(stop -> entregaService.asignarEntrega(stop.deliveryCode()))
           .toList();
 
-        return mapper.toEntity(route, camion, entregas);
+        return mapper.toEntity(route, camion, entregas, requestId);
       })
       .toList();
 
     rutasGeneradas.forEach(this.repository::save);
-    this.solicitudesPendientes.remove(requestId);
+    requestId.realizada();
+    this.requestIdRutaRepository.save(requestId);
   }
 
   private void actualizarEstadoEntregasRuta(Ruta ruta, EstadoRuta nuevoEstado) {

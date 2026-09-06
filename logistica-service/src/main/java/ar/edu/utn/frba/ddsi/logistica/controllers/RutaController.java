@@ -2,7 +2,9 @@ package ar.edu.utn.frba.ddsi.logistica.controllers;
 
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
+import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RequestIdRutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
+import ar.edu.utn.frba.ddsi.logistica.services.RequestIdRutaService;
 import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,7 @@ import java.util.List;
 public class RutaController {
   private final ObjectMapper objectMapper;
   private final RutaService service;
+  private final RequestIdRutaService requestIdRutaService;
 
   @Value("${rest-routing.callback-secret}")
   private String clientSecret;
@@ -75,6 +78,27 @@ public class RutaController {
     return this.service.cambiarEstadoRuta(id, request);
   }
 
+  @GetMapping("/requests")
+  public List<RequestIdRutaResponse> getAllRequests() {
+    return this.requestIdRutaService.getAll();
+  }
+
+  @GetMapping(path = "/requests", params = "pendiente=true")
+  public List<RequestIdRutaResponse> getAllRequestsPendientes() {
+    return this.requestIdRutaService.getAllPendientes();
+  }
+
+  @PostMapping("/requests")
+  public List<RequestIdRutaResponse> pollingManualAll(){
+    return this.service.realizarPolling();
+  }
+
+  @PostMapping("/requests/{requestId}")
+  public RequestIdRutaResponse pollingManualById(@PathVariable String requestId){
+    return this.service.realizarPollingById(requestId);
+  }
+
+
   private boolean esSignatureValida(String signatureRecibida, String rawBody) {
     if (signatureRecibida == null || !signatureRecibida.startsWith("sha256=")) return false;
 
@@ -94,4 +118,6 @@ public class RutaController {
       return false;
     }
   }
+
+
 }

@@ -1,10 +1,8 @@
-package ar.edu.utn.frba.ddsi.logistica.models.entities.ruta;
+package ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.generadorRutas;
 
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.PollingResponse;
-import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 

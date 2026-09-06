@@ -28,6 +28,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Unidad;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Parada;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.RegistroEstadoRuta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.generadorRutas.RequestIdRuta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Direccion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
 import org.springframework.stereotype.Component;
@@ -39,7 +40,7 @@ import java.util.stream.IntStream;
 @Component
 public class RutaMapper {
 
-  public Ruta toEntity(RoutingResponse.Route ruta, Camion camion, List<Entrega> entregas) {
+  public Ruta toEntity(RoutingResponse.Route ruta, Camion camion, List<Entrega> entregas, RequestIdRuta requestId) {
     List<Parada> paradas = IntStream.range(0, ruta.stops().size())
         .mapToObj(index -> toEntity(ruta.stops().get(index), entregas.get(index)))
         .toList();
@@ -50,7 +51,8 @@ public class RutaMapper {
         new Medida(ruta.totalDistanceKm() * 1000, Unidad.METROS),
         ruta.totalDurationMins(),
         LocalDateTime.ofInstant(ruta.estimatedStartTime(), ZoneOffset.UTC),
-        LocalDateTime.ofInstant(ruta.estimatedEndTime(), ZoneOffset.UTC)
+        LocalDateTime.ofInstant(ruta.estimatedEndTime(), ZoneOffset.UTC),
+        requestId
     );
   }
 
