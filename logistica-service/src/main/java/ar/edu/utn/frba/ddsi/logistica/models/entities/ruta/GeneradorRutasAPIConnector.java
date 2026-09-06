@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 import ar.edu.utn.frba.ddsi.logistica.config.RestRutasProperties;
+import ar.edu.utn.frba.ddsi.logistica.config.WareHouseConfig;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.*;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
@@ -26,8 +27,8 @@ import org.slf4j.LoggerFactory;
 public class GeneradorRutasAPIConnector {
   private final RestTemplate restTemplate;
   private final RestRutasProperties properties;
+  private final WareHouseConfig wareHouseConfig;
   private static final Logger log = LoggerFactory.getLogger(GeneradorRutasAPIConnector.class);
-
 
   public String generarRutas(List<EntregaDTO> entregas, List<Camion> camiones) {
 
@@ -61,7 +62,7 @@ public class GeneradorRutasAPIConnector {
             LocalDateTime.parse("2026-09-21T09:00:00"),
             LocalDateTime.parse("2026-09-21T18:00:00")
         ),
-        new WarehouseDTO(-34.3556, -58.42015, "Av. Corrientes 1234, CABA"),
+        new WarehouseDTO(wareHouseConfig.getLatitud(), wareHouseConfig.getLongitud(), wareHouseConfig.getCalle()),
         deliveryDTOs,
         truckDTOs
     );

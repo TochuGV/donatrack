@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
+import ar.edu.utn.frba.ddsi.logistica.config.WareHouseConfig;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.PollingResponse;
@@ -9,19 +10,24 @@ import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.events.LogisticaEventPublisher;
 import ar.edu.utn.frba.ddsi.logistica.mappers.RutaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.dashboard.Viaje;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.EstadoRuta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.GeneradorRutas;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Parada;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
+import ar.edu.utn.frba.ddsi.logistica.models.repositories.ViajeRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
 import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
 
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -32,6 +38,7 @@ import java.util.List;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class RutaServiceImpl implements RutaService {
   private final RutaRepository repository;
   private final CamionRepository camionRepository;
@@ -41,15 +48,8 @@ public class RutaServiceImpl implements RutaService {
   private final LogisticaEventPublisher publisher;
   private final Set<String> solicitudesPendientes = ConcurrentHashMap.newKeySet();
   private final Set<String> solicitudesRealizadas = ConcurrentHashMap.newKeySet();
-
-  public RutaServiceImpl(RutaRepository repository, CamionRepository camionRepository, EntregaService entregaService, GeneradorRutas generadorRutas, RutaMapper mapper, LogisticaEventPublisher publisher) {
-    this.repository = repository;
-    this.camionRepository = camionRepository;
-    this.entregaService = entregaService;
-    this.generadorRutas = generadorRutas;
-    this.mapper = mapper;
-    this.publisher = publisher;
-  }
+  private final ViajeRepository viajeRepository;
+  private final WareHouseConfig wareHouseConfig;
 
   @Override
   public List<RutaResponse> getAll() {
@@ -142,20 +142,42 @@ public class RutaServiceImpl implements RutaService {
   public RutaResponse cambiarEstadoRuta(String id, CambioEstadoRutaRequest request) {
     Ruta ruta = this.findById(id);
     EstadoRuta nuevoEstado = EstadoRuta.valueOf(request.nuevoEstado());
+
     ruta.cambiarEstado(nuevoEstado);
     this.actualizarEstadoEntregasRuta(ruta, nuevoEstado);
-    if (nuevoEstado == EstadoRuta.FINALIZADA) {
-      Camion camionAsociado = ruta.getCamionAsociado();
-      camionAsociado.liberar();
-      this.camionRepository.save(camionAsociado);
-    }
+
+    if (nuevoEstado == EstadoRuta.EN_PROCESO)
+      this.gestionarInicioRuta(ruta);
+    else if (nuevoEstado == EstadoRuta.FINALIZADA)
+      this.gestionarFinRuta(ruta);
+
     return this.mapper.toResponse(this.repository.save(ruta));
+  }
+
+  private void gestionarInicioRuta(Ruta ruta) {
+    Viaje nuevoViaje = new Viaje(ruta, new Ubicacion(wareHouseConfig.getLatitud(), wareHouseConfig.getLongitud()));
+    this.viajeRepository.save(nuevoViaje);
+  }
+
+  private void gestionarFinRuta(Ruta ruta) {
+    Camion camionAsociado = ruta.getCamionAsociado();
+    camionAsociado.liberar();
+    this.camionRepository.save(camionAsociado);
+
+    Optional<Viaje> viajeOptional = this.viajeRepository.findByRutaId(ruta.getId().toString());
+
+    if (viajeOptional.isPresent()) {
+      Viaje viaje = viajeOptional.get();
+      viaje.finalizarViaje();
+      this.viajeRepository.save(viaje);
+    }
   }
 
   private Ruta findById(String id){
     return this.repository.findById(id)
       .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna ruta con el ID: " + id));
   }
+
 
   private Ruta findByCamionId(String id){
     return this.repository.findByCamionId(id)
