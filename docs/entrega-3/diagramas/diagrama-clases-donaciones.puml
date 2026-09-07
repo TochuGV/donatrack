@@ -27,7 +27,6 @@ class PersonaJuridica {
     - rubro: Rubro
     - mediosContacto: List<MedioContacto>
     - representantes: List<Representante>
-    - direccion: Direccion
 
     + obtenerMediosContacto(): List<MedioContacto>
     + agregarMedioContacto(medio: MedioContacto): void
@@ -254,15 +253,16 @@ enum Periodo {
 }
 
 class Importador {
+    - historialImportaciones: List<Importacion>
+
     + importarDesdeRuta(ruta: String): Importacion
+    + obtenerHistorialPorPeriodo(inicio: LocalDate, fin: LocalDate): List<Importacion>
 }
 
 class Importacion {
     - fecha: LocalDate
     - exitos: Integer
     - fallos: Integer
-    - personasHumanas: List<PersonaHumana>
-    - personasJuridicas: List<PersonaJuridica>
 
     + registrarExito(): void
     + registrarFallo(): void
@@ -304,28 +304,15 @@ record Ranking {
     - candidatos: List<PuntuacionNecesidad>
 }
 
-class CandidatosAsignacionDonacion {
-  - donacion: DonacionSegmentada
-  - fechaDeEjecucion: LocalDateTime
-  - rankings: List<Ranking>
-}
-
 AlgoritmoDeCompatibilidadSemantica ..|> Algoritmo
 AlgoritmoDeCompatibilidadSemantica ..> PuntuacionNecesidad
 AlgoritmoDePrioridades ..|> Algoritmo
 AlgoritmoDePrioridades ..> PuntuacionNecesidad
-
 Algoritmo ..> DonacionSegmentada
 Algoritmo ..> "*"Necesidad
 Algoritmo ..> MetricasAsignacion
 Algoritmo ..> Ranking
-
 Ranking -> "*"PuntuacionNecesidad
-
-PuntuacionNecesidad --> Necesidad
-
-CandidatosAsignacionDonacion --> "*" Ranking
-CandidatosAsignacionDonacion --> DonacionSegmentada
 
 PersonaHumana --> Documento
 PersonaHumana -> Genero
@@ -337,7 +324,6 @@ PersonaJuridica --> TipoPersonaJuridica
 PersonaJuridica --> Rubro
 PersonaJuridica --> "*" Representante
 PersonaJuridica --> "*" MedioContacto
-PersonaJuridica --> Direccion
 
 Documento -> TipoDocumento
 MedioContacto -> TipoMedioContacto
@@ -380,10 +366,9 @@ Necesidad --> Subcategoria
 
 Segmentador ..> LoteDeDonacion
 
-Importador ..> Importacion
-
-Importacion --> "*" PersonaHumana
-Importacion --> "*" PersonaJuridica
+Importador -> "*" Importacion
+Importador ..> PersonaHumana
+Importador ..> PersonaJuridica
 
 Direccion -> Ubicacion
 

@@ -5,9 +5,6 @@ import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Component;
 import java.io.FileReader;
 import java.io.Reader;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 @Component
 public class Importador {

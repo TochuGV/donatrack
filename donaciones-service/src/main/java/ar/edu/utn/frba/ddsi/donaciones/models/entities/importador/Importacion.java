@@ -55,5 +55,4 @@ public class Importacion {
   public List<PersonaJuridica> obtenerJuridicas() {
     return Collections.unmodifiableList(this.personasJuridicas);
   }
-
 }
