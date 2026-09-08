@@ -88,6 +88,7 @@ entity PosicionRanking {
 entity Regla {
 	* id : BIGINT <<PK>>
 	--
+	tipo : VARCHAR(50)
 	ultimaFechaDonacion : DATE
 	cantidadDonacionesExitosas : INTEGER
 }
