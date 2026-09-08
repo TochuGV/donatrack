@@ -95,7 +95,7 @@ entity Regla {
 entity CategoriaDonada {
 	* id : BIGINT <<PK>>
 	--
-	categoriaDonada: VARCHAR(50)
+	categoriaDonada : VARCHAR(50)
 	# reglaId : BIGINT <<FK>>
 }
 

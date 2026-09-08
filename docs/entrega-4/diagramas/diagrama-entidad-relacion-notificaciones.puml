@@ -28,7 +28,6 @@ entity RegistroEstadoNotificacion {
     fechaFin : DATETIME <<NULL>>
     motivo : TEXT <<NULL>>
     # notificacionId : BIGINT <<FK>>
-
 }
 
 Notificacion }o--|| Destinatario

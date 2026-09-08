@@ -47,7 +47,7 @@ entity MedioContacto {
     --
     tipo : VARCHAR(10)
     valor : VARCHAR(50)
-    esPreferido: BOOLEAN <<NULL>>
+    esPreferido : BOOLEAN <<NULL>>
     # personaHumanaId <<FK>> <<NULL>>
     # personaJuridicaId <<FK>> <<NULL>>
 }
@@ -115,11 +115,11 @@ entity ItemBien {
 entity Bien {
     * id : BIGINT <<PK>>
     --
-    descripcion: TEXT
-    urlFoto: VARCHAR(100) <<NULL>>
-    descripcionFoto: TEXT <<NULL>>
-    fechaVencimiento: DATE <<NULL>>
-    estadoUso: VARCHAR(5) <<NULL>>
+    descripcion : TEXT
+    urlFoto : VARCHAR(100) <<NULL>>
+    descripcionFoto : TEXT <<NULL>>
+    fechaVencimiento : DATE <<NULL>>
+    estadoUso : VARCHAR(5) <<NULL>>
     largoValor : FLOAT
     largoUnidad : VARCHAR(10)
     anchoValor : FLOAT
@@ -128,7 +128,7 @@ entity Bien {
     alturaUnidad : VARCHAR(10)
     pesoValor : FLOAT
     pesoUnidad : VARCHAR(10)
-    # subcategoriaId: BIGINT <<FK>>
+    # subcategoriaId : BIGINT <<FK>>
 }
 
 entity Subcategoria {
