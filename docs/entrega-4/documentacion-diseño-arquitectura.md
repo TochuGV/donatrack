@@ -49,21 +49,55 @@ Se adjuntan diagramas que fueron modificados para esta entrega (todos menos noti
 
 ---
 
-## Justificaciones de diseño
+## Justificaciones de diseño y modelado de datos
 
 ---
 
-### Servicio de Donaciones
+### Consideraciones del Diseño Relacional
 
----
+#### Decisiones sobre FetchType
+Si vos no escribís el atributo fetch, JPA usa estos valores por defecto:
+- Para @OneToMany y @ManyToMany: El defecto es LAZY. (Asume que son listas largas y prefiere no traerlas).
+- Para @ManyToOne y @OneToOne: El defecto es EAGER. (Asume que al ser un solo objeto relacionado).
 
-#### Subtítulo
+El criterio que decidimos tomar para las relaciones entre entidades es dejar la mayoría de los fetchType en LAZY a menos que tengamos absoluta certeza de que siempre se va a necesitar los datos de la entidad relacionada al consultar la entidad principal. Esto es así incluso para relaciones de @ManyToOne y @OneToOne, ya que aunque se trate de una composición de una sola tabla se estarían duplicando las consultas a realizar en la mayoría de los casos, incluso cuando no se necesiten los datos de la otra tabla. Es decir, si se hace un findAll de 100 subcategorías también se estarían haciendo otras 100 consultas para popular el atributo de la categoría relacionada.  
+   
+Aun así, puede haber casos en donde, tal y como se mencionó, en donde se sabe que siempre se van a necesitar los datos de la otra tabla y entonces si es mas performante utilizar EAGER, ya que para consultas individuales como findById, EAGER, permite unificar todo en una sola consulta, mientras que LAZY haría una consulta adicional por cada atributo referenciado al momento de acceder a sus datos.
+Tomando este criterio logramos maximizar la performance lo más posible, aminorando este riesgo en los peores escenarios posibles.
 
----
+#### Tipos de Cascade
+En cuanto a las relaciones entre objetos padre e hijo, para la mayoría de estos casos se optó por una relación de Cascade All, ya que para la mayoría de estos casos, nos interesa que todas las operaciones aplicadas sobre un objeto padre se apliquen por igual al hijo, ya sea guardado o de eliminación, para persistir aquellos hijos que poseen una tabla aparte y eliminarlos ya que no nos interesa persistirlos mas alla del tiempo de vida de su padre. Es decir, en todo caso donde la existencia de una entidad hijo no tenga sentido sin la entidad de su padre apuntamos a utilizar este criterio.  
+  
+Se utilizó CascadeType.PERSIST y no ALL en la relación ManyToOne entre Notificación y Destinatario dado a que, por ejemplo, al eliminar una notificación, no deseamos propagar esta acción hacia su destinatario, puesto que se trata de una entidad independiente y que se presupone mucho más longeva en su ciclo de vida dentro del sistema.
+Para el caso de la donación segmentada y sus bienes asociados ocurre exactamente lo mismo, puesto que la donación segmentada no es más que una división lógica del sistema para asignar las donaciones, mientras que el lote de donación es la donación real y física que el donante realizó. Por esta razón, los items deben persistirse.
 
-## Servicio de Notificaciones
+#### Uso de la notación orphanRemoval
+La notación orphanRemoval = true implica que en cuanto un padre deja de referenciar a su objeto hijo, este último es automáticamente eliminado por Hibernate, como para la mayoría de casos no nos interesa persistir un hijo más allá de la relación que tiene con su padre, este valor se mantiene así. Por ejemplo, los registros de estado, medios de contacto (si eliminamos al donante no nos interesan sus contactos), etc.
 
-### Subtítulo
+
+#### Relaciones 1 a 1
+Para los casos que nos encontramos con relaciones 1 a 1 entre dos entidades de dominio donde el tiempo de vida de una depende de la otra, esta primera es embebida mediante la notación @Embedded, y su entidad de dominio correspondiente se le agrega la notación Embebable, incluyendo todos sus atributos, un ejemplo de esto es la clase de dominio Foto que es embebida dentro de la clase Bien, de forma que al mapear esta última a entidad persistente, se le agregan los atributos de la foto, sin embargo nos encontramos casos donde puede que queramos embeber múltiples atributos de la misma clase, lo que conlleva atributos de nombres repetidos, un ejemplo de esto es alto/ancho/largo/peso en Bien,estos se embeben con AttributeOverrides: Por cada medida en el bien se embeben los 2 atributos valor y unidad de medida. El problema surge que en dominio estas 4 medidas son de la misma clase, por lo que al embeberlas, el bien tendría 8 atributos de mismo nombre, por lo que se utiliza la funcionalidad de AttributeOverrides para que cada atributo pueda tener un nombre diferente.
+
+#### Decisión de la single table para la interfaz Regla (transformada en clase abstracta)
+Debido a la existencia de la interfaz Regla con clases stateful que la implementan se tomó la decisión de transformarla en una clase abstracta para poder proceder con el mapeado a datos.
+Primeramente, una de las clases que implementaba la interfaz, ReglaHábilDonador es stateless dado a que la lógica estaba delegada en la clase Progreso. No obstante, el resto de clases concretas que implementaban la antigua interfaz son stateful. Así que, decidimos utilizar una de las estrategias de mapeo de herencia. Como la CategoríaDonada y la Misión requieren referenciar a la regla de forma polimórfica sin saber de antemano de qué tipo concreto son, Mapped Superclass no nos permitiría hacer esto y llevaría a un diseño de esas entidades empeorado (con un atributo por cada tipo de regla, por ejemplo). La opción de Table Per Class también se descarta por el mismo problema con la FK. Por último, Joined también se descarta, si bien no tiene este tema con la FK, obliga a que exista una tabla para una entidad stateless como lo es ReglaHábilDonador y realizar JOIN a una tabla vacía carece de sentido. Así que, finalmente, Single Table nos resuelve los problemas que tuvimos, incluso mejora la performance al evitar los joins. Además al ser, bajo este contexto, pocos atributos específicos de cada clase hija, no se genera una tabla con tantas columnas nulas. 
+
+#### Relacion ManyToMany: Entidad intermedia MisionPorCategoria
+Es un caso en donde se rompió una relación ManyToMany para crear una tabla intermedia, ya que una Categoría tiene muchas Misiones y una misma Misión puede estar asociada a muchas Categorías diferentes.
+A esta tabla intermedia se le agregó un atributo “posición” para indicar la ubicación de la misión dentro de la categoría (ya que importa el orden en el que son cumplidas). Este atributo se implementa con la anotación @OrderColumn(name = "posicion"), la cual permite generar un atributo que se relaciona directamente con el indexado de la lista que se está referenciando. Por ende, al ser un atributo completamente manejado por funcionalidades internas de Hibernate, no hace falta crear una entidad de dominio MisionPorCategoria, es decir, no tiene atributos que requieran lógica específica en código. 
+Además que al ser una entidad intermedia para partir la relación de ManyToMany entre Misión y Categoría, se utilizan las Foreign Key de ambas como Primary Key de esta entidad, ya que no depende de una id propia o de solo una de las dos entidades que une, sino de la combinación de ambas.
+
+#### Uso de campos nulleables
+- En donaciones
+  - MedioContacto con personaHumana y personaJuridica (además de esPreferido)
+  - LoteDeDonacion con personaHumana y personaJuridica
+  - Representante con personaJuridica y entidadBeneficiaria
+
+En el caso de persona humana y jurídica con LoteDeDonacion y MedioContacto, ambos se deben a una relación de ManyToOne con las personas, que de por sí se encuentran fragmentadas en dos (jurídicas y humanas) en nuestro servicio de donaciones dada su naturaleza. Por esto mismo, es necesario tener una FK a cada tipificación de persona, dejando en uso una sola de ellas y dejando en NULL a la restante. Lo mismo ya ocurría con el lote de donación a nivel dominio, ya que era necesario conocer al donante del mismo. Es decir, nos atenemos a la lógica decidida a nivel dominio,
+En el caso de representante, sucede algo extremadamente similar, puesto que tanto la persona jurídica como la entidad beneficiaria tienen representantes, por lo tanto, para evitar crear dos entidades cuya distinción en atributos y funcionalidad es absolutamente nula (y por lo tanto, dos tablas), se decidió aunar a todos ellos en la misma tabla. Al fin y al cabo, el representante realiza exactamente la misma labor para ambas entidades y almacena la misma información respecto también del sistema.
+
+#### PK compuesta de Donante en Incentivos Service
+En este caso, al estar persistiendo una entidad que nos pasa el servicio de donantes, se presenta que un donante puede ser tanto humano o jurídico, y que estos se guardan en repos separados, por lo que dos donantes pueden compartir ID al ser de tipos diferentes, debido a esto, decidimos que a la hora de guardarlos en Incentivos nos basamos en la combinación de su ID y su tipo de donante como clave principal para distinguirlos entre sí, en lugar de agregar un atributo Id como clave principal que podría terminar siendo redundante.
 
 ---
 
