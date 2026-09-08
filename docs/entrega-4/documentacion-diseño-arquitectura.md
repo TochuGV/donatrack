@@ -4,45 +4,48 @@
 
 ### Diagrama de Despliegue
 
+<img width="1376" height="1057" alt="DespliegueActualizado" src="https://github.com/user-attachments/assets/eac948ab-335e-42ef-a49a-c52df2df39aa" />
+
 ---
 
 ## Modelado de Datos
 
 ### Diagrama de Entidad-Relación de Donaciones
 
-[diagrama-entidad-relacion-donaciones.puml](diagramas/diagrama-entidad-relacion-donaciones.puml)
+<img width="1931" height="1761" alt="image" src="https://github.com/user-attachments/assets/7740adae-69d1-4479-9568-62e897a4a8bc" />
 
 ---
 
 ### Diagrama de Entidad-Relación de Notificaciones
 
-[diagrama-entidad-relacion-notificaciones.puml](diagramas/diagrama-entidad-relacion-notificaciones.puml)
+<img width="688" height="417" alt="image" src="https://github.com/user-attachments/assets/ea3828bd-e0d0-451a-9979-41e5e7547976" />
 
 ---
 
 ### Diagrama de Entidad-Relación de Incentivos
 
-[diagrama-entidad-relacion-incentivos.puml](diagramas/diagrama-entidad-relacion-incentivos.puml)
+<img width="2055" height="1101" alt="image" src="https://github.com/user-attachments/assets/d00d08bc-0af9-4a5e-aec6-60009dd66c74" />
 
 ---
 
 ## Modelado del Dominio
+Se adjuntan diagramas que fueron modificados para esta entrega (todos menos notificaciones).
 
 ### Diagrama de Clases de Donaciones
 
-[diagrama-clases-donaciones.puml](diagramas/diagrama-clases-donaciones.puml)
+<img width="3535" height="2171" alt="image" src="https://github.com/user-attachments/assets/e6e2a902-b834-481f-b3f8-92614467713c" />
 
 ---
 
 ### Diagrama de Clases de Incentivos
 
-[diagrama-clases-incentivos.puml](diagramas/diagrama-clases-incentivos.puml)
+<img width="3312" height="1504" alt="image" src="https://github.com/user-attachments/assets/6bde05f9-f16d-4663-a96f-46ac34549ab6" />
 
 ---
 
 ### Diagrama de Clases de Logistica
 
-[diagrama-clases-logistica.puml](diagramas/diagrama-clases-logistica.puml)
+<img width="2499" height="2228" alt="image" src="https://github.com/user-attachments/assets/012595f8-0e63-4443-887b-934d6e54896f" />
 
 ---
 
