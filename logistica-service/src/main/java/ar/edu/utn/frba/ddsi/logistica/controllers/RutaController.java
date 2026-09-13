@@ -68,8 +68,14 @@ public class RutaController {
     return this.service.getById(id);
   }
 
-  @GetMapping("/{camionId}")
-  public RutaResponse getByCamionId(@PathVariable String camionId) {
+  //@GetMapping("/{camionId}")
+  //public RutaResponse getByCamionId(@PathVariable String camionId) {
+  //  return this.service.getByCamionId(camionId);
+  //}
+  //tira lo siguiente: java.lang.IllegalStateException: Ambiguous handler methods mapped for '/rutas/6aa5e380477b26e0e36bbd21':
+
+  @GetMapping(params = "camionId")
+  public RutaResponse getByCamionId(@RequestParam String camionId) {
     return this.service.getByCamionId(camionId);
   }
 
