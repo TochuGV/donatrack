@@ -1,12 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,9 +12,8 @@ import lombok.Setter;
 @Entity
 @Table(name="Destinatario")
 public class Destinatario {
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
+  @EmbeddedId
+  private DestinatarioId id;
 
   @Column(name = "alias", columnDefinition = "VARCHAR(50)", nullable = false)
   private String alias;
@@ -28,7 +21,8 @@ public class Destinatario {
   @Embedded
   private MedioContacto medioContacto;
 
-  public Destinatario(String alias, MedioContacto medioContacto) {
+  public Destinatario(TipoDestinatario tipoDestinatario, Long id, String alias, MedioContacto medioContacto) {
+    this.id = new DestinatarioId(tipoDestinatario, id);
     this.alias = alias;
     this.medioContacto = medioContacto;
   }

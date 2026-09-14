@@ -10,10 +10,12 @@ entity Notificacion {
 	mensaje : TEXT
 	fechaCreacion : DATE
 	# destinatarioId : BIGINT <<FK>>
+    # tipoDestinatario : VARCHAR(25) <<FK>>
 }
 
 entity Destinatario {
 	* id : BIGINT <<PK>>
+	* tipoDestinatario : VARCHAR(25) <<PK>>
 	--
 	alias : VARCHAR(50)
     valorMedioContacto : VARCHAR(50)

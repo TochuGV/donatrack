@@ -78,6 +78,8 @@ public class LogisticaEventMapper {
 
   private DestinatarioEvent toEvent(Contacto contacto) {
     return new DestinatarioEvent(
+      contacto.getContactoId(),
+      contacto.getTipoContacto().name(),
       contacto.getAlias(),
       toEvent(contacto.getMedioContacto())
     );

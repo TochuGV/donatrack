@@ -7,6 +7,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.Entid
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,6 +22,7 @@ public class DonacionesEventPublisher {
   private final String donacionAsignadaEntidadRoutingKey;
   private final String donacionAsignadaDonanteRoutingKey;
   private final DonacionesEventMapper mapper;
+  private static final Logger logger = LoggerFactory.getLogger(DonacionesEventPublisher.class);
 
   public DonacionesEventPublisher(
     RabbitTemplate rabbitTemplate,
@@ -75,6 +78,7 @@ public class DonacionesEventPublisher {
 
   public void publicarNotificacionDonacionAsignada(PersonaHumana donante, Necesidad necesidad) {
     DonacionAsignadaDonanteEvent event = this.mapper.toEvent(donante, necesidad);
+    logger.info("Publicando evento de donación asignada a una persona donante de tipo {} con id {}", event.destinatario().tipoDestinatario(), event.destinatario().id());
     try {
       this.rabbitTemplate.convertAndSend(exchange, donacionAsignadaDonanteRoutingKey, event);
     } catch (AmqpException e) {

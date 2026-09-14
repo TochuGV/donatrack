@@ -18,7 +18,7 @@ public class CandidatosAsignacionDonacion {
   private Long id;
 
   @Setter
-  @OneToOne(cascade = CascadeType.ALL)
+  @OneToOne
   @JoinColumn(name = "donacionSegmentadaId")
   private DonacionSegmentada donacion;
 

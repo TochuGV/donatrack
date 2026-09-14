@@ -112,7 +112,7 @@ public class DonacionServiceImpl implements DonacionService {
     LocalDateTime fechaInicio = (filtros.getDesde() != null) ? filtros.getDesde().atStartOfDay() : null;
     LocalDateTime fechaFinal = (filtros.getHasta() != null) ? filtros.getHasta().atTime(LocalTime.MAX) : null;
     Long IdDonante = filtros.getIdDonanteHumano() != null ? filtros.getIdDonanteHumano() : filtros.getIdDonanteJuridico();
-    // Encadenamos todas las specifications como piezas de Lego
+
     Specification<DonacionSegmentada> spec = Specification
         .where(conIdDonante(IdDonante))
         .and(conSubcategoria(filtros.getIdSubcategoria()))
@@ -122,7 +122,6 @@ public class DonacionServiceImpl implements DonacionService {
         .and(creadaHasta(fechaFinal))
         .and(conEstadoActual(filtros.getEstadoDonacion()));
 
-    // La BD hace el 100% del trabajo y devuelve exactamente lo que necesitas
     return donacionRepository.findAll(spec);
   }
 
