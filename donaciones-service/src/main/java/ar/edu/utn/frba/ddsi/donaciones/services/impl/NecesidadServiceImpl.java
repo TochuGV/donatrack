@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subca
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Periodo;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
@@ -80,7 +81,7 @@ public class NecesidadServiceImpl implements NecesidadService {
     Necesidad necesidad = necesidadRepository.findById(necesidadId).orElseThrow(IllegalArgumentException::new);
     this.validateUpdateRequest(request);
     necesidad.cambiarDescripcion(request.descripcion());
-    necesidad.cambiarPeriodo(request.periodo());
+    necesidad.cambiarPeriodo(Periodo.valueOf(request.periodo()));
     necesidad.cambiarCantidadObjetivo(request.cantidadObjetivo());
     necesidadRepository.save(necesidad);
     return this.mapper.toResponse(necesidad);
