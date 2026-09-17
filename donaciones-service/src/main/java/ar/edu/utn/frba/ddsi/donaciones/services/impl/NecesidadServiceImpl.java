@@ -96,15 +96,17 @@ public class NecesidadServiceImpl implements NecesidadService {
 
   @Override
   public void evaluacionDiariaNecesidadesVencidas() {
-    FiltrosNecesidades filtros = new FiltrosNecesidades(null, null, true, true, LocalDate.now().minusDays(1), null);
+    //FiltrosNecesidades filtros = new FiltrosNecesidades(null, null, true, true, LocalDate.now().minusDays(1), null);
+    FiltrosNecesidades filtros = new FiltrosNecesidades();
+    filtros.setEsRecurrente(true);
+    filtros.setFechaVencimiento(LocalDate.now().minusDays(1));
     Specification<Necesidad> spec = Specification
-        .where(conFechaFinalizacion(filtros.getFechaFinalizacion()))
-        .and(esRecurrente(filtros.getEsRecurrente()));
-    List<Necesidad> necesidades = this.necesidadRepository.findAll(spec)
-        .stream()
-        .filter(n -> n.estaVencida().equals(true))
-        .toList();
-    for (Necesidad necesidad : necesidades)
+        .where(esRecurrente(filtros.getEsRecurrente()))
+        .and(conFechaVencimiento(filtros.getFechaVencimiento()));
+    List<Necesidad> necesidades = this.necesidadRepository.findAll(spec);
+    for (Necesidad necesidad : necesidades){
+      necesidad.setFechaFinal(necesidad.getFechaVencimiento());
+      this.necesidadRepository.save(necesidad);
       this.necesidadRepository.save(
           new Necesidad(
               necesidad.getSubcategoria(),
@@ -114,6 +116,7 @@ public class NecesidadServiceImpl implements NecesidadService {
               necesidad.getEntidadBeneficiaria()
           )
       );
+    }
   }
 
 

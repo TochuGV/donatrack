@@ -18,7 +18,13 @@ public class NecesidadEspecificaciones {
         cb.equal(root.get("fechaFinal"), fecha);
   }
 
-  public static Specification<Necesidad> noVencio() {
+  public static Specification<Necesidad> conFechaVencimiento(LocalDate fecha) {
+    return (root, query, cb) -> fecha == null ?
+        cb.conjunction() :
+        cb.equal(root.get("fechaVencimiento"), fecha);
+  }
+
+  public static Specification<Necesidad> estaActiva() {
     return (root, query, cb) -> cb.isNull(root.get("fechaFinal"));
   }
 

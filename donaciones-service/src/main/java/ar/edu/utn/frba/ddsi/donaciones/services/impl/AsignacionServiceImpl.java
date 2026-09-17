@@ -8,9 +8,10 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaci
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conSubcategoria;
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaDesde;
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaHasta;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.noVencio;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.estaActiva;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.AsignacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.Algoritmo;
@@ -84,25 +85,17 @@ public class AsignacionServiceImpl implements AsignacionService {
         .where(conEstadoActual(filtroPorEstadoDeposito.getEstadoDonacion()));
     List<DonacionSegmentada> donacionesEnDeposito = donacionRepository.findAll(spec);
 
-    // CONSEGUIMOS TODAS LAS NECESIDADES ASOCIADAS A NECESIDADES PENDIENTES Y LUEGO CONSEGUIMOS LAS DONACIONES QUE RECIBIERON EN EL ULTIMO TRIMESTRE
-    // Esto lo tenemos que hacer aparte porque agrupamos necesidades por subcategoria, y tenemos que tener una referencia a las entregas trimestrales
-    // optimizacion uso un diccionario para facilitar el matcheo de necesidad con su entidad
 
-    // progreso de TODAS las necesidades para poder filtrar activas
-    Map<Long, Integer> progresoTodasNecesidades = obtenerProgresoNecesidades();
+    // CONSEGUIMOS TODAS LAS NECESIDADES ACTIVAS
+    //ESTO SE DETERMINA SI EL CAMPO FECHA DE FINALIZACION ESTA EN NULL
+    //ESTO ES DISTINTO A FECHA DE VENCIMIENTO QUE FUE SEPARADO EN UN CAMPO APARTE
+    List<Necesidad> necesidadesActivas = obtenerNecesidadesActivas();
 
-    // filtramos las activas
-    List<Necesidad> necesidadesActivas = obtenerNecesidadesActivas(progresoTodasNecesidades);
 
-    // filtramos el mapa para quedarnos solo con las activas
-    Set<Long> idNecesidadesActivas = necesidadesActivas.stream()
-        .map(Necesidad::getId)
-        .collect(Collectors.toSet());
-
-    Map<Long, Integer> progresoNecesidadesActivas = progresoTodasNecesidades
-        .entrySet().stream()
-        .filter(e -> idNecesidadesActivas.contains(e.getKey()))
-        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    Map<Long, Integer> progresoNecesidadesActivas = necesidadesActivas.stream().collect(Collectors.toMap(
+        Necesidad::getId,
+        Necesidad::getProgresoObjetivo
+    ));
 
     // entregas trimestrales una sola vez
     Map<Long, Integer> entregasTrimestrales = obtenerEntregasTrimestrales(necesidadesActivas);
@@ -139,27 +132,11 @@ public class AsignacionServiceImpl implements AsignacionService {
     return rankingsFinales;
   }
 
-  private Map<Long, Integer> obtenerProgresoNecesidades() {
-    return this.necesidadRepository.findAll().stream()
-        .collect(Collectors.toMap(
-            Necesidad::getId,
-            this::contarDonacionesAsociadasANecesidad
-        ));
-  }
+  private List<Necesidad> obtenerNecesidadesActivas() {
 
-  private List<Necesidad> obtenerNecesidadesActivas(Map<Long, Integer> progresoNecesidades) {
-    FiltrosNecesidades filtros = (new FiltrosNecesidades(false, progresoNecesidades, null, null, null, null));
-    Specification<Necesidad> spec = Specification.where(noVencio());
+    Specification<Necesidad> spec = Specification.where(estaActiva());
+    return this.necesidadRepository.findAll(spec);
 
-    List<Necesidad> necesidadesNoVencidas = this.necesidadRepository.findAll(spec);
-    return necesidadesNoVencidas.stream()
-          .filter(n -> {
-            if (filtros.getEstaSatisfecha() == null || filtros.getCantidadesRecibidas() == null)
-              return true;
-            Integer cantidadRecibida = filtros.getCantidadesRecibidas().getOrDefault(n.getId(), 0);
-            return n.estaSatisfecha(cantidadRecibida).equals(filtros.getEstaSatisfecha());
-          })
-          .toList();
   }
 
   private List<Ranking> combinarRankings(DonacionSegmentada donacion, List<Ranking> rankings) {
@@ -223,18 +200,6 @@ public class AsignacionServiceImpl implements AsignacionService {
 
   }
 
-  private Integer contarDonacionesAsociadasANecesidad(Necesidad necesidad) {
-    //return this.donacionRepository.cantidadDeBienesAsignadosANecesidad(necesidad.getId());
-    FiltrosDonacion filtroNecesidad = new FiltrosDonacion();
-    filtroNecesidad.setIdNecesidad(necesidad.getId());
-    Specification<DonacionSegmentada> spec = Specification
-        .where(conNecesidad(filtroNecesidad.getIdNecesidad()));
-    return this.donacionRepository.findAll(spec)
-        .stream()
-        .mapToInt(DonacionSegmentada::obtenerCantidadTotal)
-        .sum();
-  }
-
   private Map<Long, Integer> obtenerEntregasTrimestrales(List<Necesidad> necesidadesPendientes) {
     return necesidadesPendientes.stream()
         .map(Necesidad::getEntidadBeneficiaria)
@@ -253,19 +218,23 @@ public class AsignacionServiceImpl implements AsignacionService {
   @Transactional
   @Override
   public void confirmarAsignacion(Long idDonacion, Long idNecesidadElegida) {
-    DonacionSegmentada donacion = this.donacionRepository.findById(idDonacion)
-        .orElseThrow(() -> new ResourceNotFoundException("No existe la donación con iD:" + idDonacion));
     Necesidad necesidad = this.necesidadRepository.findById(idNecesidadElegida)
         .orElseThrow(() -> new ResourceNotFoundException("No existe la necesidad con iD:" + idNecesidadElegida));
 
+    if(necesidad.estaSatisfecha()){
+      throw new BusinessException("La necesidad ya esta satisfecha");
+    }
+    if(necesidad.estaVencida()){
+      throw new BusinessException("No se puede donar a una necesidad vencida");
+    }
+
+    DonacionSegmentada donacion = this.donacionRepository.findById(idDonacion)
+        .orElseThrow(() -> new ResourceNotFoundException("No existe la donación con iD:" + idDonacion));
+
     donacion.asignarA(necesidad);
     this.donacionRepository.save(donacion);
-
-    if (necesidad.estaSatisfecha(this.contarDonacionesAsociadasANecesidad(necesidad))
-        && !necesidad.esRecurrente()) {
-      necesidad.setFechaFinal(LocalDate.now());
-      this.necesidadRepository.save(necesidad);
-    }
+    necesidad.registrarProgreso(donacion.obtenerCantidadTotal());
+    this.necesidadRepository.save(necesidad);
 
     EntidadBeneficiaria entidad = necesidad.getEntidadBeneficiaria();
     this.donacionesEventPublisher.publicarNotificacionDonacionRecibida(entidad, necesidad);
