@@ -8,19 +8,20 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.RankingRepository;
 import ar.edu.utn.frba.ddsi.incentivos.services.RankingService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class RankingServiceImpl implements RankingService {
-  private final RankingRepository repository;
+  private final RankingRepository rankingRepository;
   private final DonanteRepository donanteRepository;
   private final RankingMapper mapper;
 
-  public RankingServiceImpl(RankingRepository repository, DonanteRepository donanteRepository, RankingMapper mapper) {
-    this.repository = repository;
-    this.donanteRepository = donanteRepository;
-    this.mapper = mapper;
+  @Override
+  public List<RankingDTO> getAll() {
+    return this.rankingRepository.findAll().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
@@ -34,12 +35,7 @@ public class RankingServiceImpl implements RankingService {
               .orElseThrow(() -> new BusinessException("No existe el donante " + dto.idDonante() + " (" + dto.tipoDonante() + ")"));
       rankingMensual.agregarPosicion(mapper.toEntity(dto, donante, rankingMensual));
     });
-    this.repository.save(rankingMensual);
-  }
-
-  @Override
-  public List<RankingDTO> getAll() {
-    return this.repository.findAll().stream().map(this.mapper::toResponse).toList();
+    this.rankingRepository.save(rankingMensual);
   }
 
   private void validateRankingRequest(RankingDTO request) {

@@ -9,15 +9,15 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/callbacks")
 @RequiredArgsConstructor
 public class CallbackController {
-  private final CallbackService service;
+  private final CallbackService callbackService;
 
   @GetMapping
   public RegistroGrupoResponse registrarNombreGrupo(){
-    return this.service.registrarNombreGrupo();
+    return this.callbackService.registrarNombreGrupo();
   }
 
   @PatchMapping
   public void actualizarWebhook(){
-    this.service.actualizarWebhookAlArrancar();
+    this.callbackService.actualizarWebhookAlArrancar();
   }
 }

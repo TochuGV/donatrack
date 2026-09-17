@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.donacion;
 
 public record LoteDeDonacionDTO(
-    Long idLote,
+    Long id,
     String descripcion,
     Long idDonanteHumano,
     Long idDonanteJuridico

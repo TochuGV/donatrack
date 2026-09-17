@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-
 public class RequestIdRutaServiceImpl implements RequestIdRutaService{
   private final RequestIdRutaRepository requestIdRutaRepository;
   private final RequestIdRutaMapper requestIdRutaMapper;

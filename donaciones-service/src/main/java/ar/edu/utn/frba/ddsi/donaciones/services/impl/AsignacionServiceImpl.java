@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conEntidad;
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conEstadoActual;
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conIdDonante;
@@ -23,8 +22,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmenta
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.AsignacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
@@ -37,7 +34,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -51,37 +48,21 @@ import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class AsignacionServiceImpl implements AsignacionService {
   private final DonacionRepository donacionRepository;
   private final NecesidadRepository necesidadRepository;
   private final List<Algoritmo> algoritmosAsignacion;
-  // aca se guardan los rankings generados del dia
   private final AsignacionRepository asignacionRepository;
   private final DonacionesEventPublisher donacionesEventPublisher;
   private final AsignacionMapper mapper;
-
-  public AsignacionServiceImpl(DonacionRepository donacionRepository, NecesidadRepository necesidadRepository, List<Algoritmo> algoritmosAsignacion, AsignacionRepository asignacionRepository, DonacionesEventPublisher donacionesEventPublisher, AsignacionMapper mapper) {
-    this.donacionRepository = donacionRepository;
-    this.necesidadRepository = necesidadRepository;
-    this.algoritmosAsignacion = algoritmosAsignacion;
-    this.asignacionRepository = asignacionRepository;
-    this.donacionesEventPublisher = donacionesEventPublisher;
-    this.mapper = mapper;
-  }
-
-  @Override
-  public void cargarRankings() {
-    List<CandidatosAsignacionDonacion> rankingsDelDia = this.generarRankings();
-    asignacionRepository.deleteAll();
-    asignacionRepository.saveAll(rankingsDelDia);
-  }
 
   @Override
   public List<CandidatosAsignacionDonacion> generarRankings() {
     FiltrosDonacion filtroPorEstadoDeposito = new FiltrosDonacion();
     filtroPorEstadoDeposito.setEstadoDonacion(EstadoDonacion.EN_DEPOSITO);
     Specification<DonacionSegmentada> spec = Specification
-        .where(conEstadoActual(filtroPorEstadoDeposito.getEstadoDonacion()));
+      .where(conEstadoActual(filtroPorEstadoDeposito.getEstadoDonacion()));
     List<DonacionSegmentada> donacionesEnDeposito = donacionRepository.findAll(spec);
 
     // CONSEGUIMOS TODAS LAS NECESIDADES ASOCIADAS A NECESIDADES PENDIENTES Y LUEGO CONSEGUIMOS LAS DONACIONES QUE RECIBIERON EN EL ULTIMO TRIMESTRE
@@ -96,13 +77,13 @@ public class AsignacionServiceImpl implements AsignacionService {
 
     // filtramos el mapa para quedarnos solo con las activas
     Set<Long> idNecesidadesActivas = necesidadesActivas.stream()
-        .map(Necesidad::getId)
-        .collect(Collectors.toSet());
+      .map(Necesidad::getId)
+      .collect(Collectors.toSet());
 
     Map<Long, Integer> progresoNecesidadesActivas = progresoTodasNecesidades
-        .entrySet().stream()
-        .filter(e -> idNecesidadesActivas.contains(e.getKey()))
-        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+      .entrySet().stream()
+      .filter(e -> idNecesidadesActivas.contains(e.getKey()))
+      .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 
     // entregas trimestrales una sola vez
     Map<Long, Integer> entregasTrimestrales = obtenerEntregasTrimestrales(necesidadesActivas);
@@ -114,7 +95,7 @@ public class AsignacionServiceImpl implements AsignacionService {
 
     // AGRUPAMOS LAS NECESIDADES POR SUBCATEGORIA
     Map<Subcategoria, List<Necesidad>> necesidadesPorSubcat = necesidadesActivas.stream()
-        .collect(Collectors.groupingBy(Necesidad::getSubcategoria));
+      .collect(Collectors.groupingBy(Necesidad::getSubcategoria));
 
     List<CandidatosAsignacionDonacion> rankingsFinales = new ArrayList<>();
 
@@ -122,14 +103,14 @@ public class AsignacionServiceImpl implements AsignacionService {
 
       // si no hay un grupo de necesidades que coincida de subcategoria, salteas la donacion
       List<Necesidad> necesidadesCandidatas = necesidadesPorSubcat
-          .getOrDefault(donacion.getSubCategoria(), Collections.emptyList());
+        .getOrDefault(donacion.getSubCategoria(), Collections.emptyList());
 
       if (necesidadesCandidatas.isEmpty()) continue;
 
       List<Ranking> rankingsPorDonacion = algoritmosAsignacion.stream()
-          .map(algoritmo -> algoritmo.buscarCandidatos(donacion, necesidadesCandidatas, metricasAsignacion))
-          .filter(ranking -> !ranking.candidatos().isEmpty())
-          .toList();
+        .map(algoritmo -> algoritmo.buscarCandidatos(donacion, necesidadesCandidatas, metricasAsignacion))
+        .filter(ranking -> !ranking.candidatos().isEmpty())
+        .toList();
 
       List<Ranking> rankingCombinado = combinarRankings(donacion, rankingsPorDonacion);
       if (!rankingCombinado.isEmpty())
@@ -137,6 +118,47 @@ public class AsignacionServiceImpl implements AsignacionService {
     }
 
     return rankingsFinales;
+  }
+
+  @Override
+  public void cargarRankings() {
+    List<CandidatosAsignacionDonacion> rankingsDelDia = this.generarRankings();
+    asignacionRepository.deleteAll();
+    asignacionRepository.saveAll(rankingsDelDia);
+  }
+
+  @Override
+  public List<CandidatosAsignacionResponse> obtenerRankingsDelDia() {
+    return this.asignacionRepository.findAll().stream().map(mapper::toResponse).toList();
+  }
+
+  @Transactional
+  @Override
+  public void confirmarAsignacion(Long idDonacion, Long idNecesidadElegida) {
+    DonacionSegmentada donacion = this.donacionRepository.findById(idDonacion)
+      .orElseThrow(() -> new ResourceNotFoundException("No existe la donación con iD:" + idDonacion));
+    Necesidad necesidad = this.necesidadRepository.findById(idNecesidadElegida)
+      .orElseThrow(() -> new ResourceNotFoundException("No existe la necesidad con iD:" + idNecesidadElegida));
+
+    donacion.asignarA(necesidad);
+    this.donacionRepository.save(donacion);
+
+    if (necesidad.estaSatisfecha(this.contarDonacionesAsociadasANecesidad(necesidad))
+      && !necesidad.esRecurrente()) {
+      necesidad.setFechaFinal(LocalDate.now());
+      this.necesidadRepository.save(necesidad);
+    }
+
+    EntidadBeneficiaria entidad = necesidad.getEntidadBeneficiaria();
+    this.donacionesEventPublisher.publicarNotificacionDonacionRecibida(entidad, necesidad);
+
+    if (donacion.getLoteDonacion().getDonanteHumano() != null) {
+      this.donacionesEventPublisher.publicarNotificacionDonacionAsignada(donacion.getLoteDonacion().getDonanteHumano(), necesidad);
+    } else {
+      this.donacionesEventPublisher.publicarNotificacionDonacionAsignada(donacion.getLoteDonacion().getDonanteJuridico(), necesidad);
+    }
+
+    this.asignacionRepository.deleteByDonacion_Id(idDonacion);
   }
 
   private Map<Long, Integer> obtenerProgresoNecesidades() {
@@ -244,42 +266,4 @@ public class AsignacionServiceImpl implements AsignacionService {
             this::contarDonacionesUltimoTrimestre
         ));
   }
-
-  @Override
-  public List<CandidatosAsignacionResponse> obtenerRankingsDelDia() {
-    return this.asignacionRepository.findAll().stream().map(mapper::toResponse).toList();
-  }
-
-  @Transactional
-  @Override
-  public void confirmarAsignacion(Long idDonacion, Long idNecesidadElegida) {
-    DonacionSegmentada donacion = this.donacionRepository.findById(idDonacion)
-        .orElseThrow(() -> new ResourceNotFoundException("No existe la donación con iD:" + idDonacion));
-    Necesidad necesidad = this.necesidadRepository.findById(idNecesidadElegida)
-        .orElseThrow(() -> new ResourceNotFoundException("No existe la necesidad con iD:" + idNecesidadElegida));
-
-    donacion.asignarA(necesidad);
-    this.donacionRepository.save(donacion);
-
-    if (necesidad.estaSatisfecha(this.contarDonacionesAsociadasANecesidad(necesidad))
-        && !necesidad.esRecurrente()) {
-      necesidad.setFechaFinal(LocalDate.now());
-      this.necesidadRepository.save(necesidad);
-    }
-
-    EntidadBeneficiaria entidad = necesidad.getEntidadBeneficiaria();
-    this.donacionesEventPublisher.publicarNotificacionDonacionRecibida(entidad, necesidad);
-
-    if (donacion.getLoteDonacion().getDonanteHumano() != null) {
-      PersonaHumana donante = donacion.getLoteDonacion().getDonanteHumano();
-      this.donacionesEventPublisher.publicarNotificacionDonacionAsignada(donante, necesidad);
-    } else {
-      PersonaJuridica donante = donacion.getLoteDonacion().getDonanteJuridico();
-      this.donacionesEventPublisher.publicarNotificacionDonacionAsignada(donante, necesidad);
-    }
-
-    this.asignacionRepository.deleteByDonacion_Id(idDonacion);
-  }
 }
-
-
