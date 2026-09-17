@@ -1,20 +1,41 @@
 {
   "info": {
-    "_postman_id": "2df5dc66-1a5a-4d31-ab41-b395644644c7",
+    "_postman_id": "6a99ba6e-bedf-4088-a52d-ddfb20a011ef",
     "name": "DonaTrack",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "54021068",
-    "_collection_link": "https://go.postman.co/collection/54021068-2df5dc66-1a5a-4d31-ab41-b395644644c7?source=collection_link"
+    "_exporter_id": "25207904"
   },
   "item": [
     {
       "name": "Donaciones",
       "item": [
         {
-          "name": "PersonasHumanas",
+          "name": "Health Check",
           "item": [
             {
-              "name": "Obtener todas las personas humanas",
+              "name": "Health Check",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/health",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Personas Humanas",
+          "item": [
+            {
+              "name": "Obtener todas",
               "request": {
                 "method": "GET",
                 "header": [],
@@ -31,7 +52,7 @@
               "response": []
             },
             {
-              "name": "Obtener una persona humana por ID",
+              "name": "Obtener por ID",
               "request": {
                 "method": "GET",
                 "header": [],
@@ -55,7 +76,7 @@
               "response": []
             },
             {
-              "name": "Crear una persona humana",
+              "name": "Crear",
               "request": {
                 "method": "POST",
                 "header": [],
@@ -81,7 +102,7 @@
               "response": []
             },
             {
-              "name": "Actualizar una persona humana",
+              "name": "Actualizar",
               "request": {
                 "method": "PUT",
                 "header": [],
@@ -114,13 +135,18 @@
               "response": []
             },
             {
-              "name": "Eliminar una persona Humana",
+              "name": "Eliminar",
               "request": {
                 "method": "DELETE",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": ""
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
                 },
                 "url": {
                   "raw": "{{donacionesUrl}}/personas-humanas/:id",
@@ -144,10 +170,10 @@
           ]
         },
         {
-          "name": "PersonasJurídicas",
+          "name": "Personas Jurídicas",
           "item": [
             {
-              "name": "Obtener todas las personas jurídicas",
+              "name": "Obtener todas",
               "request": {
                 "method": "GET",
                 "header": [],
@@ -164,7 +190,7 @@
               "response": []
             },
             {
-              "name": "Obtener una persona jurídica por ID",
+              "name": "Obtener por ID",
               "request": {
                 "method": "GET",
                 "header": [],
@@ -188,7 +214,7 @@
               "response": []
             },
             {
-              "name": "Crear una persona jurídica",
+              "name": "Crear",
               "request": {
                 "method": "POST",
                 "header": [],
@@ -214,7 +240,7 @@
               "response": []
             },
             {
-              "name": "Actualizar una persona jurídica",
+              "name": "Actualizar",
               "request": {
                 "method": "PUT",
                 "header": [],
@@ -247,13 +273,18 @@
               "response": []
             },
             {
-              "name": "Eliminar una persona jurídica",
+              "name": "Eliminar",
               "request": {
                 "method": "DELETE",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": ""
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
                 },
                 "url": {
                   "raw": "{{donacionesUrl}}/personas-juridicas/:id",
@@ -280,7 +311,7 @@
           "name": "Donaciones",
           "item": [
             {
-              "name": "Obtener todas las donaciones",
+              "name": "Obtener todas",
               "request": {
                 "method": "GET",
                 "header": [],
@@ -297,7 +328,18 @@
               "response": []
             },
             {
-              "name": "Obtener una donación por ID",
+              "name": "Obtener todas por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": ""
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener por ID",
               "request": {
                 "method": "GET",
                 "header": [],
@@ -382,13 +424,39 @@
           ]
         },
         {
-          "name": "EntidadesBeneficiarias",
+          "name": "Entidades Beneficiarias",
           "item": [
             {
-              "name": "Obtener todas las entidades beneficiarias",
+              "name": "Obtener todas",
               "request": {
                 "method": "GET",
                 "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Crear una entidad beneficiaria",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"razonSocial\": \"UTNsolidaria\",\r\n    \"direccion\":  {\r\n        \"pais\": \"Argentina\",\r\n        \"provincia\": \"CABA\",\r\n        \"ciudad\": \"Almagro\",\r\n        \"calle\": \"Medrano\",\r\n        \"altura\": 1234,\r\n        \"piso\": 6,\r\n        \"departamento\": \"Sistemas\",\r\n        \"codigoPostal\": \"1900\"\r\n    },\r\n    \"telefono\": \"123456789\",\r\n    \"representantes\": [\r\n        {\r\n            \"nombre\": \"Ivan\",\r\n            \"apellido\": \"Ales\",\r\n            \"medioDeContacto\": {\r\n                \"tipo\": \"CORREO\",\r\n                \"valor\": \"walterhugoelperro@gmail.com\",\r\n                \"esPreferido\": true\r\n            }\r\n        }\r\n    ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
                   "raw": "{{donacionesUrl}}/entidades-beneficiarias",
                   "host": [
@@ -420,32 +488,6 @@
                       "key": "id",
                       "value": "1"
                     }
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "Crear una entidad beneficiaria",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n    \"razonSocial\": \"UTNsolidaria\",\r\n    \"direccion\":  {\r\n        \"pais\": \"Argentina\",\r\n        \"provincia\": \"CABA\",\r\n        \"ciudad\": \"Almagro\",\r\n        \"calle\": \"Medrano\",\r\n        \"altura\": 1234,\r\n        \"piso\": 6,\r\n        \"departamento\": \"Sistemas\",\r\n        \"codigoPostal\": \"1900\"\r\n    },\r\n    \"telefono\": \"123456789\",\r\n    \"representantes\": [\r\n        {\r\n            \"nombre\": \"Ivan\",\r\n            \"apellido\": \"Ales\",\r\n            \"medioDeContacto\": {\r\n                \"tipo\": \"CORREO\",\r\n                \"valor\": \"walterhugoelperro@gmail.com\",\r\n                \"esPreferido\": true\r\n            }\r\n        }\r\n    ]\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{donacionesUrl}}/entidades-beneficiarias",
-                  "host": [
-                    "{{donacionesUrl}}"
-                  ],
-                  "path": [
-                    "entidades-beneficiarias"
                   ]
                 }
               },
@@ -637,8 +679,57 @@
       ]
     },
     {
+      "name": "Notificaciones",
+      "item": [
+        {
+          "name": "Health Check",
+          "item": [
+            {
+              "name": "Health Check",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/health",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Incentivos",
       "item": [
+        {
+          "name": "Health Check",
+          "item": [
+            {
+              "name": "Health Check",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/health",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
         {
           "name": "Donantes",
           "item": [
@@ -792,109 +883,20 @@
       "name": "Logistica",
       "item": [
         {
-          "name": "Camiones",
+          "name": "Health Check",
           "item": [
             {
-              "name": "Obtener camiones",
+              "name": "Health Check",
               "request": {
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{logisticaUrl}}/camiones",
+                  "raw": "{{donacionesUrl}}/health",
                   "host": [
-                    "{{logisticaUrl}}"
+                    "{{donacionesUrl}}"
                   ],
                   "path": [
-                    "camiones"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "Obtener Camion por Id",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{logisticaUrl}}/camiones/{{camionId}}",
-                  "host": [
-                    "{{logisticaUrl}}"
-                  ],
-                  "path": [
-                    "camiones",
-                    "{{camionId}}"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "Crear camion",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"patente\": \"AB123CD\",\r\n  \"capacidadEnVolumen\": {\r\n    \"valor\": 20.0,\r\n    \"unidad\": \"METROS_CUBICOS\"\r\n  },\r\n  \"altura\": {\r\n    \"valor\": 4.2,\r\n    \"unidad\": \"METROS\"\r\n  },\r\n  \"capacidadDeCarga\": {\r\n    \"valor\": 5000000.0,\r\n    \"unidad\": \"KILOGRAMOS\"\r\n  },\r\n  \"chofer\": {\r\n    \"nombre\": \"Juan\",\r\n    \"apellido\": \"Pérez\"\r\n  }\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{logisticaUrl}}/camiones",
-                  "host": [
-                    "{{logisticaUrl}}"
-                  ],
-                  "path": [
-                    "camiones"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "Modificar Camion por Id",
-              "request": {
-                "method": "PATCH",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n    \"chofer\": {\r\n        \"nombre\": \"Walter  Hugo\",\r\n        \"apellido\": \"El Perro\"\r\n    },\r\n    \"estaDisponible\": false\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{logisticaUrl}}/camiones/{{camionId}}",
-                  "host": [
-                    "{{logisticaUrl}}"
-                  ],
-                  "path": [
-                    "camiones",
-                    "{{camionId}}"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "Eliminar Camion por Id",
-              "request": {
-                "method": "DELETE",
-                "header": [],
-                "url": {
-                  "raw": "{{logisticaUrl}}/camiones/{{camionId}}",
-                  "host": [
-                    "{{logisticaUrl}}"
-                  ],
-                  "path": [
-                    "camiones",
-                    "{{camionId}}"
+                    "health"
                   ]
                 }
               },
@@ -903,74 +905,35 @@
           ]
         },
         {
-          "name": "Rutas",
+          "name": "Camiones",
           "item": [
             {
-              "name": "Obtener todas las Rutas",
+              "name": "Obtener todos",
               "request": {
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{logisticaUrl}}/rutas",
+                  "raw": "http://localhost:8083/camiones",
+                  "protocol": "http",
                   "host": [
-                    "{{logisticaUrl}}"
+                    "localhost"
                   ],
+                  "port": "8083",
                   "path": [
-                    "rutas"
+                    "camiones"
                   ]
                 }
               },
               "response": []
             },
             {
-              "name": "Obtener Ruta por id",
+              "name": "Crear",
               "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{logisticaUrl}}/rutas/{{rutaId}}",
-                  "host": [
-                    "{{logisticaUrl}}"
-                  ],
-                  "path": [
-                    "rutas",
-                    "{{rutaId}}"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "Obtener Ruta por id de camion",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{logisticaUrl}}/rutas?camionId=6aa5e978df1111d08adbdfb9",
-                  "host": [
-                    "{{logisticaUrl}}"
-                  ],
-                  "path": [
-                    "rutas"
-                  ],
-                  "query": [
-                    {
-                      "key": "camionId",
-                      "value": "6aa5e978df1111d08adbdfb9"
-                    }
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "Modificar estado Ruta",
-              "request": {
-                "method": "PATCH",
+                "method": "POST",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"nuevoEstado\": \"EN_PROCESO\" //para empezarla\r\n    // \"nuevoEstado\": \"FINALIZADA\" //para terminarla\r\n}",
+                  "raw": "{\r\n  \"patente\": \"AB123CD\",\r\n  \"capacidadEnVolumen\": {\r\n    \"valor\": 20.0,\r\n    \"unidad\": \"METROS_CUBICOS\"\r\n  },\r\n  \"altura\": {\r\n    \"valor\": 4.2,\r\n    \"unidad\": \"METROS\"\r\n  },\r\n  \"capacidadDeCarga\": {\r\n    \"valor\": 5000000.0,\r\n    \"unidad\": \"GRAMOS\"\r\n  },\r\n  \"chofer\": {\r\n    \"nombre\": \"Juan\",\r\n    \"apellido\": \"Pérez\"\r\n  }\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -978,13 +941,14 @@
                   }
                 },
                 "url": {
-                  "raw": "{{logisticaUrl}}/rutas/{{rutaId}}",
+                  "raw": "http://localhost:8083/camiones",
+                  "protocol": "http",
                   "host": [
-                    "{{logisticaUrl}}"
+                    "localhost"
                   ],
+                  "port": "8083",
                   "path": [
-                    "rutas",
-                    "{{rutaId}}"
+                    "camiones"
                   ]
                 }
               },
@@ -996,48 +960,13 @@
           "name": "Entregas",
           "item": [
             {
-              "name": "Obtener todas las entregas",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{logisticaUrl}}/entregas",
-                  "host": [
-                    "{{logisticaUrl}}"
-                  ],
-                  "path": [
-                    "entregas"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "Obtener Entrega por Id",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{logisticaUrl}}/entregas/{{entregaId}}",
-                  "host": [
-                    "{{logisticaUrl}}"
-                  ],
-                  "path": [
-                    "entregas",
-                    "{{entregaId}}"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "Modificar Entrega por Id",
+              "name": "Actualizar estado",
               "request": {
                 "method": "PATCH",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n  \"nuevoEstado\": \"ENTREGADA\",\r\n  \"motivo\": \"TEST\"\r\n}\r\n//RECORDAR SOLO USAR ESTE METODO DESPUES DE GENERAR UNA RUTA MEDIANTE POLLING/CALLBACK Y CAMBIAR EL ESTADO DE LA RUTA A EN_PROCESO",
+                  "raw": "{\r\n  \"nuevoEstado\": \"ENTREGADA\",\r\n  \"motivo\": \"TEST\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1045,31 +974,15 @@
                   }
                 },
                 "url": {
-                  "raw": "{{logisticaUrl}}/entregas/{{entregaId}}",
+                  "raw": "http://localhost:8083/entregas/6a9b3468c82249eb42fa0d4f",
+                  "protocol": "http",
                   "host": [
-                    "{{logisticaUrl}}"
+                    "localhost"
                   ],
+                  "port": "8083",
                   "path": [
                     "entregas",
-                    "{{entregaId}}"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "Eliminar Entrega por Id",
-              "request": {
-                "method": "DELETE",
-                "header": [],
-                "url": {
-                  "raw": "{{logisticaUrl}}/entregas/{{entregaId}}",
-                  "host": [
-                    "{{logisticaUrl}}"
-                  ],
-                  "path": [
-                    "entregas",
-                    "{{entregaId}}"
+                    "6a9b3468c82249eb42fa0d4f"
                   ]
                 }
               },
@@ -1078,105 +991,137 @@
           ]
         },
         {
-          "name": "API GeneradorRutas",
+          "name": "Rutas",
           "item": [
             {
-              "name": "RegistrarNombreGrupo",
+              "name": "Obtener todas",
               "request": {
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{logisticaUrl}}/callbacks",
+                  "raw": "http://localhost:8083/rutas",
+                  "protocol": "http",
                   "host": [
-                    "{{logisticaUrl}}"
+                    "localhost"
                   ],
+                  "port": "8083",
                   "path": [
-                    "callbacks"
+                    "rutas"
                   ]
                 }
               },
               "response": []
             },
             {
-              "name": "Obtener requests",
+              "name": "Actualizar estado",
               "request": {
-                "method": "GET",
+                "method": "PATCH",
                 "header": [],
-                "url": {
-                  "raw": "{{logisticaUrl}}/rutas/requests",
-                  "host": [
-                    "{{logisticaUrl}}"
-                  ],
-                  "path": [
-                    "rutas",
-                    "requests"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "Obtener requests pendientes",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{logisticaUrl}}/rutas/requests?pendiente=true",
-                  "host": [
-                    "{{logisticaUrl}}"
-                  ],
-                  "path": [
-                    "rutas",
-                    "requests"
-                  ],
-                  "query": [
-                    {
-                      "key": "pendiente",
-                      "value": "true"
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"nuevoEstado\": \"FINALIZADA\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
                     }
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "PollingAll",
-              "request": {
-                "method": "POST",
-                "header": [],
+                  }
+                },
                 "url": {
-                  "raw": "{{logisticaUrl}}/rutas/requests",
+                  "raw": "http://localhost:8083/rutas/6a9dd7cf66c21639fee1c148",
+                  "protocol": "http",
                   "host": [
-                    "{{logisticaUrl}}"
+                    "localhost"
                   ],
+                  "port": "8083",
                   "path": [
                     "rutas",
-                    "requests"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "PollingById",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "url": {
-                  "raw": "{{logisticaUrl}}/rutas/requests/{{requestPollingId}}",
-                  "host": [
-                    "{{logisticaUrl}}"
-                  ],
-                  "path": [
-                    "rutas",
-                    "requests",
-                    "{{requestPollingId}}"
+                    "6a9dd7cf66c21639fee1c148"
                   ]
                 }
               },
               "response": []
             }
           ]
+        },
+        {
+          "name": "RegistrarNombreGrupo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/callbacks",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8083",
+              "path": [
+                "callbacks"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/rutas/requests",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8083",
+              "path": [
+                "rutas",
+                "requests"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PollingAll",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/rutas/requests",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8083",
+              "path": [
+                "rutas",
+                "requests"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PollingById",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/rutas/requests/4bfe4a58-28cf-4270-919f-5f2f5cd0d952",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8083",
+              "path": [
+                "rutas",
+                "requests",
+                "4bfe4a58-28cf-4270-919f-5f2f5cd0d952"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     }
@@ -1220,18 +1165,6 @@
     },
     {
       "key": "logisticaUrl",
-      "value": ""
-    },
-    {
-      "key": "entregaId",
-      "value": ""
-    },
-    {
-      "key": "requestPollingId",
-      "value": ""
-    },
-    {
-      "key": "rutaId",
       "value": ""
     }
   ]
