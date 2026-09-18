@@ -1,16 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conEntidad;
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conEstadoActual;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conIdDonante;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conNecesidad;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conSubcategoria;
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaDesde;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaHasta;
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.estaActiva;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.AsignacionMapper;
@@ -30,7 +24,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.services.AsignacionService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
-import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -77,8 +70,8 @@ public class AsignacionServiceImpl implements AsignacionService {
     List<Necesidad> necesidadesActivas = obtenerNecesidadesActivas();
 
     Map<Long, Integer> progresoNecesidadesActivas = necesidadesActivas.stream().collect(Collectors.toMap(
-        Necesidad::getId,
-        Necesidad::getProgresoObjetivo
+      Necesidad::getId,
+      Necesidad::getProgresoObjetivo
     ));
 
     // entregas trimestrales una sola vez
@@ -167,14 +160,14 @@ public class AsignacionServiceImpl implements AsignacionService {
 
     // Extraemos las necesidades SOLO del primer ranking para usarlas de campeón
     Set<Necesidad> interseccionNecesidades = rankings.getFirst().candidatos().stream()
-        .map(PuntuacionNecesidad::necesidad)
-        .collect(Collectors.toCollection(HashSet::new));
+      .map(PuntuacionNecesidad::necesidad)
+      .collect(Collectors.toCollection(HashSet::new));
 
     // Reducimos el set reteniendo solo las que aparecen en TODOS los demás rankings
     for (int i = 1; i < rankings.size(); i++) {
       Set<Necesidad> necesidadesAlgoritmoActual = rankings.get(i).candidatos().stream()
-          .map(PuntuacionNecesidad::necesidad)
-          .collect(Collectors.toSet());
+        .map(PuntuacionNecesidad::necesidad)
+        .collect(Collectors.toSet());
 
       // Operación de intersección, conservamos las necesidades que coinciden
       interseccionNecesidades.retainAll(necesidadesAlgoritmoActual);
@@ -204,9 +197,9 @@ public class AsignacionServiceImpl implements AsignacionService {
     }
 
     return acumuladorPuntajes.entrySet().stream()
-        .map(e -> new PuntuacionNecesidad(e.getKey(), e.getValue() / totalAlgoritmos))
-        .sorted(Comparator.comparingDouble(PuntuacionNecesidad::puntaje).reversed())
-        .toList();
+      .map(e -> new PuntuacionNecesidad(e.getKey(), e.getValue() / totalAlgoritmos))
+      .sorted(Comparator.comparingDouble(PuntuacionNecesidad::puntaje).reversed())
+      .toList();
   }
 
   private Integer contarDonacionesUltimoTrimestre(EntidadBeneficiaria entidad) {
@@ -216,19 +209,19 @@ public class AsignacionServiceImpl implements AsignacionService {
     filtroEntidad.setEstadoDonacion(EstadoDonacion.ENTREGADA);
     filtroEntidad.setDesde(trimestre);
     Specification<DonacionSegmentada> spec = Specification
-        .where(conEstadoActual(filtroEntidad.getEstadoDonacion()))
-        .and(creadaDesde(filtroEntidad.getDesde().atStartOfDay()));
+      .where(conEstadoActual(filtroEntidad.getEstadoDonacion()))
+      .and(creadaDesde(filtroEntidad.getDesde().atStartOfDay()));
     return donacionRepository.findAll(spec).size();
 
   }
 
   private Map<Long, Integer> obtenerEntregasTrimestrales(List<Necesidad> necesidadesPendientes) {
     return necesidadesPendientes.stream()
-        .map(Necesidad::getEntidadBeneficiaria)
-        .distinct() //elimina repetidos
-        .collect(Collectors.toMap(
-            EntidadBeneficiaria::getId,
-            this::contarDonacionesUltimoTrimestre
-        ));
+      .map(Necesidad::getEntidadBeneficiaria)
+      .distinct() //elimina repetidos
+      .collect(Collectors.toMap(
+        EntidadBeneficiaria::getId,
+        this::contarDonacionesUltimoTrimestre
+      ));
   }
 }
