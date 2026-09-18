@@ -87,6 +87,34 @@ public class DonacionServiceImpl implements DonacionService {
         .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna donacion con el ID: " + id));
   }
 
+  @Override
+  public Long getIdDonantePorId(Long idDonacion) {
+    return this.buscarPorId(idDonacion).obtenerIdDonante();
+  }
+
+  @Override
+  public List<DonacionResponse> getAllFiltered(FiltrosDonacion filtros) {
+    //return donacionRepository.getAllFiltered(filtros).stream().map(donacionSegmentada -> this.mapper.toResponse(donacionSegmentada)).toList();
+    return this.obtenerDonacionesFiltradas(filtros).stream().map(this.mapper::toResponse).toList();
+  }
+
+  public List<DonacionSegmentada> obtenerDonacionesFiltradas(FiltrosDonacion filtros) {
+    LocalDateTime fechaInicio = (filtros.getDesde() != null) ? filtros.getDesde().atStartOfDay() : null;
+    LocalDateTime fechaFinal = (filtros.getHasta() != null) ? filtros.getHasta().atTime(LocalTime.MAX) : null;
+    Long IdDonante = filtros.getIdDonanteHumano() != null ? filtros.getIdDonanteHumano() : filtros.getIdDonanteJuridico();
+
+    Specification<DonacionSegmentada> spec = Specification
+        .where(conIdDonante(IdDonante))
+        .and(conSubcategoria(filtros.getIdSubcategoria()))
+        .and(conNecesidad(filtros.getIdNecesidad()))
+        .and(conEntidad(filtros.getIdEntidad()))
+        .and(creadaDesde(fechaInicio))
+        .and(creadaHasta(fechaFinal))
+        .and(conEstadoActual(filtros.getEstadoDonacion()));
+
+    return donacionRepository.findAll(spec);
+  }
+
   private void validateUpdateRequest(CambioEstadoDonacionRequest request) {
     if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
     if (request.nuevoEstado() == null)

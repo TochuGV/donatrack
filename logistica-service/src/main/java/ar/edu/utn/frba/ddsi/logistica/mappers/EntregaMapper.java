@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.logistica.dto.medioContacto.ContactoDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.medioContacto.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.contacto.MedioContacto;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.contacto.TipoContacto;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.contacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Foto;
@@ -40,7 +41,11 @@ public class EntregaMapper {
   }
 
   public ContactoDTO toDto(Contacto contacto){
-    return new ContactoDTO(contacto.getAlias(), this.toDto(contacto.getMedioContacto()));
+    return new ContactoDTO(
+            contacto.getContactoId(),
+            contacto.getTipoContacto().toString(),
+            contacto.getAlias(),
+            this.toDto(contacto.getMedioContacto()));
   }
 
   public MedioContactoDTO toDto(MedioContacto contacto){
@@ -123,7 +128,11 @@ public class EntregaMapper {
 
 
   public Contacto toEntity(ContactoDTO contacto){
-    return new Contacto(contacto.alias(), this.toEntity(contacto.contacto()));
+    return new Contacto(
+            TipoContacto.valueOf(contacto.tipoContacto()),
+            contacto.id(),
+            contacto.alias(),
+            this.toEntity(contacto.contacto()));
   }
 
   public MedioContacto toEntity(MedioContactoDTO contacto){

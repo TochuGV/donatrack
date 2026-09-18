@@ -41,6 +41,8 @@ public class DonacionesEventMapper {
 
   private DestinatarioEvent toDestinatarioEvent(PersonaHumana donante) {
     return new DestinatarioEvent(
+      donante.getId(),
+      "DONANTE_HUMANO",
       donante.getNombre(),
       toEvent(donante.obtenerMedioContactoPreferido())
     );
@@ -48,6 +50,8 @@ public class DonacionesEventMapper {
 
   private DestinatarioEvent toDestinatarioEvent(PersonaJuridica donante) {
     return new DestinatarioEvent(
+      donante.getId(),
+      "DONANTE_JURIDICO",
       donante.getRazonSocial(),
       toEvent(donante.obtenerMediosContacto().getFirst())
     );
@@ -55,6 +59,8 @@ public class DonacionesEventMapper {
 
   private DestinatarioEvent toDestinatarioEvent(EntidadBeneficiaria entidadBeneficiaria) {
     return new DestinatarioEvent(
+      entidadBeneficiaria.getId(),
+      "ENTIDAD_BENEFICIARIA",
       entidadBeneficiaria.getRazonSocial(),
       toEvent(entidadBeneficiaria.obtenerRepresentantes().getFirst().getMedioContacto())
     );

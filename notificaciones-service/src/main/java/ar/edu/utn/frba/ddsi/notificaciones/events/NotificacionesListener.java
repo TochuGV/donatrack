@@ -6,6 +6,8 @@ import ar.edu.utn.frba.ddsi.notificaciones.events.dto.incentivos.*;
 import ar.edu.utn.frba.ddsi.notificaciones.events.dto.logistica.*;
 import ar.edu.utn.frba.ddsi.notificaciones.services.NotificadorService;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
@@ -13,8 +15,8 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class NotificacionesListener {
   private final NotificadorService notificadorService;
-  private final NotificacionesEventMapper mapper;
   private final GeneradorMensajes generador;
+  private static final Logger logger = LoggerFactory.getLogger(NotificacionesListener.class);
 
   @RabbitListener(queues = "${donatrack.events.queues.inactividad}")
   public void onDonanteInactivo(DonanteInactivoEvent evento) {
@@ -79,6 +81,7 @@ public class NotificacionesListener {
   }
   
   private void notificar(DestinatarioEvent destinatario, String mensaje) {
-    notificadorService.notificar(this.mapper.toEntity(destinatario), mensaje);
+    logger.info("Notificando a un destinatario de tipo {} con id {}: {}", destinatario.tipoDestinatario(), destinatario.id(), mensaje);
+    notificadorService.notificar(destinatario, mensaje);
   }
 }

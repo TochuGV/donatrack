@@ -25,6 +25,8 @@ public class IncentivosEventMapper {
 
   private DestinatarioEvent toEvent(Donante donante) {
     return new DestinatarioEvent(
+      donante.getId(),
+      donante.getTipoDonante().toString(),
       donante.getNombre(),
       toEvent(donante.getMedioContacto())
     );

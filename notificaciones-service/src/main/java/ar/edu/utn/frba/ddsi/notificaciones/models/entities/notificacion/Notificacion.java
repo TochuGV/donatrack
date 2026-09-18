@@ -1,17 +1,7 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion;
 
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.Destinatario;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -32,9 +22,11 @@ public class Notificacion {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-  @OnDelete(action = OnDeleteAction.SET_NULL)
-  @JoinColumn(name="destinatarioId")
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumns({
+          @JoinColumn(name = "tipoDestinatario", referencedColumnName = "tipoDestinatario"),
+          @JoinColumn(name = "destinatarioId", referencedColumnName = "id")
+  })
   private Destinatario destinatario;
 
   @Column(name="mensaje", columnDefinition = "TEXT", nullable = false)

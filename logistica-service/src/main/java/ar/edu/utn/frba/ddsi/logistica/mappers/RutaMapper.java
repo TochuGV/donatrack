@@ -158,7 +158,11 @@ public class RutaMapper {
   }
 
   public ContactoDTO toDto(Contacto contacto){
-    return new ContactoDTO(contacto.getAlias(), this.toDto(contacto.getMedioContacto()));
+    return new ContactoDTO(
+            contacto.getContactoId(),
+            contacto.getTipoContacto().toString(),
+            contacto.getAlias(),
+            this.toDto(contacto.getMedioContacto()));
   }
 
   public MedioContactoDTO toDto(MedioContacto contacto){

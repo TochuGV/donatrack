@@ -13,6 +13,8 @@ import lombok.Setter;
 @Setter
 @Entity
 public class Contacto {
+  private TipoContacto tipoContacto;
+  private Long contactoId;
   private String alias;
   private MedioContacto medioContacto;
 }
