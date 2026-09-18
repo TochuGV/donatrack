@@ -76,7 +76,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
 
   @Override
   public List<NecesidadEntidadResponseDTO> findNecesidadesById(Long id) {
-    FiltrosNecesidades filtros = new FiltrosNecesidades(null, null, null, null, null, id);
+    FiltrosNecesidades filtros = new FiltrosNecesidades();
+    filtros.setEntidadId(id);
     Specification<Necesidad> spec = Specification
         .where(conEntidad(filtros.getEntidadId()));
     return this.necesidadRepository.findAll(spec).stream().map(this.mapper::toResponse).toList();

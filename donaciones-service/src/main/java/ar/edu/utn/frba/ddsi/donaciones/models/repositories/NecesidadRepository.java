@@ -1,7 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories;
 
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.noVencio;
-
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;

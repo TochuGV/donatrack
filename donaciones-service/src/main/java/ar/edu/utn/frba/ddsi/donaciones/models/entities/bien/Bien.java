@@ -4,20 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ClaveAgrupacion;
-import jakarta.persistence.AttributeOverride;
-import jakarta.persistence.AttributeOverrides;
-import jakarta.persistence.Column;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 
@@ -26,13 +13,8 @@ import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(access  = AccessLevel.PROTECTED)
 @Getter
-@Entity
-@Table(name = "Bien")
+@Embeddable
 public class Bien {
-
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  Long id;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name="subcategoriaId")

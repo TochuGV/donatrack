@@ -4,15 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subca
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ClaveAgrupacion;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,8 +18,7 @@ public class ItemBien {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   Long id;
 
-  @OneToOne(cascade = CascadeType.ALL)
-  @JoinColumn(name = "bienId")
+  @Embedded
   private Bien bien;
 
   @Column(name = "cantidad", columnDefinition = "INTEGER", nullable = false)
