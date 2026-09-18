@@ -107,14 +107,6 @@ entity ItemBien {
     * id : BIGINT <<PK>>
     --
     cantidad : INTEGER
-    # bienId : BIGINT <<FK>>
-    # loteDeDonacionId : BIGINT <<FK>>
-    # donacionSegmentadaId : BIGINT <<FK>>
-}
-
-entity Bien {
-    * id : BIGINT <<PK>>
-    --
     descripcion : TEXT
     urlFoto : VARCHAR(100) <<NULL>>
     descripcionFoto : TEXT <<NULL>>
@@ -129,6 +121,8 @@ entity Bien {
     pesoValor : FLOAT
     pesoUnidad : VARCHAR(10)
     # subcategoriaId : BIGINT <<FK>>
+    # loteDeDonacionId : BIGINT <<FK>>
+    # donacionSegmentadaId : BIGINT <<FK>>
 }
 
 entity Subcategoria {
@@ -189,27 +183,39 @@ entity Importacion {
 }
 
 PersonaHumana ||--|{ MedioContacto
+PersonaHumana |o--|{ LoteDeDonacion
+
 PersonaJuridica ||--|{ MedioContacto
 PersonaJuridica |o--|{ Representante
+PersonaJuridica |o--|{ LoteDeDonacion
+
 EntidadBeneficiaria |o--|{ Representante
+
 Categoria ||-|{ Subcategoria
+
 Necesidad }o--|| Subcategoria
+
 EntidadBeneficiaria ||-o{ Necesidad
-Bien }o--|| Subcategoria
-ItemBien ||--|| Bien
+
+ItemBien }o--|| Subcategoria
+
 DonacionSegmentada |o--|{ RegistroEstadoDonacion
 DonacionSegmentada ||-|{ ItemBien
 DonacionSegmentada }o--|| Subcategoria
 DonacionSegmentada }o--o| Necesidad
-PersonaJuridica |o--|{ LoteDeDonacion
-PersonaHumana |o--|{ LoteDeDonacion
-LoteDeDonacion ||-|{ DonacionSegmentada
+
+LoteDeDonacion ||--|{ DonacionSegmentada
 LoteDeDonacion ||--|{ ItemBien
+
 CandidatosAsignacionDonacion ||-||DonacionSegmentada
 CandidatosAsignacionDonacion ||--|{ Ranking
+
 Ranking ||--|{ PuntuacionNecesidad
+
 PuntuacionNecesidad }o--|| Necesidad
-Representante |o-|| MedioContacto
+
+Representante |o--|| MedioContacto
+
 Importacion |o--o{ PersonaJuridica
 Importacion |o--o{ PersonaHumana
 
