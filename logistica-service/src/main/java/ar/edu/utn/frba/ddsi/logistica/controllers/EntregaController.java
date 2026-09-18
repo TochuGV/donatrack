@@ -4,37 +4,36 @@ import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/entregas")
 public class EntregaController {
-  private final EntregaService service;
+  private final EntregaService entregaService;
 
-  public EntregaController(EntregaService service) {
-    this.service = service;
-  }
 
   @GetMapping
   public List<EntregaResponse> getAll() {
-    return this.service.getAll();
+    return this.entregaService.getAll();
   }
 
   @GetMapping("/{id}")
   public EntregaResponse getById(@PathVariable String id) {
-    return this.service.getById(id);
+    return this.entregaService.getById(id);
   }
 
   @PatchMapping("/{id}")
   public EntregaResponse update(@PathVariable String id, @Valid @RequestBody CambioEstadoEntregaRequest request) {
-    return this.service.cambiarEstadoEntrega(id, request);
+    return this.entregaService.cambiarEstadoEntrega(id, request);
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable String id) {
-    this.service.delete(id);
+    this.entregaService.delete(id);
   }
 }

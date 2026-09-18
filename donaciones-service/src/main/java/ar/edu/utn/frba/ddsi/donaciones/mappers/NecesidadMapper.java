@@ -21,6 +21,7 @@ public class NecesidadMapper {
     return new NecesidadResponseDTO(
         necesidad.getId(),
         necesidad.getCantidadObjetivo(),
+        necesidad.getProgresoObjetivo(),
         this.toResponse(necesidad.getSubcategoria()),
         necesidad.getDescripcion(),
         necesidad.getPeriodo() != null ? necesidad.getPeriodo().toString() : null,

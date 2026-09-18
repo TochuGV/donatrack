@@ -7,24 +7,20 @@ import ar.edu.utn.frba.ddsi.donaciones.mappers.EntregaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntregaService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import java.util.List;
+
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class EntregaServiceImpl implements EntregaService {
   private final DonacionRepository donacionRepository;
-
   private final EntregaMapper mapper;
-  public EntregaServiceImpl(DonacionRepository donacionRepository,  EntregaMapper mapper) {
-    this.donacionRepository = donacionRepository;
-    this.mapper = mapper;
-  }
 
   @Override
   public List<EntregaResponse> obtenerEntregasDelDia(){
@@ -36,15 +32,11 @@ public class EntregaServiceImpl implements EntregaService {
     return donaciones.stream().map(donacion -> this.mapper.toResponse(donacion, this.obtenerContactoDonante(donacion))).toList();
   }
 
-  public MedioContacto obtenerContactoDonante(DonacionSegmentada donacion){
-    if(donacion.getLoteDonacion().getDonanteHumano() != null){
-      PersonaHumana donante = donacion.getLoteDonacion().getDonanteHumano();
-      return donante.obtenerMedioContactoPreferido();
-    }
-    else{
-      PersonaJuridica donante = donacion.getLoteDonacion().getDonanteJuridico();
-      return donante.obtenerMediosContacto().getFirst();
+  private MedioContacto obtenerContactoDonante(DonacionSegmentada donacion){
+    if (donacion.getLoteDonacion().getDonanteHumano() != null) {
+      return donacion.getLoteDonacion().getDonanteHumano().obtenerMedioContactoPreferido();
+    } else {
+      return donacion.getLoteDonacion().getDonanteJuridico().obtenerMediosContacto().getFirst();
     }
   }
-
 }

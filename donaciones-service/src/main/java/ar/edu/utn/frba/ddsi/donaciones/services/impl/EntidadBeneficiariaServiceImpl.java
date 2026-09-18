@@ -1,8 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.conEntidad;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.conFechaFinalizacion;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.esRecurrente;
 
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
@@ -16,24 +14,19 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRe
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaService {
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final NecesidadRepository necesidadRepository;
   private final EntidadBeneficiariaMapper mapper;
   private final GeoCodingClient clienteUbicacion;
-
-  public EntidadBeneficiariaServiceImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepository, NecesidadRepository necesidadRepository, EntidadBeneficiariaMapper mapper, GeoCodingClient clienteUbicacion) {
-    this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
-    this.necesidadRepository = necesidadRepository;
-    this.mapper = mapper;
-    this.clienteUbicacion = clienteUbicacion;
-  }
 
   @Override
   public List<EntidadBeneficiariaResponseDTO> findAll() {
@@ -56,8 +49,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     return this.mapper.toResponse(entidad);
   }
 
-  // Para evitar hacer dos metodos parecidos, tanto para borrar representantes o para agregarlos
-  // decidimos que la lista de representantes de la entidad sea pisada por la nueva.
+  // Para evitar hacer dos metodos parecidos, tanto para borrar representantes o para agregarlos, decidimos que la lista de representantes de la entidad sea pisada por la nueva.
   @Override
   public EntidadBeneficiariaResponseDTO update(Long id, EntidadBeneficiariaUpdateRequestDTO request) {
     EntidadBeneficiaria entidad = this.buscarPorId(id);
@@ -78,15 +70,14 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
 
   public void delete(Long id) {
     EntidadBeneficiaria entidad = this.buscarPorId(id);
-
     this.necesidadRepository.deleteByEntidadBeneficiaria_Id(id);
     this.entidadBeneficiariaRepository.delete(entidad);
   }
 
   @Override
-  public List<NecesidadEntidadResponseDTO> findNecesidadesByEntidadId(Long id) {
-    //this.buscarPorId(id);
-    FiltrosNecesidades filtros = new FiltrosNecesidades(null, null, null, null, null, id);
+  public List<NecesidadEntidadResponseDTO> findNecesidadesById(Long id) {
+    FiltrosNecesidades filtros = new FiltrosNecesidades();
+    filtros.setEntidadId(id);
     Specification<Necesidad> spec = Specification
         .where(conEntidad(filtros.getEntidadId()));
     return this.necesidadRepository.findAll(spec).stream().map(this.mapper::toResponse).toList();
@@ -125,5 +116,4 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     List<Representante> nuevosRepresentantes = representantes.stream().map(this.mapper::toEntity).toList();
     entidad.reemplazarRepresentantes(nuevosRepresentantes);
   }
-
 }

@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record DonacionResponse(
-    Long idDonacion,
+    Long id,
     LoteDeDonacionDTO lote,
     String categoria,
     String subcategoria,

@@ -32,8 +32,11 @@ public class Necesidad {
   @JoinColumn(name = "periodo", columnDefinition = "VARCHAR(8)")
   private Periodo periodo;
 
-  @Column(name = "cantidadObjetivo", columnDefinition = "INTEGER")
+  @Column(name = "cantidadObjetivo", columnDefinition = "INTEGER", nullable = false)
   private Integer cantidadObjetivo;
+
+  @Column(name = "progresoObjetivo", columnDefinition = "INTEGER", nullable = false)
+  private Integer progresoObjetivo = 0;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "entidadBeneficiariaId", nullable = false)
@@ -47,6 +50,12 @@ public class Necesidad {
   @Column(name = "fechaFinal", columnDefinition = "DATE")
   private LocalDate fechaFinal;
 
+  @Setter
+  @Column(name = "fechaVencimiento", columnDefinition = "DATE")
+  private LocalDate fechaVencimiento;
+  //este atributo es exclusivo para necesidades recurrentes, ya que si solo se usa un atributo fecha final, no hay auditoria
+  //sobre que fecha se completo una necesidad recurrente si esta fue satisfecha antes que su vencimiento, ademas este campo es requerido para la
+  //generacion automatica de nuevas necesidades recurrentes
   public Necesidad(Subcategoria subcategoria, String descripcion, Periodo periodo, Integer cantidadObjetivo, EntidadBeneficiaria entidadBeneficiaria) {
     this.subcategoria = subcategoria;
     this.descripcion = descripcion;
@@ -54,27 +63,35 @@ public class Necesidad {
     this.cantidadObjetivo = cantidadObjetivo;
     this.entidadBeneficiaria = entidadBeneficiaria;
     this.fechaInicio = LocalDate.now();
-    this.fechaFinal = periodo == null ? null : this.calcularFechaFinal();
+    this.fechaFinal = null;
+    this.fechaVencimiento = periodo == null ? null : this.calcularFechaFinal();
   }
 
   public LocalDate calcularFechaFinal() {
     return this.periodo.sumarPeriodo(this.getFechaInicio());
   }
     
+  public void registrarProgreso(Integer nuevoProgreso){
+    this.progresoObjetivo += nuevoProgreso;
+    if(this.estaSatisfecha()){
+      this.fechaFinal = LocalDate.now();
+    }
+  }
 
-  public Boolean estaActiva(Integer cantidadRecibida) {
-    return !this.estaSatisfecha(cantidadRecibida) && !this.estaVencida();
+  public Boolean estaActiva() {
+    //return !this.estaSatisfecha() && !this.estaVencida();
+    return this.fechaFinal == null; //Si tiene fecha de finalizacion es porque se cumplio o se vencio
   }
 
   public Boolean esRecurrente() {
     return this.periodo != null;
   }
 
-  public Boolean estaSatisfecha(Integer cantidadRecibida) {
-    if (cantidadRecibida == null || cantidadObjetivo == null)
+  public Boolean estaSatisfecha() {
+    if (progresoObjetivo == null || cantidadObjetivo == null)
       throw new IllegalStateException("La necesidad no está correctamente inicializada");
 
-    return cantidadRecibida >= this.cantidadObjetivo;
+    return this.progresoObjetivo >= this.cantidadObjetivo;
   }
 
 
@@ -84,7 +101,7 @@ public class Necesidad {
 
   public void cambiarPeriodo(Periodo periodo) {
     this.periodo = periodo;
-    this.setFechaFinal(calcularFechaFinal());
+    //this.setFechaFinal(calcularFechaFinal());
   }
 
   public void cambiarCantidadObjetivo(Integer cantidadObjetivo) {
@@ -92,9 +109,8 @@ public class Necesidad {
   }
 
   public Boolean estaVencida() {
-    LocalDate fechaFinalizacion = this.calcularFechaFinal();
-    if (fechaFinalizacion == null)
+    if(this.periodo == null)
       return false;
-    return LocalDate.now().isAfter(fechaFinalizacion);
+    return LocalDate.now().isAfter(this.fechaVencimiento);
   }
 }

@@ -7,7 +7,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import java.util.List;
 
 public interface DonanteService {
-  List<DonanteResponseDTO> getAll();
+  List<DonanteResponseDTO> findAll();
   MetricasDonanteResponseDTO findMetricas(Long id, TipoDonante tipoDonante);
   List<MisionCompletadaResponseDTO> findMisionesCompletadas(Long id, TipoDonante tipoDonante);
   List<InsigniaResponseDTO> findInsignias(Long id, TipoDonante tipoDonante);

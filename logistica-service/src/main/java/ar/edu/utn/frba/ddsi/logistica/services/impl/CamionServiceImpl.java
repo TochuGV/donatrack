@@ -8,22 +8,19 @@ import ar.edu.utn.frba.ddsi.logistica.mappers.CamionMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.CamionService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class CamionServiceImpl implements CamionService {
-  private final CamionRepository repository;
+  private final CamionRepository camionRepository;
   private final CamionMapper mapper;
-
-  public CamionServiceImpl(CamionRepository repository, CamionMapper mapper){
-    this.repository = repository;
-    this.mapper = mapper;
-  }
 
   @Override
   public List<CamionResponse> getAll() {
-    return this.repository.findAll().stream().map(this.mapper::toResponse).toList();
+    return this.camionRepository.findAll().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
@@ -33,7 +30,7 @@ public class CamionServiceImpl implements CamionService {
 
   @Override
   public CamionResponse registrarCamion(CamionRequest request) {
-    Camion camion = this.repository.save(this.mapper.toEntity(request));
+    Camion camion = this.camionRepository.save(this.mapper.toEntity(request));
     return this.mapper.toResponse(camion);
   }
 
@@ -41,18 +38,18 @@ public class CamionServiceImpl implements CamionService {
   public CamionResponse actualizarChofer(String id, CamionUpdateRequest request) {
     Camion camionAModificar = this.buscarPorId(id);
     camionAModificar.setChofer(this.mapper.toEntity(request.chofer()));
-    this.repository.save(camionAModificar);
+    this.camionRepository.save(camionAModificar);
     return this.mapper.toResponse(camionAModificar);
   }
 
   @Override
   public void delete(String id) {
     Camion camionABorrar = this.buscarPorId(id);
-    this.repository.delete(camionABorrar);
+    this.camionRepository.delete(camionABorrar);
   }
 
   private Camion buscarPorId(String id) {
-    return this.repository.findById(id)
+    return this.camionRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ningun camion con el ID: " + id));
   }
 }

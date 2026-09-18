@@ -6,6 +6,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiar
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import java.util.List;
+
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,43 +20,40 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/entidades-beneficiarias")
 public class EntidadBeneficiariaController {
-  private final EntidadBeneficiariaService service;
-
-  public EntidadBeneficiariaController(EntidadBeneficiariaService entidadBeneficiariaService) {
-    this.service = entidadBeneficiariaService;
-  }
+  private final EntidadBeneficiariaService entidadBeneficiariaService;
 
   @GetMapping
   public List<EntidadBeneficiariaResponseDTO> getAll() {
-    return this.service.findAll();
+    return this.entidadBeneficiariaService.findAll();
   }
 
   @GetMapping("/{id}")
   public EntidadBeneficiariaResponseDTO getById(@PathVariable Long id) {
-    return this.service.findById(id);
+    return this.entidadBeneficiariaService.findById(id);
+  }
+
+  @GetMapping("/{id}/necesidades")
+  public List<NecesidadEntidadResponseDTO> getNecesidades(@PathVariable Long id) {
+    return this.entidadBeneficiariaService.findNecesidadesById(id);
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   public EntidadBeneficiariaResponseDTO create(@RequestBody EntidadBeneficiariaCreateRequestDTO request) {
-    return this.service.create(request);
+    return this.entidadBeneficiariaService.create(request);
   }
 
   @PutMapping("/{id}")
   public EntidadBeneficiariaResponseDTO update(@PathVariable Long id, @RequestBody EntidadBeneficiariaUpdateRequestDTO request) {
-    return this.service.update(id, request);
+    return this.entidadBeneficiariaService.update(id, request);
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable Long id) {
-    this.service.delete(id);
-  }
-
-  @GetMapping("/{id}/necesidades")
-  public List<NecesidadEntidadResponseDTO> getNecesidadesByEntidad(@PathVariable Long id) {
-    return this.service.findNecesidadesByEntidadId(id);
+    this.entidadBeneficiariaService.delete(id);
   }
 }
