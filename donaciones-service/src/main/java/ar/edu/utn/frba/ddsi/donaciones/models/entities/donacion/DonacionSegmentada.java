@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion;
 
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.EstadoDeUso;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 
@@ -11,6 +12,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.ReferenciaDonante;
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -62,11 +64,22 @@ public class DonacionSegmentada {
     ));
   }
 
+
+
   public EntidadBeneficiaria obtenerEntidadAsignada() {
     if (this.necesidadAsignada != null)
       return necesidadAsignada.getEntidadBeneficiaria();
     else
       return null;
+  }
+
+
+  public LocalDate obtenerFechaVencimiento() {
+    return this.bienesAsociados.getFirst().getBien().getFechaDeVencimiento();
+  }
+
+  public EstadoDeUso obtenerEstadoDeUso() {
+    return this.bienesAsociados.getFirst().getBien().getEstadoDeUso();
   }
 
   public Integer obtenerCantidadTotal() {

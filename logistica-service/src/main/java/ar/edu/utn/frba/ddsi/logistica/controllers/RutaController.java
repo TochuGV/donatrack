@@ -28,7 +28,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class RutaController {
   private final ObjectMapper objectMapper;
-  private final RutaService service;
+  private final RutaService rutaService;
   private final RequestIdRutaService requestIdRutaService;
 
   @Value("${rest-routing.callback-secret}")
@@ -50,7 +50,7 @@ public class RutaController {
 
     try {
       RoutingResponse payload = objectMapper.readValue(rawBody, RoutingResponse.class);
-      service.procesarRutasGeneradas(payload);
+      rutaService.procesarRutasGeneradas(payload);
     } catch (Exception e) {
       log.error("Error interno procesando las rutas: {}", e.getMessage());
     }
@@ -60,22 +60,22 @@ public class RutaController {
 
   @GetMapping
   public List<RutaResponse> getAll() {
-    return this.service.getAll();
+    return this.rutaService.getAll();
   }
 
   @GetMapping("/{id}")
   public RutaResponse getById(@PathVariable String id) {
-    return this.service.getById(id);
+    return this.rutaService.getById(id);
   }
 
-  @GetMapping("/{camionId}")
-  public RutaResponse getByCamionId(@PathVariable String camionId) {
-    return this.service.getByCamionId(camionId);
+  @GetMapping(params = "camionId")
+  public RutaResponse getByCamionId(@RequestParam String camionId) {
+    return this.rutaService.getByCamionId(camionId);
   }
 
   @PatchMapping("/{id}")
   public RutaResponse update(@PathVariable String id, @Valid @RequestBody CambioEstadoRutaRequest request) {
-    return this.service.cambiarEstadoRuta(id, request);
+    return this.rutaService.cambiarEstadoRuta(id, request);
   }
 
   @GetMapping("/requests")
@@ -90,12 +90,12 @@ public class RutaController {
 
   @PostMapping("/requests")
   public List<RequestIdRutaResponse> pollingManualAll(){
-    return this.service.realizarPolling();
+    return this.rutaService.realizarPolling();
   }
 
   @PostMapping("/requests/{requestId}")
   public RequestIdRutaResponse pollingManualById(@PathVariable String requestId){
-    return this.service.realizarPollingById(requestId);
+    return this.rutaService.realizarPollingById(requestId);
   }
 
 

@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subca
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Periodo;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
@@ -80,7 +81,7 @@ public class NecesidadServiceImpl implements NecesidadService {
     Necesidad necesidad = necesidadRepository.findById(necesidadId).orElseThrow(IllegalArgumentException::new);
     this.validateUpdateRequest(request);
     necesidad.cambiarDescripcion(request.descripcion());
-    necesidad.cambiarPeriodo(request.periodo());
+    necesidad.cambiarPeriodo(Periodo.valueOf(request.periodo()));
     necesidad.cambiarCantidadObjetivo(request.cantidadObjetivo());
     necesidadRepository.save(necesidad);
     return this.mapper.toResponse(necesidad);
@@ -95,15 +96,17 @@ public class NecesidadServiceImpl implements NecesidadService {
 
   @Override
   public void evaluacionDiariaNecesidadesVencidas() {
-    FiltrosNecesidades filtros = new FiltrosNecesidades(null, null, true, true, LocalDate.now().minusDays(1), null);
+    //FiltrosNecesidades filtros = new FiltrosNecesidades(null, null, true, true, LocalDate.now().minusDays(1), null);
+    FiltrosNecesidades filtros = new FiltrosNecesidades();
+    filtros.setEsRecurrente(true);
+    filtros.setFechaVencimiento(LocalDate.now().minusDays(1));
     Specification<Necesidad> spec = Specification
-        .where(conFechaFinalizacion(filtros.getFechaFinalizacion()))
-        .and(esRecurrente(filtros.getEsRecurrente()));
-    List<Necesidad> necesidades = this.necesidadRepository.findAll(spec)
-        .stream()
-        .filter(n -> n.estaVencida().equals(true))
-        .toList();
-    for (Necesidad necesidad : necesidades)
+        .where(esRecurrente(filtros.getEsRecurrente()))
+        .and(conFechaVencimiento(filtros.getFechaVencimiento()));
+    List<Necesidad> necesidades = this.necesidadRepository.findAll(spec);
+    for (Necesidad necesidad : necesidades){
+      necesidad.setFechaFinal(necesidad.getFechaVencimiento());
+      this.necesidadRepository.save(necesidad);
       this.necesidadRepository.save(
           new Necesidad(
               necesidad.getSubcategoria(),
@@ -113,6 +116,7 @@ public class NecesidadServiceImpl implements NecesidadService {
               necesidad.getEntidadBeneficiaria()
           )
       );
+    }
   }
 
 

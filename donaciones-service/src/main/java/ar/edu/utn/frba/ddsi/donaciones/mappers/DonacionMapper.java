@@ -20,14 +20,6 @@ import java.time.LocalDate;
 
 @Component
 public class DonacionMapper {
-  //TODO: 
-  /*
-  public EntregaResponse toEntregaResponse(DonacionSegmentada donacion) {
-    return new EntregaResponse(
-        null,
-        null
-    );
-  }*/
 
   public DonacionResponse toResponse(DonacionSegmentada donacion) {
     return new DonacionResponse(
@@ -35,6 +27,8 @@ public class DonacionMapper {
         this.toDTO(donacion.getLoteDonacion()),
         donacion.getSubCategoria().getCategoria().getNombre(),
         donacion.getSubCategoria().getNombre(),
+        donacion.obtenerFechaVencimiento(),
+        donacion.obtenerEstadoDeUso() != null ? donacion.obtenerEstadoDeUso().toString() : null,
         donacion.obtenerCantidadTotal(),
         donacion.obtenerUnidadDePeso().toString(),
         donacion.getHistorialEstadosDonacion().getLast().getEstadoDonacion().toString(),
@@ -59,7 +53,7 @@ public class DonacionMapper {
         loteDeDonacion.getDonanteJuridico() != null ? loteDeDonacion.getDonanteJuridico().getId() : null,
         loteDeDonacion.getDonacionesSegmentadas()
             .stream()
-            .map(this::toResponse)
+            .map(this::toResponseDonacionLote)
             .toList()
     );
   }
@@ -82,6 +76,21 @@ public class DonacionMapper {
     return new ItemBien(
         bien,
         itemRequest.cantidad()
+    );
+  }
+
+  private DonacionResponse toResponseDonacionLote (DonacionSegmentada donacion){
+    return new DonacionResponse(
+        donacion.getId(),
+        null,
+        donacion.getSubCategoria().getCategoria().getNombre(),
+        donacion.getSubCategoria().getNombre(),
+        donacion.obtenerFechaVencimiento(),
+        donacion.obtenerEstadoDeUso() != null ? donacion.obtenerEstadoDeUso().toString() : null,
+        donacion.obtenerCantidadTotal(),
+        donacion.obtenerUnidadDePeso().toString(),
+        donacion.getHistorialEstadosDonacion().getLast().getEstadoDonacion().toString(),
+        donacion.getHistorialEstadosDonacion().getFirst().getFechaDeRegistro()
     );
   }
 }

@@ -18,6 +18,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 public class EntregaServiceImpl implements EntregaService {
   private final EntregaRepository repository;
   private final DonacionesRestClient client;
@@ -35,14 +37,6 @@ public class EntregaServiceImpl implements EntregaService {
   private final LogisticaEventPublisher publisher;
   private final RutaRepository rutaRepository;
   private static final Logger logger = LoggerFactory.getLogger(EntregaServiceImpl.class);
-
-  public EntregaServiceImpl(EntregaRepository repository, DonacionesRestClient client, EntregaMapper mapper, LogisticaEventPublisher publisher, RutaRepository rutaRepository) {
-    this.repository = repository;
-    this.client = client;
-    this.mapper = mapper;
-    this.publisher = publisher;
-    this.rutaRepository = rutaRepository;
-  }
 
   @Override
   public List<EntregaDTO> obtenerEntregasDelDia() {

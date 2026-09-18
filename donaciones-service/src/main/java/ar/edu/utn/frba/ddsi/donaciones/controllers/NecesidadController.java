@@ -5,6 +5,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
 import java.util.List;
+
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,38 +19,35 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/necesidades")
 public class NecesidadController {
-  private final NecesidadService service;
-
-  public NecesidadController(NecesidadService necesidadService) {
-    this.service = necesidadService;
-  }
+  private final NecesidadService necesidadService;
 
   @GetMapping
   public List<NecesidadResponseDTO> getAll() {
-    return this.service.findAll();
+    return this.necesidadService.findAll();
   }
 
   @GetMapping("/{id}")
   public NecesidadResponseDTO getById(@PathVariable Long id) {
-    return this.service.findById(id);
+    return this.necesidadService.findById(id);
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   public NecesidadResponseDTO create(@RequestBody NecesidadCreateRequestDTO request) {
-    return this.service.create(request);
+    return this.necesidadService.create(request);
   }
 
   @PutMapping("/{id}")
   public NecesidadResponseDTO update(@PathVariable Long id, @RequestBody NecesidadUpdateRequestDTO request) {
-    return this.service.update(id, request);
+    return this.necesidadService.update(id, request);
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable Long id) {
-    this.service.delete(id);
+    this.necesidadService.delete(id);
   }
 }

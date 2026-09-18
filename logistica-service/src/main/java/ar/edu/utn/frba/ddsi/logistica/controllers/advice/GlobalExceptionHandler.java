@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.logistica.controllers.advise;
+package ar.edu.utn.frba.ddsi.logistica.controllers.advice;
 
 import ar.edu.utn.frba.ddsi.logistica.dto.error.ErrorResponseDTO;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ConflictException;

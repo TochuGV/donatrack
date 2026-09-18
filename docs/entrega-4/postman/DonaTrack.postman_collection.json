@@ -1,0 +1,1171 @@
+{
+  "info": {
+    "_postman_id": "6a99ba6e-bedf-4088-a52d-ddfb20a011ef",
+    "name": "DonaTrack",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "25207904"
+  },
+  "item": [
+    {
+      "name": "Donaciones",
+      "item": [
+        {
+          "name": "Health Check",
+          "item": [
+            {
+              "name": "Health Check",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/health",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Personas Humanas",
+          "item": [
+            {
+              "name": "Obtener todas",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-humanas",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-humanas"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-humanas/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-humanas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Crear",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "    {\r\n        \"nombre\": \"Juan\",\r\n        \"apellido\": \"Perez\",\r\n        \"documento\": {\r\n            \"tipo\": \"DNI\",\r\n            \"numero\": \"35123456\"\r\n        },\r\n        \"contactos\": [\r\n            {\r\n                \"tipo\": \"CORREO\",\r\n                \"valor\": \"juan.perezaxxcd@gmail.com\",\r\n                \"esPreferido\": true\r\n            }\r\n        ],\r\n        \"direccion\": {\r\n            \"calle\": \"Av. Corrientes\",\r\n            \"altura\": 1234,\r\n            \"ciudad\": \"CABA\",\r\n            \"provincia\": \"Buenos Aires\",\r\n            \"pais\": \"Argentina\"\r\n        },\r\n        \"genero\": \"MASCULINO\",\r\n        \"fechaNacimiento\": \"1990-05-20\"\r\n    }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-humanas",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-humanas"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Actualizar",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"nombre\": \"Ronaldo\",\r\n  \"apellido\": \"Martinez\",\r\n  \"documento\": {\r\n    \"tipo\": \"DNI\",\r\n    \"numero\": \"35123456\"\r\n  },\r\n  \"contactos\": [\r\n    {\r\n      \"tipo\": \"CORREO\",\r\n      \"valor\": \"lucas.martinez@email.com\",\r\n      \"esPreferido\": true\r\n    },\r\n    {\r\n      \"tipo\": \"WHATSAPP\",\r\n      \"valor\": \"+541155556666\",\r\n      \"esPreferido\": false\r\n    }\r\n  ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-humanas/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-humanas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Eliminar",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-humanas/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-humanas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Personas Jurídicas",
+          "item": [
+            {
+              "name": "Obtener todas",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-juridicas",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-juridicas"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-juridicas/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-juridicas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Crear",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "\r\n    {\r\n        \"razonSocial\": \"Fundación Vida Solidaria\",\r\n        \"documento\": {\r\n            \"tipo\": \"CUIT\",\r\n            \"numero\": \"30-12345678-9\"\r\n        },\r\n        \"contactos\": [\r\n            {\r\n                \"tipo\": \"SMS\",\r\n                \"valor\": \"23423234234\"\r\n            }\r\n        ],\r\n        \"direccion\": {\r\n            \"calle\": \"Av. Sarmiento\",\r\n            \"altura\": 2000,\r\n            \"ciudad\": \"CABA\",\r\n            \"provincia\": \"Buenos Aires\",\r\n            \"pais\": \"Argentina\"\r\n        },\r\n        \"rubro\" : {\r\n            \"nombre\": \"FedeIannino\",\r\n            \"descripcion\": \"FedeDescripcionIannino\"\r\n        },\r\n        \"tipo\": \"EMPRESA\",\r\n        \"representantes\": [\r\n            {\r\n                \"apellido\": \"Ales\",\r\n                \"id\": 1,\r\n                \"medioDeContacto\": {\r\n                    \"tipo\": \"CORREO\",\r\n                    \"valor\": \"walterhugoelperro@gmail.com\"\r\n                },\r\n                \"nombre\": \"Ivan\"\r\n            }\r\n        ]\r\n    }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-juridicas",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-juridicas"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Actualizar",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"razonSocial\": \"Fundación Vida Solidaria\",\r\n    \"documento\": {\r\n        \"tipo\": \"CUIT\",\r\n        \"numero\": \"30-12345678-7\"\r\n    },\r\n    \"contactos\": [\r\n        {\r\n            \"tipo\": \"WHATSAPP\",\r\n            \"valor\": \"contacto@vidasolidaria.org\"\r\n        }\r\n    ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-juridicas/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-juridicas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Eliminar",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-juridicas/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-juridicas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Donaciones",
+          "item": [
+            {
+              "name": "Obtener todas",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/donaciones",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "donaciones"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener todas por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": ""
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/donaciones/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "donaciones",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Crear un lote de donación",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"descripcion\": \"Donación general para campaña de invierno y comedor\",\r\n    \"idDonanteHumano\": 1,\r\n    \"idDonanteJuridico\": null,\r\n    \"bienes\": [{\r\n        \"descripcion\" : \"Silla\",\r\n        \"cantidad\" : \"7\",\r\n        \"idSubcategoria\" : \"45\",\r\n        \"largo\": \"40\",\r\n        \"ancho\": \"40\",\r\n        \"altura\": \"80\",\r\n        \"peso\": \"3\",\r\n        \"unidad\" : \"KILOGRAMOS\",\r\n        \"fechaDeVencimiento\" : null,\r\n        \"estadoFisico\" : \"NUEVO\",\r\n        \"urlFoto\" : \"https://imgur.com/ejemplo_sillas.jpg\",\r\n        \"descripcionFoto\" : \"Sillas plasticas apilables\"\r\n    },\r\n    {\r\n        \"descripcion\" : \"Silla\",\r\n        \"cantidad\" : \"2\",\r\n        \"idSubcategoria\" : \"45\",\r\n        \"largo\": \"40\",\r\n        \"ancho\": \"40\",\r\n        \"altura\": \"80\",\r\n        \"peso\": \"3\",\r\n        \"unidad\" : \"KILOGRAMOS\",\r\n        \"fechaDeVencimiento\" : null,\r\n        \"estadoFisico\" : \"USADO\",\r\n        \"urlFoto\" : null,\r\n        \"descripcionFoto\" : null\r\n    },\r\n    {\r\n        \"descripcion\" : \"Leche larga vida\",\r\n        \"cantidad\" : \"1\",\r\n        \"idSubcategoria\" : \"2\",\r\n        \"largo\": \"15\",\r\n        \"ancho\": \"15\",\r\n        \"altura\": \"15\",\r\n        \"peso\": \"1\",\r\n        \"unidad\" : \"LITROS\",\r\n        \"fechaDeVencimiento\" : \"2026-04-19\",\r\n        \"estadoFisico\" : null,\r\n        \"urlFoto\" : null,\r\n        \"descripcionFoto\" : null\r\n    }]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/donaciones",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "donaciones"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cambiar estado de una donación",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"nuevoEstado\": \"ASIGNACION\",\r\n    \"motivo\": \"Alguno\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/donaciones/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "donaciones",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Entidades Beneficiarias",
+          "item": [
+            {
+              "name": "Obtener todas",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Crear una entidad beneficiaria",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"razonSocial\": \"UTNsolidaria\",\r\n    \"direccion\":  {\r\n        \"pais\": \"Argentina\",\r\n        \"provincia\": \"CABA\",\r\n        \"ciudad\": \"Almagro\",\r\n        \"calle\": \"Medrano\",\r\n        \"altura\": 1234,\r\n        \"piso\": 6,\r\n        \"departamento\": \"Sistemas\",\r\n        \"codigoPostal\": \"1900\"\r\n    },\r\n    \"telefono\": \"123456789\",\r\n    \"representantes\": [\r\n        {\r\n            \"nombre\": \"Ivan\",\r\n            \"apellido\": \"Ales\",\r\n            \"medioDeContacto\": {\r\n                \"tipo\": \"CORREO\",\r\n                \"valor\": \"walterhugoelperro@gmail.com\",\r\n                \"esPreferido\": true\r\n            }\r\n        }\r\n    ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener una entidad beneficiaria por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener necesidades por Entidad",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias/:id/necesidades",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias",
+                    ":id",
+                    "necesidades"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Necesidades",
+          "item": [
+            {
+              "name": "Obtener todas las necesidades",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/necesidades",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "necesidades"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener una necesidad por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/necesidades/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "necesidades",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Crear una necesidad",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"entidadId\": 1,\r\n    \"subcategoriaId\": 45,\r\n    \"cantidadObjetivo\": 15,\r\n    \"descripcion\": \"Sillas apilables plasticas\",\r\n    \"periodo\": \"mensual\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/necesidades",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "necesidades"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Asignaciones",
+          "item": [
+            {
+              "name": "Generar rankings (Testing)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/asignaciones/rankings",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "asignaciones",
+                    "rankings"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Confirmar donación",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/asignaciones?idDonacion=2&idNecesidadElegida=1",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "asignaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "idDonacion",
+                      "value": "2"
+                    },
+                    {
+                      "key": "idNecesidadElegida",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener rankings",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/asignaciones/rankings",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "asignaciones",
+                    "rankings"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Entregas",
+          "item": [
+            {
+              "name": "Obtener Entregas",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": ""
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Notificaciones",
+      "item": [
+        {
+          "name": "Health Check",
+          "item": [
+            {
+              "name": "Health Check",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/health",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Incentivos",
+      "item": [
+        {
+          "name": "Health Check",
+          "item": [
+            {
+              "name": "Health Check",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/health",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Donantes",
+          "item": [
+            {
+              "name": "Obtener todos los donantes",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{incentivosUrl}}/donantes",
+                  "host": [
+                    "{{incentivosUrl}}"
+                  ],
+                  "path": [
+                    "donantes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener las métricas de un donante",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{incentivosUrl}}/donantes/:id/metricas?tipoDonante=HUMANA",
+                  "host": [
+                    "{{incentivosUrl}}"
+                  ],
+                  "path": [
+                    "donantes",
+                    ":id",
+                    "metricas"
+                  ],
+                  "query": [
+                    {
+                      "key": "tipoDonante",
+                      "value": "HUMANA"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener las misiones completadas de un donante",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{incentivosUrl}}/donantes/:id/misiones?tipoDonante=HUMANA",
+                  "host": [
+                    "{{incentivosUrl}}"
+                  ],
+                  "path": [
+                    "donantes",
+                    ":id",
+                    "misiones"
+                  ],
+                  "query": [
+                    {
+                      "key": "tipoDonante",
+                      "value": "HUMANA"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener las insignias de un donante",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{incentivosUrl}}/donantes/:id/insignias?tipoDonante=HUMANA",
+                  "host": [
+                    "{{incentivosUrl}}"
+                  ],
+                  "path": [
+                    "donantes",
+                    ":id",
+                    "insignias"
+                  ],
+                  "query": [
+                    {
+                      "key": "tipoDonante",
+                      "value": "HUMANA"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Notificaciones",
+          "item": [
+            {
+              "name": "Recibir notificación de donación realizada",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"url\": \"/donaciones/1\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{incentivosUrl}}/novedades/donaciones",
+                  "host": [
+                    "{{incentivosUrl}}"
+                  ],
+                  "path": [
+                    "novedades",
+                    "donaciones"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Logistica",
+      "item": [
+        {
+          "name": "Health Check",
+          "item": [
+            {
+              "name": "Health Check",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/health",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Camiones",
+          "item": [
+            {
+              "name": "Obtener todos",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8083/camiones",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "camiones"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Crear",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"patente\": \"AB123CD\",\r\n  \"capacidadEnVolumen\": {\r\n    \"valor\": 20.0,\r\n    \"unidad\": \"METROS_CUBICOS\"\r\n  },\r\n  \"altura\": {\r\n    \"valor\": 4.2,\r\n    \"unidad\": \"METROS\"\r\n  },\r\n  \"capacidadDeCarga\": {\r\n    \"valor\": 5000000.0,\r\n    \"unidad\": \"GRAMOS\"\r\n  },\r\n  \"chofer\": {\r\n    \"nombre\": \"Juan\",\r\n    \"apellido\": \"Pérez\"\r\n  }\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8083/camiones",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "camiones"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Entregas",
+          "item": [
+            {
+              "name": "Actualizar estado",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"nuevoEstado\": \"ENTREGADA\",\r\n  \"motivo\": \"TEST\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8083/entregas/6a9b3468c82249eb42fa0d4f",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "entregas",
+                    "6a9b3468c82249eb42fa0d4f"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Rutas",
+          "item": [
+            {
+              "name": "Obtener todas",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8083/rutas",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "rutas"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Actualizar estado",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"nuevoEstado\": \"FINALIZADA\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8083/rutas/6a9dd7cf66c21639fee1c148",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "rutas",
+                    "6a9dd7cf66c21639fee1c148"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "RegistrarNombreGrupo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/callbacks",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8083",
+              "path": [
+                "callbacks"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/rutas/requests",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8083",
+              "path": [
+                "rutas",
+                "requests"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PollingAll",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/rutas/requests",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8083",
+              "path": [
+                "rutas",
+                "requests"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PollingById",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/rutas/requests/4bfe4a58-28cf-4270-919f-5f2f5cd0d952",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8083",
+              "path": [
+                "rutas",
+                "requests",
+                "4bfe4a58-28cf-4270-919f-5f2f5cd0d952"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "donacionesUrl",
+      "value": ""
+    },
+    {
+      "key": "notificacionesUrl",
+      "value": ""
+    },
+    {
+      "key": "incentivosUrl",
+      "value": ""
+    },
+    {
+      "key": "logisticaUrl",
+      "value": ""
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequ
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,38 +19,35 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/personas-humanas")
 public class PersonaHumanaController {
-  private final PersonaHumanaService service;
-
-  public PersonaHumanaController(PersonaHumanaService personaHumanaService) {
-    this.service = personaHumanaService;
-  }
+  private final PersonaHumanaService personaHumanaService;
 
   @GetMapping
   public List<PersonaHumanaResponseDTO> getAll() {
-    return this.service.findAll();
+    return this.personaHumanaService.findAll();
   }
 
   @GetMapping("/{id}")
   public PersonaHumanaResponseDTO getById(@PathVariable Long id) {
-    return this.service.findById(id);
+    return this.personaHumanaService.findById(id);
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   public PersonaHumanaResponseDTO create(@RequestBody PersonaHumanaCreateRequestDTO request) {
-    return this.service.create(request);
+    return this.personaHumanaService.create(request);
   }
 
   @PutMapping("/{id}")
   public PersonaHumanaResponseDTO update(@PathVariable Long id, @RequestBody PersonaHumanaUpdateRequestDTO request) {
-    return this.service.update(id, request);
+    return this.personaHumanaService.update(id, request);
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable Long id) {
-    this.service.delete(id);
+    this.personaHumanaService.delete(id);
   }
 }

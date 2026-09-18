@@ -6,21 +6,19 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.TipoDeProducto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.LoteDeDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.Segmentador;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
-import ar.edu.utn.frba.ddsi.donaciones.models.repositories.CategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.LoteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.LoteService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -28,26 +26,15 @@ import java.util.List;
 import static java.util.stream.Collectors.toList;
 
 @Service
+@RequiredArgsConstructor
 public class LoteServiceImpl implements LoteService {
   private final LoteRepository loteRepository;
   private final DonacionRepository donacionRepository;
   private final DonacionMapper mapper;
   private final Segmentador segmentador;
   private final SubcategoriaRepository subcategoriaRepository;
-  private final CategoriaRepository categoriaRepository; //TOdO: puede volar
   private final PersonaJuridicaRepository personaJuridicaRepository;
   private final PersonaHumanaRepository personaHumanaRepository;
-
-  public LoteServiceImpl(LoteRepository loteRepository, DonacionRepository donacionRepository, DonacionMapper mapper, Segmentador segmentador, SubcategoriaRepository subcategoriaRepository, CategoriaRepository categoriaRepository, PersonaJuridicaRepository personaJuridicaRepository, PersonaHumanaRepository personaHumanaRepository) {
-    this.loteRepository = loteRepository;
-    this.donacionRepository = donacionRepository;
-    this.mapper = mapper;
-    this.segmentador = segmentador;
-    this.subcategoriaRepository = subcategoriaRepository;
-    this.categoriaRepository = categoriaRepository;
-    this.personaJuridicaRepository = personaJuridicaRepository;
-    this.personaHumanaRepository = personaHumanaRepository;
-  }
 
   @Override
   public LoteDeDonacionResponse registrarCarga(LoteDeDonacionRequest request) {

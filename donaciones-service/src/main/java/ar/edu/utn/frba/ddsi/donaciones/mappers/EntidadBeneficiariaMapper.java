@@ -39,10 +39,10 @@ public class EntidadBeneficiariaMapper {
     return new EntidadBeneficiariaResponseDTO(
         entidad.getId(),
         entidad.getRazonSocial(),
-        //TODO: MAPPEAR ESTO A UN RESPONSE
-        entidad.getDireccion(),
+        this.toResponse(entidad.getDireccion().getUbicacion()),
+        this.toResponse(entidad.getDireccion()),
         entidad.getTelefono(),
-        entidad.obtenerRepresentantes()
+        this.toResponse(entidad.obtenerRepresentantes())
     );
   }
 
@@ -52,13 +52,6 @@ public class EntidadBeneficiariaMapper {
         request.nombre(),
         request.apellido(),
         medioContacto
-    );
-  }
-
-  private MedioContacto toEntity(MedioContactoDTO request) {
-    return new MedioContacto(
-        request.valor(),
-        TipoMedioContacto.valueOf(request.tipo().toUpperCase())
     );
   }
 
@@ -76,6 +69,24 @@ public class EntidadBeneficiariaMapper {
     );
   }
 
+  private List<RepresentanteDTO>  toResponse(List<Representante> representantes) {
+    return representantes.stream()
+        .map( rep -> new RepresentanteDTO(rep.getNombre(), rep.getApellido(), this.toResponse(rep.getMedioContacto())))
+        .toList();
+  }
+
+  private MedioContactoDTO toResponse(MedioContacto medioContacto) {
+    return new MedioContactoDTO(medioContacto.getTipo().toString(), medioContacto.getValor());
+  }
+
+  private MedioContacto toEntity(MedioContactoDTO request) {
+    return new MedioContacto(
+        request.valor(),
+        TipoMedioContacto.valueOf(request.tipo().toUpperCase())
+    );
+  }
+
+
   private SubcategoriaEntidadDTO toResponse(Subcategoria subcategoria) {
     return new SubcategoriaEntidadDTO(
         subcategoria.getNombre(),
@@ -87,6 +98,23 @@ public class EntidadBeneficiariaMapper {
     return new CategoriaEntidadDTO(
         categoria.getNombre(),
         categoria.getTipoDeProducto().toString()
+    );
+  }
+
+  private DireccionDTO toResponse(Direccion direccion){
+    return new DireccionDTO(
+        direccion.getCalle(),
+        direccion.getAltura(),
+        direccion.getCiudad(),
+        direccion.getProvincia(),
+        direccion.getPais()
+    );
+  }
+
+  private UbicacionDTO toResponse(Ubicacion ubicacion){
+    return new UbicacionDTO(
+        ubicacion.getLatitud(),
+        ubicacion.getLongitud()
     );
   }
 }

@@ -5,43 +5,41 @@ import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionUpdateRequest;
 import ar.edu.utn.frba.ddsi.logistica.services.CamionService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/camiones")
 public class CamionController {
-  private final CamionService service;
-
-  public CamionController(CamionService service) {
-    this.service = service;
-  }
+  private final CamionService camionService;
 
   @GetMapping
   public List<CamionResponse> getAll() {
-    return this.service.getAll();
+    return this.camionService.getAll();
   }
 
   @GetMapping("/{id}")
   public CamionResponse getById(@PathVariable String id) {
-    return this.service.getById(id);
+    return this.camionService.getById(id);
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   public CamionResponse create(@Valid @RequestBody CamionRequest request) {
-    return this.service.registrarCamion(request);
+    return this.camionService.registrarCamion(request);
   }
 
   @PatchMapping("/{id}")
   public CamionResponse update(@PathVariable String id, @Valid @RequestBody CamionUpdateRequest request) {
-    return this.service.actualizarChofer(id, request);
+    return this.camionService.actualizarChofer(id, request);
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable String id) {
-    this.service.delete(id);
+    this.camionService.delete(id);
   }
 }

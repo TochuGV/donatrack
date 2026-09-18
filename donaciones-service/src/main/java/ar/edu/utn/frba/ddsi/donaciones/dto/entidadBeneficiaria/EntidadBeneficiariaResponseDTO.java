@@ -8,8 +8,9 @@ import java.util.List;
 public record EntidadBeneficiariaResponseDTO(
     Long id,
     String razonSocial,
-    Direccion direccion,
+    UbicacionDTO ubicacion,
+    DireccionDTO direccion,
     String telefono,
-    List<Representante> representantes
+    List<RepresentanteDTO> representantes
 ) {
 }

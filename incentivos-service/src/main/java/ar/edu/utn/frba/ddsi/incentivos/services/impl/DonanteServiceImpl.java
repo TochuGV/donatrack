@@ -15,24 +15,22 @@ import ar.edu.utn.frba.ddsi.incentivos.models.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.incentivos.presets.SistemaIncentivos;
 import ar.edu.utn.frba.ddsi.incentivos.events.IncentivosEventPublisher;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
-import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class DonanteServiceImpl implements DonanteService {
-  private final DonanteRepository repository;
+  private final DonanteRepository donanteRepository;
   private final DonanteMapper mapper;
   private final SistemaIncentivos sistemaIncentivos;
   private final N8nRestClient n8nClient;
-  private final IncentivosEventPublisher incentivoEventPublisher;
+  private final IncentivosEventPublisher incentivosEventPublisher;
 
-  public DonanteServiceImpl(DonanteRepository repository, DonanteMapper mapper, SistemaIncentivos sistemaIncentivos, IncentivosEventPublisher incentivoEventPublisher, N8nRestClient n8nClient) {
-    this.repository = repository;
-    this.mapper = mapper;
-    this.sistemaIncentivos = sistemaIncentivos;
-    this.incentivoEventPublisher = incentivoEventPublisher;
-    this.n8nClient = n8nClient;
+  @Override
+  public List<DonanteResponseDTO> findAll() {
+    return this.donanteRepository.findAll().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
@@ -51,11 +49,6 @@ public class DonanteServiceImpl implements DonanteService {
     Donante donante = this.buscarDonante(id, tipoDonante);
     return donante.obtenerInsignias().stream().map(this.mapper::toResponse).toList();
   }
-
-  @Override
-  public List<DonanteResponseDTO> getAll() {
-    return this.repository.findAll().stream().map(this.mapper::toResponse).toList();
-  }
   
   @Override
   public void procesarDonacion(Long id, TipoDonante tipoDonante, Donacion donacion){
@@ -66,7 +59,7 @@ public class DonanteServiceImpl implements DonanteService {
 
     donante.registrarDonacion(donacion);
     if(donante.getProgresoActual().completado()) this.avanzarYPublicar(donante);
-    this.repository.save(donante);
+    this.donanteRepository.save(donante);
 
     List<MisionCompletada> misionesSiguientes = donante.obtenerMisionesCompletadas();
     int cantidadMisionesSiguientes = misionesSiguientes.size();
@@ -74,18 +67,18 @@ public class DonanteServiceImpl implements DonanteService {
 
     if (cantidadMisionesSiguientes > cantidadMisionesAnteriores) {
       MisionCompletada ultimaMision = misionesSiguientes.get(cantidadMisionesSiguientes - 1);
-      this.incentivoEventPublisher.publicarNotificacionMisionCumplida(donante, ultimaMision.getMision());
+      this.incentivosEventPublisher.publicarNotificacionMisionCumplida(donante, ultimaMision.getMision());
     }
 
     if (categoriaAnterior != null && !categoriaAnterior.equals(categoriaSiguiente)) {
-      this.incentivoEventPublisher.publicarNotificacionCambioCategoria(donante, categoriaSiguiente);
+      this.incentivosEventPublisher.publicarNotificacionCambioCategoria(donante, categoriaSiguiente);
     }
   }
 
   @Override
   public void recibirNuevoDonante(ReferenciaExternaDTO referenciaDTO){
     Donante donanteNuevo = this.mapper.toEntity(referenciaDTO, this.sistemaIncentivos.getCategoriaInicial());
-    this.repository.save(donanteNuevo);
+    this.donanteRepository.save(donanteNuevo);
   }
 
   @Override
@@ -100,7 +93,7 @@ public class DonanteServiceImpl implements DonanteService {
     InsigniaObtenida insigniaObtenida = mision.getInsigniaObtenida();
     insigniaObtenida.setImagen(new Imagen(request.descripcion(), request.url()));
     
-    this.repository.save(donante);
+    this.donanteRepository.save(donante);
   }
 
   private void avanzarYPublicar(Donante donante){
@@ -117,7 +110,7 @@ public class DonanteServiceImpl implements DonanteService {
   }
 
   private Donante buscarDonante(Long id, TipoDonante tipoDonante) {
-    return this.repository.findByIdAndTipoDonante(id, tipoDonante)
+    return this.donanteRepository.findByIdAndTipoDonante(id, tipoDonante)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ningún donante con el ID: " + id + "(" + tipoDonante + ")"));
   }
 }
