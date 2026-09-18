@@ -28,6 +28,8 @@ entity CategoriaCompletada {
 	--
 	fecha : DATE
 	# categoria : BIGINT <<FK>>
+	# donanteId : BIGINT <<FK>>
+	# tipoDonante : BIGINT <<FK>>
 }
 
 entity MisionPorCategoria {
@@ -53,6 +55,8 @@ entity MisionCompletada {
 	nroMisionCompletada : INTEGER
 	# mision : BIGINT <<FK>>
 	# insigniaCompletadaId : BIGINT <<FK>>
+	# donanteId : BIGINT <<FK>>
+    # tipoDonante : BIGINT <<FK>>
 }
 
 entity Insignia {
@@ -83,6 +87,7 @@ entity PosicionRanking {
 	posicion : INTEGER
 	# donanteId : BIGINT <<FK>>
 	# tipoDonante : VARCHAR(8) <<FK>>
+	# rankingMensualId : BIGINT <<FK>>
 }
 
 entity Regla {
