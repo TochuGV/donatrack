@@ -30,6 +30,30 @@ public class DonacionServiceImpl implements DonacionService {
   public List<DonacionResponse> getAll() {
     return this.donacionRepository.findAll().stream().map(this.mapper::toResponse).toList();
   }
+  /* // TODO: Averiguar si se puede combinar este método con el de arriba.
+  @Override
+  public List<DonacionResponse> getAllFiltered(FiltrosDonacion filtros) {
+    //return donacionRepository.getAllFiltered(filtros).stream().map(donacionSegmentada -> this.mapper.toResponse(donacionSegmentada)).toList();
+    return this.obtenerDonacionesFiltradas(filtros).stream().map(this.mapper::toResponse).toList();
+  }
+
+  public List<DonacionSegmentada> obtenerDonacionesFiltradas(FiltrosDonacion filtros) {
+    LocalDateTime fechaInicio = (filtros.getDesde() != null) ? filtros.getDesde().atStartOfDay() : null;
+    LocalDateTime fechaFinal = (filtros.getHasta() != null) ? filtros.getHasta().atTime(LocalTime.MAX) : null;
+    Long IdDonante = filtros.getIdDonanteHumano() != null ? filtros.getIdDonanteHumano() : filtros.getIdDonanteJuridico();
+
+    Specification<DonacionSegmentada> spec = Specification
+      .where(conIdDonante(IdDonante))
+      .and(conSubcategoria(filtros.getIdSubcategoria()))
+      .and(conNecesidad(filtros.getIdNecesidad()))
+      .and(conEntidad(filtros.getIdEntidad()))
+      .and(creadaDesde(fechaInicio))
+      .and(creadaHasta(fechaFinal))
+      .and(conEstadoActual(filtros.getEstadoDonacion()));
+
+    return donacionRepository.findAll(spec);
+  }
+  */
 
   @Override
   public DonacionResponse getById(Long id) {
@@ -74,45 +98,17 @@ public class DonacionServiceImpl implements DonacionService {
     this.donacionRepository.delete(donacionABorrar);
   }
 
+  private DonacionSegmentada buscarPorId(Long id) {
+    return this.donacionRepository.findById(id)
+      .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna donacion con el ID: " + id));
+  }
+
   private DonacionSegmentada actualizarEstadoDonacion(Long id, String nuevoEstado, String motivo) {
     DonacionSegmentada donacionModificada = this.buscarPorId(id);
     EstadoDonacion estado = EstadoDonacion.valueOf(nuevoEstado);
     donacionModificada.cambiarEstado(estado, motivo);
     this.donacionRepository.save(donacionModificada);
     return donacionModificada;
-  }
-
-  private DonacionSegmentada buscarPorId(Long id) {
-    return this.donacionRepository.findById(id)
-        .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna donacion con el ID: " + id));
-  }
-
-  @Override
-  public Long getIdDonantePorId(Long idDonacion) {
-    return this.buscarPorId(idDonacion).obtenerIdDonante();
-  }
-
-  @Override
-  public List<DonacionResponse> getAllFiltered(FiltrosDonacion filtros) {
-    //return donacionRepository.getAllFiltered(filtros).stream().map(donacionSegmentada -> this.mapper.toResponse(donacionSegmentada)).toList();
-    return this.obtenerDonacionesFiltradas(filtros).stream().map(this.mapper::toResponse).toList();
-  }
-
-  public List<DonacionSegmentada> obtenerDonacionesFiltradas(FiltrosDonacion filtros) {
-    LocalDateTime fechaInicio = (filtros.getDesde() != null) ? filtros.getDesde().atStartOfDay() : null;
-    LocalDateTime fechaFinal = (filtros.getHasta() != null) ? filtros.getHasta().atTime(LocalTime.MAX) : null;
-    Long IdDonante = filtros.getIdDonanteHumano() != null ? filtros.getIdDonanteHumano() : filtros.getIdDonanteJuridico();
-
-    Specification<DonacionSegmentada> spec = Specification
-        .where(conIdDonante(IdDonante))
-        .and(conSubcategoria(filtros.getIdSubcategoria()))
-        .and(conNecesidad(filtros.getIdNecesidad()))
-        .and(conEntidad(filtros.getIdEntidad()))
-        .and(creadaDesde(fechaInicio))
-        .and(creadaHasta(fechaFinal))
-        .and(conEstadoActual(filtros.getEstadoDonacion()));
-
-    return donacionRepository.findAll(spec);
   }
 
   private void validateUpdateRequest(CambioEstadoDonacionRequest request) {
