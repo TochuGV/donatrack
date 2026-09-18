@@ -6,11 +6,14 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
@@ -32,13 +35,15 @@ public class GlobalExceptionHandler {
 
  @ExceptionHandler(MethodArgumentNotValidException.class)
   public ResponseEntity<ErrorResponseDTO> handleValidation(MethodArgumentNotValidException ex) {
-
-    // Mapeamos cada error al formato "campo: mensaje" y los unimos con comas
-    String errorMessage = ex.getBindingResult().getFieldErrors().stream()
-        .map(error -> error.getField() + ": " + error.getDefaultMessage())
-        .collect(Collectors.joining(", "));
-
-    return build(HttpStatus.BAD_REQUEST, "bad_request", errorMessage);
+    Map<String, List<String>> details = ex.getBindingResult().getFieldErrors().stream()
+      .collect(Collectors.groupingBy(
+        FieldError::getField,
+        Collectors.mapping(
+        error -> error.getDefaultMessage() != null ? error.getDefaultMessage() : "Inválido",
+          Collectors.toList()
+        )
+      ));
+    return build(HttpStatus.BAD_REQUEST, "bad_request", "Hubo un error de validación en los campos enviados", details);
   }
 
   @ExceptionHandler(Exception.class)
@@ -48,7 +53,10 @@ public class GlobalExceptionHandler {
   }
 
   private ResponseEntity<ErrorResponseDTO> build(HttpStatus status, String error, String message) {
-    return ResponseEntity.status(status)
-            .body(new ErrorResponseDTO(error, message, Instant.now()));
+    return this.build(status, error, message, null);
+  }
+
+  private ResponseEntity<ErrorResponseDTO> build(HttpStatus status, String error, String message, Map<String, List<String>> details) {
+    return ResponseEntity.status(status).body(new ErrorResponseDTO(error, message, details, Instant.now()));
   }
 }
