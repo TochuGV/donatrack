@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 import java.util.List;
 
@@ -17,6 +18,8 @@ public record PersonaJuridicaCreateRequest(
     @Valid
     DocumentoDTO documento,
     @NotBlank(message = "Se debe especificar el tipo de persona juridica")
+    @Pattern(regexp = "^(GUBERNAMENTAL|ONG|EMPRESA|INSTITUCION|OTRO)$",
+      message = "El tipo de persona juridica enviado no es válido")
     String tipo,
     @NotNull(message = "Se debe especificar el rubro")
     @Valid

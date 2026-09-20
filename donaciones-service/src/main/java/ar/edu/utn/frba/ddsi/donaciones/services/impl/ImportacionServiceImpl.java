@@ -1,11 +1,14 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.constants.ColumnasCSV;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.RubroDTO;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaHumanaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaJuridicaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.Importacion;
@@ -18,6 +21,7 @@ import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Service;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -89,9 +93,9 @@ public class ImportacionServiceImpl implements ImportacionService {
       apellido,
       documento,
       contactosHumanos,
-      null,
-      null,
-      null);
+      new DireccionDTO("S/D", 1, "S/D", "S/D", "S/D"),
+      "OTRO",
+      LocalDate.of(1900, 1, 1));
     PersonaHumana personaHumana = this.mapperHumana.toEntityImportada(this.personaHumanaService.procesarDonanteImportado(humanaCreateDTO));
     importacion.agregarHumana(personaHumana);
   }
@@ -108,16 +112,16 @@ public class ImportacionServiceImpl implements ImportacionService {
     PersonaJuridicaCreateRequest juridicaCreateDTO = new PersonaJuridicaCreateRequest(
       razonSocial,
       documento,
-      null,
-      null,
+      "OTRO",
+      new RubroDTO("S/D", "S/D"),
       contactosJuridicos,
-      null,
-      null);
+      List.of(new RepresentanteDTO("S/D", "S/D", new MedioContactoDTO("SMS", "S/D"))),
+      new DireccionDTO("S/D", 1, "S/D", "S/D", "S/D"));
     PersonaJuridica personaJuridica = this.mapperJuridica.toEntityImportada(this.personaJuridicaService.procesarDonanteImportado(juridicaCreateDTO));
     importacion.agregarJuridica(personaJuridica);
   }
 
-  private String[] separarNombreYApellido(String nombreCompleto) { // TODO: SOLO ANDA CON 1 NOMBRE Y 1 APELLIDO
+  private String[] separarNombreYApellido(String nombreCompleto) { // Aclaracion: Solo anda con 1 nombre y 1 apellido (KISS)
     String[] partes = nombreCompleto.split("\\s+");
     return new String[]{partes[0], partes[1]};
   }
