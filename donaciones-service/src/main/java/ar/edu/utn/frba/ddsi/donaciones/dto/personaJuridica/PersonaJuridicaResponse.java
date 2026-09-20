@@ -7,7 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 
 import java.util.List;
 
-public record PersonaJuridicaResponseDTO(
+public record PersonaJuridicaResponse(
         Long id,
         String razonSocial,
         DocumentoDTO documento,

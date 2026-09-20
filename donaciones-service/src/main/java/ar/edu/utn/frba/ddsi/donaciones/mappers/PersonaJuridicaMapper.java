@@ -1,14 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.MedioContactoEntidadDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponseDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.RubroDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Ubicacion;
@@ -27,7 +26,7 @@ import java.util.List;
 
 @Component
 public class PersonaJuridicaMapper {
-  public PersonaJuridica toEntity(PersonaJuridicaCreateRequestDTO request, UbicacionDTO ubicacionDTO) {
+  public PersonaJuridica toEntity(PersonaJuridicaCreateRequest request, UbicacionDTO ubicacionDTO) {
     return new PersonaJuridica(
       request.razonSocial(),
       toEntity(request.documento()),
@@ -65,8 +64,8 @@ public class PersonaJuridicaMapper {
     );
   }
 
-  public PersonaJuridicaResponseDTO toResponse(PersonaJuridica persona) {
-    return new PersonaJuridicaResponseDTO(
+  public PersonaJuridicaResponse toResponse(PersonaJuridica persona) {
+    return new PersonaJuridicaResponse(
       persona.getId(),
       persona.getRazonSocial(),
       toResponse(persona.getDocumento()),
@@ -76,8 +75,8 @@ public class PersonaJuridicaMapper {
     );
   }
 
-  public ReferenciaExternaRequestDTO toDTO(PersonaJuridica persona) {
-    return new ReferenciaExternaRequestDTO(
+  public ReferenciaExternaRequest toDTO(PersonaJuridica persona) {
+    return new ReferenciaExternaRequest(
       persona.getId(),
       "JURIDICA",
       persona.getRazonSocial(),
@@ -151,7 +150,7 @@ public class PersonaJuridicaMapper {
     );
   }
 
-  public PersonaJuridica toEntityImportada(PersonaJuridicaResponseDTO juridicaDTO) {
+  public PersonaJuridica toEntityImportada(PersonaJuridicaResponse juridicaDTO) {
     return new PersonaJuridica(
       juridicaDTO.razonSocial(),
       this.toEntity(juridicaDTO.documento()),

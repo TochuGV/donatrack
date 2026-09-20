@@ -1,9 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -25,23 +26,23 @@ public class PersonaJuridicaController {
   private final PersonaJuridicaService personaJuridicaService;
 
   @GetMapping
-  public List<PersonaJuridicaResponseDTO> getAll() {
+  public List<PersonaJuridicaResponse> getAll() {
     return this.personaJuridicaService.findAll();
   }
 
   @GetMapping("/{id}")
-  public PersonaJuridicaResponseDTO getById(@PathVariable Long id) {
+  public PersonaJuridicaResponse getById(@PathVariable Long id) {
     return this.personaJuridicaService.findById(id);
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public PersonaJuridicaResponseDTO create(@RequestBody PersonaJuridicaCreateRequestDTO request) {
+  public PersonaJuridicaResponse create(@Valid  @RequestBody PersonaJuridicaCreateRequest request) {
     return this.personaJuridicaService.create(request);
   }
 
   @PutMapping("/{id}")
-  public PersonaJuridicaResponseDTO update(@PathVariable Long id, @RequestBody PersonaJuridicaUpdateRequestDTO request) {
+  public PersonaJuridicaResponse update(@PathVariable Long id, @Valid @RequestBody PersonaJuridicaUpdateRequest request) {
     return this.personaJuridicaService.update(id, request);
   }
 

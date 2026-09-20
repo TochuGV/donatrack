@@ -1,9 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -25,23 +26,23 @@ public class PersonaHumanaController {
   private final PersonaHumanaService personaHumanaService;
 
   @GetMapping
-  public List<PersonaHumanaResponseDTO> getAll() {
+  public List<PersonaHumanaResponse> getAll() {
     return this.personaHumanaService.findAll();
   }
 
   @GetMapping("/{id}")
-  public PersonaHumanaResponseDTO getById(@PathVariable Long id) {
+  public PersonaHumanaResponse getById(@PathVariable Long id) {
     return this.personaHumanaService.findById(id);
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public PersonaHumanaResponseDTO create(@RequestBody PersonaHumanaCreateRequestDTO request) {
+  public PersonaHumanaResponse create(@Valid  @RequestBody PersonaHumanaCreateRequest request) {
     return this.personaHumanaService.create(request);
   }
 
   @PutMapping("/{id}")
-  public PersonaHumanaResponseDTO update(@PathVariable Long id, @RequestBody PersonaHumanaUpdateRequestDTO request) {
+  public PersonaHumanaResponse update(@PathVariable Long id, @Valid @RequestBody PersonaHumanaUpdateRequest request) {
     return this.personaHumanaService.update(id, request);
   }
 

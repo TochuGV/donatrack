@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public record CandidatosAsignacionDTO(
+public record CandidatosAsignacionDTO( //FIXME: Sin usos, borrar?
     Long idCandidatoAsignacion,
     Long idDonacion,
     List<RankingDTO> ranking,

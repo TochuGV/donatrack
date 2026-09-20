@@ -2,23 +2,20 @@ package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.CategoriaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.EntidadBeneficiariaDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponseDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.SubcategoriaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.TipoDeProducto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Periodo;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
-
 @Component
 public class NecesidadMapper {
-  public NecesidadResponseDTO toResponse(Necesidad necesidad) {
-    return new NecesidadResponseDTO(
+  public NecesidadResponse toResponse(Necesidad necesidad) {
+    return new NecesidadResponse(
         necesidad.getId(),
         necesidad.getCantidadObjetivo(),
         necesidad.getProgresoObjetivo(),
@@ -50,7 +47,7 @@ public class NecesidadMapper {
     );
   }
 
-  public Necesidad toEntity(NecesidadCreateRequestDTO request, EntidadBeneficiaria entidad, Subcategoria subcategoria) {
+  public Necesidad toEntity(NecesidadCreateRequest request, EntidadBeneficiaria entidad, Subcategoria subcategoria) {
     return new Necesidad(
         subcategoria,
         request.descripcion(),

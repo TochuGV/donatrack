@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.necesidad;
 
-public record NecesidadResponseDTO(
+public record NecesidadResponse(
     Long id,
     Integer cantidadObjetivo,
     Integer cantidadProgreso,

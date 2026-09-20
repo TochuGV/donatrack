@@ -1,11 +1,12 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
 import java.util.List;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -25,23 +26,23 @@ public class NecesidadController {
   private final NecesidadService necesidadService;
 
   @GetMapping
-  public List<NecesidadResponseDTO> getAll() {
+  public List<NecesidadResponse> getAll() {
     return this.necesidadService.findAll();
   }
 
   @GetMapping("/{id}")
-  public NecesidadResponseDTO getById(@PathVariable Long id) {
+  public NecesidadResponse getById(@PathVariable Long id) {
     return this.necesidadService.findById(id);
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public NecesidadResponseDTO create(@RequestBody NecesidadCreateRequestDTO request) {
+  public NecesidadResponse create(@Valid @RequestBody NecesidadCreateRequest request) {
     return this.necesidadService.create(request);
   }
 
   @PutMapping("/{id}")
-  public NecesidadResponseDTO update(@PathVariable Long id, @RequestBody NecesidadUpdateRequestDTO request) {
+  public NecesidadResponse update(@PathVariable Long id, @Valid @RequestBody NecesidadUpdateRequest request) {
     return this.necesidadService.update(id, request);
   }
 

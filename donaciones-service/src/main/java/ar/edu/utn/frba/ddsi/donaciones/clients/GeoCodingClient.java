@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.clients;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NominatimResponseDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NominatimResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -62,11 +62,11 @@ public class GeoCodingClient {
       headers.set("User-Agent", USER_AGENT);
       HttpEntity<Void> entity = new HttpEntity<>(headers);
 
-      ResponseEntity<NominatimResponseDTO[]> response = restTemplate.exchange(
-          uri, HttpMethod.GET, entity, NominatimResponseDTO[].class
+      ResponseEntity<NominatimResponse[]> response = restTemplate.exchange(
+          uri, HttpMethod.GET, entity, NominatimResponse[].class
       );
 
-      NominatimResponseDTO[] resultados = response.getBody();
+      NominatimResponse[] resultados = response.getBody();
 
       if (resultados != null && resultados.length > 0) {
         return new UbicacionDTO(

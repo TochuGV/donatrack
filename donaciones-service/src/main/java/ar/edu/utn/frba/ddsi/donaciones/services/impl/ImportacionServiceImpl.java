@@ -4,8 +4,8 @@ import ar.edu.utn.frba.ddsi.donaciones.constants.ColumnasCSV;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaHumanaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaJuridicaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.Importacion;
@@ -84,7 +84,7 @@ public class ImportacionServiceImpl implements ImportacionService {
     String[] nombreCompleto = this.separarNombreYApellido(record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL).trim());
     String nombre = nombreCompleto[0];
     String apellido = nombreCompleto[1];
-    PersonaHumanaCreateRequestDTO humanaCreateDTO = new PersonaHumanaCreateRequestDTO(
+    PersonaHumanaCreateRequest humanaCreateDTO = new PersonaHumanaCreateRequest(
       nombre,
       apellido,
       documento,
@@ -105,7 +105,7 @@ public class ImportacionServiceImpl implements ImportacionService {
       new MedioContactoDTO("SMS", record.get(ColumnasCSV.TELEFONO).trim())
     );
 
-    PersonaJuridicaCreateRequestDTO juridicaCreateDTO = new PersonaJuridicaCreateRequestDTO(
+    PersonaJuridicaCreateRequest juridicaCreateDTO = new PersonaJuridicaCreateRequest(
       razonSocial,
       documento,
       null,

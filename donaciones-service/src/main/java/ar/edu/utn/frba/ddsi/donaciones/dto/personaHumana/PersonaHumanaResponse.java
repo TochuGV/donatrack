@@ -7,7 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
 import java.time.LocalDate;
 import java.util.List;
 
-public record PersonaHumanaResponseDTO(
+public record PersonaHumanaResponse(
         Long id,
         String nombre,
         String apellido,

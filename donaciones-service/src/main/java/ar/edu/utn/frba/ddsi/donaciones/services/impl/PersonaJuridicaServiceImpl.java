@@ -4,9 +4,9 @@ import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
@@ -35,30 +35,30 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   }
 
   @Override
-  public List<PersonaJuridicaResponseDTO> findAll() {
+  public List<PersonaJuridicaResponse> findAll() {
     return this.repository.findAll().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
-  public PersonaJuridicaResponseDTO findById(Long id) {
+  public PersonaJuridicaResponse findById(Long id) {
     return this.mapper.toResponse(this.buscarPorId(id));
   }
 
   @Override
-  public PersonaJuridicaResponseDTO create(PersonaJuridicaCreateRequestDTO request) {
+  public PersonaJuridicaResponse create(PersonaJuridicaCreateRequest request) {
     this.validateCreateRequest(request);
     UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
     if (ubicacionDTO == null)
       throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
     PersonaJuridica persona = this.mapper.toEntity(request, ubicacionDTO);
     this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
-    PersonaJuridicaResponseDTO responseJuridica = this.mapper.toResponse(this.repository.save(persona));
+    PersonaJuridicaResponse responseJuridica = this.mapper.toResponse(this.repository.save(persona));
     client.enviarDonante(this.mapper.toDTO(persona));
     return responseJuridica;
   }
 
   @Override
-  public PersonaJuridicaResponseDTO update(Long id, PersonaJuridicaUpdateRequestDTO request) {
+  public PersonaJuridicaResponse update(Long id, PersonaJuridicaUpdateRequest request) {
     PersonaJuridica persona = this.buscarPorId(id);
     this.validateUpdateRequest(request);
     persona.setRazonSocial(request.razonSocial());
@@ -67,7 +67,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     return this.mapper.toResponse(persona);
   } // TODO: Ver si es necesario un método 'reemplazarContactos'
   @Override
-  public PersonaJuridicaResponseDTO procesarDonanteImportado(PersonaJuridicaCreateRequestDTO request) { // FIXME: Revisar si es mejor crear un DTO separado o utilizar el de creación.
+  public PersonaJuridicaResponse procesarDonanteImportado(PersonaJuridicaCreateRequest request) { // FIXME: Revisar si es mejor crear un DTO separado o utilizar el de creación.
     String email = request.contactos().stream()
             .filter(c -> c.tipo().equalsIgnoreCase("CORREO"))
             .map(MedioContactoDTO::valor)
@@ -99,14 +99,14 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
             .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna persona juridica con el ID: " + id));
   }
 
-  private void validateCreateRequest(PersonaJuridicaCreateRequestDTO request) {
+  private void validateCreateRequest(PersonaJuridicaCreateRequest request) {
     if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
     if (request.razonSocial() == null || request.razonSocial().isBlank()) throw new BusinessException("La razón social es obligatoria");
     if (request.documento() == null) throw new BusinessException("El documento (CUIT) es obligatorio.");
     if (request.contactos() == null || request.contactos().isEmpty()) throw new BusinessException("Debe proporcionar al menos un medio de contacto.");
   }
 
-  private void validateUpdateRequest(PersonaJuridicaUpdateRequestDTO request) {
+  private void validateUpdateRequest(PersonaJuridicaUpdateRequest request) {
     if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
     if (request.razonSocial() == null || request.razonSocial().isBlank()) throw new BusinessException("La razón social es obligatoria");
     if (request.contactos() == null || request.contactos().isEmpty()) throw new BusinessException("Debe proporcionar al menos un medio de contacto.");
