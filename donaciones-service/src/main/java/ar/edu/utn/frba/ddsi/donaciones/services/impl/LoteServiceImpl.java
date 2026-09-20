@@ -38,7 +38,6 @@ public class LoteServiceImpl implements LoteService {
 
   @Override
   public LoteDeDonacionResponse registrarCarga(LoteDeDonacionRequest request) {
-    this.validateCreateRequest(request); //TODO: SACAR ESTO. ID UNICO?
 
     List<ItemBien> items = construirItems(request.bienes());
     LoteDeDonacion loteDeDonacion = construirLoteDeDonacion(request, items);
@@ -80,15 +79,4 @@ public class LoteServiceImpl implements LoteService {
         .collect(toList());
   }
 
-  private void validateCreateRequest(LoteDeDonacionRequest request) {
-    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
-    if (request.descripcion() == null || request.descripcion().isBlank())
-      throw new BusinessException("La razón social es obligatoria");
-    if (request.idDonanteHumano() != null && request.idDonanteJuridico() != null)
-      throw new BusinessException("Solo debe ingresarse un ID de donante.");
-    if (request.idDonanteHumano() == null && request.idDonanteJuridico() == null)
-      throw new BusinessException("El ID del donante es obligatorio.");
-    if (request.bienes() == null || request.bienes().isEmpty())
-      throw new BusinessException("Debe proporcionar al menos un item bien.");
-  }
 }

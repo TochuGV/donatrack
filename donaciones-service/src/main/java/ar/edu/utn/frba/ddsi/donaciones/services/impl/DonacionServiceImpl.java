@@ -67,7 +67,6 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   public DonacionResponse cambiarEstadoDonacionPorId(Long id, CambioEstadoDonacionRequest request) {
-    this.validateUpdateRequest(request);
     DonacionSegmentada donacionModificada = this.actualizarEstadoDonacion(id, request.nuevoEstado(), request.motivo());
 
     if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA)
@@ -109,13 +108,5 @@ public class DonacionServiceImpl implements DonacionService {
     donacionModificada.cambiarEstado(estado, motivo);
     this.donacionRepository.save(donacionModificada);
     return donacionModificada;
-  }
-
-  private void validateUpdateRequest(CambioEstadoDonacionRequest request) {
-    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
-    if (request.nuevoEstado() == null)
-      throw new BusinessException("El nuevo estado es obligatorio.");
-    if (request.motivo() == null || request.motivo().isBlank())
-      throw new BusinessException("Debe proporcionar un motivo para el cambio.");
   }
 }

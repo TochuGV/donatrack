@@ -46,7 +46,6 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
 
   @Override
   public PersonaJuridicaResponse create(PersonaJuridicaCreateRequest request) {
-    this.validateCreateRequest(request);
     UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
     if (ubicacionDTO == null)
       throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
@@ -60,7 +59,6 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   @Override
   public PersonaJuridicaResponse update(Long id, PersonaJuridicaUpdateRequest request) {
     PersonaJuridica persona = this.buscarPorId(id);
-    this.validateUpdateRequest(request);
     persona.setRazonSocial(request.razonSocial());
     this.actualizarContactos(persona, request.contactos(), id);
     this.repository.save(persona);
@@ -97,19 +95,6 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   private PersonaJuridica buscarPorId(Long id) {
     return this.repository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna persona juridica con el ID: " + id));
-  }
-
-  private void validateCreateRequest(PersonaJuridicaCreateRequest request) {
-    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
-    if (request.razonSocial() == null || request.razonSocial().isBlank()) throw new BusinessException("La razón social es obligatoria");
-    if (request.documento() == null) throw new BusinessException("El documento (CUIT) es obligatorio.");
-    if (request.contactos() == null || request.contactos().isEmpty()) throw new BusinessException("Debe proporcionar al menos un medio de contacto.");
-  }
-
-  private void validateUpdateRequest(PersonaJuridicaUpdateRequest request) {
-    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
-    if (request.razonSocial() == null || request.razonSocial().isBlank()) throw new BusinessException("La razón social es obligatoria");
-    if (request.contactos() == null || request.contactos().isEmpty()) throw new BusinessException("Debe proporcionar al menos un medio de contacto.");
   }
 
   private void validarContactosUnicos(List<MedioContacto> contactos, Long id) {

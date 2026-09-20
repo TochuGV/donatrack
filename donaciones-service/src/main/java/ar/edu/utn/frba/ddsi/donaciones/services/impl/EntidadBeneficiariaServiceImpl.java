@@ -40,7 +40,6 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
 
   @Override
   public EntidadBeneficiariaResponse create(EntidadBeneficiariaCreateRequest request) {
-    this.validateCreateRequest(request);
     UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
     if (ubicacionDTO == null)
       throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
@@ -53,7 +52,6 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   @Override
   public EntidadBeneficiariaResponse update(Long id, EntidadBeneficiariaUpdateRequest request) {
     EntidadBeneficiaria entidad = this.buscarPorId(id);
-    this.validateUpdateRequest(request);
 
     UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
     if (ubicacionDTO == null) {
@@ -86,30 +84,6 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   private EntidadBeneficiaria buscarPorId(Long id) {
     return this.entidadBeneficiariaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna entidad beneficiaria con el ID: " + id));
-  }
-
-  private void validateCreateRequest(EntidadBeneficiariaCreateRequest request) {
-    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
-    if (request.razonSocial() == null || request.razonSocial().isBlank())
-      throw new BusinessException("La razón social es obligatoria");
-    if (request.direccion() == null)
-      throw new BusinessException("La dirección es obligatoria");
-    if (request.telefono() == null || request.telefono().isBlank())
-      throw new BusinessException("El teléfono es obligatorio");
-    if (request.representantes() == null || request.representantes().isEmpty())
-      throw new BusinessException("Debe proporcionar al menos un representante");
-  }
-
-  private void validateUpdateRequest(EntidadBeneficiariaUpdateRequest request) {
-    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
-    if (request.razonSocial() == null || request.razonSocial().isBlank())
-      throw new BusinessException("La razón social es obligatoria");
-    if (request.direccion() == null)
-      throw new BusinessException("La dirección es obligatoria");
-    if (request.telefono() == null || request.telefono().isBlank())
-      throw new BusinessException("El teléfono es obligatorio");
-    if (request.representantes() == null || request.representantes().isEmpty())
-      throw new BusinessException("Debe proporcionar al menos un representante");
   }
 
   private void actualizarRepresentantes(EntidadBeneficiaria entidad, List<RepresentanteDTO> representantes) {
