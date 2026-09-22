@@ -1,17 +1,17 @@
 package ar.edu.utn.frba.ddsi.donaciones.services;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponseDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponse;
 
 import java.util.List;
 
 public interface EntidadBeneficiariaService {
-  List<EntidadBeneficiariaResponseDTO> findAll();
-  EntidadBeneficiariaResponseDTO findById(Long id);
-  List<NecesidadEntidadResponseDTO> findNecesidadesById(Long id);
-  EntidadBeneficiariaResponseDTO create(EntidadBeneficiariaCreateRequestDTO request);
-  EntidadBeneficiariaResponseDTO update(Long id, EntidadBeneficiariaUpdateRequestDTO request);
+  List<EntidadBeneficiariaResponse> findAll();
+  EntidadBeneficiariaResponse findById(Long id);
+  List<NecesidadEntidadResponse> findNecesidadesById(Long id);
+  EntidadBeneficiariaResponse create(EntidadBeneficiariaCreateRequest request);
+  EntidadBeneficiariaResponse update(Long id, EntidadBeneficiariaUpdateRequest request);
   void delete(Long id);
 }

@@ -29,18 +29,17 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   private final GeoCodingClient clienteUbicacion;
 
   @Override
-  public List<EntidadBeneficiariaResponseDTO> findAll() {
+  public List<EntidadBeneficiariaResponse> findAll() {
     return entidadBeneficiariaRepository.findAll().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
-  public EntidadBeneficiariaResponseDTO findById(Long id) {
+  public EntidadBeneficiariaResponse findById(Long id) {
     return this.mapper.toResponse(buscarPorId(id));
   }
 
   @Override
-  public EntidadBeneficiariaResponseDTO create(EntidadBeneficiariaCreateRequestDTO request) {
-    this.validateCreateRequest(request);
+  public EntidadBeneficiariaResponse create(EntidadBeneficiariaCreateRequest request) {
     UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
     if (ubicacionDTO == null)
       throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
@@ -51,9 +50,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
 
   // Para evitar hacer dos metodos parecidos, tanto para borrar representantes o para agregarlos, decidimos que la lista de representantes de la entidad sea pisada por la nueva.
   @Override
-  public EntidadBeneficiariaResponseDTO update(Long id, EntidadBeneficiariaUpdateRequestDTO request) {
+  public EntidadBeneficiariaResponse update(Long id, EntidadBeneficiariaUpdateRequest request) {
     EntidadBeneficiaria entidad = this.buscarPorId(id);
-    this.validateUpdateRequest(request);
 
     UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
     if (ubicacionDTO == null) {
@@ -75,7 +73,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   }
 
   @Override
-  public List<NecesidadEntidadResponseDTO> findNecesidadesById(Long id) {
+  public List<NecesidadEntidadResponse> findNecesidadesById(Long id) {
     FiltrosNecesidades filtros = new FiltrosNecesidades();
     filtros.setEntidadId(id);
     Specification<Necesidad> spec = Specification
@@ -86,30 +84,6 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   private EntidadBeneficiaria buscarPorId(Long id) {
     return this.entidadBeneficiariaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna entidad beneficiaria con el ID: " + id));
-  }
-
-  private void validateCreateRequest(EntidadBeneficiariaCreateRequestDTO request) {
-    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
-    if (request.razonSocial() == null || request.razonSocial().isBlank())
-      throw new BusinessException("La razón social es obligatoria");
-    if (request.direccion() == null)
-      throw new BusinessException("La dirección es obligatoria");
-    if (request.telefono() == null || request.telefono().isBlank())
-      throw new BusinessException("El teléfono es obligatorio");
-    if (request.representantes() == null || request.representantes().isEmpty())
-      throw new BusinessException("Debe proporcionar al menos un representante");
-  }
-
-  private void validateUpdateRequest(EntidadBeneficiariaUpdateRequestDTO request) {
-    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
-    if (request.razonSocial() == null || request.razonSocial().isBlank())
-      throw new BusinessException("La razón social es obligatoria");
-    if (request.direccion() == null)
-      throw new BusinessException("La dirección es obligatoria");
-    if (request.telefono() == null || request.telefono().isBlank())
-      throw new BusinessException("El teléfono es obligatorio");
-    if (request.representantes() == null || request.representantes().isEmpty())
-      throw new BusinessException("Debe proporcionar al menos un representante");
   }
 
   private void actualizarRepresentantes(EntidadBeneficiaria entidad, List<RepresentanteDTO> representantes) {

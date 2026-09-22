@@ -1,16 +1,16 @@
 package ar.edu.utn.frba.ddsi.donaciones.services;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequest;
 
 import java.util.List;
 
 public interface PersonaHumanaService {
-  List<PersonaHumanaResponseDTO> findAll();
-  PersonaHumanaResponseDTO findById(Long id);
-  PersonaHumanaResponseDTO create(PersonaHumanaCreateRequestDTO request);
-  PersonaHumanaResponseDTO update(Long id, PersonaHumanaUpdateRequestDTO request);
-  PersonaHumanaResponseDTO procesarDonanteImportado(PersonaHumanaCreateRequestDTO request);
+  List<PersonaHumanaResponse> findAll();
+  PersonaHumanaResponse findById(Long id);
+  PersonaHumanaResponse create(PersonaHumanaCreateRequest request);
+  PersonaHumanaResponse update(Long id, PersonaHumanaUpdateRequest request);
+  PersonaHumanaResponse procesarDonanteImportado(PersonaHumanaCreateRequest request);
   void delete(Long id);
 }

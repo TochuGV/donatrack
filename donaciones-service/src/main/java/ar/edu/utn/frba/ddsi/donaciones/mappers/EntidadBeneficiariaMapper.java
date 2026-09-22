@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class EntidadBeneficiariaMapper {
-  public EntidadBeneficiaria toEntity(EntidadBeneficiariaCreateRequestDTO request, UbicacionDTO ubicacionDTO) {
+  public EntidadBeneficiaria toEntity(EntidadBeneficiariaCreateRequest request, UbicacionDTO ubicacionDTO) {
     if (request.representantes() == null) {
       throw new IllegalArgumentException("Necesita agregar si o si un representante");
     }
@@ -35,8 +35,8 @@ public class EntidadBeneficiariaMapper {
     );
   }
 
-  public EntidadBeneficiariaResponseDTO toResponse(EntidadBeneficiaria entidad) {
-    return new EntidadBeneficiariaResponseDTO(
+  public EntidadBeneficiariaResponse toResponse(EntidadBeneficiaria entidad) {
+    return new EntidadBeneficiariaResponse(
         entidad.getId(),
         entidad.getRazonSocial(),
         this.toResponse(entidad.getDireccion().getUbicacion()),
@@ -59,9 +59,9 @@ public class EntidadBeneficiariaMapper {
     return new Direccion(new Ubicacion(ubicacionDTO.latitud(), ubicacionDTO.longitud()), direccionDTO.calle(),  direccionDTO.altura(),  direccionDTO.ciudad(),  direccionDTO.provincia(),  direccionDTO.pais());
   }
 
-  public NecesidadEntidadResponseDTO toResponse(Necesidad necesidad) {
+  public NecesidadEntidadResponse toResponse(Necesidad necesidad) {
     String periodo = necesidad.getPeriodo() != null ? necesidad.getPeriodo().toString() :  null;
-    return new NecesidadEntidadResponseDTO(
+    return new NecesidadEntidadResponse(
         necesidad.getCantidadObjetivo(),
         toResponse(necesidad.getSubcategoria()),
         necesidad.getDescripcion(),

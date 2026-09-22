@@ -4,5 +4,6 @@ public enum TipoPersonaJuridica {
   GUBERNAMENTAL,
   ONG,
   EMPRESA,
-  INSTITUCION
+  INSTITUCION,
+  OTRO
 }

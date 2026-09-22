@@ -1,13 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponseDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Ubicacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
@@ -16,7 +16,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.Documento;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.Genero;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.TipoDocumento;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -24,7 +23,7 @@ import java.util.List;
 
 @Component
 public class PersonaHumanaMapper {
-  public PersonaHumana toEntity(PersonaHumanaCreateRequestDTO request, UbicacionDTO ubicacionDTO) {
+  public PersonaHumana toEntity(PersonaHumanaCreateRequest request, UbicacionDTO ubicacionDTO) {
     return new PersonaHumana(
       request.nombre(),
       request.apellido(),
@@ -36,8 +35,8 @@ public class PersonaHumanaMapper {
     );
   }
 
-  public PersonaHumanaResponseDTO toResponse(PersonaHumana persona) {
-    return new PersonaHumanaResponseDTO(
+  public PersonaHumanaResponse toResponse(PersonaHumana persona) {
+    return new PersonaHumanaResponse(
       persona.getId(),
       persona.getNombre(),
       persona.getApellido(),
@@ -50,8 +49,8 @@ public class PersonaHumanaMapper {
     );
   }
 
-  public ReferenciaExternaRequestDTO toDTO (PersonaHumana persona) {
-    return new ReferenciaExternaRequestDTO(
+  public ReferenciaExternaRequest toDTO (PersonaHumana persona) {
+    return new ReferenciaExternaRequest(
       persona.getId(),
       "HUMANA",
       persona.getNombre(),
@@ -125,7 +124,7 @@ public class PersonaHumanaMapper {
     );
   }
 
-  public PersonaHumana toEntityImportada(PersonaHumanaResponseDTO humanaDTO) {
+  public PersonaHumana toEntityImportada(PersonaHumanaResponse humanaDTO) {
     return new PersonaHumana(
       humanaDTO.nombre(),
       humanaDTO.apellido(),

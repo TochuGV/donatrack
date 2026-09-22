@@ -1,12 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponseDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import java.util.List;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -26,28 +27,28 @@ public class EntidadBeneficiariaController {
   private final EntidadBeneficiariaService entidadBeneficiariaService;
 
   @GetMapping
-  public List<EntidadBeneficiariaResponseDTO> getAll() {
+  public List<EntidadBeneficiariaResponse> getAll() {
     return this.entidadBeneficiariaService.findAll();
   }
 
   @GetMapping("/{id}")
-  public EntidadBeneficiariaResponseDTO getById(@PathVariable Long id) {
+  public EntidadBeneficiariaResponse getById(@PathVariable Long id) {
     return this.entidadBeneficiariaService.findById(id);
   }
 
   @GetMapping("/{id}/necesidades")
-  public List<NecesidadEntidadResponseDTO> getNecesidades(@PathVariable Long id) {
+  public List<NecesidadEntidadResponse> getNecesidades(@PathVariable Long id) {
     return this.entidadBeneficiariaService.findNecesidadesById(id);
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public EntidadBeneficiariaResponseDTO create(@RequestBody EntidadBeneficiariaCreateRequestDTO request) {
+  public EntidadBeneficiariaResponse create(@Valid @RequestBody EntidadBeneficiariaCreateRequest request) {
     return this.entidadBeneficiariaService.create(request);
   }
 
   @PutMapping("/{id}")
-  public EntidadBeneficiariaResponseDTO update(@PathVariable Long id, @RequestBody EntidadBeneficiariaUpdateRequestDTO request) {
+  public EntidadBeneficiariaResponse update(@PathVariable Long id, @Valid @RequestBody EntidadBeneficiariaUpdateRequest request) {
     return this.entidadBeneficiariaService.update(id, request);
   }
 

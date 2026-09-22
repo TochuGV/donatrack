@@ -4,7 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.config.RestIncentivosProperties;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.NovedadDonacionesDTO;
 import java.net.URI;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -27,7 +27,7 @@ public class IncentivosRestClient {
     restTemplate.postForObject(uri, request, Void.class);
   }
 
-  public void enviarDonante(ReferenciaExternaRequestDTO request){
+  public void enviarDonante(ReferenciaExternaRequest request){
     URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())
             .path("/novedades/donantes")
             .build()

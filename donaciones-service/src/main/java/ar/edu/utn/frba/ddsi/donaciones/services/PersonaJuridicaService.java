@@ -1,16 +1,16 @@
 package ar.edu.utn.frba.ddsi.donaciones.services;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequestDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponseDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdateRequestDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdateRequest;
 
 import java.util.List;
 
 public interface PersonaJuridicaService {
-  List<PersonaJuridicaResponseDTO> findAll();
-  PersonaJuridicaResponseDTO findById(Long id);
-  PersonaJuridicaResponseDTO create(PersonaJuridicaCreateRequestDTO request);
-  PersonaJuridicaResponseDTO update(Long id, PersonaJuridicaUpdateRequestDTO request);
-  PersonaJuridicaResponseDTO procesarDonanteImportado(PersonaJuridicaCreateRequestDTO juridicaCreateDTO);
+  List<PersonaJuridicaResponse> findAll();
+  PersonaJuridicaResponse findById(Long id);
+  PersonaJuridicaResponse create(PersonaJuridicaCreateRequest request);
+  PersonaJuridicaResponse update(Long id, PersonaJuridicaUpdateRequest request);
+  PersonaJuridicaResponse procesarDonanteImportado(PersonaJuridicaCreateRequest juridicaCreateDTO);
   void delete(Long id);
 }
