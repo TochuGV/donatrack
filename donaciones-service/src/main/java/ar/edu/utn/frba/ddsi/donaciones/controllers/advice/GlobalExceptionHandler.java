@@ -4,32 +4,37 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.error.ErrorResponseDTO;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
   @ExceptionHandler(ResourceNotFoundException.class)
   public ResponseEntity<ErrorResponseDTO> handleNotFound(ResourceNotFoundException ex) {
+    log.warn(ex.getMessage());
     return build(HttpStatus.NOT_FOUND, "not_found", ex.getMessage());
   }
 
   @ExceptionHandler({BusinessException.class, IllegalArgumentException.class})
   public ResponseEntity<ErrorResponseDTO> handleBadRequest(RuntimeException ex) {
+    log.warn(ex.getMessage());
     return build(HttpStatus.BAD_REQUEST, "bad_request", ex.getMessage());
   }
 
   @ExceptionHandler(ConflictException.class)
   public ResponseEntity<ErrorResponseDTO> handleConflict(ConflictException ex) {
+    log.warn(ex.getMessage());
     return build(HttpStatus.CONFLICT, "conflict", ex.getMessage());
   }
 
@@ -43,12 +48,13 @@ public class GlobalExceptionHandler {
           Collectors.toList()
         )
       ));
+   log.warn(ex.getMessage());
     return build(HttpStatus.BAD_REQUEST, "bad_request", "Hubo un error de validación en los campos enviados", details);
   }
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ErrorResponseDTO> handleUnexpected(Exception ex) {
-    ex.printStackTrace();
+    log.warn(ex.getMessage());
     return build(HttpStatus.INTERNAL_SERVER_ERROR, "internal_server", "Something went wrong!");
   }
 

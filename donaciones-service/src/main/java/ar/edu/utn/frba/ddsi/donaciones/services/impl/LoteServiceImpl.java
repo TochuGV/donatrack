@@ -57,7 +57,7 @@ public class LoteServiceImpl implements LoteService {
       return new LoteDeDonacion(donante, request.descripcion(), items);
     } else {
       PersonaJuridica donante = this.personaJuridicaRepository.findById(request.idDonanteJuridico())
-          .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna persona humana con el ID: " + request.idDonanteJuridico()));
+          .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna persona juridica con el ID: " + request.idDonanteJuridico()));
       //PersonaJuridica donante = null;
       return new LoteDeDonacion(donante, request.descripcion(), items);
     }

@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
@@ -99,7 +100,7 @@ public class DonacionServiceImpl implements DonacionService {
 
   private DonacionSegmentada buscarPorId(Long id) {
     return this.donacionRepository.findById(id)
-      .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna donacion con el ID: " + id));
+      .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna donacion con el ID: " + id));
   }
 
   private DonacionSegmentada actualizarEstadoDonacion(Long id, String nuevoEstado, String motivo) {
