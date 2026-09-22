@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.incentivos.dto.donacion;
 
 import java.time.LocalDateTime;
 
-public record DonacionDTO(
+public record DonacionResponse(
     Long idDonacion,
     LoteDeDonacionDTO lote,
     String categoria,

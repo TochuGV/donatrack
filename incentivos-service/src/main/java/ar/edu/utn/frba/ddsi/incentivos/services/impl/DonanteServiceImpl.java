@@ -29,23 +29,23 @@ public class DonanteServiceImpl implements DonanteService {
   private final IncentivosEventPublisher incentivosEventPublisher;
 
   @Override
-  public List<DonanteResponseDTO> findAll() {
+  public List<DonanteResponse> findAll() {
     return this.donanteRepository.findAll().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
-  public MetricasDonanteResponseDTO findMetricas(Long id, TipoDonante tipoDonante) {
+  public MetricasDonanteResponse findMetricas(Long id, TipoDonante tipoDonante) {
     return this.mapper.toMetricasResponse(this.buscarDonante(id, tipoDonante));
   }
 
   @Override
-  public List<MisionCompletadaResponseDTO> findMisionesCompletadas(Long id, TipoDonante tipoDonante) {
+  public List<MisionCompletadaResponse> findMisionesCompletadas(Long id, TipoDonante tipoDonante) {
     Donante donante = this.buscarDonante(id, tipoDonante);
     return donante.obtenerMisionesCompletadas().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
-  public List<InsigniaResponseDTO> findInsignias(Long id, TipoDonante tipoDonante) {
+  public List<InsigniaResponse> findInsignias(Long id, TipoDonante tipoDonante) {
     Donante donante = this.buscarDonante(id, tipoDonante);
     return donante.obtenerInsignias().stream().map(this.mapper::toResponse).toList();
   }

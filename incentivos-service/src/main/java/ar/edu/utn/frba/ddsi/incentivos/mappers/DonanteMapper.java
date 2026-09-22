@@ -31,8 +31,8 @@ public class DonanteMapper {
     );
   }
 
-  public MisionCompletadaResponseDTO toResponse(MisionCompletada misionCompletada) {
-    return new MisionCompletadaResponseDTO(
+  public MisionCompletadaResponse toResponse(MisionCompletada misionCompletada) {
+    return new MisionCompletadaResponse(
         misionCompletada.getMision().getTipo().toString(),
         misionCompletada.getMision().getCantidadObjetivo(),
         misionCompletada.getFechaCompletada(),
@@ -40,22 +40,22 @@ public class DonanteMapper {
     );
   }
 
-  public InsigniaResponseDTO toResponse(InsigniaObtenida insigniaObtenida) {
+  public InsigniaResponse toResponse(InsigniaObtenida insigniaObtenida) {
     ImagenDTO imagenDTO = null;
     if (insigniaObtenida.getImagen() != null) imagenDTO = new ImagenDTO(insigniaObtenida.getImagen().getDescripcion(), insigniaObtenida.getImagen().getUrl());
-    return new InsigniaResponseDTO(
+    return new InsigniaResponse(
         insigniaObtenida.getInsignia().getNombre(),
         imagenDTO
     );
   }
 
-  public MetricasDonanteResponseDTO toMetricasResponse(Donante donante) {
-    List<MisionCompletadaResponseDTO> misionesCompletadasDTO = donante.obtenerMisionesCompletadas().stream().map(this::toResponse).toList();
+  public MetricasDonanteResponse toMetricasResponse(Donante donante) {
+    List<MisionCompletadaResponse> misionesCompletadasDTO = donante.obtenerMisionesCompletadas().stream().map(this::toResponse).toList();
     MisionEnProgresoDTO misionActual = new MisionEnProgresoDTO(
         donante.getProgresoActual().getMisionAsociada().getTipo().toString(),
         donante.getProgresoActual().obtenerPorcentajeProgreso());
 
-    return new MetricasDonanteResponseDTO(
+    return new MetricasDonanteResponse(
         donante.getId(),
         donante.getNombre(),
         donante.getCategoriaActual().getNombre(),
@@ -64,9 +64,9 @@ public class DonanteMapper {
     );
   }
 
-  public DonanteResponseDTO toResponse(Donante donante) {
-    List<MisionCompletadaResponseDTO> misionesCompletadasDTO = donante.obtenerMisionesCompletadas().stream().map(this::toResponse).toList();
-    return new DonanteResponseDTO(
+  public DonanteResponse toResponse(Donante donante) {
+    List<MisionCompletadaResponse> misionesCompletadasDTO = donante.obtenerMisionesCompletadas().stream().map(this::toResponse).toList();
+    return new DonanteResponse(
         donante.getId(),
         donante.getNombre(),
         misionesCompletadasDTO

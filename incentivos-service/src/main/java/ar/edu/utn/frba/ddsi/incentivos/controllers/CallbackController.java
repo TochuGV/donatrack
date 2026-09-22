@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.controllers;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.callback.CallbackRequestDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.callback.CallbackRequest;
 import ar.edu.utn.frba.ddsi.incentivos.services.CallbackService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +16,7 @@ public class CallbackController {
   private final CallbackService callbackService;
 
   @PostMapping
-  public void recibirCallback(@Valid @RequestBody CallbackRequestDTO callback) {
+  public void recibirCallback(@Valid @RequestBody CallbackRequest callback) {
     this.callbackService.loguearCallback(callback);
   }
 }
