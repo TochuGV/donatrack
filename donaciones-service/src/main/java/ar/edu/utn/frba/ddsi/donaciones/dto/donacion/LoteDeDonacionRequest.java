@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.donacion;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -16,4 +17,9 @@ public record LoteDeDonacionRequest(
   @NotNull(message = "Se debe especificar una lista de Bienes")
   @Valid
   List<ItemBienDTO> bienes
-) {}
+) {
+  @AssertTrue(message = "Se debe especificar idDonanteHumano o idDonanteJuridico, pero no ambos ni ninguno.")
+  public boolean isDonanteValido() {
+    return (idDonanteHumano != null) ^ (idDonanteJuridico != null); // El operador ^ es XOR
+  }
+}
