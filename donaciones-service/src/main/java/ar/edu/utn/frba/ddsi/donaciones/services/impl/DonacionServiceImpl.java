@@ -63,7 +63,11 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   public List<DonacionResponse> getAllById(List<Long> ids) {
-    return this.donacionRepository.findAllById(ids).stream().map(this.mapper::toResponse).toList();
+    //return this.donacionRepository.findAllById(ids).stream().map(this.mapper::toResponse).toList();
+
+    return this.buscarMultiplesPorId(ids).stream()
+        .map(this.mapper::toResponse)
+        .toList();
   }
 
   @Override
@@ -79,13 +83,7 @@ public class DonacionServiceImpl implements DonacionService {
   @Override
   public List<DonacionResponse> cambiarEstadoDonacionesPorId(CambioEstadoDonacionesRequest request) {
     List<Long> donacionesIds = request.donacionesIds();
-    List<DonacionSegmentada> donacionesModificadas = new ArrayList<>();
-
-    for(Long id : donacionesIds){
-      DonacionSegmentada donacionModificada = this.actualizarEstadoDonacion(id, request.nuevoEstado(), request.motivo());
-      donacionesModificadas.add(donacionModificada);
-    }
-
+    List<DonacionSegmentada> donacionesModificadas = this.actualizarMultiplesEstadosDeDonaciones(donacionesIds,request.nuevoEstado(), request.motivo());
     if (Objects.equals(request.nuevoEstado(), String.valueOf(EstadoDonacion.ENTREGADA)))
       this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(donacionesIds));
 
@@ -103,6 +101,24 @@ public class DonacionServiceImpl implements DonacionService {
       .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna donacion con el ID: " + id));
   }
 
+  private List<DonacionSegmentada> buscarMultiplesPorId(List<Long> ids) {
+    List<DonacionSegmentada> donacionesEncontradas = this.donacionRepository.findAllById(ids);
+    List<Long> idsUnicos = ids.stream().distinct().toList();
+    if (donacionesEncontradas.size() != idsUnicos.size()) {
+
+      List<Long> idsEncontrados = donacionesEncontradas.stream()
+          .map(DonacionSegmentada::getId)
+          .toList();
+
+      List<Long> idsFaltantes = idsUnicos.stream()
+          .filter(id -> !idsEncontrados.contains(id))
+          .toList();
+
+      throw new ResourceNotFoundException("No se encontraron las donaciones con los siguientes IDs: " + idsFaltantes);
+    }
+    return donacionesEncontradas;
+  }
+
   private DonacionSegmentada actualizarEstadoDonacion(Long id, String nuevoEstado, String motivo) {
     DonacionSegmentada donacionModificada = this.buscarPorId(id);
     EstadoDonacion estado = EstadoDonacion.valueOf(nuevoEstado);
@@ -110,4 +126,30 @@ public class DonacionServiceImpl implements DonacionService {
     this.donacionRepository.save(donacionModificada);
     return donacionModificada;
   }
+
+
+  private List<DonacionSegmentada> actualizarMultiplesEstadosDeDonaciones(List<Long> ids, String nuevoEstado, String motivo) {
+    List <DonacionSegmentada> donaciones = this.buscarMultiplesPorId(ids).stream().toList();
+    EstadoDonacion estado = EstadoDonacion.valueOf(nuevoEstado);
+
+    List<String> transicionesInvalidas = new ArrayList<>();
+    for(DonacionSegmentada donacion : donaciones){
+      EstadoDonacion estadoActual = donacion.estadoActual().getEstadoDonacion();
+
+      if (!estadoActual.puedeTransicionarA(estado)) {
+        transicionesInvalidas.add(String.format("Id %d (de %s a %s)",
+            donacion.getId(), estadoActual.name(), estado.name()));
+      }
+    }
+    if (!transicionesInvalidas.isEmpty()) {
+      throw new BusinessException("Transiciones inválidas detectadas. No se aplicaron cambios: "
+          + String.join(", ", transicionesInvalidas));
+    }
+    for (DonacionSegmentada donacion : donaciones) {
+      donacion.cambiarEstado(estado, motivo);
+    }
+    this.donacionRepository.saveAll(donaciones);
+  return donaciones;
+  }
+
 }
