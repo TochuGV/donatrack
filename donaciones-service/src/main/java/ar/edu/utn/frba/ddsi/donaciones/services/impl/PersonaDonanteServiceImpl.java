@@ -12,6 +12,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaReposito
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaDonanteService;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -35,19 +36,37 @@ public class PersonaDonanteServiceImpl implements PersonaDonanteService {
 
   @Override
   public void notificarDonantesInactivos() {
-    //Set<ReferenciaDonante> activos = this.donacionRepository.obtenerReferenciasDonantesActivosDesde(LocalDate.now().minusDays(20));
     LocalDateTime desde = LocalDate.now().minusDays(20).atStartOfDay();
     Specification<DonacionSegmentada> spec = Specification
         .where(creadaDesde(desde));
-    Set<ReferenciaDonante> activos = this.donacionRepository
+    List<ReferenciaDonante> activos = this.donacionRepository
         .findAll(spec).stream()
         .map(DonacionSegmentada::obtenerReferenciaDonante)
-        .collect(Collectors.toSet());
-    this.humanaRepository.findAll().stream()
-      .filter(donante -> !activos.contains(new ReferenciaDonante(TipoDonante.HUMANA, donante.getId())))
-      .forEach(this.publisher::publicarNotificacionUsuarioInactivo);
-    this.juridicaRepository.findAll().stream()
-      .filter(donante -> !activos.contains(new ReferenciaDonante(TipoDonante.JURIDICA, donante.getId())))
-      .forEach(this.publisher::publicarNotificacionUsuarioInactivo);
+        .collect(Collectors.toSet()) //Saco repetidos
+        .stream().toList();
+    //diferencias a los donantes activos humanos de los juridicos
+    List<Long> idDonantesActivosHumanos = activos
+        .stream().filter(r -> r.tipo().equals(TipoDonante.HUMANA))
+        .map(ReferenciaDonante::id).toList();
+    List<Long> idDonantesActivosJuridicos = activos
+        .stream().filter(r -> r.tipo().equals(TipoDonante.JURIDICA))
+        .map(ReferenciaDonante::id).toList();
+    //findByIdNotIn te permite buscar los elementos que no tengan algun id de la lista de ids que le pasas
+    //De esta forma no tenes que llevar a memoria todos los donantes para saber cuales son activos y cuales no
+    if (!idDonantesActivosHumanos.isEmpty()) {
+      this.humanaRepository.findByIdNotIn(idDonantesActivosHumanos)
+          .forEach(this.publisher::publicarNotificacionUsuarioInactivo);
+    } else {
+      this.humanaRepository.findAll()
+          .forEach(this.publisher::publicarNotificacionUsuarioInactivo);
+    }
+
+    if (!idDonantesActivosJuridicos.isEmpty()) {
+      this.juridicaRepository.findByIdNotIn(idDonantesActivosJuridicos)
+          .forEach(this.publisher::publicarNotificacionUsuarioInactivo);
+    } else {
+      this.juridicaRepository.findAll()
+          .forEach(this.publisher::publicarNotificacionUsuarioInactivo);
+    }
   }
 }

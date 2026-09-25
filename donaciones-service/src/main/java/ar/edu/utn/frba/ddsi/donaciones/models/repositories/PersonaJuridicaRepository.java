@@ -2,6 +2,8 @@ package ar.edu.utn.frba.ddsi.donaciones.models.repositories;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.TipoDocumento;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
+import java.util.Collection;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,4 +16,6 @@ public interface PersonaJuridicaRepository extends JpaRepository<PersonaJuridica
 
   @Query("SELECT p FROM PersonaJuridica p JOIN p.mediosContacto m WHERE m.valor = :valor")
   Optional<PersonaJuridica> findByMedioContacto(@Param("valor") String valor);
+
+  List<PersonaJuridica> findByIdNotIn(Collection<Long> ids);
 }

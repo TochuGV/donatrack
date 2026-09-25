@@ -2,6 +2,8 @@ package ar.edu.utn.frba.ddsi.donaciones.models.repositories;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.TipoDocumento;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
+import java.util.Collection;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,4 +16,6 @@ public interface PersonaHumanaRepository extends JpaRepository<PersonaHumana, Lo
 
   @Query("SELECT p FROM PersonaHumana p JOIN p.mediosContacto m WHERE m.valor = :valor")
   Optional<PersonaHumana> findByMedioContacto(@Param("valor") String valor);
+
+  List<PersonaHumana> findByIdNotIn(Collection<Long> ids);
 }
