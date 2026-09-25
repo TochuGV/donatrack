@@ -1,5 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conEntidad;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conEstadoActual;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conIdDonante;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conNecesidad;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conSubcategoria;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaDesde;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaHasta;
+
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
@@ -12,7 +20,11 @@ import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.*;
 
+import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -27,24 +39,26 @@ public class DonacionServiceImpl implements DonacionService {
   private final DonacionMapper mapper;
   private final IncentivosRestClient incentivosRestClient;
 
+
   @Override
-  public List<DonacionResponse> getAll() {
-    return this.donacionRepository.findAll().stream().map(this.mapper::toResponse).toList();
-  }
-  /* // TODO: Averiguar si se puede combinar este método con el de arriba.
-  @Override
-  public List<DonacionResponse> getAllFiltered(FiltrosDonacion filtros) {
-    //return donacionRepository.getAllFiltered(filtros).stream().map(donacionSegmentada -> this.mapper.toResponse(donacionSegmentada)).toList();
-    return this.obtenerDonacionesFiltradas(filtros).stream().map(this.mapper::toResponse).toList();
+  public List<DonacionResponse> getAllFiltered(FiltrosDonacion filtrosDonacion) {
+    if(filtrosDonacion.getIdDonanteJuridico() != null && filtrosDonacion.getIdDonanteHumano() != null)
+      throw new BusinessException("Se puede buscar por 'idDonanteHumano' o 'idDonanteJuridico', pero no por ambos.");
+
+    return this.obtenerDonacionesFiltradas(filtrosDonacion).stream().map(this.mapper::toResponse).toList();
   }
 
   public List<DonacionSegmentada> obtenerDonacionesFiltradas(FiltrosDonacion filtros) {
     LocalDateTime fechaInicio = (filtros.getDesde() != null) ? filtros.getDesde().atStartOfDay() : null;
     LocalDateTime fechaFinal = (filtros.getHasta() != null) ? filtros.getHasta().atTime(LocalTime.MAX) : null;
+
+    Long idDonante = filtros.getIdDonanteHumano() != null ? filtros.getIdDonanteHumano() : filtros.getIdDonanteJuridico();
+    String tipoDonante = filtros.getIdDonanteHumano() != null ? "HUMANA": "JURIDICA";
+
     Long IdDonante = filtros.getIdDonanteHumano() != null ? filtros.getIdDonanteHumano() : filtros.getIdDonanteJuridico();
 
     Specification<DonacionSegmentada> spec = Specification
-      .where(conIdDonante(IdDonante))
+      .where(conIdDonante(idDonante, tipoDonante))
       .and(conSubcategoria(filtros.getIdSubcategoria()))
       .and(conNecesidad(filtros.getIdNecesidad()))
       .and(conEntidad(filtros.getIdEntidad()))
@@ -54,7 +68,7 @@ public class DonacionServiceImpl implements DonacionService {
 
     return donacionRepository.findAll(spec);
   }
-  */
+
 
   @Override
   public DonacionResponse getById(Long id) {
