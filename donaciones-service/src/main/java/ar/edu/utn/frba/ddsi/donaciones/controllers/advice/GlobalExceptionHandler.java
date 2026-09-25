@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers.advice;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.error.ErrorResponseDTO;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.BadGateWayException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
@@ -30,6 +31,12 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorResponseDTO> handleBadRequest(RuntimeException ex) {
     log.warn(ex.getMessage());
     return build(HttpStatus.BAD_REQUEST, "bad_request", ex.getMessage());
+  }
+
+  @ExceptionHandler(BadGateWayException.class)
+  public ResponseEntity<ErrorResponseDTO> handleBadGateWayError(RuntimeException ex) {
+    log.warn(ex.getMessage());
+    return build(HttpStatus.BAD_GATEWAY, "bad_gateway", ex.getMessage());
   }
 
   @ExceptionHandler(ConflictException.class)

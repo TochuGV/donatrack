@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.generadorRutas;
 
+import ar.edu.utn.frba.ddsi.logistica.exceptions.BadGateWayException;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -75,8 +76,7 @@ public class GeneradorRutasAPIConnector {
       log.info("Petición de cálculo enviada con ID {}. Esperando callback...", requestId);
       return requestId;
     } catch (Exception e) {
-      log.error("Error al solicitar cálculo de rutas: {}", e.getMessage());
-      return null;
+      throw new BadGateWayException("Error al solicitar cálculo de rutas:" + e.getMessage());
     }
   }
 
@@ -97,8 +97,7 @@ public class GeneradorRutasAPIConnector {
       );
       return response.getBody();
     } catch (Exception e) {
-      log.debug("Planificación {} aún no está lista o no existe.", requestId);
-      return null;
+      throw new BadGateWayException("Error al consultar el estado de planificacion para request " + requestId + " : " + e.getMessage());
     }
   }
 }

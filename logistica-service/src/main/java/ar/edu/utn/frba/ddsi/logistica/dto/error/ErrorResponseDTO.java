@@ -1,9 +1,14 @@
 package ar.edu.utn.frba.ddsi.logistica.dto.error;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 
-public record ErrorResponseDTO(
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record ErrorResponseDTO (
     String error,
     String message,
+    Map<String, List<String>> details,
     Instant timestamp
 ){}

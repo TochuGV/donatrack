@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.logistica.dto.entrega.DonacionEntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.logistica.events.LogisticaEventPublisher;
+import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.EntregaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
@@ -125,7 +126,7 @@ public class EntregaServiceImpl implements EntregaService {
 
     if (nuevoEstadoDonacion.equals(EstadoEntrega.ENTREGADA.toString())) {
       Ruta ruta = this.rutaRepository.findByEntregaId(entrega.getId().toHexString())
-        .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna ruta con la entrega de ID: " + entrega.getId())
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna ruta con la entrega de ID: " + entrega.getId())
       );
       this.publisher.publicarNotificacionEntregaExitosa(entrega, ruta);
     }
@@ -155,6 +156,6 @@ public class EntregaServiceImpl implements EntregaService {
 
   private Entrega buscarPorId(String id) {
     return this.repository.findById(id)
-        .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna entrega con el ID: " + id));
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna entrega con el ID: " + id));
   }
 }
