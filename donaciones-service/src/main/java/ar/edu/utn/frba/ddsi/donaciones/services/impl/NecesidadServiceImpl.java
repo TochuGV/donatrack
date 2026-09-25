@@ -54,30 +54,24 @@ public class NecesidadServiceImpl implements NecesidadService {
 
   @Override
   public NecesidadResponse findById(Long necesidadId) {
-    return mapper.toResponse(necesidadRepository.
-        findById(necesidadId).orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna necesidad con el ID: " + necesidadId)));
+    return mapper.toResponse(this.buscarPorId(necesidadId));
   }
 
   @Override
   public NecesidadResponse create(NecesidadCreateRequest request) {
-    Optional<EntidadBeneficiaria> entidad = this.entidadBeneficiariaRepository.findById(request.entidadId());
-    Optional<Subcategoria> subcategoria = this.subcategoriaRepository.findById(request.subcategoriaId());
+    EntidadBeneficiaria entidad = this.entidadBeneficiariaRepository.findById(request.entidadId())
+        .orElseThrow(()-> new ResourceNotFoundException("No se encontró a ninguna entidad beneficiaria con el ID: " + request.entidadId()));
+    Subcategoria subcategoria = this.subcategoriaRepository.findById(request.subcategoriaId())
+        .orElseThrow(()-> new ResourceNotFoundException("No se encontró a ninguna subcategoria con el ID: " + request.entidadId()));;
 
-    if (entidad.isEmpty())
-      throw new ResourceNotFoundException("No se encontró a ninguna entidad beneficiaria con el ID: " + request.entidadId());
-    if (subcategoria.isEmpty())
-      throw new ResourceNotFoundException("No se encontró a ninguna subcategoria con el ID: " + request.subcategoriaId());
-
-    Subcategoria subcategoriaReal = subcategoria.get();
-    EntidadBeneficiaria entidadReal = entidad.get();
-    Necesidad necesidad = this.mapper.toEntity(request, entidadReal, subcategoriaReal);
+    Necesidad necesidad = this.mapper.toEntity(request, entidad, subcategoria);
     this.necesidadRepository.save(necesidad);
     return this.mapper.toResponse(necesidad);
   }
 
   @Override
   public NecesidadResponse update(Long necesidadId, NecesidadUpdateRequest request) {
-    Necesidad necesidad = necesidadRepository.findById(necesidadId).orElseThrow(IllegalArgumentException::new);
+    Necesidad necesidad = this.buscarPorId(necesidadId);
     necesidad.cambiarDescripcion(request.descripcion());
     necesidad.cambiarPeriodo(Periodo.valueOf(request.periodo()));
     necesidad.cambiarCantidadObjetivo(request.cantidadObjetivo());
@@ -87,14 +81,12 @@ public class NecesidadServiceImpl implements NecesidadService {
 
   @Override
   public void delete(Long id) {
-    Necesidad necesidad = necesidadRepository.findById(id).orElseThrow(() ->
-        new ResourceNotFoundException("No se encontro una necesidad con id: " + id));
+    Necesidad necesidad = this.buscarPorId(id);
     this.necesidadRepository.delete(necesidad);
   }
 
   @Override
   public void evaluacionDiariaNecesidadesVencidas() {
-    //FiltrosNecesidades filtros = new FiltrosNecesidades(null, null, true, true, LocalDate.now().minusDays(1), null);
     FiltrosNecesidades filtros = new FiltrosNecesidades();
     filtros.setEsRecurrente(true);
     filtros.setFechaVencimiento(LocalDate.now().minusDays(1));
@@ -115,6 +107,11 @@ public class NecesidadServiceImpl implements NecesidadService {
           )
       );
     }
+  }
+
+  private Necesidad buscarPorId(Long id) {
+    return this.necesidadRepository.findById(id).orElseThrow(() ->
+        new ResourceNotFoundException("No se encontro una necesidad con id: " + id));
   }
 
 

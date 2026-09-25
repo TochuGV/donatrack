@@ -3,7 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
@@ -52,24 +52,19 @@ public class LoteServiceImpl implements LoteService {
   private LoteDeDonacion construirLoteDeDonacion(LoteDeDonacionRequest request, List<ItemBien> items) {
     if (request.idDonanteHumano() != null) {
       PersonaHumana donante = this.personaHumanaRepository.findById(request.idDonanteHumano())
-          .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna persona humana con el ID: " + request.idDonanteHumano()));
-      //PersonaHumana donante = null; // para testing
+          .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna persona humana con el ID: " + request.idDonanteHumano()));
       return new LoteDeDonacion(donante, request.descripcion(), items);
     } else {
       PersonaJuridica donante = this.personaJuridicaRepository.findById(request.idDonanteJuridico())
-          .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna persona juridica con el ID: " + request.idDonanteJuridico()));
-      //PersonaJuridica donante = null;
+          .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna persona juridica con el ID: " + request.idDonanteJuridico()));
       return new LoteDeDonacion(donante, request.descripcion(), items);
     }
   }
 
-  //estos metodos de aca se tendrian que pasar al mapper, el tema es que llaman a distintos services
+
   private ItemBien construirItemBien(ItemBienDTO itemRequest) {
-    Subcategoria subcategoria = this.subcategoriaRepository.findById(itemRequest.idSubcategoria()).get();
-    //Categoria categoriaMock = new Categoria("generico", TipoDeProducto.GENERICO);
-    //categoriaMock.setId(0L);
-    //Subcategoria subcategoria = new Subcategoria("generica", categoriaMock);
-    //subcategoria.setId(0L);
+    Subcategoria subcategoria = this.subcategoriaRepository.findById(itemRequest.idSubcategoria())
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna subcategoria con el ID: " + itemRequest.idSubcategoria()));
     return this.mapper.toEntity(itemRequest, subcategoria);
   }
 
