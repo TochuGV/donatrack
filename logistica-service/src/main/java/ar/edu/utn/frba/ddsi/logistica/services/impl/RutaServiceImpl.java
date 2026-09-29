@@ -72,6 +72,8 @@ public class RutaServiceImpl implements RutaService {
   }
 
   @Override
+  @Transactional
+  //Escribis en base de datos y haces una request a un service externo.
   public void generarRutas() {
     this.limpiarRequestsPendientes();
 
@@ -137,7 +139,7 @@ public class RutaServiceImpl implements RutaService {
     for (RequestIdRuta requestActual : idsPendientes) {
       String requestId = requestActual.getId();
       try {
-        //aca el try catch se deja ya que al ser multiples requests, si una falla, no tengo forma de volver al estado
+        //aca el try catch con logger se deja ya que al ser multiples requests, si una falla, no tengo forma de volver al estado
         //anterior, por lo que no puedo tirar una excepcion, asi que se logea cual fallo
         procesarRequestId(requestActual);
       } catch (Exception e) {
@@ -149,6 +151,7 @@ public class RutaServiceImpl implements RutaService {
   }
 
   @Override
+  @Transactional //Multiples Escrituras a Base de Datos
   public RequestIdRutaResponse realizarPollingById(String requestId) {
     RequestIdRuta requestIdPendiente = this.requestIdRutaRepository.findById(requestId).
       orElseThrow(() -> new ResourceNotFoundException("No se encontro la request: " + requestId));
@@ -171,6 +174,8 @@ public class RutaServiceImpl implements RutaService {
   }
   
   @Override
+  @Transactional
+  //Cambia el estado de la Ruta, actualiza los estados de múltiples Entregas, publica eventos, y guarda/modifica objetos Viaje y Camion
   public RutaResponse cambiarEstadoRuta(String id, CambioEstadoRutaRequest request) {
     Ruta ruta = this.findById(id);
     EstadoRuta nuevoEstado = EstadoRuta.valueOf(request.nuevoEstado());

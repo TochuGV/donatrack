@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 import static java.util.stream.Collectors.toList;
 
@@ -37,6 +38,7 @@ public class LoteServiceImpl implements LoteService {
   private final PersonaHumanaRepository personaHumanaRepository;
 
   @Override
+  @Transactional //multiples escrituras y calculos que deben ser exitosos en su totalidad
   public LoteDeDonacionResponse registrarCarga(LoteDeDonacionRequest request) {
 
     List<ItemBien> items = construirItems(request.bienes());

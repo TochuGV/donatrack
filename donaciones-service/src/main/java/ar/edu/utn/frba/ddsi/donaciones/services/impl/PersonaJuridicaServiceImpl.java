@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
@@ -45,6 +46,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   }
 
   @Override
+  @Transactional //implica escritura e integracion con servicio externo
   public PersonaJuridicaResponse create(PersonaJuridicaCreateRequest request) {
     UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
     if (ubicacionDTO == null)

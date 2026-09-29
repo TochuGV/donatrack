@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -40,6 +41,8 @@ public class EntregaServiceImpl implements EntregaService {
   private static final Logger logger = LoggerFactory.getLogger(EntregaServiceImpl.class);
 
   @Override
+  @Transactional
+  /*hace múltiples operaciones de escritura (entregas.forEach(repository::save)) y, además, interactúa con un servicio externo (Donaciones)*/
   public List<EntregaDTO> obtenerEntregasDelDia() {
     List<DonacionEntregaDTO> entregasDelDia = client.buscarEntregasDelDia();
 
@@ -96,6 +99,8 @@ public class EntregaServiceImpl implements EntregaService {
   }
 
   @Override
+  @Transactional
+  /*Motivo: Modifica una entrega, dispara una petición REST, publica un evento en RabbitMQ y luego guarda en la base de datos.*/
   public EntregaResponse cambiarEstadoEntrega(String id, CambioEstadoEntregaRequest request) {
     Entrega entrega = this.buscarPorId(id);
     EstadoEntrega nuevoEstado = EstadoEntrega.valueOf(request.nuevoEstado());
@@ -111,6 +116,8 @@ public class EntregaServiceImpl implements EntregaService {
   }
 
   @Override
+  @Transactional
+  //Escribe en Base de Datos
   public Entrega asignarEntrega(String id) {
     Entrega entrega = this.buscarPorId(id);
     EstadoEntrega nuevoEstado = EstadoEntrega.ASIGNADA;

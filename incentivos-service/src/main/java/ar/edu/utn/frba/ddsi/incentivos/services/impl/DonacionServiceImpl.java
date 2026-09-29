@@ -11,6 +11,7 @@ import ar.edu.utn.frba.ddsi.incentivos.services.DonacionService;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class DonacionServiceImpl implements DonacionService {
@@ -25,6 +26,7 @@ public class DonacionServiceImpl implements DonacionService {
     this.mapper = mapper;
   }
 
+  @Transactional
   @Override
   public void recibirNovedad(NovedadDonacionesDTO request) {
     List<Long> ids = request.ids();

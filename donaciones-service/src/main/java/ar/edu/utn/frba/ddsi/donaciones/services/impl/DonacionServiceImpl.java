@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -54,8 +55,6 @@ public class DonacionServiceImpl implements DonacionService {
 
     Long idDonante = filtros.getIdDonanteHumano() != null ? filtros.getIdDonanteHumano() : filtros.getIdDonanteJuridico();
     String tipoDonante = filtros.getIdDonanteHumano() != null ? "HUMANA": "JURIDICA";
-
-    Long IdDonante = filtros.getIdDonanteHumano() != null ? filtros.getIdDonanteHumano() : filtros.getIdDonanteJuridico();
 
     Specification<DonacionSegmentada> spec = Specification
       .where(conIdDonante(idDonante, tipoDonante))
@@ -85,6 +84,7 @@ public class DonacionServiceImpl implements DonacionService {
   }
 
   @Override
+  @Transactional //Integracion con servicio externo con escritura a base de datos
   public DonacionResponse cambiarEstadoDonacionPorId(Long id, CambioEstadoDonacionRequest request) {
     DonacionSegmentada donacionModificada = this.actualizarEstadoDonacion(id, request.nuevoEstado(), request.motivo());
 
@@ -95,6 +95,7 @@ public class DonacionServiceImpl implements DonacionService {
   }
 
   @Override
+  @Transactional //Integracion con servicio externo con multiples escrituras a base de datos
   public List<DonacionResponse> cambiarEstadoDonacionesPorId(CambioEstadoDonacionesRequest request) {
     List<Long> donacionesIds = request.donacionesIds();
     List<DonacionSegmentada> donacionesModificadas = this.actualizarMultiplesEstadosDeDonaciones(donacionesIds,request.nuevoEstado(), request.motivo());

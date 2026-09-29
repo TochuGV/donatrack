@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.Set;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PersonaDonanteServiceImpl implements PersonaDonanteService {
@@ -53,6 +54,7 @@ public class PersonaDonanteServiceImpl implements PersonaDonanteService {
         .map(ReferenciaDonante::id).toList();
     //findByIdNotIn te permite buscar los elementos que no tengan algun id de la lista de ids que le pasas
     //De esta forma no tenes que llevar a memoria todos los donantes para saber cuales son activos y cuales no
+    //NOTIFICAR INACTIVOS HUMANOS
     if (!idDonantesActivosHumanos.isEmpty()) {
       this.humanaRepository.findByIdNotIn(idDonantesActivosHumanos)
           .forEach(this.publisher::publicarNotificacionUsuarioInactivo);
@@ -60,7 +62,7 @@ public class PersonaDonanteServiceImpl implements PersonaDonanteService {
       this.humanaRepository.findAll()
           .forEach(this.publisher::publicarNotificacionUsuarioInactivo);
     }
-
+    //NOTIFICAR INACTIVOS JURIDICOS
     if (!idDonantesActivosJuridicos.isEmpty()) {
       this.juridicaRepository.findByIdNotIn(idDonantesActivosJuridicos)
           .forEach(this.publisher::publicarNotificacionUsuarioInactivo);
@@ -68,5 +70,7 @@ public class PersonaDonanteServiceImpl implements PersonaDonanteService {
       this.juridicaRepository.findAll()
           .forEach(this.publisher::publicarNotificacionUsuarioInactivo);
     }
+    //TODO: ACA SI QUERES NOTIFICAR A 100 PERSONAS, Y AL USARIO 10 FALLA, CORTA EL FLUJO ENTERO
+    //PUEDE QUE HAYA QUE CAMBIAR LA EXCEPCION LANZADA POR publicarNotificacionUsuarioInactivo
   }
 }
