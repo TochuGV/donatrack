@@ -7,8 +7,10 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ServiceUnavailableException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -21,6 +23,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+  //ERRORES EXTERNOS: 40X
 
   @ExceptionHandler(ResourceNotFoundException.class)
   public ResponseEntity<ErrorResponseDTO> handleNotFound(ResourceNotFoundException ex) {
@@ -34,22 +37,10 @@ public class GlobalExceptionHandler {
     return build(HttpStatus.BAD_REQUEST, "bad_request", ex.getMessage());
   }
 
-  @ExceptionHandler(BadGateWayException.class)
-  public ResponseEntity<ErrorResponseDTO> handleBadGateWayError(RuntimeException ex) {
-    log.error(ex.getMessage());
-    return build(HttpStatus.BAD_GATEWAY, "bad_gateway", ex.getMessage());
-  }
-
   @ExceptionHandler(ConflictException.class)
   public ResponseEntity<ErrorResponseDTO> handleConflict(ConflictException ex) {
     log.warn(ex.getMessage());
     return build(HttpStatus.CONFLICT, "conflict", ex.getMessage());
-  }
-
-  @ExceptionHandler(ServiceUnavailableException.class)
-  public ResponseEntity<ErrorResponseDTO> handleUnavailableService(ServiceUnavailableException ex) {
-    log.error(ex.getMessage());
-    return build(HttpStatus.SERVICE_UNAVAILABLE, "service_unavailable", "Servicio caido, reintentar despues");
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -66,10 +57,33 @@ public class GlobalExceptionHandler {
     return build(HttpStatus.BAD_REQUEST, "bad_request", "Hubo un error de validación en los campos enviados", details);
   }
 
+  //ERRORES INTERNOS: 50X
+
+  @ExceptionHandler(BadGateWayException.class)
+  public ResponseEntity<ErrorResponseDTO> handleBadGateWayError(RuntimeException ex) {
+    log.error(ex.getMessage());
+    return build(HttpStatus.BAD_GATEWAY, "bad_gateway", "Servicio de Terceros caido, reintentar despues");
+  }
+
+  @ExceptionHandler(ServiceUnavailableException.class)
+  public ResponseEntity<ErrorResponseDTO> handleUnavailableService(ServiceUnavailableException ex) {
+    log.error(ex.getMessage());
+    return build(HttpStatus.SERVICE_UNAVAILABLE, "service_unavailable", "Servicio caido, reintentar despues");
+  }
+
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ErrorResponseDTO> handleUnexpected(Exception ex) {
     log.error(ex.getMessage());
     return build(HttpStatus.INTERNAL_SERVER_ERROR, "internal_server", "Something went wrong!");
+  }
+
+  @ExceptionHandler({
+      CannotCreateTransactionException.class,
+      DataAccessResourceFailureException.class
+  })
+  public ResponseEntity<ErrorResponseDTO> handleDatabaseException(Exception ex) {
+    log.error(ex.getMessage());
+    return build( HttpStatus.SERVICE_UNAVAILABLE, "service_unavailable", "El servicio está temporalmente caido. Reintentar despues.");
   }
 
   private ResponseEntity<ErrorResponseDTO> build(HttpStatus status, String error, String message) {
