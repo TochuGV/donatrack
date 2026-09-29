@@ -4,21 +4,21 @@ import ar.edu.utn.frba.ddsi.incentivos.clients.DonacionesRestClient;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.LoteDeDonacionDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.NovedadDonacionesDTO;
+import ar.edu.utn.frba.ddsi.incentivos.exceptions.ServiceUnavailableException;
 import ar.edu.utn.frba.ddsi.incentivos.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonacionService;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
-import ch.qos.logback.classic.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class DonacionServiceImpl implements DonacionService {
   private final DonacionesRestClient client;
   private final DonanteService donanteService;
   private final DonacionMapper mapper;
-  private static final Logger log = (Logger) LoggerFactory.getLogger(DonacionServiceImpl.class);
+
 
   public DonacionServiceImpl(DonacionesRestClient client, DonanteService donanteService, DonacionMapper mapper) {
     this.client = client;
@@ -26,6 +26,7 @@ public class DonacionServiceImpl implements DonacionService {
     this.mapper = mapper;
   }
 
+  @Transactional
   @Override
   public void recibirNovedad(NovedadDonacionesDTO request) {
     List<Long> ids = request.ids();
@@ -35,8 +36,8 @@ public class DonacionServiceImpl implements DonacionService {
     for (DonacionDTO donacionDTO : donacionesDTO) {
       try {
         this.procesarUnaDonacion(donacionDTO);
-      } catch (Exception e) {
-        log.error("No se pudo procesar la donacion {}: {}", donacionDTO.idDonacion(), e.getMessage());
+      } catch (ServiceUnavailableException e) {
+        throw new ServiceUnavailableException("Hubo un error para la publicacion de un evento", e);
       }
     }
   }

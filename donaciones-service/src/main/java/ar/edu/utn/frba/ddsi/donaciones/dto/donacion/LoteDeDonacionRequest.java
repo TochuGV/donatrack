@@ -14,11 +14,11 @@ public record LoteDeDonacionRequest(
   Long idDonanteHumano,
   Long idDonanteJuridico,
 
-  @NotNull(message = "Se debe especificar una lista de Bienes")
+  @NotNull(message = "Se debe especificar una lista de bienes")
   @Valid
   List<ItemBienDTO> bienes
 ) {
-  @AssertTrue(message = "Se debe especificar idDonanteHumano o idDonanteJuridico, pero no ambos ni ninguno.")
+  @AssertTrue(message = "Se debe especificar 'idDonanteHumano' o 'idDonanteJuridico', pero no ambos ni ninguno.")
   public boolean isDonanteValido() {
     return (idDonanteHumano != null) ^ (idDonanteJuridico != null); // El operador ^ es XOR
   }

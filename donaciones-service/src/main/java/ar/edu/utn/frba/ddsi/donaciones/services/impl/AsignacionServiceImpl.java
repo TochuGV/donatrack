@@ -110,6 +110,7 @@ public class AsignacionServiceImpl implements AsignacionService {
   }
 
   @Override
+  @Transactional //Llama a generarRankings, la cual implica multiples escrituras e iteraciones
   public void cargarRankings() {
     List<CandidatosAsignacionDonacion> rankingsDelDia = this.generarRankings();
     asignacionRepository.deleteAll();

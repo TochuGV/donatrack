@@ -1,7 +1,5 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
-import static java.util.stream.Collectors.toList;
-
 import ar.edu.utn.frba.ddsi.logistica.config.WareHouseConfig;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
@@ -11,6 +9,8 @@ import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RequestIdRutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.events.LogisticaEventPublisher;
+import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.RequestIdRutaMapper;
 import ar.edu.utn.frba.ddsi.logistica.mappers.RutaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
@@ -32,8 +32,6 @@ import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
 import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
 
 import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -74,6 +72,8 @@ public class RutaServiceImpl implements RutaService {
   }
 
   @Override
+  @Transactional
+  //Escribis en base de datos y haces una request a un service externo.
   public void generarRutas() {
     this.limpiarRequestsPendientes();
 
@@ -101,7 +101,7 @@ public class RutaServiceImpl implements RutaService {
       log.info("Enviando las entregas del dia y los camiones disponibles al componente externo...");
       try {
         String requestId = this.generadorRutas.generarRutas(loteEntrega, camionesDisponibles);
-        log.info("GUARDANDO ID DE REQUEST NUEVA");
+        log.info("Guardando request nueva");
         requestIdRutaRepository.save(new RequestIdRuta(requestId));
       } catch (Exception e) {
         log.warn("Error al interactuar con el generador de rutas: {}", e.getMessage());
@@ -116,13 +116,13 @@ public class RutaServiceImpl implements RutaService {
     try {
       if (payload.data() != null && payload.data().routes() != null) {
         RequestIdRuta requestIdRuta = this.requestIdRutaRepository.findById(payload.request_id())
-          .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna request con el ID: " + payload.request_id()));
+          .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna request con el ID: " + payload.request_id()));
 
         this.guardarRuta(requestIdRuta, payload.data());
       }
     } catch (Exception e) {
       log.error("Fallo guardando las rutas asíncronamente. Motivo: {}", e.getMessage(), e);
-      throw e;
+      //throw e; hacer throw para metodos async no hace falta, ya que al que hace la peticion nunca le va a llegar al ser asincronica
     }
   }
 
@@ -139,6 +139,8 @@ public class RutaServiceImpl implements RutaService {
     for (RequestIdRuta requestActual : idsPendientes) {
       String requestId = requestActual.getId();
       try {
+        //aca el try catch con logger se deja ya que al ser multiples requests, si una falla, no tengo forma de volver al estado
+        //anterior, por lo que no puedo tirar una excepcion, asi que se logea cual fallo
         procesarRequestId(requestActual);
       } catch (Exception e) {
         log.error("Error durante el polling del ID {}: {}", requestId, e.getMessage());
@@ -149,18 +151,16 @@ public class RutaServiceImpl implements RutaService {
   }
 
   @Override
+  @Transactional //Multiples Escrituras a Base de Datos
   public RequestIdRutaResponse realizarPollingById(String requestId) {
     RequestIdRuta requestIdPendiente = this.requestIdRutaRepository.findById(requestId).
-      orElseThrow(() -> new IllegalArgumentException("No se encontro la request " + requestId));
-
+      orElseThrow(() -> new ResourceNotFoundException("No se encontro la request: " + requestId));
+    if(!requestIdPendiente.estadoActual().getEstadoRequestIdRuta().equals(EstadoRequestIdRuta.PENDIENTE))
+      throw new BusinessException("No puede Realizarce Polling de una request fallida o ya realizada.");
     log.info("Iniciando polling de fallback para la request {}", requestId);
-
-    try {
-      procesarRequestId(requestIdPendiente);
-    } catch (Exception e) {
-      log.error("Error durante el polling del ID {}: {}", requestId, e.getMessage());
-      return null;
-    }
+    //El try catch ya se hace desde mas adentro, si yo pongo otro try catch aca que no tire una excepcion
+    //entonces el error nunca pasa al handler
+    procesarRequestId(requestIdPendiente);
     return this.requestIdMapper.toResponse(requestIdPendiente);
   }
 
@@ -170,12 +170,12 @@ public class RutaServiceImpl implements RutaService {
     if (response != null && "COMPLETED".equals(response.status()) && response.result() != null) {
       log.info("¡Fallback exitoso! Recuperadas las rutas para el ID: {}", requestId);
       this.guardarRuta(requestActual, response.result());
-    } else if (response != null && "ERROR".equals(response.status())) {
-      log.error("Error para request {}. {}", requestId, response.error());
     }
   }
   
   @Override
+  @Transactional
+  //Cambia el estado de la Ruta, actualiza los estados de múltiples Entregas, publica eventos, y guarda/modifica objetos Viaje y Camion
   public RutaResponse cambiarEstadoRuta(String id, CambioEstadoRutaRequest request) {
     Ruta ruta = this.findById(id);
     EstadoRuta nuevoEstado = EstadoRuta.valueOf(request.nuevoEstado());
@@ -212,13 +212,13 @@ public class RutaServiceImpl implements RutaService {
 
   private Ruta findById(String id){
     return this.repository.findById(id)
-      .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna ruta con el ID: " + id));
+      .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna ruta con el ID: " + id));
   }
 
 
   private Ruta findByCamionId(String id){
     return this.repository.findByCamionId(id)
-      .orElseThrow(() -> new IllegalArgumentException("No se encontró a ninguna ruta asociada a un camion con ID: " + id));
+      .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna ruta asociada a un camion con ID: " + id));
   }
 
   private void guardarRuta(RequestIdRuta requestId, RoutingResponse.Data resultadoRequest){
@@ -230,7 +230,7 @@ public class RutaServiceImpl implements RutaService {
     List<Ruta> rutasGeneradas = resultadoRequest.routes().stream()
       .map(route -> {
         Camion camion = camionRepository.findById(route.truckId())
-          .orElseThrow(() -> new RuntimeException("Camion no encontrado: " + route.truckId()));
+          .orElseThrow(() -> new ResourceNotFoundException("Camion no encontrado: " + route.truckId()));
         camion.asignarRuta();
         this.camionRepository.save(camion);
 

@@ -18,10 +18,10 @@ public class EntregaMapper {
     String aliasDonante = donacion.getLoteDonacion().getDonanteHumano() != null ? // TODO: mover al service
         donacion.getLoteDonacion().getDonanteHumano().getNombre() + donacion.getLoteDonacion().getDonanteHumano().getApellido(): // TODO: mover al service
         donacion.getLoteDonacion().getDonanteJuridico().getRazonSocial();// TODO: mover al service
-
+    String tipoContactoDonante = donacion.getLoteDonacion().getDonanteHumano() != null ? "DONANTE_HUMANO" : "DONANTE_JURIDICO";
     EntidadBeneficiaria destinatario = donacion.getNecesidadAsignada().getEntidadBeneficiaria(); // TODO: mover al service
-    ContactoEntregaDTO contactoDonante = new ContactoEntregaDTO(aliasDonante, this.toDTO(medioContactoDonante));
-    ContactoEntregaDTO contactoEntidad = new ContactoEntregaDTO(destinatario.getRazonSocial(), this.toDTO(destinatario.obtenerRepresentantes().getFirst().getMedioContacto()));
+    ContactoEntregaDTO contactoDonante = new ContactoEntregaDTO(tipoContactoDonante,aliasDonante, this.toDTO(medioContactoDonante));
+    ContactoEntregaDTO contactoEntidad = new ContactoEntregaDTO("ENTIDAD_BENEFICIARIA", destinatario.getRazonSocial(), this.toDTO(destinatario.obtenerRepresentantes().getFirst().getMedioContacto()));
     return new EntregaResponse(
         donacion.getId(),
         contactoDonante,

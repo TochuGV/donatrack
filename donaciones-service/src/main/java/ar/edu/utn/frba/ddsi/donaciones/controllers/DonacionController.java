@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.LoteService;
+import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,10 +18,9 @@ public class DonacionController {
   private final LoteService loteService;
 
   @GetMapping
-  public List<DonacionResponse> getAll() {
-    return this.donacionService.getAll();
+  public List<DonacionResponse> getAll(FiltrosDonacion filtros) { //puede tener o no tener filtros
+    return this.donacionService.getAllFiltered(filtros);
   }
-
   @GetMapping(params = "ids")
   public List<DonacionResponse> getAllById(@RequestParam List<Long> ids) {
     return this.donacionService.getAllById(ids);

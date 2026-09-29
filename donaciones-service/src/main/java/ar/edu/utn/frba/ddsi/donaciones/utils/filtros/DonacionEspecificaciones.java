@@ -4,24 +4,25 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmenta
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.RegistroEstadoDonacion;
 import jakarta.persistence.criteria.Join;
+import java.util.Objects;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDateTime;
 
 public class DonacionEspecificaciones {
 
-  public static Specification<DonacionSegmentada> conIdDonante(Long idDonante) {
+  public static Specification<DonacionSegmentada> conIdDonante(Long idDonante, String tipo) {
     return (root, query, cb) -> {
       if (idDonante == null) return cb.conjunction();
 
       // Navegamos hacia el Lote de Donación
       Join<Object, Object> loteJoin = root.join("loteDonacion");
 
-      // El ID debe coincidir ya sea en la relación humana o en la jurídica
-      return cb.or(
-          cb.equal(loteJoin.get("donanteHumano").get("id"), idDonante),
-          cb.equal(loteJoin.get("donanteJuridico").get("id"), idDonante)
-      );
+      if(Objects.equals(tipo, "HUMANA")){
+        return cb.equal(loteJoin.get("donanteHumano").get("id"), idDonante);
+      }else{
+        return cb.equal(loteJoin.get("donanteJuridico").get("id"), idDonante);
+      }
     };
   }
 
