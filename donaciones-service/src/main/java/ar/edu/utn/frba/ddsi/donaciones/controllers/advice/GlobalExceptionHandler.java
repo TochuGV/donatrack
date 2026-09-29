@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BadGateWayException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ServiceUnavailableException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -43,6 +44,12 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorResponseDTO> handleConflict(ConflictException ex) {
     log.warn(ex.getMessage());
     return build(HttpStatus.CONFLICT, "conflict", ex.getMessage());
+  }
+
+  @ExceptionHandler(ServiceUnavailableException.class)
+  public ResponseEntity<ErrorResponseDTO> handleUnavailableService(ServiceUnavailableException ex) {
+    log.warn(ex.getMessage());
+    return build(HttpStatus.SERVICE_UNAVAILABLE, "service_unavailable", "Servicio caido, reintentar despues");
   }
 
  @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.events;
 import ar.edu.utn.frba.ddsi.donaciones.events.dto.DonacionAsignadaDonanteEvent;
 import ar.edu.utn.frba.ddsi.donaciones.events.dto.DonacionAsignadaEntidadEvent;
 import ar.edu.utn.frba.ddsi.donaciones.events.dto.DonanteInactivoEvent;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ServiceUnavailableException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
@@ -44,7 +45,7 @@ public class DonacionesEventPublisher {
     try {
       this.rabbitTemplate.convertAndSend(exchange, donanteInactivoRoutingKey, event);
     } catch (AmqpException e) {
-      log.error("Hubo un error enviando el evento de donante inactivo a RabbitMQ: {}", e.getMessage());
+      throw new ServiceUnavailableException("Hubo un error enviando el evento de donante inactivo a RabbitMQ: ", e);
     }
   }
 
@@ -53,7 +54,7 @@ public class DonacionesEventPublisher {
     try {
       this.rabbitTemplate.convertAndSend(exchange, donanteInactivoRoutingKey, event);
     } catch (AmqpException e) {
-      log.error("Hubo un error enviando el evento de donante inactivo a RabbitMQ: {}", e.getMessage());
+      throw new ServiceUnavailableException("Hubo un error enviando el evento de donante inactivo a RabbitMQ:", e);
     }
   }
 
@@ -62,7 +63,7 @@ public class DonacionesEventPublisher {
     try {
       this.rabbitTemplate.convertAndSend(exchange, donacionAsignadaEntidadRoutingKey, event);
     } catch (AmqpException e) {
-      log.error("Hubo un error enviando el evento de donación asignada a una entidad: {}", e.getMessage());
+      throw new ServiceUnavailableException("Hubo un error enviando el evento de donación asignada a una entidad: ", e);
     }
   }
 
@@ -71,7 +72,7 @@ public class DonacionesEventPublisher {
     try {
       this.rabbitTemplate.convertAndSend(exchange, donacionAsignadaDonanteRoutingKey, event);
     } catch (AmqpException e) {
-      log.error("Hubo un error enviando el evento de donación asignada a una persona donante: {}", e.getMessage());
+      throw new ServiceUnavailableException("Hubo un error enviando el evento de donación asignada a una persona donante: ", e);
     }
   }
 
@@ -81,7 +82,7 @@ public class DonacionesEventPublisher {
     try {
       this.rabbitTemplate.convertAndSend(exchange, donacionAsignadaDonanteRoutingKey, event);
     } catch (AmqpException e) {
-      log.error("Hubo un error enviando el evento de donación asignada a una persona donante: {}", e.getMessage());
+      throw new ServiceUnavailableException("Hubo un error enviando el evento de donación asignada a una persona donante: ", e);
     }
   }
 }
