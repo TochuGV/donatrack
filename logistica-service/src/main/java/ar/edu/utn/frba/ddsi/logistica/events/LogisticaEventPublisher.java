@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.logistica.events.dto.EntregaNoSatisfactoriaDonanteEv
 import ar.edu.utn.frba.ddsi.logistica.events.dto.EntregaNoSatisfactoriaEntidadBeneficiariaEvent;
 import ar.edu.utn.frba.ddsi.logistica.events.dto.InicioDeRutaDonanteEvent;
 import ar.edu.utn.frba.ddsi.logistica.events.dto.InicioDeRutaEntidadBeneficiariaEvent;
+import ar.edu.utn.frba.ddsi.logistica.exceptions.ServiceUnavailableException;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
@@ -76,7 +77,7 @@ public class LogisticaEventPublisher {
       try {
         this.rabbitTemplate.convertAndSend(exchange, rutaInicioDonanteRoutingKey, event);
       } catch (AmqpException e) {
-        System.err.println("Hubo un error enviando el evento de inicio de ruta para los donantes a RabbitMQ: " + e.getMessage());
+        throw new ServiceUnavailableException("Hubo un error enviando el evento de inicio de ruta para los donantes a RabbitMQ: ", e);
       }
     });
 
@@ -85,7 +86,7 @@ public class LogisticaEventPublisher {
       try {
         this.rabbitTemplate.convertAndSend(exchange, rutaInicioEntidadBeneficiariaRoutingKey, event);
       } catch (AmqpException e) {
-        System.err.println("Hubo un error enviando el evento de inicio de ruta para las entidades beneficiarias a RabbitMQ: " + e.getMessage());
+        throw new ServiceUnavailableException("Hubo un error enviando el evento de inicio de ruta para las entidades beneficiarias a RabbitMQ: ", e);
       }
     });
   }
@@ -102,7 +103,7 @@ public class LogisticaEventPublisher {
       try {
         this.rabbitTemplate.convertAndSend(exchange, entregaExitosaDonanteRoutingKey, event);
       } catch (AmqpException e) {
-        System.err.println("Hubo un error enviando el evento de entrega exitosa para los donantes a RabbitMQ: " + e.getMessage());
+        throw new ServiceUnavailableException("Hubo un error enviando el evento de entrega exitosa para los donantes a RabbitMQ: ", e);
       }
     });
 
@@ -111,7 +112,7 @@ public class LogisticaEventPublisher {
       try {
         this.rabbitTemplate.convertAndSend(exchange, entregaExitosaEntidadBeneficiariaRoutingKey, event);
       } catch (AmqpException e) {
-        System.err.println("Hubo un error enviando el evento de entrega exitosa para las entidades beneficiarias a RabbitMQ: " + e.getMessage());
+        throw new ServiceUnavailableException("Hubo un error enviando el evento de entrega exitosa para las entidades beneficiarias a RabbitMQ: ", e);
       }
     });
   }
@@ -128,7 +129,7 @@ public class LogisticaEventPublisher {
       try {
         this.rabbitTemplate.convertAndSend(exchange, entregaNoSatisfactoriaDonanteRoutingKey, event);
       } catch (AmqpException e) {
-        System.err.println("Hubo un error enviando el evento de entrega fallida al donante: " + e.getMessage());
+        throw new ServiceUnavailableException("Hubo un error enviando el evento de entrega fallida al donante: " , e);
       }
     });
 
@@ -137,7 +138,7 @@ public class LogisticaEventPublisher {
       try {
         this.rabbitTemplate.convertAndSend(exchange, entregaNoSatisfactoriaEntidadBeneficiariaRoutingKey, event);
       } catch (AmqpException e) {
-        System.err.println("Hubo un error enviando el evento de entrega fallida a la entidad beneficiaria: " + e.getMessage());
+        throw new ServiceUnavailableException("Hubo un error enviando el evento de entrega fallida a la entidad beneficiaria: " , e);
       }
     });
 
@@ -145,7 +146,7 @@ public class LogisticaEventPublisher {
     try {
       this.rabbitTemplate.convertAndSend(exchange, entregaNoSatisfactoriaAdminRoutingKey, event);
     } catch (AmqpException e) {
-      System.err.println("Hubo un error enviando la alerta de entrega fallida a los administradores: " + e.getMessage());
+      throw new ServiceUnavailableException("Hubo un error enviando la alerta de entrega fallida a los administradores: " , e);
     }
   }
 }

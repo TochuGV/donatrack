@@ -8,18 +8,17 @@ import ar.edu.utn.frba.ddsi.logistica.exceptions.BadGateWayException;
 import java.net.URI;
 import java.util.Collections;
 import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 @Component
+@Slf4j
 public class DonacionesRestClient {
   private final RestTemplate restTemplate;
   private final RestDonacionesProperties propiedades;
-  private static final Logger log = LoggerFactory.getLogger(DonacionesRestClient.class);
 
   public DonacionesRestClient(RestTemplate restTemplate, RestDonacionesProperties propiedades) {
     this.restTemplate = restTemplate;

@@ -36,7 +36,7 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(BadGateWayException.class)
   public ResponseEntity<ErrorResponseDTO> handleBadGateWayError(RuntimeException ex) {
-    log.warn(ex.getMessage());
+    log.error(ex.getMessage());
     return build(HttpStatus.BAD_GATEWAY, "bad_gateway", ex.getMessage());
   }
 
@@ -48,8 +48,8 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(ServiceUnavailableException.class)
   public ResponseEntity<ErrorResponseDTO> handleUnavailableService(ServiceUnavailableException ex) {
-    log.warn(ex.getMessage());
-    return build(HttpStatus.SERVICE_UNAVAILABLE, "service_unavailable", ex.getMessage());
+    log.error(ex.getMessage());
+    return build(HttpStatus.SERVICE_UNAVAILABLE, "service_unavailable", "Servicio caido, reintentar despues");
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -68,7 +68,7 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ErrorResponseDTO> handleUnexpected(Exception ex) {
-    log.warn(ex.getMessage());
+    log.error(ex.getMessage());
     return build(HttpStatus.INTERNAL_SERVER_ERROR, "internal_server", "Something went wrong!");
   }
 

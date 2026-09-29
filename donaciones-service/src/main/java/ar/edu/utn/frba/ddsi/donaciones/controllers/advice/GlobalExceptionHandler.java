@@ -36,7 +36,7 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(BadGateWayException.class)
   public ResponseEntity<ErrorResponseDTO> handleBadGateWayError(RuntimeException ex) {
-    log.warn(ex.getMessage());
+    log.error(ex.getMessage());
     return build(HttpStatus.BAD_GATEWAY, "bad_gateway", ex.getMessage());
   }
 
@@ -48,27 +48,27 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(ServiceUnavailableException.class)
   public ResponseEntity<ErrorResponseDTO> handleUnavailableService(ServiceUnavailableException ex) {
-    log.warn(ex.getMessage());
+    log.error(ex.getMessage());
     return build(HttpStatus.SERVICE_UNAVAILABLE, "service_unavailable", "Servicio caido, reintentar despues");
   }
 
- @ExceptionHandler(MethodArgumentNotValidException.class)
+  @ExceptionHandler(MethodArgumentNotValidException.class)
   public ResponseEntity<ErrorResponseDTO> handleValidation(MethodArgumentNotValidException ex) {
     Map<String, List<String>> details = ex.getBindingResult().getFieldErrors().stream()
-      .collect(Collectors.groupingBy(
-        FieldError::getField,
-        Collectors.mapping(
-        error -> error.getDefaultMessage() != null ? error.getDefaultMessage() : "Inválido",
-          Collectors.toList()
-        )
-      ));
-   log.warn(ex.getMessage());
+        .collect(Collectors.groupingBy(
+            FieldError::getField,
+            Collectors.mapping(
+                error -> error.getDefaultMessage() != null ? error.getDefaultMessage() : "Inválido",
+                Collectors.toList()
+            )
+        ));
+    log.warn(ex.getMessage());
     return build(HttpStatus.BAD_REQUEST, "bad_request", "Hubo un error de validación en los campos enviados", details);
   }
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ErrorResponseDTO> handleUnexpected(Exception ex) {
-    log.warn(ex.getMessage());
+    log.error(ex.getMessage());
     return build(HttpStatus.INTERNAL_SERVER_ERROR, "internal_server", "Something went wrong!");
   }
 
