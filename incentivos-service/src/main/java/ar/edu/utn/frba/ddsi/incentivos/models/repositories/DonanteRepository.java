@@ -8,4 +8,5 @@ import java.util.Optional;
 
 public interface DonanteRepository extends JpaRepository<Donante, DonanteId> {
   Optional<Donante> findByIdAndTipoDonante(Long id, TipoDonante tipoDonante);
+  boolean existsByIdAndTipoDonante(Long id, TipoDonante tipoDonante);
 }
