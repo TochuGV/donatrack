@@ -9,6 +9,7 @@ import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RequestIdRutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.events.LogisticaEventPublisher;
+import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.RequestIdRutaMapper;
 import ar.edu.utn.frba.ddsi.logistica.mappers.RutaMapper;
@@ -151,7 +152,8 @@ public class RutaServiceImpl implements RutaService {
   public RequestIdRutaResponse realizarPollingById(String requestId) {
     RequestIdRuta requestIdPendiente = this.requestIdRutaRepository.findById(requestId).
       orElseThrow(() -> new ResourceNotFoundException("No se encontro la request: " + requestId));
-
+    if(!requestIdPendiente.estadoActual().getEstadoRequestIdRuta().equals(EstadoRequestIdRuta.PENDIENTE))
+      throw new BusinessException("No puede Realizarce Polling de una request fallida o ya realizada.");
     log.info("Iniciando polling de fallback para la request {}", requestId);
     //El try catch ya se hace desde mas adentro, si yo pongo otro try catch aca que no tire una excepcion
     //entonces el error nunca pasa al handler
