@@ -6,7 +6,6 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaci
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequest;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.NecesidadMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
@@ -23,7 +22,6 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
 import java.time.LocalDate;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -38,8 +36,7 @@ public class NecesidadServiceImpl implements NecesidadService {
   private final NecesidadMapper mapper;
   private final SubcategoriaRepository subcategoriaRepository;
 
-  public NecesidadServiceImpl(NecesidadRepository necesidadRepository,
-                              EntidadBeneficiariaRepository entidadBeneficiariaRepository, DonacionRepository donacionRepository, NecesidadMapper mapper, SubcategoriaRepository subcategoriaRepository) {
+  public NecesidadServiceImpl(NecesidadRepository necesidadRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, DonacionRepository donacionRepository, NecesidadMapper mapper, SubcategoriaRepository subcategoriaRepository) {
     this.necesidadRepository = necesidadRepository;
     this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
     this.donacionRepository = donacionRepository;
