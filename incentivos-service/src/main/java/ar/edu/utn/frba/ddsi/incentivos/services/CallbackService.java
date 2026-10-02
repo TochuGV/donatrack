@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.incentivos.services;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.callback.CallbackRequestDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.callback.CallbackRequest;
 
 public interface CallbackService {
-  void loguearCallback(CallbackRequestDTO callback);
+  void loguearCallback(CallbackRequest callback);
 }
