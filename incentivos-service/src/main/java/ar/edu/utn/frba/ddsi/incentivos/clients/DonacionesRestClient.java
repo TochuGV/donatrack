@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.incentivos.clients;
 
 import ar.edu.utn.frba.ddsi.incentivos.config.RestDonacionesProperties;
-import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.BadGateWayException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -22,14 +22,14 @@ public class DonacionesRestClient {
     this.propiedades = propiedades;
   }
 
-  public List<DonacionDTO> buscarPorIds(List<Long> ids) {
+  public List<DonacionResponse> buscarPorIds(List<Long> ids) {
     URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())
         .path("/donaciones")
         .queryParam("ids", ids)
         .build()
         .toUri();
     try {
-      DonacionDTO[] response = restTemplate.getForObject(uri, DonacionDTO[].class);
+      DonacionResponse[] response = restTemplate.getForObject(uri, DonacionResponse[].class);
       if(response != null) return Arrays.asList(response);
     }catch (Exception e){
       throw new BadGateWayException("Error al donaciones nuevas: " + e.getMessage());
