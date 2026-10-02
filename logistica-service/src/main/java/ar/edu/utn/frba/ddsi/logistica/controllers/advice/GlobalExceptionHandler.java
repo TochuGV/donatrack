@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.controllers.advice;
 
-import ar.edu.utn.frba.ddsi.logistica.dto.error.ErrorResponseDTO;
+import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.BadGateWayException;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ConflictException;
@@ -26,25 +26,25 @@ public class GlobalExceptionHandler {
   //ERRORES EXTERNOS: 40X
 
   @ExceptionHandler(ResourceNotFoundException.class)
-  public ResponseEntity<ErrorResponseDTO> handleNotFound(ResourceNotFoundException ex) {
+  public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
     log.warn(ex.getMessage());
     return build(HttpStatus.NOT_FOUND, "not_found", ex.getMessage());
   }
 
   @ExceptionHandler({BusinessException.class, IllegalArgumentException.class})
-  public ResponseEntity<ErrorResponseDTO> handleBadRequest(RuntimeException ex) {
+  public ResponseEntity<ErrorResponse> handleBadRequest(RuntimeException ex) {
     log.warn(ex.getMessage());
     return build(HttpStatus.BAD_REQUEST, "bad_request", ex.getMessage());
   }
 
   @ExceptionHandler(ConflictException.class)
-  public ResponseEntity<ErrorResponseDTO> handleConflict(ConflictException ex) {
+  public ResponseEntity<ErrorResponse> handleConflict(ConflictException ex) {
     log.warn(ex.getMessage());
     return build(HttpStatus.CONFLICT, "conflict", ex.getMessage());
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
-  public ResponseEntity<ErrorResponseDTO> handleValidation(MethodArgumentNotValidException ex) {
+  public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
     Map<String, List<String>> details = ex.getBindingResult().getFieldErrors().stream()
         .collect(Collectors.groupingBy(
             FieldError::getField,
@@ -60,19 +60,19 @@ public class GlobalExceptionHandler {
   //ERRORES INTERNOS: 50X
 
   @ExceptionHandler(BadGateWayException.class)
-  public ResponseEntity<ErrorResponseDTO> handleBadGateWayError(RuntimeException ex) {
+  public ResponseEntity<ErrorResponse> handleBadGateWayError(RuntimeException ex) {
     log.error(ex.getMessage());
     return build(HttpStatus.BAD_GATEWAY, "bad_gateway", "Servicio de Terceros caido, reintentar despues");
   }
 
   @ExceptionHandler(ServiceUnavailableException.class)
-  public ResponseEntity<ErrorResponseDTO> handleUnavailableService(ServiceUnavailableException ex) {
+  public ResponseEntity<ErrorResponse> handleUnavailableService(ServiceUnavailableException ex) {
     log.error(ex.getMessage());
     return build(HttpStatus.SERVICE_UNAVAILABLE, "service_unavailable", "Servicio caido, reintentar despues");
   }
 
   @ExceptionHandler(Exception.class)
-  public ResponseEntity<ErrorResponseDTO> handleUnexpected(Exception ex) {
+  public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
     log.error(ex.getMessage());
     return build(HttpStatus.INTERNAL_SERVER_ERROR, "internal_server", "Something went wrong!");
   }
@@ -81,17 +81,17 @@ public class GlobalExceptionHandler {
       CannotCreateTransactionException.class,
       DataAccessResourceFailureException.class
   })
-  public ResponseEntity<ErrorResponseDTO> handleDatabaseException(Exception ex) {
+  public ResponseEntity<ErrorResponse> handleDatabaseException(Exception ex) {
     log.error(ex.getMessage());
     return build( HttpStatus.SERVICE_UNAVAILABLE, "service_unavailable", "El servicio está temporalmente caido. Reintentar despues.");
   }
 
-  private ResponseEntity<ErrorResponseDTO> build(HttpStatus status, String error, String message) {
+  private ResponseEntity<ErrorResponse> build(HttpStatus status, String error, String message) {
     return this.build(status, error, message, null);
   }
 
-  private ResponseEntity<ErrorResponseDTO> build(HttpStatus status, String error, String message, Map<String, List<String>> details) {
-    return ResponseEntity.status(status).body(new ErrorResponseDTO(error, message, details, Instant.now()));
+  private ResponseEntity<ErrorResponse> build(HttpStatus status, String error, String message, Map<String, List<String>> details) {
+    return ResponseEntity.status(status).body(new ErrorResponse(error, message, details, Instant.now()));
   }
 }
 
