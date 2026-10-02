@@ -33,7 +33,7 @@ public record ItemBienDTO(
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     LocalDate fechaDeVencimiento,
     String estadoFisico,
-    String urlFoto,
+    String urlFoto, // FIXME: Encapsular estos últimos dos atributos en 'FotoDTO'.
     String descripcionFoto
 ) {
 }

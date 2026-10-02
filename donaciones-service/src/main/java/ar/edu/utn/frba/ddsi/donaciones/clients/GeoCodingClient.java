@@ -27,8 +27,7 @@ public class GeoCodingClient {
 
   public UbicacionDTO obtenerCoordenadas(DireccionDTO direccion) {
     if (direccion == null || direccion.calle() == null || direccion.calle().isBlank()) {
-      System.err.println("Dirección vacía o nula, no se puede geocodificar.");
-      return null;
+      throw new IllegalArgumentException("Dirección vacía o nula, no se puede geocodificar.");
     }
 
     String calle = direccion.altura() != null ? direccion.calle() + " " + direccion.altura() : direccion.calle();
@@ -75,15 +74,12 @@ public class GeoCodingClient {
         );
       }
 
-      System.out.println("Nominatim no encontró la dirección exacta: " + calle);
     } catch (HttpClientErrorException e) {
-      System.err.println("Error HTTP " + e.getStatusCode()
-          + " de Nominatim. Body: " + e.getResponseBodyAsString());
+      throw new  HttpClientErrorException(e.getStatusCode(), e.getResponseBodyAsString());
     } catch (HttpServerErrorException e) {
-      System.err.println("Error de servidor " + e.getStatusCode()
-          + " en Nominatim.");
+      throw new  HttpServerErrorException(e.getStatusCode(), e.getResponseBodyAsString());
     } catch (Exception e) {
-      System.err.println("Error de red con Nominatim para '" + calle + "'. Causa: " + e.getMessage());
+      throw e;
     }
 
     return null;

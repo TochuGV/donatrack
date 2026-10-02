@@ -18,6 +18,7 @@ import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -49,7 +50,8 @@ public class DonanteServiceImpl implements DonanteService {
     Donante donante = this.buscarDonante(id, tipoDonante);
     return donante.obtenerInsignias().stream().map(this.mapper::toResponse).toList();
   }
-  
+
+  @Transactional
   @Override
   public void procesarDonacion(Long id, TipoDonante tipoDonante, Donacion donacion){
     Donante donante = this.buscarDonante(id, tipoDonante);
@@ -77,6 +79,9 @@ public class DonanteServiceImpl implements DonanteService {
 
   @Override
   public void recibirNuevoDonante(ReferenciaExternaDTO referenciaDTO){
+    if(this.donanteRepository.existsByIdAndTipoDonante(referenciaDTO.id(), TipoDonante.valueOf(referenciaDTO.tipoDonante()))){
+      throw new IllegalArgumentException("El donante ya esta registrado");
+    }
     Donante donanteNuevo = this.mapper.toEntity(referenciaDTO, this.sistemaIncentivos.getCategoriaInicial());
     this.donanteRepository.save(donanteNuevo);
   }

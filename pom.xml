@@ -13,6 +13,8 @@
         <module>notificaciones-service</module>
         <module>incentivos-service</module>
         <module>logistica-service</module>
+        <module>autenticacion-service</module>
+        <module>frontend-service</module>
     </modules>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>

@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.clients;
 
 import ar.edu.utn.frba.ddsi.donaciones.config.RestIncentivosProperties;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.NovedadDonacionesDTO;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.BadGateWayException;
 import java.net.URI;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequest;
@@ -24,7 +25,12 @@ public class IncentivosRestClient {
         .path("/novedades/donaciones")
         .build()
         .toUri();
-    restTemplate.postForObject(uri, request, Void.class);
+    try {
+      restTemplate.postForObject(uri, request, Void.class);
+    }catch(Exception e){
+      throw new BadGateWayException("Error al intentar notificar al servicio de incentivos sobre un nuevo progreso de donacion : " + e.getMessage());
+    }
+
   }
 
   public void enviarDonante(ReferenciaExternaRequest request){
@@ -32,6 +38,11 @@ public class IncentivosRestClient {
             .path("/novedades/donantes")
             .build()
             .toUri();
-    restTemplate.postForObject(uri, request, Void.class);
+    try {
+      restTemplate.postForObject(uri, request, Void.class);
+    }catch(Exception e){
+      throw new BadGateWayException("Error al intentar registrar un donante al servicio de incentivos : " + e.getMessage());
+    }
+
   }
 }

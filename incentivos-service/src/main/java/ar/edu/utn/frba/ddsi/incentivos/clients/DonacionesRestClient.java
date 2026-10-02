@@ -2,6 +2,9 @@ package ar.edu.utn.frba.ddsi.incentivos.clients;
 
 import ar.edu.utn.frba.ddsi.incentivos.config.RestDonacionesProperties;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionResponse;
+import ar.edu.utn.frba.ddsi.incentivos.exceptions.BadGateWayException;
+import java.util.Arrays;
+import java.util.Collections;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -25,8 +28,12 @@ public class DonacionesRestClient {
         .queryParam("ids", ids)
         .build()
         .toUri();
-
-    DonacionResponse[] response = restTemplate.getForObject(uri, DonacionResponse[].class);
-    return response != null ? List.of(response) : List.of();
+    try {
+      DonacionResponse[] response = restTemplate.getForObject(uri, DonacionResponse[].class);
+      if(response != null) return Arrays.asList(response);
+    }catch (Exception e){
+      throw new BadGateWayException("Error al donaciones nuevas: " + e.getMessage());
+    }
+    return Collections.emptyList();
   }
 }

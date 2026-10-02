@@ -3,7 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.dto.donacion;
 import java.util.List;
 
 public record LoteDeDonacionResponse(
-    Long idLote,
+    Long id,
     String descripcion,
     Long idDonanteHumano,
     Long idDonanteJuridico,
