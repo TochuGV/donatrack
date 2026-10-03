@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.constants.ColumnasCSV;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ImportacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
@@ -9,6 +10,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.RubroDTO;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.ImportacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaHumanaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaJuridicaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.Importacion;
@@ -19,12 +21,16 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.ImportacionRepository
 import ar.edu.utn.frba.ddsi.donaciones.services.ImportacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.List;
 
+@RequiredArgsConstructor
 @Service
+@Slf4j
 public class ImportacionServiceImpl implements ImportacionService {
 
   private final ImportacionRepository repository;
@@ -33,18 +39,10 @@ public class ImportacionServiceImpl implements ImportacionService {
   private final Importador importador;
   private final PersonaHumanaMapper mapperHumana;
   private final PersonaJuridicaMapper mapperJuridica;
-
-  public ImportacionServiceImpl(PersonaHumanaService personaHumanaService, PersonaJuridicaService personaJuridicaService, Importador importador, PersonaHumanaMapper mapperHumana, PersonaJuridicaMapper mapperJuridica, ImportacionRepository repository) {
-    this.personaHumanaService = personaHumanaService;
-    this.personaJuridicaService = personaJuridicaService;
-    this.importador = importador;
-    this.mapperHumana = mapperHumana;
-    this.mapperJuridica = mapperJuridica;
-    this.repository = repository;
-  }
+  private final ImportacionMapper mapper;
 
   @Override
-  public void importar(String filePath) {
+  public ImportacionResponse importar(String filePath) {
       Iterable<CSVRecord> records = importador.importarDesdeRuta(filePath);
       Importacion importacion = new Importacion();
 
@@ -56,13 +54,13 @@ public class ImportacionServiceImpl implements ImportacionService {
           importacion.registrarExito();
         }
         catch (Exception e) {
-          System.err.println("Error en la fila " + numeroFila + ": " + e.getMessage());
+          log.error("Error en la fila " + numeroFila + ": " + e.getMessage());
           importacion.registrarFallo();
         }
         numeroFila++;
       }
 
-      this.repository.save(importacion);
+      return this.mapper.toResponse(this.repository.save(importacion));
   }
 
   private void procesarRecord(CSVRecord record, Importacion importacion) {

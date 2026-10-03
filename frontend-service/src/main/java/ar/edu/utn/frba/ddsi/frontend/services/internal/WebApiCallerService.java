@@ -109,6 +109,37 @@ public class WebApiCallerService {
   }
 
   /**
+   * Ejecuta una llamada HTTP PATCH
+   */
+  public <T> T patch(String url, Object body, Class<T> responseType) {
+    return executeWithTokenRetry(accessToken ->
+      webClient
+        .patch()
+        .uri(url)
+        .header("Authorization", "Bearer " + accessToken)
+        .bodyValue(body)
+        .retrieve()
+        .bodyToMono(responseType)
+        .block()
+    );
+  }
+
+  /**
+   * Ejecuta una llamada HTTP PATCH sin body
+   */
+  public <T> T patchNoBody(String url, Class<T> responseType) {
+    return executeWithTokenRetry(accessToken ->
+      webClient
+        .patch()
+        .uri(url)
+        .header("Authorization", "Bearer " + accessToken)
+        .retrieve()
+        .bodyToMono(responseType)
+        .block()
+    );
+  }
+
+  /**
    * Ejecuta una llamada HTTP DELETE
    */
   public void delete(String url) {

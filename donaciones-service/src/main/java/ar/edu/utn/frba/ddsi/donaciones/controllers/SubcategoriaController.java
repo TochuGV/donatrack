@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CategoriaResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.SubcategoriaResponse;
-import ar.edu.utn.frba.ddsi.donaciones.services.CategoriaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.SubcategoriaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -21,7 +18,7 @@ public class SubcategoriaController {
   }
 
   @GetMapping(params = "categoriaId")
-  public List<SubcategoriaResponse> getAllById(@RequestParam Long categoriaId) {
+  public List<SubcategoriaResponse> getAllByCategoriaId(@RequestParam Long categoriaId) {
     return this.subcategoriaService.getAllByCategoriaId(categoriaId);
   }
 

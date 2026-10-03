@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.AsignacionService;
+import jakarta.websocket.server.PathParam;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -22,8 +24,8 @@ public class AsignacionController {
     this.asignacionService.cargarRankings();
   }
 
-  @PostMapping
-  public void confirmarAsignacion(@RequestParam Long idDonacion, @RequestParam Long idNecesidadElegida) {
-    this.asignacionService.confirmarAsignacion(idDonacion, idNecesidadElegida);
+  @PatchMapping("/donaciones/{id}")
+  public DonacionResponse confirmarAsignacion(@PathVariable Long id, @RequestParam Long idNecesidad) {
+    return this.asignacionService.confirmarAsignacion(id, idNecesidad);
   }
 }

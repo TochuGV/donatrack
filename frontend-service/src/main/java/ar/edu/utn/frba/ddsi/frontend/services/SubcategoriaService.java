@@ -5,5 +5,5 @@ import java.util.List;
 
 public interface SubcategoriaService {
   SubcategoriaResponse findById(Long id);
-  List<SubcategoriaResponse> findAll();
+  List<SubcategoriaResponse> findAllByCategoriaId(Long categoriaId);
 }

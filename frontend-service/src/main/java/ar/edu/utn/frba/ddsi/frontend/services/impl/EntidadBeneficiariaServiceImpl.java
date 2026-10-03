@@ -1,7 +1,11 @@
 package ar.edu.utn.frba.ddsi.frontend.services.impl;
 
 
-import ar.edu.utn.frba.ddsi.frontend.dto.donaciones.necesidad.EntidadBeneficiariaDTO;
+import ar.edu.utn.frba.ddsi.frontend.dto.donaciones.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
+import ar.edu.utn.frba.ddsi.frontend.dto.donaciones.entidadBeneficiaria.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.ddsi.frontend.dto.donaciones.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
+import ar.edu.utn.frba.ddsi.frontend.dto.donaciones.entidadBeneficiaria.NecesidadEntidadResponse;
+import ar.edu.utn.frba.ddsi.frontend.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.frontend.services.internal.WebApiCallerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -11,30 +15,39 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class EntidadBeneficiariaServiceImpl {
+public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaService {
 
   private final WebApiCallerService webApiCallerService;
-  @Value("${donaciones.service.url}")
+  @Value("${donaciones.service.url}/entidades-beneficiarias")
   private String backendUrl;
 
-  public List<EntidadBeneficiariaDTO> obtenerTodas() {
-    return webApiCallerService.getList(backendUrl + "/entidades-beneficiarias", EntidadBeneficiariaDTO.class);
+  @Override
+  public List<EntidadBeneficiariaResponse> findAll() {
+    return webApiCallerService.getList(backendUrl, EntidadBeneficiariaResponse.class);
   }
 
-  public EntidadBeneficiariaDTO obtenerPorId(Long id) {
-    return webApiCallerService.get(backendUrl + "/entidades-beneficiarias/" + id, EntidadBeneficiariaDTO.class);
+  @Override
+  public EntidadBeneficiariaResponse findById(Long id) {
+    return webApiCallerService.get(backendUrl + id, EntidadBeneficiariaResponse.class);
   }
 
-  public EntidadBeneficiariaDTO crear(EntidadBeneficiariaDTO dto) {
-    return webApiCallerService.post(backendUrl + "/entidades-beneficiarias", dto, EntidadBeneficiariaDTO.class);
+  @Override
+  public List<NecesidadEntidadResponse> findNecesidadesById(Long id) {
+    return webApiCallerService.getList(backendUrl + id + "/necesidades", NecesidadEntidadResponse.class);
   }
 
-  public EntidadBeneficiariaDTO actualizar(Long id, EntidadBeneficiariaDTO dto) {
-    return webApiCallerService.put(backendUrl + "/entidades-beneficiarias/" + id, dto, EntidadBeneficiariaDTO.class);
+  @Override
+  public EntidadBeneficiariaResponse create(EntidadBeneficiariaCreateRequest request) {
+    return webApiCallerService.post(backendUrl, request, EntidadBeneficiariaResponse.class);
   }
 
-  public void eliminar(Long id) {
-    webApiCallerService.delete(backendUrl + "/entidades-beneficiarias/" + id);
+  @Override
+  public EntidadBeneficiariaResponse update(Long id, EntidadBeneficiariaUpdateRequest request) {
+    return webApiCallerService.put(backendUrl + id, request, EntidadBeneficiariaResponse.class);
   }
 
+  @Override
+  public void delete(Long id) {
+    webApiCallerService.delete(backendUrl + id);
+  }
 }

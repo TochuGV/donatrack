@@ -14,31 +14,31 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   private final WebApiCallerService webApiCallerService;
-  @Value("${donaciones.service.url}")
+  @Value("${donaciones.service.url}/personas-humanas")
   private String backendUrl;
 
   @Override
   public List<PersonaHumanaResponse> findAll() {
-    return List.of();
+    return webApiCallerService.getList(backendUrl, PersonaHumanaResponse.class);
   }
 
   @Override
   public PersonaHumanaResponse findById(Long id) {
-    return null;
+    return webApiCallerService.get(backendUrl + id, PersonaHumanaResponse.class);
   }
 
   @Override
   public PersonaHumanaResponse create(PersonaHumanaCreateRequest request) {
-    return null;
+    return webApiCallerService.post(backendUrl, request, PersonaHumanaResponse.class);
   }
 
   @Override
   public PersonaHumanaResponse update(Long id, PersonaHumanaUpdateRequest request) {
-    return null;
+    return webApiCallerService.put(backendUrl + id, request, PersonaHumanaResponse.class);
   }
 
   @Override
   public void delete(Long id) {
-
+    webApiCallerService.delete(backendUrl + id);
   }
 }
