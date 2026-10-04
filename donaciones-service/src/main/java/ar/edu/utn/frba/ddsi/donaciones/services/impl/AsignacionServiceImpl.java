@@ -5,9 +5,11 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaci
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.estaActiva;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.AsignacionMapper;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.Algoritmo;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.CandidatosAsignacionDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.MetricasAsignacion;
@@ -51,6 +53,7 @@ public class AsignacionServiceImpl implements AsignacionService {
   private final AsignacionRepository asignacionRepository;
   private final DonacionesEventPublisher donacionesEventPublisher;
   private final AsignacionMapper mapper;
+  private final DonacionMapper donacionMapper;
 
   @Override
   public List<CandidatosAsignacionDonacion> generarRankings() {
@@ -124,7 +127,7 @@ public class AsignacionServiceImpl implements AsignacionService {
 
   @Transactional
   @Override
-  public void confirmarAsignacion(Long idDonacion, Long idNecesidadElegida) {
+  public DonacionResponse confirmarAsignacion(Long idDonacion, Long idNecesidadElegida) {
     DonacionSegmentada donacion = this.donacionRepository.findById(idDonacion)
       .orElseThrow(() -> new ResourceNotFoundException("No existe la donación con iD:" + idDonacion));
     Necesidad necesidad = this.necesidadRepository.findById(idNecesidadElegida)
@@ -148,6 +151,8 @@ public class AsignacionServiceImpl implements AsignacionService {
     }
 
     this.asignacionRepository.deleteByDonacion_Id(idDonacion);
+
+    return donacionMapper.toResponse(donacion);
   }
 
   private List<Necesidad> obtenerNecesidadesActivas() {
