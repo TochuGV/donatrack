@@ -16,11 +16,11 @@ public class RankingService {
   @Value("${incentivos.service.url}/rankings")
   private String backendUrl;
 
-  public List<RankingResponse> getAll() {
+  public List<RankingResponse> findAll() {
     return webApiCallerService.getList(backendUrl, RankingResponse.class);
   }
 
-  public void crear(RankingRequest request) {
+  public void create(RankingRequest request) {
     webApiCallerService.post(backendUrl, request, String.class);
   }
 }

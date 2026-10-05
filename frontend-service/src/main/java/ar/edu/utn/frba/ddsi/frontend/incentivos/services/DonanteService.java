@@ -46,7 +46,7 @@ public class DonanteService {
     return webApiCallerService.getList(url, InsigniaResponse.class);
   }
 
-  public void actualizarImagenMision(Long id, TipoDonante tipoDonante, Integer nroMision, ImagenDTO request) {
+  public void updateImagenMision(Long id, TipoDonante tipoDonante, Integer nroMision, ImagenDTO request) {
     String url = UriComponentsBuilder.fromUriString(backendUrl + "/" + id + "/insignias/" + nroMision)
         .queryParam("tipoDonante", tipoDonante)
         .toUriString();
