@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema en Mantenimiento - DonaTrack</title>
+</head>
+<body>
+<main>
+  <h1>Servidor Temporalmente Inactivo</h1>
+
+  <p style="color: red; font-weight: bold;" th:if="${error != null}" th:text="${error}"></p>
+
+
+  <p th:if="${error == null}">Reintentar mas tarde.</p>
+
+  <hr>
+  <a href="/">Volver al Inicio</a>
+</main>
+</body>
+</html>

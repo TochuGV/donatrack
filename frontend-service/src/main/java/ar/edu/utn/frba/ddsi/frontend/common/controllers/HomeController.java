@@ -11,4 +11,8 @@ public class HomeController {
     model.addAttribute("mensaje", "Hola Mundo!");
     return "index";
   }
+  @GetMapping("/mantenimiento")
+  public String mostrarPantallaMantenimiento() {
+    return "mantenimiento/index";
+  }
 }
