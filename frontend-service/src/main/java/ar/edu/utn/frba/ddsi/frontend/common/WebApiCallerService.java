@@ -27,7 +27,7 @@ public class WebApiCallerService {
    * @return resultado de la llamada al API
    */
   public <T> T executeWithTokenRetry(ApiCall<T> apiCall) {
-    String accessToken = getAccessTokenFromSession();
+   /*String accessToken = getAccessTokenFromSession();
     String refreshToken = getRefreshTokenFromSession();
 
     if (accessToken == null) {
@@ -42,7 +42,8 @@ public class WebApiCallerService {
       }
       AuthResponse newTokens = refreshToken(refreshToken);
       return apiCall.execute(newTokens.accessToken());
-    }
+    }*/
+    return apiCall.execute("tokenMock");
   }
 
   /**

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class DonacionService {
+public class NovedadDonacionService {
   private final WebApiCallerService webApiCallerService;
   @Value("${incentivos.service.url}/novedades")
   private String backendUrl;
