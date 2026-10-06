@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DonaTrack - Misiones y Progreso</title>
 
-  <!-- Estilos mapeados con rutas de Spring Boot -->
   <link rel="stylesheet" th:href="@{/css/reset.css}">
   <link rel="stylesheet" th:href="@{/css/global.css}">
   <link rel="stylesheet" th:href="@{/css/layout.css}">
@@ -14,7 +13,6 @@
   <link rel="stylesheet" th:href="@{/css/misiones.css}">
 
   <style>
-    /* Accesibilidad: Skip link */
     .skip-link {
       position: absolute;
       top: 0;
@@ -30,13 +28,11 @@
       transform: translateY(0);
     }
 
-    /* Resaltado de pestaña activa */
     .nav-links a[href="/donantes/misiones"] {
       color: var(--text-primary);
       border-bottom: 2px solid var(--text-primary);
     }
 
-    /* Efecto de la misión en progreso */
     .mission-card.active-mission {
       transform: scale(1.02);
       z-index: 10;
@@ -44,8 +40,17 @@
       position: relative;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+
     .mission-card.active-mission:hover {
       transform: scale(1.02) translateY(-4px);
+    }
+
+    /* Nuevo estilo para la misión siguiente (filtro grisáceo) */
+    .mission-card.upcoming-mission {
+      filter: grayscale(100%);
+      opacity: 0.6;
+      pointer-events: none;
+      box-shadow: none;
     }
 
     @media (max-width: 1024px) {
@@ -62,13 +67,12 @@
 
 <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
-<!-- Fragmento del Navbar -->
 <div th:replace="~{layout/nav-donante :: header}"></div>
 
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
 
-    <!-- Cabecera de Misiones y Categoría -->
+    <!-- Cabecera -->
     <div class="misiones-header col-span-4 md-col-span-8 lg-col-span-12" style="align-items: center; display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4);">
       <div class="misiones-header-text">
         <h1 th:text="|Hola, ${metricas.nombre}!|">Misiones Disponibles</h1>
@@ -80,10 +84,10 @@
       </div>
     </div>
 
-    <!-- Sección de Misión Activa -->
-    <section class="missions-grid subgrid col-span-4 md-col-span-8 lg-col-span-12" style="justify-content: center; margin-top: var(--space-4);">
+    <!-- Sección de Misiones (Actual y Siguiente) -->
+    <section class="missions-grid subgrid col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-4);">
 
-      <!-- Estado Vacío (Si el usuario ya completó todas las misiones del sistema) -->
+      <!-- Estado Vacío (Si el usuario ya completó todas las misiones) -->
       <div th:if="${metricas.misionActual == null}" class="col-span-4 md-col-span-8 lg-col-span-12 text-center" style="padding: var(--space-6); background: var(--bg-elevated); border-radius: var(--radius-lg);">
         <h2 style="color: var(--color-success);">¡Felicitaciones!</h2>
         <p style="color: var(--text-secondary);">Has completado todas las misiones disponibles en DonaTrack.</p>
@@ -91,28 +95,48 @@
 
       <!-- Tarjeta de Misión Activa -->
       <article th:if="${metricas.misionActual != null}"
-               class="mission-card active-mission col-span-4 md-col-span-6 lg-col-span-6"
-               style="margin: 0 auto;">
+               class="mission-card active-mission col-span-4 md-col-span-4 lg-col-span-6">
         <div class="mission-img" style="background-image: url('https://images.unsplash.com/photo-1532629345422-7515f3d16bb0?auto=format&fit=crop&q=80&w=600');">
           <span class="mission-tag reward">Misión en Progreso</span>
         </div>
         <div class="mission-content">
           <h2 class="mission-title" th:text="${metricas.misionActual.tipo}">Nombre de Misión</h2>
-          <p class="mission-desc">Continuá realizando aportes solidarios para completar el objetivo de esta misión y acercarte al siguiente nivel.</p>
+          <p class="mission-desc">Continuá realizando aportes solidarios para completar esta misión y acercarte al siguiente nivel.</p>
 
           <div class="mission-progress-info" style="margin-top: auto;">
-            <span>Progreso</span>
-            <!-- Formateo del Double a un porcentaje visual sin decimales -->
+            <span th:text="|Objetivo: ${metricas.misionActual.cantidadObjetivo} |">Objetivo: 0 </span>
             <span class="progress-percent" th:text="${#numbers.formatDecimal(metricas.misionActual.progreso, 1, 0)} + '%'">0%</span>
           </div>
 
           <div class="progress-track mission-progress-track">
-            <!-- La barra se llena dinámicamente inyectando el valor Double en el atributo width de CSS -->
             <div class="progress-bar mission-progress-fill"
                  th:style="'width: ' + ${metricas.misionActual.progreso} + '%;'"></div>
           </div>
         </div>
       </article>
+
+      <!-- Tarjeta de Misión Siguiente (Solo se muestra si no es nula) -->
+      <article th:if="${metricas.misionSiguiente != null}"
+               class="mission-card upcoming-mission col-span-4 md-col-span-4 lg-col-span-6">
+        <div class="mission-img" style="background-image: url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&q=80&w=600');">
+          <span class="mission-tag" style="background: var(--bg-elevated); color: var(--text-primary);">Misión Bloqueada</span>
+        </div>
+        <div class="mission-content">
+          <h2 class="mission-title" th:text="${metricas.misionSiguiente.tipo}">Próxima Misión</h2>
+          <p class="mission-desc">Completá tu misión actual para desbloquear este próximo desafío en tu camino solidario.</p>
+
+          <div class="mission-progress-info" style="margin-top: auto;">
+            <span th:text="|Objetivo: ${metricas.misionSiguiente.cantidadObjetivo} |">Objetivo: 0 </span>
+            <span class="progress-percent">0%</span>
+          </div>
+
+          <div class="progress-track mission-progress-track">
+            <!-- Progreso estático en 0% para la misión bloqueada -->
+            <div class="progress-bar mission-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </article>
+
     </section>
 
     <!-- Vitrina de Insignias (Solo obtenidas) -->
@@ -135,19 +159,13 @@
 
       <article class="badge-card col-span-2 md-col-span-4 lg-col-span-3"
                th:each="mision : ${metricas.misionesCompletadas}">
-
-        <!-- Como no hay imagen en el DTO, usamos la constante genérica por ahora. Si el campo "insignia" de tu DTO trae una URL, reemplazá la URL estática por ${mision.insignia} -->
         <div class="badge-card-image" style="background-image: url('https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=400');"></div>
-
         <h3 th:text="${mision.tipo}">Tipo de Misión</h3>
-
-        <p th:text="|Objetivo cumplido: ${mision.cantidadObjetivo} acciones.|">Objetivo cumplido.</p>
-
-        <!-- Formateo de LocalDate a string -->
+        <p th:text="|Objetivo cumplido: ${mision.cantidadObjetivo} |">Objetivo cumplido.</p>
         <span class="badge badge-success"
               th:text="'Obtenida el ' + ${#temporals.format(mision.fechaCompletada, 'dd/MM/yyyy')}">
             Obtenida el 00/00/0000
-          </span>
+        </span>
       </article>
 
     </section>

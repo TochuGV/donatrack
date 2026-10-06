@@ -7,5 +7,6 @@ public record MetricasDonanteResponse(
     String nombre,
     String categoria,
     MisionEnProgresoDTO misionActual,
+    MisionEnProgresoDTO misionSiguiente,
     List<MisionCompletadaResponse> misionesCompletadas
 ) {}
