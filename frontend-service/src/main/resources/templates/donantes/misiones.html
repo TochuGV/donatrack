@@ -1,35 +1,53 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack - Misiones y Ranking</title>
-  <link rel="stylesheet" href="../assets/css/reset.css">
-  <link rel="stylesheet" href="../assets/css/global.css">
-  <link rel="stylesheet" href="../assets/css/layout.css">
-  <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/dashboard.css">
-  <link rel="stylesheet" href="../assets/css/misiones.css">
+  <title>DonaTrack - Misiones y Progreso</title>
+
+  <!-- Estilos mapeados con rutas de Spring Boot -->
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/misiones.css}">
+
   <style>
-    .nav-links a[href="/views/donante/misiones.html"] {
-      color: var(--text-primary);
-      border-bottom: 2px solid var(--text-primary); 
+    /* Accesibilidad: Skip link */
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      padding: 0.75rem 1rem;
+      color: #111;
+      background: #fff;
+      transform: translateY(-150%);
     }
-    
-    /* Resaltado de la misión en progreso */
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    /* Resaltado de pestaña activa */
+    .nav-links a[href="/donantes/misiones"] {
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--text-primary);
+    }
+
+    /* Efecto de la misión en progreso */
     .mission-card.active-mission {
-      transform: scale(1.05);
+      transform: scale(1.02);
       z-index: 10;
       box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 0 2px var(--brand-blue);
       position: relative;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-
-    /* Mantiene la escala al hacer hover y solo se desplaza hacia arriba */
     .mission-card.active-mission:hover {
-      transform: scale(1.05) translateY(-4px);
+      transform: scale(1.02) translateY(-4px);
     }
-    
+
     @media (max-width: 1024px) {
       .mission-card.active-mission {
         transform: none;
@@ -42,166 +60,100 @@
 </head>
 <body class="theme-dark">
 
-  <!--#include fragments/layout/nav-donante.html-->
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
-  <main>
-    <div class="grid-container">
-      
-      <!-- Cabecera de Misiones y Categoría -->
-      <div class="misiones-header col-span-4 md-col-span-8 lg-col-span-12" style="align-items: center;">
-        <div class="misiones-header-text">
-          <h1>Misiones Disponibles</h1>
-          <p>Completá objetivos en orden para subir de categoría, desbloquear insignias y aumentar tu impacto solidario.</p>
-        </div>
-        <div class="donor-category-badge" style="padding: 12px 24px; font-size: 1.1rem; border: 1px solid var(--brand-blue); background: rgba(82, 155, 218, 0.1); border-radius: 8px;">
-          <span style="color: var(--text-secondary); font-weight: normal; margin-right: 8px;">Categoría actual:</span>
-          <strong>Colaborador</strong>
-        </div>
+<!-- Fragmento del Navbar -->
+<div th:replace="~{layout/nav-donante :: header}"></div>
+
+<main id="contenido-principal" tabindex="-1">
+  <div class="grid-container">
+
+    <!-- Cabecera de Misiones y Categoría -->
+    <div class="misiones-header col-span-4 md-col-span-8 lg-col-span-12" style="align-items: center; display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4);">
+      <div class="misiones-header-text">
+        <h1 th:text="|Hola, ${metricas.nombre}!|">Misiones Disponibles</h1>
+        <p>Completá objetivos en orden para subir de categoría, desbloquear insignias y aumentar tu impacto solidario.</p>
       </div>
-
-      <!-- Grilla de Misiones (Secuenciales) -->
-      <section class="missions-grid subgrid col-span-4 md-col-span-8 lg-col-span-12" style="align-items: center;">
-        
-        <!-- Misión Completada (Izquierda) -->
-        <article class="mission-card completed col-span-4 md-col-span-4 lg-col-span-4">
-          <div class="mission-img" style="background-image: url('https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=600');">
-            <span class="mission-tag reward">Insignia Obtenida</span>
-          </div>
-          <div class="mission-content">
-            <h2 class="mission-title">Primer Impacto</h2>
-            <p class="mission-desc">Lográ tu primera donación recibida exitosamente por una entidad beneficiaria de la red.</p>
-            
-            <div class="mission-progress-info" style="margin-top: auto;">
-              <span>Progreso</span>
-              <span class="progress-percent">100% (1/1 donación)</span>
-            </div>
-            <div class="progress-track mission-progress-track">
-              <div class="progress-bar mission-progress-fill" style="width: 100%;"></div>
-            </div>
-            
-            <div class="mission-action">
-              <a href="#vitrina-insignias" class="btn btn-outline" style="width: 100%;">Ver Insignia</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Misión Activa (Centro - Destacada) -->
-        <article class="mission-card active-mission col-span-4 md-col-span-4 lg-col-span-4">
-          <div class="mission-img" style="background-image: url('https://images.unsplash.com/photo-1532629345422-7515f3d16bb0?auto=format&fit=crop&q=80&w=600');">
-            <span class="mission-tag reward">+ Insignia Fuego</span>
-          </div>
-          <div class="mission-content">
-            <h2 class="mission-title">Racha Solidaria</h2>
-            <p class="mission-desc">Realizá al menos una donación durante 3 meses consecutivos. Este es el primer paso para subir a la categoría Sostenedor.</p>
-            
-            <div class="mission-progress-info" style="margin-top: auto;">
-              <span>Progreso</span>
-              <span class="progress-percent">66% (2/3 meses)</span>
-            </div>
-            <div class="progress-track mission-progress-track">
-              <div class="progress-bar mission-progress-fill" style="width: 66%;"></div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Misión Bloqueada (Derecha) -->
-        <article class="mission-card locked col-span-4 md-col-span-4 lg-col-span-4">
-          <div class="mission-img" style="background-image: url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&q=80&w=600');">
-            <span class="mission-tag">Misión Bloqueada</span>
-          </div>
-          <div class="mission-content">
-            <h2 class="mission-title">Completitud</h2>
-            <p class="mission-desc">Realizá donaciones abarcando 4 categorías distintas de bienes (Alimentos, Ropa, Mobiliario, Electrónica).</p>
-            
-            <div class="mission-progress-info" style="margin-top: auto;">
-              <span>Progreso</span>
-              <span>0%</span>
-            </div>
-            <div class="progress-track mission-progress-track">
-              <div class="progress-bar mission-progress-fill" style="width: 0%;"></div>
-            </div>
-          </div>
-        </article>
-
-      </section>
-
-      <!-- Vitrina de Insignias (Solo obtenidas) -->
-      <div class="section-header col-span-4 md-col-span-8 lg-col-span-12" id="vitrina-insignias">
-        <h2>Mis Insignias</h2>
-        <p>Reconocimientos desbloqueados al completar misiones. Seguí donando para completar la colección.</p>
+      <div class="donor-category-badge" style="padding: 12px 24px; font-size: 1.1rem; border: 1px solid var(--brand-blue); background: rgba(82, 155, 218, 0.1); border-radius: 8px;">
+        <span style="color: var(--text-secondary); font-weight: normal; margin-right: 8px;">Categoría actual:</span>
+        <strong th:text="${metricas.categoria}">Colaborador</strong>
       </div>
-      <section class="badges-grid subgrid col-span-4 md-col-span-8 lg-col-span-12">
-        <article class="badge-card col-span-2 md-col-span-4 lg-col-span-3">
-          <div class="badge-card-image" style="background-image: url('https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=400');"></div>
-          <h3>Primer Impacto</h3>
-          <p>Tu primera donación fue recibida con éxito por una entidad beneficiaria.</p>
-          <span class="badge badge-success">Obtenida el 12/03/2026</span>
-        </article>
-
-        <article class="badge-card col-span-2 md-col-span-4 lg-col-span-3">
-          <div class="badge-card-image" style="background-image: url('https://images.unsplash.com/photo-1593113565630-1049b4c06282?auto=format&fit=crop&q=80&w=400');"></div>
-          <h3>Mano Amiga</h3>
-          <p>Donaste bienes de la categoría Alimentos por primera vez en la red.</p>
-          <span class="badge badge-success">Obtenida el 15/04/2026</span>
-        </article>
-
-        <article class="badge-card col-span-2 md-col-span-4 lg-col-span-3">
-          <div class="badge-card-image" style="background-image: url('https://images.unsplash.com/photo-1547082299-de196ea013d6?auto=format&fit=crop&q=80&w=400');"></div>
-          <h3>Aporte Esencial</h3>
-          <p>Tu donación cubrió una necesidad extraordinaria activa de una entidad aliada.</p>
-          <span class="badge badge-success">Obtenida el 10/06/2026</span>
-        </article>
-      </section>
-
-      <!-- Ranking Mensual -->
-      <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
-        <h2>Ranking Mensual - Top 3</h2>
-        <p>Donantes más activos del mes calculados según la cantidad de misiones completadas.</p>
-      </div>
-      <section class="ranking-section subgrid col-span-4 md-col-span-8 lg-col-span-12">
-        
-        <!-- Puesto 2 (Plata) -->
-        <article class="ranking-card col-span-4 md-col-span-4 lg-col-span-4" style="margin-top: 24px;">
-          <div class="ranking-medal medal-silver">2</div>
-          <img src="https://i.pravatar.cc/150?img=47" alt="Avatar" class="ranking-avatar">
-          <h3 class="ranking-name">Martina L.</h3>
-          <span class="badge badge-info" style="margin-top: 8px;">Transformador</span>
-          <p class="ranking-score">8 Misiones</p>
-        </article>
-
-        <!-- Puesto 1 (Oro) -->
-        <article class="ranking-card top-1 col-span-4 md-col-span-4 lg-col-span-4">
-          <div class="ranking-medal medal-gold">1</div>
-          <img src="https://i.pravatar.cc/150?img=68" alt="Avatar" class="ranking-avatar">
-          <h3 class="ranking-name">TechCorp S.A.</h3>
-          <span class="badge badge-info" style="margin-top: 8px;">Sostenedor</span>
-          <p class="ranking-score">12 Misiones</p>
-        </article>
-
-        <!-- Puesto 3 (Bronce) -->
-        <article class="ranking-card col-span-4 md-col-span-4 lg-col-span-4" style="margin-top: 24px;">
-          <div class="ranking-medal medal-bronze">3</div>
-          <img src="https://i.pravatar.cc/150?img=12" alt="Avatar" class="ranking-avatar">
-          <h3 class="ranking-name">Carlos Ruiz</h3>
-          <span class="badge badge-info" style="margin-top: 8px;">Sostenedor</span>
-          <p class="ranking-score">6 Misiones</p>
-        </article>
-
-        <!-- Mini Sección: Información del Usuario -->
-        <article class="ranking-card col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-6); border: 2px solid var(--brand-blue); background: var(--bg-elevated); flex-direction: row; align-items: center; justify-content: flex-start; padding: 16px 24px;">
-          <div style="font-size: 1.5rem; font-weight: 800; color: var(--text-secondary); width: 50px; text-align: center; margin-right: 16px;">#45</div>
-          <img src="https://i.pravatar.cc/150?img=11" alt="Mi Avatar" class="ranking-avatar" style="margin-bottom: 0; margin-right: 16px;">
-          <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
-            <h3 class="ranking-name" style="margin: 0;">Tú (Juan Pérez)</h3>
-            <span class="badge badge-info">Colaborador</span>
-          </div>
-          <p class="ranking-score" style="margin: 0; font-size: 1.2rem;">2 Misiones Completadas</p>
-        </article>
-
-      </section>
-
     </div>
-  </main>
+
+    <!-- Sección de Misión Activa -->
+    <section class="missions-grid subgrid col-span-4 md-col-span-8 lg-col-span-12" style="justify-content: center; margin-top: var(--space-4);">
+
+      <!-- Estado Vacío (Si el usuario ya completó todas las misiones del sistema) -->
+      <div th:if="${metricas.misionActual == null}" class="col-span-4 md-col-span-8 lg-col-span-12 text-center" style="padding: var(--space-6); background: var(--bg-elevated); border-radius: var(--radius-lg);">
+        <h2 style="color: var(--color-success);">¡Felicitaciones!</h2>
+        <p style="color: var(--text-secondary);">Has completado todas las misiones disponibles en DonaTrack.</p>
+      </div>
+
+      <!-- Tarjeta de Misión Activa -->
+      <article th:if="${metricas.misionActual != null}"
+               class="mission-card active-mission col-span-4 md-col-span-6 lg-col-span-6"
+               style="margin: 0 auto;">
+        <div class="mission-img" style="background-image: url('https://images.unsplash.com/photo-1532629345422-7515f3d16bb0?auto=format&fit=crop&q=80&w=600');">
+          <span class="mission-tag reward">Misión en Progreso</span>
+        </div>
+        <div class="mission-content">
+          <h2 class="mission-title" th:text="${metricas.misionActual.tipo}">Nombre de Misión</h2>
+          <p class="mission-desc">Continuá realizando aportes solidarios para completar el objetivo de esta misión y acercarte al siguiente nivel.</p>
+
+          <div class="mission-progress-info" style="margin-top: auto;">
+            <span>Progreso</span>
+            <!-- Formateo del Double a un porcentaje visual sin decimales -->
+            <span class="progress-percent" th:text="${#numbers.formatDecimal(metricas.misionActual.progreso, 1, 0)} + '%'">0%</span>
+          </div>
+
+          <div class="progress-track mission-progress-track">
+            <!-- La barra se llena dinámicamente inyectando el valor Double en el atributo width de CSS -->
+            <div class="progress-bar mission-progress-fill"
+                 th:style="'width: ' + ${metricas.misionActual.progreso} + '%;'"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Vitrina de Insignias (Solo obtenidas) -->
+    <div class="section-header col-span-4 md-col-span-8 lg-col-span-12" id="vitrina-insignias" style="margin-top: var(--space-8);">
+      <h2>Mis Insignias</h2>
+      <p>Reconocimientos desbloqueados al completar misiones. Seguí donando para completar la colección.</p>
+    </div>
+
+    <!-- Mensaje si no tiene insignias -->
+    <div th:if="${metricas.misionesCompletadas == null or metricas.misionesCompletadas.isEmpty()}"
+         class="col-span-4 md-col-span-8 lg-col-span-12">
+      <p class="empty-state" style="padding: var(--space-4); text-align: center; color: var(--text-secondary);">
+        Aún no has desbloqueado ninguna insignia. ¡Completá tu primera misión para obtenerla!
+      </p>
+    </div>
+
+    <!-- Grilla iterando misiones completadas -->
+    <section th:if="${metricas.misionesCompletadas != null and !metricas.misionesCompletadas.isEmpty()}"
+             class="badges-grid subgrid col-span-4 md-col-span-8 lg-col-span-12">
+
+      <article class="badge-card col-span-2 md-col-span-4 lg-col-span-3"
+               th:each="mision : ${metricas.misionesCompletadas}">
+
+        <!-- Como no hay imagen en el DTO, usamos la constante genérica por ahora. Si el campo "insignia" de tu DTO trae una URL, reemplazá la URL estática por ${mision.insignia} -->
+        <div class="badge-card-image" style="background-image: url('https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=400');"></div>
+
+        <h3 th:text="${mision.tipo}">Tipo de Misión</h3>
+
+        <p th:text="|Objetivo cumplido: ${mision.cantidadObjetivo} acciones.|">Objetivo cumplido.</p>
+
+        <!-- Formateo de LocalDate a string -->
+        <span class="badge badge-success"
+              th:text="'Obtenida el ' + ${#temporals.format(mision.fechaCompletada, 'dd/MM/yyyy')}">
+            Obtenida el 00/00/0000
+          </span>
+      </article>
+
+    </section>
+
+  </div>
+</main>
 
 </body>
 </html>
