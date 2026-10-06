@@ -37,7 +37,7 @@ public class HomeController {
         new FiltrosDonacionDTO(null, null, null, null, null, null, hoy.minusYears(1), hoy)));
     var personasHumanas = intentar(personaHumanaService::findAll);
     var personasJuridicas = intentar(personaJuridicaService::findAll);
-    var entidades = intentar(entidadBeneficiariaService::findAll);
+    var entidades = intentar(() -> entidadBeneficiariaService.findAll(null));
 
     Integer donantesRegistrados = personasHumanas.isPresent() && personasJuridicas.isPresent()
         ? personasHumanas.get().size() + personasJuridicas.get().size()

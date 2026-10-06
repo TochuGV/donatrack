@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequiredArgsConstructor
@@ -14,8 +15,10 @@ public class EntidadBeneficiariaController {
   private final EntidadBeneficiariaService entidadBeneficiariaService;
 
   @GetMapping("/donantes/entidades")
-  String listarEntidades(Model model){
-    List<EntidadBeneficiariaResponse> entidades = entidadBeneficiariaService.findAll();
+  String listarEntidades(
+      @RequestParam(required = false) String razonSocial,
+      Model model){
+    List<EntidadBeneficiariaResponse> entidades = entidadBeneficiariaService.findAll(razonSocial);
     model.addAttribute("entidades", entidades);
     return "donantes/entidades";
   }

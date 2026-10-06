@@ -31,8 +31,14 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   @Override
   public List<EntidadBeneficiariaResponse> findAll() {
     return entidadBeneficiariaRepository.findAll().stream().map(this.mapper::toResponse).toList();
+
   }
 
+  @Override
+  public List<EntidadBeneficiariaResponse> findAllByRazonSocial(String razonSocial) {
+    return entidadBeneficiariaRepository.findByRazonSocialContainingIgnoreCase(razonSocial)
+        .stream().map(this.mapper::toResponse).toList();
+  }
   @Override
   public EntidadBeneficiariaResponse findById(Long id) {
     return this.mapper.toResponse(buscarPorId(id));
