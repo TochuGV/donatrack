@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DonaTrack - Donaciones Recibidas</title>
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/entidad-donaciones.css}">
+  <style>
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      padding: 0.75rem 1rem;
+      color: #111;
+      background: #fff;
+      transform: translateY(-150%);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid #ffbf47;
+      outline-offset: 3px;
+    }
+
+    .nav-links a[href="/views/entidad-beneficiaria/dashboard.html"] {
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--text-primary);
+    }
+
+    .dashboard-error {
+      border: 1px solid var(--color-danger);
+      color: var(--color-danger);
+      background: rgba(255, 44, 106, 0.1);
+    }
+
+    .upload-dropzone:focus-within {
+      outline: 3px solid #ffbf47;
+      outline-offset: 3px;
+    }
+
+    .upload-dropzone {
+      display: flex !important;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="theme-dark">
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+  <div th:replace="~{layout/nav-entidad-beneficiaria :: header}"></div>
+
+  <main id="contenido-principal" tabindex="-1">
+    <div class="grid-container">
+      <header class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
+        <h1>Donaciones recibidas</h1>
+        <p id="descripcion-dashboard">Consulte donaciones por subcategoría y confirme su recepción cuando estén en traslado.</p>
+      </header>
+
+      <form class="card filters-bar col-span-4 md-col-span-8 lg-col-span-12"
+            th:action="@{/entidades-beneficiarias/dashboard}" method="get"
+            aria-label="Filtros de donaciones">
+          <div class="filter-group">
+            <label for="filter-categoria">Categoría</label>
+            <select id="filter-categoria" name="categoriaId" class="filter-select" required
+                    onchange="this.form.submit()">
+              <option value="">Seleccione una categoría</option>
+              <option th:each="categoria : ${categorias}"
+                      th:value="${categoria.id}"
+                      th:text="${categoria.nombre}"
+                      th:selected="${categoriaId != null and categoria.id == categoriaId}">
+                Categoría
+              </option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-subcategoria">Subcategoría</label>
+            <select id="filter-subcategoria" name="subcategoriaId" class="filter-select" required
+                    th:disabled="${categoriaId == null}">
+              <option value="">Seleccione una subcategoría</option>
+              <option th:each="subcategoria : ${subcategorias}"
+                      th:value="${subcategoria.id}"
+                      th:text="${subcategoria.nombre}"
+                      th:selected="${subcategoriaId != null and subcategoria.id == subcategoriaId}">
+                Subcategoría
+              </option>
+            </select>
+          </div>
+          <button id="boton-filtrar" type="submit" class="btn btn-primary btn-glow" style="min-height: 48px;"
+                  th:disabled="${categoriaId == null or subcategoriaId == null}">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false" style="margin-right: 8px;"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+            Filtrar
+          </button>
+      </form>
+
+      <p th:if="${mensaje}" class="info-banner" role="status" aria-live="polite" th:text="${mensaje}">
+        La recepción fue confirmada.
+      </p>
+      <p th:if="${error}" class="info-banner dashboard-error" role="alert" th:text="${error}">
+        No se pudo confirmar la recepción.
+      </p>
+
+      <section class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
+               aria-label="Donaciones">
+        <p th:if="${donaciones.isEmpty()}" class="empty-state">
+          No hay donaciones disponibles.
+        </p>
+
+        <div th:if="${!donaciones.isEmpty()}"
+             role="region" aria-label="Tabla de donaciones recibidas" tabindex="0">
+          <table class="data-table">
+            <caption class="visually-hidden">Listado de donaciones</caption>
+            <thead>
+              <tr>
+                <th scope="col">Lote</th>
+                <th scope="col">Subcategoría</th>
+                <th scope="col">Cantidad</th>
+                <th scope="col">Unidad de medida</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="donacion : ${donaciones}"
+                  th:attr="data-donation-id=${donacion.id}">
+                <th scope="row" th:text="${donacion.lote != null ? donacion.lote.id : 'Sin lote'}">Lote</th>
+                <td th:text="${donacion.subcategoria}">Subcategoría</td>
+                <td th:text="${donacion.cantidad}">0</td>
+                <td th:text="${donacion.unidadDeMedida}">Unidad</td>
+                <td th:switch="${donacion.estadoDonacion}"
+                    th:attr="data-donation-state=${donacion.estadoDonacion}">
+                  <span th:case="'EN_DEPOSITO'" class="badge badge-info">En depósito</span>
+                  <span th:case="'ASIGNACION_REALIZADA'" class="badge badge-info">Asignación realizada</span>
+                  <span th:case="'LISTA_PARA_ENTREGAR'" class="badge badge-info">Lista para entregar</span>
+                  <span th:case="'EN_TRASLADO'" class="badge badge-warning">En traslado</span>
+                  <span th:case="'ENTREGADA'" class="badge badge-success">Entregada</span>
+                  <span th:case="'ENTREGA_FALLIDA'" class="badge badge-warning">Entrega fallida</span>
+                  <span th:case="'VENCIDA'" class="badge badge-warning">Vencida</span>
+                  <span th:case="*" class="badge badge-info" th:text="${donacion.estadoDonacion}">Estado</span>
+                </td>
+                <td data-donation-action>
+                  <a th:if="${donacion.estadoDonacion == 'EN_TRASLADO'}"
+                     class="btn btn-confirmar"
+                     data-modal-trigger
+                     th:attr="href=${'#confirmar-recepcion-' + donacion.id},aria-label=|Abrir confirmación de recepción de la donación ${donacion.id}|">
+                      Confirmar recepción
+                  </a>
+                  <span th:if="${donacion.estadoDonacion == 'ENTREGADA'}" class="sin-ruta">Recepción confirmada</span>
+                  <span th:if="${donacion.estadoDonacion != 'EN_TRASLADO' and donacion.estadoDonacion != 'ENTREGADA'}"
+                        class="sin-ruta">No requiere confirmación</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal" th:each="donacion : ${donaciones}"
+       th:if="${donacion.estadoDonacion == 'EN_TRASLADO'}"
+       th:id="|confirmar-recepcion-${donacion.id}|"
+       role="dialog" aria-modal="true"
+       th:attr="aria-labelledby=|titulo-recepcion-${donacion.id}|">
+    <div class="modal-card">
+      <a class="modal-close" href="#contenido-principal"
+         th:attr="aria-label=|Cerrar confirmación de la donación ${donacion.id}|">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </a>
+      <div class="modal-body">
+        <h2 class="modal-title-center" th:id="|titulo-recepcion-${donacion.id}|">Confirmación de recepción</h2>
+        <p class="modal-subtitle modal-subtitle-center"
+           th:text="${'Donación número ' + donacion.id + ': ' + donacion.cantidad + ' ' + donacion.unidadDeMedida + ' de ' + donacion.subcategoria}">
+          Detalle de la donación
+        </p>
+
+        <form th:action="@{/entidades-beneficiarias/donaciones/{id}/entregada(id=${donacion.id})}"
+              method="post" data-confirm-form
+              th:attr="data-donation-id=${donacion.id}">
+
+          <div class="form-group">
+            <label class="upload-dropzone" th:for="|foto-recepcion-${donacion.id}|">
+              <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" focusable="false">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </span>
+              <strong>Evidencia fotográfica</strong>
+              <span>Seleccionar una foto JPG o PNG (máximo 5 MB)</span>
+              <input type="file" accept="image/png, image/jpeg"
+                     th:id="|foto-recepcion-${donacion.id}|"
+                     th:attr="aria-describedby=|aviso-foto-${donacion.id}|">
+            </label>
+            <p th:id="|aviso-foto-${donacion.id}|" class="modal-subtitle">
+              La selección es de muestra: la foto todavía no se envía ni se guarda.
+            </p>
+          </div>
+
+          <div class="info-banner" role="note">
+            <span>Al confirmar, la donación cambiará al estado Entregada.</span>
+          </div>
+          <p data-confirm-feedback class="info-banner" role="status" aria-live="polite" hidden></p>
+          <button type="submit" class="btn btn-glow btn-confirmar-full"
+                  style="width: 100%; margin-top: var(--space-3);"
+                  th:attr="aria-label=|Confirmar recepción de la donación ${donacion.id}|">
+            Confirmar recepción
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const categoriaSelect = document.getElementById('filter-categoria');
+    const subcategoriaSelect = document.getElementById('filter-subcategoria');
+    const botonFiltrar = document.getElementById('boton-filtrar');
+
+    function actualizarEstadoFiltro() {
+      botonFiltrar.disabled = !categoriaSelect.value || !subcategoriaSelect.value;
+    }
+
+    categoriaSelect.addEventListener('change', actualizarEstadoFiltro);
+    subcategoriaSelect.addEventListener('change', actualizarEstadoFiltro);
+    actualizarEstadoFiltro();
+
+    let modalOpener = null;
+    const modalTriggers = document.querySelectorAll('[data-modal-trigger]');
+
+    function modalActivo() {
+      return document.querySelector('.modal:target');
+    }
+
+    function enfocarCierreDelModal() {
+      const modal = modalActivo();
+      if (modal) modal.querySelector('.modal-close').focus();
+    }
+
+    modalTriggers.forEach(trigger => {
+      trigger.addEventListener('click', () => {
+        modalOpener = trigger;
+        window.setTimeout(enfocarCierreDelModal, 0);
+      });
+    });
+
+    document.addEventListener('keydown', event => {
+      const modal = modalActivo();
+      if (!modal) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        window.location.hash = 'contenido-principal';
+        window.setTimeout(() => modalOpener?.focus(), 0);
+        return;
+      }
+
+      if (event.key === 'Tab') {
+        const elementos = Array.from(modal.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
+        ));
+        const primero = elementos[0];
+        const ultimo = elementos[elementos.length - 1];
+        if (event.shiftKey && document.activeElement === primero) {
+          event.preventDefault();
+          ultimo.focus();
+        } else if (!event.shiftKey && document.activeElement === ultimo) {
+          event.preventDefault();
+          primero.focus();
+        }
+      }
+    });
+
+    document.querySelectorAll('.modal-close').forEach(cierre => {
+      cierre.addEventListener('click', () => window.setTimeout(() => modalOpener?.focus(), 0));
+    });
+
+    window.addEventListener('hashchange', enfocarCierreDelModal);
+
+    document.querySelectorAll('[data-confirm-form]').forEach(form => {
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const boton = form.querySelector('button[type="submit"]');
+        const feedback = form.querySelector('[data-confirm-feedback]');
+        boton.disabled = true;
+        feedback.hidden = false;
+        feedback.setAttribute('role', 'status');
+        feedback.textContent = 'Confirmando la recepción…';
+
+        try {
+          const respuesta = await fetch(form.action, {
+            method: form.method.toUpperCase(),
+            headers: { 'Accept': 'application/json' }
+          });
+          const resultado = await respuesta.json();
+          if (!respuesta.ok) {
+            feedback.setAttribute('role', 'alert');
+            feedback.textContent = resultado.mensaje || 'No se pudo confirmar la recepción.';
+            boton.disabled = false;
+            return;
+          }
+
+          feedback.textContent = resultado.mensaje;
+          const fila = document.querySelector(`tr[data-donation-id="${form.dataset.donationId}"]`);
+          const estado = fila?.querySelector('[data-donation-state]');
+          if (estado) {
+            const badge = document.createElement('span');
+            badge.className = 'badge badge-success';
+            badge.textContent = 'Entregada';
+            estado.replaceChildren(badge);
+          }
+          const accion = fila?.querySelector('[data-donation-action]');
+          if (accion) accion.textContent = 'Recepción confirmada';
+        } catch (error) {
+          feedback.setAttribute('role', 'alert');
+          feedback.textContent = error.message || 'No se pudo conectar con el servidor.';
+          boton.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

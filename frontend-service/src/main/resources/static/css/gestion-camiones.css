@@ -1,0 +1,146 @@
+/*==================================
+   ADMIN - LOGÍSTICA (Camiones / Rutas / Monitoreo)
+===================================*/
+
+/* Las acciones de fila (.table-actions) son un componente genérico,
+   definido en components.css para ser reutilizado en cualquier tabla. */
+
+/* Navegación de subsecciones (patrón checkbox/radio ya usado en el menú móvil) */
+.tab-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.tab-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--bg-elevated);
+  margin-bottom: var(--space-4);
+}
+
+.tab-nav-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.tab-nav-label:hover {
+  color: var(--text-primary);
+}
+
+.tab-panel {
+  display: none;
+}
+
+#tab-camiones:checked ~ #panel-camiones,
+#tab-rutas:checked ~ #panel-rutas,
+#tab-monitoreo:checked ~ #panel-monitoreo {
+  display: block;
+}
+
+#tab-camiones:checked ~ .tab-nav .tab-nav-label[for="tab-camiones"],
+#tab-rutas:checked ~ .tab-nav .tab-nav-label[for="tab-rutas"],
+#tab-monitoreo:checked ~ .tab-nav .tab-nav-label[for="tab-monitoreo"] {
+  color: var(--brand-blue);
+  border-bottom-color: var(--brand-blue);
+}
+
+#tab-camiones:focus-visible ~ .tab-nav .tab-nav-label[for="tab-camiones"],
+#tab-rutas:focus-visible ~ .tab-nav .tab-nav-label[for="tab-rutas"],
+#tab-monitoreo:focus-visible ~ .tab-nav .tab-nav-label[for="tab-monitoreo"] {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 3px;
+}
+
+/* Checkbox de selección de filas (solicitudes de generación de rutas) */
+.table-select-checkbox {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: var(--brand-blue);
+  cursor: pointer;
+}
+
+/* Ruta asignada */
+.ruta-asignada {
+  font-weight: 600;
+}
+
+.ruta-destino {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.sin-ruta {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Panel del mapa en tiempo real */
+.map-panel {
+  padding: var(--space-4);
+}
+
+.map-panel-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+@media (min-width: 600px) {
+  .map-panel-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.map-panel-header h2 {
+  font-size: 1.15rem;
+}
+
+.map-panel-header p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.map-legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.map-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Vista ampliada del mapa dentro del modal */
+.map-canvas--expanded {
+  min-height: 60vh;
+}

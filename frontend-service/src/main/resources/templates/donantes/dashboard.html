@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DonaTrack - Dashboard Donante</title>
+  <link rel="stylesheet" href="../assets/css/reset.css">
+  <link rel="stylesheet" href="../assets/css/global.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+
+<body class="theme-dark">
+  
+  <!-- Header / Nav con Menú Hamburguesa -->
+  <!--#include fragments/layout/nav-donante.html-->
+
+  <main>
+    <div class="grid-container">
+      
+      <!-- Título de la página -->
+      <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
+        <h1>Donaciones</h1>
+        <p>Información general de donaciones, impacto y entidades asistidas.</p>
+      </div>
+
+      <!-- Barra de Filtros -->
+      <section class="card filters-bar col-span-4 md-col-span-8 lg-col-span-12">
+        <div class="filter-group">
+          <label for="filter-estado">Estado</label>
+          <select id="filter-estado" class="filter-select">
+            <option>Todos los estados</option>
+            <option>Entregada</option>
+            <option>En camino</option>
+            <option>Pendiente</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-categoria">Categoría</label>
+          <select id="filter-categoria" class="filter-select">
+            <option>Mobiliario</option>
+            <option>Alimentos</option>
+            <option>Electrónica</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-subcategoria">Subcategoría</label>
+          <select id="filter-subcategoria" class="filter-select">
+            <option>Sillas</option>
+            <option>Mesas</option>
+            <option>Pizarrones</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-glow" style="min-height: 48px;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+          Filtrar
+        </button>
+      </section>
+
+      <!-- Tabla de Datos -->
+      <section class="card table-container col-span-4 md-col-span-8 lg-col-span-12">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th># / REF</th>
+              <th>Entidad</th>
+              <th>Estado</th>
+              <th>Cat.</th>
+              <th>Subcat.</th>
+              <th>Cantidad</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color: var(--text-secondary);">#100</td>
+              <td>
+                <div class="table-entidad">
+                  <div class="table-img" style="background-image: url('https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&q=80&w=100'); background-size: cover;"></div>
+                  Escuela N10
+                </div>
+              </td>
+              <td><span class="badge badge-success">ENTREGADA</span></td>
+              <td>Mobiliario</td>
+              <td>Sillas</td>
+              <td style="font-weight: 700;">30</td>
+              <td>
+                <a href="#" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem; border: none; color: var(--brand-blue);">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                  Seguir Donación
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-secondary);">#101</td>
+              <td>
+                <div class="table-entidad">
+                  <div class="table-img" style="background-image: url('https://images.unsplash.com/photo-1593113565630-1049b4c06282?auto=format&fit=crop&q=80&w=100'); background-size: cover;"></div>
+                  Comedor Rayito de Sol
+                </div>
+              </td>
+              <td><span class="badge badge-warning">EN CAMINO</span></td>
+              <td>Alimentos</td>
+              <td>Perecederos</td>
+              <td style="font-weight: 700;">150</td>
+              <td>
+                <a href="/views/donante/mapa-seguimiento.html" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem; border: none; color: var(--brand-blue);">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                  Seguir Donación
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-secondary);">#102</td>
+              <td>
+                <div class="table-entidad">
+                  <div class="table-img" style="background-image: url('https://images.unsplash.com/photo-1547082299-de196ea013d6?auto=format&fit=crop&q=80&w=100'); background-size: cover;"></div>
+                  Hogar de Niños Esperanza
+                </div>
+              </td>
+              <td><span class="badge badge-danger">PENDIENTE</span></td>
+              <td>Electrónica</td>
+              <td>PCs</td>
+              <td style="font-weight: 700;">12</td>
+              <td>
+                <a href="#" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem; border: none; color: var(--brand-blue);">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                  Seguir Donación
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        
+        <div class="pagination">
+          <span>Mostrando 3 de 45 donaciones</span>
+          <div class="pagination-controls">
+            <button class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-secondary);">Anterior</button>
+            <button class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-primary);">Siguiente</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- KPIs Bottom -->
+      <div class="subgrid col-span-4 md-col-span-8 lg-col-span-12" style="margin-bottom: var(--space-8);">
+        
+        <article class="objective-card col-span-4 md-col-span-4 lg-col-span-4" style="position: relative; overflow: hidden;">
+          <h3 style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">Impacto Total</h3>
+          <div style="display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-2) 0;">
+            <span style="font-size: 2.5rem; font-weight: 800; color: var(--text-primary);">45</span>
+            <span style="color: var(--color-success); font-weight: 600; font-size: 0.9rem;">+12 este mes</span>
+          </div>
+          <p style="font-size: 0.85rem;">Donaciones registradas históricamente</p>
+          <svg style="position: absolute; right: var(--space-3); bottom: var(--space-3); opacity: 0.1; color: var(--text-primary);" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        </article>
+
+        <article class="objective-card col-span-4 md-col-span-4 lg-col-span-4" style="position: relative; overflow: hidden;">
+          <h3 style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">Progreso Mision Actual</h3>
+          <div class="progress-track" style="margin-top: var(--space-4); background: var(--bg-base); height: 10px;">
+            <div class="progress-bar" style="width: 75%;"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-top: var(--space-2); font-size: 0.85rem;">
+            <span style="color: var(--text-secondary);">75% Completado</span>
+          </div>
+          <svg style="position: absolute; right: var(--space-3); bottom: var(--space-3); opacity: 0.1; color: var(--text-primary);" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+        </article>
+
+        <article class="objective-card col-span-4 md-col-span-8 lg-col-span-4" style="position: relative; overflow: hidden;">
+          <h3 style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">Entidades Asistidas</h3>
+          <div style="display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-2) 0;">
+            <span style="font-size: 2.5rem; font-weight: 800; color: var(--text-primary);">5</span>
+            <span style="font-weight: 600; font-size: 0.9rem; color: var(--text-secondary); text-transform: uppercase;">Instituciones</span>
+          </div>
+          <p style="font-size: 0.85rem;">Organizaciones que recibieron tu ayuda</p>
+        </article>
+      </div>
+
+    </div>
+  </main>
+
+</body>
+</html>

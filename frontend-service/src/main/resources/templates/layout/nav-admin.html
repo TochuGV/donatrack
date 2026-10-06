@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="site-header" th:fragment="nav-content">
+  <input type="checkbox" id="mobile-menu-toggle" class="nav-toggle-input">
+  <nav class="nav-container grid-container">
+
+    <!-- Logo -->
+    <a th:href="@{/admin/historial-donaciones}" class="logo col-span-3 md-col-span-7 lg-col-span-3">
+      <img th:src="@{/images/logo.svg}" alt="DonaTrack Logo" width="32" height="32">
+      <span>DonaTrack</span>
+    </a>
+
+    <!-- Botón Hamburguesa -->
+    <label for="mobile-menu-toggle" class="menu-toggle col-span-1 md-col-span-1">
+      <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+    </label>
+
+    <div class="nav-menu col-span-4 md-col-span-4 lg-col-span-9">
+
+      <!-- Enlaces -->
+      <div class="nav-links" id="admin-nav-links">
+        <a th:href="@{/admin/registrar-donacion}">Alta Donación</a>
+        <a th:href="@{/admin/registrar-donante}">Alta Donante</a>
+        <a th:href="@{/admin/historial-donaciones}">Donaciones</a>
+        <a th:href="@{/admin/asignaciones}">Asignaciones</a>
+        <a th:href="@{/admin/gestion-camiones}">Logística</a>
+        <a th:href="@{/admin/rankings-reportes}">Rankings</a>
+      </div>
+
+      <div class="nav-actions-dashboard">
+
+        <!-- Desplegable de notificaciones -->
+        <details class="notification-dropdown">
+          <summary class="icon-btn" aria-label="Notificaciones">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <span class="notification-dot"
+                  th:if="${usuario != null && usuario.cantidadNotificaciones != null && usuario.cantidadNotificaciones > 0}"
+                  th:text="${usuario.cantidadNotificaciones}">1</span>
+          </summary>
+          <div class="notification-panel">
+            <div class="notification-panel-header">
+              <h2>Notificaciones</h2>
+              <span class="badge badge-warning"
+                    th:text="${(usuario != null && usuario.cantidadNotificaciones != null ? usuario.cantidadNotificaciones : 1) + ' nueva'}">1 nueva</span>
+            </div>
+            <ul class="notification-list">
+              <li class="notification-item unread">
+                <span class="notification-icon notification-icon--warning">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                </span>
+                <div>
+                  <p>Alerta: Entrega no satisfactoria reportada en el lote #DS-7492.</p>
+                  <span class="notification-time">Hace 10 min</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- Perfil Arriba a la Derecha -->
+        <div class="user-avatar-wrapper">
+          <img th:src="${usuario != null && usuario.avatarUrl != null ? usuario.avatarUrl : 'https://i.pravatar.cc/150?img=68'}"
+               th:alt="${usuario != null ? usuario.nombreCompleto : 'Perfil Admin'}"
+               class="avatar"
+               th:title="${usuario != null ? usuario.nombreCompleto : 'Administrador'}">
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+</body>
+</html>

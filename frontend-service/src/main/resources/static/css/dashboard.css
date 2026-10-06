@@ -1,0 +1,343 @@
+/*==================================
+        DASHBOARD DONANTE
+===================================*/
+
+/* Estilos específicos del Dashboard Donante */
+.dashboard-header { 
+  margin-top: var(--space-5); 
+  margin-bottom: var(--space-4); 
+}
+
+.dashboard-header h1 { 
+  font-size: 2rem; 
+  font-weight: 800; 
+  margin-bottom: var(--space-1); 
+}
+
+.dashboard-header p { 
+  color: var(--text-secondary); 
+}
+
+/* Variante: título + descripción a la izquierda, acción a la derecha (reutilizable en cualquier dashboard) */
+.dashboard-header--row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .dashboard-header--row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* Filtros - Responsive */
+.filters-bar { 
+  display: flex; 
+  flex-direction: column; /* Apilado en mobile */
+  gap: var(--space-4); 
+  padding: var(--space-4); 
+  margin-bottom: var(--space-4); 
+}
+
+@media (min-width: 768px) {
+  .filters-bar {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+}
+
+.filter-group { 
+  display: flex; 
+  flex-direction: column; 
+  gap: var(--space-1); 
+  flex: 1; 
+}
+
+.filter-group label { 
+  font-size: 0.75rem; 
+  font-weight: 700; 
+  color: var(--text-secondary); 
+  text-transform: uppercase; 
+  letter-spacing: 0.05em; 
+}
+
+.filter-select { 
+  background: var(--bg-elevated); 
+  color: var(--text-primary); 
+  border: 1px solid var(--bg-surface); 
+  padding: 0 var(--space-3); 
+  min-height: 48px; 
+  border-radius: var(--radius-md); 
+  font-family: inherit; 
+  font-size: 0.9rem; 
+  appearance: none; 
+  outline: none; 
+  width: 100%;
+}
+
+.filter-select:focus { 
+  border-color: var(--brand-blue); 
+}
+
+/* Tabla de Donaciones - Responsive (Scroll horizontal en mobile) */
+.table-container { 
+  overflow-x: auto; 
+  padding: var(--space-4); 
+  margin-bottom: var(--space-4); 
+  -webkit-overflow-scrolling: touch;
+}
+
+.data-table { 
+  width: 100%; 
+  border-collapse: collapse; 
+  text-align: left; 
+  min-width: 800px; /* Fuerza el scroll si la pantalla es menor a 800px */
+}
+
+.data-table th { 
+  font-size: 0.75rem; 
+  font-weight: 700; 
+  color: var(--text-secondary); 
+  text-transform: uppercase; 
+  letter-spacing: 0.05em; 
+  padding: var(--space-3) var(--space-2); 
+  border-bottom: 1px solid var(--bg-elevated); 
+}
+
+.data-table td { 
+  padding: var(--space-3) var(--space-2); 
+  border-bottom: 1px solid var(--bg-elevated); 
+  vertical-align: middle; 
+  font-size: 0.9rem; 
+}
+
+.data-table tr:last-child td { 
+  border-bottom: none; 
+}
+
+.data-table tr:hover td { 
+  background-color: rgba(255,255,255,0.02); 
+}
+
+.table-img { 
+  width: 40px; 
+  height: 40px; 
+  border-radius: var(--radius-md); 
+  object-fit: cover; 
+  background: var(--bg-elevated); 
+  display: inline-block; 
+  vertical-align: middle; 
+}
+
+.table-entidad { 
+  display: flex; 
+  align-items: center; 
+  gap: var(--space-3); 
+  font-weight: 600; 
+}
+
+/* Paginación - Responsive */
+.pagination { 
+  display: flex; 
+  flex-direction: column;
+  gap: var(--space-3);
+  justify-content: space-between; 
+  align-items: center; 
+  padding-top: var(--space-3); 
+  color: var(--text-secondary); 
+  font-size: 0.85rem; 
+}
+
+@media (min-width: 768px) {
+  .pagination {
+    flex-direction: row;
+  }
+}
+
+.pagination-controls { 
+  display: flex; 
+  gap: var(--space-2); 
+}
+
+/* Badges adicionales para estados específicos de esta vista */
+.badge-warning { 
+  border: 1px solid var(--color-warning); 
+  color: var(--color-warning); 
+  background: rgba(248, 181, 37, 0.1); 
+}
+
+.badge-danger { 
+  border: 1px solid var(--color-danger); 
+  color: var(--color-danger); 
+  background: rgba(255, 44, 106, 0.1); 
+}
+
+/* Utilidades Navbar del Dashboard */
+.nav-actions-dashboard { 
+  display: flex; 
+  align-items: center; 
+  gap: var(--space-4); 
+  justify-content: center;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--bg-elevated);
+}
+
+@media (min-width: 1024px) {
+  .nav-actions-dashboard {
+    justify-content: flex-end;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+}
+
+.icon-btn { 
+  position: relative; 
+  background: transparent; 
+  border: none; 
+  color: var(--text-secondary); 
+  cursor: pointer; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+}
+
+.icon-btn:hover { 
+  color: var(--text-primary); 
+}
+
+.notification-dot { 
+  position: absolute; 
+  top: -2px; 
+  right: -2px; 
+  background: var(--color-danger); 
+  color: white; 
+  font-size: 0.6rem; 
+  font-weight: bold; 
+  width: 16px; 
+  height: 16px; 
+  border-radius: 50%; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  border: 2px solid var(--bg-base); 
+}
+
+.avatar { 
+  width: 36px; 
+  height: 36px; 
+  border-radius: 50%; 
+  background: var(--bg-elevated); 
+  object-fit: cover; 
+  border: 1px solid var(--bg-surface); 
+}
+
+.avatar-link {
+  display: flex;
+}
+
+/* Desplegable de notificaciones (reutilizable en cualquier navbar de dashboard) */
+.notification-dropdown {
+  position: relative;
+}
+
+.notification-dropdown > summary {
+  list-style: none;
+}
+
+.notification-dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+
+.notification-dropdown[open] > summary {
+  color: var(--text-primary);
+}
+
+.notification-panel {
+  position: absolute;
+  top: calc(100% + var(--space-3));
+  right: 0;
+  z-index: 150;
+  width: min(360px, 85vw);
+  background: var(--bg-elevated);
+  border: 1px solid var(--bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-glow);
+  overflow: hidden;
+}
+
+.notification-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--bg-surface);
+}
+
+.notification-panel-header h2 {
+  font-size: 0.95rem;
+}
+
+.notification-list {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.notification-item {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--bg-surface);
+}
+
+.notification-item:last-child {
+  border-bottom: none;
+}
+
+.notification-item.unread {
+  background: rgba(82, 155, 218, 0.06);
+}
+
+.notification-item p {
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  max-width: none;
+}
+
+.notification-time {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  margin-top: 4px;
+}
+
+.notification-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notification-icon--success {
+  background: rgba(95, 182, 92, 0.15);
+  color: var(--color-success);
+}
+
+.notification-icon--info {
+  background: rgba(82, 155, 218, 0.15);
+  color: var(--color-info);
+}
+
+.notification-icon--warning {
+  background: rgba(248, 181, 37, 0.15);
+  color: var(--color-warning);
+}

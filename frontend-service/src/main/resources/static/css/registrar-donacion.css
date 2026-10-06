@@ -1,0 +1,206 @@
+/*==================================
+   ADMIN - REGISTRAR DONACIÓN
+===================================*/
+
+/* Secciones numeradas dentro de la card */
+.form-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.form-section-number {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--brand-blue);
+  color: var(--bg-base);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.form-section-title h2 {
+  font-size: 1.1rem;
+}
+
+.form-section-divider {
+  border-top: 1px solid var(--bg-elevated);
+  margin: var(--space-5) 0;
+}
+
+/* Buscador de donante */
+.search-results-list {
+  list-style: none;
+  margin-top: var(--space-2);
+  border: 1px solid var(--bg-elevated);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.search-result-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--bg-surface);
+  cursor: pointer;
+  min-height: 48px;
+}
+
+.search-result-item:last-child {
+  border-bottom: none;
+}
+
+.search-result-item:hover {
+  background: var(--bg-surface);
+}
+
+.search-result-name {
+  font-weight: 600;
+}
+
+.search-result-doc {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+/* Card de confirmación de donante seleccionado */
+.donante-confirm-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  margin-top: var(--space-3);
+  background: var(--bg-elevated);
+  border: 1px solid var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  flex-wrap: wrap;
+}
+
+.donante-confirm-info {
+  flex: 1;
+  min-width: 160px;
+}
+
+.donante-confirm-info strong {
+  display: block;
+  color: var(--text-primary);
+}
+
+.donante-confirm-info span {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+/* Bloque repetible de bien donado */
+.bien-block {
+  position: relative;
+  border: 1px solid var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  background: var(--bg-elevated);
+}
+
+.bien-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.bien-block-header h3 {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.bien-checkbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.bien-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.bien-checkbox input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: var(--brand-blue);
+}
+
+/* El campo de vencimiento se habilita sólo si se marca "¿Es perecedero?" (sin JS, vía :has) */
+.bien-fecha-wrapper {
+  opacity: 0.4;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.bien-block:has(.chk-perecedero:checked) .bien-fecha-wrapper {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Segundo bien: oculto hasta que se abra vía el botón flotante "+" (#bien-2) */
+#bien-2 {
+  display: none;
+}
+
+#bien-2:target {
+  display: block;
+}
+
+/* Botón flotante para agregar otro bien */
+.fab-add-bien {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--brand-blue);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-glow);
+  z-index: 50;
+}
+
+.fab-add-bien:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 0 30px rgba(82, 155, 218, 0.4);
+}
+
+/* Footer de la card con acciones */
+.form-card-footer {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--bg-elevated);
+}
+
+@media (min-width: 600px) {
+  .form-card-footer {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

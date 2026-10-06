@@ -1,0 +1,72 @@
+/* Contenedor principal del mapa */
+.map-panel {
+    padding: var(--space-5); /* Mayor separación de los bordes del contenedor */
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4); /* Separación vertical entre el header, el canvas y la leyenda */
+}
+
+/* Cabecera interna del panel del mapa */
+.map-panel-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+    .map-panel-header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+}
+
+.map-panel-header h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: var(--space-1);
+}
+
+.map-panel-header p {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+/* Leyenda inferior */
+.map-legend {
+    display: flex;
+    gap: var(--space-3);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.map-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.map-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+/* Estilos de tabla específicos para rutas */
+.ruta-asignada {
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.ruta-destino {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+/* Ajustes del canvas expandido en modal */
+.map-canvas--expanded {
+    height: 60vh;
+    min-height: 400px;
+    margin-bottom: var(--space-3);
+}

@@ -1,0 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+:root {
+  /* MANUAL DE MARCA */
+  --brand-pink: #ff2c6a;
+  --brand-yellow: #f8b525;
+  --brand-green: #5fb65c;
+  --brand-blue: #529bda;
+
+  /* Backgrounds */
+  --bg-base: #0B0F19;
+  --bg-surface: #151C2C;
+  --bg-elevated: #1F2937;
+
+  /* TEXTOS */
+  --text-primary: #F9FAFB;
+  --text-secondary: #9CA3AF;
+  --text-muted: #9CA3AF;
+
+  /* ESTADOS (alineados al manual) */
+  --color-success: var(--brand-green);
+  --color-info: var(--brand-blue);
+  --color-warning: var(--brand-yellow);
+  --color-danger: var(--brand-pink);
+
+  /* Tipografía y Espaciados */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+  --space-6: 3rem;
+  --space-8: 4rem;
+
+  /* Bordes y Sombras */
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --shadow-glow: 0 0 20px rgba(82, 155, 218, 0.15);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 3px;
+}
+
+.section-header p,
+.legal-section p {
+  color: var(--text-secondary);
+  margin-top: var(--space-2);
+}
+
+.section-header p + p {
+  margin-top: var(--space-3);
+}

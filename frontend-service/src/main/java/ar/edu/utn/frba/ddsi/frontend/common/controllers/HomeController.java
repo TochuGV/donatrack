@@ -11,6 +11,12 @@ public class HomeController {
     model.addAttribute("mensaje", "Hola Mundo!");
     return "index";
   }
+
+  @GetMapping("/favicon.ico")
+  public String favicon() {
+    return "redirect:/images/logo.svg";
+  }
+
   @GetMapping("/mantenimiento")
   public String mostrarPantallaMantenimiento() {
     return "mantenimiento/index";

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DonaTrack - Necesidades</title>
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/entidad-necesidades.css}">
+  <style>
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      padding: 0.75rem 1rem;
+      color: #111;
+      background: #fff;
+      transform: translateY(-150%);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid #ffbf47;
+      outline-offset: 3px;
+    }
+
+    .nav-links a[href="/views/entidad-beneficiaria/necesidades.html"] {
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--text-primary);
+    }
+  </style>
+</head>
+<body class="theme-dark">
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+  <div th:replace="~{layout/nav-entidad-beneficiaria :: header}"></div>
+
+  <main id="contenido-principal" tabindex="-1">
+    <div class="grid-container">
+      <header class="dashboard-header necesidades-header col-span-4 md-col-span-8 lg-col-span-12">
+        <div>
+          <h1>Necesidades</h1>
+          <p id="descripcion-pagina">Requerimientos registrados para orientar las donaciones.</p>
+        </div>
+      </header>
+
+      <section class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
+               aria-labelledby="titulo-listado" aria-describedby="resumen-necesidades">
+        <h2 id="titulo-listado">Necesidades registradas</h2>
+        <p id="resumen-necesidades" role="status" aria-live="polite">
+          <span th:if="${necesidades == null or necesidades.isEmpty()}">No hay necesidades registradas.</span>
+          <span th:unless="${necesidades == null or necesidades.isEmpty()}"
+                th:text="|Se encontraron ${necesidades.size()} necesidades registradas.|">
+            Se encontraron 0 necesidades registradas.
+          </span>
+        </p>
+
+        <p th:if="${necesidades == null or necesidades.isEmpty()}" class="empty-state">
+          Aún no hay requerimientos para mostrar.
+        </p>
+
+        <div th:if="${necesidades != null and !necesidades.isEmpty()}"
+             role="region" aria-label="Tabla de necesidades registradas" tabindex="0">
+          <table class="data-table">
+            <caption>Necesidades registradas y su avance de donaciones</caption>
+            <thead>
+              <tr>
+                <th scope="col">Necesidad</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Período</th>
+                <th scope="col">Objetivo</th>
+                <th scope="col">Progreso</th>
+                <th scope="col">Entidad beneficiaria</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="necesidad : ${necesidades}">
+                <th scope="row">
+                  <div class="necesidad-title"
+                       th:text="${necesidad.subcategoria.categoria.nombre + ' - ' + necesidad.subcategoria.nombre}">
+                    Categoría – Subcategoría
+                  </div>
+                  <p class="necesidad-desc" th:text="${necesidad.descripcion}">Descripción de la necesidad.</p>
+                </th>
+                <td>
+                  <span class="badge"
+                        th:classappend="${necesidad.periodo == null} ? 'badge-warning' : 'badge-info'"
+                        th:text="${necesidad.periodo == null} ? 'Extraordinaria' : 'Recurrente'">
+                    Recurrente
+                  </span>
+                </td>
+                <td th:if="${necesidad.periodo != null}" th:switch="${necesidad.periodo}">
+                  <span th:case="'DIARIO'">Diario</span>
+                  <span th:case="'SEMANAL'">Semanal</span>
+                  <span th:case="'MENSUAL'">Mensual</span>
+                  <span th:case="'ANUAL'">Anual</span>
+                  <span th:case="*" th:text="${necesidad.periodo}">Período</span>
+                </td>
+                <td th:unless="${necesidad.periodo != null}">No aplica</td>
+                <td>
+                  <span class="necesidad-cantidad-valor"
+                        th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'Sin objetivo definido'}">
+                    0
+                  </span>
+                </td>
+                <td>
+                  <span>Recibido: </span>
+                  <span th:text="${necesidad.cantidadProgreso != null ? necesidad.cantidadProgreso : 0}">0</span>
+                  <span> de </span>
+                  <span th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'objetivo no definido'}">0</span>
+                </td>
+                <td th:text="${necesidad.entidad.razonSocial}">Entidad beneficiaria</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
