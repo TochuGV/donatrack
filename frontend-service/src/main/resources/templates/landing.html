@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack - Landing Page</title>
-  <link rel="stylesheet" href="../assets/css/reset.css">
-  <link rel="stylesheet" href="../assets/css/global.css">
-  <link rel="stylesheet" href="../assets/css/layout.css">
-  <link rel="stylesheet" href="../assets/css/components.css">
+  <title>DonaTrack - Inicio</title>
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
 </head>
 
 <body class="theme-dark">
-  <!--#include fragments/layout/nav-publico.html activo="inicio"-->
+  <div th:replace="~{layout/nav-publico :: nav-content}"></div>
   <main>
     <section class="hero-section grid-container" id="inicio" aria-labelledby="hero-title">
       <div class="hero-content col-span-4 md-col-span-6 lg-col-span-7">
@@ -23,40 +23,36 @@
     <section class="impact-section grid-container" id="impacto" aria-labelledby="impacto-title">
       <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
         <h2 id="impacto-title">Impacto del último mes</h2>
-          <p>Ejemplos destacados de donaciones ya entregadas. Deslizá horizontalmente para ver más casos.</p>
+          <p>Necesidades institucionales que orientan el trabajo de la red. Deslizá horizontalmente para ver más.</p>
       </div>
 
       <div class="carousel-container col-span-4 md-col-span-8 lg-col-span-12">
-        <article class="card carousel-item">
-          <div class="card-image card-image--escuela">
-            <span class="badge badge-overlay">Escuela Rural N°10</span>
+        <article class="card carousel-item" th:each="necesidad : ${necesidades}">
+          <div class="card-image"
+               th:classappend="${necesidad.subcategoria.categoria.nombre == 'Educación'} ? 'card-image--escuela' : (${necesidad.subcategoria.categoria.nombre == 'Alimentos'} ? 'card-image--comedor' : (${necesidad.subcategoria.categoria.nombre == 'Textil'} ? 'card-image--abrigo' : 'card-image--hogar'))">
+            <span class="badge badge-overlay"
+                  th:text="${necesidad.entidad != null ? necesidad.entidad.razonSocial : 'Entidad beneficiaria'}">
+              Entidad beneficiaria
+            </span>
           </div>
           <div class="card-content">
-            <h3>Emergencia educativa</h3>
-            <p>Reequipamiento logístico tras la crecida del río: 30 bancos y 30 sillas para reponer el aula afectada.</p>
-          </div>
-        </article>
-
-        <article class="card carousel-item">
-          <div class="card-image card-image--comedor">
-            <span class="badge badge-overlay">Comedor Sonrisas</span>
-          </div>
-          <div class="card-content">
-            <h3>Nutrición sostenida</h3>
-            <p>Cobertura del objetivo mensual de 100 kg de alimentos secos para el funcionamiento semanal del comedor Escobar Sonrisas.</p>
-          </div>
-        </article>
-
-        <article class="card carousel-item">
-          <div class="card-image card-image--abrigo">
-            <span class="badge badge-overlay">Vida Solidaria</span>
-          </div>
-          <div class="card-content">
-            <h3>Abrigo y acompañamiento</h3>
-            <p>Entrega de frazadas y camperas de abrigo para familias acompañantes en situación de internación.</p>
+            <h3 th:text="${necesidad.subcategoria.categoria.nombre + ' – ' + necesidad.subcategoria.nombre}">
+              Categoría – Subcategoría
+            </h3>
+            <p th:text="${necesidad.descripcion}">Descripción de la necesidad.</p>
+            <p>
+              <strong>Avance:</strong>
+              <span th:text="${necesidad.cantidadProgreso != null ? necesidad.cantidadProgreso : 0}">0</span>
+              <span> de </span>
+              <span th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'sin objetivo definido'}">objetivo</span>
+            </p>
           </div>
         </article>
       </div>
+      <p class="col-span-4 md-col-span-8 lg-col-span-12 empty-state"
+         th:if="${necesidades.isEmpty()}" role="status">
+        En este momento no hay necesidades registradas para mostrar.
+      </p>
     </section>
 
     <section class="about-section grid-container" id="nosotros" aria-labelledby="nosotros-title">
@@ -84,16 +80,18 @@
       </div>
         <div class="metrics-grid col-span-4 md-col-span-8 lg-col-span-12 subgrid">
           <div class="metric-card highlight col-span-4 md-col-span-8 lg-col-span-6 lg-row-span-2">
-            <span class="metric-label-landing">Donaciones totales</span>
-            <p class="metric-value">12.482</p>
-            <p>Donaciones gestionadas con éxito a través de la red logística en 2025.</p>
+            <span class="metric-label-landing">Donaciones registradas</span>
+            <p class="metric-value" th:text="${donacionesUltimoAnio != null ? donacionesUltimoAnio : '—'}">0</p>
+            <p>Donaciones registradas durante los últimos 12 meses.</p>
           </div>
           <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
-            <span class="metric-icon metric-icon-text">1.5k+</span>
-            <p>Donantes activos</p>
+            <span class="metric-icon metric-icon-text"
+                  th:text="${donantesRegistrados != null ? donantesRegistrados : '—'}">0</span>
+            <p>Donantes registrados</p>
           </div>
           <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
-            <span class="metric-icon metric-icon-text">124</span>
+            <span class="metric-icon metric-icon-text"
+                  th:text="${entidadesAliadas != null ? entidadesAliadas : '—'}">0</span>
             <p>Entidades aliadas</p>
           </div>
           <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
@@ -105,11 +103,15 @@
             <p>Disponibilidad</p>
           </div>
         </div>
+      <p class="col-span-4 md-col-span-8 lg-col-span-12" th:if="${datosIncompletos}"
+         role="status" aria-live="polite">
+        Algunas métricas no están disponibles temporalmente.
+      </p>
     </section>
 
   </main>
 
-    <!--#include fragments/layout/footer.html-->
+  <div th:replace="~{layout/footer :: footer}"></div>
 
 </body>
 </html>
