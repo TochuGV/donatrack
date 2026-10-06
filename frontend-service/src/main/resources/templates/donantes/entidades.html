@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DonaTrack - Entidades Beneficiarias</title>
+</head>
+<body>
+<main>
+    <h1>Entidades Beneficiarias</h1>
+    <p>Conocé a las organizaciones que reciben donaciones a través de la red logística de UTN Solidaria.</p>
+
+    <hr>
+
+
+    <div th:if="${entidades == null or entidades.isEmpty()}">
+        <p>No hay entidades registradas en el sistema en este momento.</p>
+    </div>
+
+
+    <div th:if="${entidades != null and !entidades.isEmpty()}">
+
+        <article th:each="entidad : ${entidades}">
+            <h3 th:text="${entidad.razonSocial}">Nombre de prueba</h3>
+
+            <ul>
+                <li><strong>Dirección:</strong> <span th:text="|${entidad.direccion.calle} ${entidad.direccion.altura}|">Dirección de prueba</span></li>
+
+                <li><strong>Teléfono:</strong> <span th:text="${entidad.telefono}">+54 00 0000-0000</span></li>
+
+            </ul>
+            <hr>
+        </article>
+
+    </div>
+</main>
+</body>
+</html>
