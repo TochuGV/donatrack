@@ -7,6 +7,8 @@ import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.RutaResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.UriComponentsBuilder;
+
 import java.util.List;
 import java.util.Map;
 
@@ -27,7 +29,10 @@ public class RutaService {
   }
 
   public RutaResponse findByCamionId(String id) {
-    return webApiCallerService.get(backendUrl + "?camionId=" + id, RutaResponse.class);
+    String url = UriComponentsBuilder.fromUriString(backendUrl)
+            .queryParam("camionId", id)
+            .toUriString();
+    return webApiCallerService.get(url, RutaResponse.class);
   }
 
   public RutaResponse update(String id, CambioEstadoRutaRequest request) {
