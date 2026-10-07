@@ -15,6 +15,7 @@ import java.util.List;
 
 @Component
 public class JwtUtil {
+  public static final String CLAIM_USER_ID = "userId";
   public static final String CLAIM_ROL = "rol";
   public static final String CLAIM_PERMISOS = "permisos";
   public static final String CLAIM_TYPE = "type";
@@ -38,6 +39,7 @@ public class JwtUtil {
     return Jwts.builder()
       .setSubject(usuario.getNombre())
       .setIssuer(ISSUER)
+      .claim(CLAIM_USER_ID, usuario.getId())
       .claim(CLAIM_ROL, usuario.getRol().name())
       .claim(CLAIM_PERMISOS, permisos)
       .setIssuedAt(new Date())
