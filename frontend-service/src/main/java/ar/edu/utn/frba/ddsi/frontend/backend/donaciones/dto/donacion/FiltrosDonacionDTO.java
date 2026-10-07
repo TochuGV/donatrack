@@ -6,6 +6,7 @@ public record FiltrosDonacionDTO(
   Long idDonanteHumano,
   Long idDonanteJuridico,
   String estadoDonacion,
+  Long idCategoria,
   Long idSubcategoria,
   Long idNecesidad,
   Long idEntidad,
