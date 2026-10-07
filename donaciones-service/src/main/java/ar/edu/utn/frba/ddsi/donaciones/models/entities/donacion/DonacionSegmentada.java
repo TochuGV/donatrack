@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion;
 
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.EstadoDeUso;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 
@@ -52,6 +53,10 @@ public class DonacionSegmentada {
   @JoinColumn(name="loteDeDonacionId", referencedColumnName = "id")
   private LoteDeDonacion loteDonacion;
 
+  @Embedded
+  @Setter
+  private Foto foto;
+
   //bienes ya filtrados por subcategoria
   public DonacionSegmentada(List<ItemBien> bienes, Subcategoria subCategoria, LoteDeDonacion loteDeDonacion) {
     this.bienesAsociados = bienes;
@@ -63,8 +68,6 @@ public class DonacionSegmentada {
         "Donación registrada"
     ));
   }
-
-
 
   public EntidadBeneficiaria obtenerEntidadAsignada() {
     if (this.necesidadAsignada != null)
@@ -141,5 +144,10 @@ public class DonacionSegmentada {
     this.cambiarEstado(
         EstadoDonacion.ASIGNACION_REALIZADA,
         "Asignación confirmada por el administrador para la necesidad ID: " + necesidad.getId());
+  }
+
+  //FIXME: Se muestra mal la medida
+  public String generarDescripcion() {
+    return this.obtenerCantidadTotal() + " unidades de " + this.obtenerPeso() + " " + this.obtenerUnidadDePeso() + " de " + this.getSubCategoria().getNombre();
   }
 }

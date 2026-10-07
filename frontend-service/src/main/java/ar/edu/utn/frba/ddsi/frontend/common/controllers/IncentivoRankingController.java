@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontend.common.controllers;
 
-import ar.edu.utn.frba.ddsi.frontend.incentivos.dto.ranking.RankingResponse;
-import ar.edu.utn.frba.ddsi.frontend.incentivos.services.RankingService;
+import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.ranking.RankingResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.services.RankingService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;

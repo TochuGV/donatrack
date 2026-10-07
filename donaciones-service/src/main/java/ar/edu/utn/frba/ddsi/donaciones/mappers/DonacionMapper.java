@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
@@ -27,6 +24,7 @@ public class DonacionMapper {
         this.toDTO(donacion.getLoteDonacion()),
         donacion.getSubCategoria().getCategoria().getNombre(),
         donacion.getSubCategoria().getNombre(),
+        this.toDTO(donacion.getFoto()),
         donacion.obtenerFechaVencimiento(),
         donacion.obtenerEstadoDeUso() != null ? donacion.obtenerEstadoDeUso().toString() : null,
         donacion.obtenerCantidadTotal(),
@@ -43,6 +41,13 @@ public class DonacionMapper {
         loteDeDonacion.getDonanteHumano() != null ? loteDeDonacion.getDonanteHumano().getId() : null,
         loteDeDonacion.getDonanteJuridico() != null ? loteDeDonacion.getDonanteJuridico().getId() : null
     );
+  }
+
+  public FotoDTO toDTO(Foto foto) { // No se puede renombrar a 'toResponse'.
+    return  foto != null ? new FotoDTO(
+      foto.getUrlFoto(),
+      foto.getDescripcion()
+    ) : null;
   }
 
   public LoteDeDonacionResponse toResponse(LoteDeDonacion loteDeDonacion) {
@@ -85,6 +90,7 @@ public class DonacionMapper {
         null,
         donacion.getSubCategoria().getCategoria().getNombre(),
         donacion.getSubCategoria().getNombre(),
+        this.toDTO(donacion.getFoto()),
         donacion.obtenerFechaVencimiento(),
         donacion.obtenerEstadoDeUso() != null ? donacion.obtenerEstadoDeUso().toString() : null,
         donacion.obtenerCantidadTotal(),

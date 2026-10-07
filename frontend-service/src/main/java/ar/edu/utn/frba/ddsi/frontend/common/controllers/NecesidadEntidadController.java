@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontend.common.controllers;
 
-import ar.edu.utn.frba.ddsi.frontend.donaciones.dto.necesidad.NecesidadResponse;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.services.NecesidadService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.NecesidadService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;

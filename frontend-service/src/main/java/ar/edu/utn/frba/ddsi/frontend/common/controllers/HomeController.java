@@ -1,11 +1,11 @@
 package ar.edu.utn.frba.ddsi.frontend.common.controllers;
 
-import ar.edu.utn.frba.ddsi.frontend.donaciones.dto.donacion.FiltrosDonacionDTO;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.services.DonacionService;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.services.EntidadBeneficiariaService;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.services.NecesidadService;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.services.PersonaHumanaService;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.services.PersonaJuridicaService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.DonacionService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.EntidadBeneficiariaService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.NecesidadService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.PersonaHumanaService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.PersonaJuridicaService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
