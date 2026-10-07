@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.ddsi.autenticacion.services;
 
-import ar.edu.utn.frba.ddsi.autenticacion.models.entities.Usuario;
+import ar.edu.utn.frba.ddsi.autenticacion.dto.AuthResponse;
+import ar.edu.utn.frba.ddsi.autenticacion.dto.LoginRequest;
+import ar.edu.utn.frba.ddsi.autenticacion.dto.RefreshRequest;
 
 public interface LoginService {
-  Usuario authenticate(String nombre, String contrasenia);
-  String generateAccessToken(Usuario usuario);
-  String generateRefreshToken(String nombre);
-  String generateAccessTokenByName(String nombre);
+  AuthResponse authenticate(LoginRequest request);
+  AuthResponse refresh(RefreshRequest request);
 }
