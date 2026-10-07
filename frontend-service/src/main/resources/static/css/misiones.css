@@ -1,0 +1,292 @@
+.misiones-header {
+    margin-top: var(--space-5);
+    margin-bottom: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+    .misiones-header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+}
+
+.misiones-header-text h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: var(--space-1);
+}
+
+.misiones-header-text p {
+    color: var(--text-secondary);
+    max-width: 600px;
+}
+
+/* Identificador de Categoría de Donante */
+.donor-category-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    background: linear-gradient(135deg, rgba(82, 155, 218, 0.1), rgba(11, 15, 25, 0.5));
+    border: 1px solid var(--brand-blue);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-xl);
+}
+
+.donor-category-badge span {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--brand-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Tarjetas de Misiones */
+.missions-grid {
+    margin-bottom: var(--space-8);
+}
+
+/* Vitrina de Insignias */
+.badges-grid {
+    margin-bottom: var(--space-8);
+}
+
+.badge-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--bg-elevated);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.badge-card-image {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    border: 3px solid var(--brand-yellow);
+    margin-bottom: var(--space-2);
+}
+
+.badge-card h3 {
+    font-size: 1rem;
+}
+
+.badge-card p {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+.badge-card.locked .badge-card-image {
+    border-color: var(--bg-elevated);
+    filter: grayscale(100%);
+    opacity: 0.5;
+}
+
+.badge-card.locked h3 {
+    color: var(--text-secondary);
+}
+
+.mission-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--bg-surface);
+    border: 1px solid var(--bg-elevated);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mission-card:not(.locked):hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.mission-img {
+    height: 180px;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+/* Gradiente para fundir la imagen con el fondo oscuro de la tarjeta */
+.mission-img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 30%, var(--bg-surface) 100%);
+}
+
+.mission-tag {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    z-index: 2;
+    background: var(--brand-blue);
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+
+.mission-tag.reward {
+    background: var(--brand-yellow);
+    color: var(--bg-base);
+}
+
+.mission-content {
+    padding: 0 var(--space-4) var(--space-4);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    position: relative;
+    z-index: 2;
+}
+
+.mission-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: var(--space-2);
+    color: var(--text-primary);
+}
+
+.mission-desc {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin-bottom: var(--space-4);
+    flex: 1;
+}
+
+/* Alertas específicas de la misión (ej. perder racha) */
+.mission-warning {
+    font-size: 0.75rem;
+    color: var(--color-warning);
+    margin-bottom: var(--space-3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(248, 181, 37, 0.1);
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.mission-progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: var(--space-2);
+}
+
+.mission-progress-info .progress-percent {
+    color: var(--brand-blue);
+}
+
+.mission-card.locked {
+    opacity: 0.6;
+    filter: grayscale(80%);
+}
+
+.mission-card.locked .mission-tag {
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+}
+
+.mission-card.completed .mission-progress-info .progress-percent {
+    color: var(--color-success);
+}
+
+.mission-card.completed .progress-bar {
+    background: var(--color-success);
+    box-shadow: 0 0 16px rgba(95, 182, 92, 0.4);
+}
+
+.mission-action {
+    margin-top: var(--space-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Tarjetas de Ranking Mensual */
+.ranking-section {
+    margin-bottom: var(--space-8);
+}
+
+.ranking-card {
+    background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-base) 100%);
+    border: 1px solid var(--bg-elevated);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    text-align: center;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ranking-card.top-1 {
+    border-color: rgba(248, 181, 37, 0.4);
+    box-shadow: 0 0 30px rgba(248, 181, 37, 0.05);
+}
+
+.ranking-medal {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+    position: absolute;
+    top: -24px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+
+.medal-gold { background: var(--brand-yellow); color: var(--bg-base); }
+.medal-silver { background: #E5E7EB; color: var(--bg-base); }
+.medal-bronze { background: #D97706; color: var(--text-primary); }
+
+.ranking-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    margin: var(--space-3) 0;
+    border: 3px solid var(--bg-elevated);
+    object-fit: cover;
+}
+
+.ranking-card.top-1 .ranking-avatar {
+    border-color: var(--brand-yellow);
+}
+
+.ranking-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.ranking-score {
+    color: var(--brand-blue);
+    font-weight: 800;
+    font-size: 1.25rem;
+    margin-top: var(--space-1);
+}

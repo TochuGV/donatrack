@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DonaTrack - Registrar Donante</title>
+  <link rel="stylesheet" href="../../assets/css/reset.css">
+  <link rel="stylesheet" href="../../assets/css/global.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../../assets/css/registrar-donante.css">
+  <style>
+    .nav-links a[href="/views/admin/registrar-donante.html"] {
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--text-primary); 
+    }
+  </style>
+</head>
+<body class="theme-dark">
+
+  <!--#include fragments/layout/nav-admin.html-->
+
+  <main>
+    <div class="grid-container">
+      <div class="dashboard-header dashboard-header--row col-span-4 md-col-span-8 lg-col-span-12">
+        <div>
+          <h1>Registrar Donante</h1>
+          <p>Alta de un donante nuevo para asociarlo a la donación que está ingresando al depósito.</p>
+        </div>
+        <a href="#importar-csv" class="btn btn-outline">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          Importar en Lote
+        </a>
+      </div>
+
+      <section class="card col-span-4 md-col-span-8 lg-col-span-12" style="padding: var(--space-5); margin-bottom: var(--space-8);">
+        <form action="#" method="post" novalidate>
+          
+          <div class="form-group">
+            <label>Tipo de Donante</label>
+            <div class="type-selector-grid">
+              <input type="radio" name="tipo-donante" id="tipo-humana" class="type-selector-input" checked onchange="toggleTipoDonante()">
+              <label for="tipo-humana" class="type-selector-card">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"></path></svg>
+                <div>
+                  <strong>Persona Humana</strong>
+                </div>
+              </label>
+
+              <input type="radio" name="tipo-donante" id="tipo-juridica" class="type-selector-input" onchange="toggleTipoDonante()">
+              <label for="tipo-juridica" class="type-selector-card">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="1"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+                <div>
+                  <strong>Represento a una Organización</strong>
+                  <span>Empresa, ONG o institución</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Campos: Persona Humana -->
+          <div class="campos-humana" id="seccion-humana">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="humana-nombre">Nombre</label>
+                <input type="text" id="humana-nombre" class="form-input" placeholder="Ana">
+              </div>
+              <div class="form-group">
+                <label for="humana-apellido">Apellido</label>
+                <input type="text" id="humana-apellido" class="form-input" placeholder="Pérez">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Documento</label>
+                <div style="display: flex; gap: 8px;">
+                  <select class="filter-select" style="width: 100px; min-width: 100px;">
+                    <option>DNI</option>
+                    <option>CUIL</option>
+                    <option>CUIT</option>
+                  </select>
+                  <input type="text" class="form-input" placeholder="30.111.222" style="flex-grow: 1;">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="humana-direccion">Dirección</label>
+                <input type="text" id="humana-direccion" class="form-input" placeholder="Medrano 951, Almagro, CABA">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="humana-nacimiento">Fecha de nacimiento</label>
+                <input type="date" id="humana-nacimiento" class="form-input">
+              </div>
+              <div class="form-group">
+                <label for="humana-genero">Género</label>
+                <select id="humana-genero" class="filter-select">
+                  <option>Femenino</option>
+                  <option>Masculino</option>
+                  <option>Otro</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Medios de contacto <span style="color: var(--color-danger);">* (Obligatorio al menos 1 Email)</span></label>
+              <div id="contactos-humana-container">
+                <div class="contacto-row" style="display: flex; gap: 8px; margin-bottom: 8px;">
+                  <select class="filter-select" aria-label="Tipo de medio de contacto" style="width: 130px;">
+                    <option selected>Email</option>
+                    <option>WhatsApp</option>
+                    <option>SMS</option>
+                  </select>
+                  <input type="text" class="form-input" placeholder="Ingresar medio de contacto..." style="flex-grow: 1;" required>
+                  <button type="button" class="btn btn-outline" style="padding: 0 12px;" onclick="quitarFila(this)">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  </button>
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline" style="width: 100%; min-height: 40px; border: 2px dashed var(--bg-elevated); color: var(--text-secondary); justify-content: center;" onclick="agregarContacto('contactos-humana-container')">
+                + Agregar otro medio de contacto
+              </button>
+            </div>
+          </div>
+
+          <!-- Campos: Persona Jurídica -->
+          <div class="campos-juridica" id="seccion-juridica" style="display: none;">
+            <div class="form-group">
+              <label for="juridica-razon-social">Razón Social</label>
+              <input type="text" id="juridica-razon-social" class="form-input" placeholder="Supermercado Don José S.A.">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="juridica-tipo">Tipo</label>
+                <select id="juridica-tipo" class="filter-select">
+                  <option>Empresa</option>
+                  <option>Gubernamental</option>
+                  <option>ONG</option>
+                  <option>Institución</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="juridica-rubro">Rubro</label>
+                <input type="text" id="juridica-rubro" class="form-input" placeholder="Supermercado / Retail">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Medios de contacto de la organización</label>
+              <div id="contactos-juridica-container">
+                <div class="contacto-row" style="display: flex; gap: 8px; margin-bottom: 8px;">
+                  <select class="filter-select" aria-label="Tipo de medio de contacto" style="width: 130px;">
+                    <option>Email</option>
+                    <option>Teléfono</option>
+                    <option>WhatsApp</option>
+                  </select>
+                  <input type="text" class="form-input" placeholder="Ingresar medio de contacto..." style="flex-grow: 1;">
+                  <button type="button" class="btn btn-outline" style="padding: 0 12px;" onclick="quitarFila(this)">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  </button>
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline" style="width: 100%; min-height: 40px; border: 2px dashed var(--bg-elevated); color: var(--text-secondary); justify-content: center;" onclick="agregarContacto('contactos-juridica-container')">
+                + Agregar otro medio de contacto
+              </button>
+            </div>
+
+            <div class="form-section-title" style="margin-top: 32px; border-top: 1px solid var(--bg-elevated); padding-top: 24px;">
+              <h2>Representantes</h2>
+            </div>
+            
+            <div id="representantes-container">
+              <div class="card rep-block" id="rep-1" style="padding: 16px; margin-bottom: 16px; border-left: 4px solid var(--brand-blue); background: var(--bg-base);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                  <h3 style="margin: 0; font-size: 1rem;">Representante #<span class="rep-number">1</span></h3>
+                  <button type="button" class="btn btn-outline" style="min-height: 32px; padding: 0 12px; font-size: 0.8rem; display: none;" onclick="quitarRep(this)">Quitar</button>
+                </div>
+                <div class="form-row">
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Nombre y apellido</label>
+                    <input type="text" class="form-input" placeholder="Nombre completo">
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>Medio de contacto</label>
+                    <div style="display: flex; gap: 8px;">
+                      <select class="filter-select" style="width: 110px;">
+                        <option>Email</option>
+                        <option>Teléfono</option>
+                      </select>
+                      <input type="text" class="form-input" placeholder="Valor" style="flex-grow: 1;">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-outline" style="width: 100%; min-height: 56px; border: 2px dashed var(--bg-elevated); justify-content: center; color: var(--text-secondary);" onclick="agregarRepresentante()">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Agregar otro representante
+            </button>
+          </div>
+
+          <label class="checkbox-inline" style="margin-top: 32px; margin-bottom: var(--space-4);">
+            <input type="checkbox">
+            El donante aceptó los términos y condiciones en persona.
+          </label>
+
+          <div class="info-banner" style="margin-bottom: var(--space-4);">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            <span>Al guardar, se enviará automáticamente un correo de bienvenida al donante.</span>
+          </div>
+
+          <div class="form-card-footer">
+            <button type="button" class="btn btn-outline">Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-glow">Registrar Donante</button>
+          </div>
+
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal: Importar Donantes en Lote (CSV) -->
+  <div class="modal" id="importar-csv">
+    <div class="modal-card">
+      <a href="#" class="modal-close" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </a>
+      <div class="modal-body">
+        <h2>Importar Donantes en Lote</h2>
+        <p class="modal-subtitle">Subí un archivo CSV con las columnas: nombre, apellido, email, dni, teléfono.</p>
+        
+        <label class="upload-dropzone" for="csv-file" style="margin-top: var(--space-4);">
+          <span class="upload-icon">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          </span>
+          <strong>Arrastrá tu archivo aquí o hacé clic para seleccionarlo</strong>
+          <span>Formato CSV - Máximo 20.000 filas por archivo</span>
+          <input type="file" id="csv-file" name="csv" accept=".csv">
+        </label>
+        
+        <p class="form-hint" style="text-align: center; margin-top: var(--space-3); margin-bottom: var(--space-4);">
+          ¿No tenés el archivo listo? <a href="#" style="color: var(--brand-blue); font-weight: 600;">Descargá nuestra plantilla</a>.
+        </p>
+
+        <div class="form-card-footer">
+          <a href="#" class="btn btn-outline">Cancelar</a>
+          <a href="#" class="btn btn-primary btn-glow">Subir Archivo</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Mostrar/ocultar sección según tipo de donante
+    function toggleTipoDonante() {
+      const isHumana = document.getElementById('tipo-humana').checked;
+      document.getElementById('seccion-humana').style.display = isHumana ? 'block' : 'none';
+      document.getElementById('seccion-juridica').style.display = isHumana ? 'none' : 'block';
+    }
+
+    // Agregar y quitar medios de contacto
+    function agregarContacto(containerId) {
+      const container = document.getElementById(containerId);
+      const firstRow = container.querySelector('.contacto-row');
+      const clone = firstRow.cloneNode(true);
+      clone.querySelector('input').value = '';
+      container.appendChild(clone);
+    }
+
+    function quitarFila(button) {
+      const row = button.closest('.contacto-row');
+      const container = row.parentElement;
+      if (container.querySelectorAll('.contacto-row').length > 1) {
+        row.remove();
+      }
+    }
+
+    // Agregar y quitar representantes
+    let repCount = 1;
+    function agregarRepresentante() {
+      const container = document.getElementById('representantes-container');
+      const original = document.getElementById('rep-1');
+      const clone = original.cloneNode(true);
+      
+      repCount++;
+      clone.id = 'rep-' + repCount;
+      clone.querySelector('.rep-number').innerText = repCount;
+      clone.querySelector('button').style.display = 'inline-flex'; // Mostrar botón quitar
+      
+      clone.querySelectorAll('input').forEach(input => input.value = '');
+      container.appendChild(clone);
+    }
+
+    function quitarRep(button) {
+      button.closest('.rep-block').remove();
+      // Renumerar
+      const blocks = document.querySelectorAll('.rep-block');
+      blocks.forEach((block, index) => {
+        block.querySelector('.rep-number').innerText = index + 1;
+      });
+      repCount = blocks.length;
+    }
+  </script>
+</body>
+</html>

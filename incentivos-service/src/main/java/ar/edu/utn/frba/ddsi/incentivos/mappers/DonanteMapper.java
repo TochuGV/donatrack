@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.InsigniaObtenida;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
 import org.springframework.stereotype.Component;
 import java.util.List;
@@ -51,15 +52,22 @@ public class DonanteMapper {
 
   public MetricasDonanteResponse toMetricasResponse(Donante donante) {
     List<MisionCompletadaResponse> misionesCompletadasDTO = donante.obtenerMisionesCompletadas().stream().map(this::toResponse).toList();
+    Mision mision =  donante.getProgresoActual().getMisionAsociada();
+    Mision misionSig = donante.getCategoriaActual().obtenerSiguienteMision(mision);
     MisionEnProgresoDTO misionActual = new MisionEnProgresoDTO(
-        donante.getProgresoActual().getMisionAsociada().getTipo().toString(),
+        mision.getTipo().toString(),
+        mision.getCantidadObjetivo(),
         donante.getProgresoActual().obtenerPorcentajeProgreso());
-
+    MisionEnProgresoDTO misionSiguiente = misionSig != null ? new MisionEnProgresoDTO(
+        misionSig.getTipo().toString(),
+        misionSig.getCantidadObjetivo(),
+        null): null;
     return new MetricasDonanteResponse(
         donante.getId(),
         donante.getNombre(),
         donante.getCategoriaActual().getNombre(),
         misionActual,
+        misionSiguiente,
         misionesCompletadasDTO
     );
   }

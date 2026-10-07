@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import org.springframework.web.util.UriComponentsBuilder;
 
 
 @Service
@@ -19,8 +20,9 @@ public class EntidadBeneficiariaService {
   @Value("${donaciones.service.url}/entidades-beneficiarias")
   private String backendUrl;
 
-  public List<EntidadBeneficiariaResponse> findAll() {
-    return webApiCallerService.getList(backendUrl, EntidadBeneficiariaResponse.class);
+  public List<EntidadBeneficiariaResponse> findAll(String razonSocial) {
+    String url = UriComponentsBuilder.fromUriString(backendUrl).queryParam("razonSocial", razonSocial).build().toUriString();
+    return webApiCallerService.getList(url, EntidadBeneficiariaResponse.class);
   }
 
   public EntidadBeneficiariaResponse findById(Long id) {

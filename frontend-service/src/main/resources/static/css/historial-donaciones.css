@@ -1,0 +1,45 @@
+/*==================================
+   ADMIN - HISTORIAL DE DONACIONES
+===================================*/
+
+.donacion-desc-title {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.donacion-desc-sub {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+/* Cantidad + unidad de medida juntas en una sola columna */
+.cantidad-valor {
+  font-weight: 700;
+}
+
+.cantidad-unidad {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+/* Footer del modal de edición (Cancelar / Guardar Cambios) */
+.form-card-footer {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--bg-elevated);
+}
+
+@media (min-width: 600px) {
+  .form-card-footer {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

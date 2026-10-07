@@ -1,0 +1,30 @@
+/*==================================
+   ADMIN - RANKINGS Y REPORTES
+===================================*/
+
+.ranking-position {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.ranking-position svg {
+  flex-shrink: 0;
+}
+
+.ranking-position--gold svg {
+  color: #f8b525;
+}
+
+.ranking-position--silver svg {
+  color: #c9d3dc;
+}
+
+.ranking-position--bronze svg {
+  color: #cd7f32;
+}
+
+.filters-bar .switch-toggle {
+  min-height: 48px;
+}

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DonaTrack - Misiones y Progreso</title>
+
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/misiones.css}">
+
+  <style>
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      padding: 0.75rem 1rem;
+      color: #111;
+      background: #fff;
+      transform: translateY(-150%);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .nav-links a[href="/donantes/misiones"] {
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--text-primary);
+    }
+
+    .mission-card.active-mission {
+      transform: scale(1.02);
+      z-index: 10;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 0 2px var(--brand-blue);
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mission-card.active-mission:hover {
+      transform: scale(1.02) translateY(-4px);
+    }
+
+    /* Nuevo estilo para la misión siguiente (filtro grisáceo) */
+    .mission-card.upcoming-mission {
+      filter: grayscale(100%);
+      opacity: 0.6;
+      pointer-events: none;
+      box-shadow: none;
+    }
+
+    @media (max-width: 1024px) {
+      .mission-card.active-mission {
+        transform: none;
+      }
+      .mission-card.active-mission:hover {
+        transform: translateY(-4px);
+      }
+    }
+  </style>
+</head>
+<body class="theme-dark">
+
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+<div th:replace="~{layout/nav-donante :: header}"></div>
+
+<main id="contenido-principal" tabindex="-1">
+  <div class="grid-container">
+
+    <!-- Cabecera -->
+    <div class="misiones-header col-span-4 md-col-span-8 lg-col-span-12" style="align-items: center; display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4);">
+      <div class="misiones-header-text">
+        <h1 th:text="|Hola, ${metricas.nombre}!|">Misiones Disponibles</h1>
+        <p>Completá objetivos en orden para subir de categoría, desbloquear insignias y aumentar tu impacto solidario.</p>
+      </div>
+      <div class="donor-category-badge" style="padding: 12px 24px; font-size: 1.1rem; border: 1px solid var(--brand-blue); background: rgba(82, 155, 218, 0.1); border-radius: 8px;">
+        <span style="color: var(--text-secondary); font-weight: normal; margin-right: 8px;">Categoría actual:</span>
+        <strong th:text="${metricas.categoria}">Colaborador</strong>
+      </div>
+    </div>
+
+    <!-- Sección de Misiones (Actual y Siguiente) -->
+    <section class="missions-grid subgrid col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-4);">
+
+      <!-- Estado Vacío (Si el usuario ya completó todas las misiones) -->
+      <div th:if="${metricas.misionActual == null}" class="col-span-4 md-col-span-8 lg-col-span-12 text-center" style="padding: var(--space-6); background: var(--bg-elevated); border-radius: var(--radius-lg);">
+        <h2 style="color: var(--color-success);">¡Felicitaciones!</h2>
+        <p style="color: var(--text-secondary);">Has completado todas las misiones disponibles en DonaTrack.</p>
+      </div>
+
+      <!-- Tarjeta de Misión Activa -->
+      <article th:if="${metricas.misionActual != null}"
+               class="mission-card active-mission col-span-4 md-col-span-4 lg-col-span-6">
+        <div class="mission-img" style="background-image: url('https://images.unsplash.com/photo-1532629345422-7515f3d16bb0?auto=format&fit=crop&q=80&w=600');">
+          <span class="mission-tag reward">Misión en Progreso</span>
+        </div>
+        <div class="mission-content">
+          <h2 class="mission-title" th:text="${metricas.misionActual.tipo}">Nombre de Misión</h2>
+          <p class="mission-desc">Continuá realizando aportes solidarios para completar esta misión y acercarte al siguiente nivel.</p>
+
+          <div class="mission-progress-info" style="margin-top: auto;">
+            <span th:text="|Objetivo: ${metricas.misionActual.cantidadObjetivo} |">Objetivo: 0 </span>
+            <span class="progress-percent" th:text="${#numbers.formatDecimal(metricas.misionActual.progreso, 1, 0)} + '%'">0%</span>
+          </div>
+
+          <div class="progress-track mission-progress-track">
+            <div class="progress-bar mission-progress-fill"
+                 th:style="'width: ' + ${metricas.misionActual.progreso} + '%;'"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tarjeta de Misión Siguiente (Solo se muestra si no es nula) -->
+      <article th:if="${metricas.misionSiguiente != null}"
+               class="mission-card upcoming-mission col-span-4 md-col-span-4 lg-col-span-6">
+        <div class="mission-img" style="background-image: url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&q=80&w=600');">
+          <span class="mission-tag" style="background: var(--bg-elevated); color: var(--text-primary);">Misión Bloqueada</span>
+        </div>
+        <div class="mission-content">
+          <h2 class="mission-title" th:text="${metricas.misionSiguiente.tipo}">Próxima Misión</h2>
+          <p class="mission-desc">Completá tu misión actual para desbloquear este próximo desafío en tu camino solidario.</p>
+
+          <div class="mission-progress-info" style="margin-top: auto;">
+            <span th:text="|Objetivo: ${metricas.misionSiguiente.cantidadObjetivo} |">Objetivo: 0 </span>
+            <span class="progress-percent">0%</span>
+          </div>
+
+          <div class="progress-track mission-progress-track">
+            <!-- Progreso estático en 0% para la misión bloqueada -->
+            <div class="progress-bar mission-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- Vitrina de Insignias (Solo obtenidas) -->
+    <div class="section-header col-span-4 md-col-span-8 lg-col-span-12" id="vitrina-insignias" style="margin-top: var(--space-8);">
+      <h2>Mis Insignias</h2>
+      <p>Reconocimientos desbloqueados al completar misiones. Seguí donando para completar la colección.</p>
+    </div>
+
+    <!-- Mensaje si no tiene insignias -->
+    <div th:if="${metricas.misionesCompletadas == null or metricas.misionesCompletadas.isEmpty()}"
+         class="col-span-4 md-col-span-8 lg-col-span-12">
+      <p class="empty-state" style="padding: var(--space-4); text-align: center; color: var(--text-secondary);">
+        Aún no has desbloqueado ninguna insignia. ¡Completá tu primera misión para obtenerla!
+      </p>
+    </div>
+
+    <!-- Grilla iterando misiones completadas -->
+    <section th:if="${metricas.misionesCompletadas != null and !metricas.misionesCompletadas.isEmpty()}"
+             class="badges-grid subgrid col-span-4 md-col-span-8 lg-col-span-12">
+
+      <article class="badge-card col-span-2 md-col-span-4 lg-col-span-3"
+               th:each="mision : ${metricas.misionesCompletadas}">
+        <div class="badge-card-image" style="background-image: url('https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=400');"></div>
+        <h3 th:text="${mision.tipo}">Tipo de Misión</h3>
+        <p th:text="|Objetivo cumplido: ${mision.cantidadObjetivo} |">Objetivo cumplido.</p>
+        <span class="badge badge-success"
+              th:text="'Obtenida el ' + ${#temporals.format(mision.fechaCompletada, 'dd/MM/yyyy')}">
+            Obtenida el 00/00/0000
+        </span>
+      </article>
+
+    </section>
+
+  </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,179 @@
+/* Estilos específicos de la pantalla de login, basados en las variables de marca (global.css) */
+
+html, body { height: 100%; }
+
+.login-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.login-topbar {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--bg-elevated);
+}
+
+.login-topbar .logo {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.login-topbar .logo img { flex-shrink: 0; }
+
+.login-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 900px) {
+  .login-body {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+
+.login-visual {
+  display: none;
+  position: relative;
+  min-height: 320px;
+  background-size: cover;
+  background-position: center;
+  background-image:
+    linear-gradient(to top, rgba(11, 15, 25, 0.85) 0%, rgba(11, 15, 25, 0.15) 55%),
+    url('../images/cards/comedor.jpeg');
+}
+
+@media (min-width: 900px) {
+  .login-visual { display: block; }
+}
+
+.login-form-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5) var(--space-4);
+  background:
+    radial-gradient(circle at top right, rgba(255, 44, 106, 0.08) 0%, transparent 50%),
+    var(--bg-base);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--bg-elevated);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+}
+
+.login-card h1 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: var(--space-2);
+}
+
+.login-card > p {
+  color: var(--text-secondary);
+  margin-bottom: var(--space-5);
+}
+
+.form-group {
+  margin-bottom: var(--space-4);
+}
+
+.form-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--space-2);
+}
+
+.form-label-row label { margin-bottom: 0; }
+
+.link-forgot {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--brand-blue);
+}
+
+.link-forgot:hover { text-decoration: underline; }
+
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--bg-elevated);
+  border-radius: var(--radius-md);
+  transition: border-color 0.2s ease;
+}
+
+.input-wrapper:focus-within {
+  border-color: var(--brand-blue);
+}
+
+.input-wrapper svg {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.input-wrapper input {
+  flex: 1;
+  min-height: 46px;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.input-wrapper input::placeholder {
+  color: var(--text-muted);
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.checkbox-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: var(--brand-pink);
+  border: 1px solid var(--bg-elevated);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-block {
+  width: 100%;
+  gap: var(--space-2);
+}
+
+.btn-login {
+  background-color: var(--brand-pink);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(255, 44, 106, 0.25);
+}
+
+.btn-login:hover {
+  box-shadow: 0 0 30px rgba(255, 44, 106, 0.45);
+  transform: translateY(-2px);
+}
