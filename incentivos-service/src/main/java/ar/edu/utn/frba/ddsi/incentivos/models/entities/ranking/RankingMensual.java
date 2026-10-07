@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking;
 
+import ar.edu.utn.frba.ddsi.incentivos.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -41,5 +43,17 @@ public class RankingMensual {
 
   public List<PosicionRanking> obtenerPosiciones() {
     return Collections.unmodifiableList(this.posiciones);
+  }
+
+  public PosicionRanking obtenerPosicionPorId(Long id, TipoDonante tipoDonante) {
+    return this.posiciones.stream().filter(p -> p.getId().equals(id) && tipoDonante.equals(p.getDonante().getTipoDonante())).findFirst().
+        orElseThrow(() -> new ResourceNotFoundException("El Donante no se encuentra en el Ranking"));
+  }
+
+  public Integer cantidadDonantesActivos(){
+    return this.posiciones.size();
+  }
+  public Integer cantidadMisionesCompletadas(){
+    return this.posiciones.stream().map(PosicionRanking::getCantidadMisionesCompletadas).reduce(0, Integer::sum);
   }
 }

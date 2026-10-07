@@ -5,6 +5,8 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 public record PosicionRankingDTO(
     Long idDonante,
     TipoDonante tipoDonante,
+    String nombre,
+    String categoria,
     Integer cantidadMisionesCompletadas,
     Integer posicion
 ) {}

@@ -6,11 +6,15 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.PosicionRanking;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.*;
 
 import ar.edu.utn.frba.ddsi.incentivos.presets.SistemaIncentivos;
 import ar.edu.utn.frba.ddsi.incentivos.services.impl.DonacionServiceImpl;
 import ch.qos.logback.classic.Logger;
+import java.time.LocalDate;
+import lombok.AllArgsConstructor;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -31,15 +35,17 @@ public class IncentivosSeeder implements ApplicationRunner {
   private final ReglaRepository reglaRepository;
   private final InsigniaRepository insigniaRepository;
   private final SistemaIncentivos sistemaIncentivos;
+  private final RankingRepository rankingRepository;
   private static final Logger log = (Logger) LoggerFactory.getLogger(IncentivosSeeder.class);
 
-  public IncentivosSeeder(DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, MisionRepository misionRepository, ReglaRepository reglaRepository, InsigniaRepository insigniaRepository, SistemaIncentivos sistemaIncentivos) {
+  public IncentivosSeeder(DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, MisionRepository misionRepository, ReglaRepository reglaRepository, InsigniaRepository insigniaRepository, SistemaIncentivos sistemaIncentivos, RankingRepository rankingRepository) {
     this.donanteRepository = donanteRepository;
     this.categoriaRepository = categoriaRepository;
     this.misionRepository = misionRepository;
     this.reglaRepository = reglaRepository;
     this.insigniaRepository = insigniaRepository;
     this.sistemaIncentivos = sistemaIncentivos;
+    this.rankingRepository = rankingRepository;
   }
 
   @Override
@@ -74,5 +80,16 @@ public class IncentivosSeeder implements ApplicationRunner {
     this.donanteRepository.save(donanteNuevo);
 
     log.info("Seeder Incentivos: Donante inicializado y sincronizado con ID 1 (JuanPerez).");
+
+    LocalDate fechaRanking = LocalDate.now().minusMonths(1).withDayOfMonth(5);
+    RankingMensual rankingMensual = new RankingMensual(fechaRanking);
+
+    PosicionRanking posicionJuan = new PosicionRanking(donanteNuevo, 5, 1, rankingMensual);
+    rankingMensual.agregarPosicion(posicionJuan);
+
+    this.rankingRepository.save(rankingMensual);
+
+    log.info("Seeder Incentivos: Ranking mensual del 5 de Septiembre creado con éxito.");
   }
+  
 }
