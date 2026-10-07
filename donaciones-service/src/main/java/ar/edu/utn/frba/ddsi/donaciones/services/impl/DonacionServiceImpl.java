@@ -1,12 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conEntidad;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conEstadoActual;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conIdDonante;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conNecesidad;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conSubcategoria;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaDesde;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaHasta;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.*;
 
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
@@ -59,6 +53,7 @@ public class DonacionServiceImpl implements DonacionService {
 
     Specification<DonacionSegmentada> spec = Specification
       .where(conIdDonante(idDonante, tipoDonante))
+      .and(conCategoria(filtros.getIdCategoria()))
       .and(conSubcategoria(filtros.getIdSubcategoria()))
       .and(conNecesidad(filtros.getIdNecesidad()))
       .and(conEntidad(filtros.getIdEntidad()))

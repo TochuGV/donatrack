@@ -31,6 +31,7 @@ public class DonacionService{
     if (filtros.idDonanteHumano() != null) builder.queryParam("idDonanteHumano", filtros.idDonanteHumano());
     if (filtros.idDonanteJuridico() != null) builder.queryParam("idDonanteJuridico", filtros.idDonanteJuridico());
     if (filtros.estadoDonacion() != null && !filtros.estadoDonacion().isEmpty()) builder.queryParam("estadoDonacion", filtros.estadoDonacion());
+    if (filtros.idCategoria() != null) builder.queryParam("idCategoria", filtros.idCategoria());
     if (filtros.idSubcategoria() != null) builder.queryParam("idSubcategoria", filtros.idSubcategoria());
     if (filtros.idNecesidad() != null) builder.queryParam("idNecesidad", filtros.idNecesidad());
     if (filtros.idEntidad() != null) builder.queryParam("idEntidad", filtros.idEntidad());

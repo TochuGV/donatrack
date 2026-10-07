@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
 @RequiredArgsConstructor
@@ -62,7 +63,8 @@ public class EntidadBeneficiariaDashboardController {
         ? estadoDonacion
         : null;
     List<DonacionResponse> donaciones = donacionService.findAllFiltered(new FiltrosDonacionDTO(
-        null, null, estadoSeleccionado, subcategoriaValida ? subcategoriaSeleccionada : null,
+        null, null, estadoSeleccionado, categoriaSeleccionada,
+        subcategoriaValida ? subcategoriaSeleccionada : null,
         null, null, null, null));
     List<EntregaVista> entregas;
     String errorEntregas = null;
@@ -82,6 +84,12 @@ public class EntidadBeneficiariaDashboardController {
     model.addAttribute("entregas", entregas);
     model.addAttribute("errorEntregas", errorEntregas);
     return VISTA_DASHBOARD;
+  }
+
+  @GetMapping("/entidades-beneficiarias/subcategorias")
+  @ResponseBody
+  List<SubcategoriaResponse> obtenerSubcategorias(@RequestParam Long categoriaId) {
+    return subcategoriaService.findAllByCategoriaId(categoriaId);
   }
 
   @PostMapping("/entidades-beneficiarias/entregas/{id}/entregada")
