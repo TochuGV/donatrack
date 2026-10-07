@@ -3,12 +3,13 @@ package ar.edu.utn.frba.ddsi.autenticacion.services.impl;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.AuthResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.LoginRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.RefreshRequest;
-import ar.edu.utn.frba.ddsi.autenticacion.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UnauthorizedException;
 import ar.edu.utn.frba.ddsi.autenticacion.models.entities.Usuario;
 import ar.edu.utn.frba.ddsi.autenticacion.models.repositories.UsuarioRepository;
 import ar.edu.utn.frba.ddsi.autenticacion.services.LoginService;
 import ar.edu.utn.frba.ddsi.autenticacion.utils.JwtUtil;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -36,16 +37,26 @@ public class LoginServiceImpl implements LoginService {
 
   @Override
   public AuthResponse refresh(RefreshRequest request) {
-    String nombre = this.jwtUtil.validateToken(request.refreshToken());
-    Usuario usuario = this.usuarioRepository.findByNombre(nombre)
-      .orElseThrow(() -> new ResourceNotFoundException("No se encontró a un usuario con nombre: " + nombre));
+    Claims claims = this.parseRefreshToken(request.refreshToken());
+
+    Usuario usuario = this.usuarioRepository.findByNombre(claims.getSubject())
+      .orElseThrow(() -> new UnauthorizedException("Refresh token inválido"));
 
     String accessToken = this.jwtUtil.generateAccessToken(usuario);
     return new AuthResponse(accessToken, request.refreshToken());
   }
 
-  private Usuario buscarPorNombre(String nombre) {
-    return this.usuarioRepository.findByNombre(nombre)
-      .orElseThrow(() -> new ResourceNotFoundException("No se encontró a un usuario con nombre: " + nombre));
+  private Claims parseRefreshToken(String token) {
+    Claims claims;
+    try {
+      claims = this.jwtUtil.parseClaims(token);
+    } catch (JwtException | IllegalArgumentException e) {
+      throw new UnauthorizedException("Refresh Token inválido o vencido");
+    }
+
+    if (!JwtUtil.TYPE_REFRESH.equals(claims.get(JwtUtil.CLAIM_TYPE))) {
+      throw new UnauthorizedException("El token provisto no es un refresh token");
+    }
+    return claims;
   }
 }

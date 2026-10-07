@@ -1140,6 +1140,59 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Iniciar sesión",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"admin123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{autenticacionUrl}}/auth",
+              "host": [
+                "{{autenticacionUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"refreshToken\": \"\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{autenticacionUrl}}/auth/refresh",
+              "host": [
+                "{{autenticacionUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     }
@@ -1171,27 +1224,23 @@
   "variable": [
     {
       "key": "donacionesUrl",
-      "value": ""
+      "value": "http://localhost:8080"
     },
     {
       "key": "notificacionesUrl",
-      "value": ""
+      "value": "http://localhost:8081"
     },
     {
       "key": "incentivosUrl",
-      "value": ""
+      "value": "http://localhost:8082"
     },
     {
       "key": "logisticaUrl",
-      "value": ""
+      "value": "http://localhost:8083"
     },
     {
       "key": "autenticacionUrl",
-      "value": ""
-    },
-    {
-      "key": "frontendUrl",
-      "value": ""
+      "value": "http://localhost:8084"
     }
   ]
 }
