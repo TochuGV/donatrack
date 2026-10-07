@@ -26,7 +26,7 @@ public class Ruta {
   private List<Parada> paradas = new ArrayList<>();
   private final List<RegistroEstadoRuta> historialEstadosRuta = new ArrayList<>();
   @Reference(idOnly = true)
-  private Camion camionAsociado; // TODO: No queda mejor 'camion' solo?
+  private Camion camionAsociado;
   private Medida distancia;
   private Integer duracionEnMinutos;
   private LocalDateTime tiempoInicioEstimado;

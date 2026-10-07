@@ -15,16 +15,27 @@ public class Donacion {
   private Long id;
   private Contacto donante;
   private Contacto entidadBeneficiaria;
+  @Setter
+  private Long idDonanteHumano;
+  @Setter
+  private Long idDonanteJuridico;
+  private Long idEntidad;
   private Medida peso;
   private Medida volumen;
   @Setter
   private Foto foto;
 
-  public Donacion(Long id, Contacto donante, Contacto entidadBeneficiaria, Medida peso, Medida volumen) {
+  public Donacion(Long id, Contacto contactoDonante, Contacto contactoEntidadBeneficiaria,
+                  Long idEntidad, Medida peso, Medida volumen) {
     this.id = id;
-    this.donante = donante;
-    this.entidadBeneficiaria = entidadBeneficiaria;
+    this.donante = contactoDonante;
+    this.entidadBeneficiaria = contactoEntidadBeneficiaria;
+    this.idDonanteHumano = null;
+    this.idDonanteJuridico = null;
+    this.idEntidad = idEntidad;
     this.peso = peso;
     this.volumen = volumen;
   }
+
+
 }

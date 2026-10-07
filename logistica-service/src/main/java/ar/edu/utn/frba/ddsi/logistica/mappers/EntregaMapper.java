@@ -115,14 +115,23 @@ public class EntregaMapper {
   }
 
   public Map<Ubicacion, Donacion> toEntityUbicacionDonacion(DonacionEntregaDTO entrega) {
+    Donacion donacion = new Donacion(entrega.donacionId()
+      , this.toEntity(entrega.contactoDonante())
+      , this.toEntity(entrega.contactoEntidad())
+      , entrega.idEntidad()
+      , new Medida(entrega.peso(), Unidad.KILOGRAMOS),
+      new Medida(entrega.volumen(), Unidad.METROS_CUBICOS)
+    );
+
+    if (entrega.idDonanteHumano() != null) {
+      donacion.setIdDonanteHumano(entrega.idDonanteHumano());
+    } else {
+      donacion.setIdDonanteJuridico(entrega.idDonanteJuridico());
+    }
+
     return Map.of(
         this.toEntity(entrega.ubicacion()),
-        new Donacion(entrega.donacionId()
-            , this.toEntity(entrega.contactoDonante())
-            , this.toEntity(entrega.contactoEntidad())
-            , new Medida(entrega.peso(), Unidad.KILOGRAMOS),
-              new Medida(entrega.volumen(), Unidad.METROS_CUBICOS)
-        )
+        donacion
     );
   }
 

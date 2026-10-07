@@ -8,11 +8,13 @@ import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.logistica.events.LogisticaEventPublisher;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.EntregaMapper;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.dashboard.Viaje;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Unidad;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Parada;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Direccion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
@@ -24,10 +26,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Stream;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -89,8 +89,10 @@ public class EntregaServiceImpl implements EntregaService {
   }
 
   @Override
-  public List<EntregaResponse> getAll() {
-    return this.repository.findAll().stream().map(this.mapper::toResponse).toList();
+  public List<EntregaResponse> getAll(Long entidadId) {
+    return this.repository.findAll().stream()
+      .filter(entrega -> entidadId == null || this.coincideId(entrega, entidadId))
+      .map(this.mapper::toResponse).toList();
   }
 
   @Override
@@ -125,6 +127,14 @@ public class EntregaServiceImpl implements EntregaService {
     entrega.cambiarEstado(nuevoEstado, motivo);
     return this.repository.save(entrega);
   }
+
+  private boolean coincideId(Entrega entrega, Long entidadId) {
+    return entrega.obtenerDonaciones().stream().anyMatch(donacion ->
+      (entidadId != null && entidadId.equals(donacion.getIdEntidad()))
+    );
+  }
+
+
 
   private void actualizarEstadoDonacionesEntrega(Entrega entrega, EstadoEntrega nuevoEstado, String motivo) {
     String nuevoEstadoDonacion = this.convertirAEstadoDonacion(nuevoEstado);
