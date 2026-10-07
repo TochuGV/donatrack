@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.frontend.common.controllers;
+package ar.edu.utn.frba.ddsi.frontend.donantes;
 
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.ranking.RankingResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.services.RankingService;

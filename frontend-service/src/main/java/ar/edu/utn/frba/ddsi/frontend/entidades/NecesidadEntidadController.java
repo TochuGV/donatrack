@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.frontend.common.controllers;
+package ar.edu.utn.frba.ddsi.frontend.entidades;
 
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.NecesidadService;
