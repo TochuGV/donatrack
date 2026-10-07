@@ -5,3 +5,5 @@ public record TokenResponse(
   String refreshToken
 ) {
 }
+
+// AuthResponse es idéntico, queda únicamente ese usándose a menos que se tenga que agregar algo nuevo.
