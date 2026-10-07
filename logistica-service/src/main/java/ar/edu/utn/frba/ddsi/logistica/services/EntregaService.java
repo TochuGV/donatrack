@@ -7,7 +7,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import java.util.List;
 
 public interface EntregaService {
-  List<EntregaResponse> getAll();
+  List<EntregaResponse> getAll(Long entidadId);
   EntregaResponse getById(String id);
   List<EntregaDTO> obtenerEntregasDelDia();
   List<EntregaDTO> obtenerEntregasPendientes();
