@@ -49,7 +49,7 @@ public class PersonaHumana {
   private Documento documento;
 
   @Enumerated(EnumType.STRING)
-  @Column(name = "genero", columnDefinition = "VARCHAR(9)",nullable = false)
+  @Column(name = "genero", columnDefinition = "VARCHAR(9)", nullable = false)
   private Genero genero;
 
   @Embedded
@@ -58,7 +58,7 @@ public class PersonaHumana {
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
   @OneToMany(cascade = CascadeType.ALL)
-  @JoinColumn(name="personaHumanaId")
+  @JoinColumn(name = "personaHumanaId")
   private final List<MedioContacto> mediosContacto = new ArrayList<>();
 
   public PersonaHumana(String nombre, String apellido, LocalDate fechaNacimiento, Documento documento, Genero genero, Direccion direccion, List<MedioContacto> mediosContacto) {
