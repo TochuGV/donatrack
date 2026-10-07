@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
@@ -77,7 +78,6 @@ public class DonacionServiceImpl implements DonacionService {
   @Override
   public List<DonacionResponse> getAllById(List<Long> ids) {
     //return this.donacionRepository.findAllById(ids).stream().map(this.mapper::toResponse).toList();
-
     return this.buscarMultiplesPorId(ids).stream()
         .map(this.mapper::toResponse)
         .toList();
@@ -85,12 +85,20 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   @Transactional //Integracion con servicio externo con escritura a base de datos
-  public DonacionResponse cambiarEstadoDonacionPorId(Long id, CambioEstadoDonacionRequest request) {
-    DonacionSegmentada donacionModificada = this.actualizarEstadoDonacion(id, request.nuevoEstado(), request.motivo());
-
-    if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA)
-      this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(Collections.singletonList(donacionModificada.getId())));
-
+  public DonacionResponse updateById(Long id, DonacionUpdateRequest request) {
+    DonacionSegmentada donacionModificada;
+    if(request.nuevoEstado() != null) {
+      donacionModificada = this.actualizarEstadoDonacion(id, request.nuevoEstado(), request.motivo());
+      if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA)
+        this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(Collections.singletonList(donacionModificada.getId())));
+    } else {
+      donacionModificada = this.buscarPorId(id);
+      if (donacionModificada.estadoActual().getEstadoDonacion() != EstadoDonacion.ENTREGADA)
+        throw new BusinessException("No se puede adjuntar una foto para una donación que no fue recibida - ID : " + id);
+      Foto fotoConfirmada = new Foto(request.urlFoto(), donacionModificada.generarDescripcion());
+      donacionModificada.setFoto(fotoConfirmada);
+      donacionRepository.save(donacionModificada);
+    }
     return this.mapper.toResponse(donacionModificada);
   }
 

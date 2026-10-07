@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DonaTrack - Asignaciones</title>
+  <link rel="stylesheet" href="../../assets/css/reset.css">
+  <link rel="stylesheet" href="../../assets/css/global.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../../assets/css/asignaciones.css">
+</head>
+
+<body class="theme-dark">
+
+  <!-- Header / Nav con Menú Hamburguesa -->
+  <!--#include fragments/layout/nav-admin.html-->
+  <main>
+    <div class="grid-container">
+
+      <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
+        <h1>Asignaciones</h1>
+        <p>Revise el resultado del matchmaking diario y confirme el destino final de cada donación en depósito.</p>
+      </div>
+
+      <!-- Tabla de Donaciones Pendientes de Asignar -->
+      <section class="card table-container col-span-4 md-col-span-8 lg-col-span-12">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Donación</th>
+              <th>Categoría / Subcategoría</th>
+              <th>Cantidad</th>
+              <th>En depósito desde</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color: var(--text-secondary);">#DS-6120</td>
+              <td>Alimentos · Lácteos</td>
+              <td style="font-weight: 700;">450 Litros</td>
+              <td>01/09/2026</td>
+              <td><a href="#asignar-6120" class="btn btn-primary" style="min-height: 36px; font-size: 0.85rem;">Asignar</a></td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-secondary);">#DS-6144</td>
+              <td>Textil · Abrigo</td>
+              <td style="font-weight: 700;">60 Unidades</td>
+              <td>30/08/2026</td>
+              <td><a href="#asignar-6144" class="btn btn-primary" style="min-height: 36px; font-size: 0.85rem;">Asignar</a></td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-secondary);">#DS-6180</td>
+              <td>Educación · Útiles Escolares</td>
+              <td style="font-weight: 700;">200 Unidades</td>
+              <td>28/08/2026</td>
+              <td><a href="#asignar-6180" class="btn btn-primary" style="min-height: 36px; font-size: 0.85rem;">Asignar</a></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="pagination">
+          <span>Mostrando 3 de 22 donaciones pendientes</span>
+          <div class="pagination-controls">
+            <button class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-secondary);">Anterior</button>
+            <button class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-primary);">Siguiente</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Modal: Asignar #DS-6120 -->
+  <div class="modal" id="asignar-6120">
+    <div class="modal-card modal-card--lg">
+      <a href="#" class="modal-close" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </a>
+      <div class="modal-body">
+        <h2>Asignando: 450 Litros de Lácteos</h2>
+        <p class="modal-subtitle">Donación #DS-6120 · En depósito desde el 01/09/2026</p>
+
+        <div class="suggestion-list">
+          <article class="suggestion-card">
+            <div class="suggestion-card-top">
+              <div>
+                <strong>Comedor Escobar Sonrisas</strong>
+                <span class="suggestion-location">Escobar, Buenos Aires · 4.2 km</span>
+              </div>
+              <span class="suggestion-score">98%</span>
+            </div>
+            <div class="suggestion-card-footer">
+              <span class="badge badge-success">Coincide en ambos rankings</span>
+              <button class="btn btn-primary" style="min-height: 40px; font-size: 0.9rem;">Confirmar Asignación</button>
+            </div>
+          </article>
+
+          <article class="suggestion-card">
+            <div class="suggestion-card-top">
+              <div>
+                <strong>Hogar de Niños Esperanza</strong>
+                <span class="suggestion-location">Escobar, Buenos Aires · 6.8 km</span>
+              </div>
+              <span class="suggestion-score">85%</span>
+            </div>
+            <div class="suggestion-card-footer">
+              <span class="badge badge-info">Solo en ranking de sub-atendidos</span>
+              <button class="btn btn-primary" style="min-height: 40px; font-size: 0.9rem;">Confirmar Asignación</button>
+            </div>
+          </article>
+
+          <article class="suggestion-card">
+            <div class="suggestion-card-top">
+              <div>
+                <strong>Comedor Rayito de Sol</strong>
+                <span class="suggestion-location">Pilar, Buenos Aires · 9.5 km</span>
+              </div>
+              <span class="suggestion-score">79%</span>
+            </div>
+            <div class="suggestion-card-footer">
+              <span class="badge badge-warning">Solo en ranking semántico</span>
+              <button class="btn btn-primary" style="min-height: 40px; font-size: 0.9rem;">Confirmar Asignación</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="manual-search-section">
+          <h3>Búsqueda manual de entidades</h3>
+          <div class="input-icon-group">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="search" placeholder="Buscar entidad por nombre o ubicación...">
+          </div>
+          <ul class="entidad-search-results">
+            <li class="entidad-search-item">
+              <div>
+                <strong>Escuela Rural N°10</strong>
+                <span>Ruta 6 km 42, Exaltación de la Cruz, Buenos Aires</span>
+              </div>
+              <button type="button" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem;">Confirmar Asignación</button>
+            </li>
+            <li class="entidad-search-item">
+              <div>
+                <strong>Comedor Escobar Sonrisas</strong>
+                <span>Belgrano 350, Escobar, Buenos Aires</span>
+              </div>
+              <button type="button" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem;">Confirmar Asignación</button>
+            </li>
+            <li class="entidad-search-item">
+              <div>
+                <strong>Vida Solidaria</strong>
+                <span>Av. Centenario 815, San Isidro, Buenos Aires</span>
+              </div>
+              <button type="button" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem;">Confirmar Asignación</button>
+            </li>
+            <li class="entidad-search-item">
+              <div>
+                <strong>Hogar de Niños Esperanza</strong>
+                <span>Mitre 1220, Escobar, Buenos Aires</span>
+              </div>
+              <button type="button" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem;">Confirmar Asignación</button>
+            </li>
+            <li class="entidad-search-item">
+              <div>
+                <strong>Comedor Rayito de Sol</strong>
+                <span>San Martín 640, Pilar, Buenos Aires</span>
+              </div>
+              <button type="button" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem;">Confirmar Asignación</button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="form-card-footer">
+          <button type="button" class="btn btn-outline">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Asignar #DS-6144 -->
+  <div class="modal" id="asignar-6144">
+    <div class="modal-card modal-card--lg">
+      <a href="#" class="modal-close" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </a>
+      <div class="modal-body">
+        <h2>Asignando: 60 Unidades de Abrigo</h2>
+        <p class="modal-subtitle">Donación #DS-6144 · En depósito desde el 30/08/2026</p>
+
+        <div class="suggestion-list">
+          <article class="suggestion-card">
+            <div class="suggestion-card-top">
+              <div>
+                <strong>Vida Solidaria</strong>
+                <span class="suggestion-location">San Isidro, Buenos Aires · 3.1 km</span>
+              </div>
+              <span class="suggestion-score">94%</span>
+            </div>
+            <div class="suggestion-card-footer">
+              <span class="badge badge-success">Coincide en ambos rankings</span>
+              <button class="btn btn-primary" style="min-height: 40px; font-size: 0.9rem;">Confirmar Asignación</button>
+            </div>
+          </article>
+
+          <article class="suggestion-card">
+            <div class="suggestion-card-top">
+              <div>
+                <strong>Hogar de Niños Esperanza</strong>
+                <span class="suggestion-location">Escobar, Buenos Aires · 7.4 km</span>
+              </div>
+              <span class="suggestion-score">81%</span>
+            </div>
+            <div class="suggestion-card-footer">
+              <span class="badge badge-info">Solo en ranking de sub-atendidos</span>
+              <button class="btn btn-primary" style="min-height: 40px; font-size: 0.9rem;">Confirmar Asignación</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="manual-search-section">
+          <h3>Búsqueda manual de entidades</h3>
+          <div class="input-icon-group">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="search" placeholder="Buscar entidad por nombre o ubicación...">
+          </div>
+          <ul class="entidad-search-results">
+            <li class="entidad-search-item">
+              <div>
+                <strong>Escuela Rural N°10</strong>
+                <span>Ruta 6 km 42, Exaltación de la Cruz, Buenos Aires</span>
+              </div>
+              <button type="button" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem;">Confirmar Asignación</button>
+            </li>
+            <li class="entidad-search-item">
+              <div>
+                <strong>Comedor Escobar Sonrisas</strong>
+                <span>Belgrano 350, Escobar, Buenos Aires</span>
+              </div>
+              <button type="button" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem;">Confirmar Asignación</button>
+            </li>
+            <li class="entidad-search-item">
+              <div>
+                <strong>Vida Solidaria</strong>
+                <span>Av. Centenario 815, San Isidro, Buenos Aires</span>
+              </div>
+              <button type="button" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem;">Confirmar Asignación</button>
+            </li>
+            <li class="entidad-search-item">
+              <div>
+                <strong>Hogar de Niños Esperanza</strong>
+                <span>Mitre 1220, Escobar, Buenos Aires</span>
+              </div>
+              <button type="button" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem;">Confirmar Asignación</button>
+            </li>
+            <li class="entidad-search-item">
+              <div>
+                <strong>Comedor Rayito de Sol</strong>
+                <span>San Martín 640, Pilar, Buenos Aires</span>
+              </div>
+              <button type="button" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem;">Confirmar Asignación</button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="form-card-footer">
+          <button type="button" class="btn btn-outline">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Asignar #DS-6180 -->
+  <div class="modal" id="asignar-6180">
+    <div class="modal-card modal-card--lg">
+      <a href="#" class="modal-close" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </a>
+      <div class="modal-body">
+        <h2>Asignando: 200 Unidades de Útiles Escolares</h2>
+        <p class="modal-subtitle">Donación #DS-6180 · En depósito desde el 28/08/2026</p>
+
+        <div class="suggestion-list">
+          <article class="suggestion-card">
+            <div class="suggestion-card-top">
+              <div>
+                <strong>Escuela Rural N°10</strong>
+                <span class="suggestion-location">Escobar, Buenos Aires · 5.6 km</span>
+              </div>
+              <span class="suggestion-score">96%</span>
+            </div>
+            <div class="suggestion-card-footer">
+              <span class="badge badge-success">Coincide en ambos rankings</span>
+              <button class="btn btn-primary" style="min-height: 40px; font-size: 0.9rem;">Confirmar Asignación</button>
+            </div>
+          </article>
+
+          <article class="suggestion-card">
+            <div class="suggestion-card-top">
+              <div>
+                <strong>Hogar de Niños Esperanza</strong>
+                <span class="suggestion-location">Escobar, Buenos Aires · 6.8 km</span>
+              </div>
+              <span class="suggestion-score">72%</span>
+            </div>
+            <div class="suggestion-card-footer">
+              <span class="badge badge-warning">Solo en ranking semántico</span>
+              <button class="btn btn-primary" style="min-height: 40px; font-size: 0.9rem;">Confirmar Asignación</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="manual-search-section">
+          <h3>Búsqueda manual de entidades</h3>
+          <div class="input-icon-group">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="search" placeholder="Buscar entidad por nombre o ubicación...">
+          </div>
+          <ul class="entidad-search-results">
+            <li class="entidad-search-item">
+              <div>
+                <strong>Escuela Rural N°10</strong>
+                <span>Ruta 6 km 42, Exaltación de la Cruz, Buenos Aires</span>
+              </div>
+              <button type="button" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem;">Confirmar Asignación</button>
+            </li>
+            <li class="entidad-search-item">
+              <div>
+                <strong>Comedor Escobar Sonrisas</strong>
+                <span>Belgrano 350, Escobar, Buenos Aires</span>
+              </div>
+              <button type="button" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem;">Confirmar Asignación</button>
+            </li>
+            <li class="entidad-search-item">
+              <div>
+                <strong>Vida Solidaria</strong>
+                <span>Av. Centenario 815, San Isidro, Buenos Aires</span>
+              </div>
+              <button type="button" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem;">Confirmar Asignación</button>
+            </li>
+            <li class="entidad-search-item">
+              <div>
+                <strong>Hogar de Niños Esperanza</strong>
+                <span>Mitre 1220, Escobar, Buenos Aires</span>
+              </div>
+              <button type="button" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem;">Confirmar Asignación</button>
+            </li>
+            <li class="entidad-search-item">
+              <div>
+                <strong>Comedor Rayito de Sol</strong>
+                <span>San Martín 640, Pilar, Buenos Aires</span>
+              </div>
+              <button type="button" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem;">Confirmar Asignación</button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="form-card-footer">
+          <button type="button" class="btn btn-outline">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

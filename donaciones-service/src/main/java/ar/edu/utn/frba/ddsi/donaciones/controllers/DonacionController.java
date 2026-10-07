@@ -38,8 +38,8 @@ public class DonacionController {
   }
 
   @PatchMapping("/{id}")
-  public DonacionResponse updateEstado(@PathVariable Long id, @Valid @RequestBody CambioEstadoDonacionRequest request) {
-    return this.donacionService.cambiarEstadoDonacionPorId(id, request);
+  public DonacionResponse update(@PathVariable Long id, @Valid @RequestBody DonacionUpdateRequest request) {
+    return this.donacionService.updateById(id, request);
   }
 
   @PatchMapping

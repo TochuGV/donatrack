@@ -15,19 +15,38 @@ import org.springframework.stereotype.Component;
 @Component
 public class EntregaMapper {
   public EntregaResponse toResponse(DonacionSegmentada donacion, MedioContacto medioContactoDonante) {
-    String aliasDonante = donacion.getLoteDonacion().getDonanteHumano() != null ? // TODO: mover al service
-        donacion.getLoteDonacion().getDonanteHumano().getNombre() + donacion.getLoteDonacion().getDonanteHumano().getApellido(): // TODO: mover al service
-        donacion.getLoteDonacion().getDonanteJuridico().getRazonSocial();// TODO: mover al service
-    String tipoContactoDonante = donacion.getLoteDonacion().getDonanteHumano() != null ? "DONANTE_HUMANO" : "DONANTE_JURIDICO";
-    EntidadBeneficiaria destinatario = donacion.getNecesidadAsignada().getEntidadBeneficiaria(); // TODO: mover al service
-    ContactoEntregaDTO contactoDonante = new ContactoEntregaDTO(tipoContactoDonante,aliasDonante, this.toDTO(medioContactoDonante));
-    ContactoEntregaDTO contactoEntidad = new ContactoEntregaDTO("ENTIDAD_BENEFICIARIA", destinatario.getRazonSocial(), this.toDTO(destinatario.obtenerRepresentantes().getFirst().getMedioContacto()));
+    var donanteHumano = donacion.getLoteDonacion().getDonanteHumano();
+    var donanteJuridico = donacion.getLoteDonacion().getDonanteJuridico();
+    Long idDonanteHumano = donanteHumano == null ? null : donanteHumano.getId();
+    Long idDonanteJuridico = donanteJuridico == null ? null : donanteJuridico.getId();
+    Long idDonante = donanteHumano != null ? idDonanteHumano : idDonanteJuridico;
+    String aliasDonante = donanteHumano != null
+        ? donanteHumano.getNombre() + donanteHumano.getApellido()
+        : donanteJuridico.getRazonSocial();
+    String tipoContactoDonante = donanteHumano != null ? "DONANTE_HUMANO" : "DONANTE_JURIDICO";
+    EntidadBeneficiaria entidad = donacion.getNecesidadAsignada().getEntidadBeneficiaria();
+    ContactoEntregaDTO contactoDonante = new ContactoEntregaDTO(
+        idDonante,
+        tipoContactoDonante,
+        aliasDonante,
+        this.toDTO(medioContactoDonante)
+    );
+    ContactoEntregaDTO contactoEntidad = new ContactoEntregaDTO(
+        entidad.getId(),
+        "ENTIDAD_BENEFICIARIA",
+        entidad.getRazonSocial(),
+        this.toDTO(entidad.obtenerRepresentantes().getFirst().getMedioContacto())
+    );
+
     return new EntregaResponse(
         donacion.getId(),
         contactoDonante,
         contactoEntidad,
-        this.toDTO(destinatario.getDireccion().getUbicacion()),
-        this.toDTO(destinatario.getDireccion()),
+        idDonanteHumano,
+        idDonanteJuridico,
+        entidad.getId(),
+        this.toDTO(entidad.getDireccion().getUbicacion()),
+        this.toDTO(entidad.getDireccion()),
         donacion.obtenerVolumen().getValor()/1000000,
         donacion.obtenerPeso().getValor()
     );

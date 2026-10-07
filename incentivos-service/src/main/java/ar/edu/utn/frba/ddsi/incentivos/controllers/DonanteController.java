@@ -14,22 +14,22 @@ public class DonanteController {
   private final DonanteService donanteService;
 
   @GetMapping
-  public List<DonanteResponseDTO> getAll() {
+  public List<DonanteResponse> getAll() {
     return this.donanteService.findAll();
   }
 
   @GetMapping("/{id}/metricas")
-  public MetricasDonanteResponseDTO getMetricas(@PathVariable Long id, @RequestParam TipoDonante tipoDonante) {
+  public MetricasDonanteResponse getMetricas(@PathVariable Long id, @RequestParam TipoDonante tipoDonante) {
     return this.donanteService.findMetricas(id, tipoDonante);
   }
 
   @GetMapping("/{id}/misiones")
-  public List<MisionCompletadaResponseDTO> getMisionesCompletadas(@PathVariable Long id, @RequestParam TipoDonante tipoDonante) {
+  public List<MisionCompletadaResponse> getMisionesCompletadas(@PathVariable Long id, @RequestParam TipoDonante tipoDonante) {
     return this.donanteService.findMisionesCompletadas(id, tipoDonante);
   }
 
   @GetMapping("/{id}/insignias")
-  public List<InsigniaResponseDTO> getInsignias(@PathVariable Long id, @RequestParam TipoDonante tipoDonante) {
+  public List<InsigniaResponse> getInsignias(@PathVariable Long id, @RequestParam TipoDonante tipoDonante) {
     return this.donanteService.findInsignias(id, tipoDonante);
   }
 

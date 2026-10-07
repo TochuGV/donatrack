@@ -15,7 +15,6 @@ public record NecesidadCreateRequest(
     Integer cantidadObjetivo,
     @NotBlank(message = "Se debe especificar una descripcion")
     String descripcion,
-    @NotBlank(message = "Se debe especificar el periodo")
     String periodo
 ) {
 }

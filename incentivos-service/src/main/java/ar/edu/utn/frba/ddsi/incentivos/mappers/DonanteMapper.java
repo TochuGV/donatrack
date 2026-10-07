@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.InsigniaObtenida;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
 import org.springframework.stereotype.Component;
 import java.util.List;
@@ -31,8 +32,8 @@ public class DonanteMapper {
     );
   }
 
-  public MisionCompletadaResponseDTO toResponse(MisionCompletada misionCompletada) {
-    return new MisionCompletadaResponseDTO(
+  public MisionCompletadaResponse toResponse(MisionCompletada misionCompletada) {
+    return new MisionCompletadaResponse(
         misionCompletada.getMision().getTipo().toString(),
         misionCompletada.getMision().getCantidadObjetivo(),
         misionCompletada.getFechaCompletada(),
@@ -40,33 +41,40 @@ public class DonanteMapper {
     );
   }
 
-  public InsigniaResponseDTO toResponse(InsigniaObtenida insigniaObtenida) {
+  public InsigniaResponse toResponse(InsigniaObtenida insigniaObtenida) {
     ImagenDTO imagenDTO = null;
     if (insigniaObtenida.getImagen() != null) imagenDTO = new ImagenDTO(insigniaObtenida.getImagen().getDescripcion(), insigniaObtenida.getImagen().getUrl());
-    return new InsigniaResponseDTO(
+    return new InsigniaResponse(
         insigniaObtenida.getInsignia().getNombre(),
         imagenDTO
     );
   }
 
-  public MetricasDonanteResponseDTO toMetricasResponse(Donante donante) {
-    List<MisionCompletadaResponseDTO> misionesCompletadasDTO = donante.obtenerMisionesCompletadas().stream().map(this::toResponse).toList();
+  public MetricasDonanteResponse toMetricasResponse(Donante donante) {
+    List<MisionCompletadaResponse> misionesCompletadasDTO = donante.obtenerMisionesCompletadas().stream().map(this::toResponse).toList();
+    Mision mision =  donante.getProgresoActual().getMisionAsociada();
+    Mision misionSig = donante.getCategoriaActual().obtenerSiguienteMision(mision);
     MisionEnProgresoDTO misionActual = new MisionEnProgresoDTO(
-        donante.getProgresoActual().getMisionAsociada().getTipo().toString(),
+        mision.getTipo().toString(),
+        mision.getCantidadObjetivo(),
         donante.getProgresoActual().obtenerPorcentajeProgreso());
-
-    return new MetricasDonanteResponseDTO(
+    MisionEnProgresoDTO misionSiguiente = misionSig != null ? new MisionEnProgresoDTO(
+        misionSig.getTipo().toString(),
+        misionSig.getCantidadObjetivo(),
+        null): null;
+    return new MetricasDonanteResponse(
         donante.getId(),
         donante.getNombre(),
         donante.getCategoriaActual().getNombre(),
         misionActual,
+        misionSiguiente,
         misionesCompletadasDTO
     );
   }
 
-  public DonanteResponseDTO toResponse(Donante donante) {
-    List<MisionCompletadaResponseDTO> misionesCompletadasDTO = donante.obtenerMisionesCompletadas().stream().map(this::toResponse).toList();
-    return new DonanteResponseDTO(
+  public DonanteResponse toResponse(Donante donante) {
+    List<MisionCompletadaResponse> misionesCompletadasDTO = donante.obtenerMisionesCompletadas().stream().map(this::toResponse).toList();
+    return new DonanteResponse(
         donante.getId(),
         donante.getNombre(),
         misionesCompletadasDTO

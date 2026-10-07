@@ -1,17 +1,17 @@
 package ar.edu.utn.frba.ddsi.incentivos.mappers;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
 import org.springframework.stereotype.Component;
 
 @Component
 public class DonacionMapper {
-  public Donacion toEntity(DonacionDTO donacionDTO) {
+  public Donacion toEntity(DonacionResponse donacionResponse) {
     return new Donacion(
-        donacionDTO.idDonacion(),
-        donacionDTO.fechaRegistro(),
-        donacionDTO.cantidad(),
-        donacionDTO.categoria(),
+        donacionResponse.idDonacion(),
+        donacionResponse.fechaRegistro(),
+        donacionResponse.cantidad(),
+        donacionResponse.categoria(),
         true
     );
   }

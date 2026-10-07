@@ -37,6 +37,7 @@ public class N8nRestClient {
       this.publicarDonante(dto);
     } catch (Exception e) {
       throw new BadGateWayException("[n8n] - Error publicando en n8n : " + e.getMessage());
+      //log.error("[n8n] - Fallo");
     }
   }
 }

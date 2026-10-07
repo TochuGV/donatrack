@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.services;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.SubcategoriaResponse;
+import java.util.List;
 
 public interface SubcategoriaService {
-  Subcategoria getSubcategoriaPorId(Long idSubcategoria);
+  SubcategoriaResponse getSubcategoriaPorId(Long idSubcategoria);
+  List<SubcategoriaResponse> getAllByCategoriaId(Long categoriaId);
 }

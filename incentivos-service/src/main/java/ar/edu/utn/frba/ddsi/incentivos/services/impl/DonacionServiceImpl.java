@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.incentivos.services.impl;
 
 import ar.edu.utn.frba.ddsi.incentivos.clients.DonacionesRestClient;
-import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.LoteDeDonacionDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.NovedadDonacionesDTO;
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.ServiceUnavailableException;
@@ -31,19 +31,19 @@ public class DonacionServiceImpl implements DonacionService {
   public void recibirNovedad(NovedadDonacionesDTO request) {
     List<Long> ids = request.ids();
 
-    List<DonacionDTO> donacionesDTO = client.buscarPorIds(ids);
+    List<DonacionResponse> donacionesDTO = client.buscarPorIds(ids);
 
-    for (DonacionDTO donacionDTO : donacionesDTO) {
+    for (DonacionResponse donacionResponse : donacionesDTO) {
       try {
-        this.procesarUnaDonacion(donacionDTO);
+        this.procesarUnaDonacion(donacionResponse);
       } catch (ServiceUnavailableException e) {
         throw new ServiceUnavailableException("Hubo un error para la publicacion de un evento", e);
       }
     }
   }
 
-  private void procesarUnaDonacion (DonacionDTO donacionDTO) {
-      LoteDeDonacionDTO lote = donacionDTO.lote();
+  private void procesarUnaDonacion (DonacionResponse donacionResponse) {
+      LoteDeDonacionDTO lote = donacionResponse.lote();
       Long id;
       TipoDonante tipoDonante;
 
@@ -57,6 +57,6 @@ public class DonacionServiceImpl implements DonacionService {
         throw new IllegalArgumentException("El lote de donación no tiene un donante asociado");
       }
 
-      donanteService.procesarDonacion(id, tipoDonante, mapper.toEntity(donacionDTO));
+      donanteService.procesarDonacion(id, tipoDonante, mapper.toEntity(donacionResponse));
     }
   }

@@ -1,0 +1,34 @@
+/*==================================
+   PÚBLICO - MAPA DE ENTREGAS
+===================================*/
+
+/* Encabezado de sección con acción a la derecha (mismo patrón usado en Logística) */
+.map-panel-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+@media (min-width: 600px) {
+  .map-panel-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.map-panel-header h2 {
+  font-size: 1.15rem;
+}
+
+.map-panel-header p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+/* Vista ampliada del mapa dentro del modal */
+.map-canvas--expanded {
+  min-height: 60vh;
+}

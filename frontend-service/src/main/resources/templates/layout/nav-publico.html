@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="site-header" th:fragment="nav-content">
+    <input type="checkbox" id="mobile-menu-toggle" class="nav-toggle-input">
+
+    <nav class="nav-container grid-container">
+        <!-- Logo -->
+        <a th:href="@{/}" class="logo col-span-3 md-col-span-7 lg-col-span-3">
+            <img th:src="@{/images/logo.svg}" alt="DonaTrack Logo" width="32" height="32">
+            <span>DonaTrack</span>
+        </a>
+
+        <!-- Botón Hamburguesa -->
+        <label for="mobile-menu-toggle" class="menu-toggle col-span-1 md-col-span-1">
+            <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </label>
+
+        <!-- Menú y Acciones -->
+        <div class="nav-menu col-span-4 md-col-span-4 lg-col-span-9">
+            <div class="nav-links">
+                <a th:href="@{/}" data-nav="inicio">Inicio</a>
+            </div>
+
+            <div class="nav-actions">
+                <a th:href="@{/login}" class="btn btn-primary" style="min-height: 40px;">Iniciar sesión</a>
+            </div>
+        </div>
+    </nav>
+</header>
+</body>
+</html>

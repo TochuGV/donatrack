@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.incentivos.controllers;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingRequest;
+import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingResponse;
 import ar.edu.utn.frba.ddsi.incentivos.services.RankingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -14,12 +15,12 @@ public class RankingController {
   private final RankingService service;
 
   @GetMapping
-  public List<RankingDTO> getDonantes() {
+  public List<RankingResponse> getRankings() {
     return this.service.getAll();
   }
 
   @PostMapping
-  public void recibirRankingMensual(@Valid @RequestBody RankingDTO request) {
+  public void recibirRankingMensual(@Valid @RequestBody RankingRequest request) {
     this.service.crear(request);
   }
 }

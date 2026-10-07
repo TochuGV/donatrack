@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.incentivos.services.impl;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingRequest;
+import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingResponse;
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.incentivos.mappers.RankingMapper;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
@@ -20,14 +21,12 @@ public class RankingServiceImpl implements RankingService {
   private final RankingMapper mapper;
 
   @Override
-  public List<RankingDTO> getAll() {
+  public List<RankingResponse> getAll() {
     return this.rankingRepository.findAll().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
-  public void crear(RankingDTO request) {
-    this.validateRankingRequest(request);
-
+  public void crear(RankingRequest request) {
     RankingMensual rankingMensual = mapper.toEntity(request);
 
     request.posiciones().forEach(dto -> {
@@ -36,11 +35,5 @@ public class RankingServiceImpl implements RankingService {
       rankingMensual.agregarPosicion(mapper.toEntity(dto, donante, rankingMensual));
     });
     this.rankingRepository.save(rankingMensual);
-  }
-
-  private void validateRankingRequest(RankingDTO request) {
-    if (request == null) throw new BusinessException("El cuerpo de la petición es obligatorio");
-    if (request.fecha() == null) throw new BusinessException("La fecha del ranking es obligatoria");
-    if (request.posiciones() == null) throw new BusinessException("Las posiciones obligatorias."); // Puede venir [] pero no null
   }
 }

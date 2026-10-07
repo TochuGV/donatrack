@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DonaTrack - Mi Perfil</title>
+  <link rel="stylesheet" href="../assets/css/reset.css">
+  <link rel="stylesheet" href="../assets/css/global.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/misiones.css">
+  <link rel="stylesheet" href="../assets/css/perfil.css">
+  <style>
+    .nav-links a[href="/views/donante/perfil.html"] {
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--text-primary); 
+    }
+  </style>
+</head>
+<body class="theme-dark">
+
+  <!--#include fragments/layout/nav-donante.html-->
+
+  <main>
+    <div class="grid-container">
+      <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
+        <h1>Mi Perfil</h1>
+        <p>Consultá tu información general y actualizá tus datos de contacto.</p>
+      </div>
+
+      <!-- Resumen del perfil -->
+      <section class="card profile-summary col-span-4 md-col-span-8 lg-col-span-12">
+        <img src="https://i.pravatar.cc/150?img=11" alt="Foto de perfil" class="profile-avatar">
+        <div class="profile-summary-info">
+          <h2>Juan Pérez</h2>
+          <p class="profile-summary-sub">Persona Donante (Humana) - Donante desde marzo 2026</p>
+          <div class="donor-category-badge" style="margin-top: var(--space-2);">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <span>Colaborador</span>
+          </div>
+        </div>
+        <div class="profile-summary-stats">
+          <div>
+            <span class="profile-stat-value">45</span>
+            <span class="profile-stat-label">Donaciones</span>
+          </div>
+          <div>
+            <span class="profile-stat-value">5</span>
+            <span class="profile-stat-label">Entidades Asistidas</span>
+          </div>
+          <div>
+            <span class="profile-stat-value">1</span>
+            <span class="profile-stat-label">Insignias</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Información general -->
+      <section class="card col-span-4 md-col-span-8 lg-col-span-12" style="padding: var(--space-5); margin-bottom: var(--space-4);">
+        <h2 style="margin-bottom: var(--space-4);">Información General</h2>
+        <div class="profile-info-grid">
+          <div>
+            <span class="profile-info-label">Nombre completo</span>
+            <p>Juan Pérez</p>
+          </div>
+          <div>
+            <span class="profile-info-label">Documento</span>
+            <p>DNI 30.111.222</p>
+          </div>
+          <div>
+            <span class="profile-info-label">Fecha de nacimiento</span>
+            <p>14/06/1990</p>
+          </div>
+          <div>
+            <span class="profile-info-label">Género</span>
+            <p>Masculino</p>
+          </div>
+          <div>
+            <span class="profile-info-label">Dirección</span>
+            <p>Medrano 951, Almagro, CABA</p>
+          </div>
+          <div>
+            <span class="profile-info-label">Medios de contacto</span>
+            <details style="margin-top: 8px; background: var(--bg-elevated); border-radius: 6px; padding: 10px;">
+              <summary style="cursor: pointer; font-weight: 600; outline: none; display: flex; align-items: center; justify-content: space-between;">
+                Ver Medios de Contacto
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <ul style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+                <li style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--bg-base); padding-bottom: 8px;">
+                  <span style="color: #F59E0B;"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
+                  ana.perez@correo.com (Email)
+                </li>
+                <li style="display: flex; align-items: center; gap: 8px; padding-left: 24px;">
+                  +54 9 11 1234-5678 (WhatsApp)
+                </li>
+              </ul>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editar perfil -->
+      <section class="card col-span-4 md-col-span-8 lg-col-span-12" style="padding: var(--space-5); margin-bottom: var(--space-8);">
+        <h2 style="margin-bottom: var(--space-4);">Editar Perfil</h2>
+        <form action="#" method="post" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="perfil-nombre">Nombre</label>
+              <input type="text" id="perfil-nombre" class="form-input" value="Juan">
+            </div>
+            <div class="form-group">
+              <label for="perfil-apellido">Apellido</label>
+              <input type="text" id="perfil-apellido" class="form-input" value="Pérez">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="perfil-direccion">Dirección</label>
+            <input type="text" id="perfil-direccion" class="form-input" value="Medrano 951, Almagro, CABA">
+          </div>
+
+          <div class="form-group">
+            <label>Medios de contacto <span style="color: var(--text-secondary); font-weight: normal;">(Seleccioná la estrella para marcar el preferido)</span></label>
+            <div id="contactos-humana-container">
+              
+              <div class="contacto-row" style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
+                <button type="button" class="btn btn-star active" onclick="setPreferido(this)" aria-label="Marcar como preferido" style="background:none; border:none; cursor:pointer; color: #F59E0B; padding: 0 4px;">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                </button>
+                <select class="filter-select" aria-label="Tipo de medio de contacto" style="width: 130px;">
+                  <option selected>Email</option>
+                  <option>WhatsApp</option>
+                  <option>SMS</option>
+                  <option>Teléfono</option>
+                </select>
+                <input type="text" class="form-input" value="ana.perez@correo.com" placeholder="Ingresar medio de contacto..." style="flex-grow: 1;" required>
+                <button type="button" class="btn btn-outline" style="padding: 0 12px;" onclick="quitarFila(this)">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </div>
+
+              <div class="contacto-row" style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
+                <button type="button" class="btn btn-star" onclick="setPreferido(this)" aria-label="Marcar como preferido" style="background:none; border:none; cursor:pointer; color: var(--text-secondary); padding: 0 4px;">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                </button>
+                <select class="filter-select" aria-label="Tipo de medio de contacto" style="width: 130px;">
+                  <option>Email</option>
+                  <option selected>WhatsApp</option>
+                  <option>SMS</option>
+                  <option>Teléfono</option>
+                </select>
+                <input type="text" class="form-input" value="+54 9 11 1234-5678" placeholder="Ingresar medio de contacto..." style="flex-grow: 1;" required>
+                <button type="button" class="btn btn-outline" style="padding: 0 12px;" onclick="quitarFila(this)">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </div>
+
+            </div>
+            <button type="button" class="btn btn-outline" style="width: 100%; min-height: 40px; border: 2px dashed var(--bg-elevated); color: var(--text-secondary); justify-content: center; margin-top: 8px;" onclick="agregarContacto('contactos-humana-container')">
+              + Agregar otro medio de contacto
+            </button>
+          </div>
+
+          <div class="form-card-footer" style="margin-top: var(--space-5);">
+            <button type="button" class="btn btn-outline">Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-glow">Guardar Cambios</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    function agregarContacto(containerId) {
+      const container = document.getElementById(containerId);
+      const firstRow = container.querySelector('.contacto-row');
+      const clone = firstRow.cloneNode(true);
+      clone.querySelector('input').value = '';
+      
+      const starBtn = clone.querySelector('.btn-star');
+      starBtn.classList.remove('active');
+      starBtn.style.color = 'var(--text-secondary)';
+      starBtn.querySelector('svg').setAttribute('fill', 'none');
+      
+      container.appendChild(clone);
+    }
+
+    function quitarFila(button) {
+      const row = button.closest('.contacto-row');
+      const container = row.parentElement;
+      if (container.querySelectorAll('.contacto-row').length > 1) {
+        row.remove();
+        
+        const remainingStars = container.querySelectorAll('.btn-star');
+        const hasActive = Array.from(remainingStars).some(star => star.classList.contains('active'));
+        if (!hasActive && remainingStars.length > 0) {
+          setPreferido(remainingStars[0]);
+        }
+      }
+    }
+
+    function setPreferido(button) {
+      const container = button.closest('#contactos-humana-container');
+      const stars = container.querySelectorAll('.btn-star');
+      
+      stars.forEach(star => {
+        star.classList.remove('active');
+        star.style.color = 'var(--text-secondary)';
+        star.querySelector('svg').setAttribute('fill', 'none');
+      });
+
+      button.classList.add('active');
+      button.style.color = '#F59E0B'; 
+      button.querySelector('svg').setAttribute('fill', 'currentColor');
+    }
+  </script>
+</body>
+</html>
