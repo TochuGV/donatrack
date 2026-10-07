@@ -32,6 +32,6 @@ public class SistemaIncentivos { // Aca se establecen todas las instancias de ca
     Categoria transformador = new Categoria("Transformador", null, List.of(donacionesExitosas));
     Categoria sostenedor = new Categoria("Sostenedor", transformador, List.of(racha));
 
-    this.categoriaInicial = new Categoria("Colaborador", sostenedor, List.of(habilDonador, completitud));
+    this.categoriaInicial = new Categoria("Colaborador", sostenedor, List.of(habilDonador, completitud, donacionesExitosas));
   }
 }

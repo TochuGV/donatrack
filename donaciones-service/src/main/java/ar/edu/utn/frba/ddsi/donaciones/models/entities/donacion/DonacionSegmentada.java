@@ -148,6 +148,6 @@ public class DonacionSegmentada {
 
   //FIXME: Se muestra mal la medida
   public String generarDescripcion() {
-    return this.obtenerCantidadTotal() + " unidades de " + this.obtenerPeso() + " " + this.obtenerUnidadDePeso() + " de " + this.getSubCategoria().getNombre();
+    return this.obtenerCantidadTotal() + " unidades de " + this.obtenerPeso().getValor() + " " + this.obtenerUnidadDePeso() + " de " + this.getSubCategoria().getNombre();
   }
 }
