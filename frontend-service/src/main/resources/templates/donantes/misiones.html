@@ -200,6 +200,51 @@
 
     </section>
 
+    <!-- Ranking Mensual -->
+    <div th:if="${rankingMes != null}" class="section-header col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-8);">
+      <h2>Ranking Mensual - Top 3</h2>
+      <!-- Mostramos el mensaje personalizado que manda el backend -->
+      <p th:text="${rankingMes.mensajePersonalizado}">Donantes más activos del mes calculados según la cantidad de misiones completadas.</p>
+    </div>
+
+    <section th:if="${rankingMes != null}" class="ranking-section subgrid col-span-4 md-col-span-8 lg-col-span-12">
+
+      <!-- Iterar el Top 3 (Thymeleaf respeta el orden de la lista enviada por el back) -->
+      <article th:each="donanteTop : ${rankingMes.topTresDonantes}"
+               class="ranking-card col-span-4 md-col-span-4 lg-col-span-4"
+               th:classappend="${donanteTop.posicion == 1 ? 'top-1' : ''}"
+               th:style="${donanteTop.posicion != 1 ? 'margin-top: 24px;' : ''}">
+
+        <!-- Medalla Dinámica -->
+        <div class="ranking-medal"
+             th:classappend="${donanteTop.posicion == 1 ? 'medal-gold' : (donanteTop.posicion == 2 ? 'medal-silver' : 'medal-bronze')}"
+             th:text="${donanteTop.posicion}">1</div>
+
+        <!-- Avatar Temporal con Iniciales -->
+        <div class="avatar-initials" style="margin: 16px auto; width: 64px; height: 64px; font-size: 1.5rem;" th:text="${#strings.substring(donanteTop.tipoDonante, 0, 1)}">D</div>
+
+        <h3 class="ranking-name" th:text="${donanteTop.nombre}">TechCorp S.A.</h3>
+        <span class="badge badge-info" style="margin-top: 8px;" th:text="${donanteTop.categoria}">Sostenedor</span>
+        <p class="ranking-score" th:text="|${donanteTop.cantidadMisionesCompletadas} Misiones|">12 Misiones</p>
+      </article>
+
+      <!-- Mini Sección: Información del Usuario Actual -->
+      <article class="ranking-card col-span-4 md-col-span-8 lg-col-span-12" th:if="${rankingMes.posicionPropia != null}"
+               style="margin-top: var(--space-6); border: 2px solid var(--brand-blue); background: var(--bg-elevated); flex-direction: row; align-items: center; justify-content: flex-start; padding: 16px 24px;">
+
+        <div style="font-size: 1.5rem; font-weight: 800; color: var(--text-secondary); width: 50px; text-align: center; margin-right: 16px;" th:text="|F${rankingMes.posicionPropia.posicion}|">#45</div>
+
+        <div class="avatar-initials" style="margin-bottom: 0; margin-right: 16px; width: 48px; height: 48px;" th:text="${#strings.substring(rankingMes.posicionPropia.tipoDonante, 0, 1)}">U</div>
+
+        <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
+          <h3 class="ranking-name" style="margin: 0;" th:text="|Tú (${rankingMes.posicionPropia.nombre})|">Tú (Juan Pérez)</h3>
+          <span class="badge badge-info" th:text="${rankingMes.posicionPropia.categoria}">Colaborador</span>
+        </div>
+
+        <p class="ranking-score" style="margin: 0; font-size: 1.2rem;" th:text="|${rankingMes.posicionPropia.cantidadMisionesCompletadas} Misiones Completadas|">2 Misiones Completadas</p>
+      </article>
+
+    </section>
   </div>
 </main>
 

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.incentivos.services;
 
+import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.ranking.PosicionRankingResponse;
 import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.ranking.RankingRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.ranking.RankingResponse;
@@ -8,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
 @RequiredArgsConstructor
@@ -20,7 +22,17 @@ public class RankingService {
     return webApiCallerService.getList(backendUrl, RankingResponse.class);
   }
 
+  public RankingResponse findRankingByFecha(Integer anio, Integer mes) {
+    String url = UriComponentsBuilder.fromUriString(backendUrl).queryParam("anio", anio).queryParam("mes", mes).build().toUriString();
+    return webApiCallerService.get(url, RankingResponse.class);
+  }
+
   public void create(RankingRequest request) {
     webApiCallerService.post(backendUrl, request, String.class);
+  }
+
+  public PosicionRankingResponse findPosicionRankingMesAnterior(Long id, String tipoDonante){
+    String url = UriComponentsBuilder.fromUriString(backendUrl + "/" + id).queryParam("tipoDonante", tipoDonante).build().toUriString();
+    return  webApiCallerService.get(url, PosicionRankingResponse.class);
   }
 }

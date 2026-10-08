@@ -19,4 +19,6 @@ public class IncentivoRankingController {
     model.addAttribute("rankings", rankings);
     return "donantes/ranking";
   }
+
+
 }
