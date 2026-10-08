@@ -49,4 +49,10 @@ public class MorphiaRequestIdRutaRepository implements RequestIdRutaRepository {
     this.datastore.save(requests);
   }
 
+  @Override
+  public long countPendientes() {
+    return this.datastore.find(RequestIdRuta.class)
+      .filter(Filters.size("historialEstadosRequestRuta", 1))
+      .count();
+  }
 }

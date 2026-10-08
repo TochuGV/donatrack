@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatoEntidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.AsignacionService;
@@ -22,6 +23,11 @@ public class AsignacionController {
   @PostMapping("/rankings")
   public void generarRankingsDelDia() {
     this.asignacionService.cargarRankings();
+  }
+
+  @GetMapping("/donaciones/{id}/candidatos")
+  public List<CandidatoEntidadResponse> obtenerCandidatosParaDonacion(@PathVariable Long id) {
+    return this.asignacionService.obtenerCandidatosParaDonacion(id);
   }
 
   @PatchMapping("/donaciones/{id}")

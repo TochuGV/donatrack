@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.PollingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RequestIdRutaResponse;
+import ar.edu.utn.frba.ddsi.logistica.dto.ruta.MetricasRutasResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.events.LogisticaEventPublisher;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
@@ -69,6 +70,15 @@ public class RutaServiceImpl implements RutaService {
   @Override
   public RutaResponse getByCamionId(String id) {
     return this.mapper.toResponse(this.findByCamionId(id));
+  }
+
+  @Override
+  public MetricasRutasResponse obtenerMetricas() {
+    long total = this.repository.count();
+    long enProceso = this.repository.countByEstadoActual(EstadoRuta.EN_PROCESO);
+    long finalizadas = this.repository.countByEstadoActual(EstadoRuta.FINALIZADA);
+    long pendientes = this.requestIdRutaRepository.countPendientes();
+    return new MetricasRutasResponse(total, enProceso, finalizadas, pendientes);
   }
 
   @Override
