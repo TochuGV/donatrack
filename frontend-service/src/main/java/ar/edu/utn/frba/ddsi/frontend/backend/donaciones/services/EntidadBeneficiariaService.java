@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.entidadBeneficiaria.
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,7 +23,7 @@ public class EntidadBeneficiariaService {
   @Value("${donaciones.service.url}/entidades-beneficiarias")
   private String backendUrl;
 
-  public PageResponse<EntidadBeneficiariaResponse> findAll(String razonSocial, int page, int size) {
+  public PageResponse<EntidadBeneficiariaResponse> findAll(String razonSocial, Integer page, Integer size) {
     UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(backendUrl)
         .queryParam("page", page)
         .queryParam("size", size);
@@ -32,17 +33,21 @@ public class EntidadBeneficiariaService {
     }
 
     String url = builder.build().toUriString();
+    return webApiCallerService.getPage(url, new ParameterizedTypeReference<PageResponse<EntidadBeneficiariaResponse>>() {});
+  }
 
-    // Utilizamos el contenedor genérico PageResponse
-    return webApiCallerService.get(url, PageResponse.class);
+  public PageResponse<NecesidadResponse> findNecesidadesById(Long id, Integer page, Integer size) {
+    String url = UriComponentsBuilder.fromUriString(backendUrl + "/" + id + "/necesidades")
+        .queryParam("page", page)
+        .queryParam("size", size)
+        .build().toUriString();;
+
+    return webApiCallerService.getPage(url, new ParameterizedTypeReference<PageResponse<NecesidadResponse>>() {});
+    //return webApiCallerService.getList(backendUrl + "/" + id + "/necesidades", NecesidadEntidadResponse.class);
   }
 
   public EntidadBeneficiariaResponse findById(Long id) {
     return webApiCallerService.get(backendUrl + "/" + id, EntidadBeneficiariaResponse.class);
-  }
-
-  public List<NecesidadEntidadResponse> findNecesidadesById(Long id) {
-    return webApiCallerService.getList(backendUrl + "/" + id + "/necesidades", NecesidadEntidadResponse.class);
   }
 
   public EntidadBeneficiariaResponse create(EntidadBeneficiariaCreateRequest request) {

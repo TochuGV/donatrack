@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiar
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import java.util.List;
 
@@ -52,8 +53,10 @@ public class EntidadBeneficiariaController {
   }
 
   @GetMapping("/{id}/necesidades")
-  public List<NecesidadEntidadResponse> getNecesidades(@PathVariable Long id) {
-    return this.entidadBeneficiariaService.findNecesidadesById(id);
+  public PageResponse<NecesidadResponse> getNecesidades(
+      @PathVariable Long id,
+      @PageableDefault(size = 9) Pageable pageable) {
+    return PageResponse.from(this.entidadBeneficiariaService.findNecesidadesById(id, pageable));
   }
 
   @PostMapping

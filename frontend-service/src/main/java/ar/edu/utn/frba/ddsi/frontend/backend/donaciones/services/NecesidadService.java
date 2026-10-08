@@ -1,14 +1,16 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services;
 
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadCreateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
-import java.util.List;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
 @RequiredArgsConstructor
@@ -17,8 +19,13 @@ public class NecesidadService {
   @Value("${donaciones.service.url}/necesidades")
   private String backendUrl;
 
-  public List<NecesidadResponse> findAll() {
-    return webApiCallerService.getList(backendUrl, NecesidadResponse.class);
+  public PageResponse<NecesidadResponse> findAll(Integer page, Integer size) {
+    String url = UriComponentsBuilder.fromUriString(backendUrl)
+        .queryParam("page",page)
+        .queryParam("size",size)
+        .build().toUriString();
+
+    return webApiCallerService.getPage(url, new ParameterizedTypeReference<PageResponse<NecesidadResponse>>() {});
   }
 
   public NecesidadResponse findById(Long id) {

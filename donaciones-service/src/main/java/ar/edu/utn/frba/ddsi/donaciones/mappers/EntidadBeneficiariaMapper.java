@@ -1,6 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.CategoriaDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.SubcategoriaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
@@ -59,7 +62,7 @@ public class EntidadBeneficiariaMapper {
     return new Direccion(new Ubicacion(ubicacionDTO.latitud(), ubicacionDTO.longitud()), direccionDTO.calle(),  direccionDTO.altura(),  direccionDTO.ciudad(),  direccionDTO.provincia(),  direccionDTO.pais());
   }
 
-  public NecesidadEntidadResponse toResponse(Necesidad necesidad) {
+/*  public NecesidadEntidadResponse toResponse(Necesidad necesidad) {
     String periodo = necesidad.getPeriodo() != null ? necesidad.getPeriodo().toString() :  null;
     return new NecesidadEntidadResponse(
         necesidad.getCantidadObjetivo(),
@@ -67,7 +70,19 @@ public class EntidadBeneficiariaMapper {
         necesidad.getDescripcion(),
         periodo
     );
-  }
+  }*/
+public NecesidadResponse toResponse(Necesidad necesidad) {
+  String periodo = necesidad.getPeriodo() != null ? necesidad.getPeriodo().toString() :  null;
+  return new NecesidadResponse(
+      necesidad.getId(),
+      necesidad.getCantidadObjetivo(),
+      necesidad.getProgresoObjetivo(),
+      toResponse(necesidad.getSubcategoria()),
+      necesidad.getDescripcion(),
+      periodo,
+      null
+  );
+}
 
   private List<RepresentanteDTO>  toResponse(List<Representante> representantes) {
     return representantes.stream()
@@ -88,15 +103,15 @@ public class EntidadBeneficiariaMapper {
   }
 
 
-  private SubcategoriaEntidadDTO toResponse(Subcategoria subcategoria) {
-    return new SubcategoriaEntidadDTO(
+  private SubcategoriaDTO toResponse(Subcategoria subcategoria) {
+    return new SubcategoriaDTO(
         subcategoria.getNombre(),
         toResponse(subcategoria.getCategoria())
     );
   }
 
-  private CategoriaEntidadDTO toResponse(Categoria categoria) {
-    return new CategoriaEntidadDTO(
+  private CategoriaDTO toResponse(Categoria categoria) {
+    return new CategoriaDTO(
         categoria.getNombre(),
         categoria.getTipoDeProducto().toString()
     );

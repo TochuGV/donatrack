@@ -4,6 +4,7 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificac
 
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiariaMapper;
@@ -42,6 +43,16 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     return entidadBeneficiariaRepository.findByRazonSocialContainingIgnoreCase(razonSocial, pageable)
         .map(this.mapper::toResponse);
   }
+
+  @Override
+  public Page<NecesidadResponse> findNecesidadesById(Long id, Pageable pageable) {
+    FiltrosNecesidades filtros = new FiltrosNecesidades();
+    filtros.setEntidadId(id);
+    Specification<Necesidad> spec = Specification
+        .where(conEntidad(filtros.getEntidadId()));
+    return this.necesidadRepository.findAll(spec, pageable).map(this.mapper::toResponse);
+  }
+
   @Override
   public EntidadBeneficiariaResponse findById(Long id) {
     return this.mapper.toResponse(buscarPorId(id));
@@ -75,20 +86,13 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     return this.mapper.toResponse(entidad);
   }
 
+  @Override
   public void delete(Long id) {
     EntidadBeneficiaria entidad = this.buscarPorId(id);
     this.necesidadRepository.deleteByEntidadBeneficiaria_Id(id);
     this.entidadBeneficiariaRepository.delete(entidad);
   }
 
-  @Override
-  public List<NecesidadEntidadResponse> findNecesidadesById(Long id) {
-    FiltrosNecesidades filtros = new FiltrosNecesidades();
-    filtros.setEntidadId(id);
-    Specification<Necesidad> spec = Specification
-        .where(conEntidad(filtros.getEntidadId()));
-    return this.necesidadRepository.findAll(spec).stream().map(this.mapper::toResponse).toList();
-  }
 
   private EntidadBeneficiaria buscarPorId(Long id) {
     return this.entidadBeneficiariaRepository.findById(id)

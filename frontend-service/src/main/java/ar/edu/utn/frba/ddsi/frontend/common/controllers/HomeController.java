@@ -32,7 +32,8 @@ public class HomeController {
   @GetMapping({"/", "/landing", "/views/landing.html"})
   public String home(Model model) {
     LocalDate hoy = LocalDate.now();
-    var necesidades = intentar(necesidadService::findAll);
+    //TODO: SI VAMOS A PAGINAR TODO ESTO, ESTAS LLAMADAS HAY QUE CAMBIARLAS
+    var necesidades = intentar(()->necesidadService.findAll(0,9));
     var donacionesUltimoAnio = intentar(() -> donacionService.findAllFiltered(
         new FiltrosDonacionDTO(null, null, null, null, null, null, null, hoy.minusYears(1), hoy)));
     var personasHumanas = intentar(personaHumanaService::findAll);
@@ -42,8 +43,8 @@ public class HomeController {
     Integer donantesRegistrados = personasHumanas.isPresent() && personasJuridicas.isPresent()
         ? personasHumanas.get().size() + personasJuridicas.get().size()
         : null;
-    //TODO: SI VAMOS A PAGINAR TODO ESTO, ESTAS LLAMADAS HAY QUE CAMBIARLAS
-    model.addAttribute("necesidades", necesidades.orElseGet(List::of));
+
+    //model.addAttribute("necesidades", necesidades.orElseGet(List::of));
     model.addAttribute("donacionesUltimoAnio", donacionesUltimoAnio.map(List::size).orElse(null));
     model.addAttribute("donantesRegistrados", donantesRegistrados);
     model.addAttribute("entidadesAliadas", entidades.map(ent -> ent.content().size()).orElse(null));
