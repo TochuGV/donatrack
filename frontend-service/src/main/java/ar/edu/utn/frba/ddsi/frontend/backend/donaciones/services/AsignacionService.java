@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services;
 
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.CandidatoEntidadResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.CandidatosAsignacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
@@ -20,9 +21,13 @@ public class AsignacionService {
     return webApiCallerService.getList(backendUrl + "/rankings", CandidatosAsignacionResponse.class);
   }
 
-  public DonacionResponse confirmarAsignacion(Long idDonacion, Long idNecesidadElegida) {
-    UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(backendUrl + "/" + idDonacion);
-    builder.queryParam("idNecesidadElegida", idNecesidadElegida);
+  public List<CandidatoEntidadResponse> obtenerCandidatosParaDonacion(Long idDonacion) {
+    return webApiCallerService.getList(backendUrl + "/donaciones/" + idDonacion + "/candidatos", CandidatoEntidadResponse.class);
+  }
+
+  public DonacionResponse confirmarAsignacion(Long idDonacion, Long idNecesidad) {
+    UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(backendUrl + "/donaciones/" + idDonacion);
+    builder.queryParam("idNecesidad", idNecesidad);
     String urlFinal = builder.toUriString();
     return webApiCallerService.patchNoBody(urlFinal, DonacionResponse.class);
   }

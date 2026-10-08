@@ -115,11 +115,14 @@ public class RutaMapper {
   }
 
   private CamionResponse toResponse(Camion camion){
+    if (camion == null) {
+      return null;
+    }
     return new CamionResponse(
-        camion.getId().toHexString(),
+        camion.getId() != null ? camion.getId().toHexString() : null,
         camion.getPatente(),
-        this.toDto(camion.getCapacidadDeCarga()),
-        this.toDto(camion.getCapacidadDeCarga()),
+        this.toDto(camion.getCapacidadEnVolumen()),
+        this.toDto(camion.getAltura()),
         this.toDto(camion.getCapacidadDeCarga()),
         this.toDto(camion.getChofer()),
         camion.isDisponible()
@@ -127,9 +130,10 @@ public class RutaMapper {
   }
 
   private MedidaDTO toDto(Medida medida){
+    if (medida == null) return null;
     return new MedidaDTO(
         medida.getValor(),
-        medida.getUnidad().toString()
+        medida.getUnidad() != null ? medida.getUnidad().toString() : null
     );
   }
 

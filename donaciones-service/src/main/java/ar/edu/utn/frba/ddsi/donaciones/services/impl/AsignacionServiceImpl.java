@@ -4,6 +4,7 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaci
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaDesde;
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.estaActiva;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatoEntidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
@@ -229,5 +230,52 @@ public class AsignacionServiceImpl implements AsignacionService {
         EntidadBeneficiaria::getId,
         this::contarDonacionesUltimoTrimestre
       ));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<CandidatoEntidadResponse> obtenerCandidatosParaDonacion(Long idDonacion) {
+    DonacionSegmentada donacion = this.donacionRepository.findById(idDonacion)
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con id: " + idDonacion));
+
+    Subcategoria subcategoria = donacion.getSubCategoria();
+    if (subcategoria == null) { return List.of(); }
+
+    List<Necesidad> necesidades = this.necesidadRepository.findBySubcategoriaAndFechaFinalIsNull(subcategoria)
+        .stream()
+        .filter(n -> n.getProgresoObjetivo() == null || n.getCantidadObjetivo() == null || n.getProgresoObjetivo() < n.getCantidadObjetivo())
+        .toList();
+
+    Map<EntidadBeneficiaria, List<Necesidad>> agrupado = necesidades.stream()
+        .filter(n -> n.getEntidadBeneficiaria() != null)
+        .collect(Collectors.groupingBy(Necesidad::getEntidadBeneficiaria));
+
+    return agrupado.entrySet().stream()
+        .map(entry -> {
+          EntidadBeneficiaria entidad = entry.getKey();
+          List<CandidatoEntidadResponse.NecesidadCandidataDTO> necList = entry.getValue().stream()
+              .map(n -> new CandidatoEntidadResponse.NecesidadCandidataDTO(
+                  n.getId(),
+                  n.getSubcategoria() != null ? n.getSubcategoria().getNombre() : "",
+                  n.getDescripcion(),
+                  n.getCantidadObjetivo(),
+                  n.getProgresoObjetivo() != null ? n.getProgresoObjetivo() : 0
+              ))
+              .toList();
+
+          String direccionStr = entidad.getDireccion() != null
+              ? (entidad.getDireccion().getCalle() + " " + (entidad.getDireccion().getAltura() != null ? entidad.getDireccion().getAltura() : "") + ", " + (entidad.getDireccion().getCiudad() != null ? entidad.getDireccion().getCiudad() : "")).trim()
+              : (entidad.getTelefono() != null ? entidad.getTelefono() : "Entidad registrada");
+
+          return new CandidatoEntidadResponse(
+              entidad.getId(),
+              entidad.getRazonSocial(),
+              direccionStr,
+              entidad.getTelefono(),
+              necList
+          );
+        })
+        .sorted(Comparator.comparing(CandidatoEntidadResponse::razonSocial, Comparator.nullsLast(String::compareToIgnoreCase)))
+        .toList();
   }
 }

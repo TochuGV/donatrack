@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.controllers;
 
+import ar.edu.utn.frba.ddsi.logistica.dto.camion.MetricasCamionesResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionUpdateRequest;
@@ -19,6 +20,11 @@ public class CamionController {
   @GetMapping
   public List<CamionResponse> getAll() {
     return this.camionService.getAll();
+  }
+
+  @GetMapping({"/metricas", "/resumen"})
+  public MetricasCamionesResponse getMetricas() {
+    return this.camionService.obtenerMetricas();
   }
 
   @GetMapping("/{id}")

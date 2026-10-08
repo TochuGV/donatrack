@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.services;
 
+import ar.edu.utn.frba.ddsi.logistica.dto.camion.MetricasCamionesResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionUpdateRequest;
@@ -11,5 +12,5 @@ public interface CamionService {
   CamionResponse registrarCamion(CamionRequest request);
   CamionResponse actualizarChofer(String id, CamionUpdateRequest request);
   void delete(String id);
-
+  MetricasCamionesResponse obtenerMetricas();
 }
