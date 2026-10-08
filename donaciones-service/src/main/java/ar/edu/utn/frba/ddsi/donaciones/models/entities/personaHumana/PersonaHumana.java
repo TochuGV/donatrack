@@ -61,6 +61,10 @@ public class PersonaHumana {
   @JoinColumn(name = "personaHumanaId")
   private final List<MedioContacto> mediosContacto = new ArrayList<>();
 
+  @Setter(AccessLevel.NONE)
+  @Column(name = "usuarioId", unique = true)
+  private Long usuarioId;
+
   public PersonaHumana(String nombre, String apellido, LocalDate fechaNacimiento, Documento documento, Genero genero, Direccion direccion, List<MedioContacto> mediosContacto) {
     if (nombre == null || nombre.isBlank()) throw new IllegalArgumentException("El nombre es obligatorio.");
     if (apellido == null || apellido.isBlank()) throw new IllegalArgumentException("El apellido es obligatorio.");
@@ -191,5 +195,15 @@ public class PersonaHumana {
         .filter(MedioContacto::isEsPreferido)
         .findFirst()
         .orElse(null);
+  }
+
+  public void vincularUsuario(Long usuarioId) {
+    if (usuarioId == null) {
+      throw new IllegalArgumentException("El usuario es obligatorio.");
+    }
+    if (this.usuarioId != null && !this.usuarioId.equals(usuarioId)) {
+      throw new IllegalStateException("Ya está vinculado a otro usuario.");
+    }
+    this.usuarioId = usuarioId;
   }
 }

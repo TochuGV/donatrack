@@ -64,6 +64,10 @@ public class PersonaJuridica {
   @Embedded
   private Direccion direccion;
 
+  @Setter(AccessLevel.NONE)
+  @Column(name = "usuarioId", unique = true)
+  private Long usuarioId;
+
   public PersonaJuridica(String razonSocial, Documento documento, TipoPersonaJuridica tipo, Rubro rubro, List<MedioContacto> mediosContacto, List<Representante> representantes, Direccion direccion) {
     if (razonSocial == null || razonSocial.isBlank()) throw new IllegalArgumentException("La razón social es obligatoria.");
     if (documento == null) throw new IllegalArgumentException("El documento es obligatorio.");
@@ -139,5 +143,15 @@ public class PersonaJuridica {
     }
 
     this.representantes.remove(representante);
+  }
+
+  public void vincularUsuario(Long usuarioId) {
+    if (usuarioId == null) {
+      throw new IllegalArgumentException("El usuario es obligatorio.");
+    }
+    if (this.usuarioId != null && !this.usuarioId.equals(usuarioId)) {
+      throw new IllegalStateException("Ya está vinculado a otro usuario.");
+    }
+    this.usuarioId = usuarioId;
   }
 }

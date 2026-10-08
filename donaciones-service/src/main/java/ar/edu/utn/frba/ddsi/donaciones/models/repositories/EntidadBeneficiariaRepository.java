@@ -8,4 +8,6 @@ import java.util.Optional;
 
 public interface EntidadBeneficiariaRepository extends JpaRepository<EntidadBeneficiaria, Long> {
   List<EntidadBeneficiaria> findByRazonSocialContainingIgnoreCase(String razonSocial);
+  Optional<EntidadBeneficiaria> findByUsuarioId(Long usuarioId);
+  boolean existsByIdAndUsuarioId(Long id, Long usuarioId);
 }

@@ -36,6 +36,10 @@ public class EntidadBeneficiaria {
   @JoinColumn(name = "entidadBeneficiariaId", referencedColumnName = "id")
   private List<Representante> representantes = new ArrayList<>();
 
+  @Setter(AccessLevel.NONE)
+  @Column(name = "usuarioId", unique = true)
+  private Long usuarioId;
+
   public EntidadBeneficiaria(String razonSocial, Direccion direccion, String telefono, List<Representante> representantes) {
     if (razonSocial == null || razonSocial.isBlank()) {
       throw new IllegalArgumentException("La razón social es obligatoria.");
@@ -74,4 +78,13 @@ public class EntidadBeneficiaria {
     this.telefono = telefono;
   }
 
+  public void vincularUsuario(Long usuarioId) {
+    if (usuarioId == null) {
+      throw new IllegalArgumentException("El usuario es obligatorio.");
+    }
+    if (this.usuarioId != null && !this.usuarioId.equals(usuarioId)) {
+      throw new IllegalStateException("Ya está vinculado a otro usuario.");
+    }
+    this.usuarioId = usuarioId;
+  }
 }
