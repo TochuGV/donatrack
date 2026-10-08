@@ -126,22 +126,21 @@ public class EntregaServiceImpl implements EntregaService {
     return this.repository.save(entrega);
   }
 
-  public void limpiarEntregasEnTraslado() {
-    List<Entrega> entregasEnTraslado = this.repository.findAll().stream()
-      .filter(entrega -> entrega.estadoActual().toString().equalsIgnoreCase(EstadoEntrega.EN_TRASLADO.toString())).toList();
+  @Override
+  public void limpiarEntregasEnTraslado(List<Entrega> entregas) {
+    if (entregas == null || entregas.isEmpty()) return;
 
-    if (entregasEnTraslado.isEmpty()) {
-      return;
-    }
     String motivo = "Ha finalizado la ruta y no fue entregada.";
 
-    entregasEnTraslado.forEach(e -> {
-      if (e.estadoActual().getEstadoEntrega() == EstadoEntrega.EN_TRASLADO) {
-        e.cambiarEstado(EstadoEntrega.NO_RECIBIDA, motivo);
-        this.actualizarEstadoDonacionesEntrega(e, EstadoEntrega.NO_RECIBIDA, motivo);
-        this.publisher.publicarNotificacionEntregaNoSatisfactoria(e, motivo);
-      }
-    });
+    entregas.stream()
+        .filter(Objects::nonNull)
+        .filter(entrega -> entrega.estadoActual().getEstadoEntrega() == EstadoEntrega.EN_TRASLADO)
+        .forEach(entrega -> {
+          entrega.cambiarEstado(EstadoEntrega.NO_RECIBIDA, motivo);
+          this.actualizarEstadoDonacionesEntrega(entrega, EstadoEntrega.NO_RECIBIDA, motivo);
+          this.repository.save(entrega);
+          this.publisher.publicarNotificacionEntregaNoSatisfactoria(entrega, motivo);
+        });
   }
 
   private boolean coincideId(Entrega entrega, Long entidadId) {

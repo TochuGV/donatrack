@@ -14,5 +14,5 @@ public interface EntregaService {
   Entrega asignarEntrega(String id);
   EntregaResponse cambiarEstadoEntrega(String id, CambioEstadoEntregaRequest request);
   void delete(String id);
-  void limpiarEntregasEnTraslado();
+  void limpiarEntregasEnTraslado(List<Entrega> entregas);
 }

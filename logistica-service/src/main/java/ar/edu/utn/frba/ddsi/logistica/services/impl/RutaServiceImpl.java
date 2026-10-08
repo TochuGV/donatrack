@@ -3,7 +3,6 @@ package ar.edu.utn.frba.ddsi.logistica.services.impl;
 import ar.edu.utn.frba.ddsi.logistica.config.WareHouseConfig;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
-import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.PollingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
@@ -34,6 +33,8 @@ import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
 import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
 
 import java.util.Optional;
+import java.time.LocalDateTime;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -79,7 +80,7 @@ public class RutaServiceImpl implements RutaService {
   //Escribis en base de datos y haces una request a un service externo.
   public void generarRutas() {
     this.limpiarRequestsPendientes();
-    this.entregaService.limpiarEntregasEnTraslado();
+    this.limpiarEntregasNoRecibidas();
 
     List<Camion> camionesDisponibles = this.camionRepository.findRandomAvailable(10);
 
@@ -273,5 +274,25 @@ public class RutaServiceImpl implements RutaService {
     List<RequestIdRuta> requestsVencidas = this.requestIdRutaRepository.findAllPendientes();
     requestsVencidas.forEach(requestIdRuta -> requestIdRuta.cambiarEstado(EstadoRequestIdRuta.FALLIDO));
     this.requestIdRutaRepository.saveAll(requestsVencidas);
+  }
+
+  private void limpiarEntregasNoRecibidas() {
+    LocalDateTime hace24Horas = LocalDateTime.now().minusHours(24);
+    List<Ruta> rutasFinalizadasAyer = this.repository.findAll()
+      .stream()
+      .filter(r -> {
+        var estadoActual = r.estadoActual();
+        return estadoActual.getEstadoRuta() == EstadoRuta.FINALIZADA
+          && estadoActual.getFechaInicio() != null
+          && !estadoActual.getFechaInicio().isBefore(hace24Horas);
+      })
+      .toList();
+
+    List<Entrega> entregasAyer = rutasFinalizadasAyer.stream()
+      .flatMap(ruta -> ruta.obtenerParadas().stream())
+      .map(Parada::getEntregaAsociada)
+      .filter(Objects::nonNull)
+      .toList();
+    this.entregaService.limpiarEntregasEnTraslado(entregasAyer);
   }
 }

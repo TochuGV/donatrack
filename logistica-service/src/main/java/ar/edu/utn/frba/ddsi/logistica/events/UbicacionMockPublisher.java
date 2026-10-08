@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class UbicacionMockPublisher {
-  private static final long INTERVALO_AVANCE_MILISEGUNDOS = 10_000;
+  private static final long INTERVALO_AVANCE_MILISEGUNDOS = 4_000;
   private static final long ESPERA_EN_PARADA_MILISEGUNDOS = 60_000;
 
   private final RabbitTemplate rabbitTemplate;
