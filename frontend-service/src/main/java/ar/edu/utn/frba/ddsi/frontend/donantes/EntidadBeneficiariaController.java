@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.donantes;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.EntidadBeneficiariaService;
 import java.util.List;
@@ -12,15 +13,23 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 @RequiredArgsConstructor
 public class EntidadBeneficiariaController {
+
   private final EntidadBeneficiariaService entidadBeneficiariaService;
 
   @GetMapping("/donantes/entidades")
-  String listarEntidades(
+  public String listarEntidades(
       @RequestParam(required = false) String razonSocial,
-      Model model){
-    List<EntidadBeneficiariaResponse> entidades = entidadBeneficiariaService.findAll(razonSocial);
-    model.addAttribute("entidades", entidades);
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "1") int size,
+      Model model) {
+
+    PageResponse<EntidadBeneficiariaResponse> paginaEntidades =
+        entidadBeneficiariaService.findAll(razonSocial, page, size);
+
+    model.addAttribute("pagina", paginaEntidades);
+    model.addAttribute("entidades", paginaEntidades.content());
+    model.addAttribute("razonSocial", razonSocial);
+
     return "donantes/entidades";
   }
-
 }

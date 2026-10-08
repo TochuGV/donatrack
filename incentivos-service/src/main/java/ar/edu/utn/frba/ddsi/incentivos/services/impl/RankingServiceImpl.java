@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.services.impl;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.PosicionRankingDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.AnioRegistradoResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.PosicionRankingResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingRequest;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingResponse;
@@ -15,6 +15,9 @@ import ar.edu.utn.frba.ddsi.incentivos.models.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.RankingRepository;
 import ar.edu.utn.frba.ddsi.incentivos.services.RankingService;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -29,6 +32,23 @@ public class RankingServiceImpl implements RankingService {
   @Override
   public List<RankingResponse> getAll() {
     return this.rankingRepository.findAll().stream().map(this.mapper::toResponse).toList();
+  }
+
+  @Override
+  public List<AnioRegistradoResponse> getFechasValidas(){
+    List<LocalDate> fechas = rankingRepository.findAllFechas();
+//Lista de Anios con meses
+    //Se agrupan por anio en un map
+    Map<Integer, List<Integer>> agrupado = fechas.stream()
+        .collect(Collectors.groupingBy(
+            LocalDate::getYear,
+            LinkedHashMap::new, // Mantiene el orden de los años
+            Collectors.mapping(LocalDate::getMonthValue, Collectors.toList())
+        ));
+    //Se mapea a Response
+    return agrupado.entrySet().stream()
+        .map(entry -> this.mapper.toResponse(entry.getKey(), entry.getValue().stream().distinct().toList()))
+        .toList();
   }
 
   @Override

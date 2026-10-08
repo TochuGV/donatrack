@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services;
 
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
@@ -8,6 +9,7 @@ import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.entidadBeneficiaria.
 import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -20,9 +22,19 @@ public class EntidadBeneficiariaService {
   @Value("${donaciones.service.url}/entidades-beneficiarias")
   private String backendUrl;
 
-  public List<EntidadBeneficiariaResponse> findAll(String razonSocial) {
-    String url = UriComponentsBuilder.fromUriString(backendUrl).queryParam("razonSocial", razonSocial).build().toUriString();
-    return webApiCallerService.getList(url, EntidadBeneficiariaResponse.class);
+  public PageResponse<EntidadBeneficiariaResponse> findAll(String razonSocial, int page, int size) {
+    UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(backendUrl)
+        .queryParam("page", page)
+        .queryParam("size", size);
+
+    if (razonSocial != null && !razonSocial.isBlank()) {
+      builder.queryParam("razonSocial", razonSocial);
+    }
+
+    String url = builder.build().toUriString();
+
+    // Utilizamos el contenedor genérico PageResponse
+    return webApiCallerService.get(url, PageResponse.class);
   }
 
   public EntidadBeneficiariaResponse findById(Long id) {

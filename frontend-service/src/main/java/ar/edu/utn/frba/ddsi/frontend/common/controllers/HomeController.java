@@ -37,15 +37,16 @@ public class HomeController {
         new FiltrosDonacionDTO(null, null, null, null, null, null, null, hoy.minusYears(1), hoy)));
     var personasHumanas = intentar(personaHumanaService::findAll);
     var personasJuridicas = intentar(personaJuridicaService::findAll);
-    var entidades = intentar(() -> entidadBeneficiariaService.findAll(null));
+    var entidades = intentar(() -> entidadBeneficiariaService.findAll(null, 0, 9));
 
     Integer donantesRegistrados = personasHumanas.isPresent() && personasJuridicas.isPresent()
         ? personasHumanas.get().size() + personasJuridicas.get().size()
         : null;
+    //TODO: SI VAMOS A PAGINAR TODO ESTO, ESTAS LLAMADAS HAY QUE CAMBIARLAS
     model.addAttribute("necesidades", necesidades.orElseGet(List::of));
     model.addAttribute("donacionesUltimoAnio", donacionesUltimoAnio.map(List::size).orElse(null));
     model.addAttribute("donantesRegistrados", donantesRegistrados);
-    model.addAttribute("entidadesAliadas", entidades.map(List::size).orElse(null));
+    model.addAttribute("entidadesAliadas", entidades.map(ent -> ent.content().size()).orElse(null));
     model.addAttribute("datosIncompletos", necesidades.isEmpty() || donacionesUltimoAnio.isEmpty()
         || personasHumanas.isEmpty() || personasJuridicas.isEmpty() || entidades.isEmpty());
     return "landing";

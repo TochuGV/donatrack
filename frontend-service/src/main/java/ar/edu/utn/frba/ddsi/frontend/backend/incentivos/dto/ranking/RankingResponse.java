@@ -6,5 +6,7 @@ import java.util.List;
 public record RankingResponse(
     Long id,
     LocalDate fecha,
-    List<PosicionRankingDTO> posiciones
+    List<PosicionRankingDTO> posiciones,
+    Integer cantDonantesActivos,
+    Integer cantMisionesCompletadas
 ) {}

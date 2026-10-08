@@ -83,13 +83,17 @@ public class IncentivosSeeder implements ApplicationRunner {
 
     LocalDate fechaRanking = LocalDate.now().minusMonths(1).withDayOfMonth(5);
     RankingMensual rankingMensual = new RankingMensual(fechaRanking);
-
+    LocalDate fechaRankingAnterior = LocalDate.now().minusMonths(2).withDayOfMonth(5);
+    RankingMensual rankingAnterior  = new RankingMensual(fechaRankingAnterior);
     PosicionRanking posicionJuan = new PosicionRanking(donanteNuevo, 5, 1, rankingMensual);
+    PosicionRanking posiconJuanAnterior =  new PosicionRanking(donanteNuevo, 2, 1, rankingAnterior);
     rankingMensual.agregarPosicion(posicionJuan);
+    rankingAnterior.agregarPosicion(posiconJuanAnterior);
+
 
     this.rankingRepository.save(rankingMensual);
-
-    log.info("Seeder Incentivos: Ranking mensual del 5 de Septiembre creado con éxito.");
+    this.rankingRepository.save(rankingAnterior);
+    log.info("Seeder Incentivos: Rankings de mock creados con éxito.");
   }
   
 }

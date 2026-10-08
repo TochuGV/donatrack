@@ -200,8 +200,69 @@
 
     </section>
 
+    <div class="section-header col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-8);">
+      <h2>Ranking Mensual - Top 3</h2>
+
+      <!-- Mensaje personalizado del backend (Solo se muestra si hay ranking) -->
+      <p th:if="${rankingMes != null}" th:text="${rankingMes.mensajePersonalizado}">
+        Donantes más activos del mes calculados según la cantidad de misiones completadas.
+      </p>
+
+      <!-- Mensaje por defecto cuando no hay ranking (Evita NullPointerException) -->
+      <p th:if="${rankingMes == null}" style="color: var(--text-secondary);">
+        Resumen de la actividad del mes anterior.
+      </p>
+    </div>
+
+    <!-- Estado Vacío / Mensaje de Error (Se muestra abajo del título si rankingMes es null) -->
+    <div th:if="${rankingMes == null}" class="col-span-4 md-col-span-8 lg-col-span-12 text-center" style="padding: var(--space-6); background: var(--bg-elevated); border-radius: var(--radius-lg); margin-top: var(--space-4);">
+      <p style="color: var(--text-secondary); margin: 0;" th:text="${error != null ? error : 'No hay registros de ranking disponibles para el período anterior.'}">
+        No hay registros de ranking disponibles.
+      </p>
+    </div>
+
+    <!-- Contenedor del Ranking (Solo se muestra si rankingMes NO es null) -->
+    <section th:if="${rankingMes != null}" class="ranking-section subgrid col-span-4 md-col-span-8 lg-col-span-12">
+
+      <!-- Iterar el Top 3 -->
+      <article th:each="donanteTop : ${rankingMes.topTresDonantes}"
+               class="ranking-card col-span-4 md-col-span-4 lg-col-span-4"
+               th:classappend="${donanteTop.posicion == 1 ? 'top-1' : ''}"
+               th:style="${donanteTop.posicion != 1 ? 'margin-top: 24px;' : ''}">
+
+        <!-- Medalla Dinámica -->
+        <div class="ranking-medal"
+             th:classappend="${donanteTop.posicion == 1 ? 'medal-gold' : (donanteTop.posicion == 2 ? 'medal-silver' : 'medal-bronze')}"
+             th:text="${donanteTop.posicion}">1</div>
+
+        <!-- Avatar Temporal con Iniciales -->
+        <div class="avatar-initials" style="margin: 16px auto; width: 64px; height: 64px; font-size: 1.5rem;" th:text="${#strings.substring(donanteTop.tipoDonante, 0, 1)}">D</div>
+
+        <h3 class="ranking-name" th:text="${donanteTop.nombre}">TechCorp S.A.</h3>
+        <span class="badge badge-info" style="margin-top: 8px;" th:text="${donanteTop.categoria}">Sostenedor</span>
+        <p class="ranking-score" th:text="|${donanteTop.cantidadMisionesCompletadas} Misiones|">12 Misiones</p>
+      </article>
+
+      <!-- Mini Sección: Información del Usuario Actual -->
+      <article class="ranking-card col-span-4 md-col-span-8 lg-col-span-12" th:if="${rankingMes.posicionPropia != null}"
+               style="margin-top: var(--space-6); border: 2px solid var(--brand-blue); background: var(--bg-elevated); flex-direction: row; align-items: center; justify-content: flex-start; padding: 16px 24px;">
+
+        <!-- Nota: Corregí el visor de la posición propia para que use # en lugar de F -->
+        <div style="font-size: 1.5rem; font-weight: 800; color: var(--text-secondary); width: 50px; text-align: center; margin-right: 16px;" th:text="|${rankingMes.posicionPropia.posicion}|">#45</div>
+
+        <div class="avatar-initials" style="margin-bottom: 0; margin-right: 16px; width: 48px; height: 48px;" th:text="${#strings.substring(rankingMes.posicionPropia.tipoDonante, 0, 1)}">U</div>
+
+        <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
+          <h3 class="ranking-name" style="margin: 0;" th:text="|Tú (${rankingMes.posicionPropia.nombre})|">Tú (Juan Pérez)</h3>
+          <span class="badge badge-info" th:text="${rankingMes.posicionPropia.categoria}">Colaborador</span>
+        </div>
+
+        <p class="ranking-score" style="margin: 0; font-size: 1.2rem;" th:text="|${rankingMes.posicionPropia.cantidadMisionesCompletadas} Misiones Completadas|">2 Misiones Completadas</p>
+      </article>
+
+    </section>
   </div>
 </main>
-
+<div th:replace="~{layout/footer :: footer}"></div>
 </body>
 </html>

@@ -15,6 +15,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -29,15 +31,16 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   private final GeoCodingClient clienteUbicacion;
 
   @Override
-  public List<EntidadBeneficiariaResponse> findAll() {
-    return entidadBeneficiariaRepository.findAll().stream().map(this.mapper::toResponse).toList();
+  public Page<EntidadBeneficiariaResponse> findAll(Pageable pageable) {
+    return entidadBeneficiariaRepository.findAll(pageable)
+        .map(this.mapper::toResponse);
 
   }
 
   @Override
-  public List<EntidadBeneficiariaResponse> findAllByRazonSocial(String razonSocial) {
-    return entidadBeneficiariaRepository.findByRazonSocialContainingIgnoreCase(razonSocial)
-        .stream().map(this.mapper::toResponse).toList();
+  public Page<EntidadBeneficiariaResponse>  findAllByRazonSocial(String razonSocial, Pageable pageable) {
+    return entidadBeneficiariaRepository.findByRazonSocialContainingIgnoreCase(razonSocial, pageable)
+        .map(this.mapper::toResponse);
   }
   @Override
   public EntidadBeneficiariaResponse findById(Long id) {
