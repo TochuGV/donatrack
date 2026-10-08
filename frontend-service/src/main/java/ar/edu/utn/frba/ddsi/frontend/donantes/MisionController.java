@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.frontend.donantes;
 
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.donante.MetricasDonanteResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.ranking.PosicionRankingResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.ranking.RankingResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.enums.TipoDonante;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.services.DonanteService;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.services.RankingService;
@@ -9,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 @Controller
 @RequiredArgsConstructor
@@ -16,17 +18,26 @@ public class MisionController {
   private final DonanteService donanteService;
   private final RankingService rankingService;
   @GetMapping("donantes/misiones")
-  String listarRanking(
-      //@RequestParam Long id,
-      //@RequestParam TipoDonante tipoDonante,
-      Model model){
+  String listarRanking(Model model){
     Long idHardcodeado = 1L;
     TipoDonante tipoHardcodeado = TipoDonante.HUMANA;
 
     MetricasDonanteResponse metricas = donanteService.findMetricas(idHardcodeado, tipoHardcodeado);
     model.addAttribute("metricas", metricas);
-    PosicionRankingResponse rankingMes = rankingService.findPosicionRankingMesAnterior(idHardcodeado, tipoHardcodeado.name());
+
+    PosicionRankingResponse rankingMes = null;
+    String error = null;
+    try {
+      rankingMes = rankingService.findPosicionRankingMesAnterior(idHardcodeado, tipoHardcodeado.name());
+    } catch (WebClientResponseException ex) {
+      if (ex.getStatusCode().value() == 404) {
+        error = "No se genero el ranking del mes pasado.";
+      } else {
+        throw ex;
+      }
+    }
     model.addAttribute("rankingMes", rankingMes);
+    model.addAttribute("error", error);
     return "donantes/misiones";
   }
 

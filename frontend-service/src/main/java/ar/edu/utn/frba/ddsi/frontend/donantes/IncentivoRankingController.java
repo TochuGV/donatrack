@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import java.util.List;
 import java.util.Map;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 @Controller
 @RequiredArgsConstructor
@@ -31,10 +32,8 @@ public class IncentivoRankingController {
       @RequestParam(required = false) Integer mes,
       Model model){
 
-    // 1. Traemos del backend todos los años y meses que realmente tienen registros
     List<AnioRegistradoResponse> registros = rankingService.findAniosRegistrados();
 
-    // Si no hay ningún ranking generado en el sistema todavía:
     if (registros == null || registros.isEmpty()) {
       model.addAttribute("ranking", null);
       model.addAttribute("aniosDisponibles", List.of());
@@ -42,7 +41,7 @@ public class IncentivoRankingController {
       return "donantes/ranking";
     }
 
-    // 2. Validar / Seleccionar el Año
+
     AnioRegistradoResponse anioSeleccionadoObj = null;
     if (anio != null) {
       anioSeleccionadoObj = registros.stream()
@@ -50,35 +49,41 @@ public class IncentivoRankingController {
           .findFirst()
           .orElse(null);
     }
-    // Si el año no vino o no existe en los registros, elegimos el primero (el más reciente)
+
     if (anioSeleccionadoObj == null) {
       anioSeleccionadoObj = registros.get(0);
     }
     int anioFinal = anioSeleccionadoObj.anio();
 
-    // 3. Obtener la lista de meses válidos para ese año
+
     List<Integer> mesesValidos = anioSeleccionadoObj.meses();
 
-    // 4. Validar / Seleccionar el Mes
     int mesFinal;
     if (mes != null && mesesValidos.contains(mes)) {
       mesFinal = mes;
     } else {
-      // Si el mes no vino o no pertenece a los meses válidos de ese año, elegimos el primero disponible
       mesFinal = mesesValidos.get(0);
     }
 
-    // 5. Consultar el ranking al backend para ese año y mes exactos
-    RankingResponse ranking = rankingService.findRankingByFecha(anioFinal, mesFinal);
+    RankingResponse ranking = null;
+    String error = null;
+    try {
+      ranking = rankingService.findRankingByFecha(anioFinal, mesFinal);
+    } catch (WebClientResponseException ex) {
+      if (ex.getStatusCode().value() == 404) {
+        error = "No hay registros de ranking disponibles para la fecha seleccionada.";
+      } else {
+        throw ex;
+      }
+    }
 
-    // 6. Enviar todo al modelo para Thymeleaf
     model.addAttribute("registros", registros); // Lista completa para extraer los años
     model.addAttribute("mesesValidos", mesesValidos); // Meses correspondientes al año elegido
     model.addAttribute("anioSeleccionado", anioFinal);
     model.addAttribute("mesSeleccionado", mesFinal);
     model.addAttribute("nombresMeses", NOMBRES_MESES); // Mapa para traducir número a texto (ej: 9 -> Septiembre)
     model.addAttribute("ranking", ranking);
-
+    model.addAttribute("errorMensaje", error);
     return "donantes/ranking";
   }
 }

@@ -200,16 +200,31 @@
 
     </section>
 
-    <!-- Ranking Mensual -->
-    <div th:if="${rankingMes != null}" class="section-header col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-8);">
+    <div class="section-header col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-8);">
       <h2>Ranking Mensual - Top 3</h2>
-      <!-- Mostramos el mensaje personalizado que manda el backend -->
-      <p th:text="${rankingMes.mensajePersonalizado}">Donantes más activos del mes calculados según la cantidad de misiones completadas.</p>
+
+      <!-- Mensaje personalizado del backend (Solo se muestra si hay ranking) -->
+      <p th:if="${rankingMes != null}" th:text="${rankingMes.mensajePersonalizado}">
+        Donantes más activos del mes calculados según la cantidad de misiones completadas.
+      </p>
+
+      <!-- Mensaje por defecto cuando no hay ranking (Evita NullPointerException) -->
+      <p th:if="${rankingMes == null}" style="color: var(--text-secondary);">
+        Resumen de la actividad del mes anterior.
+      </p>
     </div>
 
+    <!-- Estado Vacío / Mensaje de Error (Se muestra abajo del título si rankingMes es null) -->
+    <div th:if="${rankingMes == null}" class="col-span-4 md-col-span-8 lg-col-span-12 text-center" style="padding: var(--space-6); background: var(--bg-elevated); border-radius: var(--radius-lg); margin-top: var(--space-4);">
+      <p style="color: var(--text-secondary); margin: 0;" th:text="${error != null ? error : 'No hay registros de ranking disponibles para el período anterior.'}">
+        No hay registros de ranking disponibles.
+      </p>
+    </div>
+
+    <!-- Contenedor del Ranking (Solo se muestra si rankingMes NO es null) -->
     <section th:if="${rankingMes != null}" class="ranking-section subgrid col-span-4 md-col-span-8 lg-col-span-12">
 
-      <!-- Iterar el Top 3 (Thymeleaf respeta el orden de la lista enviada por el back) -->
+      <!-- Iterar el Top 3 -->
       <article th:each="donanteTop : ${rankingMes.topTresDonantes}"
                class="ranking-card col-span-4 md-col-span-4 lg-col-span-4"
                th:classappend="${donanteTop.posicion == 1 ? 'top-1' : ''}"
@@ -232,7 +247,8 @@
       <article class="ranking-card col-span-4 md-col-span-8 lg-col-span-12" th:if="${rankingMes.posicionPropia != null}"
                style="margin-top: var(--space-6); border: 2px solid var(--brand-blue); background: var(--bg-elevated); flex-direction: row; align-items: center; justify-content: flex-start; padding: 16px 24px;">
 
-        <div style="font-size: 1.5rem; font-weight: 800; color: var(--text-secondary); width: 50px; text-align: center; margin-right: 16px;" th:text="|F${rankingMes.posicionPropia.posicion}|">#45</div>
+        <!-- Nota: Corregí el visor de la posición propia para que use # en lugar de F -->
+        <div style="font-size: 1.5rem; font-weight: 800; color: var(--text-secondary); width: 50px; text-align: center; margin-right: 16px;" th:text="|${rankingMes.posicionPropia.posicion}|">#45</div>
 
         <div class="avatar-initials" style="margin-bottom: 0; margin-right: 16px; width: 48px; height: 48px;" th:text="${#strings.substring(rankingMes.posicionPropia.tipoDonante, 0, 1)}">U</div>
 
@@ -247,6 +263,6 @@
     </section>
   </div>
 </main>
-
+<div th:replace="~{layout/footer :: footer}"></div>
 </body>
 </html>
