@@ -17,8 +17,10 @@ public class EntregaController {
 
 
   @GetMapping
-  public List<EntregaResponse> getAll(@RequestParam(name = "entidadId", required = false) Long entidadId) {
-    return this.entregaService.getAll(entidadId);
+  public List<EntregaResponse> getAll(@RequestParam(name = "entidadId", required = false) Long entidadId,
+                                      @RequestParam(name = "estado", required = false) String estado
+                                      ) {
+    return this.entregaService.getAll(entidadId, estado);
   }
 
   @GetMapping("/{id}")

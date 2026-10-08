@@ -29,6 +29,12 @@ public class MorphiaCamionRepository implements CamionRepository {
   }
 
   @Override
+  public Optional<Camion> findByPatente(String patente) {
+    return Optional.ofNullable(
+        this.datastore.find(Camion.class).filter(Filters.eq("patente", patente)).first());
+  }
+
+  @Override
   public List<Camion> findRandomAvailable(int cantidad) {
     try (var cursor = this.datastore.aggregate(Camion.class)
       .match(Filters.eq("disponible", true))

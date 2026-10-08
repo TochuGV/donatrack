@@ -8,13 +8,11 @@ import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.logistica.events.LogisticaEventPublisher;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.EntregaMapper;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.dashboard.Viaje;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Unidad;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Parada;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Direccion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
@@ -27,7 +25,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.stream.Stream;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -89,9 +86,10 @@ public class EntregaServiceImpl implements EntregaService {
   }
 
   @Override
-  public List<EntregaResponse> getAll(Long entidadId) {
+  public List<EntregaResponse> getAll(Long entidadId, String estado) {
     return this.repository.findAll().stream()
       .filter(entrega -> entidadId == null || this.coincideId(entrega, entidadId))
+      .filter(entrega -> estado == null || entrega.estadoActual().toString().equalsIgnoreCase(estado))
       .map(this.mapper::toResponse).toList();
   }
 
@@ -126,6 +124,24 @@ public class EntregaServiceImpl implements EntregaService {
     String motivo = "La entrega fue asignada a una ruta";
     entrega.cambiarEstado(nuevoEstado, motivo);
     return this.repository.save(entrega);
+  }
+
+  public void limpiarEntregasEnTraslado() {
+    List<Entrega> entregasEnTraslado = this.repository.findAll().stream()
+      .filter(entrega -> entrega.estadoActual().toString().equalsIgnoreCase(EstadoEntrega.EN_TRASLADO.toString())).toList();
+
+    if (entregasEnTraslado.isEmpty()) {
+      return;
+    }
+    String motivo = "Ha finalizado la ruta y no fue entregada.";
+
+    entregasEnTraslado.forEach(e -> {
+      if (e.estadoActual().getEstadoEntrega() == EstadoEntrega.EN_TRASLADO) {
+        e.cambiarEstado(EstadoEntrega.NO_RECIBIDA, motivo);
+        this.actualizarEstadoDonacionesEntrega(e, EstadoEntrega.NO_RECIBIDA, motivo);
+        this.publisher.publicarNotificacionEntregaNoSatisfactoria(e, motivo);
+      }
+    });
   }
 
   private boolean coincideId(Entrega entrega, Long entidadId) {
