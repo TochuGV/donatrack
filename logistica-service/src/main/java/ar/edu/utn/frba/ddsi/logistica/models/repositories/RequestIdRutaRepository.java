@@ -10,4 +10,5 @@ public interface RequestIdRutaRepository {
   RequestIdRuta save(RequestIdRuta requestId);
   List<RequestIdRuta> findAllPendientes();
   void saveAll(List<RequestIdRuta> requests);
+  long countPendientes();
 }

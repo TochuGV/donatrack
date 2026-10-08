@@ -293,15 +293,21 @@
     background: rgba(11, 15, 25, 0.72);
 }
 
-.modal:target {
+.modal:target,
+.modal.is-active {
     display: flex;
+}
+
+.modal.is-closed {
+    display: none !important;
 }
 
 .modal-card {
     position: relative;
-    width: min(560px, 100%);
+    width: min(480px, calc(100vw - 32px));
     max-height: 90vh;
-    overflow: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
     background: var(--bg-elevated);
     border: 1px solid var(--bg-surface);
     border-radius: var(--radius-lg);
@@ -321,6 +327,9 @@
     background: var(--bg-surface);
     border: 1px solid var(--bg-surface);
     color: var(--text-secondary);
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
 }
 
 .modal-close:hover {
@@ -427,7 +436,8 @@
     }
 
     .form-row .form-group {
-        flex: 1;
+        flex: 1 1 0;
+        min-width: 0;
         margin-bottom: 0;
     }
 }
@@ -465,17 +475,22 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
+    width: 100%;
+    min-width: 0;
 }
 
 .quantity-input-group input {
-    flex: 1;
+    flex: 1 1 0;
     min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
     min-height: 48px;
     background-color: var(--bg-elevated);
     border: 1px solid var(--bg-elevated);
     border-radius: var(--radius-md);
     padding: 0 var(--space-3);
     color: var(--text-primary);
+    font-family: inherit;
     font-size: 0.95rem;
     transition: border-color 0.2s ease;
 }
@@ -489,9 +504,11 @@
 }
 
 .quantity-unit {
+    flex-shrink: 0;
     min-height: 48px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
     padding: 0 var(--space-3);
     background-color: var(--bg-elevated);
     border: 1px solid var(--bg-elevated);
@@ -529,8 +546,23 @@
     cursor: not-allowed;
 }
 
-.form-input--error {
+.form-input--error,
+.form-input.is-invalid {
     border-color: var(--color-danger);
+}
+
+.form-input.is-invalid:focus {
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 3px rgba(224, 86, 76, 0.2);
+    outline: none;
+}
+
+.invalid-feedback {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--color-danger);
+    margin-top: 4px;
+    font-weight: 500;
 }
 
 .form-error-text {
@@ -786,5 +818,226 @@
     box-shadow: none;
     border-color: var(--bg-elevated);
     color: var(--text-secondary);
+}
+
+/* =========================================================
+   COMPONENTES TRANSVERSALES (Alertas y Cards Reutilizables)
+   ========================================================= */
+
+/* Alertas de Feedback */
+.alert-feedback {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-4);
+    background: var(--bg-surface);
+    border: 1px solid var(--bg-elevated);
+    color: var(--text-primary);
+}
+
+.alert-feedback--success {
+    background: rgba(95, 182, 92, 0.1);
+    border-color: var(--brand-green);
+}
+.alert-feedback--success .alert-icon {
+    color: var(--brand-green);
+}
+
+.alert-feedback--warning {
+    background: rgba(248, 181, 37, 0.1);
+    border-color: var(--brand-yellow);
+}
+.alert-feedback--warning .alert-icon {
+    color: var(--brand-yellow);
+}
+
+.alert-feedback--danger,
+.alert-feedback--error {
+    background: rgba(255, 44, 106, 0.1);
+    border-color: var(--brand-pink);
+}
+.alert-feedback--danger .alert-icon,
+.alert-feedback--error .alert-icon {
+    color: var(--brand-pink);
+}
+
+.alert-feedback--info {
+    background: rgba(82, 155, 218, 0.1);
+    border-color: var(--brand-blue);
+}
+.alert-feedback--info .alert-icon {
+    color: var(--brand-blue);
+}
+
+.alert-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.alert-content {
+    flex: 1;
+}
+
+.alert-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 2px;
+}
+
+.alert-message {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.alert-dismiss-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 2px;
+    margin-left: var(--space-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    transition: color 0.15s ease, background 0.15s ease;
+    flex-shrink: 0;
+}
+
+.alert-dismiss-btn:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Toast Container Flotante para notificaciones Flash */
+.toast-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 1000;
+    max-width: 440px;
+    width: calc(100vw - 48px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    pointer-events: none;
+}
+
+.toast-container .alert-feedback {
+    pointer-events: auto;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    margin-bottom: 0;
+    animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes toastSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Card Donación Reutilizable */
+.donation-card {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-4);
+    background: var(--bg-surface);
+    border: 1px solid var(--bg-elevated);
+    border-radius: var(--radius-lg);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.donation-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(82, 155, 218, 0.4);
+}
+
+.donation-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+}
+
+.donation-card-id {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--brand-blue);
+}
+
+.donation-card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: var(--space-2);
+}
+
+.donation-card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--bg-elevated);
+    font-size: 0.85rem;
+}
+
+.donation-card-qty {
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.donation-card-date {
+    color: var(--text-secondary);
+}
+
+/* Card Camión Reutilizable */
+.camion-card {
+    padding: var(--space-4);
+    background: var(--bg-surface);
+    border: 1px solid var(--bg-elevated);
+    border-radius: var(--radius-lg);
+}
+
+.camion-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-3);
+}
+
+.camion-patente {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.camion-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.camion-capacidades {
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--bg-elevated);
 }
 

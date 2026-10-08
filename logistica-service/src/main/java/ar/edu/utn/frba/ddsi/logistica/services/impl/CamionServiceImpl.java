@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
+import ar.edu.utn.frba.ddsi.logistica.dto.camion.MetricasCamionesResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionUpdateRequest;
+import ar.edu.utn.frba.ddsi.logistica.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.CamionMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
@@ -30,8 +32,26 @@ public class CamionServiceImpl implements CamionService {
 
   @Override
   public CamionResponse registrarCamion(CamionRequest request) {
-    Camion camion = this.camionRepository.save(this.mapper.toEntity(request));
+    String patenteNormalizada = normalizarPatente(request.patente());
+    if (this.camionRepository.existsByPatente(patenteNormalizada)) {
+      throw new ConflictException("Ya existe un camión registrado con la patente: " + patenteNormalizada);
+    }
+    CamionRequest requestNormalizado = new CamionRequest(
+        patenteNormalizada,
+        request.capacidadEnVolumen(),
+        request.altura(),
+        request.capacidadDeCarga(),
+        request.chofer()
+    );
+    Camion camion = this.camionRepository.save(this.mapper.toEntity(requestNormalizado));
     return this.mapper.toResponse(camion);
+  }
+
+  private String normalizarPatente(String patente) {
+    if (patente == null) {
+      return null;
+    }
+    return patente.trim().toUpperCase().replaceAll("[\\s-]+", "");
   }
 
   @Override
@@ -46,6 +66,11 @@ public class CamionServiceImpl implements CamionService {
   public void delete(String id) {
     Camion camionABorrar = this.buscarPorId(id);
     this.camionRepository.delete(camionABorrar);
+  }
+
+  @Override
+  public MetricasCamionesResponse obtenerMetricas() {
+    return this.camionRepository.obtenerMetricas();
   }
 
   private Camion buscarPorId(String id) {

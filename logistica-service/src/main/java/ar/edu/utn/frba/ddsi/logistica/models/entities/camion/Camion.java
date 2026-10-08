@@ -3,6 +3,8 @@ package ar.edu.utn.frba.ddsi.logistica.models.entities.camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
+import dev.morphia.annotations.IndexOptions;
+import dev.morphia.annotations.Indexed;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,6 +17,7 @@ import org.bson.types.ObjectId;
 public class Camion {
   @Id
   private ObjectId id;
+  @Indexed(options = @IndexOptions(unique = true))
   private String patente;
   private Medida capacidadEnVolumen;
   private Medida altura;

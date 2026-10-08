@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.models.repositories.morphia;
 
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.EstadoRuta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
 import dev.morphia.Datastore;
@@ -52,6 +53,23 @@ public class MorphiaRutaRepository implements RutaRepository {
   public Ruta save(Ruta ruta) {
     this.datastore.save(ruta);
     return ruta;
+  }
+
+  @Override
+  public long count() {
+    return this.datastore.find(Ruta.class).count();
+  }
+
+  @Override
+  public long countByEstadoActual(EstadoRuta estado) {
+    return this.datastore.find(Ruta.class)
+        .filter(Filters.elemMatch("historialEstadosRuta",
+            Filters.and(
+                Filters.eq("estadoRuta", estado),
+                Filters.eq("fechaFin", null)
+            )
+        ))
+        .count();
   }
 
   private boolean isInvalidId(String id) {

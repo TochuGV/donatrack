@@ -34,6 +34,7 @@
   --space-8: 4rem;
 
   /* Bordes y Sombras */
+  --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 16px;
   --radius-xl: 24px;

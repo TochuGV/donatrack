@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
@@ -16,4 +17,5 @@ public interface NecesidadRepository extends
     JpaRepository<Necesidad, Long>,
     JpaSpecificationExecutor<Necesidad>{
   void deleteByEntidadBeneficiaria_Id(Long entidadId);
+  List<Necesidad> findBySubcategoriaAndFechaFinalIsNull(Subcategoria subcategoria);
 }

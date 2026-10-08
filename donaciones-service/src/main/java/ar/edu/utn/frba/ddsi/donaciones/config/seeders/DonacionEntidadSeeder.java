@@ -84,6 +84,15 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     );
     necesidadRepository.save(necesidad);
 
+    Necesidad necesidadSilla = new Necesidad(
+        subSilla,
+        "Necesitamos sillas para el comedor comunitario",
+        null,
+        10,
+        comedor
+    );
+    necesidadRepository.save(necesidadSilla);
+
     PersonaHumana donante = personaRepository.saveAndFlush(crearPersonaHumana());
     personaRepository.save(donante);
 

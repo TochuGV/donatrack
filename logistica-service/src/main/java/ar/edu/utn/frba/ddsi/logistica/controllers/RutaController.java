@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.logistica.controllers;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RequestIdRutaResponse;
+import ar.edu.utn.frba.ddsi.logistica.dto.ruta.MetricasRutasResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.services.RequestIdRutaService;
 import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
@@ -63,6 +64,11 @@ public class RutaController {
     return this.rutaService.getAll();
   }
 
+  @GetMapping("/metricas")
+  public MetricasRutasResponse getMetricas() {
+    return this.rutaService.obtenerMetricas();
+  }
+
   @GetMapping("/{id}")
   public RutaResponse getById(@PathVariable String id) {
     return this.rutaService.getById(id);
@@ -97,7 +103,6 @@ public class RutaController {
   public RequestIdRutaResponse pollingManualById(@PathVariable String requestId){
     return this.rutaService.realizarPollingById(requestId);
   }
-
 
   private boolean esSignatureValida(String signatureRecibida, String rawBody) {
     if (signatureRecibida == null || !signatureRecibida.startsWith("sha256=")) return false;
