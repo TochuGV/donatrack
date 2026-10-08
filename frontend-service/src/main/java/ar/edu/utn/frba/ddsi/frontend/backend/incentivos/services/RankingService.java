@@ -35,4 +35,6 @@ public class RankingService {
     String url = UriComponentsBuilder.fromUriString(backendUrl + "/" + id).queryParam("tipoDonante", tipoDonante).build().toUriString();
     return  webApiCallerService.get(url, PosicionRankingResponse.class);
   }
+
+
 }
