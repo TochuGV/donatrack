@@ -1,12 +1,12 @@
-package ar.edu.utn.frba.ddsi.frontend.logistica.services;
+package ar.edu.utn.frba.ddsi.frontend.backend.logistica.services;
 
 import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.CambioEstadoRutaRequest;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.MetricasRutasResponse;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.RequestIdRutaResponse;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.RutaResponse;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.RutaViewDTO;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.SolicitudRutaDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.CambioEstadoRutaRequest;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.MetricasRutasResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RequestIdRutaResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaViewDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.SolicitudRutaDTO;
 import ar.edu.utn.frba.ddsi.frontend.logistica.mappers.RutaViewMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

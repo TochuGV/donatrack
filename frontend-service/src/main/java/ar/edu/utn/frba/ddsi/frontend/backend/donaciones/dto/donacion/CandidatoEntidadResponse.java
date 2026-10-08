@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.frontend.donaciones.dto.donacion;
+package ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion;
 
 import java.util.List;
 

@@ -1,13 +1,13 @@
 package ar.edu.utn.frba.ddsi.frontend.common.controllers;
 
-import ar.edu.utn.frba.ddsi.frontend.donaciones.dto.donacion.CandidatoEntidadResponse;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.dto.donacion.CandidatosAsignacionResponse;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.dto.donacion.DonacionResponse;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.dto.donacion.FiltrosDonacionDTO;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.services.AsignacionService;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.services.DonacionService;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.services.EntidadBeneficiariaService;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.services.NecesidadService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.CandidatoEntidadResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.CandidatosAsignacionResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.AsignacionService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.DonacionService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.EntidadBeneficiariaService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.NecesidadService;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -45,7 +45,7 @@ public class AsignacionController {
   public String mostrarAsignaciones(Model model) {
     var rankingsDelDia = intentar(asignacionService::obtenerRankingsDelDia);
     var donacionesEnDeposito = intentar(() -> donacionService.findAllFiltered(
-        new FiltrosDonacionDTO(null, null, "EN_DEPOSITO", null, null, null, null, null)));
+        new FiltrosDonacionDTO(null, null, "EN_DEPOSITO", null, null, null, null, null, null)));
 
     List<CandidatosAsignacionResponse> candidatosList = rankingsDelDia.orElse(List.of());
     boolean rankingsDisponibles = !candidatosList.isEmpty();

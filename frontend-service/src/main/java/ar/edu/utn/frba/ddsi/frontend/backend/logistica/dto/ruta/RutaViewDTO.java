@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta;
+package ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta;
 
 public record RutaViewDTO(
     String id,

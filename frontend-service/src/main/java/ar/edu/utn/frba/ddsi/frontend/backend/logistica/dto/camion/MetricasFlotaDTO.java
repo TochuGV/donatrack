@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.frontend.logistica.dto.camion;
+package ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion;
 
 // KPIs de la flota de logística.
 

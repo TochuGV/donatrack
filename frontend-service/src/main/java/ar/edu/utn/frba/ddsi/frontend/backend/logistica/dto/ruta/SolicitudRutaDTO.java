@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta;
+package ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta;
 
 // DTO para solicitudes de generación de ruta pendientes
 public record SolicitudRutaDTO(

@@ -1,15 +1,15 @@
 package ar.edu.utn.frba.ddsi.frontend.logistica.controllers;
 
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.camion.CamionAltaForm;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.camion.CamionDTO;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.camion.CamionEdicionForm;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.camion.MetricasFlotaDTO;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.MetricasRutasResponse;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.RutaResponse;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.RutaViewDTO;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.SolicitudRutaDTO;
-import ar.edu.utn.frba.ddsi.frontend.logistica.services.CamionService;
-import ar.edu.utn.frba.ddsi.frontend.logistica.services.RutaService;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionAltaForm;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionEdicionForm;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.MetricasFlotaDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.MetricasRutasResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaViewDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.SolicitudRutaDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.CamionService;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.RutaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -1,12 +1,12 @@
 package ar.edu.utn.frba.ddsi.frontend.logistica.mappers;
 
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.medida.MedidaDTO;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.ParadaDTO;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.RegistroEstadoRutaDTO;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.RequestIdRutaResponse;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.RutaResponse;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.RutaViewDTO;
-import ar.edu.utn.frba.ddsi.frontend.logistica.dto.ruta.SolicitudRutaDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.medida.MedidaDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.ParadaDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RegistroEstadoRutaDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RequestIdRutaResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaViewDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.SolicitudRutaDTO;
 import org.springframework.stereotype.Component;
 
 import java.text.DecimalFormat;
