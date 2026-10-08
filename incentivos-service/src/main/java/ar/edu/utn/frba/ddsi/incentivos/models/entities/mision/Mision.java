@@ -38,4 +38,8 @@ public class Mision {
     this.regla = regla;
     this.insignia = insignia;
   }
+
+  public String obtenerDescripcion() {
+    return this.tipo.descripcionMision(this.cantidadObjetivo);
+  }
 }

@@ -1,18 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conEntidad;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conEstadoActual;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conIdDonante;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conNecesidad;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conSubcategoria;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaDesde;
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaHasta;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.*;
 
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
@@ -42,6 +37,7 @@ public class DonacionServiceImpl implements DonacionService {
 
 
   @Override
+  @Transactional(readOnly = true)
   public List<DonacionResponse> getAllFiltered(FiltrosDonacion filtrosDonacion) {
     if(filtrosDonacion.getIdDonanteJuridico() != null && filtrosDonacion.getIdDonanteHumano() != null)
       throw new BusinessException("Se puede buscar por 'idDonanteHumano' o 'idDonanteJuridico', pero no por ambos.");
@@ -58,6 +54,7 @@ public class DonacionServiceImpl implements DonacionService {
 
     Specification<DonacionSegmentada> spec = Specification
       .where(conIdDonante(idDonante, tipoDonante))
+      .and(conCategoria(filtros.getIdCategoria()))
       .and(conSubcategoria(filtros.getIdSubcategoria()))
       .and(conNecesidad(filtros.getIdNecesidad()))
       .and(conEntidad(filtros.getIdEntidad()))
@@ -70,6 +67,7 @@ public class DonacionServiceImpl implements DonacionService {
 
 
   @Override
+  @Transactional(readOnly = true)
   public DonacionResponse getById(Long id) {
     return this.mapper.toResponse(this.buscarPorId(id));
   }
@@ -77,7 +75,6 @@ public class DonacionServiceImpl implements DonacionService {
   @Override
   public List<DonacionResponse> getAllById(List<Long> ids) {
     //return this.donacionRepository.findAllById(ids).stream().map(this.mapper::toResponse).toList();
-
     return this.buscarMultiplesPorId(ids).stream()
         .map(this.mapper::toResponse)
         .toList();
@@ -85,12 +82,20 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   @Transactional //Integracion con servicio externo con escritura a base de datos
-  public DonacionResponse cambiarEstadoDonacionPorId(Long id, CambioEstadoDonacionRequest request) {
-    DonacionSegmentada donacionModificada = this.actualizarEstadoDonacion(id, request.nuevoEstado(), request.motivo());
-
-    if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA)
-      this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(Collections.singletonList(donacionModificada.getId())));
-
+  public DonacionResponse updateById(Long id, DonacionUpdateRequest request) {
+    DonacionSegmentada donacionModificada;
+    if(request.nuevoEstado() != null) {
+      donacionModificada = this.actualizarEstadoDonacion(id, request.nuevoEstado(), request.motivo());
+      if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA)
+        this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(Collections.singletonList(donacionModificada.getId())));
+    } else {
+      donacionModificada = this.buscarPorId(id);
+      if (donacionModificada.estadoActual().getEstadoDonacion() != EstadoDonacion.ENTREGADA)
+        throw new BusinessException("No se puede adjuntar una foto para una donación que no fue recibida - ID : " + id);
+      Foto fotoConfirmada = new Foto(request.urlFoto(), donacionModificada.generarDescripcion());
+      donacionModificada.setFoto(fotoConfirmada);
+      donacionRepository.save(donacionModificada);
+    }
     return this.mapper.toResponse(donacionModificada);
   }
 

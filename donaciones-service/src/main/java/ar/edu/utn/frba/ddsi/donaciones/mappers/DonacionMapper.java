@@ -1,10 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entrega.EntregaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.EstadoDeUso;
@@ -12,14 +9,23 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.LoteDeDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Unidad;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 @Component
 public class DonacionMapper {
+  private static final Set<EstadoDonacion> ESTADOS_CON_ENTIDAD = Set.of(
+      EstadoDonacion.ASIGNACION_REALIZADA,
+      EstadoDonacion.LISTA_PARA_ENTREGAR,
+      EstadoDonacion.EN_TRASLADO,
+      EstadoDonacion.ENTREGADA,
+      EstadoDonacion.ENTREGA_FALLIDA);
 
   public DonacionResponse toResponse(DonacionSegmentada donacion) {
     return new DonacionResponse(
@@ -27,13 +33,27 @@ public class DonacionMapper {
         this.toDTO(donacion.getLoteDonacion()),
         donacion.getSubCategoria().getCategoria().getNombre(),
         donacion.getSubCategoria().getNombre(),
+        this.toDTO(donacion.getFoto()),
         donacion.obtenerFechaVencimiento(),
         donacion.obtenerEstadoDeUso() != null ? donacion.obtenerEstadoDeUso().toString() : null,
         donacion.obtenerCantidadTotal(),
         donacion.obtenerUnidadDePeso().toString(),
         donacion.getHistorialEstadosDonacion().getLast().getEstadoDonacion().toString(),
-        donacion.getHistorialEstadosDonacion().getFirst().getFechaDeRegistro()
+        donacion.getHistorialEstadosDonacion().getFirst().getFechaDeRegistro(),
+        this.obtenerEntidadAsignada(donacion)
     );
+  }
+
+  private EntidadBeneficiariaDTO obtenerEntidadAsignada(DonacionSegmentada donacion) {
+    EstadoDonacion estadoActual = donacion.estadoActual().getEstadoDonacion();
+    return ESTADOS_CON_ENTIDAD.contains(estadoActual)
+        ? this.toDTO(donacion.obtenerEntidadAsignada())
+        : null;
+  }
+
+  private EntidadBeneficiariaDTO toDTO(EntidadBeneficiaria entidadBeneficiaria) {
+    return entidadBeneficiaria == null ? null
+        : new EntidadBeneficiariaDTO(entidadBeneficiaria.getId(), entidadBeneficiaria.getRazonSocial());
   }
 
   public LoteDeDonacionDTO toDTO(LoteDeDonacion loteDeDonacion) { // No se puede renombrar a 'toResponse'.
@@ -43,6 +63,13 @@ public class DonacionMapper {
         loteDeDonacion.getDonanteHumano() != null ? loteDeDonacion.getDonanteHumano().getId() : null,
         loteDeDonacion.getDonanteJuridico() != null ? loteDeDonacion.getDonanteJuridico().getId() : null
     );
+  }
+
+  public FotoDTO toDTO(Foto foto) { // No se puede renombrar a 'toResponse'.
+    return  foto != null ? new FotoDTO(
+      foto.getUrlFoto(),
+      foto.getDescripcion()
+    ) : null;
   }
 
   public LoteDeDonacionResponse toResponse(LoteDeDonacion loteDeDonacion) {
@@ -85,12 +112,14 @@ public class DonacionMapper {
         null,
         donacion.getSubCategoria().getCategoria().getNombre(),
         donacion.getSubCategoria().getNombre(),
+        this.toDTO(donacion.getFoto()),
         donacion.obtenerFechaVencimiento(),
         donacion.obtenerEstadoDeUso() != null ? donacion.obtenerEstadoDeUso().toString() : null,
         donacion.obtenerCantidadTotal(),
         donacion.obtenerUnidadDePeso().toString(),
         donacion.getHistorialEstadosDonacion().getLast().getEstadoDonacion().toString(),
-        donacion.getHistorialEstadosDonacion().getFirst().getFechaDeRegistro()
+        donacion.getHistorialEstadosDonacion().getFirst().getFechaDeRegistro(),
+        this.obtenerEntidadAsignada(donacion)
     );
   }
 }

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
@@ -9,6 +10,9 @@ import java.util.List;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,13 +32,18 @@ public class EntidadBeneficiariaController {
   private final EntidadBeneficiariaService entidadBeneficiariaService;
 
   @GetMapping
-  public List<EntidadBeneficiariaResponse> getAll() {
-    return this.entidadBeneficiariaService.findAll();
+  public PageResponse<EntidadBeneficiariaResponse> getAll(
+      @RequestParam(required = false) String razonSocial,
+      @PageableDefault(size = 9) Pageable pageable) {
+
+    return PageResponse.from(this.entidadBeneficiariaService.findAll(pageable));
   }
 
   @GetMapping(params = "razonSocial")
-  public List<EntidadBeneficiariaResponse> getAllByRazonSocial(@RequestParam String razonSocial ) {
-    return this.entidadBeneficiariaService.findAllByRazonSocial(razonSocial);
+  public PageResponse<EntidadBeneficiariaResponse> getAllByRazonSocial(
+      @RequestParam String razonSocial ,
+      @PageableDefault(size = 9, sort = "razonSocial") Pageable pageable){
+    return PageResponse.from(this.entidadBeneficiariaService.findAllByRazonSocial(razonSocial, pageable));
   }
 
   @GetMapping("/{id}")

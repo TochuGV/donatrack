@@ -45,11 +45,30 @@
 
 .profile-summary-stats {
   display: flex;
+  align-items: stretch;
   gap: var(--space-5);
 }
 
+.profile-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+}
+
+.profile-stat--category {
+  justify-content: center;
+  border-color: rgba(82, 155, 218, 0.2);
+  background: rgba(82, 155, 218, 0.06);
+}
+
 .profile-stat-value {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
   font-size: 1.5rem;
   font-weight: 800;
   color: var(--text-primary);
@@ -91,6 +110,20 @@
 .profile-info-grid p {
   color: var(--text-primary);
   font-weight: 600;
+}
+
+.profile-contact-details li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.profile-contact-details li > strong {
+  color: var(--brand-blue);
+  font-size: 0.8rem;
 }
 
 /* Selector de medio de contacto preferido (mismo patrón que Recurrente/Extraordinaria) */

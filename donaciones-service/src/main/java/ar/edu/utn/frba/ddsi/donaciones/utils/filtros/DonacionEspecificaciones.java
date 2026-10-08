@@ -26,6 +26,12 @@ public class DonacionEspecificaciones {
     };
   }
 
+  public static Specification<DonacionSegmentada> conCategoria(Long idCategoria) {
+    return (root, query, cb) -> idCategoria == null ?
+      cb.conjunction() :
+      cb.equal(root.get("subCategoria").get("categoria").get("id"), idCategoria);
+  }
+
   public static Specification<DonacionSegmentada> conSubcategoria(Long idSubcategoria) {
     return (root, query, cb) -> idSubcategoria == null ?
         cb.conjunction() :

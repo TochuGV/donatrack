@@ -7,18 +7,23 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaJuridicaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -36,11 +41,13 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   }
 
   @Override
+  @Transactional(readOnly = true)
   public List<PersonaJuridicaResponse> findAll() {
     return this.repository.findAll().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
+  @Transactional(readOnly = true)
   public PersonaJuridicaResponse findById(Long id) {
     return this.mapper.toResponse(this.buscarPorId(id));
   }
@@ -59,10 +66,17 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   }
 
   @Override
+  @Transactional
   public PersonaJuridicaResponse update(Long id, PersonaJuridicaUpdateRequest request) {
     PersonaJuridica persona = this.buscarPorId(id);
-    persona.setRazonSocial(request.razonSocial());
+    UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
+    if (ubicacionDTO == null) {
+      throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+    }
+    persona.setDireccion(this.mapper.toEntity(request.direccion(), ubicacionDTO));
+    persona.setRubro(this.mapper.toEntity(request.rubro()));
     this.actualizarContactos(persona, request.contactos(), id);
+    this.actualizarRepresentantes(persona, request.representantes());
     this.repository.save(persona);
     return this.mapper.toResponse(persona);
   } // TODO: Ver si es necesario un método 'reemplazarContactos'
@@ -107,6 +121,33 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
         }
       });
     });
+  }
+
+  private void actualizarRepresentantes(PersonaJuridica persona, List<RepresentanteDTO> request) {
+    List<Representante> actuales = new ArrayList<>(persona.obtenerRepresentantes());
+    Set<Long> idsConservados = new HashSet<>();
+
+    for (RepresentanteDTO representanteDTO : request) {
+      if (representanteDTO.id() == null) {
+        // Los DTOs sin ID son representantes nuevos; no deben buscarse entre los actuales.
+        Representante nuevo = this.mapper.toEntityRepresentantes(List.of(representanteDTO)).getFirst();
+        persona.agregarRepresentante(nuevo);
+        continue;
+      }
+
+      if (!idsConservados.add(representanteDTO.id())) {
+        throw new BusinessException("No se puede repetir el representante en la actualización.");
+      }
+      Representante existente = actuales.stream()
+          .filter(representante -> representante.getId().equals(representanteDTO.id()))
+          .findFirst()
+          .orElseThrow(() -> new BusinessException("El representante indicado no pertenece a esta organización."));
+      existente.actualizarMedioContacto(this.mapper.toEntity(representanteDTO.medioDeContacto()));
+    }
+
+    actuales.stream()
+        .filter(representante -> !idsConservados.contains(representante.getId()))
+        .forEach(persona::eliminarRepresentante);
   }
 
   private void actualizarContactos(PersonaJuridica persona, List<MedioContactoDTO> contactosDTO, Long id) {

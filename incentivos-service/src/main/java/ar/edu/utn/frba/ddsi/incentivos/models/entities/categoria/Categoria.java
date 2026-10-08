@@ -49,6 +49,20 @@ public class Categoria {
     return null;
   }
 
+  public List<Mision> obtenerMisionesSiguientes(Mision misionActual) {
+    int index = misiones.indexOf(misionActual);
+    if (index != -1 && index + 1 < misiones.size())
+      return new ArrayList<>(misiones.subList(index + 1, misiones.size()));
+
+    return null;
+  }
+
+  public Mision obtenerMisionAnterior(Mision misionActual) {
+    int index = misiones.indexOf(misionActual);
+    if (index > 0 && index + 1 <= misiones.size()) return misiones.get(index - 1);
+    return null;
+  }
+
   public List<Mision> obtenerMisiones() {
     return Collections.unmodifiableList(this.misiones);
   }

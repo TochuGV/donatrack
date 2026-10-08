@@ -71,7 +71,8 @@ public class EntidadBeneficiariaMapper {
 
   private List<RepresentanteDTO>  toResponse(List<Representante> representantes) {
     return representantes.stream()
-        .map( rep -> new RepresentanteDTO(rep.getNombre(), rep.getApellido(), this.toResponse(rep.getMedioContacto())))
+        .map(rep -> new RepresentanteDTO(
+            rep.getNombre(), rep.getApellido(), this.toResponse(rep.getMedioContacto()), rep.getId()))
         .toList();
   }
 

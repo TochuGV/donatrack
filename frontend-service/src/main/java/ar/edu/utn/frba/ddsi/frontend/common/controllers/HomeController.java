@@ -1,11 +1,11 @@
 package ar.edu.utn.frba.ddsi.frontend.common.controllers;
 
-import ar.edu.utn.frba.ddsi.frontend.donaciones.dto.donacion.FiltrosDonacionDTO;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.services.DonacionService;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.services.EntidadBeneficiariaService;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.services.NecesidadService;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.services.PersonaHumanaService;
-import ar.edu.utn.frba.ddsi.frontend.donaciones.services.PersonaJuridicaService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.DonacionService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.EntidadBeneficiariaService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.NecesidadService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.PersonaHumanaService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.PersonaJuridicaService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -34,18 +34,19 @@ public class HomeController {
     LocalDate hoy = LocalDate.now();
     var necesidades = intentar(necesidadService::findAll);
     var donacionesUltimoAnio = intentar(() -> donacionService.findAllFiltered(
-        new FiltrosDonacionDTO(null, null, null, null, null, null, hoy.minusYears(1), hoy)));
+        new FiltrosDonacionDTO(null, null, null, null, null, null, null, hoy.minusYears(1), hoy)));
     var personasHumanas = intentar(personaHumanaService::findAll);
     var personasJuridicas = intentar(personaJuridicaService::findAll);
-    var entidades = intentar(() -> entidadBeneficiariaService.findAll(null));
+    var entidades = intentar(() -> entidadBeneficiariaService.findAll(null, 0, 9));
 
     Integer donantesRegistrados = personasHumanas.isPresent() && personasJuridicas.isPresent()
         ? personasHumanas.get().size() + personasJuridicas.get().size()
         : null;
+    //TODO: SI VAMOS A PAGINAR TODO ESTO, ESTAS LLAMADAS HAY QUE CAMBIARLAS
     model.addAttribute("necesidades", necesidades.orElseGet(List::of));
     model.addAttribute("donacionesUltimoAnio", donacionesUltimoAnio.map(List::size).orElse(null));
     model.addAttribute("donantesRegistrados", donantesRegistrados);
-    model.addAttribute("entidadesAliadas", entidades.map(List::size).orElse(null));
+    model.addAttribute("entidadesAliadas", entidades.map(ent -> ent.content().size()).orElse(null));
     model.addAttribute("datosIncompletos", necesidades.isEmpty() || donacionesUltimoAnio.isEmpty()
         || personasHumanas.isEmpty() || personasJuridicas.isEmpty() || entidades.isEmpty());
     return "landing";

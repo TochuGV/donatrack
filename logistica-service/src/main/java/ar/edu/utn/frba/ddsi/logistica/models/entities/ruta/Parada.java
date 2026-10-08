@@ -20,5 +20,5 @@ public class Parada {
   private Integer numero;
   private LocalDateTime horaDeLlegada;
   @Reference(idOnly = true)
-  private Entrega entregaAsociada; // TODO: No queda mejor 'entrega' solo?
+  private Entrega entregaAsociada;
 }
