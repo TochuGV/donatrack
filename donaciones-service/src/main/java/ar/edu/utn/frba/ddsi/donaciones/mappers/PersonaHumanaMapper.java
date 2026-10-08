@@ -43,8 +43,8 @@ public class PersonaHumanaMapper {
       toResponse(persona.getDocumento()),
       toResponse(persona.obtenerMediosContacto()),
       this.toDTO(persona.getDireccion()),
-      this.toDTO(persona.getDireccion().getUbicacion()),
-      persona.getGenero().toString(),
+      persona.getDireccion() == null ? null : this.toDTO(persona.getDireccion().getUbicacion()),
+      persona.getGenero() == null ? null : persona.getGenero().toString(),
       persona.getFechaNacimiento()
     );
   }
@@ -90,6 +90,7 @@ public class PersonaHumanaMapper {
   }
 
   public DireccionDTO toDTO(Direccion direccion){
+    if (direccion == null) return null;
     return new DireccionDTO(
       direccion.getCalle(),
       direccion.getAltura(),
@@ -100,6 +101,7 @@ public class PersonaHumanaMapper {
   }
 
   public UbicacionDTO toDTO(Ubicacion ubicacion){
+    if (ubicacion == null) return null;
     return new UbicacionDTO(
       ubicacion.getLatitud(),
       ubicacion.getLongitud()

@@ -37,6 +37,7 @@ public class DonacionServiceImpl implements DonacionService {
 
 
   @Override
+  @Transactional(readOnly = true)
   public List<DonacionResponse> getAllFiltered(FiltrosDonacion filtrosDonacion) {
     if(filtrosDonacion.getIdDonanteJuridico() != null && filtrosDonacion.getIdDonanteHumano() != null)
       throw new BusinessException("Se puede buscar por 'idDonanteHumano' o 'idDonanteJuridico', pero no por ambos.");
@@ -66,6 +67,7 @@ public class DonacionServiceImpl implements DonacionService {
 
 
   @Override
+  @Transactional(readOnly = true)
   public DonacionResponse getById(Long id) {
     return this.mapper.toResponse(this.buscarPorId(id));
   }

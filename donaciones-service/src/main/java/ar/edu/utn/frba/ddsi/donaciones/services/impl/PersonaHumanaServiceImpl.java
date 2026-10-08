@@ -36,11 +36,13 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   }
 
   @Override
+  @Transactional(readOnly = true)
   public List<PersonaHumanaResponse> findAll() {
     return this.repository.findAll().stream().map(this.mapper::toResponse).toList();
   }
 
   @Override
+  @Transactional(readOnly = true)
   public PersonaHumanaResponse findById(Long id) {
     return this.mapper.toResponse(this.buscarPorId(id));
   }
@@ -60,10 +62,14 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   }
 
   @Override
+  @Transactional
   public PersonaHumanaResponse update(Long id, PersonaHumanaUpdateRequest request) {
     PersonaHumana persona = this.buscarPorId(id);
-    persona.setNombre(request.nombre());
-    persona.setApellido(request.apellido());
+    UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
+    if (ubicacionDTO == null) {
+      throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+    }
+    persona.setDireccion(this.mapper.toEntity(request.direccion(), ubicacionDTO));
     this.actualizarContactos(persona, request.contactos(), id);
     this.repository.save(persona);
     return this.mapper.toResponse(persona);
