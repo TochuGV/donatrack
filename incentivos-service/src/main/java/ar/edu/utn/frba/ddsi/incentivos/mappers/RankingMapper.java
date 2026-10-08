@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.mappers;
 
+import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.AnioRegistradoResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.PosicionRankingDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.PosicionRankingResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingRequest;
@@ -7,6 +8,7 @@ import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingResponse;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.PosicionRanking;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual;
+import java.util.Map;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -40,6 +42,13 @@ public class RankingMapper {
         topTresDonantes.stream().map(this::toResponse).toList(),
         this.toResponse(posicionDonante),
         mensajePersonalizado
+    );
+  }
+
+  public AnioRegistradoResponse toResponse(Integer anio, List<Integer> meses){
+    return new AnioRegistradoResponse(
+        anio,
+        meses
     );
   }
 

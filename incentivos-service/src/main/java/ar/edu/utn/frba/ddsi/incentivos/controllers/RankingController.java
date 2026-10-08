@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.controllers;
 
+import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.AnioRegistradoResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.PosicionRankingResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingRequest;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingResponse;
@@ -32,8 +33,15 @@ public class RankingController {
   public PosicionRankingResponse getPosicionRankingDelMes(@PathVariable Long id, @RequestParam TipoDonante tipoDonante){
     return this.service.getPosicionRankingDelMes(id,tipoDonante);
   }
+
   @PostMapping
   public void recibirRankingMensual(@Valid @RequestBody RankingRequest request) {
     this.service.crear(request);
+  }
+
+  @GetMapping("/registros")
+  public List<AnioRegistradoResponse> getAniosValidos()
+  {
+    return this.service.getFechasValidas();
   }
 }

@@ -55,22 +55,33 @@
         <p>Ranking de donantes según la cantidad de misiones completadas en el mes seleccionado.</p>
       </div>
 
-      <!-- Convertido a Form para enviar anio y mes por GET -->
       <form th:action="@{/donantes/ranking}" method="get" class="ranking-controls">
+
+        <!-- Desplegable de Años Dinámico -->
         <div class="control-group">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" color="var(--text-secondary)" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" color="var(--text-secondary)" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
           <select class="control-select" name="anio" aria-label="Seleccionar año">
-            <option value="2026" th:selected="${param.anio == null or param.anio[0] == '2026'}">Año 2026</option>
-            <option value="2025" th:selected="${param.anio != null and param.anio[0] == '2025'}">Año 2025</option>
-            <option value="2024" th:selected="${param.anio != null and param.anio[0] == '2024'}">Año 2024</option>
+            <option th:each="reg : ${registros}"
+                    th:value="${reg.anio()}"
+                    th:text="'Año ' + ${reg.anio()}"
+                    th:selected="${reg.anio() == anioSeleccionado}">
+            </option>
           </select>
         </div>
 
+        <!-- Desplegable de Meses Dinámico (Basado en los meses válidos del año seleccionado) -->
         <div class="control-group">
           <select class="control-select" name="mes" aria-label="Seleccionar mes">
-            <option value="8" th:selected="${param.mes != null and param.mes[0] == '8'}">Agosto</option>
-            <option value="9" th:selected="${param.mes == null or param.mes[0] == '9'}">Septiembre</option>
-            <option value="10" th:selected="${param.mes != null and param.mes[0] == '10'}">Octubre</option>
+            <option th:each="m : ${mesesValidos}"
+                    th:value="${m}"
+                    th:text="${nombresMeses.get(m)}"
+                    th:selected="${m == mesSeleccionado}">
+            </option>
           </select>
         </div>
 
