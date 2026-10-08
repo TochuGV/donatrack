@@ -38,14 +38,14 @@ public class PersonaJuridicaMapper {
     );
   }
 
-  private Rubro toEntity(RubroDTO rubroDTO) {
+  public Rubro toEntity(RubroDTO rubroDTO) {
     return new Rubro(
       rubroDTO.nombre(),
       rubroDTO.descripcion()
     );
   }
 
-  private List<Representante> toEntityRepresentantes(List<RepresentanteDTO> representantes) {
+  public List<Representante> toEntityRepresentantes(List<RepresentanteDTO> representantes) {
     if (representantes == null || representantes.isEmpty())
       return new ArrayList<>();
 
@@ -57,7 +57,7 @@ public class PersonaJuridicaMapper {
       )).toList();
   }
 
-  private MedioContacto toEntity(MedioContactoDTO request) {
+  public MedioContacto toEntity(MedioContactoDTO request) {
     return new MedioContacto(
       request.valor(),
       TipoMedioContacto.valueOf(request.tipo().toUpperCase())
@@ -68,11 +68,28 @@ public class PersonaJuridicaMapper {
     return new PersonaJuridicaResponse(
       persona.getId(),
       persona.getRazonSocial(),
+      persona.getTipo() == null ? null : persona.getTipo().name(),
       toResponse(persona.getDocumento()),
       toResponse(persona.obtenerMediosContacto()),
       toResponse(persona.getDireccion()),
-      toResponse(persona.getDireccion().getUbicacion())
+      persona.getDireccion() == null ? null : toResponse(persona.getDireccion().getUbicacion()),
+      persona.getRubro() == null ? null : toResponse(persona.getRubro()),
+      toResponseRepresentantes(persona.obtenerRepresentantes())
     );
+  }
+
+  private RubroDTO toResponse(Rubro rubro) {
+    return new RubroDTO(rubro.getNombre(), rubro.getDescripcion());
+  }
+
+  private List<RepresentanteDTO> toResponseRepresentantes(List<Representante> representantes) {
+    return representantes.stream()
+        .map(representante -> new RepresentanteDTO(
+            representante.getNombre(),
+            representante.getApellido(),
+            toResponse(representante.getMedioContacto()),
+            representante.getId()))
+        .toList();
   }
 
   public ReferenciaExternaRequest toDTO(PersonaJuridica persona) {
@@ -134,6 +151,7 @@ public class PersonaJuridicaMapper {
   }
 
   public DireccionDTO toResponse(Direccion direccion){
+    if (direccion == null) return null;
     return new DireccionDTO(
       direccion.getCalle(),
       direccion.getAltura(),
@@ -144,6 +162,7 @@ public class PersonaJuridicaMapper {
   }
 
   public UbicacionDTO toResponse(Ubicacion ubicacion){
+    if (ubicacion == null) return null;
     return new UbicacionDTO(
       ubicacion.getLatitud(),
       ubicacion.getLongitud()

@@ -1,99 +1,205 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DonaTrack - Mi Perfil</title>
-  <link rel="stylesheet" href="../assets/css/reset.css">
-  <link rel="stylesheet" href="../assets/css/global.css">
-  <link rel="stylesheet" href="../assets/css/layout.css">
-  <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/dashboard.css">
-  <link rel="stylesheet" href="../assets/css/misiones.css">
-  <link rel="stylesheet" href="../assets/css/perfil.css">
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/perfil.css}">
   <style>
-    .nav-links a[href="/views/donante/perfil.html"] {
-      color: var(--text-primary);
-      border-bottom: 2px solid var(--text-primary); 
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      padding: 0.75rem 1rem;
+      color: #111;
+      background: #fff;
+      transform: translateY(-150%);
     }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .perfil-error {
+      border: 1px solid var(--color-danger);
+      color: var(--color-danger);
+      background: rgba(255, 44, 106, 0.1);
+    }
+
+    .nav-links a[href="/donantes/perfil"] {
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--text-primary);
+    }
+
+    .perfil-form > fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .perfil-form > fieldset.profile-fieldset--separated {
+      margin-top: var(--space-4);
+    }
+
+    .perfil-form legend {
+      margin-bottom: var(--space-5);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .perfil-form .direccion-row {
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    .perfil-form .direccion-row .form-group {
+      margin-bottom: 0;
+    }
+
+    .perfil-form .contacto-row,
+    .perfil-form .rep-block {
+      margin-bottom: var(--space-4);
+    }
+
+    .perfil-form [data-remove-contact],
+    .perfil-form [data-remove-representante] {
+      min-height: 34px;
+      padding: 0 var(--space-2);
+      font-size: 0.8rem;
+    }
+
+    .perfil-form .preferido-control {
+      gap: 0.35rem;
+      font-size: 0.82rem;
+    }
+
+    .perfil-form .preferido-control input {
+      width: 0.95rem;
+      height: 0.95rem;
+    }
+
+    .profile-contact-details details {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+    }
+
+    .profile-contact-details summary {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-3);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .profile-contact-details ul {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      margin-top: var(--space-3);
+    }
+
+    .profile-stat-value--text {
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible { outline: 3px solid #ffbf47; outline-offset: 3px; }
   </style>
 </head>
 <body class="theme-dark">
 
-  <!--#include fragments/layout/nav-donante.html-->
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+  <div th:replace="~{layout/nav-donante :: nav-content}"></div>
 
-  <main>
+  <main id="contenido-principal" tabindex="-1">
     <div class="grid-container">
       <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
         <h1>Mi Perfil</h1>
-        <p>Consultá tu información general y actualizá tus datos de contacto.</p>
+        <p>Consultá tu información y actualizá los datos permitidos de tu perfil.</p>
       </div>
+      <p th:if="${errorPerfil}" class="info-banner perfil-error col-span-4 md-col-span-8 lg-col-span-12"
+         role="alert" th:text="${errorPerfil}">No se pudo cargar el perfil.</p>
+      <p th:if="${errorMetricas}" class="info-banner perfil-error col-span-4 md-col-span-8 lg-col-span-12"
+         role="alert" th:text="${errorMetricas}">No se pudieron cargar las métricas.</p>
 
       <!-- Resumen del perfil -->
-      <section class="card profile-summary col-span-4 md-col-span-8 lg-col-span-12">
-        <img src="https://i.pravatar.cc/150?img=11" alt="Foto de perfil" class="profile-avatar">
+      <section th:if="${tipoDonante == 'HUMANA' and personaHumana != null}"
+               class="card profile-summary col-span-4 md-col-span-8 lg-col-span-12">
         <div class="profile-summary-info">
-          <h2>Juan Pérez</h2>
-          <p class="profile-summary-sub">Persona Donante (Humana) - Donante desde marzo 2026</p>
-          <div class="donor-category-badge" style="margin-top: var(--space-2);">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            <span>Colaborador</span>
-          </div>
+          <h2 th:text="${personaHumana.nombre + ' ' + personaHumana.apellido}">Nombre Apellido</h2>
+          <p class="profile-summary-sub">Persona donante humana</p>
+        </div>
+        <div class="profile-summary-info">
+          <span class="profile-info-label">Documento</span>
+          <p th:text="${personaHumana.documento.tipo + ' ' + personaHumana.documento.numero}">Documento</p>
         </div>
         <div class="profile-summary-stats">
-          <div>
-            <span class="profile-stat-value">45</span>
-            <span class="profile-stat-label">Donaciones</span>
-          </div>
-          <div>
-            <span class="profile-stat-value">5</span>
-            <span class="profile-stat-label">Entidades Asistidas</span>
-          </div>
-          <div>
-            <span class="profile-stat-value">1</span>
-            <span class="profile-stat-label">Insignias</span>
-          </div>
+          <div class="profile-stat profile-stat--category"><span class="profile-stat-value profile-stat-value--text" th:text="${categoriaActual}">Categoría</span><span class="profile-stat-label">Categoría actual</span></div>
+          <div class="profile-stat"><span class="profile-stat-value" th:text="${cantidadInsignias}">0</span><span class="profile-stat-label">Insignias obtenidas</span></div>
         </div>
       </section>
 
-      <!-- Información general -->
-      <section class="card col-span-4 md-col-span-8 lg-col-span-12" style="padding: var(--space-5); margin-bottom: var(--space-4);">
-        <h2 style="margin-bottom: var(--space-4);">Información General</h2>
+      <section th:if="${tipoDonante == 'JURIDICA' and personaJuridica != null}"
+               class="card profile-summary col-span-4 md-col-span-8 lg-col-span-12">
+        <div class="profile-summary-info">
+          <h2 th:text="${personaJuridica.razonSocial}">Razón social</h2>
+          <p class="profile-summary-sub" th:text="${'Persona donante jurídica - ' + personaJuridica.tipo}">Persona donante jurídica</p>
+        </div>
+        <div class="profile-summary-info">
+          <span class="profile-info-label">Documento</span>
+          <p th:text="${personaJuridica.documento.tipo + ' ' + personaJuridica.documento.numero}">Documento</p>
+        </div>
+        <div class="profile-summary-stats">
+          <div class="profile-stat profile-stat--category"><span class="profile-stat-value profile-stat-value--text" th:text="${categoriaActual}">Categoría</span><span class="profile-stat-label">Categoría actual</span></div>
+          <div class="profile-stat"><span class="profile-stat-value" th:text="${cantidadInsignias}">0</span><span class="profile-stat-label">Insignias obtenidas</span></div>
+        </div>
+      </section>
+
+      <section th:if="${tipoDonante == 'HUMANA' and personaHumana != null}"
+               class="card col-span-4 md-col-span-8 lg-col-span-12"
+               style="padding: var(--space-5); margin-bottom: var(--space-4);">
+        <h2 style="margin-bottom: var(--space-4);">Información general</h2>
         <div class="profile-info-grid">
-          <div>
-            <span class="profile-info-label">Nombre completo</span>
-            <p>Juan Pérez</p>
-          </div>
-          <div>
-            <span class="profile-info-label">Documento</span>
-            <p>DNI 30.111.222</p>
-          </div>
-          <div>
-            <span class="profile-info-label">Fecha de nacimiento</span>
-            <p>14/06/1990</p>
-          </div>
-          <div>
-            <span class="profile-info-label">Género</span>
-            <p>Masculino</p>
-          </div>
-          <div>
-            <span class="profile-info-label">Dirección</span>
-            <p>Medrano 951, Almagro, CABA</p>
-          </div>
-          <div>
+          <div><span class="profile-info-label">Nombre completo</span><p th:text="${personaHumana.nombre + ' ' + personaHumana.apellido}">Nombre Apellido</p></div>
+          <div><span class="profile-info-label">Documento</span><p th:text="${personaHumana.documento.tipo + ' ' + personaHumana.documento.numero}">Documento</p></div>
+          <div><span class="profile-info-label">Fecha de nacimiento</span><p th:text="${personaHumana.fechaNacimiento != null ? personaHumana.fechaNacimiento : 'No informada'}">Fecha</p></div>
+          <div><span class="profile-info-label">Género</span><p th:text="${personaHumana.genero}">Género</p></div>
+          <div><span class="profile-info-label">Dirección</span><p th:text="${personaHumana.direccion != null ? personaHumana.direccion.calle + ' ' + personaHumana.direccion.altura + ', ' + personaHumana.direccion.ciudad + ', ' + personaHumana.direccion.provincia + ', ' + personaHumana.direccion.pais : 'No informada'}">Dirección</p></div>
+          <div class="profile-contact-details">
             <span class="profile-info-label">Medios de contacto</span>
-            <details style="margin-top: 8px; background: var(--bg-elevated); border-radius: 6px; padding: 10px;">
-              <summary style="cursor: pointer; font-weight: 600; outline: none; display: flex; align-items: center; justify-content: space-between;">
-                Ver Medios de Contacto
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </summary>
-              <ul style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
-                <li style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--bg-base); padding-bottom: 8px;">
-                  <span style="color: #F59E0B;"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
-                  ana.perez@correo.com (Email)
-                </li>
-                <li style="display: flex; align-items: center; gap: 8px; padding-left: 24px;">
-                  +54 9 11 1234-5678 (WhatsApp)
+            <details>
+              <summary>Ver todos</summary>
+              <ul>
+                <li th:each="contacto : ${contactosPerfil}">
+                  <span><strong>Tipo:</strong> <span th:switch="${contacto.tipo}"><span th:case="'CORREO'">Email</span><span th:case="'WHATSAPP'">WhatsApp</span><span th:case="*">SMS</span></span></span>
+                  <span><strong>Valor:</strong> <span th:text="${contacto.valor}">Contacto</span></span>
+                  <strong th:if="${contacto.esPreferido}">Preferido</strong>
                 </li>
               </ul>
             </details>
@@ -101,120 +207,352 @@
         </div>
       </section>
 
-      <!-- Editar perfil -->
-      <section class="card col-span-4 md-col-span-8 lg-col-span-12" style="padding: var(--space-5); margin-bottom: var(--space-8);">
-        <h2 style="margin-bottom: var(--space-4);">Editar Perfil</h2>
-        <form action="#" method="post" novalidate>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="perfil-nombre">Nombre</label>
-              <input type="text" id="perfil-nombre" class="form-input" value="Juan">
-            </div>
-            <div class="form-group">
-              <label for="perfil-apellido">Apellido</label>
-              <input type="text" id="perfil-apellido" class="form-input" value="Pérez">
-            </div>
+      <section th:if="${tipoDonante == 'JURIDICA' and personaJuridica != null}"
+               class="card col-span-4 md-col-span-8 lg-col-span-12"
+               style="padding: var(--space-5); margin-bottom: var(--space-4);">
+        <h2 style="margin-bottom: var(--space-4);">Información general</h2>
+        <div class="profile-info-grid">
+          <div><span class="profile-info-label">Razón social</span><p th:text="${personaJuridica.razonSocial}">Razón social</p></div>
+          <div><span class="profile-info-label">Tipo</span><p th:text="${personaJuridica.tipo}">Tipo</p></div>
+          <div><span class="profile-info-label">Documento</span><p th:text="${personaJuridica.documento.tipo + ' ' + personaJuridica.documento.numero}">Documento</p></div>
+          <div><span class="profile-info-label">Rubro</span><p th:text="${personaJuridica.rubro != null ? personaJuridica.rubro.nombre + ' - ' + personaJuridica.rubro.descripcion : 'No informado'}">Rubro</p></div>
+          <div><span class="profile-info-label">Dirección</span><p th:text="${personaJuridica.direccion != null ? personaJuridica.direccion.calle + ' ' + personaJuridica.direccion.altura + ', ' + personaJuridica.direccion.ciudad + ', ' + personaJuridica.direccion.provincia + ', ' + personaJuridica.direccion.pais : 'No informada'}">Dirección</p></div>
+          <div class="profile-contact-details">
+            <span class="profile-info-label">Medios de contacto</span>
+            <details>
+              <summary>Ver todos</summary>
+              <ul>
+                <li th:each="contacto : ${contactosPerfil}">
+                  <span><strong>Tipo:</strong> <span th:switch="${contacto.tipo}"><span th:case="'CORREO'">Email</span><span th:case="'WHATSAPP'">WhatsApp</span><span th:case="*">SMS</span></span></span>
+                  <span><strong>Valor:</strong> <span th:text="${contacto.valor}">Contacto</span></span>
+                </li>
+              </ul>
+            </details>
           </div>
+        </div>
+      </section>
 
-          <div class="form-group">
-            <label for="perfil-direccion">Dirección</label>
-            <input type="text" id="perfil-direccion" class="form-input" value="Medrano 951, Almagro, CABA">
-          </div>
+      <section th:if="${tipoDonante == 'HUMANA' and personaHumana != null}"
+               class="card col-span-4 md-col-span-8 lg-col-span-12"
+               style="padding: var(--space-5); margin-bottom: var(--space-8);">
+        <h2 style="margin-bottom: var(--space-4);">Editar perfil</h2>
+        <form id="form-perfil-humana" class="perfil-form" th:action="@{/donantes/perfil/humana}" method="post" data-profile-form="humana">
+          <fieldset class="profile-fieldset">
+            <legend>Dirección</legend>
+            <div class="form-row direccion-row">
+                      <div class="form-group"><label for="humana-calle">Calle</label><input id="humana-calle" class="form-input" th:value="${personaHumana.direccion != null ? personaHumana.direccion.calle : ''}" required></div>
+                      <div class="form-group"><label for="humana-altura">Altura</label><input id="humana-altura" class="form-input" type="number" min="1" th:value="${personaHumana.direccion != null ? personaHumana.direccion.altura : ''}" required></div>
+            </div>
+            <div class="form-row direccion-row">
+              <div class="form-group"><label for="humana-ciudad">Ciudad</label><input id="humana-ciudad" class="form-input" th:value="${personaHumana.direccion != null ? personaHumana.direccion.ciudad : ''}" required></div>
+              <div class="form-group"><label for="humana-provincia">Provincia</label><input id="humana-provincia" class="form-input" th:value="${personaHumana.direccion != null ? personaHumana.direccion.provincia : ''}" required></div>
+              <div class="form-group"><label for="humana-pais">País</label><input id="humana-pais" class="form-input" th:value="${personaHumana.direccion != null ? personaHumana.direccion.pais : ''}" required></div>
+            </div>
+          </fieldset>
 
-          <div class="form-group">
-            <label>Medios de contacto <span style="color: var(--text-secondary); font-weight: normal;">(Seleccioná la estrella para marcar el preferido)</span></label>
+          <fieldset class="profile-fieldset">
+            <legend>Medios de contacto</legend>
+            <p class="form-hint">Debe conservarse al menos un correo electrónico. Marcá un contacto como preferido.</p>
             <div id="contactos-humana-container">
-              
-              <div class="contacto-row" style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
-                <button type="button" class="btn btn-star active" onclick="setPreferido(this)" aria-label="Marcar como preferido" style="background:none; border:none; cursor:pointer; color: #F59E0B; padding: 0 4px;">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                </button>
-                <select class="filter-select" aria-label="Tipo de medio de contacto" style="width: 130px;">
-                  <option selected>Email</option>
-                  <option>WhatsApp</option>
-                  <option>SMS</option>
-                  <option>Teléfono</option>
+              <div class="contacto-row" data-contact-row th:each="contacto : ${personaHumana.contactos}"
+                   style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
+                <select class="filter-select" data-contact-type aria-label="Tipo de contacto">
+                  <option value="CORREO" th:selected="${contacto.tipo == 'CORREO'}">Email</option>
+                  <option value="WHATSAPP" th:selected="${contacto.tipo == 'WHATSAPP'}">WhatsApp</option>
+                  <option value="SMS" th:selected="${contacto.tipo == 'SMS'}">SMS</option>
                 </select>
-                <input type="text" class="form-input" value="ana.perez@correo.com" placeholder="Ingresar medio de contacto..." style="flex-grow: 1;" required>
-                <button type="button" class="btn btn-outline" style="padding: 0 12px;" onclick="quitarFila(this)">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                </button>
+                <input class="form-input" data-contact-value type="text" th:value="${contacto.valor}" aria-label="Valor del contacto" required style="flex-grow: 1;">
+                <label class="checkbox-inline preferido-control"><input type="radio" name="contactoPreferido" data-contact-preferred
+                    th:checked="${contacto.esPreferido}" aria-label="Marcar como contacto preferido"> Preferido</label>
+                <button type="button" class="btn btn-outline" data-remove-contact aria-label="Quitar medio de contacto">Quitar</button>
               </div>
-
-              <div class="contacto-row" style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
-                <button type="button" class="btn btn-star" onclick="setPreferido(this)" aria-label="Marcar como preferido" style="background:none; border:none; cursor:pointer; color: var(--text-secondary); padding: 0 4px;">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                </button>
-                <select class="filter-select" aria-label="Tipo de medio de contacto" style="width: 130px;">
-                  <option>Email</option>
-                  <option selected>WhatsApp</option>
-                  <option>SMS</option>
-                  <option>Teléfono</option>
-                </select>
-                <input type="text" class="form-input" value="+54 9 11 1234-5678" placeholder="Ingresar medio de contacto..." style="flex-grow: 1;" required>
-                <button type="button" class="btn btn-outline" style="padding: 0 12px;" onclick="quitarFila(this)">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                </button>
-              </div>
-
             </div>
-            <button type="button" class="btn btn-outline" style="width: 100%; min-height: 40px; border: 2px dashed var(--bg-elevated); color: var(--text-secondary); justify-content: center; margin-top: 8px;" onclick="agregarContacto('contactos-humana-container')">
+            <button type="button" id="agregar-contacto-humano" class="btn btn-outline" style="width: 100%; min-height: 40px; justify-content: center;">
               + Agregar otro medio de contacto
             </button>
-          </div>
-
+          </fieldset>
+          <p id="feedback-humana" class="visually-hidden" role="status" aria-live="polite" hidden></p>
           <div class="form-card-footer" style="margin-top: var(--space-5);">
-            <button type="button" class="btn btn-outline">Cancelar</button>
-            <button type="submit" class="btn btn-primary btn-glow">Guardar Cambios</button>
+            <a th:href="@{/donantes/dashboard}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-primary btn-glow">Guardar cambios</button>
+          </div>
+        </form>
+      </section>
+
+      <section th:if="${tipoDonante == 'JURIDICA' and personaJuridica != null}"
+               class="card col-span-4 md-col-span-8 lg-col-span-12"
+               style="padding: var(--space-5); margin-bottom: var(--space-8);">
+        <h2 style="margin-bottom: var(--space-4);">Editar perfil</h2>
+        <form id="form-perfil-juridica" class="perfil-form" th:action="@{/donantes/perfil/juridica}" method="post" data-profile-form="juridica">
+          <fieldset class="profile-fieldset">
+            <legend>Dirección</legend>
+            <div class="form-row direccion-row">
+              <div class="form-group"><label for="juridica-calle">Calle</label><input id="juridica-calle" class="form-input" th:value="${personaJuridica.direccion != null ? personaJuridica.direccion.calle : ''}" required></div>
+              <div class="form-group"><label for="juridica-altura">Altura</label><input id="juridica-altura" class="form-input" type="number" min="1" th:value="${personaJuridica.direccion != null ? personaJuridica.direccion.altura : ''}" required></div>
+            </div>
+            <div class="form-row direccion-row">
+              <div class="form-group"><label for="juridica-ciudad">Ciudad</label><input id="juridica-ciudad" class="form-input" th:value="${personaJuridica.direccion != null ? personaJuridica.direccion.ciudad : ''}" required></div>
+              <div class="form-group"><label for="juridica-provincia">Provincia</label><input id="juridica-provincia" class="form-input" th:value="${personaJuridica.direccion != null ? personaJuridica.direccion.provincia : ''}" required></div>
+              <div class="form-group"><label for="juridica-pais">País</label><input id="juridica-pais" class="form-input" th:value="${personaJuridica.direccion != null ? personaJuridica.direccion.pais : ''}" required></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="profile-fieldset">
+            <legend>Rubro</legend>
+            <div class="form-row">
+              <div class="form-group"><label for="juridica-rubro-nombre">Nombre</label><input id="juridica-rubro-nombre" class="form-input" th:value="${personaJuridica.rubro != null ? personaJuridica.rubro.nombre : ''}" required></div>
+              <div class="form-group"><label for="juridica-rubro-descripcion">Descripción</label><input id="juridica-rubro-descripcion" class="form-input" th:value="${personaJuridica.rubro != null ? personaJuridica.rubro.descripcion : ''}" required></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="profile-fieldset profile-fieldset--separated">
+            <legend>Medios de contacto de la organización</legend>
+            <div id="contactos-juridica-container">
+              <div class="contacto-row" data-contact-row th:each="contacto : ${personaJuridica.contactos}"
+                   style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
+                <select class="filter-select" data-contact-type aria-label="Tipo de contacto">
+                  <option value="CORREO" th:selected="${contacto.tipo == 'CORREO'}">Email</option>
+                  <option value="WHATSAPP" th:selected="${contacto.tipo == 'WHATSAPP'}">WhatsApp</option>
+                  <option value="SMS" th:selected="${contacto.tipo == 'SMS'}">SMS</option>
+                </select>
+                <input class="form-input" data-contact-value type="text" th:value="${contacto.valor}" aria-label="Valor del contacto" required style="flex-grow: 1;">
+                <button type="button" class="btn btn-outline" data-remove-contact aria-label="Quitar medio de contacto">Quitar</button>
+              </div>
+            </div>
+            <button type="button" id="agregar-contacto-juridico" class="btn btn-outline" style="width: 100%; min-height: 40px; justify-content: center;">
+              + Agregar otro medio de contacto
+            </button>
+          </fieldset>
+
+          <fieldset class="profile-fieldset profile-fieldset--separated">
+            <legend>Representantes</legend>
+            <p id="sin-representantes" class="form-hint" th:hidden="${!personaJuridica.representantes.isEmpty()}">
+              No hay representantes registrados. Podés agregar uno.
+            </p>
+            <div id="representantes-container">
+              <div class="card rep-block" data-representante th:each="representante, stat : ${personaJuridica.representantes}"
+                   th:attr="data-rep-id=${representante.id}"
+                   style="padding: 16px; margin-bottom: 16px; background: var(--bg-base);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                  <h3 style="margin: 0; font-size: 1rem;">Representante #<span data-rep-number th:text="${stat.count}">1</span></h3>
+                  <button type="button" class="btn btn-outline" data-remove-representante>Quitar</button>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label th:for="|rep-nombre-${representante.id}|">Nombre</label><input class="form-input" data-rep-nombre th:id="|rep-nombre-${representante.id}|" th:value="${representante.nombre}" readonly></div>
+                  <div class="form-group"><label th:for="|rep-apellido-${representante.id}|">Apellido</label><input class="form-input" data-rep-apellido th:id="|rep-apellido-${representante.id}|" th:value="${representante.apellido}" readonly></div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label th:for="|rep-contacto-tipo-${representante.id}|">Tipo de contacto</label>
+                    <select class="filter-select" data-rep-contact-type th:id="|rep-contacto-tipo-${representante.id}|" aria-label="Tipo de contacto del representante">
+                      <option value="CORREO" th:selected="${representante.medioDeContacto.tipo == 'CORREO'}">Email</option>
+                      <option value="WHATSAPP" th:selected="${representante.medioDeContacto.tipo == 'WHATSAPP'}">WhatsApp</option>
+                      <option value="SMS" th:selected="${representante.medioDeContacto.tipo == 'SMS'}">SMS</option>
+                    </select>
+                  </div>
+                  <div class="form-group"><label th:for="|rep-contacto-valor-${representante.id}|">Valor del contacto</label><input class="form-input" data-rep-contact-value th:id="|rep-contacto-valor-${representante.id}|" th:value="${representante.medioDeContacto.valor}" required></div>
+                </div>
+              </div>
+            </div>
+            <button type="button" id="agregar-representante" class="btn btn-outline" style="width: 100%; min-height: 48px; justify-content: center;">
+              + Agregar representante
+            </button>
+          </fieldset>
+          <p id="feedback-juridica" class="visually-hidden" role="status" aria-live="polite" hidden></p>
+          <div class="form-card-footer" style="margin-top: var(--space-5);">
+            <a th:href="@{/donantes/dashboard}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-primary btn-glow">Guardar cambios</button>
           </div>
         </form>
       </section>
     </div>
   </main>
 
+  <div th:replace="~{layout/footer :: footer}"></div>
+
   <script>
     function agregarContacto(containerId) {
       const container = document.getElementById(containerId);
-      const firstRow = container.querySelector('.contacto-row');
-      const clone = firstRow.cloneNode(true);
-      clone.querySelector('input').value = '';
-      
-      const starBtn = clone.querySelector('.btn-star');
-      starBtn.classList.remove('active');
-      starBtn.style.color = 'var(--text-secondary)';
-      starBtn.querySelector('svg').setAttribute('fill', 'none');
-      
+      const original = container.querySelector('[data-contact-row]');
+      if (!original) return;
+      const clone = original.cloneNode(true);
+      clone.querySelector('[data-contact-value]').value = '';
+      clone.querySelector('[data-contact-type]').selectedIndex = 0;
+      const preferido = clone.querySelector('[data-contact-preferred]');
+      if (preferido) preferido.checked = false;
       container.appendChild(clone);
+      clone.querySelector('[data-contact-value]').focus();
     }
 
-    function quitarFila(button) {
-      const row = button.closest('.contacto-row');
-      const container = row.parentElement;
-      if (container.querySelectorAll('.contacto-row').length > 1) {
-        row.remove();
-        
-        const remainingStars = container.querySelectorAll('.btn-star');
-        const hasActive = Array.from(remainingStars).some(star => star.classList.contains('active'));
-        if (!hasActive && remainingStars.length > 0) {
-          setPreferido(remainingStars[0]);
+    document.getElementById('agregar-contacto-humano')?.addEventListener('click', () => {
+      agregarContacto('contactos-humana-container');
+    });
+    document.getElementById('agregar-contacto-juridico')?.addEventListener('click', () => {
+      agregarContacto('contactos-juridica-container');
+    });
+
+    document.addEventListener('click', event => {
+      const removeContact = event.target.closest('[data-remove-contact]');
+      if (removeContact) {
+        const row = removeContact.closest('[data-contact-row]');
+        const container = row.parentElement;
+        if (container.querySelectorAll('[data-contact-row]').length > 1) {
+          row.remove();
+          if (container.closest('[data-profile-form]')?.dataset.profileForm === 'humana') {
+            const preferencias = Array.from(container.querySelectorAll('[data-contact-preferred]'));
+            if (!preferencias.some(preferencia => preferencia.checked) && preferencias.length > 0) {
+              preferencias[0].checked = true;
+            }
+          }
         }
+        return;
+      }
+
+      const removeRepresentative = event.target.closest('[data-remove-representante]');
+      if (removeRepresentative) {
+        removeRepresentative.closest('[data-representante]').remove();
+        actualizarNumerosRepresentantes();
+      }
+    });
+
+    function actualizarNumerosRepresentantes() {
+      document.querySelectorAll('[data-rep-number]').forEach((numero, index) => {
+        numero.textContent = String(index + 1);
+      });
+      const sinRepresentantes = document.getElementById('sin-representantes');
+      if (sinRepresentantes) {
+        sinRepresentantes.hidden = document.querySelectorAll('[data-representante]').length !== 0;
       }
     }
 
-    function setPreferido(button) {
-      const container = button.closest('#contactos-humana-container');
-      const stars = container.querySelectorAll('.btn-star');
-      
-      stars.forEach(star => {
-        star.classList.remove('active');
-        star.style.color = 'var(--text-secondary)';
-        star.querySelector('svg').setAttribute('fill', 'none');
-      });
+    let contadorRepresentantesNuevos = 0;
+    document.getElementById('agregar-representante')?.addEventListener('click', () => {
+      const container = document.getElementById('representantes-container');
+      const bloque = document.createElement('div');
+      const nuevoId = `nuevo-${++contadorRepresentantesNuevos}`;
+      bloque.className = 'card rep-block';
+      bloque.dataset.representante = '';
+      bloque.style.cssText = 'padding:16px;margin-bottom:16px;background:var(--bg-base)';
+      bloque.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <h3 style="margin:0;font-size:1rem">Representante #<span data-rep-number></span></h3>
+          <button type="button" class="btn btn-outline" data-remove-representante>Quitar</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="rep-nombre-${nuevoId}">Nombre</label><input id="rep-nombre-${nuevoId}" class="form-input" data-rep-nombre required></div>
+          <div class="form-group"><label for="rep-apellido-${nuevoId}">Apellido</label><input id="rep-apellido-${nuevoId}" class="form-input" data-rep-apellido required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="rep-contacto-tipo-${nuevoId}">Tipo de contacto</label>
+            <select id="rep-contacto-tipo-${nuevoId}" class="filter-select" data-rep-contact-type aria-label="Tipo de contacto del representante">
+              <option value="CORREO">Email</option><option value="WHATSAPP">WhatsApp</option><option value="SMS">SMS</option>
+            </select>
+          </div>
+          <div class="form-group"><label for="rep-contacto-valor-${nuevoId}">Valor del contacto</label><input id="rep-contacto-valor-${nuevoId}" class="form-input" data-rep-contact-value required></div>
+        </div>`;
+      container.appendChild(bloque);
+      actualizarNumerosRepresentantes();
+      bloque.querySelector('[data-rep-nombre]').focus();
+    });
 
-      button.classList.add('active');
-      button.style.color = '#F59E0B'; 
-      button.querySelector('svg').setAttribute('fill', 'currentColor');
+    function obtenerDireccion(prefijo) {
+      return {
+        calle: document.getElementById(`${prefijo}-calle`).value.trim(),
+        altura: Number(document.getElementById(`${prefijo}-altura`).value),
+        ciudad: document.getElementById(`${prefijo}-ciudad`).value.trim(),
+        provincia: document.getElementById(`${prefijo}-provincia`).value.trim(),
+        pais: document.getElementById(`${prefijo}-pais`).value.trim()
+      };
     }
+
+    function obtenerContactos(container) {
+      const filas = Array.from(container.querySelectorAll('[data-contact-row]'));
+      const hayPreferido = filas.some(fila => fila.querySelector('[data-contact-preferred]')?.checked);
+      return filas.map((fila, index) => ({
+        tipo: fila.querySelector('[data-contact-type]').value,
+        valor: fila.querySelector('[data-contact-value]').value.trim(),
+        ...(fila.querySelector('[data-contact-preferred]')
+          ? { esPreferido: fila.querySelector('[data-contact-preferred]').checked || (!hayPreferido && index === 0) }
+          : {})
+      }));
+    }
+
+    document.querySelectorAll('[data-profile-form]').forEach(form => {
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+
+        const tipo = form.dataset.profileForm;
+        const feedback = document.getElementById(`feedback-${tipo}`);
+        const boton = form.querySelector('button[type="submit"]');
+        const textoOriginal = boton.textContent;
+        const prefijo = tipo === 'humana' ? 'humana' : 'juridica';
+        const contactosContainer = document.getElementById(
+          tipo === 'humana' ? 'contactos-humana-container' : 'contactos-juridica-container'
+        );
+        const request = {
+          direccion: obtenerDireccion(prefijo),
+          contactos: obtenerContactos(contactosContainer)
+        };
+
+        if (tipo === 'juridica') {
+          request.rubro = {
+            nombre: document.getElementById('juridica-rubro-nombre').value.trim(),
+            descripcion: document.getElementById('juridica-rubro-descripcion').value.trim()
+          };
+          request.representantes = Array.from(document.querySelectorAll('[data-representante]')).map(bloque => ({
+            id: bloque.dataset.repId ? Number(bloque.dataset.repId) : null,
+            nombre: bloque.querySelector('[data-rep-nombre]').value.trim(),
+            apellido: bloque.querySelector('[data-rep-apellido]').value.trim(),
+            medioDeContacto: {
+              tipo: bloque.querySelector('[data-rep-contact-type]').value,
+              valor: bloque.querySelector('[data-rep-contact-value]').value.trim()
+            }
+          }));
+        }
+
+        if (tipo === 'humana' && !request.contactos.some(contacto => contacto.tipo === 'CORREO')) {
+          feedback.hidden = false;
+          feedback.className = 'info-banner perfil-error';
+          feedback.setAttribute('role', 'alert');
+          feedback.textContent = 'Debe conservar al menos un correo electrónico.';
+          return;
+        }
+
+        boton.disabled = true;
+        boton.textContent = 'Guardando...';
+        feedback.hidden = false;
+        feedback.className = 'visually-hidden';
+        feedback.setAttribute('role', 'status');
+        feedback.textContent = 'Guardando los cambios…';
+
+        try {
+          const respuesta = await fetch(form.action, {
+            method: 'PUT',
+            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+            body: JSON.stringify(request)
+          });
+          const resultado = await respuesta.json().catch(() => ({}));
+          if (!respuesta.ok) {
+            feedback.className = 'info-banner perfil-error';
+            feedback.setAttribute('role', 'alert');
+            feedback.textContent = resultado.mensaje || 'No se pudieron guardar los cambios.';
+            boton.disabled = false;
+            boton.textContent = textoOriginal;
+            return;
+          }
+
+          feedback.textContent = resultado.mensaje || 'El perfil se actualizó correctamente.';
+          window.setTimeout(() => window.location.reload(), 800);
+        } catch (error) {
+          feedback.className = 'info-banner perfil-error';
+          feedback.setAttribute('role', 'alert');
+          feedback.textContent = 'No se pudo conectar con el servicio. Intente nuevamente.';
+          boton.disabled = false;
+          boton.textContent = textoOriginal;
+        }
+      });
+    });
   </script>
 </body>
 </html>

@@ -113,7 +113,7 @@ public class ImportacionServiceImpl implements ImportacionService {
       "OTRO",
       new RubroDTO("S/D", "S/D"),
       contactosJuridicos,
-      List.of(new RepresentanteDTO("S/D", "S/D", new MedioContactoDTO("SMS", "S/D"))),
+      List.of(new RepresentanteDTO("S/D", "S/D", new MedioContactoDTO("SMS", "S/D"), null)),
       new DireccionDTO("S/D", 1, "S/D", "S/D", "S/D"));
     PersonaJuridica personaJuridica = this.mapperJuridica.toEntityImportada(this.personaJuridicaService.procesarDonanteImportado(juridicaCreateDTO));
     importacion.agregarJuridica(personaJuridica);
