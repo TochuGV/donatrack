@@ -13,6 +13,7 @@ public record RepresentanteDTO(
     String apellido,
     @NotNull(message = "Se debe indicar el medio de contacto del representante")
     @Valid
-    MedioContactoDTO medioDeContacto
+    MedioContactoDTO medioDeContacto,
+    Long id
 ) {
 }

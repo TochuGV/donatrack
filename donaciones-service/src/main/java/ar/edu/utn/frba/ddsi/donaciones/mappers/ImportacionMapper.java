@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.RubroDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Ubicacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.Documento;
@@ -49,10 +50,14 @@ public class ImportacionMapper {
     return new PersonaJuridicaResponse(
       persona.getId(),
       persona.getRazonSocial(),
+      persona.getTipo() == null ? null : persona.getTipo().name(),
       toResponse(persona.getDocumento()),
       toResponse(persona.obtenerMediosContacto()),
       toDTO(persona.getDireccion()),
-      toDTO(persona.getDireccion().getUbicacion())
+      toDTO(persona.getDireccion().getUbicacion()),
+      persona.getRubro() == null ? null
+          : new RubroDTO(persona.getRubro().getNombre(), persona.getRubro().getDescripcion()),
+      null
     );
   }
 
