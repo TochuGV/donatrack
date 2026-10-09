@@ -1,3 +1,7 @@
+.map-panel {
+  padding: var(--space-5);
+}
+
 .mapa-viajes-marcador {
   position: absolute;
   z-index: 3;
