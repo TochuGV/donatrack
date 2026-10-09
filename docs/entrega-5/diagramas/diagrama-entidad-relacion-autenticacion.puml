@@ -1,0 +1,15 @@
+@startuml
+!theme plain
+skinparam linetype ortho
+hide circle
+hide empty members
+
+entity Usuario {
+    * id : BIGINT <<PK>>
+    --
+    nombre: VARCHAR(50)
+    contraseña: VARCHAR(100)
+    rol: VARCHAR(20)
+}
+
+@enduml

@@ -1,0 +1,27 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+class Usuario {
+    - nombre: String
+    - contraseña: String
+    - rol: Rol
+    - permisos: List<Permiso>
+
+    + obtenerPermisos(): List<Permiso>
+}
+
+enum Rol {
+    DONANTE
+    ENTIDAD_BENEFICIARIA
+    ADMINISTRADOR
+}
+
+enum Permisos {
+    1
+    2
+    3
+}
+
+Usuario -> Rol
+
+@enduml
