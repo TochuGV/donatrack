@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.autenticacion.dto;
+package ar.edu.utn.frba.ddsi.autenticacion.dto.auth;
 
 public record TokenResponse(
   String accessToken,

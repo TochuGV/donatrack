@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.autenticacion.services.impl;
 
-import ar.edu.utn.frba.ddsi.autenticacion.dto.AuthResponse;
-import ar.edu.utn.frba.ddsi.autenticacion.dto.LoginRequest;
-import ar.edu.utn.frba.ddsi.autenticacion.dto.RefreshRequest;
+import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.AuthResponse;
+import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.LoginRequest;
+import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.RefreshRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UnauthorizedException;
 import ar.edu.utn.frba.ddsi.autenticacion.models.entities.Usuario;
 import ar.edu.utn.frba.ddsi.autenticacion.models.repositories.UsuarioRepository;

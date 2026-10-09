@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.autenticacion.controllers;
 
-import ar.edu.utn.frba.ddsi.autenticacion.dto.AuthResponse;
-import ar.edu.utn.frba.ddsi.autenticacion.dto.LoginRequest;
-import ar.edu.utn.frba.ddsi.autenticacion.dto.RefreshRequest;
+import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.AuthResponse;
+import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.LoginRequest;
+import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.RefreshRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.services.LoginService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
