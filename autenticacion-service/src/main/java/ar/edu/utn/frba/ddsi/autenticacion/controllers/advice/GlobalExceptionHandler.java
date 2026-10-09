@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.autenticacion.controllers.advice;
 
+import ar.edu.utn.frba.ddsi.autenticacion.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UnauthorizedException;
 import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
@@ -26,6 +27,12 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
     log.warn(ex.getMessage());
     return build(HttpStatus.NOT_FOUND, "not_found", ex.getMessage());
+  }
+
+  @ExceptionHandler(ConflictException.class)
+  public ResponseEntity<ErrorResponse> handleConflict(ConflictException ex) {
+    log.warn(ex.getMessage());
+    return build(HttpStatus.CONFLICT, "conflict", ex.getMessage());
   }
 
   private ResponseEntity<ErrorResponse> build(HttpStatus status, String error, String message) {
