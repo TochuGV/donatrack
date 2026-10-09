@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriComponentsBuilder;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -46,6 +47,19 @@ public class DonacionService{
     String urlFinal = builder.toUriString();
     //return webApiCallerService.getList(urlFinal, DonacionResponse.class);
     return webApiCallerService.getPage(urlFinal, new ParameterizedTypeReference<PageResponse<DonacionResponse>>() {});
+  }
+
+  public List<DonacionResponse> findAllFiltered(FiltrosDonacionDTO filtros) {
+    List<DonacionResponse> donaciones = new ArrayList<>();
+    int pagina = 0;
+    PageResponse<DonacionResponse> respuesta;
+    do {
+      respuesta = findAllFiltered(filtros, pagina++, 100);
+      if (respuesta != null && respuesta.content() != null) {
+        donaciones.addAll(respuesta.content());
+      }
+    } while (respuesta != null && pagina < respuesta.totalPages());
+    return donaciones;
   }
 
   public List<DonacionResponse> findAllById(List<Long> ids) {
