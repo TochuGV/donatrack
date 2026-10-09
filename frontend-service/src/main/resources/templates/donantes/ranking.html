@@ -126,8 +126,8 @@
           </thead>
           <tbody>
 
-          <!-- Iteración de cada posición en el ranking -->
-          <tr th:each="pos : ${ranking.posiciones}">
+          <!-- Iteración de cada posición en el ranking (extraída de .content de PageResponse) -->
+          <tr th:each="pos : ${ranking.posiciones.content}">
 
             <!-- Columna de Posición / Medalla (Uso de Switch) -->
             <td>
@@ -175,6 +175,42 @@
 
           </tbody>
         </table>
+
+        <!-- Fragmento reutilizable de Paginación -->
+        <!-- Navegación del Paginador Nativa -->
+        <nav th:if="${ranking.posiciones != null and ranking.posiciones.totalPages > 1}"
+             aria-label="Paginación de ranking"
+             style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: var(--space-6);">
+
+          <!-- Botón Anterior -->
+          <a th:if="${!ranking.posiciones.first}"
+             th:href="@{/donantes/ranking(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${ranking.posiciones.number - 1})}"
+             class="btn btn-outline"
+             aria-label="Página anterior">
+            &laquo; Anterior
+          </a>
+
+          <!-- Números de Página -->
+          <div style="display: flex; gap: 4px;">
+            <a th:each="i : ${#numbers.sequence(0, ranking.posiciones.totalPages - 1)}"
+               th:href="@{/donantes/ranking(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${i})}"
+               th:text="${i + 1}"
+               th:classappend="${i == ranking.posiciones.number} ? 'btn-primary' : 'btn-outline'"
+               class="btn"
+               style="padding: 0.5rem 0.85rem;"
+               th:aria-current="${i == ranking.posiciones.number} ? 'page' : null">
+              1
+            </a>
+          </div>
+
+          <!-- Botón Siguiente -->
+          <a th:if="${!ranking.posiciones.last}"
+             th:href="@{/donantes/ranking(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${ranking.posiciones.number + 1})}"
+             class="btn btn-outline"
+             aria-label="Página siguiente">
+            Siguiente &raquo;
+          </a>
+        </nav>
       </section>
     </th:block>
 

@@ -23,10 +23,12 @@ public class RankingService {
     return webApiCallerService.getList(backendUrl, RankingResponse.class);
   }
 
-  public RankingResponse findRankingByFecha(Integer anio, Integer mes) {
+  public RankingResponse findRankingByFecha(Integer anio, Integer mes, Integer page, Integer size) {
     String url = UriComponentsBuilder.fromUriString(backendUrl)
         .queryParam("anio", anio)
         .queryParam("mes", mes)
+        .queryParam("page", page)
+        .queryParam("size",size)
         .build().toUriString();
 
     return webApiCallerService.get(url, RankingResponse.class);
