@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.core.ParameterizedTypeReference;
 
 @Service
 public class WebApiCallerService {
@@ -50,6 +50,18 @@ public class WebApiCallerService {
    * Ejecuta una llamada HTTP GET
    */
   public <T> T get(String url, Class<T> responseType) {
+    return executeWithTokenRetry(accessToken ->
+        webClient
+            .get()
+            .uri(url)
+            .header("Authorization", "Bearer " + accessToken)
+            .retrieve()
+            .bodyToMono(responseType)
+            .block()
+    );
+  }
+
+  public <T> T get(String url, ParameterizedTypeReference<T> responseType) {
     return executeWithTokenRetry(accessToken ->
         webClient
             .get()

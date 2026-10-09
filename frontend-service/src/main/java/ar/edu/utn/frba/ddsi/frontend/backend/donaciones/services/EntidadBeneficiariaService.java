@@ -13,6 +13,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import org.springframework.web.util.UriComponentsBuilder;
+import java.util.ArrayList;
 
 
 @Service
@@ -33,8 +34,27 @@ public class EntidadBeneficiariaService {
 
     String url = builder.build().toUriString();
 
-    // Utilizamos el contenedor genérico PageResponse
-    return webApiCallerService.get(url, PageResponse.class);
+    return webApiCallerService.get(url, new ParameterizedTypeReference<>() {});
+  }
+
+  public List<EntidadBeneficiariaResponse> findAll() {
+    List<EntidadBeneficiariaResponse> entidades = new ArrayList<>();
+    int page = 0;
+    int totalPages;
+    do {
+      String url = UriComponentsBuilder.fromUriString(backendUrl)
+          .queryParam("page", page)
+          .queryParam("size", 100)
+          .build()
+          .toUriString();
+      PageResponse<EntidadBeneficiariaResponse> respuesta = webApiCallerService.get(
+          url, new ParameterizedTypeReference<>() {});
+      if (respuesta == null || respuesta.content() == null) return entidades;
+      entidades.addAll(respuesta.content());
+      totalPages = respuesta.totalPages();
+      page++;
+    } while (page < totalPages);
+    return entidades;
   }
 
   public EntidadBeneficiariaResponse findById(Long id) {
