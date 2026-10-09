@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.entidades;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
@@ -32,6 +33,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Controller
 @RequiredArgsConstructor
 public class EntidadBeneficiariaDashboardController {
+  private static final Long ENTIDAD_ID_MOCK = 1L;
   private static final String VISTA_DASHBOARD = "entidades-beneficiarias/dashboard";
   private static final List<String> ESTADOS_DONACION = List.of(
       "EN_DEPOSITO", "ASIGNACION_REALIZADA", "LISTA_PARA_ENTREGAR", "EN_TRASLADO",
@@ -41,31 +43,43 @@ public class EntidadBeneficiariaDashboardController {
   private final SubcategoriaService subcategoriaService;
   private final DonacionService donacionService;
   private final EntregaService entregaService;
-
   @GetMapping({"/entidades-beneficiarias/dashboard", "/views/entidad-beneficiaria/dashboard.html"})
   String mostrarDashboard(
       @RequestParam(required = false) Long categoriaId,
       @RequestParam(required = false) Long subcategoriaId,
       @RequestParam(required = false) String estadoDonacion,
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "1") int size,
       Model model) {
+
     var categorias = categoriaService.findAll();
     Long categoriaSeleccionada = categorias.stream()
         .anyMatch(categoria -> categoriaId != null && categoriaId.equals(categoria.id()))
         ? categoriaId
         : null;
+
     List<SubcategoriaResponse> subcategorias = categoriaSeleccionada == null
         ? List.of()
         : subcategoriaService.findAllByCategoriaId(categoriaSeleccionada);
+
     boolean subcategoriaValida = subcategoriaId != null
         && subcategorias.stream().anyMatch(subcategoria -> subcategoriaId.equals(subcategoria.id()));
     Long subcategoriaSeleccionada = subcategoriaValida ? subcategoriaId : null;
+
     String estadoSeleccionado = estadoDonacion != null && ESTADOS_DONACION.contains(estadoDonacion)
         ? estadoDonacion
         : null;
-    List<DonacionResponse> donaciones = donacionService.findAllFiltered(new FiltrosDonacionDTO(
-        null, null, estadoSeleccionado, categoriaSeleccionada,
-        subcategoriaValida ? subcategoriaSeleccionada : null,
-        null, null, null, null));
+
+    // 1. Invocación paginada al servicio
+    PageResponse<DonacionResponse> paginaDonaciones = donacionService.findAllFiltered(
+        new FiltrosDonacionDTO(
+            null, null, estadoSeleccionado, categoriaSeleccionada,
+            subcategoriaValida ? subcategoriaSeleccionada : null,
+            null,  ENTIDAD_ID_MOCK, null, null),
+        page,
+        size
+    );
+
     List<EntregaVista> entregas;
     String errorEntregas = null;
     try {
@@ -80,12 +94,16 @@ public class EntidadBeneficiariaDashboardController {
     model.addAttribute("categoriaId", categoriaSeleccionada);
     model.addAttribute("subcategoriaId", subcategoriaSeleccionada);
     model.addAttribute("estadoDonacion", estadoSeleccionado);
-    model.addAttribute("donaciones", donaciones);
+
+    // 2. Atributos para la vista y el paginador
+    model.addAttribute("pagina", paginaDonaciones);
+    model.addAttribute("donaciones", paginaDonaciones != null ? paginaDonaciones.content() : List.of());
+
     model.addAttribute("entregas", entregas);
     model.addAttribute("errorEntregas", errorEntregas);
+
     return VISTA_DASHBOARD;
   }
-
   @GetMapping("/entidades-beneficiarias/subcategorias")
   @ResponseBody
   List<SubcategoriaResponse> obtenerSubcategorias(@RequestParam Long categoriaId) {

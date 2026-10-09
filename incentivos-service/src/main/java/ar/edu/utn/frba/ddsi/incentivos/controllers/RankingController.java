@@ -8,6 +8,8 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.services.RankingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -25,8 +27,9 @@ public class RankingController {
   @GetMapping(params = {"anio", "mes"})
   public RankingResponse getRankingByFecha(
       @RequestParam Integer anio,
-      @RequestParam Integer mes) {
-    return this.service.getByFecha(anio, mes);
+      @RequestParam Integer mes,
+      @PageableDefault(size = 9) Pageable pageable) {
+    return this.service.getByFecha(anio, mes, pageable);
   }
 
   @GetMapping("/{id}")

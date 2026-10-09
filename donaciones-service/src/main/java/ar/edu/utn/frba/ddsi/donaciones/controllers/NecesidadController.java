@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequest;
@@ -8,6 +9,8 @@ import java.util.List;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,8 +29,10 @@ public class NecesidadController {
   private final NecesidadService necesidadService;
 
   @GetMapping
-  public List<NecesidadResponse> getAll() {
-    return this.necesidadService.findAll();
+  public PageResponse<NecesidadResponse> getAll(
+      @PageableDefault(size = 9) Pageable pageable
+  ) {
+    return PageResponse.from(this.necesidadService.findAll(pageable));
   }
 
   @GetMapping("/{id}")

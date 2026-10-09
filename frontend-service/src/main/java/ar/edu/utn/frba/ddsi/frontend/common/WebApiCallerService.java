@@ -1,9 +1,11 @@
 package ar.edu.utn.frba.ddsi.frontend.common;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.dto.AuthResponse;
 import ar.edu.utn.frba.ddsi.frontend.dto.RefreshTokenDto;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -60,7 +62,19 @@ public class WebApiCallerService {
             .block()
     );
   }
-
+//Esto es para paginas, de forma que se puede explicitar el tipo de DTO
+  //que envuelven
+  public <T> PageResponse<T> getPage(String url, ParameterizedTypeReference<PageResponse<T>> typeReference) {
+    return executeWithTokenRetry(accessToken ->
+        webClient
+            .get()
+            .uri(url)
+            .header("Authorization", "Bearer " + accessToken)
+            .retrieve()
+            .bodyToMono(typeReference)
+            .block()
+    );
+  }
   /**
    * Ejecuta una llamada HTTP GET que retorna una lista
    */

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.donantes;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.CategoriaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
@@ -23,12 +24,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
-
 @Controller
 @RequiredArgsConstructor
 public class DonanteDashboardController {
+
   private static final Long DONANTE_ID_MOCK = 1L;
   private static final TipoDonante TIPO_DONANTE_MOCK = TipoDonante.HUMANA;
+
   private final CategoriaService categoriaService;
   private final SubcategoriaService subcategoriaService;
   private final DonacionService donacionService;
@@ -39,51 +41,51 @@ public class DonanteDashboardController {
       @RequestParam(required = false) Long categoriaId,
       @RequestParam(required = false) Long subcategoriaId,
       @RequestParam(required = false) String estadoDonacion,
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "1") int size,
       Model model) {
+
     List<CategoriaResponse> categorias = categoriaService.findAll();
     Long categoriaSeleccionada = categorias.stream()
         .anyMatch(categoria -> categoriaId != null && categoriaId.equals(categoria.id()))
         ? categoriaId
         : null;
+
     List<SubcategoriaResponse> subcategorias = categoriaSeleccionada == null
         ? List.of()
         : subcategoriaService.findAllByCategoriaId(categoriaSeleccionada);
+
     boolean subcategoriaValida = subcategoriaId != null
         && subcategorias.stream().anyMatch(subcategoria -> subcategoriaId.equals(subcategoria.id()));
     Long subcategoriaSeleccionada = subcategoriaValida ? subcategoriaId : null;
     String estadoSeleccionado = estadoValido(estadoDonacion);
 
-    List<DonacionResponse> donacionesDelDonante;
+    PageResponse<DonacionResponse> paginaDonaciones = null;
     String errorDonaciones = null;
+
     try {
-      donacionesDelDonante = donacionService.findAllFiltered(filtrosDonante(null, null, null));
+      FiltrosDonacionDTO filtros = filtrosDonante(categoriaSeleccionada, subcategoriaSeleccionada, estadoSeleccionado);
+      paginaDonaciones = donacionService.findAllFiltered(filtros, page, size);
     } catch (WebClientResponseException | WebClientRequestException ex) {
-      donacionesDelDonante = List.of();
       errorDonaciones = "No se pudieron cargar las donaciones. Intente nuevamente más tarde.";
     }
 
-    boolean hayFiltros = categoriaSeleccionada != null || estadoSeleccionado != null;
-    List<DonacionResponse> donaciones = donacionesDelDonante;
-    if (hayFiltros && errorDonaciones == null) {
-      try {
-        donaciones = donacionService.findAllFiltered(filtrosDonante(
-            categoriaSeleccionada, subcategoriaSeleccionada, estadoSeleccionado));
-      } catch (WebClientResponseException | WebClientRequestException ex) {
-        donaciones = List.of();
-        errorDonaciones = "No se pudieron filtrar las donaciones. Intente nuevamente más tarde.";
-      }
-    }
+    List<DonacionResponse> donaciones = paginaDonaciones != null ? paginaDonaciones.content() : List.of();
 
     MetricasDonanteResponse metricas = null;
     String errorMetricas = null;
+
     try {
       metricas = donanteService.findMetricas(DONANTE_ID_MOCK, TIPO_DONANTE_MOCK);
     } catch (WebClientResponseException | WebClientRequestException ex) {
       errorMetricas = "No se pudieron cargar las métricas del donante.";
     }
+
     MisionEnProgresoDTO misionActual = metricas == null ? null : metricas.misionActual();
     int progresoMision = porcentajeProgreso(misionActual);
-    long entidadesAsistidas = donacionesDelDonante.stream()
+
+    // Mapeo de entidades asistidas basándonos en los resultados devueltos de la página actual
+    long entidadesAsistidas = donaciones.stream()
         .map(DonacionResponse::entidadBeneficiaria)
         .filter(Objects::nonNull)
         .map(EntidadBeneficiariaDTO::id)
@@ -96,13 +98,18 @@ public class DonanteDashboardController {
     model.addAttribute("categoriaId", categoriaSeleccionada);
     model.addAttribute("subcategoriaId", subcategoriaSeleccionada);
     model.addAttribute("estadoDonacion", estadoSeleccionado);
+
+    // Atributos de Paginación
+    model.addAttribute("pagina", paginaDonaciones);
     model.addAttribute("donaciones", donaciones);
-    model.addAttribute("totalDonaciones", donacionesDelDonante.size());
+    model.addAttribute("totalDonaciones", paginaDonaciones != null ? paginaDonaciones.totalElements() : 0);
+
     model.addAttribute("entidadesAsistidas", entidadesAsistidas);
     model.addAttribute("misionActual", misionActual);
     model.addAttribute("progresoMision", progresoMision);
     model.addAttribute("errorDonaciones", errorDonaciones);
     model.addAttribute("errorMetricas", errorMetricas);
+
     return "donantes/dashboard";
   }
 
@@ -133,6 +140,3 @@ public class DonanteDashboardController {
     return Math.clamp((int) Math.round(mision.progreso() * 100), 0, 100);
   }
 }
-
-
-
