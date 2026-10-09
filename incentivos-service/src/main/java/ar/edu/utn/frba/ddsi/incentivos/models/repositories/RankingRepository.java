@@ -24,5 +24,4 @@ public interface RankingRepository extends JpaRepository<RankingMensual, Long> {
       @Param("mes") Integer mes,
       Pageable pageable);
 
-
 }

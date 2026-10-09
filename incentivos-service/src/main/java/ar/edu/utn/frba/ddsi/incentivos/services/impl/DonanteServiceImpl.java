@@ -16,6 +16,8 @@ import ar.edu.utn.frba.ddsi.incentivos.presets.SistemaIncentivos;
 import ar.edu.utn.frba.ddsi.incentivos.events.IncentivosEventPublisher;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,15 +42,17 @@ public class DonanteServiceImpl implements DonanteService {
   }
 
   @Override
-  public List<MisionCompletadaResponse> findMisionesCompletadas(Long id, TipoDonante tipoDonante) {
-    Donante donante = this.buscarDonante(id, tipoDonante);
-    return donante.obtenerMisionesCompletadas().stream().map(this.mapper::toResponse).toList();
+  public Page<MisionCompletadaResponse> findMisionesCompletadas(Long id, TipoDonante tipoDonante, Pageable pageable) {
+    this.buscarDonante(id, tipoDonante); //validacion de que existe el donante
+    Page<MisionCompletada> pagina = this.donanteRepository.findMisionesCompletadasById(id,tipoDonante, pageable);
+    return pagina.map(this.mapper::toResponse);
   }
 
   @Override
-  public List<InsigniaResponse> findInsignias(Long id, TipoDonante tipoDonante) {
-    Donante donante = this.buscarDonante(id, tipoDonante);
-    return donante.obtenerInsignias().stream().map(this.mapper::toResponse).toList();
+  public Page<InsigniaResponse> findInsignias(Long id, TipoDonante tipoDonante, Pageable pageable) {
+    this.buscarDonante(id, tipoDonante); //validacion de que existe el donante
+    Page<InsigniaObtenida> pagina = this.donanteRepository.findInsigniaById(id,tipoDonante, pageable);
+    return pagina.map(this.mapper::toResponse);
   }
 
   @Transactional

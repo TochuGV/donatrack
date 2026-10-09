@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.incentivos.services;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.donante.DonanteResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.donante.ImagenDTO;
@@ -9,6 +11,7 @@ import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.donante.MisionComple
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.enums.TipoDonante;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -32,11 +35,14 @@ public class DonanteService {
     return webApiCallerService.get(url, MetricasDonanteResponse.class);
   }
 
-  public List<MisionCompletadaResponse> findMisionesCompletadas(Long id, TipoDonante tipoDonante) {
+  public PageResponse<MisionCompletadaResponse> findMisionesCompletadas(Long id, TipoDonante tipoDonante, Integer page, Integer size) {
     String url = UriComponentsBuilder.fromUriString(backendUrl + "/" + id + "/misiones")
         .queryParam("tipoDonante", tipoDonante)
+        .queryParam("page", page)
+        .queryParam("size", size)
         .toUriString();
-    return webApiCallerService.getList(url, MisionCompletadaResponse.class);
+
+    return webApiCallerService.getPage(url, new ParameterizedTypeReference<PageResponse<MisionCompletadaResponse>>() {});
   }
 
   public List<InsigniaResponse> findInsignias(Long id, TipoDonante tipoDonante) {
