@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.frontend.logistica.mappers;
+package ar.edu.utn.frba.ddsi.frontend.common.mappers;
 
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.medida.MedidaDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.ParadaDTO;

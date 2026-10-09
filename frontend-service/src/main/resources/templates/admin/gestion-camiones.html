@@ -10,6 +10,7 @@
   <link rel="stylesheet" th:href="@{/css/components.css}">
   <link rel="stylesheet" th:href="@{/css/dashboard.css}">
   <link rel="stylesheet" th:href="@{/css/gestion-camiones.css}">
+  <link rel="stylesheet" th:href="@{/css/mapa-viajes.css}">
   <style>
     .nav-links a[href*="gestion-camiones"],
     .nav-links a[href*="camiones"],
@@ -229,7 +230,7 @@
                 <tbody>
                   <tr th:each="sol : ${solicitudes}">
                     <td><input type="checkbox" class="table-select-checkbox" name="solicitud" th:value="${sol.requestId}" th:aria-label="|Seleccionar solicitud ${sol.requestId}|"></td>
-                    <td style="font-weight: 700;" th:text="|#${sol.requestId}|">#RQ-118</td>
+                    <td style="font-weight: 700;" th:text="${'#' + sol.requestId}">#RQ-118</td>
                     <td th:text="${sol.fechaHoraFormateada}">06/09/2026 - 08:15 hs</td>
                   </tr>
                   <tr th:if="${solicitudes == null || solicitudes.isEmpty()}">
@@ -285,7 +286,7 @@
                   <td th:text="${ruta.horarioEstimado}">09:00 - 10:35 hs</td>
                   <td><span class="badge" th:classappend="${'EN_PROCESO'.equalsIgnoreCase(ruta.estado) ? 'badge-warning' : ('FINALIZADA'.equalsIgnoreCase(ruta.estado) ? 'badge-success' : 'badge-info')}" th:text="${ruta.estadoTexto}">En Proceso</span></td>
                   <td>
-                    <a th:href="@{|#camion-${ruta.id}|}" class="icon-btn" th:aria-label="|Ver seguimiento de la ruta ${ruta.id}|">
+                    <a th:href="${'#camion-' + ruta.id}" class="icon-btn" th:aria-label="|Ver seguimiento de la ruta ${ruta.id}|">
                       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                     </a>
                   </td>
@@ -302,69 +303,45 @@
 
         <!-- ===================== PANEL: MONITOREO ===================== -->
         <div class="tab-panel" id="panel-monitoreo" role="tabpanel" aria-labelledby="tab-monitoreo" hidden>
+          <p th:if="${errorMapa}" class="info-banner" role="alert" th:text="${errorMapa}">
+            No se pudieron cargar los viajes activos.
+          </p>
+          <div th:replace="~{components/mapa-viajes :: mapaViajes(${viajes}, ${viajesUrl})}"></div>
 
-          <!-- Mapa en Tiempo Real -->
-          <section class="card map-panel" style="margin-bottom: var(--space-4);">
-            <div class="map-panel-header">
-              <div>
-                <h2>Monitoreo en Tiempo Real</h2>
-                <p th:text="|${metricasRutas.enProceso} camiones en traslado transmitiendo señal GPS activa.|">0 camiones en traslado transmitiendo señal GPS activa.</p>
-              </div>
-              <a href="#mapa-expandido" class="btn btn-outline">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg>
-                Expandir Mapa
-              </a>
-            </div>
-
-            <!-- Mockeo por ahora -->
-            <div class="map-canvas" role="img" aria-label="Mapa en tiempo real de la ubicación de los camiones en viaje">
-              <th:block th:each="r, iterStat : ${rutas}" th:if="${'EN_PROCESO'.equalsIgnoreCase(r.estado)}">
-                <a th:href="@{|#camion-${r.id}|}" class="map-marker"
-                   th:style="|top: ${iterStat.index % 2 == 0 ? '35%' : '58%'}; left: ${iterStat.index % 2 == 0 ? '28%' : '62%'};|"
-                   th:aria-label="|Ver detalle del viaje de ${r.camionPatente}|">
-                  <span class="map-marker-dot" style="background: var(--color-warning); box-shadow: 0 0 0 8px rgba(248, 181, 37, 0.25), 0 0 18px rgba(248, 181, 37, 0.8);"></span>
-                  <span class="map-marker-label" th:text="${r.camionPatente}">Camión</span>
-                </a>
-              </th:block>
-              <div th:if="${metricasRutas.enProceso == 0}" style="display: flex; height: 100%; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 0.95rem;">
-                No hay camiones en traslado activo en este momento.
-              </div>
-            </div>
-            <div class="map-legend">
-              <span class="map-legend-item"><span class="map-legend-dot" style="background: var(--color-warning);"></span> En Traslado</span>
-            </div>
-          </section>
-
-          <!-- Detalle de viajes activos -->
-          <section class="card table-container">
+          <section class="card table-container" style="margin-top: var(--space-4);">
             <div class="map-panel-header">
               <div>
                 <h2>Detalle de Viajes Activos</h2>
-                <p>Ubicación actual y última actualización recibida de cada camión en traslado.</p>
+                <p>Ubicación actual y última actualización recibida de cada camión.</p>
               </div>
             </div>
+            <p th:if="${viajes.isEmpty()}" class="empty-state" role="status">
+              No hay viajes activos para mostrar.
+            </p>
             <table class="data-table">
               <thead>
                 <tr>
                   <th>Camión</th>
-                  <th>Ruta</th>
+                  <th>Paradas</th>
                   <th>Ubicación Actual</th>
                   <th>Última Actualización</th>
                 </tr>
               </thead>
               <tbody>
-                <th:block th:if="${rutas != null && !rutas.isEmpty()}">
-                  <tr th:each="r : ${rutas}" th:if="${'EN_PROCESO'.equalsIgnoreCase(r.estado)}">
-                    <td style="font-weight: 700;" th:text="${r.camionPatente}">XYZ-789</td>
-                    <td th:text="${r.id}">R-204</td>
-                    <td th:text="${r.primerDestino}">-34.3428, -58.7923</td>
-                    <td th:text="${r.horarioEstimado}">06/09/2026 - 09:47 hs</td>
-                  </tr>
-                </th:block>
-                <tr th:if="${metricasRutas.enProceso == 0}">
-                  <td colspan="4" style="text-align: center; color: var(--text-secondary); padding: var(--space-4);">
-                    No hay viajes en traslado activo en este momento.
+                <tr th:each="viaje : ${viajes}"
+                    th:if="${viaje.ruta != null and viaje.ruta.camionAsociado != null}"
+                    th:attr="data-viaje-fila=${viaje.id}">
+                  <td>
+                    <button type="button" class="ruta-asignada mapa-viajes-enlace"
+                            th:attr="data-viaje-link=${viaje.id},aria-label=|Enfocar el camión ${viaje.ruta.camionAsociado.patente} en el mapa|"
+                            th:text="${viaje.ruta.camionAsociado.patente}">Patente</button>
                   </td>
+                  <td th:text="|${viaje.ruta.paradas == null ? 0 : viaje.ruta.paradas.size()} paradas|">0 paradas</td>
+                  <td data-ubicacion-viaje
+                      th:text="${viaje.ubicacionActual != null ? viaje.ubicacionActual.latitud + ', ' + viaje.ubicacionActual.longitud : 'Ubicación no disponible'}">
+                    Ubicación actual
+                  </td>
+                  <td data-actualizacion-viaje th:text="${viaje.fechaUltimaActualizacion}">Última actualización</td>
                 </tr>
               </tbody>
             </table>
@@ -462,36 +439,6 @@
     </div>
   </div>
 
-  <!-- Modal de Mapa Expandido -->
-  <div class="modal" id="mapa-expandido" role="dialog" aria-modal="true" aria-labelledby="titulo-mapa-expandido">
-    <div class="modal-card modal-card--lg">
-      <button type="button" class="modal-close" aria-label="Cerrar mapa expandido">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </button>
-      <div class="modal-body">
-        <h2 id="titulo-mapa-expandido">Monitoreo en Tiempo Real</h2>
-        <p class="modal-subtitle" th:text="|Vista ampliada - ${metricasRutas.enProceso} camiones en traslado transmitiendo señal GPS activa.|">Vista ampliada - 0 camiones en traslado transmitiendo señal GPS activa.</p>
-        
-        <div class="map-canvas map-canvas--expanded" role="img" aria-label="Mapa ampliado en tiempo real de la ubicación de los camiones en viaje">
-          <th:block th:each="r, iterStat : ${rutas}" th:if="${'EN_PROCESO'.equalsIgnoreCase(r.estado)}">
-            <a th:href="@{|#camion-${r.id}|}" class="map-marker"
-               th:style="|top: ${iterStat.index % 2 == 0 ? '30%' : '55%'}; left: ${iterStat.index % 2 == 0 ? '22%' : '68%'};|"
-               th:aria-label="|Ver detalle del viaje de ${r.camionPatente}|">
-              <span class="map-marker-dot" style="background: var(--color-warning); box-shadow: 0 0 0 8px rgba(248, 181, 37, 0.25), 0 0 18px rgba(248, 181, 37, 0.8);"></span>
-              <span class="map-marker-label" th:text="${r.camionPatente}">Camión</span>
-            </a>
-          </th:block>
-          <div th:if="${metricasRutas.enProceso == 0}" style="display: flex; height: 100%; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 0.95rem;">
-            No hay camiones en traslado activo en este momento.
-          </div>
-        </div>
-        <div class="map-legend">
-          <span class="map-legend-item"><span class="map-legend-dot" style="background: var(--color-warning);"></span> En Traslado</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Popups para detalle de viaje según rutas-->
   <th:block th:each="r : ${rutas}">
     <div class="modal" th:id="|camion-${r.id}|" role="dialog" aria-modal="true" th:aria-labelledby="|titulo-camion-${r.id}|">
@@ -521,5 +468,6 @@
 
   <script th:src="@{/js/ui-core.js}" defer></script>
   <script th:src="@{/js/gestion-camiones.js}" defer></script>
+  <script th:src="@{/js/mapa-viajes.js}" defer></script>
 </body>
 </html>

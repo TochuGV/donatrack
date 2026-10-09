@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.frontend.logistica.controllers;
+package ar.edu.utn.frba.ddsi.frontend.admin;
 
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionAltaForm;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionDTO;
@@ -8,8 +8,10 @@ import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.MetricasRutasRes
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaViewDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.SolicitudRutaDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.viaje.ViajeResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.CamionService;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.RutaService;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.ViajeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -36,6 +39,7 @@ public class CamionController {
 
   private final CamionService camionService;
   private final RutaService rutaService;
+  private final ViajeService viajeService;
 
   @GetMapping({"/logistica/camiones", "/admin/gestion-camiones"})
   public String dashboardLogistica(Model model) {
@@ -61,6 +65,15 @@ public class CamionController {
       model.addAttribute("solicitudes", List.of());
       model.addAttribute("metricasRutas", new MetricasRutasResponse(0, 0, 0, 0));
       model.addAttribute("mensajeError", "No se pudo sincronizar la información con el servicio de logística: " + e.getMessage());
+    }
+
+    model.addAttribute("viajesUrl", "/api/mapa-viajes");
+    try {
+      model.addAttribute("viajes", viajeService.findAll(true, null, null, null));
+    } catch (WebClientResponseException | WebClientRequestException e) {
+      log.warn("No se pudieron cargar los viajes activos para el mapa del admin", e);
+      model.addAttribute("viajes", List.<ViajeResponse>of());
+      model.addAttribute("errorMapa", "No se pudieron cargar los viajes activos para el mapa.");
     }
 
     return "admin/gestion-camiones";

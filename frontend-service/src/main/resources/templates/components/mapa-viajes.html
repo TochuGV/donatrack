@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="mapaViajes(viajes, urlActualizacion)"
+         class="card map-panel col-span-4 md-col-span-8 lg-col-span-12"
+         data-mapa-viajes th:attr="data-url=${urlActualizacion}">
+  <div class="map-panel-header">
+    <div>
+      <h2>Viajes activos</h2>
+        <p data-mapa-resumen role="status" aria-live="polite"
+           th:text="|${viajes.size()} camiones transmitiendo ubicación.|">Cargando viajes activos…</p>
+    </div>
+  </div>
+
+  <div class="map-canvas" data-mapa-canvas role="group" tabindex="-1"
+       aria-label="Ubicación actual de los camiones en viajes activos">
+    <svg class="mapa-viajes-capa-rutas" data-mapa-rutas viewBox="0 0 100 100"
+         preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="mapa-viajes-capa-paradas" data-mapa-paradas aria-hidden="true"></div>
+    <span class="mapa-viajes-deposito" data-mapa-deposito aria-label="Depósito central">
+      <span class="mapa-viajes-deposito-punto"></span>
+      <span class="mapa-viajes-deposito-etiqueta">Depósito</span>
+    </span>
+    <p class="empty-state" data-mapa-vacio th:hidden="${!viajes.isEmpty()}">
+      No hay viajes activos para mostrar.
+    </p>
+    <button th:each="viaje : ${viajes}"
+            th:if="${viaje.activo and viaje.ruta != null and viaje.ruta.camionAsociado != null}"
+            type="button" class="map-marker mapa-viajes-marcador"
+            data-mapa-marcador th:attr="data-viaje-id=${viaje.id},aria-label=|Ver viaje del camión ${viaje.ruta.camionAsociado.patente}|"
+            style="top: 50%; left: 50%;">
+      <span class="map-marker-dot"></span>
+      <span class="map-marker-label" th:text="${viaje.ruta.camionAsociado.patente}">Patente</span>
+    </button>
+  </div>
+  <div class="map-legend">
+    <span class="map-legend-item">
+      <span class="map-legend-dot" style="background: var(--color-warning);"></span>
+      Camión en traslado
+    </span>
+    <span class="map-legend-item">
+      <span class="mapa-viajes-leyenda-ruta"></span>
+      Recorrido y paradas
+    </span>
+  </div>
+
+  <div class="modal" id="detalle-viaje" role="dialog" aria-modal="true" aria-labelledby="detalle-viaje-titulo">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-modal-close aria-label="Cerrar detalle del viaje">×</button>
+      <div class="modal-body">
+        <div class="modal-icon-box modal-icon-box--blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="3" width="15" height="13"></rect>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+          </svg>
+        </div>
+        <h2 class="modal-title-center" id="detalle-viaje-titulo" data-detalle-titulo>Detalle del viaje</h2>
+        <p class="modal-subtitle modal-subtitle-center" data-detalle-chofer></p>
+        <div class="modal-meta">
+          <div><span>Estado</span><strong data-detalle-estado>En traslado</strong></div>
+          <div><span>Paradas</span><strong data-detalle-ruta></strong></div>
+          <div><span>Distancia / Duración</span><strong data-detalle-duracion></strong></div>
+          <div><span>Ubicación actual</span><strong data-detalle-ubicacion></strong></div>
+          <div><span>Última actualización</span><strong data-detalle-actualizacion></strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>
+
+
+
+
