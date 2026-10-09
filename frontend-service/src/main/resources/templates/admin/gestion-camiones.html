@@ -160,10 +160,28 @@
               </tbody>
             </table>
             <div class="pagination">
-              <span th:text="|Mostrando ${camiones != null ? camiones.size() : 0} de ${metricasFlota.totalCamiones} camiones|">Mostrando 0 de 0 camiones</span>
+              <span th:text="|Página ${currentPage + 1} de ${totalPages > 0 ? totalPages : 1} (Total: ${metricasFlota.totalCamiones} camiones)|">Mostrando 0 de 0 camiones</span>
               <div class="pagination-controls">
-                <button class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-secondary);">Anterior</button>
-                <button class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-primary);">Siguiente</button>
+
+                <!-- Botón Anterior -->
+                <a th:if="${currentPage > 0}"
+                   th:href="@{/admin/gestion-camiones(page=${currentPage - 1}, size=${size})}"
+                   class="btn btn-outline"
+                   style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-primary); text-decoration: none;">Anterior</a>
+
+                <span th:unless="${currentPage > 0}"
+                      class="btn btn-outline"
+                      style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-secondary); opacity: 0.5; cursor: not-allowed;">Anterior</span>
+
+                <!-- Botón Siguiente -->
+                <a th:if="${currentPage + 1 < totalPages}"
+                   th:href="@{/admin/gestion-camiones(page=${currentPage + 1}, size=${size})}"
+                   class="btn btn-outline"
+                   style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-primary); text-decoration: none;">Siguiente</a>
+
+                <span th:unless="${currentPage + 1 < totalPages}"
+                      class="btn btn-outline"
+                      style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-secondary); opacity: 0.5; cursor: not-allowed;">Siguiente</span>
               </div>
             </div>
           </section>

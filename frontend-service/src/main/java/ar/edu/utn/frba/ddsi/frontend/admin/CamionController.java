@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.ddsi.frontend.admin;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionAltaForm;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionEdicionForm;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.MetricasFlotaDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.MetricasRutasResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaResponse;
@@ -42,17 +44,31 @@ public class CamionController {
   private final ViajeService viajeService;
 
   @GetMapping({"/logistica/camiones", "/admin/gestion-camiones"})
-  public String dashboardLogistica(Model model) {
+  public String dashboardLogistica(
+      @RequestParam(defaultValue = "0") Integer page,
+      @RequestParam(defaultValue = "1") Integer size,
+      Model model) {
     try {
       List<RutaResponse> rutasEntities = rutaService.findAll();
-      List<CamionDTO> camiones = camionService.listarCamionesConRutas(rutasEntities);
-      MetricasFlotaDTO metricasFlota = camionService.obtenerMetricasFlota();
 
+      // 1. Obtener la página desde el microservicio
+      PageResponse<CamionResponse> camionesPage = camionService.findAll(page, size);
+
+      // 2. Mapear el contenido de la página a DTOs (genérico, sin rutas)
+      // Nota: Si PageResponse es una clase y no un record, cambia .content() por .getContent()
+      List<CamionDTO> camiones = camionService.mapearCamiones(camionesPage.content());
+
+      MetricasFlotaDTO metricasFlota = camionService.obtenerMetricasFlota();
       List<RutaViewDTO> rutas = rutaService.listarRutasView(rutasEntities);
       List<SolicitudRutaDTO> solicitudes = rutaService.listarSolicitudesPendientesView();
       MetricasRutasResponse metricasRutas = rutaService.obtenerMetricasRutas();
 
       model.addAttribute("camiones", camiones);
+      model.addAttribute("currentPage", page);
+      // Nota: Si es una clase, cambia .totalPages() por .getTotalPages()
+      model.addAttribute("totalPages", camionesPage.totalPages());
+      model.addAttribute("size", size);
+
       model.addAttribute("metricasFlota", metricasFlota);
       model.addAttribute("rutas", rutas);
       model.addAttribute("solicitudes", solicitudes);
@@ -60,6 +76,8 @@ public class CamionController {
     } catch (Exception e) {
       log.error("Error al obtener la información de logística", e);
       model.addAttribute("camiones", List.of());
+      model.addAttribute("currentPage", 0);
+      model.addAttribute("totalPages", 1);
       model.addAttribute("metricasFlota", new MetricasFlotaDTO(0, 0, 0, "0 kg", "0 m³"));
       model.addAttribute("rutas", List.of());
       model.addAttribute("solicitudes", List.of());
@@ -67,6 +85,7 @@ public class CamionController {
       model.addAttribute("mensajeError", "No se pudo sincronizar la información con el servicio de logística: " + e.getMessage());
     }
 
+    // ... (el resto del controlador para mapa-viajes queda exactamente igual)
     model.addAttribute("viajesUrl", "/api/mapa-viajes");
     try {
       model.addAttribute("viajes", viajeService.findAll(true, null, null, null));
@@ -78,7 +97,6 @@ public class CamionController {
 
     return "admin/gestion-camiones";
   }
-
   @PostMapping({"/logistica/camiones", "/admin/gestion-camiones/camiones"})
   public String crearCamion(@Valid @ModelAttribute CamionAltaForm form,
                             BindingResult bindingResult,
