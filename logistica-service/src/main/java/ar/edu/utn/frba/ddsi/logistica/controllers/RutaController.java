@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.controllers;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RequestIdRutaResponse;
@@ -12,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -60,8 +63,10 @@ public class RutaController {
   }
 
   @GetMapping
-  public List<RutaResponse> getAll() {
-    return this.rutaService.getAll();
+  public PageResponse<RutaResponse> getAll(
+      @PageableDefault(size = 9) Pageable pageable
+  ) {
+    return PageResponse.from(this.rutaService.getAll(pageable));
   }
 
   @GetMapping("/metricas")
@@ -85,13 +90,17 @@ public class RutaController {
   }
 
   @GetMapping("/requests")
-  public List<RequestIdRutaResponse> getAllRequests() {
+  public List<RequestIdRutaResponse> getAllRequests(
+      //@PageableDefault(size = 9) Pageable pageable
+  ) {
     return this.requestIdRutaService.getAll();
   }
 
   @GetMapping(path = "/requests", params = "pendiente=true")
-  public List<RequestIdRutaResponse> getAllRequestsPendientes() {
-    return this.requestIdRutaService.getAllPendientes();
+  public PageResponse<RequestIdRutaResponse> getAllRequestsPendientes(
+      @PageableDefault(size = 9) Pageable pageable
+  ) {
+    return PageResponse.from(this.requestIdRutaService.getAllPendientes(pageable));
   }
 
   @PostMapping("/requests")

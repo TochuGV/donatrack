@@ -1,12 +1,18 @@
 package ar.edu.utn.frba.ddsi.logistica.models.repositories.morphia;
 
+import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.EstadoRuta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.generadorRutas.RequestIdRuta;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
 import dev.morphia.Datastore;
+import dev.morphia.query.FindOptions;
 import dev.morphia.query.filters.Filters;
 import lombok.RequiredArgsConstructor;
 import org.bson.types.ObjectId;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -18,9 +24,24 @@ public class MorphiaRutaRepository implements RutaRepository {
   private final Datastore datastore;
 
   @Override
-  public List<Ruta> findAll() {
-    return this.datastore.find(Ruta.class).stream().toList();
+  public Page<Ruta> findAll(Pageable pageable) {
+    long total = this.datastore.find(Ruta.class).count();
+
+    FindOptions findOptions = new FindOptions()
+        .skip((int) pageable.getOffset())
+        .limit(pageable.getPageSize());
+
+    try (var cursor = this.datastore.find(Ruta.class, findOptions).iterator()) {
+      List<Ruta> rutas = cursor.toList();
+      return new PageImpl<>(rutas, pageable, total);
+    }
   }
+
+    @Override
+    public List<Ruta> findAllList() {
+      return this.datastore.find(Ruta.class).stream().toList();
+
+    }
 
   @Override
   public Optional<Ruta> findById(String id) {

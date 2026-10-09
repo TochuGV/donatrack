@@ -1,10 +1,15 @@
 package ar.edu.utn.frba.ddsi.logistica.models.repositories.morphia;
 
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.generadorRutas.RequestIdRuta;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.RequestIdRutaRepository;
 import dev.morphia.Datastore;
+import dev.morphia.query.FindOptions;
 import dev.morphia.query.filters.Filters;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
@@ -37,12 +42,36 @@ public class MorphiaRequestIdRutaRepository implements RequestIdRutaRepository {
   }
 
   @Override
-  public List<RequestIdRuta> findAllPendientes() {
-    return this.datastore.find(RequestIdRuta.class)
-      .filter(Filters.size("historialEstadosRequestRuta", 1)) // El estado inicial, pendiente.
-      .stream()
-      .toList();
+  public Page<RequestIdRuta> findAllPendientes(Pageable pageable) {
+    // 1. Contar el total aplicando el filtro con .count()
+    long total = this.datastore.find(RequestIdRuta.class)
+        .filter(Filters.size("historialEstadosRequestRuta", 1))
+        .count();
+
+    // 2. Configurar opciones de paginación
+    FindOptions findOptions = new FindOptions()
+        .skip((int) pageable.getOffset())
+        .limit(pageable.getPageSize());
+
+    // 3. Aplicar el filtro a la consulta y pasar el FindOptions al iterator()
+    try (var cursor = this.datastore.find(RequestIdRuta.class, findOptions)
+        .filter(Filters.size("historialEstadosRequestRuta", 1))
+        .iterator()) {
+
+      List<RequestIdRuta> requests = cursor.toList();
+      return new PageImpl<>(requests, pageable, total);
+    }
   }
+
+
+  @Override
+  public List<RequestIdRuta> findAllPendientesList() {
+    return this.datastore.find(RequestIdRuta.class)
+        .filter(Filters.size("historialEstadosRequestRuta", 1)) // El estado inicial, pendiente.
+        .stream()
+        .toList();
+  }
+
 
   @Override
   public void saveAll(List<RequestIdRuta> requests) {
