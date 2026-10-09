@@ -112,10 +112,6 @@ public class DonanteDashboardController {
     return subcategoriaService.findAllByCategoriaId(categoriaId);
   }
 
-  @GetMapping({"/donantes/mapa-seguimiento", "/views/donante/mapa-seguimiento.html"})
-  String mostrarMapaSeguimiento() {
-    return "donantes/mapa-seguimiento";
-  }
 
   private FiltrosDonacionDTO filtrosDonante(
       Long categoriaId, Long subcategoriaId, String estadoDonacion) {
