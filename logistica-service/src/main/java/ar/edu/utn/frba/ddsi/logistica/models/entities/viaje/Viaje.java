@@ -1,10 +1,7 @@
-package ar.edu.utn.frba.ddsi.logistica.models.entities.dashboard;
+package ar.edu.utn.frba.ddsi.logistica.models.entities.viaje;
 
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Parada;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Direccion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
@@ -37,6 +34,7 @@ public class Viaje {
 
   public void actualizarUbicacion(Ubicacion ubicacion) {
     this.ubicacionActual = ubicacion;
+    this.fechaUltimaActualizacion = LocalDateTime.now();
   }
 
   public Double calcularPorcentajeAvance() {

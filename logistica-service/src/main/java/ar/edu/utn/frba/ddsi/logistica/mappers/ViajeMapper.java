@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.ddsi.logistica.mappers;
 
+import ar.edu.utn.frba.ddsi.logistica.dto.direccion.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.viaje.ViajeResponse;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.dashboard.Viaje;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.viaje.Viaje;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +20,14 @@ public class ViajeMapper {
         viaje.getFechaUltimaActualizacion(),
         viaje.getUbicacionesParadas().stream().map(this.rutaMapper::toDto).toList(),
         viaje.isActivo()
+    );
+  }
+
+
+  public Ubicacion toEntity(UbicacionDTO ubicacionDTO) {
+    return new Ubicacion(
+      ubicacionDTO.latitud(),
+      ubicacionDTO.longitud()
     );
   }
 }
