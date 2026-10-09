@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 @Service
 public class WebApiCallerService {
@@ -60,19 +60,19 @@ public class WebApiCallerService {
             .block()
     );
   }
-
-  public <T> T get(String url, ParameterizedTypeReference<T> responseType) {
+//Esto es para paginas, de forma que se puede explicitar el tipo de DTO
+  //que envuelven
+  public <T> PageResponse<T> getPage(String url, ParameterizedTypeReference<PageResponse<T>> typeReference) {
     return executeWithTokenRetry(accessToken ->
         webClient
             .get()
             .uri(url)
             .header("Authorization", "Bearer " + accessToken)
             .retrieve()
-            .bodyToMono(responseType)
+            .bodyToMono(typeReference)
             .block()
     );
   }
-
   /**
    * Ejecuta una llamada HTTP GET que retorna una lista
    */

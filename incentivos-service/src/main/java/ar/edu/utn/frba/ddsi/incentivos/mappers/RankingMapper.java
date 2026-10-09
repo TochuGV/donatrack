@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.mappers;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.AnioRegistradoResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.PosicionRankingDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.PosicionRankingResponse;
@@ -9,6 +10,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.PosicionRanking;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual;
 import java.util.Map;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -28,13 +30,10 @@ public class RankingMapper {
     );
   }
 
-  public RankingResponse toResponse(RankingMensual ranking) {
-    List<PosicionRankingDTO> posicionesDTO = ranking.obtenerPosiciones()
-        .stream()
-        .map(this::toResponse)
-        .toList();
+  public RankingResponse toResponse(RankingMensual ranking, Page<PosicionRanking> paginaRanking) {
+    Page<PosicionRankingDTO> paginaPosicionesDTO = paginaRanking.map(this::toResponse);
 
-    return new RankingResponse(ranking.getId(), ranking.getFecha(), posicionesDTO, ranking.cantidadDonantesActivos(), ranking.cantidadMisionesCompletadas());
+    return new RankingResponse(ranking.getId(), ranking.getFecha(), PageResponse.from(paginaPosicionesDTO), ranking.cantidadDonantesActivos(), ranking.cantidadMisionesCompletadas());
   }
 
   public PosicionRankingResponse toResponse(List<PosicionRanking> topTresDonantes, PosicionRanking posicionDonante, String mensajePersonalizado){
@@ -52,7 +51,7 @@ public class RankingMapper {
     );
   }
 
-  private PosicionRankingDTO toResponse(PosicionRanking posicion) {
+  public PosicionRankingDTO toResponse(PosicionRanking posicion) {
     return new PosicionRankingDTO(
         posicion.getDonante().getId(),
         posicion.getDonante().getTipoDonante(),

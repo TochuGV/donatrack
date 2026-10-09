@@ -77,19 +77,30 @@ public class IncentivosSeeder implements ApplicationRunner {
     MedioContacto contactoDonante = new MedioContacto("juan.perez@gmail.com", TipoMedioContacto.CORREO);
     String alias = "JuanPerez";
     Donante donanteNuevo = new Donante(1L, TipoDonante.HUMANA, alias, contactoDonante, this.sistemaIncentivos.getCategoriaInicial());
+    MedioContacto contactoDonante2 = new MedioContacto("martin.perez@gmail.com", TipoMedioContacto.CORREO);
+    String alias2 = "MartinPerez";
+    Donante donanteNuevo2 = new Donante(2L, TipoDonante.HUMANA, alias2, contactoDonante2, this.sistemaIncentivos.getCategoriaInicial());
     this.donanteRepository.save(donanteNuevo);
-
+    this.donanteRepository.save(donanteNuevo2);
     log.info("Seeder Incentivos: Donante inicializado y sincronizado con ID 1 (JuanPerez).");
 
     LocalDate fechaRanking = LocalDate.now().minusMonths(1).withDayOfMonth(5);
     RankingMensual rankingMensual = new RankingMensual(fechaRanking);
     LocalDate fechaRankingAnterior = LocalDate.now().minusMonths(2).withDayOfMonth(5);
     RankingMensual rankingAnterior  = new RankingMensual(fechaRankingAnterior);
-    PosicionRanking posicionJuan = new PosicionRanking(donanteNuevo, 5, 1, rankingMensual);
-    PosicionRanking posiconJuanAnterior =  new PosicionRanking(donanteNuevo, 2, 1, rankingAnterior);
-    rankingMensual.agregarPosicion(posicionJuan);
-    rankingAnterior.agregarPosicion(posiconJuanAnterior);
 
+    PosicionRanking posicionJuan = new PosicionRanking(donanteNuevo, 5, 1, rankingMensual);
+    PosicionRanking posicionJuanAnterior =  new PosicionRanking(donanteNuevo, 2, 2, rankingAnterior);
+    PosicionRanking posicionMartin = new PosicionRanking(donanteNuevo2, 3, 2, rankingMensual);
+    PosicionRanking posicionMartinAnterior =  new PosicionRanking(donanteNuevo2, 4, 1, rankingAnterior);
+
+    rankingMensual.agregarPosicion(posicionJuan);
+    rankingAnterior.agregarPosicion(posicionJuanAnterior);
+
+    rankingMensual.agregarPosicion(posicionJuan);
+    rankingMensual.agregarPosicion(posicionMartin);
+    rankingAnterior.agregarPosicion(posicionMartinAnterior);
+    rankingAnterior.agregarPosicion(posicionJuanAnterior);
 
     this.rankingRepository.save(rankingMensual);
     this.rankingRepository.save(rankingAnterior);

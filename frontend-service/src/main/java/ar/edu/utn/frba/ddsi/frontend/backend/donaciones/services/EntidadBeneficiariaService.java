@@ -13,7 +13,6 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import org.springframework.web.util.UriComponentsBuilder;
-import java.util.ArrayList;
 
 
 @Service
@@ -23,7 +22,7 @@ public class EntidadBeneficiariaService {
   @Value("${donaciones.service.url}/entidades-beneficiarias")
   private String backendUrl;
 
-  public PageResponse<EntidadBeneficiariaResponse> findAll(String razonSocial, int page, int size) {
+  public PageResponse<EntidadBeneficiariaResponse> findAll(String razonSocial, Integer page, Integer size) {
     UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(backendUrl)
         .queryParam("page", page)
         .queryParam("size", size);
@@ -33,36 +32,21 @@ public class EntidadBeneficiariaService {
     }
 
     String url = builder.build().toUriString();
-
-    return webApiCallerService.get(url, new ParameterizedTypeReference<>() {});
+    return webApiCallerService.getPage(url, new ParameterizedTypeReference<PageResponse<EntidadBeneficiariaResponse>>() {});
   }
 
-  public List<EntidadBeneficiariaResponse> findAll() {
-    List<EntidadBeneficiariaResponse> entidades = new ArrayList<>();
-    int page = 0;
-    int totalPages;
-    do {
-      String url = UriComponentsBuilder.fromUriString(backendUrl)
-          .queryParam("page", page)
-          .queryParam("size", 100)
-          .build()
-          .toUriString();
-      PageResponse<EntidadBeneficiariaResponse> respuesta = webApiCallerService.get(
-          url, new ParameterizedTypeReference<>() {});
-      if (respuesta == null || respuesta.content() == null) return entidades;
-      entidades.addAll(respuesta.content());
-      totalPages = respuesta.totalPages();
-      page++;
-    } while (page < totalPages);
-    return entidades;
+  public PageResponse<NecesidadResponse> findNecesidadesById(Long id, Integer page, Integer size) {
+    String url = UriComponentsBuilder.fromUriString(backendUrl + "/" + id + "/necesidades")
+        .queryParam("page", page)
+        .queryParam("size", size)
+        .build().toUriString();;
+
+    return webApiCallerService.getPage(url, new ParameterizedTypeReference<PageResponse<NecesidadResponse>>() {});
+    //return webApiCallerService.getList(backendUrl + "/" + id + "/necesidades", NecesidadEntidadResponse.class);
   }
 
   public EntidadBeneficiariaResponse findById(Long id) {
     return webApiCallerService.get(backendUrl + "/" + id, EntidadBeneficiariaResponse.class);
-  }
-
-  public List<NecesidadEntidadResponse> findNecesidadesById(Long id) {
-    return webApiCallerService.getList(backendUrl + "/" + id + "/necesidades", NecesidadEntidadResponse.class);
   }
 
   public EntidadBeneficiariaResponse create(EntidadBeneficiariaCreateRequest request) {

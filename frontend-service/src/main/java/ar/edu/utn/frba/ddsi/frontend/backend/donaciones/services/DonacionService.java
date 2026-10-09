@@ -1,11 +1,14 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriComponentsBuilder;
 import java.util.List;
@@ -25,8 +28,10 @@ public class DonacionService{
     return webApiCallerService.patch(backendUrl + "/" + id, request, DonacionResponse.class);
   }
 
-  public List<DonacionResponse> findAllFiltered(FiltrosDonacionDTO filtros) {
-    UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(backendUrl);
+  public PageResponse<DonacionResponse> findAllFiltered(FiltrosDonacionDTO filtros, Integer page, Integer size) {
+    UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(backendUrl)
+        .queryParam("page", page)
+        .queryParam("size", size);
 
     if (filtros.idDonanteHumano() != null) builder.queryParam("idDonanteHumano", filtros.idDonanteHumano());
     if (filtros.idDonanteJuridico() != null) builder.queryParam("idDonanteJuridico", filtros.idDonanteJuridico());
@@ -39,7 +44,8 @@ public class DonacionService{
     if (filtros.hasta() != null) builder.queryParam("hasta", filtros.hasta());
 
     String urlFinal = builder.toUriString();
-    return webApiCallerService.getList(urlFinal, DonacionResponse.class);
+    //return webApiCallerService.getList(urlFinal, DonacionResponse.class);
+    return webApiCallerService.getPage(urlFinal, new ParameterizedTypeReference<PageResponse<DonacionResponse>>() {});
   }
 
   public List<DonacionResponse> findAllById(List<Long> ids) {
