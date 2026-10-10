@@ -30,6 +30,8 @@ public class IncentivoRankingController {
   public String mostrarRanking(
       @RequestParam(required = false) Integer anio,
       @RequestParam(required = false) Integer mes,
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "1") int size,
       Model model){
 
     List<AnioRegistradoResponse> registros = rankingService.findAniosRegistrados();
@@ -68,7 +70,7 @@ public class IncentivoRankingController {
     RankingResponse ranking = null;
     String error = null;
     try {
-      ranking = rankingService.findRankingByFecha(anioFinal, mesFinal);
+      ranking = rankingService.findRankingByFecha(anioFinal, mesFinal, page, size);
     } catch (WebClientResponseException ex) {
       if (ex.getStatusCode().value() == 404) {
         error = "No hay registros de ranking disponibles para la fecha seleccionada.";

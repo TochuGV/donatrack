@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.models.repositories;
 
-import ar.edu.utn.frba.ddsi.logistica.models.entities.dashboard.Viaje;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.viaje.Viaje;
 import java.util.List;
 import java.util.Optional;
 

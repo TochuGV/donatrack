@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
 <header class="site-header" th:fragment="nav-content">
     <input type="checkbox" id="mobile-menu-toggle" class="nav-toggle-input">
@@ -20,6 +20,7 @@
         <div class="nav-menu col-span-4 md-col-span-4 lg-col-span-9">
             <div class="nav-links">
                 <a th:href="@{/}" data-nav="inicio">Inicio</a>
+                <a th:href="@{/mapa-entregas}" data-nav="mapa-entregas">Mapa de entidades</a>
             </div>
 
             <div class="nav-actions">

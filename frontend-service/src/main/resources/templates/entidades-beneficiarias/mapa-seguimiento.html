@@ -1,86 +1,64 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DonaTrack - Mapa de Seguimiento</title>
-  <link rel="stylesheet" href="../../assets/css/reset.css">
-  <link rel="stylesheet" href="../../assets/css/global.css">
-  <link rel="stylesheet" href="../../assets/css/layout.css">
-  <link rel="stylesheet" href="../../assets/css/components.css">
-  <link rel="stylesheet" href="../../assets/css/dashboard.css">
-  <link rel="stylesheet" href="../../assets/css/entidad-mapa-seguimiento.css">
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/entidad-mapa-seguimiento.css}">
+  <link rel="stylesheet" th:href="@{/css/mapa-viajes.css}">
   <style>
-    .nav-links a[href="/views/entidad-beneficiaria/mapa-seguimiento.html"] {
+    .nav-links a[href*="mapa-seguimiento"] {
       color: var(--text-primary);
-      border-bottom: 2px solid var(--text-primary); 
+      border-bottom: 2px solid var(--text-primary);
     }
   </style>
 </head>
 <body class="theme-dark">
-
-  <!--#include fragments/layout/nav-entidad-beneficiaria.html-->
-
-  <main>
+  <div th:replace="~{layout/nav-entidad-beneficiaria :: nav-content}"></div>
+  <main id="contenido-principal">
     <div class="grid-container">
       <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
         <h1>Mapa de Seguimiento</h1>
-        <p>Seguí en tiempo real los camiones que trasladan las donaciones asignadas a tu entidad. Tocá un camión para ver el detalle del viaje.</p>
+        <p>Seguí en tiempo real los camiones que trasladan donaciones asignadas a tu entidad.</p>
       </div>
+      <p th:if="${errorMapa}" class="info-banner col-span-4 md-col-span-8 lg-col-span-12"
+         role="alert" th:text="${errorMapa}">No se pudo cargar el seguimiento de viajes.</p>
 
-      <!-- KPIs de seguimiento -->
       <div class="subgrid col-span-4 md-col-span-8 lg-col-span-12" style="margin-bottom: var(--space-4);">
-        <div class="metric-card col-span-2 md-col-span-4 lg-col-span-6">
+        <div class="metric-card col-span-4 md-col-span-4 lg-col-span-4">
           <span class="metric-label">Donaciones en Tránsito</span>
-          <p class="metric-value metric-value-sm">2</p>
-          <p>Sobre 12 donaciones asignadas</p>
+          <p class="metric-value metric-value-sm" th:text="${enviosActivos.size()}">0</p>
+          <p>Sobre <span th:text="${totalDonaciones}">0</span> donaciones asignadas</p>
         </div>
-        <div class="metric-card col-span-2 md-col-span-4 lg-col-span-6">
+        <div class="metric-card col-span-4 md-col-span-4 lg-col-span-4">
           <span class="metric-label">Camiones Asociados</span>
-          <p class="metric-value metric-value-sm">2</p>
+          <p class="metric-value metric-value-sm" th:text="${cantidadCamiones}">0</p>
           <p>Transmitiendo señal GPS activa</p>
         </div>
       </div>
 
-      <!-- Mapa en Tiempo Real -->
-      <section class="card map-panel col-span-4 md-col-span-8 lg-col-span-12" style="margin-bottom: var(--space-4);">
-        <div class="map-panel-header" style="padding: var(--space-4) var(--space-4) 0 var(--space-4);">
-          <div>
-            <h2>Entregas en Camino</h2>
-            <p>2 camiones transmitiendo señal GPS activa. Tocá un marcador para ver el detalle del viaje.</p>
-          </div>
-          <a href="#mapa-expandido" class="btn btn-outline">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg>
-            Expandir Mapa
-          </a>
-        </div>
-        <div class="map-canvas" role="img" aria-label="Mapa en tiempo real de los camiones que trasladan tus donaciones">
-          <a href="#camion-jkl852" class="map-marker" style="top: 40%; left: 32%;" aria-label="Ver detalle del viaje de JKL-852">
-            <span class="map-marker-dot" style="background: var(--color-warning); box-shadow: 0 0 0 8px rgba(248, 181, 37, 0.25), 0 0 18px rgba(248, 181, 37, 0.8);"></span>
-            <span class="map-marker-label">JKL-852</span>
-          </a>
-          <a href="#camion-xyz789" class="map-marker" style="top: 55%; left: 64%;" aria-label="Ver detalle del viaje de XYZ-789">
-            <span class="map-marker-dot" style="background: var(--color-warning); box-shadow: 0 0 0 8px rgba(248, 181, 37, 0.25), 0 0 18px rgba(248, 181, 37, 0.8);"></span>
-            <span class="map-marker-label">XYZ-789</span>
-          </a>
-        </div>
-        <div class="map-legend" style="padding: var(--space-3) var(--space-4);">
-          <span class="map-legend-item"><span class="map-legend-dot" style="background: var(--color-warning);"></span> En Traslado</span>
-        </div>
-      </section>
+      <div th:replace="~{components/mapa-viajes :: mapaViajes(${viajes}, ${viajesUrl})}"></div>
 
-      <!-- Detalle de envíos activos -->
-      <section class="card table-container col-span-4 md-col-span-8 lg-col-span-12" style="margin-bottom: var(--space-8);">
-        <div class="map-panel-header" style="padding: var(--space-4);">
+      <section class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
+               style="margin-bottom: var(--space-8);">
+        <div class="map-panel-header">
           <div>
             <h2>Mis Donaciones en Camino</h2>
-            <p>Detalle de cada lote en tránsito y el camión que lo traslada.</p>
+            <p>Detalle de cada donación en tránsito y del camión que la traslada.</p>
           </div>
         </div>
+        <p th:if="${enviosActivos.isEmpty()}" class="empty-state" role="status">
+          No hay donaciones asignadas en viajes activos.
+        </p>
         <table class="data-table">
           <thead>
             <tr>
-              <th>Lote</th>
+              <th>Lote / Donación</th>
               <th>Subcategoría</th>
               <th>Camión / Chofer</th>
               <th>Ubicación Actual</th>
@@ -88,101 +66,34 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td style="color: var(--text-secondary);">#L-5042</td>
-              <td>Lácteos</td>
+            <tr th:each="envio : ${enviosActivos}" th:attr="data-viaje-fila=${envio.viajeId}">
               <td>
-                <a href="#camion-jkl852" class="ruta-asignada" style="color: var(--brand-blue);">JKL-852</a>
-                <div class="ruta-destino">Rocío Medina - Ruta R-207 (parada 1 de 2)</div>
+                <span th:if="${envio.loteId != null}" th:text="${'Lote #' + envio.loteId}">Lote</span>
+                <span th:unless="${envio.loteId != null}" th:text="${'Donación #' + envio.donacionId}">Donación</span>
+                <div class="ruta-destino" th:if="${envio.descripcionLote != null}"
+                     th:text="${envio.descripcionLote}">Descripción del lote</div>
               </td>
-              <td>-34.4685, -58.5925</td>
-              <td>6 de septiembre de 2026 - 09:44 hs</td>
-            </tr>
-            <tr>
-              <td style="color: var(--text-secondary);">#L-9188</td>
-              <td>Legumbres</td>
+              <td th:text="${envio.subcategoria != null ? envio.subcategoria : 'No informada'}">Subcategoría</td>
               <td>
-                <a href="#camion-xyz789" class="ruta-asignada" style="color: var(--brand-blue);">XYZ-789</a>
-                <div class="ruta-destino">Lucía Fernández - Ruta R-204 (parada 3 de 3)</div>
+                <button type="button" class="ruta-asignada mapa-viajes-enlace"
+                        th:attr="data-viaje-link=${envio.viajeId},aria-label=|Enfocar el camión ${envio.patente} en el mapa|"
+                        th:text="${envio.patente}">Patente</button>
+                <div class="ruta-destino"
+                     th:text="|${envio.chofer} - Parada ${envio.numeroParada} de ${envio.cantidadParadas}|">
+                  Chofer y parada
+                </div>
+                <div class="ruta-destino" th:text="|Donante: ${envio.donante}|">Donante</div>
               </td>
-              <td>-34.3428, -58.7923</td>
-              <td>6 de septiembre de 2026 - 09:47 hs</td>
+              <td data-ubicacion-viaje th:text="${envio.ubicacionActual}">Ubicación actual</td>
+              <td data-actualizacion-viaje th:text="${envio.fechaUltimaActualizacion}">Última actualización</td>
             </tr>
           </tbody>
         </table>
       </section>
     </div>
   </main>
-
-  <!-- Modal: Mapa Expandido -->
-  <div class="modal" id="mapa-expandido">
-    <div class="modal-card modal-card--lg">
-      <a href="#" class="modal-close" aria-label="Cerrar">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </a>
-      <div class="modal-body">
-        <h2>Entregas en Camino</h2>
-        <p class="modal-subtitle">Vista ampliada - 2 camiones transmitiendo señal GPS activa.</p>
-        <div class="map-canvas map-canvas--expanded" role="img" aria-label="Mapa ampliado de los camiones que trasladan tus donaciones">
-          <a href="#camion-jkl852" class="map-marker" style="top: 35%; left: 25%;" aria-label="Ver detalle del viaje de JKL-852">
-            <span class="map-marker-dot" style="background: var(--color-warning); box-shadow: 0 0 0 8px rgba(248, 181, 37, 0.25), 0 0 18px rgba(248, 181, 37, 0.8);"></span>
-            <span class="map-marker-label">JKL-852</span>
-          </a>
-          <a href="#camion-xyz789" class="map-marker" style="top: 58%; left: 68%;" aria-label="Ver detalle del viaje de XYZ-789">
-            <span class="map-marker-dot" style="background: var(--color-warning); box-shadow: 0 0 0 8px rgba(248, 181, 37, 0.25), 0 0 18px rgba(248, 181, 37, 0.8);"></span>
-            <span class="map-marker-label">XYZ-789</span>
-          </a>
-        </div>
-        <div class="map-legend">
-          <span class="map-legend-item"><span class="map-legend-dot" style="background: var(--color-warning);"></span> En Traslado</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Popup: Detalle de viaje - JKL-852 -->
-  <div class="modal" id="camion-jkl852">
-    <div class="modal-card">
-      <a href="#" class="modal-close" aria-label="Cerrar">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </a>
-      <div class="modal-body">
-        <div class="modal-icon-box modal-icon-box--blue">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-        </div>
-        <h2 class="modal-title-center">Camión JKL-852</h2>
-        <p class="modal-subtitle modal-subtitle-center">Chofer: Rocío Medina - Ruta R-207 (parada 1 de 2)</p>
-        <div class="modal-meta">
-          <div><span>Donación transportada</span> Lote #L-5042 - 450 Litros de Lácteos</div>
-          <div><span>Estado</span> En Traslado</div>
-          <div><span>Ubicación actual</span> -34.4685, -58.5925</div>
-          <div><span>Última actualización</span> 6 de septiembre de 2026 - 09:44 hs</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Popup: Detalle de viaje - XYZ-789 -->
-  <div class="modal" id="camion-xyz789">
-    <div class="modal-card">
-      <a href="#" class="modal-close" aria-label="Cerrar">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </a>
-      <div class="modal-body">
-        <div class="modal-icon-box modal-icon-box--blue">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-        </div>
-        <h2 class="modal-title-center">Camión XYZ-789</h2>
-        <p class="modal-subtitle modal-subtitle-center">Chofer: Lucía Fernández - Ruta R-204 (parada 3 de 3)</p>
-        <div class="modal-meta">
-          <div><span>Donación transportada</span> Lote #L-9188 - 320 Kilogramos de Legumbres</div>
-          <div><span>Estado</span> En Traslado</div>
-          <div><span>Ubicación actual</span> -34.3428, -58.7923</div>
-          <div><span>Última actualización</span> 6 de septiembre de 2026 - 09:47 hs</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  <div th:replace="~{layout/footer :: footer}"></div>
+  <script th:src="@{/js/ui-core.js}" defer></script>
+  <script th:src="@{/js/mapa-viajes.js}" defer></script>
 </body>
 </html>

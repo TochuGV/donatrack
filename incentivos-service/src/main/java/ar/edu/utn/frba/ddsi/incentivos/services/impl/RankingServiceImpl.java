@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.incentivos.services.impl;
 
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.AnioRegistradoResponse;
+import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.PosicionRankingDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.PosicionRankingResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingRequest;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingResponse;
@@ -19,6 +20,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -31,7 +34,7 @@ public class RankingServiceImpl implements RankingService {
 
   @Override
   public List<RankingResponse> getAll() {
-    return this.rankingRepository.findAll().stream().map(this.mapper::toResponse).toList();
+    return null;
   }
 
   @Override
@@ -52,8 +55,11 @@ public class RankingServiceImpl implements RankingService {
   }
 
   @Override
-  public RankingResponse getByFecha(Integer anio, Integer mes) {
-    return this.mapper.toResponse(this.buscarPorMesYAnio(anio, mes));
+  public RankingResponse getByFecha(Integer anio, Integer mes, Pageable pageable) {
+    RankingMensual ranking = this.buscarPorMesYAnio(anio, mes);
+    Page<PosicionRanking> paginaPosiciones = this.rankingRepository
+        .findPosicionesByAnioYMes(anio, mes, pageable);
+    return this.mapper.toResponse(ranking, paginaPosiciones);
   }
 
   @Override

@@ -22,6 +22,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
@@ -44,14 +46,14 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   @Transactional(readOnly = true)
-  public List<DonacionResponse> getAllFiltered(FiltrosDonacion filtrosDonacion) {
+  public Page<DonacionResponse> getAllFiltered(FiltrosDonacion filtrosDonacion, Pageable pageable) {
     if(filtrosDonacion.getIdDonanteJuridico() != null && filtrosDonacion.getIdDonanteHumano() != null)
       throw new BusinessException("Se puede buscar por 'idDonanteHumano' o 'idDonanteJuridico', pero no por ambos.");
 
-    return this.obtenerDonacionesFiltradas(filtrosDonacion).stream().map(this.mapper::toResponse).toList();
+    return this.obtenerDonacionesFiltradas(filtrosDonacion, pageable).map(this.mapper::toResponse);
   }
 
-  public List<DonacionSegmentada> obtenerDonacionesFiltradas(FiltrosDonacion filtros) {
+  public Page<DonacionSegmentada> obtenerDonacionesFiltradas(FiltrosDonacion filtros, Pageable pageable) {
     LocalDateTime fechaInicio = (filtros.getDesde() != null) ? filtros.getDesde().atStartOfDay() : null;
     LocalDateTime fechaFinal = (filtros.getHasta() != null) ? filtros.getHasta().atTime(LocalTime.MAX) : null;
 
@@ -69,7 +71,7 @@ public class DonacionServiceImpl implements DonacionService {
       .and(conEstadoActual(filtros.getEstadoDonacion()))
       .and(conTexto(filtros.getTexto()));
 
-    return donacionRepository.findAll(spec);
+    return donacionRepository.findAll(spec, pageable);
   }
 
 

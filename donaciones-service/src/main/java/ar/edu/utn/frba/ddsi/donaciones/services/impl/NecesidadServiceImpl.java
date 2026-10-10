@@ -23,6 +23,8 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -45,8 +47,8 @@ public class NecesidadServiceImpl implements NecesidadService {
   }
 
   @Override
-  public List<NecesidadResponse> findAll() {
-    return necesidadRepository.findAll().stream().map(this.mapper::toResponse).toList();
+  public Page<NecesidadResponse> findAll(Pageable pageable) {
+    return necesidadRepository.findAll(pageable).map(this.mapper::toResponse);
   }
 
   @Override

@@ -1,66 +1,59 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack - Mapa de Entregas</title>
-  <link rel="stylesheet" href="../assets/css/reset.css">
-  <link rel="stylesheet" href="../assets/css/global.css">
-  <link rel="stylesheet" href="../assets/css/layout.css">
-  <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/mapa-entregas.css">
+  <title>DonaTrack - Mapa de Entidades</title>
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/mapa-entregas.css}">
 </head>
-
 <body class="theme-dark">
-  <!--#include fragments/layout/nav-publico.html activo="mapa-entregas"-->
+  <div th:replace="~{layout/nav-publico :: nav-content}"></div>
 
   <main>
     <section class="grid-container" aria-labelledby="mapa-page-title">
       <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
-        <h1 id="mapa-page-title">Mapa de Entregas</h1>
-        <p>Seguí las donaciones ya entregadas a entidades beneficiarias y conocé a las organizaciones aliadas de la red de UTN Solidaria.</p>
+        <h1 id="mapa-page-title">Mapa de Entidades Beneficiarias</h1>
+        <p>Conocé las organizaciones aliadas de UTN Solidaria, su ubicación y el impacto de las donaciones recibidas.</p>
       </div>
+      <p th:if="${errorMapa != null}" class="info-banner col-span-4 md-col-span-8 lg-col-span-12"
+         role="alert" th:text="${errorMapa}">Hay información que no se pudo cargar.</p>
     </section>
 
     <section class="map-section grid-container" id="mapa" aria-labelledby="mapa-title">
       <div class="map-panel-header col-span-4 md-col-span-8 lg-col-span-12">
         <div>
-          <h2 id="mapa-title">Entregas de Hoy</h2>
-          <p>5 entregas confirmadas hoy. Seleccioná un marcador para ver el detalle de la donación.</p>
+          <h2 id="mapa-title">Organizaciones en la red</h2>
+          <p th:text="|${cantidadEntidades} entidades registradas. Seleccioná un marcador para conocer más.|">
+            Entidades registradas. Seleccioná un marcador para conocer más.
+          </p>
         </div>
-        <a href="#mapa-expandido" class="btn btn-outline">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg>
-          Expandir Mapa
-        </a>
+        <div class="map-entidades-resumen" aria-label="Métricas de la red">
+          <span><strong th:text="${donacionesAsignadas}">0</strong> donaciones asignadas</span>
+          <span><strong th:text="${donacionesEntregadas}">0</strong> entregadas</span>
+        </div>
       </div>
 
       <div class="map-shell col-span-4 md-col-span-8 lg-col-span-12">
-        <div class="map-skeleton" aria-hidden="true">
-          <span class="skeleton-bar"></span>
-          <span class="skeleton-bar"></span>
-          <span class="skeleton-bar"></span>
-        </div>
-        <div class="map-canvas" role="img" aria-label="Mapa de entregas confirmadas hoy en CABA y conurbano">
-          <a href="#entrega-1" class="map-marker" style="top: 30%; left: 20%;" aria-label="Ver entrega en Escuela Rural N°10">
-            <span class="map-marker-dot"></span>
-            <span class="map-marker-label">Escuela Rural N°10</span>
+        <div class="map-canvas" role="region" aria-label="Mapa interactivo de entidades beneficiarias">
+          <a th:each="entidad : ${entidades}" th:if="${entidad.tieneUbicacion}"
+             th:href="@{|#entidad-${entidad.id}|}"
+             class="map-marker map-entidad-marker"
+             th:style="|top: ${entidad.top}; left: ${entidad.left};|"
+             th:aria-label="|Ver información de ${entidad.nombre}|">
+            <span class="map-marker-dot" aria-hidden="true"></span>
+            <span class="map-marker-label" th:text="${entidad.nombre}">Entidad beneficiaria</span>
           </a>
-          <a href="#entrega-2" class="map-marker" style="top: 55%; left: 40%;" aria-label="Ver entrega en Comedor Escobar Sonrisas">
-            <span class="map-marker-dot"></span>
-            <span class="map-marker-label">Comedor Escobar Sonrisas</span>
-          </a>
-          <a href="#entrega-3" class="map-marker" style="top: 35%; left: 62%;" aria-label="Ver entrega en Vida Solidaria">
-            <span class="map-marker-dot"></span>
-            <span class="map-marker-label">Vida Solidaria</span>
-          </a>
-          <a href="#entrega-4" class="map-marker" style="top: 62%; left: 72%;" aria-label="Ver entrega en Hogar de Niños Esperanza">
-            <span class="map-marker-dot"></span>
-            <span class="map-marker-label">Hogar de Niños Esperanza</span>
-          </a>
-          <a href="#entrega-5" class="map-marker" style="top: 20%; left: 82%;" aria-label="Ver entrega en Comedor Rayito de Sol">
-            <span class="map-marker-dot"></span>
-            <span class="map-marker-label">Comedor Rayito de Sol</span>
-          </a>
+          <p th:if="${entidades.isEmpty()}" class="map-entidades-vacio" role="status">
+            No hay entidades registradas para mostrar.
+          </p>
+          <p th:if="${cantidadEntidades > 0 and cantidadEntidadesConUbicacion == 0}"
+             class="map-entidades-vacio" role="status">
+            Las entidades registradas todavía no tienen coordenadas disponibles.
+          </p>
         </div>
       </div>
     </section>
@@ -68,144 +61,64 @@
     <section class="grid-container" aria-labelledby="entidades-title">
       <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
         <h2 id="entidades-title">Entidades Beneficiarias Aliadas</h2>
-        <p>Organizaciones que reciben donaciones a través de la red logística de UTN Solidaria.</p>
+        <p>Consultá la información de contacto y las donaciones asignadas a cada organización.</p>
       </div>
 
-      <article class="card col-span-4 md-col-span-4 lg-col-span-4">
-        <div class="card-image card-image--escuela">
-          <span class="badge badge-overlay">Aliada</span>
-        </div>
-        <div class="card-content">
-          <h3>Escuela Rural N°10</h3>
-          <ul class="contact-list">
-            <li class="contact-item">
-              <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              <span>Ruta 6 km 42, Exaltación de la Cruz, Buenos Aires</span>
-            </li>
-            <li class="contact-item">
-              <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-              <span>+54 2323 43-0011</span>
-            </li>
-          </ul>
-        </div>
-      </article>
+      <p th:if="${entidades.isEmpty()}" class="empty-state col-span-4 md-col-span-8 lg-col-span-12" role="status">
+        No hay entidades beneficiarias registradas en este momento.
+      </p>
 
-      <article class="card col-span-4 md-col-span-4 lg-col-span-4">
-        <div class="card-image card-image--comedor">
+      <article class="card col-span-4 md-col-span-4 lg-col-span-4" th:each="entidad : ${entidades}">
+        <div class="card-image card-image--entidad">
           <span class="badge badge-overlay">Aliada</span>
         </div>
         <div class="card-content">
-          <h3>Comedor Escobar Sonrisas</h3>
+          <h3 th:text="${entidad.nombre}">Nombre de entidad</h3>
           <ul class="contact-list">
             <li class="contact-item">
-              <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              <span>Belgrano 350, Escobar, Buenos Aires</span>
+              <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <span th:text="${entidad.direccion}">Dirección de la entidad</span>
             </li>
             <li class="contact-item">
-              <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-              <span>+54 3488 40-1122</span>
+              <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span th:text="${entidad.telefono}">Teléfono</span>
             </li>
           </ul>
-        </div>
-      </article>
-
-      <article class="card col-span-4 md-col-span-4 lg-col-span-4">
-        <div class="card-image card-image--abrigo">
-          <span class="badge badge-overlay">Aliada</span>
-        </div>
-        <div class="card-content">
-          <h3>Vida Solidaria</h3>
-          <ul class="contact-list">
-            <li class="contact-item">
-              <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              <span>Av. Centenario 815, San Isidro, Buenos Aires</span>
-            </li>
-            <li class="contact-item">
-              <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-              <span>+54 11 4732-5588</span>
-            </li>
-          </ul>
-        </div>
-      </article>
-
-      <article class="card col-span-4 md-col-span-4 lg-col-span-4">
-        <div class="card-image card-image--hogar">
-          <span class="badge badge-overlay">Aliada</span>
-        </div>
-        <div class="card-content">
-          <h3>Hogar de Niños Esperanza</h3>
-          <ul class="contact-list">
-            <li class="contact-item">
-              <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              <span>Mitre 1220, Escobar, Buenos Aires</span>
-            </li>
-            <li class="contact-item">
-              <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-              <span>+54 3488 40-7734</span>
-            </li>
-          </ul>
-        </div>
-      </article>
-
-      <article class="card col-span-4 md-col-span-4 lg-col-span-4">
-        <div class="card-image card-image--comedor">
-          <span class="badge badge-overlay">Aliada</span>
-        </div>
-        <div class="card-content">
-          <h3>Comedor Rayito de Sol</h3>
-          <ul class="contact-list">
-            <li class="contact-item">
-              <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              <span>San Martín 640, Pilar, Buenos Aires</span>
-            </li>
-            <li class="contact-item">
-              <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-              <span>+54 2322 47-9900</span>
-            </li>
-          </ul>
+          <div class="map-entidad-metricas">
+            <span><strong th:text="${entidad.donacionesAsignadas}">0</strong> donaciones asignadas</span>
+            <span><strong th:text="${entidad.donacionesEntregadas}">0</strong> entregadas</span>
+          </div>
+          <a class="btn btn-outline map-entidad-detalle" th:href="@{|#entidad-${entidad.id}|}">
+            Ver información
+          </a>
         </div>
       </article>
     </section>
   </main>
 
-  <!--#include fragments/layout/footer.html-->
-  <!--#include fragments/modals/detalle-entrega.html-->
-
-  <!-- Modal: Mapa Expandido -->
-  <div class="modal" id="mapa-expandido">
-    <div class="modal-card modal-card--lg">
-      <a href="#" class="modal-close" aria-label="Cerrar">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </a>
-      <div class="modal-body">
-        <h2>Entregas de Hoy</h2>
-        <p class="modal-subtitle">Vista ampliada · 5 entregas confirmadas hoy.</p>
-
-        <div class="map-canvas map-canvas--expanded" role="img" aria-label="Mapa ampliado de entregas confirmadas hoy">
-          <a href="#entrega-1" class="map-marker" style="top: 25%; left: 15%;" aria-label="Ver entrega en Escuela Rural N°10">
-            <span class="map-marker-dot"></span>
-            <span class="map-marker-label">Escuela Rural N°10</span>
-          </a>
-          <a href="#entrega-2" class="map-marker" style="top: 50%; left: 35%;" aria-label="Ver entrega en Comedor Escobar Sonrisas">
-            <span class="map-marker-dot"></span>
-            <span class="map-marker-label">Comedor Escobar Sonrisas</span>
-          </a>
-          <a href="#entrega-3" class="map-marker" style="top: 30%; left: 58%;" aria-label="Ver entrega en Vida Solidaria">
-            <span class="map-marker-dot"></span>
-            <span class="map-marker-label">Vida Solidaria</span>
-          </a>
-          <a href="#entrega-4" class="map-marker" style="top: 65%; left: 68%;" aria-label="Ver entrega en Hogar de Niños Esperanza">
-            <span class="map-marker-dot"></span>
-            <span class="map-marker-label">Hogar de Niños Esperanza</span>
-          </a>
-          <a href="#entrega-5" class="map-marker" style="top: 18%; left: 82%;" aria-label="Ver entrega en Comedor Rayito de Sol">
-            <span class="map-marker-dot"></span>
-            <span class="map-marker-label">Comedor Rayito de Sol</span>
-          </a>
+  <th:block th:each="entidad : ${entidades}">
+    <div class="modal mapa-entidad-modal" th:id="|entidad-${entidad.id}|" role="dialog" aria-modal="true"
+         th:aria-labelledby="|titulo-entidad-${entidad.id}|">
+      <div class="modal-card">
+        <a href="#" class="modal-close" aria-label="Cerrar detalle de la entidad">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </a>
+        <div class="modal-media card-image card-image--entidad"></div>
+        <div class="modal-body">
+          <h2 th:id="|titulo-entidad-${entidad.id}|" th:text="${entidad.nombre}">Entidad beneficiaria</h2>
+          <p class="modal-subtitle">Organización aliada de UTN Solidaria</p>
+          <div class="modal-meta">
+            <div><span>Dirección</span><strong th:text="${entidad.direccion}">Dirección</strong></div>
+            <div><span>Teléfono</span><strong th:text="${entidad.telefono}">Teléfono</strong></div>
+            <div><span>Ubicación</span><strong th:text="${entidad.coordenadas}">Coordenadas</strong></div>
+            <div><span>Donaciones asignadas</span><strong th:text="${entidad.donacionesAsignadas}">0</strong></div>
+            <div><span>Donaciones entregadas</span><strong th:text="${entidad.donacionesEntregadas}">0</strong></div>
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  </th:block>
 
+  <div th:replace="~{layout/footer :: footer}"></div>
 </body>
 </html>

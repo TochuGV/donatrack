@@ -8,13 +8,15 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface DonacionService {
   List<DonacionResponse> getAllById(List<Long> ids);
   DonacionResponse getById(Long idDonacion);
   DonacionResponse updateById(Long id, DonacionUpdateRequest request);
   List<DonacionResponse> cambiarEstadoDonacionesPorId(CambioEstadoDonacionesRequest request);
-  List<DonacionResponse> getAllFiltered(FiltrosDonacion filtros);
   MetricasDonacionesResponse obtenerMetricas(LocalDate desde, LocalDate hasta);
+  Page<DonacionResponse> getAllFiltered(FiltrosDonacion filtros, Pageable pageable);
   void delete(Long id);
 }

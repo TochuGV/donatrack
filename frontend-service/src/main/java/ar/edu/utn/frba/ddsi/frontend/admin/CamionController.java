@@ -1,0 +1,181 @@
+package ar.edu.utn.frba.ddsi.frontend.admin;
+
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionAltaForm;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionEdicionForm;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.MetricasFlotaDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.MetricasRutasResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaViewDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.SolicitudRutaDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.viaje.ViajeResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.CamionService;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.RutaService;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.ViajeService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+
+@Slf4j
+@Controller
+@RequestMapping
+@RequiredArgsConstructor
+public class CamionController {
+
+  private final CamionService camionService;
+  private final RutaService rutaService;
+  private final ViajeService viajeService;
+
+  @GetMapping({"/logistica/camiones", "/admin/gestion-camiones"})
+  public String dashboardLogistica(Model model) {
+    try {
+      List<RutaResponse> rutasEntities = rutaService.findAll();
+      List<CamionDTO> camiones = camionService.listarCamionesConRutas(rutasEntities);
+      MetricasFlotaDTO metricasFlota = camionService.obtenerMetricasFlota();
+
+      List<RutaViewDTO> rutas = rutaService.listarRutasView(rutasEntities);
+      List<SolicitudRutaDTO> solicitudes = rutaService.listarSolicitudesPendientesView();
+      MetricasRutasResponse metricasRutas = rutaService.obtenerMetricasRutas();
+
+      model.addAttribute("camiones", camiones);
+      model.addAttribute("metricasFlota", metricasFlota);
+      model.addAttribute("rutas", rutas);
+      model.addAttribute("solicitudes", solicitudes);
+      model.addAttribute("metricasRutas", metricasRutas);
+    } catch (Exception e) {
+      log.error("Error al obtener la información de logística", e);
+      model.addAttribute("camiones", List.of());
+      model.addAttribute("metricasFlota", new MetricasFlotaDTO(0, 0, 0, "0 kg", "0 m³"));
+      model.addAttribute("rutas", List.of());
+      model.addAttribute("solicitudes", List.of());
+      model.addAttribute("metricasRutas", new MetricasRutasResponse(0, 0, 0, 0));
+      model.addAttribute("mensajeError", "No se pudo sincronizar la información con el servicio de logística: " + e.getMessage());
+    }
+
+    model.addAttribute("viajesUrl", "/api/mapa-viajes");
+    try {
+      model.addAttribute("viajes", viajeService.findAll(true, null, null, null));
+    } catch (WebClientResponseException | WebClientRequestException e) {
+      log.warn("No se pudieron cargar los viajes activos para el mapa del admin", e);
+      model.addAttribute("viajes", List.<ViajeResponse>of());
+      model.addAttribute("errorMapa", "No se pudieron cargar los viajes activos para el mapa.");
+    }
+
+    return "admin/gestion-camiones";
+  }
+
+  @PostMapping({"/logistica/camiones", "/admin/gestion-camiones/camiones"})
+  public String crearCamion(@Valid @ModelAttribute CamionAltaForm form,
+                            BindingResult bindingResult,
+                            RedirectAttributes redirectAttributes) {
+    if (bindingResult.hasErrors()) {
+      String primerError = bindingResult.getAllErrors().get(0).getDefaultMessage();
+      redirectAttributes.addFlashAttribute("mensajeError", "Datos del camión inválidos: " + primerError);
+      redirectAttributes.addFlashAttribute("reabrirModalCamion", true);
+      redirectAttributes.addFlashAttribute("camionFormPrevio", form);
+      return "redirect:/admin/gestion-camiones#tab-camiones";
+    }
+    try {
+      camionService.registrarCamion(form);
+      redirectAttributes.addFlashAttribute("mensajeExito", "Camión patente " + form.patente() + " registrado exitosamente en la flota.");
+    } catch (Exception e) {
+      log.error("Error al registrar camión con patente: {}", form.patente(), e);
+      String mensaje = extraerMensajeError(e);
+      if (mensaje != null && mensaje.toLowerCase().contains("patente") && mensaje.toLowerCase().contains("existe")) {
+        redirectAttributes.addFlashAttribute("errorPatente", mensaje);
+      } else {
+        redirectAttributes.addFlashAttribute("mensajeError", "Error al registrar el camión: " + mensaje);
+      }
+      redirectAttributes.addFlashAttribute("reabrirModalCamion", true);
+      redirectAttributes.addFlashAttribute("camionFormPrevio", form);
+    }
+    return "redirect:/admin/gestion-camiones#tab-camiones";
+  }
+
+  @PostMapping({"/logistica/camiones/{id}/editar", "/admin/gestion-camiones/camiones/{id}/editar"})
+  public String editarCamion(@PathVariable String id,
+                             @Valid @ModelAttribute CamionEdicionForm form,
+                             BindingResult bindingResult,
+                             RedirectAttributes redirectAttributes) {
+    if (bindingResult.hasErrors()) {
+      String primerError = bindingResult.getAllErrors().get(0).getDefaultMessage();
+      redirectAttributes.addFlashAttribute("mensajeError", "Datos de actualización inválidos: " + primerError);
+      return "redirect:/admin/gestion-camiones#tab-camiones";
+    }
+    try {
+      camionService.actualizarCamion(id, form);
+      redirectAttributes.addFlashAttribute("mensajeExito", "Datos del vehículo actualizados exitosamente.");
+    } catch (Exception e) {
+      log.error("Error al actualizar camión ID: {}", id, e);
+      redirectAttributes.addFlashAttribute("mensajeError", "Error al actualizar el vehículo: " + extraerMensajeError(e));
+    }
+    return "redirect:/admin/gestion-camiones#tab-camiones";
+  }
+
+  @PostMapping({"/logistica/camiones/{id}/eliminar", "/admin/gestion-camiones/camiones/{id}/eliminar"})
+  public String eliminarCamion(@PathVariable String id, RedirectAttributes redirectAttributes) {
+    try {
+      camionService.delete(id);
+      redirectAttributes.addFlashAttribute("mensajeExito", "Camión dado de baja exitosamente de la flota activa.");
+    } catch (Exception e) {
+      log.error("Error al dar de baja camión ID: {}", id, e);
+      redirectAttributes.addFlashAttribute("mensajeError", "Error al dar de baja el camión: " + extraerMensajeError(e));
+    }
+    return "redirect:/admin/gestion-camiones#tab-camiones";
+  }
+
+  @PostMapping({"/logistica/rutas/generar", "/admin/gestion-camiones/rutas/generar"})
+  public String solicitarGeneracionRutas(@RequestParam(name = "solicitud", required = false) List<String> solicitud,
+                                         RedirectAttributes redirectAttributes) {
+    try {
+      if (solicitud != null && !solicitud.isEmpty()) {
+        for (String id : solicitud) {
+          rutaService.pollingManualById(id);
+        }
+        redirectAttributes.addFlashAttribute("mensajeExito", "Generación de ruta solicitada para " + solicitud.size() + " lote(s) seleccionado(s).");
+      } else {
+        rutaService.pollingManualAll();
+        redirectAttributes.addFlashAttribute("mensajeExito", "Generación manual de rutas solicitada para todos los lotes pendientes.");
+      }
+    } catch (Exception e) {
+      log.error("Error al solicitar generación de rutas", e);
+      redirectAttributes.addFlashAttribute("mensajeError", "Error al disparar la generación de rutas: " + e.getMessage());
+    }
+    return "redirect:/admin/gestion-camiones#tab-rutas";
+  }
+
+  private String extraerMensajeError(Exception e) {
+    if (e instanceof WebClientResponseException wcre) {
+      try {
+        ErrorResponse err = wcre.getResponseBodyAs(ErrorResponse.class);
+        if (err != null && err.message() != null && !err.message().isBlank()) {
+          return err.message();
+        }
+      } catch (Exception ignored) {
+      }
+      if (wcre.getStatusCode().value() == 409) {
+        return "Ya existe un vehículo registrado con esos datos.";
+      }
+      if (wcre.getStatusCode().value() == 404) {
+        return "El vehículo especificado no fue encontrado.";
+      }
+      return "Error de comunicación con el servicio de logística (" + wcre.getStatusCode().value() + ").";
+    }
+    return e.getMessage() != null ? e.getMessage() : "Ocurrió un error inesperado al procesar la solicitud.";
+  }
+}

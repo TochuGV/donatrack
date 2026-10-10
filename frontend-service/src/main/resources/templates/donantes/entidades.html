@@ -113,41 +113,7 @@
 
                 </div>
             </article>
-            <!-- Paginador (Solo se renderiza si hay más de 1 página) HACER FRAGMENTO -->
-            <nav th:if="${pagina != null and pagina.totalPages > 1}"
-                 aria-label="Paginación de resultados"
-                 class="col-span-4 md-col-span-8 lg-col-span-12"
-                 style="display: flex; justify-content: center; gap: 8px; margin-top: var(--space-6);">
-
-                <!-- Botón Anterior -->
-                <a th:if="${!pagina.first}"
-                   th:href="@{/donantes/entidades(razonSocial=${razonSocial}, page=${pagina.number - 1})}"
-                   class="btn btn-outline"
-                   aria-label="Página anterior">
-                    &laquo; Anterior
-                </a>
-
-                <!-- Números de Página -->
-                <div style="display: flex; gap: 4px;">
-                    <a th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
-                       th:href="@{/donantes/entidades(razonSocial=${razonSocial}, page=${i})}"
-                       th:text="${i + 1}"
-                       th:classappend="${i == pagina.number} ? 'btn-primary' : 'btn-outline'"
-                       class="btn"
-                       style="padding: 0.5rem 0.85rem;"
-                       th:aria-current="${i == pagina.number} ? 'page' : null">
-                        1
-                    </a>
-                </div>
-
-                <!-- Botón Siguiente -->
-                <a th:if="${!pagina.last}"
-                   th:href="@{/donantes/entidades(razonSocial=${razonSocial}, page=${pagina.number + 1})}"
-                   class="btn btn-outline"
-                   aria-label="Página siguiente">
-                    Siguiente &raquo;
-                </a>
-            </nav>
+            <div th:replace="~{layout/paginador :: paginador(${pagina}, '/donantes/entidades', ${razonSocial})}"></div>
         </section>
 
     </div>

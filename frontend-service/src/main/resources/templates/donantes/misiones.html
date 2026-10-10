@@ -175,20 +175,19 @@
       <p>Reconocimientos desbloqueados al completar misiones. Seguí donando para completar la colección.</p>
     </div>
 
-    <div th:if="${metricas.misionesCompletadas == null or metricas.misionesCompletadas.isEmpty()}"
+    <div th:if="${insignias == null or insignias.isEmpty()}"
          class="col-span-4 md-col-span-8 lg-col-span-12">
       <p class="empty-state" style="padding: var(--space-4); text-align: center; color: var(--text-secondary);">
         Aún no has desbloqueado ninguna insignia. ¡Completá tu primera misión para obtenerla!
       </p>
     </div>
 
-    <!-- Grilla iterando misiones completadas (Flex-start para aprovechar el espacio a la izquierda) -->
-    <section th:if="${metricas.misionesCompletadas != null and !metricas.misionesCompletadas.isEmpty()}"
+    <!-- Grilla iterando misiones completadas paginadas -->
+    <section th:if="${insignias != null and !insignias.isEmpty()}"
              class="badges-grid subgrid col-span-4 md-col-span-8 lg-col-span-12" style="justify-content: flex-start;">
 
-      <!-- Ajustado de lg-col-span-3 a lg-col-span-4 para hacer las tarjetas más anchas -->
       <article class="badge-card col-span-2 md-col-span-4 lg-col-span-4"
-               th:each="mision : ${metricas.misionesCompletadas}">
+               th:each="mision : ${insignias}">
         <div class="badge-card-image" style="background-image: url('https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=400');"></div>
         <h3 th:text="${mision.tipo}">Tipo de Misión</h3>
         <p th:text="|Objetivo cumplido: ${mision.cantidadObjetivo}|">Objetivo cumplido.</p>
@@ -197,6 +196,9 @@
            Obtenida el 00/00/0000
        </span>
       </article>
+
+      <!-- Fragmento de Paginador -->
+      <div class="col-span-4 md-col-span-8 lg-col-span-12" th:replace="~{layout/paginador :: paginador(${pagInsignias}, '/donantes/misiones', '')}"></div>
 
     </section>
 
@@ -247,7 +249,6 @@
       <article class="ranking-card col-span-4 md-col-span-8 lg-col-span-12" th:if="${rankingMes.posicionPropia != null}"
                style="margin-top: var(--space-6); border: 2px solid var(--brand-blue); background: var(--bg-elevated); flex-direction: row; align-items: center; justify-content: flex-start; padding: 16px 24px;">
 
-        <!-- Nota: Corregí el visor de la posición propia para que use # en lugar de F -->
         <div style="font-size: 1.5rem; font-weight: 800; color: var(--text-secondary); width: 50px; text-align: center; margin-right: 16px;" th:text="|${rankingMes.posicionPropia.posicion}|">#45</div>
 
         <div class="avatar-initials" style="margin-bottom: 0; margin-right: 16px; width: 48px; height: 48px;" th:text="${#strings.substring(rankingMes.posicionPropia.tipoDonante, 0, 1)}">U</div>

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.models.repositories.morphia;
 
-import ar.edu.utn.frba.ddsi.logistica.models.entities.dashboard.Viaje;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.viaje.Viaje;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.ViajeRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;

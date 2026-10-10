@@ -9,7 +9,7 @@
        ========================================================= -->
   <article th:fragment="cardDonacion(donacion)" class="card card--interactive donation-card">
     <div class="donation-card-header">
-      <span class="donation-card-id" th:text="|#DS-${donacion.id}|">#DS-1</span>
+      <span class="donation-card-id" th:text="${'#DS-' + donacion.id}">#DS-1</span>
 
       <!-- Badges accesibles según norma DonaTrack (fondo translúcido, borde sólido y alto contraste) -->
       <span th:if="${donacion.estado == 'ENTREGADA' || donacion.estado == 'ASIGNACION_REALIZADA' || donacion.estado == 'LISTA_PARA_ENTREGAR'}"
@@ -27,7 +27,7 @@
 
     <div class="donation-card-body">
       <h3 class="donation-card-title"
-          th:text="${(donacion.categoria != null ? donacion.categoria : 'General') + (donacion.subcategoria != null ? | · ${donacion.subcategoria}| : '')}">
+          th:text="${(donacion.categoria != null ? donacion.categoria : 'General') + (donacion.subcategoria != null ? ' · ' + donacion.subcategoria : '')}">
         Alimentos · Perecederos
       </h3>
 
@@ -70,7 +70,7 @@
       <div class="mission-progress-info" style="margin-top: auto;">
         <span th:text="|Objetivo: ${mision.cantidadObjetivo}|">Objetivo: 0</span>
         <span class="progress-percent"
-              th:text="${esActiva && mision.progreso != null ? |${#numbers.formatDecimal(mision.progreso, 1, 0)}%| : '0%'}">
+              th:text="${esActiva && mision.progreso != null ? #numbers.formatDecimal(mision.progreso, 1, 0) + '%' : '0%'}">
           0%
         </span>
       </div>
@@ -80,7 +80,7 @@
            aria-valuemin="0" aria-valuemax="100"
            th:aria-label="|Progreso de misión ${mision.tipo}|">
         <div class="progress-bar mission-progress-fill"
-             th:style="${esActiva && mision.progreso != null ? |width: ${mision.progreso}%;| : 'width: 0%;'}"></div>
+             th:style="${esActiva && mision.progreso != null ? 'width: ' + mision.progreso + '%;' : 'width: 0%;'}"></div>
       </div>
     </div>
   </article>
@@ -196,7 +196,7 @@
     <h3 th:text="${mision.tipo}">Tipo de Misión</h3>
     <p th:text="|Objetivo cumplido: ${mision.cantidadObjetivo}|">Objetivo cumplido.</p>
     <span class="badge badge-success"
-          th:text="${mision.fechaCompletada != null ? |Obtenida el ${#temporals.format(mision.fechaCompletada, 'dd/MM/yyyy')}| : 'Insignia obtenida'}">
+          th:text="${mision.fechaCompletada != null ? 'Obtenida el ' + #temporals.format(mision.fechaCompletada, 'dd/MM/yyyy') : 'Insignia obtenida'}">
       Obtenida el 00/00/0000
     </span>
   </article>
