@@ -231,7 +231,10 @@
                   </thead>
                   <tbody>
                     <tr th:each="sol : ${solicitudes}">
-                      <td><input type="checkbox" class="table-select-checkbox" name="solicitud" th:value="${sol.requestId}" th:aria-label="|Seleccionar solicitud ${sol.requestId}|"></td>
+                      <td>
+                        <input type="checkbox" class="table-select-checkbox" name="solicitud" th:value="${sol.requestId}" th:id="|chk-sol-${sol.requestId}|">
+                        <label th:for="|chk-sol-${sol.requestId}|" class="sr-only" th:text="|Seleccionar solicitud ${sol.requestId}|">Seleccionar</label>
+                      </td>
                       <td style="font-weight: 700;" th:text="|#${sol.requestId}|">#RQ-118</td>
                       <td th:text="${sol.fechaHoraFormateada}">06/09/2026 - 08:15 hs</td>
                     </tr>
