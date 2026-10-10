@@ -22,6 +22,8 @@ import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -91,6 +93,11 @@ public class EntregaServiceImpl implements EntregaService {
       .filter(entrega -> entidadId == null || this.coincideId(entrega, entidadId))
       .filter(entrega -> estado == null || entrega.estadoActual().toString().equalsIgnoreCase(estado))
       .map(this.mapper::toResponse).toList();
+  }
+
+  @Override
+  public Page<EntregaResponse> obtenerEntregasEnTraslado(Long entidadId, Pageable pageable){
+    return this.repository.findEntregasEnTrasladoByEntidadId(entidadId, pageable).map(this.mapper::toResponse);
   }
 
   @Override

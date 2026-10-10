@@ -5,9 +5,12 @@ import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface EntregaService {
   List<EntregaResponse> getAll(Long entidadId, String estado);
+  Page<EntregaResponse> obtenerEntregasEnTraslado(Long entidadId, Pageable pageable);
   EntregaResponse getById(String id);
   List<EntregaDTO> obtenerEntregasDelDia();
   List<EntregaDTO> obtenerEntregasPendientes();

@@ -2,7 +2,9 @@ package ar.edu.utn.frba.ddsi.logistica.controllers;
 
 
 import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.viaje.ViajeResponse;
+import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
 import ar.edu.utn.frba.ddsi.logistica.services.ViajeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -15,7 +17,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ViajeController {
   private final ViajeService service;
-
+  private final EntregaService entregaService;
   @GetMapping
   public PageResponse<ViajeResponse> getAll(
       @RequestParam(name = "activo", required = false) Boolean activo,
@@ -25,6 +27,23 @@ public class ViajeController {
       @PageableDefault(size = 9) Pageable pageable
   ) {
     return PageResponse.from(this.service.getAll(activo, entidadId, humanoId, juridicaId, pageable));
+  }
+
+  @GetMapping("/entregas")
+  public PageResponse<EntregaResponse> getAllEntregasEnTraslado(
+      @RequestParam(name = "entidadId", required = false) Long entidadId,
+      @PageableDefault(size = 9) Pageable pageable
+  ) {
+    return PageResponse.from(this.entregaService.obtenerEntregasEnTraslado(entidadId, pageable));
+  }
+
+  @GetMapping("/entregas/donaciones")
+  public PageResponse<EntregaResponse> getAllDonacionesEnTraslado(
+      @RequestParam(name = "entidadId", required = false) Long entidadId,
+      @PageableDefault(size = 9) Pageable pageable
+  ) {
+    //return PageResponse.from(this.entregaService.obtenerEntregasEnTraslado(entidadId, pageable));
+    return null;
   }
 
   @GetMapping("/{id}")

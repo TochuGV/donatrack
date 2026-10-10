@@ -43,17 +43,17 @@ public class MorphiaRequestIdRutaRepository implements RequestIdRutaRepository {
 
   @Override
   public Page<RequestIdRuta> findAllPendientes(Pageable pageable) {
-    // 1. Contar el total aplicando el filtro con .count()
+    // Contar el total aplicando el filtro con .count()
     long total = this.datastore.find(RequestIdRuta.class)
         .filter(Filters.size("historialEstadosRequestRuta", 1))
         .count();
 
-    // 2. Configurar opciones de paginación
+    // Configurar opciones de paginación
     FindOptions findOptions = new FindOptions()
         .skip((int) pageable.getOffset())
         .limit(pageable.getPageSize());
 
-    // 3. Aplicar el filtro a la consulta y pasar el FindOptions al iterator()
+    // Aplicar el filtro a la consulta y pasar el FindOptions al iterator()
     try (var cursor = this.datastore.find(RequestIdRuta.class, findOptions)
         .filter(Filters.size("historialEstadosRequestRuta", 1))
         .iterator()) {
