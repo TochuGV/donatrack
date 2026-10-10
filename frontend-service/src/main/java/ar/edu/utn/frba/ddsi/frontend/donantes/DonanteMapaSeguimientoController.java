@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.donantes;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.DonacionService;
@@ -20,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
@@ -29,57 +31,57 @@ public class DonanteMapaSeguimientoController {
   private static final Long DONANTE_ID_MOCK = 1L;
   private static final DateTimeFormatter FECHA_ULTIMA_ACTUALIZACION =
       DateTimeFormatter.ofPattern("dd/MM/yyyy - HH:mm 'hs'");
-
+  //TODO: LO QUE HABRIA QUE HACER SERIA. BUSCAR ENVIOS ASOCIADOS A DONANTE, PAGINAR, Y LUEGO BUSCAR VIAJE ASOCIADO A ENVIO PARA EL MAPA
   private final DonacionService donacionService;
   private final ViajeService viajeService;
-
   @GetMapping({"/donantes/mapa-seguimiento", "/views/donante/mapa-seguimiento.html"})
   public String mostrarMapaSeguimiento(Model model) {
-    List<ViajeResponse> viajes;
-    List<DonacionEnViaje> enviosActivos;
-    String errorMapa = null;
+
+    // A. Datos para el mapa interactivo (JS): Traemos un bloque grande para ubicar todos los camiones
     try {
-      viajes = new ArrayList<>();
-          //viajeService.findAll(true, null, DONANTE_ID_MOCK, null);
-      enviosActivos = obtenerEnviosActivos(viajes);
-      Set<String> viajesConEnviosActivos = enviosActivos.stream()
-          .map(DonacionEnViaje::viajeId)
-          .collect(Collectors.toSet());
-      viajes = viajes.stream()
-          .filter(viaje -> viajesConEnviosActivos.contains(viaje.id()))
-          .toList();
-    } catch (WebClientResponseException | WebClientRequestException ex) {
-      viajes = List.of();
-      enviosActivos = List.of();
-      errorMapa = "No se pudieron cargar los viajes activos. Intente nuevamente más tarde.";
+      var viajesMapaPage = viajeService.findAll(true, null, DONANTE_ID_MOCK, null, 0, 100);
+      model.addAttribute("viajesMapa", viajesMapaPage.content());
+    } catch (Exception ex) {
+      model.addAttribute("viajesMapa", List.of());
+      model.addAttribute("errorMapa", "No se pudieron cargar los viajes activos para el mapa.");
     }
 
-    long totalDonaciones = 0;
-    try {
-      List<DonacionResponse> donaciones = donacionService.findAllFiltered(
-          new FiltrosDonacionDTO(DONANTE_ID_MOCK, null, null, null, null, null, null, null, null));
-      totalDonaciones = donaciones == null ? 0 : donaciones.size();
-    } catch (WebClientResponseException | WebClientRequestException ex) {
-      if (errorMapa == null) errorMapa = "No se pudo cargar el total histórico de donaciones.";
-    }
-
-    List<String> destinos = enviosActivos.stream()
-        .map(DonacionEnViaje::entidadDestino)
-        .filter(Objects::nonNull)
-        .distinct()
-        .toList();
-    model.addAttribute("viajes", viajes);
+    // B. Datos para la tabla HTML: Cargamos solo la página 0
+    cargarFragmentoEnvios(0, 1, model);
     model.addAttribute("viajesUrl", "/api/mapa-viajes?humanoId=" + DONANTE_ID_MOCK);
-    model.addAttribute("enviosActivos", enviosActivos);
-    model.addAttribute("totalDonaciones", totalDonaciones);
-    model.addAttribute("cantidadCamiones", enviosActivos.stream()
-        .map(DonacionEnViaje::patente).filter(Objects::nonNull).distinct().count());
-    model.addAttribute("cantidadEntidades", destinos.size());
-    model.addAttribute("destinoPrincipal", destinos.isEmpty()
-        ? "Sin destinos activos"
-        : destinos.size() == 1 ? destinos.getFirst() : "Varias entidades beneficiarias");
-    model.addAttribute("errorMapa", errorMapa);
+
     return "donantes/mapa-seguimiento";
+  }
+
+  // 2. ENDPOINT PARA HTMX (Paginación de la tabla)
+  @GetMapping("/donantes/mapa-seguimiento/fragmento-envios")
+  public String paginarEnvios(
+      @RequestParam(defaultValue = "0") Integer page,
+      @RequestParam(defaultValue = "1") Integer size,
+      Model model) {
+
+    cargarFragmentoEnvios(page, size, model);
+
+    return "donantes/mapa-seguimiento :: tabla-envios";
+  }
+
+  // Lógica centralizada para no repetir código
+  private void cargarFragmentoEnvios(int page, int size, Model model) {
+    try {
+      PageResponse<ViajeResponse> paginaViajes = viajeService.findAll(true, null, DONANTE_ID_MOCK, null, page, size);
+
+      // Mapeo en memoria de Viajes -> Envíos
+      List<DonacionEnViaje> enviosPagina = obtenerEnviosActivos(paginaViajes.content());
+
+      model.addAttribute("enviosActivos", enviosPagina);
+      model.addAttribute("currentEnviosPage", page);
+      model.addAttribute("totalEnviosPages", paginaViajes.totalPages());
+      model.addAttribute("enviosSize", size);
+    } catch (Exception ex) {
+      model.addAttribute("enviosActivos", List.of());
+      model.addAttribute("currentEnviosPage", 0);
+      model.addAttribute("totalEnviosPages", 1);
+    }
   }
 
   private boolean estaEnTraslado(EntregaResponse entrega) {

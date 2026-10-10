@@ -11,81 +11,120 @@
   <link rel="stylesheet" th:href="@{/css/dashboard.css}">
   <link rel="stylesheet" th:href="@{/css/mapa-seguimiento.css}">
   <link rel="stylesheet" th:href="@{/css/mapa-viajes.css}">
+  <!-- Agregado el script de HTMX -->
+  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
 </head>
 <body class="theme-dark">
-  <div th:replace="~{layout/nav-donante :: nav-content}"></div>
-  <main id="contenido-principal">
-    <div class="grid-container">
-      <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
-        <h1>Mapa de Seguimiento</h1>
-        <p>Seguí en tiempo real los camiones que trasladan tus donaciones.</p>
-      </div>
-      <p th:if="${errorMapa}" class="info-banner" role="alert" th:text="${errorMapa}">
-        No se pudo cargar el seguimiento de viajes.
-      </p>
-      <!-- Información específica del dashboard del donante -->
-      <div class="subgrid col-span-4 md-col-span-8 lg-col-span-12" style="margin-bottom: var(--space-4);">
-        <div class="metric-card col-span-4 md-col-span-4 lg-col-span-4">
-          <span class="metric-label">Donaciones en Tránsito</span>
-          <p class="metric-value metric-value-sm" th:text="${enviosActivos.size()}">0</p>
-          <p>Sobre <span th:text="${totalDonaciones}">0</span> donaciones históricas</p>
-        </div>
-        <div class="metric-card col-span-4 md-col-span-4 lg-col-span-4">
-          <span class="metric-label">Camiones Asociados</span>
-          <p class="metric-value metric-value-sm" th:text="${cantidadCamiones}">0</p>
-          <p>Transmitiendo señal GPS activa</p>
-        </div>
-        <div class="metric-card col-span-4 md-col-span-8 lg-col-span-4">
-          <span class="metric-label">Entidad Destino</span>
-          <p class="metric-value metric-value-sm" th:text="${cantidadEntidades}">0</p>
-          <p th:text="${destinoPrincipal}">Sin destinos activos</p>
-        </div>
-      </div>
-      <div th:replace="~{components/mapa-viajes :: mapaViajes(${viajes}, ${viajesUrl})}"></div>
-      <!-- Detalle de envíos activos -->
-      <section class="card table-container col-span-4 md-col-span-8 lg-col-span-12" style="margin-bottom: var(--space-8);">
-        <div class="map-panel-header">
-          <div>
-            <h2>Mis Envíos Activos</h2>
-            <p>Detalle de la donación en tránsito y el camión que la traslada.</p>
-          </div>
-        </div>
-        <p th:if="${enviosActivos.isEmpty()}" class="empty-state" role="status">
-          No hay donaciones en viajes activos.
-        </p>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Donación</th>
-              <th>Entidad Destino</th>
-              <th>Camión / Chofer</th>
-              <th>Ubicación Actual</th>
-              <th>Última Actualización</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr th:each="envio : ${enviosActivos}" th:attr="data-viaje-fila=${envio.viajeId}">
-              <td style="color: var(--text-secondary);" th:text="${'#' + envio.donacionId}">Donación</td>
-              <td th:text="${envio.entidadDestino}">Entidad beneficiaria</td>
-              <td>
-                <button type="button" class="ruta-asignada mapa-viajes-enlace"
-                        th:attr="data-viaje-link=${envio.viajeId},aria-label=|Enfocar el camión ${envio.patente} en el mapa|"
-                        th:text="${envio.patente}">Patente</button>
-                <div class="ruta-destino"
-                     th:text="|${envio.chofer} - Parada ${envio.numeroParada} de ${envio.cantidadParadas}|">
-                  Chofer y parada
-                </div>
-              </td>
-              <td data-ubicacion-viaje th:text="${envio.ubicacionActual}">Ubicación actual</td>
-              <td data-actualizacion-viaje th:text="${envio.fechaUltimaActualizacion}">Última actualización</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
+<div th:replace="~{layout/nav-donante :: nav-content}"></div>
+<main id="contenido-principal">
+  <div class="grid-container">
+    <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
+      <h1>Mapa de Seguimiento</h1>
+      <p>Seguí en tiempo real los camiones que trasladan tus donaciones.</p>
     </div>
-  </main>
-  <div th:replace="~{layout/footer :: footer}"></div>
-  <script th:src="@{/js/ui-core.js}" defer></script>
-  <script th:src="@{/js/mapa-viajes.js}" defer></script>
+
+    <p th:if="${errorMapa}" class="info-banner" role="alert" th:text="${errorMapa}">
+      No se pudo cargar el seguimiento de viajes.
+    </p>
+
+    <!-- Información específica del dashboard del donante (Desvinculada del fragmento paginado) -->
+    <div class="subgrid col-span-4 md-col-span-8 lg-col-span-12" style="margin-bottom: var(--space-4);">
+      <div class="metric-card col-span-4 md-col-span-4 lg-col-span-4">
+        <span class="metric-label">Donaciones en Tránsito</span>
+        <p class="metric-value metric-value-sm" th:text="${enviosActivos.size()}">0</p>
+        <p>Sobre <span th:text="${totalDonaciones}">0</span> donaciones históricas</p>
+      </div>
+      <div class="metric-card col-span-4 md-col-span-4 lg-col-span-4">
+        <span class="metric-label">Camiones Asociados</span>
+        <p class="metric-value metric-value-sm" th:text="${cantidadCamiones}">0</p>
+        <p>Transmitiendo señal GPS activa</p>
+      </div>
+      <div class="metric-card col-span-4 md-col-span-8 lg-col-span-4">
+        <span class="metric-label">Entidad Destino</span>
+        <p class="metric-value metric-value-sm" th:text="${cantidadEntidades}">0</p>
+        <p th:text="${destinoPrincipal}">Sin destinos activos</p>
+      </div>
+    </div>
+
+    <!-- El mapa usa viajesMapa para tener la visión global -->
+    <div th:replace="~{components/mapa-viajes :: mapaViajes(${viajesMapa}, ${viajesUrl})}"></div>
+
+    <!-- Detalle de envíos activos (FRAGMENTO HTMX) -->
+    <section class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
+             style="margin-bottom: var(--space-8);"
+             th:fragment="tabla-envios"
+             th:attr="data-mapa-api-url=@{/api/mapa-viajes(humanoId=1, page=${currentEnviosPage != null ? currentEnviosPage : 0}, size=${enviosSize != null ? enviosSize : 5})}">
+      <div class="map-panel-header">
+        <div>
+          <h2>Mis Envíos Activos</h2>
+          <p>Detalle de la donación en tránsito y el camión que la traslada.</p>
+        </div>
+      </div>
+
+      <p th:if="${enviosActivos.isEmpty()}" class="empty-state" role="status">
+        No hay donaciones en viajes activos.
+      </p>
+
+      <table class="data-table" th:unless="${enviosActivos.isEmpty()}">
+        <thead>
+        <tr>
+          <th>Donación</th>
+          <th>Entidad Destino</th>
+          <th>Camión / Chofer</th>
+          <th>Ubicación Actual</th>
+          <th>Última Actualización</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="envio : ${enviosActivos}" th:attr="data-viaje-fila=${envio.viajeId}">
+          <td style="color: var(--text-secondary);" th:text="${'#' + envio.donacionId}">Donación</td>
+          <td th:text="${envio.entidadDestino}">Entidad beneficiaria</td>
+          <td>
+            <button type="button" class="ruta-asignada mapa-viajes-enlace"
+                    th:attr="data-viaje-link=${envio.viajeId},aria-label=|Enfocar el camión ${envio.patente} en el mapa|"
+                    th:text="${envio.patente}">Patente</button>
+            <div class="ruta-destino"
+                 th:text="|${envio.chofer} - Parada ${envio.numeroParada} de ${envio.cantidadParadas}|">
+              Chofer y parada
+            </div>
+          </td>
+          <td data-ubicacion-viaje th:text="${envio.ubicacionActual}">Ubicación actual</td>
+          <td data-actualizacion-viaje th:text="${envio.fechaUltimaActualizacion}">Última actualización</td>
+        </tr>
+        </tbody>
+      </table>
+
+      <!-- Controles de Paginación -->
+      <div class="pagination">
+        <span th:text="|Página ${currentEnviosPage + 1} de ${totalEnviosPages > 0 ? totalEnviosPages : 1}|">Página 1 de 1</span>
+        <div class="pagination-controls">
+          <!-- Botón Anterior HTMX -->
+          <button th:if="${currentEnviosPage > 0}"
+                  th:attr="data-hx-get=@{/donantes/mapa-seguimiento/fragmento-envios(page=${currentEnviosPage - 1}, size=${enviosSize})}"
+                  data-hx-target="closest section"
+                  data-hx-swap="outerHTML"
+                  class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-primary);">
+            Anterior
+          </button>
+          <span th:unless="${currentEnviosPage > 0}" class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-secondary); opacity: 0.5; cursor: not-allowed;">Anterior</span>
+
+          <!-- Botón Siguiente HTMX -->
+          <button th:if="${currentEnviosPage + 1 < totalEnviosPages}"
+                  th:attr="data-hx-get=@{/donantes/mapa-seguimiento/fragmento-envios(page=${currentEnviosPage + 1}, size=${enviosSize})}"
+                  data-hx-target="closest section"
+                  data-hx-swap="outerHTML"
+                  class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-primary);">
+            Siguiente
+          </button>
+          <span th:unless="${currentEnviosPage + 1 < totalEnviosPages}" class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-secondary); opacity: 0.5; cursor: not-allowed;">Siguiente</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div th:replace="~{layout/footer :: footer}"></div>
+<script th:src="@{/js/ui-core.js}" defer></script>
+<script th:src="@{/js/mapa-viajes.js}" defer></script>
 </body>
 </html>

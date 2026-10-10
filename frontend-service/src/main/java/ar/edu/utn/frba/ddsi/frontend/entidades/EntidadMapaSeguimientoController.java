@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.entidades;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.DonacionService;
@@ -22,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
@@ -34,51 +36,89 @@ public class EntidadMapaSeguimientoController {
 
   private final DonacionService donacionService;
   private final ViajeService viajeService;
-
   @GetMapping({"/entidades-beneficiarias/mapa-seguimiento", "/views/entidad-beneficiaria/mapa-seguimiento.html"})
   public String mostrarMapaSeguimiento(Model model) {
-    List<ViajeResponse> viajes;
-    List<EnvioEnViaje> enviosActivos;
     String errorMapa = null;
+
+    // A. Cargar KPI de Donaciones Totales Asignadas (buscamos solo página 0 tamaño 1)
+    long totalDonaciones = 0;
     try {
-      viajes = new ArrayList<>();
-          //viajeService.findAll(true, ENTIDAD_ID_MOCK, null, null);
-      enviosActivos = obtenerEnviosActivos(viajes);
-      Set<String> viajesConEnviosActivos = enviosActivos.stream()
-          .map(EnvioEnViaje::viajeId)
-          .collect(Collectors.toSet());
-      viajes = viajes.stream()
-          .filter(viaje -> viajesConEnviosActivos.contains(viaje.id()))
-          .toList();
-    } catch (WebClientResponseException | WebClientRequestException ex) {
-      viajes = List.of();
-      enviosActivos = List.of();
-      errorMapa = "No se pudieron cargar los viajes activos. Intente nuevamente más tarde.";
+      var respuesta = donacionService.findAllFiltered(
+          new FiltrosDonacionDTO(null, null, null, null, null, null, ENTIDAD_ID_MOCK, null, null), 0, 1);
+      totalDonaciones = respuesta != null ? respuesta.totalElements() : 0;
+    } catch (Exception ex) {
+      errorMapa = "No se pudo cargar el total de donaciones asignadas.";
     }
 
-    List<DonacionResponse> donaciones = List.of();
+    // B. Cargar datos globales para el Mapa interactivo
     try {
-      List<DonacionResponse> respuesta = donacionService.findAllFiltered(
-          new FiltrosDonacionDTO(null, null, null, null, null, null, ENTIDAD_ID_MOCK, null, null));
-      donaciones = respuesta == null ? List.of() : respuesta;
-    } catch (WebClientResponseException | WebClientRequestException ex) {
-      if (errorMapa == null) errorMapa = "No se pudo cargar el total de donaciones asignadas.";
+      var viajesMapaPage = viajeService.findAll(true, ENTIDAD_ID_MOCK, null, null, 0, 100);
+      model.addAttribute("viajesMapa", viajesMapaPage.content());
+
+      // KPI Camiones basados en la foto global
+      List<EnvioEnViaje> todosLosEnvios = obtenerEnviosActivos(viajesMapaPage.content());
+      model.addAttribute("cantidadCamiones", todosLosEnvios.stream()
+          .map(EnvioEnViaje::patente).filter(Objects::nonNull).distinct().count());
+    } catch (Exception ex) {
+      model.addAttribute("viajesMapa", List.of());
+      model.addAttribute("cantidadCamiones", 0);
+      if (errorMapa == null) errorMapa = "No se pudieron cargar los viajes activos para el mapa.";
     }
 
-    Map<Long, DonacionResponse> donacionesPorId = new HashMap<>();
-    for (DonacionResponse donacion : donaciones) {
-      if (donacion.id() != null) donacionesPorId.put(donacion.id(), donacion);
-    }
-    enviosActivos = enriquecerEnvios(enviosActivos, donacionesPorId);
+    // C. Cargar Página 0 para la tabla de envíos (Fragmento)
+    int enviosSize = 1;
+    cargarFragmentoEnvios(0, enviosSize, model);
 
-    model.addAttribute("viajes", viajes);
+    model.addAttribute("totalDonaciones", totalDonaciones);
     model.addAttribute("viajesUrl", "/api/mapa-viajes?entidadId=" + ENTIDAD_ID_MOCK);
-    model.addAttribute("enviosActivos", enviosActivos);
-    model.addAttribute("totalDonaciones", donaciones.size());
-    model.addAttribute("cantidadCamiones", enviosActivos.stream()
-        .map(EnvioEnViaje::patente).filter(Objects::nonNull).distinct().count());
     model.addAttribute("errorMapa", errorMapa);
+
     return "entidades-beneficiarias/mapa-seguimiento";
+  }
+
+  // 2. ENDPOINT PARA EL FRAGMENTO HTMX (Paginación)
+  @GetMapping("/entidades-beneficiarias/mapa-seguimiento/fragmento-envios")
+  public String paginarEnvios(
+      @RequestParam(defaultValue = "0") Integer page,
+      @RequestParam(defaultValue = "1") Integer size,
+      Model model) {
+
+    cargarFragmentoEnvios(page, size, model);
+    return "entidades-beneficiarias/mapa-seguimiento :: tabla-envios";
+  }
+
+  // Lógica compartida para inyectar la tabla
+  private void cargarFragmentoEnvios(int page, int size, Model model) {
+    try {
+      // 1. Buscamos los viajes paginados de esta entidad
+      PageResponse<ViajeResponse> paginaViajes = viajeService.findAll(true, ENTIDAD_ID_MOCK, null, null, page, size);
+
+      // 2. Extraemos los envíos de la página actual
+      List<EnvioEnViaje> enviosPagina = obtenerEnviosActivos(paginaViajes.content());
+
+      // 3. OPTIMIZACIÓN: Buscamos únicamente los detalles (Lotes, etc.) de las donaciones que están en esta página
+      List<Long> donacionIds = enviosPagina.stream().map(EnvioEnViaje::donacionId).distinct().toList();
+      Map<Long, DonacionResponse> donacionesPorId = new HashMap<>();
+
+      if (!donacionIds.isEmpty()) {
+        donacionService.findAllById(donacionIds).forEach(d -> {
+          if (d.id() != null) donacionesPorId.put(d.id(), d);
+        });
+      }
+
+      // 4. Enriquecemos y mandamos a la vista
+      List<EnvioEnViaje> enviosEnriquecidos = enriquecerEnvios(enviosPagina, donacionesPorId);
+
+      model.addAttribute("enviosActivos", enviosEnriquecidos);
+      model.addAttribute("currentEnviosPage", page);
+      model.addAttribute("totalEnviosPages", paginaViajes.totalPages());
+      model.addAttribute("enviosSize", size);
+
+    } catch (Exception ex) {
+      model.addAttribute("enviosActivos", List.of());
+      model.addAttribute("currentEnviosPage", 0);
+      model.addAttribute("totalEnviosPages", 1);
+    }
   }
 
   private boolean estaEnTraslado(EntregaResponse entrega) {
