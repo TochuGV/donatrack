@@ -11,7 +11,7 @@ import ar.edu.utn.frba.ddsi.autenticacion.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 public class LoginServiceImpl implements LoginService {
   private final UsuarioRepository usuarioRepository;
   private final JwtUtil jwtUtil;
-  private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+  private final PasswordEncoder passwordEncoder;
 
   @Override
   public AuthResponse authenticate(LoginRequest request) {
