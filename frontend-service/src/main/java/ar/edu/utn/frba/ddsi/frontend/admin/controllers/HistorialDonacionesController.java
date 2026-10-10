@@ -63,13 +63,8 @@ public class HistorialDonacionesController {
       response.addHeader("Vary", "X-Requested-With");
     }
 
-    boolean esPeriodoPersonalizado = (desde != null || hasta != null);
-    LocalDate fechaDesdeEfectiva = desde;
-    LocalDate fechaHastaEfectiva = hasta;
-    if (fechaDesdeEfectiva == null && fechaHastaEfectiva == null) {
-      fechaDesdeEfectiva = LocalDate.now().minusDays(30);
-      fechaHastaEfectiva = LocalDate.now();
-    }
+    LocalDate fechaDesdeEfectiva = resolverFechaDesde(desde);
+    LocalDate fechaHastaEfectiva = resolverFechaHasta(hasta);
 
     // 1. Obtención de Donaciones Filtradas
     List<DonacionHistorialViewDTO> donacionesView;
@@ -119,7 +114,7 @@ public class HistorialDonacionesController {
     FiltrosHistorialDonacionesDTO filtrosDTO = new FiltrosHistorialDonacionesDTO(
         q, fechaDesdeEfectiva, fechaHastaEfectiva, estado, idCategoria, idSubcategoria);
     model.addAttribute("filtros", filtrosDTO);
-    model.addAttribute("esPeriodoPersonalizado", esPeriodoPersonalizado);
+    model.addAttribute("esPeriodoPersonalizado", filtrosDTO.esPeriodoPersonalizado());
     model.addAttribute("formCambioEstado", new DonacionCambioEstadoForm(null, null, null, null));
 
     if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
@@ -134,10 +129,10 @@ public class HistorialDonacionesController {
   public ResponseEntity<MetricasDonacionesViewDTO> obtenerMetricasAjax(
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
-    if (desde == null) desde = LocalDate.now().minusDays(30);
-    if (hasta == null) hasta = LocalDate.now();
+    LocalDate fechaDesdeEfectiva = resolverFechaDesde(desde);
+    LocalDate fechaHastaEfectiva = resolverFechaHasta(hasta);
     try {
-      MetricasDonacionesResponse metricasBackend = donacionService.obtenerMetricas(desde, hasta);
+      MetricasDonacionesResponse metricasBackend = donacionService.obtenerMetricas(fechaDesdeEfectiva, fechaHastaEfectiva);
       MetricasDonacionesViewDTO metricasView = mapper.toMetricasViewDTO(metricasBackend);
       return ResponseEntity.ok(metricasView);
     } catch (Exception e) {
@@ -189,6 +184,14 @@ public class HistorialDonacionesController {
     return redirectDestino;
   }
 
+  private LocalDate resolverFechaDesde(LocalDate desde) {
+    return desde != null ? desde : LocalDate.now().minusDays(30);
+  }
+
+  private LocalDate resolverFechaHasta(LocalDate hasta) {
+    return hasta != null ? hasta : LocalDate.now();
+  }
+
   private String resolverRedirect(String returnUrl) {
     if (returnUrl != null && !returnUrl.isBlank() && returnUrl.startsWith("/admin/historial-donaciones")) {
       return "redirect:" + returnUrl;
@@ -204,6 +207,7 @@ public class HistorialDonacionesController {
           return err.message();
         }
       } catch (Exception ignored) {
+        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ignored.getMessage());
       }
       if (wcre.getStatusCode().value() == 400) {
         return "La transición de estado solicitada no es válida para el estado actual de la donación.";

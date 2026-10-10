@@ -27,4 +27,8 @@ public record FiltrosDonacionDTO(
   ) {
     this(idDonanteHumano, idDonanteJuridico, estadoDonacion, idCategoria, idSubcategoria, idNecesidad, idEntidad, desde, hasta, null);
   }
+
+  public static FiltrosDonacionDTO soloEstado(String estadoDonacion) {
+    return new FiltrosDonacionDTO(null, null, estadoDonacion, null, null, null, null, null, null, null);
+  }
 }

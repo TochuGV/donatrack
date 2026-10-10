@@ -203,17 +203,15 @@ public class CamionService {
     };
   }
 
-  private String formatearNumero(double valor) {
-    DecimalFormatSymbols symbols = new DecimalFormatSymbols(new Locale("es", "AR"));
-    symbols.setGroupingSeparator('.');
-    symbols.setDecimalSeparator(',');
+  private static final DecimalFormatSymbols SYMBOLS_AR = DecimalFormatSymbols.getInstance(Locale.of("es", "AR"));
+  private static final ThreadLocal<DecimalFormat> DF_ENTERO = ThreadLocal.withInitial(() -> new DecimalFormat("#,##0", SYMBOLS_AR));
+  private static final ThreadLocal<DecimalFormat> DF_DECIMAL = ThreadLocal.withInitial(() -> new DecimalFormat("#,##0.0", SYMBOLS_AR));
 
+  private String formatearNumero(double valor) {
     if (valor == Math.floor(valor)) {
-      DecimalFormat df = new DecimalFormat("#,##0", symbols);
-      return df.format(valor);
+      return DF_ENTERO.get().format(valor);
     } else {
-      DecimalFormat df = new DecimalFormat("#,##0.0", symbols);
-      return df.format(valor);
+      return DF_DECIMAL.get().format(valor);
     }
   }
 }

@@ -17,6 +17,8 @@ import java.util.Locale;
 public class DonacionHistorialViewMapper {
 
   private static final DateTimeFormatter FECHA_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+  private static final String DEFAULT_SUBCATEGORIA = "Bienes";
+  private static final String DEFAULT_DONANTE = "Donante Registrado";
 
   public DonacionHistorialViewDTO toViewDTO(DonacionResponse response) {
     if (response == null) return null;
@@ -62,9 +64,9 @@ public class DonacionHistorialViewMapper {
 
   public MetricasDonacionesViewDTO toMetricasViewDTO(MetricasDonacionesResponse metricas) {
     if (metricas == null) {
-      return new MetricasDonacionesViewDTO(0, 0, 0, 0, "0.0%");
+      return new MetricasDonacionesViewDTO(0, 0, 0, 0, "0,0%");
     }
-    String porcentaje = String.format(Locale.US, "%.1f%%", metricas.porcentajeEntregadas());
+    String porcentaje = String.format(Locale.of("es", "AR"), "%.1f%%", metricas.porcentajeEntregadas());
     return new MetricasDonacionesViewDTO(
         metricas.totalPeriodo(),
         metricas.entregadas(),
@@ -82,7 +84,7 @@ public class DonacionHistorialViewMapper {
     if (response.lote() != null && response.lote().descripcion() != null && !response.lote().descripcion().isBlank()) {
       return response.lote().descripcion();
     }
-    String subcat = response.subcategoria() != null ? response.subcategoria() : "Bienes";
+    String subcat = response.subcategoria() != null ? response.subcategoria() : DEFAULT_SUBCATEGORIA;
     return (response.cantidad() != null ? response.cantidad() : 1) + " " + formatearUnidad(response.unidadDeMedida()) + " de " + subcat;
   }
 
@@ -90,7 +92,7 @@ public class DonacionHistorialViewMapper {
     if (response.lote() != null && response.lote().nombreDonante() != null && !response.lote().nombreDonante().isBlank()) {
       return response.lote().nombreDonante();
     }
-    return "Donante Registrado";
+    return DEFAULT_DONANTE;
   }
 
   private String formatearUnidad(String unidadRaw) {
