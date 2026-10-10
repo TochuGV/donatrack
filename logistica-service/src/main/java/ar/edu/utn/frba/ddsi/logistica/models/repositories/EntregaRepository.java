@@ -12,6 +12,7 @@ public interface EntregaRepository {
   List<Entrega> findAll();
   Optional<Entrega> findById(String id);
   void delete(Entrega entrega);
+  Optional<String> findByDonacionId(Long donacionId);
   Page<Entrega> findEntregasEnTrasladoByEntidadId(Long entidadId, Pageable pageable);
   Page<Donacion> findDonacionesEnTrasladoByDonanteId(Long humanoId, Long juridicaId, Pageable pageable);
 }

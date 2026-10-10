@@ -63,6 +63,23 @@ public class MorphiaEntregaRepository implements EntregaRepository {
       return new PageImpl<>(entregas, pageable, total);
     }
   }
+
+  @Override
+  public Optional<String> findByDonacionId(Long donacionId) {
+    if (donacionId == null) {
+      return Optional.empty();
+    }
+
+    // 1. Buscamos la entrega que contiene la donación
+    Entrega entrega = this.datastore.find(Entrega.class)
+        .filter(Filters.eq("donaciones.id", donacionId))
+        .first();
+
+    // 2. Encapsulamos con ofNullable y extraemos el String del ID
+    return Optional.ofNullable(entrega)
+        .map(e -> e.getId().toString()); // o e.getIdAsString() según como tengas definido el getter
+  }
+
   @Override
   public Page<Donacion> findDonacionesEnTrasladoByDonanteId(Long humanoId, Long juridicaId, Pageable pageable) {
     // Validamos cuál de los dos IDs está informado

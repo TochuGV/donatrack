@@ -12,6 +12,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.ViajeRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.ViajeService;
+import java.util.ArrayList;
 import java.util.Collections;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -68,6 +69,24 @@ public class ViajeServiceImpl implements ViajeService {
   }
 
   @Override
+  public List<ViajeResponse> getAllByEntregasIds(List<String> ids){
+    return this.findViajesByEntregasIds(ids).stream().map(mapper::toResponse).toList();
+  }
+
+  @Override
+  public List<ViajeResponse> getAllByDonacionesIds(List<Long> ids){
+    List<String> idsEntregas = new ArrayList<>();
+    for(Long id: ids){
+      String idEntrega = entregaRepository.findByDonacionId(id)
+          .orElseThrow(() -> new ResourceNotFoundException("Entrega no encontrada"));
+      if(idsEntregas.contains(idEntrega)){continue;}
+      idsEntregas.add(idEntrega);
+    }
+    return this.findViajesByEntregasIds(idsEntregas).stream().map(mapper::toResponse).toList();
+  }
+
+
+  @Override
   public ViajeResponse getById(String id) {
     Viaje viaje = this.repository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró ningún viaje con el ID: " + id));
@@ -84,6 +103,18 @@ public class ViajeServiceImpl implements ViajeService {
     Viaje viaje = this.findViajeActivoByPatente(patente);
     viaje.actualizarUbicacion(nuevaUbicacion);
     this.repository.save(viaje);
+  }
+
+  private List<Viaje> findViajesByEntregasIds(List<String> ids) {
+    List<Viaje> viajes = new ArrayList<>();
+    for(String id: ids){
+      Viaje viaje = this.repository.findByEntregaId(id).orElseThrow(
+          () -> new ResourceNotFoundException("Entrega no encontrada")
+      );
+      if(viajes.contains(viaje)){continue;}
+      viajes.add(viaje);
+    }
+    return viajes;
   }
 
   private Viaje findViajeActivoByPatente(String patente) {

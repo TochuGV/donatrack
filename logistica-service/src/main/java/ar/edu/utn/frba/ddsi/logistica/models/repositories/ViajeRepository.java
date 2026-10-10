@@ -10,6 +10,7 @@ public interface ViajeRepository {
   Page<Viaje> findAll(Pageable pageable);
   List<Viaje> findAll();
   Optional<Viaje> findById(String id);
+  Optional<Viaje> findByEntregaId(String entregaId);
   Viaje save(Viaje viaje);
   Optional<Viaje> findByRutaId(String id);
 }

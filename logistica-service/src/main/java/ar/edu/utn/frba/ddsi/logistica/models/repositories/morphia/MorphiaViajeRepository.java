@@ -52,6 +52,19 @@ public class MorphiaViajeRepository implements ViajeRepository {
   }
 
   @Override
+  public Optional<Viaje> findByEntregaId(String entregaId) {
+    if (entregaId == null || !ObjectId.isValid(entregaId)) {
+      return Optional.empty();
+    }
+
+    return Optional.ofNullable(
+        this.datastore.find(Viaje.class)
+            .filter(Filters.eq("ruta.paradas.entregaAsociada", new ObjectId (entregaId)))
+            .first()
+    );
+  }
+
+  @Override
   public Viaje save(Viaje viaje) {
     this.datastore.save(viaje);
     return viaje;

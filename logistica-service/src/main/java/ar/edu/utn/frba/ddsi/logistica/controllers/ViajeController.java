@@ -30,6 +30,20 @@ public class ViajeController {
     return PageResponse.from(this.service.getAll(activo, entidadId, humanoId, juridicaId, pageable));
   }
 
+  @GetMapping(params = "idsEntregas")
+  public List<ViajeResponse> getAllViajesAsociadosAEntregas(
+      @RequestParam(name = "idsEntregas", required = false) List<String> idsEntregas
+  ) {
+    return this.service.getAllByEntregasIds(idsEntregas);
+  }
+
+  @GetMapping(params = "idsDonaciones")
+  public List<ViajeResponse> getAllViajesAsociadosADonaciones(
+      @RequestParam(name = "idsDonaciones", required = false) List<Long> idsDonaciones
+  ) {
+    return this.service.getAllByDonacionesIds(idsDonaciones);
+  }
+
   @GetMapping("/entregas")
   public PageResponse<EntregaResponse> getAllEntregasEnTraslado(
       @RequestParam(name = "entidadId", required = false) Long entidadId,
