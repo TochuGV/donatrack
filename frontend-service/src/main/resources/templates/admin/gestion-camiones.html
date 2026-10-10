@@ -28,10 +28,10 @@
     <div class="grid-container">
 
       <!-- Notificaciones Toast Flotantes (Flash Messages) -->
-      <aside class="toast-container" aria-live="polite" th:if="${mensajeExito != null or (mensajeError != null and #bools.isFalse(reabrirModalCamion))}">
+      <aside class="toast-container" aria-live="polite" th:if="${mensajeExito != null or (mensajeError != null and !#bools.isTrue(reabrirModalCamion))}">
         <div th:if="${mensajeExito != null}"
              th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
-        <div th:if="${mensajeError != null and #bools.isFalse(reabrirModalCamion)}"
+        <div th:if="${mensajeError != null and !#bools.isTrue(reabrirModalCamion)}"
              th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error en la Operación')}"></div>
       </aside>
 

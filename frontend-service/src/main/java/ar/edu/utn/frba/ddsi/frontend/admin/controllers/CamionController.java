@@ -10,8 +10,10 @@ import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaViewDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.MetricasCamionesResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.SolicitudRutaDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.viaje.ViajeResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.CamionService;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.RutaService;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.ViajeService;
 import ar.edu.utn.frba.ddsi.frontend.admin.mappers.CamionViewMapper;
 import ar.edu.utn.frba.ddsi.frontend.admin.mappers.RutaViewMapper;
 import jakarta.validation.Valid;
@@ -26,6 +28,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -39,6 +42,7 @@ public class CamionController {
 
   private final CamionService camionService;
   private final RutaService rutaService;
+  private final ViajeService viajeService;
   private final RutaViewMapper rutaViewMapper;
   private final CamionViewMapper camionViewMapper;
 
@@ -71,6 +75,15 @@ public class CamionController {
       model.addAttribute("mensajeError", "No se pudo sincronizar la información con el servicio de logística: " + e.getMessage());
     }
 
+    model.addAttribute("viajesUrl", "/api/mapa-viajes");
+    try {
+      model.addAttribute("viajes", viajeService.findAll(true, null, null, null));
+    } catch (WebClientResponseException | WebClientRequestException e) {
+      log.warn("No se pudieron cargar los viajes activos para el mapa del admin", e);
+      model.addAttribute("viajes", List.<ViajeResponse>of());
+      model.addAttribute("errorMapa", "No se pudieron cargar los viajes activos para el mapa.");
+    }
+
     return "admin/gestion-camiones";
   }
 
@@ -79,6 +92,9 @@ public class CamionController {
                             BindingResult bindingResult,
                             RedirectAttributes redirectAttributes) {
     if (bindingResult.hasErrors()) {
+      if (bindingResult.hasFieldErrors("patente")) {
+        redirectAttributes.addFlashAttribute("errorPatente", bindingResult.getFieldError("patente").getDefaultMessage());
+      }
       String primerError = bindingResult.getAllErrors().getFirst().getDefaultMessage();
       redirectAttributes.addFlashAttribute("mensajeError", "Datos del camión inválidos: " + primerError);
       redirectAttributes.addFlashAttribute("reabrirModalCamion", true);
