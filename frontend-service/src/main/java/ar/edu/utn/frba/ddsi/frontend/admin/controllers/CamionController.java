@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.frontend.admin;
+package ar.edu.utn.frba.ddsi.frontend.admin.controllers;
 
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionAltaForm;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionDTO;
@@ -7,49 +7,57 @@ import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.MetricasFlotaD
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.MetricasRutasResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaViewDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.MetricasCamionesResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.SolicitudRutaDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.viaje.ViajeResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.CamionService;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.RutaService;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.ViajeService;
+import ar.edu.utn.frba.ddsi.frontend.admin.mappers.CamionViewMapper;
+import ar.edu.utn.frba.ddsi.frontend.admin.mappers.RutaViewMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.Locale;
 
 @Slf4j
 @Controller
-@RequestMapping
 @RequiredArgsConstructor
 public class CamionController {
 
   private final CamionService camionService;
   private final RutaService rutaService;
   private final ViajeService viajeService;
+  private final RutaViewMapper rutaViewMapper;
+  private final CamionViewMapper camionViewMapper;
 
   @GetMapping({"/logistica/camiones", "/admin/gestion-camiones"})
   public String dashboardLogistica(Model model) {
     try {
+      List<CamionResponse> camionesEntities = camionService.findAll();
       List<RutaResponse> rutasEntities = rutaService.findAll();
-      List<CamionDTO> camiones = camionService.listarCamionesConRutas(rutasEntities);
-      MetricasFlotaDTO metricasFlota = camionService.obtenerMetricasFlota();
+      MetricasCamionesResponse metricasFlotaResponse = camionService.obtenerMetricas();
 
-      List<RutaViewDTO> rutas = rutaService.listarRutasView(rutasEntities);
-      List<SolicitudRutaDTO> solicitudes = rutaService.listarSolicitudesPendientesView();
+      List<CamionDTO> camiones = camionViewMapper.toViewList(camionesEntities, rutasEntities);
+      MetricasFlotaDTO metricasFlota = camionViewMapper.toMetricasFlotaDTO(metricasFlotaResponse);
+
+      List<RutaViewDTO> rutas = rutaViewMapper.toViewList(rutasEntities);
+      List<SolicitudRutaDTO> solicitudes = rutaViewMapper.toSolicitudViewList(rutaService.findAllRequestPendientes());
       MetricasRutasResponse metricasRutas = rutaService.obtenerMetricasRutas();
 
       model.addAttribute("camiones", camiones);
@@ -84,22 +92,30 @@ public class CamionController {
                             BindingResult bindingResult,
                             RedirectAttributes redirectAttributes) {
     if (bindingResult.hasErrors()) {
-      String primerError = bindingResult.getAllErrors().get(0).getDefaultMessage();
+      if (bindingResult.hasFieldErrors("patente")) {
+        redirectAttributes.addFlashAttribute("errorPatente", bindingResult.getFieldError("patente").getDefaultMessage());
+      }
+      String primerError = bindingResult.getAllErrors().getFirst().getDefaultMessage();
       redirectAttributes.addFlashAttribute("mensajeError", "Datos del camión inválidos: " + primerError);
       redirectAttributes.addFlashAttribute("reabrirModalCamion", true);
       redirectAttributes.addFlashAttribute("camionFormPrevio", form);
       return "redirect:/admin/gestion-camiones#tab-camiones";
     }
     try {
-      camionService.registrarCamion(form);
+      camionService.create(camionViewMapper.toRequest(form));
       redirectAttributes.addFlashAttribute("mensajeExito", "Camión patente " + form.patente() + " registrado exitosamente en la flota.");
     } catch (Exception e) {
       log.error("Error al registrar camión con patente: {}", form.patente(), e);
       String mensaje = extraerMensajeError(e);
-      if (mensaje != null && mensaje.toLowerCase().contains("patente") && mensaje.toLowerCase().contains("existe")) {
-        redirectAttributes.addFlashAttribute("errorPatente", mensaje);
+      if (mensaje != null) {
+        String lower = mensaje.toLowerCase(Locale.ROOT);
+        if (lower.contains("patente") && lower.contains("existe")) {
+          redirectAttributes.addFlashAttribute("errorPatente", mensaje);
+        } else {
+          redirectAttributes.addFlashAttribute("mensajeError", "Error al registrar el camión: " + mensaje);
+        }
       } else {
-        redirectAttributes.addFlashAttribute("mensajeError", "Error al registrar el camión: " + mensaje);
+        redirectAttributes.addFlashAttribute("mensajeError", "Error al registrar el camión.");
       }
       redirectAttributes.addFlashAttribute("reabrirModalCamion", true);
       redirectAttributes.addFlashAttribute("camionFormPrevio", form);
@@ -113,12 +129,12 @@ public class CamionController {
                              BindingResult bindingResult,
                              RedirectAttributes redirectAttributes) {
     if (bindingResult.hasErrors()) {
-      String primerError = bindingResult.getAllErrors().get(0).getDefaultMessage();
+      String primerError = bindingResult.getAllErrors().getFirst().getDefaultMessage();
       redirectAttributes.addFlashAttribute("mensajeError", "Datos de actualización inválidos: " + primerError);
       return "redirect:/admin/gestion-camiones#tab-camiones";
     }
     try {
-      camionService.actualizarCamion(id, form);
+      camionService.update(id, camionViewMapper.toUpdateRequest(form));
       redirectAttributes.addFlashAttribute("mensajeExito", "Datos del vehículo actualizados exitosamente.");
     } catch (Exception e) {
       log.error("Error al actualizar camión ID: {}", id, e);
@@ -166,7 +182,8 @@ public class CamionController {
         if (err != null && err.message() != null && !err.message().isBlank()) {
           return err.message();
         }
-      } catch (Exception ignored) {
+      } catch (Exception ex) {
+        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ex.getMessage());
       }
       if (wcre.getStatusCode().value() == 409) {
         return "Ya existe un vehículo registrado con esos datos.";

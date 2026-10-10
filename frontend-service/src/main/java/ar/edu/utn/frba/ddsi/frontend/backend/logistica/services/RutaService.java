@@ -5,14 +5,10 @@ import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.CambioEstadoRuta
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.MetricasRutasResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RequestIdRutaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaResponse;
-import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaViewDTO;
-import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.SolicitudRutaDTO;
-import ar.edu.utn.frba.ddsi.frontend.common.mappers.RutaViewMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.Collections;
 import java.util.List;
@@ -23,7 +19,6 @@ import java.util.List;
 public class RutaService {
 
   private final WebApiCallerService webApiCallerService;
-  private final RutaViewMapper rutaViewMapper;
 
   @Value("${logistica.service.url}/rutas")
   private String backendUrl;
@@ -37,20 +32,8 @@ public class RutaService {
     return webApiCallerService.get(backendUrl + "/" + id, RutaResponse.class);
   }
 
-  public RutaResponse findByCamionId(String id) {
-    String url = UriComponentsBuilder.fromUriString(backendUrl)
-        .queryParam("camionId", id)
-        .toUriString();
-    return webApiCallerService.get(url, RutaResponse.class);
-  }
-
   public RutaResponse update(String id, CambioEstadoRutaRequest request) {
     return webApiCallerService.patch(backendUrl + "/" + id, request, RutaResponse.class);
-  }
-
-  public List<RequestIdRutaResponse> findAllRequest() {
-    List<RequestIdRutaResponse> list = webApiCallerService.getList(backendUrl + "/requests", RequestIdRutaResponse.class);
-    return list != null ? list : Collections.emptyList();
   }
 
   public List<RequestIdRutaResponse> findAllRequestPendientes() {
@@ -70,17 +53,5 @@ public class RutaService {
   public MetricasRutasResponse obtenerMetricasRutas() {
     MetricasRutasResponse metricas = webApiCallerService.get(backendUrl + "/metricas", MetricasRutasResponse.class);
     return metricas != null ? metricas : new MetricasRutasResponse(0, 0, 0, 0);
-  }
-
-  public List<RutaViewDTO> listarRutasView(List<RutaResponse> rutas) {
-    return rutaViewMapper.toViewList(rutas);
-  }
-
-  public List<RutaViewDTO> listarRutasView() {
-    return listarRutasView(findAll());
-  }
-
-  public List<SolicitudRutaDTO> listarSolicitudesPendientesView() {
-    return rutaViewMapper.toSolicitudViewList(findAllRequestPendientes());
   }
 }

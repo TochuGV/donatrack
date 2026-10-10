@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.frontend.common.mappers;
+package ar.edu.utn.frba.ddsi.frontend.admin.mappers;
 
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.medida.MedidaDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.ParadaDTO;
@@ -16,15 +16,13 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Mapper desacoplado encargado de transformar las respuestas del microservicio
- * de logística a DTOs de presentación optimizados para Thymeleaf.
- */
 @Component
 public class RutaViewMapper {
 
   private static final DateTimeFormatter FECHA_HORA_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy - HH:mm 'hs'");
   private static final DateTimeFormatter HORA_FMT = DateTimeFormatter.ofPattern("HH:mm");
+  private static final DecimalFormatSymbols SYMBOLS_AR = DecimalFormatSymbols.getInstance(Locale.of("es", "AR"));
+  private static final ThreadLocal<DecimalFormat> DF_DISTANCIA = ThreadLocal.withInitial(() -> new DecimalFormat("#,##0.0", SYMBOLS_AR));
 
   public List<RutaViewDTO> toViewList(List<RutaResponse> rutas) {
     if (rutas == null) {
@@ -48,7 +46,7 @@ public class RutaViewMapper {
     int cantidadParadas = r.paradas() != null ? r.paradas().size() : 0;
     String primerDestino = "Sin paradas";
     if (r.paradas() != null && !r.paradas().isEmpty()) {
-      ParadaDTO p0 = r.paradas().get(0);
+      ParadaDTO p0 = r.paradas().getFirst();
       if (p0.entregaAsociada() != null && p0.entregaAsociada().direccion() != null) {
         primerDestino = p0.entregaAsociada().direccion().calle() + " " + p0.entregaAsociada().direccion().altura();
       } else {
@@ -68,7 +66,7 @@ public class RutaViewMapper {
     // Resolver estado más reciente del historial
     String estadoRaw = "PENDIENTE";
     if (r.historialEstadosRuta() != null && !r.historialEstadosRuta().isEmpty()) {
-      RegistroEstadoRutaDTO ultimo = r.historialEstadosRuta().get(r.historialEstadosRuta().size() - 1);
+      RegistroEstadoRutaDTO ultimo = r.historialEstadosRuta().getLast();
       if (ultimo.estadoRuta() != null) {
         estadoRaw = ultimo.estadoRuta();
       }
@@ -110,10 +108,7 @@ public class RutaViewMapper {
     if (medida == null || medida.valor() == null) {
       return "-";
     }
-    DecimalFormatSymbols symbols = new DecimalFormatSymbols(new Locale("es", "AR"));
-    symbols.setDecimalSeparator(',');
-    DecimalFormat df = new DecimalFormat("#,##0.0", symbols);
-    String valorFormateado = df.format(medida.valor());
+    String valorFormateado = DF_DISTANCIA.get().format(medida.valor());
     String simboloUnidad = resolverSimboloDistancia(medida.unidad());
     return valorFormateado + " " + simboloUnidad;
   }
