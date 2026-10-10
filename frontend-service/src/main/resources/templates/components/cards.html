@@ -7,7 +7,7 @@
        Firma: cardDonacion(donacion)
        Uso: th:replace="~{components/cards :: cardDonacion(${item})}"
        ========================================================= -->
-  <article th:fragment="cardDonacion(donacion)" class="card donation-card">
+  <article th:fragment="cardDonacion(donacion)" class="card card--interactive donation-card">
     <div class="donation-card-header">
       <span class="donation-card-id" th:text="|#DS-${donacion.id}|">#DS-1</span>
 
@@ -92,7 +92,7 @@
        Uso: th:replace="~{components/cards :: cardCamion(${camion})}"
        ========================================================= -->
   <article th:fragment="cardCamion(camion)"
-           class="card camion-card"
+           class="card card--interactive camion-card"
            th:attr="data-id=${camion.id}, data-patente=${camion.patente}, data-estado=${camion.disponible ? 'disponible' : 'en-ruta'}">
     <div class="camion-card-header">
       <div class="camion-identificacion">

@@ -81,16 +81,16 @@ main {
 }
 
 .stat-chip--danger {
-  border-color: rgba(239, 68, 68, 0.3);
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.06) 0%, var(--bg-surface) 100%);
+  border-color: color-mix(in srgb, var(--color-danger) 30%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-danger) 6%, transparent) 0%, var(--bg-surface) 100%);
 }
 
 .stat-chip--danger:hover {
-  border-color: rgba(239, 68, 68, 0.5);
+  border-color: color-mix(in srgb, var(--color-danger) 50%, transparent);
 }
 
 .stat-chip--danger .stat-chip-icon {
-  background: rgba(239, 68, 68, 0.12);
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
   color: var(--color-danger);
 }
 
@@ -444,34 +444,6 @@ main {
 /* -------------------------------------------------------------------------
    MODAL DE ACCIONES Y CAMBIO DE ESTADO
 ------------------------------------------------------------------------- */
-#modal-editar-donacion .modal-card {
-  width: min(500px, calc(100vw - 32px));
-  background: var(--bg-surface);
-  border: 1px solid var(--bg-elevated);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
-  overflow: hidden;
-}
-
-#modal-editar-donacion .modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--bg-elevated);
-  background: rgba(255, 255, 255, 0.02);
-}
-
-#modal-editar-donacion .modal-header h2 {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
 #modal-editar-donacion #modal-donacion-codigo {
   color: var(--brand-blue);
   font-size: 0.95rem;
@@ -480,174 +452,6 @@ main {
   padding: 2px 8px;
   border-radius: 6px;
   border: 1px solid rgba(82, 155, 218, 0.25);
-}
-
-#modal-editar-donacion .modal-close {
-  position: static;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-md);
-  background: var(--bg-base);
-  border: 1px solid var(--bg-elevated);
-  color: var(--text-secondary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  padding: 0;
-}
-
-#modal-editar-donacion .modal-close:hover {
-  color: var(--text-primary);
-  border-color: var(--brand-blue);
-  background: rgba(82, 155, 218, 0.1);
-}
-
-#modal-editar-donacion .modal-body {
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-#modal-editar-donacion .modal-detail-card {
-  background: var(--bg-base);
-  border: 1px solid var(--bg-elevated);
-  border-radius: var(--radius-md);
-  padding: 0.85rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-#modal-editar-donacion .modal-detail-card-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-#modal-editar-donacion .modal-subtitle {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0;
-}
-
-#modal-editar-donacion .form-group {
-  margin-bottom: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-#modal-editar-donacion .form-group label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 0;
-}
-
-#modal-editar-donacion .form-select {
-  display: block;
-  width: 100%;
-  height: 42px;
-  padding: 0 12px;
-  background: var(--bg-base);
-  color: var(--text-primary);
-  border: 1px solid var(--bg-elevated);
-  border-radius: var(--radius-md);
-  font-family: inherit;
-  font-size: 0.92rem;
-  outline: none;
-  color-scheme: dark;
-  cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-#modal-editar-donacion .form-select option {
-  background-color: var(--bg-base);
-  color: var(--text-primary);
-  padding: 8px 12px;
-}
-
-#modal-editar-donacion .form-select:focus {
-  border-color: var(--brand-blue);
-  box-shadow: 0 0 0 2px rgba(82, 155, 218, 0.25);
-}
-
-#modal-editar-donacion .form-textarea {
-  display: block;
-  width: 100%;
-  min-height: 85px;
-  padding: 10px 12px;
-  background: var(--bg-base);
-  color: var(--text-primary);
-  border: 1px solid var(--bg-elevated);
-  border-radius: var(--radius-md);
-  font-family: inherit;
-  font-size: 0.9rem;
-  resize: vertical;
-  box-sizing: border-box;
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-#modal-editar-donacion .form-textarea:focus {
-  border-color: var(--brand-blue);
-  box-shadow: 0 0 0 2px rgba(82, 155, 218, 0.25);
-}
-
-#modal-editar-donacion .form-textarea::placeholder {
-  color: var(--text-muted);
-}
-
-#modal-editar-donacion .form-card-footer {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: 1.25rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--bg-elevated);
-}
-
-#modal-editar-donacion .btn-outline {
-  height: 40px;
-  padding: 0 1.25rem;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: var(--text-secondary);
-  border-radius: var(--radius-md);
-  font-size: 0.9rem;
-  font-weight: 500;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-}
-
-#modal-editar-donacion .btn-outline:hover {
-  border-color: rgba(255, 255, 255, 0.3);
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.04);
-}
-
-#modal-editar-donacion .btn-primary {
-  height: 40px;
-  padding: 0 1.25rem;
-  border-radius: var(--radius-md);
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 /* -------------------------------------------------------------------------
@@ -731,24 +535,5 @@ main {
 
   .summary-periodo-label {
     font-size: 0.82rem;
-  }
-
-  #modal-editar-donacion .modal-header {
-    padding: 1rem 1.25rem;
-  }
-
-  #modal-editar-donacion .modal-body {
-    padding: 1.25rem;
-  }
-
-  #modal-editar-donacion .form-card-footer {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-2);
-  }
-
-  #modal-editar-donacion .form-card-footer .btn {
-    width: 100%;
-    justify-content: center;
   }
 }

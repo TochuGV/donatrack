@@ -23,9 +23,10 @@
   <header th:replace="~{layout/header :: navbar}"></header>
 
   <!-- Toast Container Flotante para Notificaciones Flash (Auto-dismiss accesible) -->
-  <div class="toast-container" aria-live="polite" aria-atomic="true" th:if="${mensajeExito != null or mensajeError != null}">
+  <div class="toast-container" aria-live="polite" aria-atomic="true" th:if="${mensajeExito != null or mensajeError != null or errorCarga != null}">
     <div th:if="${mensajeExito != null}" th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
     <div th:if="${mensajeError != null}" th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error en la Operación')}"></div>
+    <div th:if="${errorCarga != null}" th:replace="~{components/alerts :: alertFeedback('danger', ${errorCarga}, 'Servicio No Disponible')}"></div>
   </div>
 
   <main>
@@ -222,6 +223,7 @@
         
         <form th:action="@{/admin/historial-donaciones/cambiar-estado}" method="post" id="form-editar-estado">
           <input type="hidden" name="donacionId" id="input-donacion-id" required>
+          <input type="hidden" name="returnUrl" id="input-return-url">
           <div class="form-group">
             <label for="modal-select-estado">Nuevo Estado</label>
             <select id="modal-select-estado" name="nuevoEstado" class="form-select" required>

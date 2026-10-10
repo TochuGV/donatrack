@@ -11,7 +11,9 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.StockDonaciones;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
+import ar.edu.utn.frba.ddsi.donaciones.services.StockDonacionesProvider;
 
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.*;
 
@@ -37,13 +39,10 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class DonacionServiceImpl implements DonacionService {
 
-  @Autowired
-  @Lazy
-  private DonacionService self;
-
   private final DonacionRepository donacionRepository;
   private final DonacionMapper mapper;
   private final IncentivosRestClient incentivosRestClient;
+  private final StockDonacionesProvider stockDonacionesProvider;
 
 
   @Override
@@ -93,6 +92,7 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   @Transactional //Integracion con servicio externo con escritura a base de datos
+  @CacheEvict(value = "stockDonaciones", allEntries = true)
   public DonacionResponse updateById(Long id, DonacionUpdateRequest request) {
     DonacionSegmentada donacionModificada;
     if(request.nuevoEstado() != null) {
@@ -112,7 +112,7 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   @Transactional //Integracion con servicio externo con multiples escrituras a base de datos
-  @CacheEvict(value = "metricasGlobalesDonaciones", allEntries = true)
+  @CacheEvict(value = "stockDonaciones", allEntries = true)
   public List<DonacionResponse> cambiarEstadoDonacionesPorId(CambioEstadoDonacionesRequest request) {
     List<Long> donacionesIds = request.donacionesIds();
     List<DonacionSegmentada> donacionesModificadas = this.actualizarMultiplesEstadosDeDonaciones(donacionesIds,request.nuevoEstado(), request.motivo());
@@ -123,19 +123,10 @@ public class DonacionServiceImpl implements DonacionService {
   }
 
   @Override
-  @CacheEvict(value = "metricasGlobalesDonaciones", allEntries = true)
+  @CacheEvict(value = "stockDonaciones", allEntries = true)
   public void delete(Long id) {
     DonacionSegmentada donacionABorrar = this.buscarPorId(id);
     this.donacionRepository.delete(donacionABorrar);
-  }
-
-  @Override
-  @Transactional(readOnly = true)
-  @Cacheable(value = "metricasGlobalesDonaciones")
-  public long[] obtenerMetricasGlobales() {
-      long enDeposito = donacionRepository.count(Specification.where(conEstadoActual(EstadoDonacion.EN_DEPOSITO)));
-      long vencidas = donacionRepository.count(Specification.where(conEstadoActual(EstadoDonacion.VENCIDA)));
-      return new long[]{enDeposito, vencidas};
   }
 
   @Override
@@ -150,9 +141,9 @@ public class DonacionServiceImpl implements DonacionService {
       long total = donacionRepository.count(baseSpec);
       long entregadas = donacionRepository.count(baseSpec.and(conEstadoActual(EstadoDonacion.ENTREGADA)));
       
-      long[] globales = self.obtenerMetricasGlobales();
-      long enDeposito = globales[0];
-      long vencidas = globales[1];
+      StockDonaciones stock = stockDonacionesProvider.obtenerStock();
+      long enDeposito = stock.enDeposito();
+      long vencidas = stock.vencidas();
 
       double porcentajeEntregadas = total > 0 ? Math.round(((double) entregadas / total * 100.0) * 10.0) / 10.0 : 0.0;
   

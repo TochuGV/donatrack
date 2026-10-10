@@ -41,7 +41,7 @@ public class LoteServiceImpl implements LoteService {
 
   @Override
   @Transactional //multiples escrituras y calculos que deben ser exitosos en su totalidad
-  @CacheEvict(value = "metricasGlobalesDonaciones", allEntries = true)
+  @CacheEvict(value = "stockDonaciones", allEntries = true)
   public LoteDeDonacionResponse registrarCarga(LoteDeDonacionRequest request) {
 
     List<ItemBien> items = construirItems(request.bienes());

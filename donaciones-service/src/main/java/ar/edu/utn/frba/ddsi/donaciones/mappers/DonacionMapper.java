@@ -59,7 +59,11 @@ public class DonacionMapper {
   public LoteDeDonacionDTO toDTO(LoteDeDonacion loteDeDonacion) { // No se puede renombrar a 'toResponse'.
     String nombreDonante = null;
     if (loteDeDonacion.getDonanteHumano() != null) {
-      nombreDonante = loteDeDonacion.getDonanteHumano().getNombre() + " " + loteDeDonacion.getDonanteHumano().getApellido();
+      // Protección de datos personales (Ley 25.326): anonimización parcial para personas humanas (Nombre + Inicial)
+      String nombre = loteDeDonacion.getDonanteHumano().getNombre();
+      String apellido = loteDeDonacion.getDonanteHumano().getApellido();
+      String inicial = (apellido != null && !apellido.isBlank()) ? apellido.substring(0, 1).toUpperCase() + "." : "";
+      nombreDonante = (nombre != null ? nombre : "") + (inicial.isEmpty() ? "" : " " + inicial);
     } else if (loteDeDonacion.getDonanteJuridico() != null) {
       nombreDonante = loteDeDonacion.getDonanteJuridico().getRazonSocial();
     }

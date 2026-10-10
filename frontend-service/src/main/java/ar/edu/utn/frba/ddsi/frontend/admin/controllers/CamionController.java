@@ -10,6 +10,7 @@ import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaViewDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.SolicitudRutaDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.CamionService;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.RutaService;
+import ar.edu.utn.frba.ddsi.frontend.admin.mappers.RutaViewMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +37,7 @@ public class CamionController {
 
   private final CamionService camionService;
   private final RutaService rutaService;
+  private final RutaViewMapper rutaViewMapper;
 
   @GetMapping({"/logistica/camiones", "/admin/gestion-camiones"})
   public String dashboardLogistica(Model model) {
@@ -44,8 +46,8 @@ public class CamionController {
       List<CamionDTO> camiones = camionService.listarCamionesConRutas(rutasEntities);
       MetricasFlotaDTO metricasFlota = camionService.obtenerMetricasFlota();
 
-      List<RutaViewDTO> rutas = rutaService.listarRutasView(rutasEntities);
-      List<SolicitudRutaDTO> solicitudes = rutaService.listarSolicitudesPendientesView();
+      List<RutaViewDTO> rutas = rutaViewMapper.toViewList(rutasEntities);
+      List<SolicitudRutaDTO> solicitudes = rutaViewMapper.toSolicitudViewList(rutaService.findAllRequestPendientes());
       MetricasRutasResponse metricasRutas = rutaService.obtenerMetricasRutas();
 
       model.addAttribute("camiones", camiones);

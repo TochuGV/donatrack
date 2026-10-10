@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // -------------------------------------------------------------
   const modalEditar = document.getElementById('modal-editar-donacion');
   const inputDonacionId = document.getElementById('input-donacion-id');
+  const inputReturnUrl = document.getElementById('input-return-url');
   const modalCodigo = document.getElementById('modal-donacion-codigo');
   const modalSubtitulo = document.getElementById('modal-donacion-subtitulo');
   const selectEstado = document.getElementById('modal-select-estado');
@@ -19,6 +20,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const estadoActual = btn.getAttribute('data-estado') || '';
 
     if (inputDonacionId) inputDonacionId.value = id;
+    if (inputReturnUrl) {
+      inputReturnUrl.value = window.location.pathname + window.location.search;
+    }
     if (modalCodigo) modalCodigo.textContent = codigo;
     if (modalSubtitulo) modalSubtitulo.textContent = descripcion;
     if (selectEstado) selectEstado.value = estadoActual;
@@ -56,61 +60,91 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // -------------------------------------------------------------
-  // Filtrado de Subcategorías
+  // Filtrado de Subcategorías (Reconstrucción DOM - Compatible Safari/iOS)
   // -------------------------------------------------------------
   const selectCategoria = document.getElementById('filter-categoria');
   const selectSubcategoria = document.getElementById('filter-subcategoria');
-  
-  function sincronizarSubcategorias() {
+
+  // Guardamos las subcategorías iniciales del DOM
+  const todasLasSubcategorias = Array.from(selectSubcategoria ? selectSubcategoria.options : [])
+    .map(opt => ({
+      value: opt.value,
+      text: opt.textContent,
+      categoriaId: opt.getAttribute('data-categoria-id') || ''
+    }))
+    .filter(item => item.value !== '');
+
+  function sincronizarSubcategorias(subIdASeleccionar = null) {
     if (!selectCategoria || !selectSubcategoria) return;
     const selectedCatId = selectCategoria.value;
-    const subOptions = Array.from(selectSubcategoria.options);
+
+    selectSubcategoria.innerHTML = '';
 
     if (!selectedCatId) {
       selectSubcategoria.disabled = true;
-      selectSubcategoria.value = '';
-      if (subOptions.length > 0) {
-        subOptions[0].textContent = 'Elija categoría';
-      }
-      subOptions.forEach((opt, idx) => {
-        if (idx > 0) opt.hidden = true;
-      });
-    } else {
-      selectSubcategoria.disabled = false;
-      if (subOptions.length > 0) {
-        subOptions[0].textContent = 'Todas';
-      }
-      subOptions.forEach((opt, idx) => {
-        if (idx === 0) {
-          opt.hidden = false;
-          return;
-        }
-        const optCatId = opt.getAttribute('data-categoria-id');
-        opt.hidden = (optCatId !== selectedCatId);
-      });
+      const optDefault = document.createElement('option');
+      optDefault.value = '';
+      optDefault.textContent = 'Elija categoría';
+      selectSubcategoria.appendChild(optDefault);
+      return;
+    }
 
-      const optActual = selectSubcategoria.selectedOptions[0];
-      if (optActual && optActual.hidden) {
-        selectSubcategoria.value = '';
+    selectSubcategoria.disabled = false;
+    const optTodas = document.createElement('option');
+    optTodas.value = '';
+    optTodas.textContent = 'Todas';
+    selectSubcategoria.appendChild(optTodas);
+
+    const filtradas = todasLasSubcategorias.filter(sub => !sub.categoriaId || sub.categoriaId === selectedCatId);
+    filtradas.forEach(sub => {
+      const opt = document.createElement('option');
+      opt.value = sub.value;
+      opt.textContent = sub.text;
+      opt.setAttribute('data-categoria-id', sub.categoriaId);
+      if (subIdASeleccionar !== null && String(sub.value) === String(subIdASeleccionar)) {
+        opt.selected = true;
       }
+      selectSubcategoria.appendChild(opt);
+    });
+
+    if (subIdASeleccionar === null) {
+      selectSubcategoria.value = '';
     }
   }
 
   if (selectCategoria && selectSubcategoria) {
-    sincronizarSubcategorias();
-    selectCategoria.addEventListener('change', sincronizarSubcategorias);
+    const subActualVal = selectSubcategoria.value;
+    sincronizarSubcategorias(subActualVal || null);
+    selectCategoria.addEventListener('change', () => sincronizarSubcategorias(null));
   }
 
   // -------------------------------------------------------------
   // Carga asíncrona de métricas
   // -------------------------------------------------------------
-  async function cargarMetricas() {
-    const inputDesde = document.getElementById('filter-fecha-desde');
-    const inputHasta = document.getElementById('filter-fecha-hasta');
+  async function cargarMetricas(urlOverride = null) {
+    let desdeVal = null;
+    let hastaVal = null;
+
+    if (urlOverride) {
+      try {
+        const u = new URL(urlOverride, window.location.origin);
+        desdeVal = u.searchParams.get('desde');
+        hastaVal = u.searchParams.get('hasta');
+      } catch (ignored) {}
+    }
+
+    if (!desdeVal) {
+      const inputDesde = document.getElementById('filter-fecha-desde');
+      if (inputDesde && inputDesde.value) desdeVal = inputDesde.value;
+    }
+    if (!hastaVal) {
+      const inputHasta = document.getElementById('filter-fecha-hasta');
+      if (inputHasta && inputHasta.value) hastaVal = inputHasta.value;
+    }
 
     let url = '/admin/historial-donaciones/api/metricas?';
-    if (inputDesde && inputDesde.value) url += 'desde=' + encodeURIComponent(inputDesde.value) + '&';
-    if (inputHasta && inputHasta.value) url += 'hasta=' + encodeURIComponent(inputHasta.value);
+    if (desdeVal) url += 'desde=' + encodeURIComponent(desdeVal) + '&';
+    if (hastaVal) url += 'hasta=' + encodeURIComponent(hastaVal);
 
     try {
       const response = await fetch(url);
@@ -142,11 +176,43 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // -------------------------------------------------------------
-  // Mejora Progresiva: Filtrado AJAX sin recargar página completa
+  // Filtrado AJAX y control de historial popstate
   // -------------------------------------------------------------
   const formFiltros = document.getElementById('form-filtros-donaciones');
+  let abortController = null;
 
-  async function ejecutarFiltradoAjax(url) {
+  function rehidratarFormularioDesdeUrl(urlStr) {
+    try {
+      const u = new URL(urlStr, window.location.origin);
+      const params = u.searchParams;
+
+      const inputQ = document.getElementById('buscar-donacion');
+      if (inputQ) inputQ.value = params.get('q') || '';
+
+      const inputDesde = document.getElementById('filter-fecha-desde');
+      if (inputDesde) inputDesde.value = params.get('desde') || '';
+
+      const inputHasta = document.getElementById('filter-fecha-hasta');
+      if (inputHasta) inputHasta.value = params.get('hasta') || '';
+
+      const selectEstado = document.getElementById('filter-estado');
+      if (selectEstado) selectEstado.value = params.get('estado') || '';
+
+      const selectCat = document.getElementById('filter-categoria');
+      if (selectCat) selectCat.value = params.get('idCategoria') || '';
+
+      sincronizarSubcategorias(params.get('idSubcategoria'));
+    } catch (e) {
+      console.warn('Error al rehidratar formulario:', e);
+    }
+  }
+
+  async function ejecutarFiltradoAjax(url, { push = true } = {}) {
+    if (abortController) {
+      abortController.abort();
+    }
+    abortController = new AbortController();
+
     const tableContainer = document.getElementById('workspace-table-container');
     if (tableContainer) tableContainer.classList.add('is-loading');
 
@@ -154,7 +220,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const resp = await fetch(url, {
         headers: {
           'X-Requested-With': 'XMLHttpRequest'
-        }
+        },
+        signal: abortController.signal
       });
 
       if (!resp.ok) throw new Error('Error al filtrar: ' + resp.status);
@@ -170,10 +237,15 @@ document.addEventListener('DOMContentLoaded', () => {
         nuevoContainer.classList.remove('is-loading');
       }
 
-      window.history.pushState(null, '', url);
+      if (push) {
+        window.history.pushState(null, '', url);
+      }
       vincularBotonesEdicion();
-      cargarMetricas();
+      cargarMetricas(url);
     } catch (err) {
+      if (err.name === 'AbortError') {
+        return; // Petición cancelada intencionalmente por nueva acción
+      }
       console.warn('Fallback a recarga tradicional tras error AJAX:', err);
       window.location.href = url;
     } finally {
@@ -193,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
       const url = formFiltros.action + (params.toString() ? '?' + params.toString() : '');
-      ejecutarFiltradoAjax(url);
+      ejecutarFiltradoAjax(url, { push: true });
     });
 
     const btnLimpiar = document.getElementById('btn-limpiar-filtros');
@@ -217,14 +289,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (inputDesde) inputDesde.value = formatDate(hace30Dias);
         if (inputHasta) inputHasta.value = formatDate(hoy);
 
-        sincronizarSubcategorias();
-        ejecutarFiltradoAjax(btnLimpiar.href);
+        sincronizarSubcategorias(null);
+        ejecutarFiltradoAjax(btnLimpiar.href, { push: true });
       });
     }
   }
 
   window.addEventListener('popstate', () => {
-    ejecutarFiltradoAjax(window.location.href);
+    rehidratarFormularioDesdeUrl(window.location.href);
+    ejecutarFiltradoAjax(window.location.href, { push: false });
   });
 
   // Carga inicial

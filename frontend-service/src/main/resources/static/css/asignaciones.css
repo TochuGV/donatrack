@@ -1,8 +1,7 @@
 /*==================================
-   ADMIN - ASIGNACIONES Y MATCHMAKING DIARIO
+   ADMIN - ASIGNACIONES Y MATCHMAKING
 ===================================*/
 
-/* --- 1. Banner de Estado del Batch Diario --- */
 .batch-status-banner {
   display: flex;
   align-items: center;
@@ -62,7 +61,6 @@
   border: 1px solid var(--bg-elevated);
 }
 
-/* --- 2. Control de Vistas (Listado vs Pantalla de Asignación) --- */
 .asignacion-flow-container {
   width: 100%;
 }
@@ -75,7 +73,6 @@
   display: none;
 }
 
-/* Soporte para alternar vista mediante hash / target */
 .asignacion-flow-container:has(#vista-asignar:target) #vista-listado {
   display: none;
 }
@@ -84,7 +81,6 @@
   display: block;
 }
 
-/* Soporte para alternar vista mediante clases */
 #vista-asignar.is-active {
   display: block !important;
 }
@@ -93,7 +89,6 @@
   display: none !important;
 }
 
-/* --- 3. Hero de Donación Activa --- */
 .asignacion-hero {
   background: var(--bg-surface);
   border: 1px solid var(--bg-elevated);
@@ -190,7 +185,6 @@
   color: var(--brand-blue);
 }
 
-/* --- 4. Layout a 2 Columnas de Asignación --- */
 .asignacion-layout-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -228,7 +222,6 @@
   border-radius: 12px;
 }
 
-/* --- 5. Tarjetas de Recomendación Jerárquica (Simplicidad UI/UX sin porcentajes abstractos) --- */
 .suggestion-list {
   display: flex;
   flex-direction: column;
@@ -249,7 +242,6 @@
   border-color: rgba(82, 155, 218, 0.4);
 }
 
-/* Tarjeta Destacada #1 Recomendación Principal */
 .recommendation-card--top {
   border-color: rgba(95, 182, 92, 0.45);
   background: linear-gradient(180deg, rgba(95, 182, 92, 0.06) 0%, var(--bg-surface) 100%);
@@ -333,7 +325,6 @@
   margin-top: var(--space-2);
 }
 
-/* --- 6. Aviso: Donación sin Recomendaciones del Algoritmo --- */
 .empty-algorithm-notice {
   background: var(--bg-surface);
   border: 1px dashed rgba(248, 181, 37, 0.4);
@@ -371,7 +362,6 @@
   line-height: 1.5;
 }
 
-/* --- 7. Búsqueda y Selección Manual --- */
 .manual-search-panel {
   background: var(--bg-surface);
   border: 1px solid var(--bg-elevated);
@@ -430,7 +420,6 @@
   font-size: 0.78rem;
 }
 
-/* --- 8. Modal Ligero de Confirmación --- */
 .modal-confirm-body {
   padding: var(--space-5);
   text-align: center;
@@ -485,14 +474,10 @@
   margin-top: var(--space-2);
 }
 
-/* --- 9. Franja métrica interactiva (KPI Strip unificado sin card-fatigue) --- */
-
-
 .fila-donacion {
   transition: background 0.15s ease;
 }
 
-/* --- 10. Barra de Herramientas Simplificada y Pestañas Segmentadas --- */
 .asignaciones-toolbar {
   display: flex;
   justify-content: space-between;
@@ -590,7 +575,6 @@
   min-height: 44px;
 }
 
-/* Eliminación del reborde cuadrado inusual del input interno */
 .input-icon-group input,
 .input-icon-group input:focus,
 .input-icon-group input:focus-visible {
@@ -599,7 +583,6 @@
   border: none !important;
 }
 
-/* Foco Accesible Norma WCAG DonaTrack (Regla D: contorno 2px sólido Azul #529bda con separación de 2px en el contenedor redondeado) */
 .input-icon-group:focus-within {
   border-color: var(--brand-blue);
   outline: 2px solid var(--brand-blue);
@@ -607,7 +590,6 @@
   box-shadow: 0 0 0 1px var(--brand-blue), var(--shadow-glow);
 }
 
-/* Utilidad Accesible Screen-Reader */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -620,7 +602,6 @@
   border: 0;
 }
 
-/* --- 11. Controles de Paginación Estándar --- */
 .pagination {
   display: flex;
   justify-content: space-between;
@@ -739,7 +720,6 @@
   font-size: 0.85rem;
 }
 
-/* --- 12. Media Queries y Adaptación Móvil (WCAG & Responsive) --- */
 @media (max-width: 860px) {
   .asignaciones-toolbar {
     flex-direction: column;

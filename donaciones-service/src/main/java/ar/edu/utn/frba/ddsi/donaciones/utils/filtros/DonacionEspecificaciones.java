@@ -81,7 +81,8 @@ public class DonacionEspecificaciones {
     return (root, query, cb) -> {
       if (texto == null || texto.isBlank()) return cb.conjunction();
 
-      String pattern = "%" + texto.trim().toLowerCase() + "%";
+      String escaped = texto.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+      String pattern = "%" + escaped.toLowerCase(java.util.Locale.ROOT) + "%";
 
       Join<Object, Object> loteJoin = root.join("loteDonacion", jakarta.persistence.criteria.JoinType.LEFT);
       Join<Object, Object> humanoJoin = loteJoin.join("donanteHumano", jakarta.persistence.criteria.JoinType.LEFT);

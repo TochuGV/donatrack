@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.frontend.admin.mappers;
 
 import ar.edu.utn.frba.ddsi.frontend.admin.dto.DonacionHistorialViewDTO;
 import ar.edu.utn.frba.ddsi.frontend.admin.dto.EstadoDonacionViewOption;
+import ar.edu.utn.frba.ddsi.frontend.admin.dto.EstadoDonacionVista;
 import ar.edu.utn.frba.ddsi.frontend.admin.dto.MetricasDonacionesViewDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.MetricasDonacionesResponse;
@@ -11,13 +12,11 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
 @Component
 public class DonacionHistorialViewMapper {
 
   private static final DateTimeFormatter FECHA_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-  private static final Set<String> ESTADOS_TERMINALES = Set.of("ENTREGADA", "ENTREGA_FALLIDA", "VENCIDA");
 
   public DonacionHistorialViewDTO toViewDTO(DonacionResponse response) {
     if (response == null) return null;
@@ -31,10 +30,13 @@ public class DonacionHistorialViewMapper {
     String unidadMedida = formatearUnidad(response.unidadDeMedida());
     String donante = resolverDonante(response);
     String estadoRaw = response.estadoDonacion() != null ? response.estadoDonacion() : "DESCONOCIDO";
-    String estadoLabel = resolverLabelEstado(estadoRaw);
-    String estadoBadgeClass = resolverBadgeClass(estadoRaw);
+
+    EstadoDonacionVista vista = EstadoDonacionVista.desdeString(estadoRaw);
+    String estadoLabel = vista != null ? vista.getLabel() : (estadoRaw != null ? estadoRaw : "Desconocido");
+    String estadoBadgeClass = vista != null ? vista.getBadgeClass() : "badge-info";
+    boolean puedeEditar = vista != null && vista.isEditable();
+
     String fechaRegistro = formatearFecha(response.fechaRegistro());
-    boolean puedeEditar = !ESTADOS_TERMINALES.contains(estadoRaw);
 
     return new DonacionHistorialViewDTO(
         id,
@@ -73,14 +75,7 @@ public class DonacionHistorialViewMapper {
   }
 
   public List<EstadoDonacionViewOption> obtenerOpcionesEstado() {
-    return List.of(
-        new EstadoDonacionViewOption("EN_DEPOSITO", "En Depósito"),
-        new EstadoDonacionViewOption("LISTA_PARA_ENTREGAR", "Lista para Entregar"),
-        new EstadoDonacionViewOption("EN_TRASLADO", "En Traslado"),
-        new EstadoDonacionViewOption("ENTREGADA", "Entregada"),
-        new EstadoDonacionViewOption("ENTREGA_FALLIDA", "Entrega Fallida"),
-        new EstadoDonacionViewOption("VENCIDA", "Vencida")
-    );
+    return EstadoDonacionVista.opcionesSeleccionables();
   }
 
   private String resolverDescripcion(DonacionResponse response) {
@@ -99,40 +94,15 @@ public class DonacionHistorialViewMapper {
   }
 
   private String formatearUnidad(String unidadRaw) {
-    if (unidadRaw == null || unidadRaw.isBlank()) return "Unidades";
-    return switch (unidadRaw.toUpperCase()) {
+    if (unidadRaw == null || unidadRaw.isBlank()) return "—";
+    return switch (unidadRaw.trim().toUpperCase(Locale.ROOT)) {
       case "KILOGRAMOS", "KILOGRAMO", "KG" -> "Kilogramos";
       case "GRAMOS", "GRAMO", "G" -> "Gramos";
       case "LITROS", "LITRO", "L" -> "Litros";
-      case "CENTIMETROS_CUB", "M3" -> "m³";
-      default -> "Unidades";
-    };
-  }
-
-  private String resolverLabelEstado(String estadoRaw) {
-    if (estadoRaw == null) return "Desconocido";
-    return switch (estadoRaw.toUpperCase()) {
-      case "EN_DEPOSITO" -> "En Depósito";
-      case "ASIGNACION_REALIZADA" -> "Asignación Realizada";
-      case "LISTA_PARA_ENTREGAR" -> "Lista para Entregar";
-      case "EN_TRASLADO" -> "En Traslado";
-      case "ENTREGADA" -> "Entregada";
-      case "ENTREGA_FALLIDA" -> "Entrega Fallida";
-      case "VENCIDA" -> "Vencida";
-      default -> estadoRaw;
-    };
-  }
-
-  private String resolverBadgeClass(String estadoRaw) {
-    if (estadoRaw == null) return "badge-info";
-    return switch (estadoRaw.toUpperCase()) {
-      case "EN_DEPOSITO" -> "badge-info";
-      case "ASIGNACION_REALIZADA" -> "badge-info";
-      case "LISTA_PARA_ENTREGAR" -> "badge-success";
-      case "EN_TRASLADO" -> "badge-warning";
-      case "ENTREGADA" -> "badge-success";
-      case "ENTREGA_FALLIDA", "VENCIDA" -> "badge-danger";
-      default -> "badge-info";
+      case "CENTIMETROS_CUB", "CM3" -> "cm³";
+      case "M3", "METROS_CUB" -> "m³";
+      case "UNIDADES", "UNIDAD", "U" -> "Unidades";
+      default -> unidadRaw.trim();
     };
   }
 

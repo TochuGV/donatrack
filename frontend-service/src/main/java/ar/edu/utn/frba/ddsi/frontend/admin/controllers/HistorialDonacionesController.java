@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.frontend.admin.controllers;
 import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
 import ar.edu.utn.frba.ddsi.frontend.admin.dto.DonacionCambioEstadoForm;
 import ar.edu.utn.frba.ddsi.frontend.admin.dto.DonacionHistorialViewDTO;
+import ar.edu.utn.frba.ddsi.frontend.admin.dto.EstadoDonacionVista;
 import ar.edu.utn.frba.ddsi.frontend.admin.dto.FiltrosHistorialDonacionesDTO;
 import ar.edu.utn.frba.ddsi.frontend.admin.dto.MetricasDonacionesViewDTO;
 import ar.edu.utn.frba.ddsi.frontend.admin.mappers.DonacionHistorialViewMapper;
@@ -15,10 +16,12 @@ import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.Subcategori
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.CategoriaService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.SubcategoriaService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -27,6 +30,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -52,7 +56,20 @@ public class HistorialDonacionesController {
       @RequestParam(required = false) Long idCategoria,
       @RequestParam(required = false) Long idSubcategoria,
       @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
+      HttpServletResponse response,
       Model model) {
+
+    if (response != null) {
+      response.addHeader("Vary", "X-Requested-With");
+    }
+
+    boolean esPeriodoPersonalizado = (desde != null || hasta != null);
+    LocalDate fechaDesdeEfectiva = desde;
+    LocalDate fechaHastaEfectiva = hasta;
+    if (fechaDesdeEfectiva == null && fechaHastaEfectiva == null) {
+      fechaDesdeEfectiva = LocalDate.now().minusDays(30);
+      fechaHastaEfectiva = LocalDate.now();
+    }
 
     // 1. Obtención de Donaciones Filtradas
     List<DonacionHistorialViewDTO> donacionesView;
@@ -65,20 +82,19 @@ public class HistorialDonacionesController {
           idSubcategoria,
           null,
           null,
-          desde,
-          hasta,
+          fechaDesdeEfectiva,
+          fechaHastaEfectiva,
           (q != null && !q.isBlank()) ? q : null
       );
       List<DonacionResponse> donacionesResponse = donacionService.findAllFiltered(filtrosBackend);
       donacionesView = mapper.toViewDTOList(donacionesResponse);
     } catch (Exception e) {
-      log.error("Error al obtener donaciones filtradas", e);
+      log.error("Error al obtener donaciones filtradas desde el backend", e);
       donacionesView = List.of();
+      model.addAttribute("errorCarga", "No se pudieron obtener las donaciones debido a una falla en el servicio backend.");
     }
 
-    
-
-    // 3. Categorías y Subcategorías para el filtro
+    // 2. Categorías y Subcategorías para el filtro (enviamos todas para permitir filtrado dinámico en cliente)
     List<CategoriaResponse> categorias;
     try {
       categorias = categoriaService.findAll();
@@ -89,26 +105,22 @@ public class HistorialDonacionesController {
 
     List<SubcategoriaResponse> subcategorias;
     try {
-      if (idCategoria != null) {
-        subcategorias = subcategoriaService.findAllByCategoriaId(idCategoria);
-      } else {
-        subcategorias = subcategoriaService.findAll();
-      }
+      subcategorias = subcategoriaService.findAll();
     } catch (Exception e) {
       log.error("Error al obtener subcategorias", e);
       subcategorias = List.of();
     }
 
-    // 4. Inyección al Modelo
+    // 3. Inyección al Modelo
     model.addAttribute("donaciones", donacionesView);
-    
     model.addAttribute("categorias", categorias);
     model.addAttribute("subcategorias", subcategorias);
     model.addAttribute("estadosDonacion", mapper.obtenerOpcionesEstado());
-    FiltrosHistorialDonacionesDTO filtrosDTO = new FiltrosHistorialDonacionesDTO(q, desde, hasta, estado, idCategoria, idSubcategoria);
+    FiltrosHistorialDonacionesDTO filtrosDTO = new FiltrosHistorialDonacionesDTO(
+        q, fechaDesdeEfectiva, fechaHastaEfectiva, estado, idCategoria, idSubcategoria);
     model.addAttribute("filtros", filtrosDTO);
-    model.addAttribute("esPeriodoPersonalizado", filtrosDTO.esPeriodoPersonalizado());
-    model.addAttribute("formCambioEstado", new DonacionCambioEstadoForm(null, null, null));
+    model.addAttribute("esPeriodoPersonalizado", esPeriodoPersonalizado);
+    model.addAttribute("formCambioEstado", new DonacionCambioEstadoForm(null, null, null, null));
 
     if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
       return "admin/historial-donaciones :: workspaceTableFragment";
@@ -117,21 +129,21 @@ public class HistorialDonacionesController {
     return "admin/historial-donaciones";
   }
 
-    @GetMapping("/admin/historial-donaciones/api/metricas")
-  @org.springframework.web.bind.annotation.ResponseBody
-  public org.springframework.http.ResponseEntity<MetricasDonacionesViewDTO> obtenerMetricasAjax(
+  @GetMapping("/admin/historial-donaciones/api/metricas")
+  @ResponseBody
+  public ResponseEntity<MetricasDonacionesViewDTO> obtenerMetricasAjax(
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
-      if (desde == null) desde = LocalDate.now().minusDays(30);
-      if (hasta == null) hasta = LocalDate.now();
-      try {
-          MetricasDonacionesResponse metricasBackend = donacionService.obtenerMetricas(desde, hasta);
-          MetricasDonacionesViewDTO metricasView = mapper.toMetricasViewDTO(metricasBackend);
-          return org.springframework.http.ResponseEntity.ok(metricasView);
-      } catch (Exception e) {
-          log.warn("No se pudieron cargar las metricas desde el backend", e);
-          return org.springframework.http.ResponseEntity.status(503).build();
-      }
+    if (desde == null) desde = LocalDate.now().minusDays(30);
+    if (hasta == null) hasta = LocalDate.now();
+    try {
+      MetricasDonacionesResponse metricasBackend = donacionService.obtenerMetricas(desde, hasta);
+      MetricasDonacionesViewDTO metricasView = mapper.toMetricasViewDTO(metricasBackend);
+      return ResponseEntity.ok(metricasView);
+    } catch (Exception e) {
+      log.warn("No se pudieron cargar las metricas desde el backend", e);
+      return ResponseEntity.status(503).build();
+    }
   }
 
   @PostMapping("/admin/historial-donaciones/cambiar-estado")
@@ -140,26 +152,32 @@ public class HistorialDonacionesController {
       BindingResult bindingResult,
       RedirectAttributes redirectAttributes) {
 
+    String redirectDestino = resolverRedirect(form.returnUrl());
+
     if (bindingResult.hasErrors()) {
       String mensajeValidacion = bindingResult.getAllErrors().getFirst().getDefaultMessage();
       redirectAttributes.addFlashAttribute("mensajeError", mensajeValidacion);
-      return "redirect:/admin/historial-donaciones";
+      return redirectDestino;
     }
 
-    if ("ASIGNACION_REALIZADA".equalsIgnoreCase(form.nuevoEstado())) {
+    EstadoDonacionVista vista = EstadoDonacionVista.desdeString(form.nuevoEstado());
+    if (vista != null && !vista.isSeleccionableManual()) {
       redirectAttributes.addFlashAttribute("mensajeError",
-          "El estado 'Asignación Realizada' no puede asignarse manualmente. Debe gestionarse desde el módulo de Asignaciones.");
-      return "redirect:/admin/historial-donaciones";
+          "El estado '" + vista.getLabel() + "' no puede asignarse manualmente. Debe gestionarse desde su módulo correspondiente.");
+      return redirectDestino;
+    }
+
+    if (("ENTREGA_FALLIDA".equalsIgnoreCase(form.nuevoEstado()) || "VENCIDA".equalsIgnoreCase(form.nuevoEstado()))
+        && (form.motivo() == null || form.motivo().trim().isBlank())) {
+      redirectAttributes.addFlashAttribute("mensajeError",
+          "Debe especificar un motivo justificatorio para registrar el estado '" + (vista != null ? vista.getLabel() : form.nuevoEstado()) + "'.");
+      return redirectDestino;
     }
 
     try {
       DonacionUpdateRequest updateRequest = new DonacionUpdateRequest(form.nuevoEstado(), form.motivo(), null);
       donacionService.update(form.donacionId(), updateRequest);
-      String estadoLegible = mapper.obtenerOpcionesEstado().stream()
-          .filter(opt -> opt.valor().equalsIgnoreCase(form.nuevoEstado()))
-          .map(ar.edu.utn.frba.ddsi.frontend.admin.dto.EstadoDonacionViewOption::label)
-          .findFirst()
-          .orElse(form.nuevoEstado());
+      String estadoLegible = vista != null ? vista.getLabel() : form.nuevoEstado();
       redirectAttributes.addFlashAttribute("mensajeExito",
           "El estado de la donación #" + form.donacionId() + " se actualizó con éxito a '" + estadoLegible + "'.");
     } catch (Exception e) {
@@ -168,6 +186,13 @@ public class HistorialDonacionesController {
       redirectAttributes.addFlashAttribute("mensajeError", "No se pudo actualizar el estado: " + detalleError);
     }
 
+    return redirectDestino;
+  }
+
+  private String resolverRedirect(String returnUrl) {
+    if (returnUrl != null && !returnUrl.isBlank() && returnUrl.startsWith("/admin/historial-donaciones")) {
+      return "redirect:" + returnUrl;
+    }
     return "redirect:/admin/historial-donaciones";
   }
 
@@ -191,5 +216,3 @@ public class HistorialDonacionesController {
     return e.getMessage() != null ? e.getMessage() : "Ocurrió un error inesperado al procesar la solicitud.";
   }
 }
-
-

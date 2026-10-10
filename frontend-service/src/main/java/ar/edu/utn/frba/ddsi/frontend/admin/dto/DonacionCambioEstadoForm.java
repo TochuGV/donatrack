@@ -10,5 +10,11 @@ public record DonacionCambioEstadoForm(
     @NotBlank(message = "Debe seleccionar un nuevo estado")
     String nuevoEstado,
 
-    String motivo
-) {}
+    String motivo,
+
+    String returnUrl
+) {
+  public DonacionCambioEstadoForm(Long donacionId, String nuevoEstado, String motivo) {
+    this(donacionId, nuevoEstado, motivo, null);
+  }
+}
