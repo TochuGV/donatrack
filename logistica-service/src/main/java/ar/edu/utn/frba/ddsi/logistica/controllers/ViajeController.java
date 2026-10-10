@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.logistica.controllers;
 
 
 import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.logistica.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.viaje.ViajeResponse;
 import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
@@ -38,12 +39,12 @@ public class ViajeController {
   }
 
   @GetMapping("/entregas/donaciones")
-  public PageResponse<EntregaResponse> getAllDonacionesEnTraslado(
-      @RequestParam(name = "entidadId", required = false) Long entidadId,
+  public PageResponse<DonacionDTO> getAllDonacionesEnTraslado(
+      @RequestParam(name = "humanoId", required = false) Long humanoId,
+      @RequestParam(name = "juridicaId", required = false) Long juridicaId,
       @PageableDefault(size = 9) Pageable pageable
   ) {
-    //return PageResponse.from(this.entregaService.obtenerEntregasEnTraslado(entidadId, pageable));
-    return null;
+    return PageResponse.from(this.entregaService.obtenerDonacionesEnTraslado(humanoId, juridicaId, pageable));
   }
 
   @GetMapping("/{id}")

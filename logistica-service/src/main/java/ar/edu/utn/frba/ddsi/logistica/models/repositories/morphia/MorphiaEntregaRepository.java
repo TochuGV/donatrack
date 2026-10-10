@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.models.repositories.morphia;
 
+import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.generadorRutas.RequestIdRuta;
@@ -7,6 +8,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.repositories.EntregaRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.FindOptions;
 import dev.morphia.query.filters.Filters;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
@@ -61,14 +63,20 @@ public class MorphiaEntregaRepository implements EntregaRepository {
       return new PageImpl<>(entregas, pageable, total);
     }
   }
-
   @Override
-  public Page<Entrega> findEntregasEnTrasladoByDonanteId(Long donanteId, Pageable pageable) {
+  public Page<Donacion> findDonacionesEnTrasladoByDonanteId(Long humanoId, Long juridicaId, Pageable pageable) {
+    // Validamos cuál de los dos IDs está informado
+    if (humanoId == null && juridicaId == null) {
+      return new PageImpl<>(List.of(), pageable, 0);
+    }
+
+    // Construimos el filtro de la base de datos según corresponda
+    dev.morphia.query.filters.Filter donanteFilter = humanoId != null
+        ? Filters.eq("donaciones.idDonanteHumano", humanoId)
+        : Filters.eq("donaciones.idDonanteJuridico", juridicaId);
+
     var query = this.datastore.find(Entrega.class).filter(
-        Filters.or(
-            Filters.eq("donaciones.idDonanteHumano", donanteId),
-            Filters.eq("donaciones.idDonanteJuridico", donanteId)
-        ),
+        donanteFilter,
         Filters.elemMatch("historialEstadosEntrega",
             Filters.and(
                 Filters.eq("estadoEntrega", EstadoEntrega.EN_TRASLADO),
@@ -77,15 +85,31 @@ public class MorphiaEntregaRepository implements EntregaRepository {
         )
     );
 
-    long total = query.count();
-
-    FindOptions findOptions = new FindOptions()
-        .skip((int) pageable.getOffset())
-        .limit(pageable.getPageSize());
-
-    try (var cursor = this.datastore.find(Entrega.class, findOptions).iterator()) {
+    // Consulta en la BD para traer las entregas filtradas
+    try (var cursor = query.iterator()) {
       List<Entrega> entregas = cursor.toList();
-      return new PageImpl<>(entregas, pageable, total);
+
+      // Filtrado de donaciones en memoria usando exactamente el ID que corresponda
+      List<Donacion> donacionesFiltradas = entregas.stream()
+          .flatMap(entrega -> entrega.obtenerDonaciones().stream())
+          .filter(d -> {
+            if (humanoId != null) {
+              return Objects.equals(d.getIdDonanteHumano(), humanoId);
+            } else {
+              return Objects.equals(d.getIdDonanteJuridico(), juridicaId);
+            }
+          })
+          .toList();
+
+      long total = donacionesFiltradas.size();
+
+      // Paginación segura en memoria basada en el Pageable
+      int start = (int) pageable.getOffset();
+      int end = Math.min((start + pageable.getPageSize()), donacionesFiltradas.size());
+
+      List<Donacion> donacionesPaginadas = (start <= end) ? donacionesFiltradas.subList(start, end) : List.of();
+
+      return new PageImpl<>(donacionesPaginadas, pageable, total);
     }
   }
 
