@@ -31,6 +31,11 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
     return this.repository.findByCategoriaId(categoriaId).stream().map(this.mapper::toSubcategoriaResponse).toList();
   }
 
+  @Override
+  public List<SubcategoriaResponse> getAll() {
+    return this.repository.findAll().stream().map(this.mapper::toSubcategoriaResponse).toList();
+  }
+
   private Subcategoria obtenerPorId(Long id){
     return  this.repository.findById(id)
       .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna subcategoria con el ID: " + id));

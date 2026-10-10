@@ -10,7 +10,7 @@
 
   function inicializarGestionCamiones() {
     // =========================================================================
-    // 1. SELECCIÓN MASIVA DE SOLICITUDES DE RUTA
+    // SELECCIÓN DE SOLICITUDES DE RUTA
     // =========================================================================
     const selectAllCheckbox = document.getElementById('seleccionar-todas');
     const checkboxesSolicitud = document.querySelectorAll('input[name="solicitud"]');
@@ -34,7 +34,7 @@
     }
 
     // =========================================================================
-    // 2. FILTRADO DINÁMICO DE LA TABLA DE CAMIONES
+    // FILTRADO DE LA TABLA DE CAMIONES
     // =========================================================================
     const inputBuscar = document.getElementById('buscar-patente');
     const selectEstado = document.getElementById('filter-estado');

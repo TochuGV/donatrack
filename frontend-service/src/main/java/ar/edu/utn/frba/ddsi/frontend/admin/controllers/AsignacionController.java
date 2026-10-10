@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.frontend.common.controllers;
+package ar.edu.utn.frba.ddsi.frontend.admin.controllers;
 
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.CandidatoEntidadResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.CandidatosAsignacionResponse;
@@ -6,8 +6,7 @@ import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionRes
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.AsignacionService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.DonacionService;
-import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.EntidadBeneficiariaService;
-import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.NecesidadService;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;

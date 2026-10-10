@@ -485,42 +485,8 @@
   margin-top: var(--space-2);
 }
 
-/* --- 9. Tarjetas métricas interactivas y rejilla responsiva --- */
-.asignaciones-metrics-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
+/* --- 9. Franja métrica interactiva (KPI Strip unificado sin card-fatigue) --- */
 
-@media (min-width: 640px) {
-  .asignaciones-metrics-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-4);
-  }
-}
-
-.metric-card-clickable {
-  cursor: pointer;
-  user-select: none;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-  min-height: 100px;
-}
-
-.metric-card-clickable:hover {
-  transform: translateY(-2px);
-  border-color: var(--brand-blue);
-}
-
-.metric-card-clickable:focus-visible {
-  outline: 2px solid var(--brand-blue);
-  outline-offset: 2px;
-}
-
-.metric-card-clickable.is-active {
-  border-color: var(--brand-blue);
-  box-shadow: 0 0 0 2px rgba(82, 155, 218, 0.4);
-}
 
 .fila-donacion {
   transition: background 0.15s ease;
@@ -908,5 +874,7 @@
     font-size: 0.8rem;
   }
 }
+
+
 
 

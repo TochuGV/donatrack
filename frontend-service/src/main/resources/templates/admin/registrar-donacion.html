@@ -54,7 +54,7 @@
         <p>Cargue una donación física recién llegada al depósito. Cada bien se segmenta automáticamente por subcategoría.</p>
       </div>
 
-      <section class="card col-span-4 md-col-span-8 lg-col-span-12" style="padding: var(--space-5); margin-bottom: var(--space-8);">
+      <section class="form-workspace col-span-4 md-col-span-8 lg-col-span-12" style="padding: var(--space-5); margin-bottom: var(--space-8);">
         <form action="#" method="post" novalidate>
           
           <!-- 1. Identificación del donante -->
@@ -116,20 +116,23 @@
                 <div class="form-row">
                   <div class="form-group">
                     <label>Categoría</label>
-                    <select class="filter-select">
-                      <option>Alimentos</option>
-                      <option>Textil</option>
-                      <option>Educación</option>
-                      <option>Mobiliario</option>
+                    <select class="filter-select select-categoria-bien" onchange="actualizarSubcategoriaBien(this)">
+                      <option value="">Seleccione categoría...</option>
+                      <option value="alimentos">Alimentos</option>
+                      <option value="textil">Textil</option>
+                      <option value="educacion">Educación</option>
+                      <option value="mobiliario">Mobiliario</option>
                     </select>
                   </div>
                   <div class="form-group">
                     <label>Subcategoría</label>
-                    <select class="filter-select">
-                      <option>Lácteos</option>
-                      <option>Legumbres</option>
-                      <option>Abrigo</option>
-                      <option>Útiles Escolares</option>
+                    <select class="filter-select select-subcategoria-bien" disabled>
+                      <option value="">Primero elija categoría</option>
+                      <option value="lacteos" data-categoria="alimentos">Lácteos</option>
+                      <option value="legumbres" data-categoria="alimentos">Legumbres</option>
+                      <option value="abrigo" data-categoria="textil">Abrigo</option>
+                      <option value="utiles" data-categoria="educacion">Útiles Escolares</option>
+                      <option value="sillas" data-categoria="mobiliario">Sillas y Pupitres</option>
                     </select>
                   </div>
                 </div>
@@ -243,6 +246,37 @@
       block.querySelector('.btn-collapse').style.display = 'inline-flex';
     }
 
+    function actualizarSubcategoriaBien(selectCat) {
+      const formRow = selectCat.closest('.form-row');
+      if (!formRow) return;
+      const selectSubcat = formRow.querySelector('.select-subcategoria-bien');
+      if (!selectSubcat) return;
+
+      const catVal = selectCat.value;
+      selectSubcat.value = '';
+
+      if (!catVal) {
+        selectSubcat.disabled = true;
+        const defaultOption = selectSubcat.querySelector('option[value=""]');
+        if (defaultOption) defaultOption.textContent = 'Primero elija categoría';
+        Array.from(selectSubcat.options).forEach((opt, idx) => {
+          if (idx > 0) opt.style.display = 'none';
+        });
+      } else {
+        selectSubcat.disabled = false;
+        const defaultOption = selectSubcat.querySelector('option[value=""]');
+        if (defaultOption) defaultOption.textContent = 'Seleccione subcategoría...';
+        Array.from(selectSubcat.options).forEach((opt, idx) => {
+          if (idx === 0) {
+            opt.style.display = 'block';
+          } else {
+            const match = opt.getAttribute('data-categoria') === catVal;
+            opt.style.display = match ? 'block' : 'none';
+          }
+        });
+      }
+    }
+
     document.getElementById('btn-add-bien').addEventListener('click', () => {
       // Colapsar todos los formularios abiertos
       for(let i = 1; i <= bienCount; i++) {
@@ -267,6 +301,20 @@
       
       clone.querySelectorAll('input[type="number"], textarea, input[type="date"]').forEach(input => input.value = '');
       
+      // Resetear categoría y subcategoría en el nuevo ítem
+      const catSelect = clone.querySelector('.select-categoria-bien');
+      if (catSelect) catSelect.value = '';
+      const subcatSelect = clone.querySelector('.select-subcategoria-bien');
+      if (subcatSelect) {
+        subcatSelect.value = '';
+        subcatSelect.disabled = true;
+        const defaultOption = subcatSelect.querySelector('option[value=""]');
+        if (defaultOption) defaultOption.textContent = 'Primero elija categoría';
+        Array.from(subcatSelect.options).forEach((opt, idx) => {
+          if (idx > 0) opt.style.display = 'none';
+        });
+      }
+
       const chkUsable = clone.querySelector('input[onchange*="toggleCondicion"]');
       if(chkUsable) chkUsable.checked = true;
       clone.querySelector('.condicion-container').style.display = 'block';

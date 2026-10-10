@@ -70,30 +70,30 @@
             </a>
           </div>
 
-          <!-- KPIs de flota -->
-          <div class="subgrid" style="margin-bottom: var(--space-4);">
-            <div class="metric-card col-span-2 md-col-span-4 lg-col-span-6">
-              <span class="metric-label">Flota Total</span>
-              <p class="metric-value metric-value-sm" th:text="${metricasFlota.totalCamiones}">0</p>
-              <p style="color: var(--color-success); font-weight: 600;" th:text="|${metricasFlota.disponibles} disponibles|">0 disponibles</p>
+          <!-- KPIs de flota (KPI Strip unificado) -->
+          <div class="kpi-strip kpi-strip--2cols">
+            <div class="kpi-item">
+              <span class="kpi-label">Flota Total</span>
+              <span class="kpi-value" th:text="${metricasFlota.totalCamiones}">0</span>
+              <span class="kpi-desc kpi-desc--success" th:text="|${metricasFlota.disponibles} disponibles|">0 disponibles</span>
             </div>
-            <div class="metric-card col-span-2 md-col-span-4 lg-col-span-6">
-              <span class="metric-label">En Ruta</span>
-              <p class="metric-value metric-value-sm" th:text="${metricasFlota.enRuta}">0</p>
-              <p th:text="|Capacidad: ${metricasFlota.capacidadCargaTotalFormateada}|">Capacidad: 0 kg</p>
+            <div class="kpi-item">
+              <span class="kpi-label">En Ruta</span>
+              <span class="kpi-value" th:text="${metricasFlota.enRuta}">0</span>
+              <span class="kpi-desc" th:text="|Capacidad: ${metricasFlota.capacidadCargaTotalFormateada}|">Capacidad: 0 kg</span>
             </div>
           </div>
 
           <!-- Barra de búsqueda y filtros -->
-          <section class="card filters-bar" style="margin-bottom: var(--space-4);">
-            <div class="filter-group">
+          <section class="filter-toolbar filters-bar" style="margin-bottom: var(--space-4);">
+            <div class="filter-group filter-group--search">
               <label for="buscar-patente" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Buscar por patente</label>
               <div class="input-icon-group">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input type="search" id="buscar-patente" placeholder="Buscar por patente...">
+                <input type="search" id="buscar-patente" placeholder="Buscar por patente o chofer...">
               </div>
             </div>
-            <div class="filter-group">
+            <div class="filter-group filter-group--select">
               <label for="filter-estado">Filtrar por</label>
               <select id="filter-estado" class="filter-select">
                 <option value="todos">Todos los estados</option>
@@ -101,63 +101,65 @@
                 <option value="en-ruta">En ruta</option>
               </select>
             </div>
-            <button class="btn btn-outline" aria-label="Aplicar filtros" style="min-height: 48px;">
+            <button class="btn btn-outline" aria-label="Aplicar filtros" style="min-height: 44px;">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
             </button>
           </section>
 
           <!-- Tabla de la Flota -->
-          <section class="card table-container">
-            <table class="data-table" id="tabla-camiones">
-              <thead>
-                <tr>
-                  <th>Patente</th>
-                  <th>Chofer</th>
-                  <th>Capacidades Técnicas</th>
-                  <th>Estado</th>
-                  <th>Ruta Asignada</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr th:each="camion : ${camiones}"
-                    th:attr="data-patente=${camion.patente}, data-chofer=${camion.choferNombreCompleto}, data-estado=${camion.disponible ? 'disponible' : 'en-ruta'}">
-                  <td style="font-weight: 700;" th:text="${camion.patente}">ABC-123</td>
-                  <td th:text="${camion.choferNombreCompleto}">Martín Ríos</td>
-                  <td>
-                    <ul class="contact-list">
-                      <li class="contact-item">
-                        <svg class="contact-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2"></path><path d="M3 8h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
-                        <span th:text="${camion.volumenFormateado}">45 m³</span>
-                      </li>
-                      <li class="contact-item">
-                        <svg class="contact-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"></path><path d="M4 8l8-5 8 5"></path><path d="M4 16l8 5 8-5"></path></svg>
-                        <span th:text="${camion.cargaFormateada}">15.000 kg</span>
-                      </li>
-                      <li class="contact-item">
-                        <svg class="contact-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
-                        <span th:text="${camion.alturaFormateada}">4.0 m altura</span>
-                      </li>
-                    </ul>
-                  </td>
-                  <td>
-                    <span th:if="${camion.disponible}" class="badge badge-success" th:text="${camion.estadoTexto}">Disponible</span>
-                    <span th:unless="${camion.disponible}" class="badge badge-warning" th:text="${camion.estadoTexto}">En Ruta</span>
-                  </td>
-                  <td>
-                    <div th:if="${camion.rutaAsignadaId != null}">
-                      <div class="ruta-asignada" th:text="${camion.rutaAsignadaId}">R-204</div>
-                      <div class="ruta-destino" th:if="${camion.rutaAsignadaDestino != null}" th:text="${camion.rutaAsignadaDestino}">→ Comedor Escobar Sonrisas</div>
-                    </div>
-                    <span th:unless="${camion.rutaAsignadaId != null}" class="sin-ruta">Sin ruta asignada</span>
-                  </td>
-                </tr>
-                <tr th:if="${camiones == null || camiones.isEmpty()}">
-                  <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: var(--space-6);">
-                    No hay camiones registrados en la flota.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+          <section class="data-workspace table-container">
+            <div class="table-responsive">
+              <table class="data-table" id="tabla-camiones">
+                <thead>
+                  <tr>
+                    <th>Patente</th>
+                    <th>Chofer</th>
+                    <th>Capacidades Técnicas</th>
+                    <th>Estado</th>
+                    <th>Ruta Asignada</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="camion : ${camiones}"
+                      th:attr="data-patente=${camion.patente}, data-chofer=${camion.choferNombreCompleto}, data-estado=${camion.disponible ? 'disponible' : 'en-ruta'}">
+                    <td style="font-weight: 700;" th:text="${camion.patente}">ABC-123</td>
+                    <td th:text="${camion.choferNombreCompleto}">Martín Ríos</td>
+                    <td>
+                      <ul class="contact-list">
+                        <li class="contact-item">
+                          <svg class="contact-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2"></path><path d="M3 8h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                          <span th:text="${camion.volumenFormateado}">45 m³</span>
+                        </li>
+                        <li class="contact-item">
+                          <svg class="contact-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"></path><path d="M4 8l8-5 8 5"></path><path d="M4 16l8 5 8-5"></path></svg>
+                          <span th:text="${camion.cargaFormateada}">15.000 kg</span>
+                        </li>
+                        <li class="contact-item">
+                          <svg class="contact-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                          <span th:text="${camion.alturaFormateada}">4.0 m altura</span>
+                        </li>
+                      </ul>
+                    </td>
+                    <td>
+                      <span th:if="${camion.disponible}" class="badge badge-success" th:text="${camion.estadoTexto}">Disponible</span>
+                      <span th:unless="${camion.disponible}" class="badge badge-warning" th:text="${camion.estadoTexto}">En Ruta</span>
+                    </td>
+                    <td>
+                      <div th:if="${camion.rutaAsignadaId != null}">
+                        <div class="ruta-asignada" th:text="${camion.rutaAsignadaId}">R-204</div>
+                        <div class="ruta-destino" th:if="${camion.rutaAsignadaDestino != null}" th:text="${camion.rutaAsignadaDestino}">→ Comedor Escobar Sonrisas</div>
+                      </div>
+                      <span th:unless="${camion.rutaAsignadaId != null}" class="sin-ruta">Sin ruta asignada</span>
+                    </td>
+                  </tr>
+                  <tr th:if="${camiones == null || camiones.isEmpty()}">
+                    <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: var(--space-6);">
+                      No hay camiones registrados en la flota.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
             <div class="pagination">
               <span th:text="|Mostrando ${camiones != null ? camiones.size() : 0} de ${metricasFlota.totalCamiones} camiones|">Mostrando 0 de 0 camiones</span>
               <div class="pagination-controls">
@@ -178,33 +180,33 @@
             </div>
           </div>
 
-          <!-- KPIs de rutas -->
-          <div class="subgrid" style="margin-bottom: var(--space-4);">
-            <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
-              <span class="metric-label">Rutas Generadas Hoy</span>
-              <p class="metric-value metric-value-sm" th:text="${metricasRutas.rutasGeneradasHoy}">0</p>
-              <p>Sobre la flota disponible</p>
+          <!-- KPIs de rutas (KPI Strip unificado) -->
+          <div class="kpi-strip">
+            <div class="kpi-item">
+              <span class="kpi-label">Rutas Generadas</span>
+              <span class="kpi-value" th:text="${metricasRutas.rutasGeneradasHoy}">0</span>
+              <span class="kpi-desc">Sobre la flota disponible</span>
             </div>
-            <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
-              <span class="metric-label">En Proceso</span>
-              <p class="metric-value metric-value-sm" style="color: var(--color-warning); font-weight: 600;" th:text="${metricasRutas.enProceso}">0</p>
-              <p>En traslado activo</p>
+            <div class="kpi-item">
+              <span class="kpi-label">En Proceso</span>
+              <span class="kpi-value" style="color: var(--color-warning);" th:text="${metricasRutas.enProceso}">0</span>
+              <span class="kpi-desc">En traslado activo</span>
             </div>
-            <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
-              <span class="metric-label">Finalizadas</span>
-              <p class="metric-value metric-value-sm" style="color: var(--color-success); font-weight: 600;" th:text="${metricasRutas.finalizadas}">0</p>
-              <p>Completadas hoy</p>
+            <div class="kpi-item">
+              <span class="kpi-label">Finalizadas</span>
+              <span class="kpi-value" style="color: var(--color-success);" th:text="${metricasRutas.finalizadas}">0</span>
+              <span class="kpi-desc">Completadas hoy</span>
             </div>
-            <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
-              <span class="metric-label">Solicitudes Pendientes</span>
-              <p class="metric-value metric-value-sm" th:text="${metricasRutas.solicitudesPendientes}">0</p>
-              <p>Requieren generación manual</p>
+            <div class="kpi-item">
+              <span class="kpi-label">Solicitudes Pendientes</span>
+              <span class="kpi-value" th:text="${metricasRutas.solicitudesPendientes}">0</span>
+              <span class="kpi-desc">Requieren generación manual</span>
             </div>
           </div>
 
           <!-- Solicitudes de generación pendientes -->
-          <section class="card table-container" style="margin-bottom: var(--space-4);">
-            <div class="map-panel-header">
+          <section class="data-workspace table-container" style="margin-bottom: var(--space-4);">
+            <div class="map-panel-header" style="padding: var(--space-4) var(--space-4) var(--space-2);">
               <div>
                 <h2>Solicitudes de Generación Pendientes</h2>
                 <p>Seleccione una, varias o todas las solicitudes para disparar la generación de rutas de forma manual.</p>
@@ -215,88 +217,92 @@
               </button>
             </div>
             <form id="form-solicitudes-rutas" th:action="@{/admin/gestion-camiones/rutas/generar}" method="post">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>
-                      <input type="checkbox" id="seleccionar-todas" class="table-select-checkbox" aria-label="Seleccionar todas las solicitudes">
-                      <label for="seleccionar-todas" class="sr-only">Seleccionar todas</label>
-                    </th>
-                    <th>ID Solicitud</th>
-                    <th>Fecha y Hora de Solicitud</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr th:each="sol : ${solicitudes}">
-                    <td><input type="checkbox" class="table-select-checkbox" name="solicitud" th:value="${sol.requestId}" th:aria-label="|Seleccionar solicitud ${sol.requestId}|"></td>
-                    <td style="font-weight: 700;" th:text="|#${sol.requestId}|">#RQ-118</td>
-                    <td th:text="${sol.fechaHoraFormateada}">06/09/2026 - 08:15 hs</td>
-                  </tr>
-                  <tr th:if="${solicitudes == null || solicitudes.isEmpty()}">
-                    <td colspan="3" style="text-align: center; color: var(--text-secondary); padding: var(--space-4);">
-                      No hay solicitudes de generación pendientes.
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>
+                        <input type="checkbox" id="seleccionar-todas" class="table-select-checkbox" aria-label="Seleccionar todas las solicitudes">
+                        <label for="seleccionar-todas" class="sr-only">Seleccionar todas</label>
+                      </th>
+                      <th>ID Solicitud</th>
+                      <th>Fecha y Hora de Solicitud</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="sol : ${solicitudes}">
+                      <td><input type="checkbox" class="table-select-checkbox" name="solicitud" th:value="${sol.requestId}" th:aria-label="|Seleccionar solicitud ${sol.requestId}|"></td>
+                      <td style="font-weight: 700;" th:text="|#${sol.requestId}|">#RQ-118</td>
+                      <td th:text="${sol.fechaHoraFormateada}">06/09/2026 - 08:15 hs</td>
+                    </tr>
+                    <tr th:if="${solicitudes == null || solicitudes.isEmpty()}">
+                      <td colspan="3" style="text-align: center; color: var(--text-secondary); padding: var(--space-4);">
+                        No hay solicitudes de generación pendientes.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </form>
           </section>
 
           <!-- Rutas generadas para el día -->
-          <section class="card table-container">
-            <div class="map-panel-header">
+          <section class="data-workspace table-container">
+            <div class="map-panel-header" style="padding: var(--space-4) var(--space-4) var(--space-2);">
               <div>
                 <h2>Rutas Generadas Hoy</h2>
                 <p>Detalle de las rutas ya calculadas para las entregas de hoy.</p>
               </div>
             </div>
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Ruta</th>
-                  <th>Camión / Chofer</th>
-                  <th>Paradas</th>
-                  <th>Distancia / Duración</th>
-                  <th>Horario Estimado</th>
-                  <th>Estado</th>
-                  <th>Seguimiento</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr th:each="ruta : ${rutas}">
-                  <td style="font-weight: 700;" th:text="${ruta.id}">R-204</td>
-                  <td>
-                    <div class="ruta-asignada" th:text="${ruta.camionPatente}">XYZ-789</div>
-                    <div class="ruta-destino" th:text="${ruta.choferNombreCompleto}">Lucía Fernández</div>
-                  </td>
-                  <td th:text="|${ruta.cantidadParadas} paradas|">3 paradas</td>
-                  <td>
-                    <ul class="contact-list">
-                      <li class="contact-item">
-                        <svg class="contact-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
-                        <span th:text="${ruta.distanciaFormateada}">42,5 km</span>
-                      </li>
-                      <li class="contact-item">
-                        <svg class="contact-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                        <span th:text="${ruta.duracionFormateada}">95 min</span>
-                      </li>
-                    </ul>
-                  </td>
-                  <td th:text="${ruta.horarioEstimado}">09:00 - 10:35 hs</td>
-                  <td><span class="badge" th:classappend="${'EN_PROCESO'.equalsIgnoreCase(ruta.estado) ? 'badge-warning' : ('FINALIZADA'.equalsIgnoreCase(ruta.estado) ? 'badge-success' : 'badge-info')}" th:text="${ruta.estadoTexto}">En Proceso</span></td>
-                  <td>
-                    <a th:href="@{|#camion-${ruta.id}|}" class="icon-btn" th:aria-label="|Ver seguimiento de la ruta ${ruta.id}|">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                    </a>
-                  </td>
-                </tr>
-                <tr th:if="${rutas == null || rutas.isEmpty()}">
-                  <td colspan="7" style="text-align: center; color: var(--text-secondary); padding: var(--space-4);">
-                    No hay rutas generadas registradas para el día de hoy.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ruta</th>
+                    <th>Camión / Chofer</th>
+                    <th>Paradas</th>
+                    <th>Distancia / Duración</th>
+                    <th>Horario Estimado</th>
+                    <th>Estado</th>
+                    <th>Seguimiento</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="ruta : ${rutas}">
+                    <td style="font-weight: 700;" th:text="${ruta.id}">R-204</td>
+                    <td>
+                      <div class="ruta-asignada" th:text="${ruta.camionPatente}">XYZ-789</div>
+                      <div class="ruta-destino" th:text="${ruta.choferNombreCompleto}">Lucía Fernández</div>
+                    </td>
+                    <td th:text="|${ruta.cantidadParadas} paradas|">3 paradas</td>
+                    <td>
+                      <ul class="contact-list">
+                        <li class="contact-item">
+                          <svg class="contact-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+                          <span th:text="${ruta.distanciaFormateada}">42,5 km</span>
+                        </li>
+                        <li class="contact-item">
+                          <svg class="contact-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                          <span th:text="${ruta.duracionFormateada}">95 min</span>
+                        </li>
+                      </ul>
+                    </td>
+                    <td th:text="${ruta.horarioEstimado}">09:00 - 10:35 hs</td>
+                    <td><span class="badge" th:classappend="${'EN_PROCESO'.equalsIgnoreCase(ruta.estado) ? 'badge-warning' : ('FINALIZADA'.equalsIgnoreCase(ruta.estado) ? 'badge-success' : 'badge-info')}" th:text="${ruta.estadoTexto}">En Proceso</span></td>
+                    <td>
+                      <a th:href="@{|#camion-${ruta.id}|}" class="icon-btn" th:aria-label="|Ver seguimiento de la ruta ${ruta.id}|">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                      </a>
+                    </td>
+                  </tr>
+                  <tr th:if="${rutas == null || rutas.isEmpty()}">
+                    <td colspan="7" style="text-align: center; color: var(--text-secondary); padding: var(--space-4);">
+                      No hay rutas generadas registradas para el día de hoy.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </section>
         </div>
 
@@ -304,7 +310,7 @@
         <div class="tab-panel" id="panel-monitoreo" role="tabpanel" aria-labelledby="tab-monitoreo" hidden>
 
           <!-- Mapa en Tiempo Real -->
-          <section class="card map-panel" style="margin-bottom: var(--space-4);">
+          <section class="data-workspace map-panel" style="margin-bottom: var(--space-4);">
             <div class="map-panel-header">
               <div>
                 <h2>Monitoreo en Tiempo Real</h2>
@@ -336,38 +342,40 @@
           </section>
 
           <!-- Detalle de viajes activos -->
-          <section class="card table-container">
-            <div class="map-panel-header">
+          <section class="data-workspace table-container">
+            <div class="map-panel-header" style="padding: var(--space-4) var(--space-4) var(--space-2);">
               <div>
                 <h2>Detalle de Viajes Activos</h2>
                 <p>Ubicación actual y última actualización recibida de cada camión en traslado.</p>
               </div>
             </div>
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Camión</th>
-                  <th>Ruta</th>
-                  <th>Ubicación Actual</th>
-                  <th>Última Actualización</th>
-                </tr>
-              </thead>
-              <tbody>
-                <th:block th:if="${rutas != null && !rutas.isEmpty()}">
-                  <tr th:each="r : ${rutas}" th:if="${'EN_PROCESO'.equalsIgnoreCase(r.estado)}">
-                    <td style="font-weight: 700;" th:text="${r.camionPatente}">XYZ-789</td>
-                    <td th:text="${r.id}">R-204</td>
-                    <td th:text="${r.primerDestino}">-34.3428, -58.7923</td>
-                    <td th:text="${r.horarioEstimado}">06/09/2026 - 09:47 hs</td>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Camión</th>
+                    <th>Ruta</th>
+                    <th>Ubicación Actual</th>
+                    <th>Última Actualización</th>
                   </tr>
-                </th:block>
-                <tr th:if="${metricasRutas.enProceso == 0}">
-                  <td colspan="4" style="text-align: center; color: var(--text-secondary); padding: var(--space-4);">
-                    No hay viajes en traslado activo en este momento.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  <th:block th:if="${rutas != null && !rutas.isEmpty()}">
+                    <tr th:each="r : ${rutas}" th:if="${'EN_PROCESO'.equalsIgnoreCase(r.estado)}">
+                      <td style="font-weight: 700;" th:text="${r.camionPatente}">XYZ-789</td>
+                      <td th:text="${r.id}">R-204</td>
+                      <td th:text="${r.primerDestino}">-34.3428, -58.7923</td>
+                      <td th:text="${r.horarioEstimado}">06/09/2026 - 09:47 hs</td>
+                    </tr>
+                  </th:block>
+                  <tr th:if="${metricasRutas.enProceso == 0}">
+                    <td colspan="4" style="text-align: center; color: var(--text-secondary); padding: var(--space-4);">
+                      No hay viajes en traslado activo en este momento.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </section>
 
         </div>

@@ -26,6 +26,13 @@ public class DonacionController {
     return this.donacionService.getAllById(ids);
   }
 
+  @GetMapping("/metricas")
+  public MetricasDonacionesResponse getMetricas(
+      @RequestParam(required = false) java.time.LocalDate desde,
+      @RequestParam(required = false) java.time.LocalDate hasta) {
+    return this.donacionService.obtenerMetricas(desde, hasta);
+  }
+
   @GetMapping("/{id}")
   public DonacionResponse getById(@PathVariable Long id) {
     return this.donacionService.getById(id);

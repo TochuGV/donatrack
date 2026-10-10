@@ -16,10 +16,15 @@ import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.*;
 
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -31,6 +36,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class DonacionServiceImpl implements DonacionService {
+
+  @Autowired
+  @Lazy
+  private DonacionService self;
+
   private final DonacionRepository donacionRepository;
   private final DonacionMapper mapper;
   private final IncentivosRestClient incentivosRestClient;
@@ -60,7 +70,8 @@ public class DonacionServiceImpl implements DonacionService {
       .and(conEntidad(filtros.getIdEntidad()))
       .and(creadaDesde(fechaInicio))
       .and(creadaHasta(fechaFinal))
-      .and(conEstadoActual(filtros.getEstadoDonacion()));
+      .and(conEstadoActual(filtros.getEstadoDonacion()))
+      .and(conTexto(filtros.getTexto()));
 
     return donacionRepository.findAll(spec);
   }
@@ -101,6 +112,7 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   @Transactional //Integracion con servicio externo con multiples escrituras a base de datos
+  @CacheEvict(value = "metricasGlobalesDonaciones", allEntries = true)
   public List<DonacionResponse> cambiarEstadoDonacionesPorId(CambioEstadoDonacionesRequest request) {
     List<Long> donacionesIds = request.donacionesIds();
     List<DonacionSegmentada> donacionesModificadas = this.actualizarMultiplesEstadosDeDonaciones(donacionesIds,request.nuevoEstado(), request.motivo());
@@ -111,9 +123,40 @@ public class DonacionServiceImpl implements DonacionService {
   }
 
   @Override
+  @CacheEvict(value = "metricasGlobalesDonaciones", allEntries = true)
   public void delete(Long id) {
     DonacionSegmentada donacionABorrar = this.buscarPorId(id);
     this.donacionRepository.delete(donacionABorrar);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  @Cacheable(value = "metricasGlobalesDonaciones")
+  public long[] obtenerMetricasGlobales() {
+      long enDeposito = donacionRepository.count(Specification.where(conEstadoActual(EstadoDonacion.EN_DEPOSITO)));
+      long vencidas = donacionRepository.count(Specification.where(conEstadoActual(EstadoDonacion.VENCIDA)));
+      return new long[]{enDeposito, vencidas};
+  }
+
+  @Override
+  public MetricasDonacionesResponse obtenerMetricas(LocalDate desde, LocalDate hasta) {
+      LocalDateTime fechaInicio = (desde != null) ? desde.atStartOfDay() : null;
+      LocalDateTime fechaFinal = (hasta != null) ? hasta.atTime(LocalTime.MAX) : null;
+  
+      Specification<DonacionSegmentada> baseSpec = Specification
+          .where(creadaDesde(fechaInicio))
+          .and(creadaHasta(fechaFinal));
+  
+      long total = donacionRepository.count(baseSpec);
+      long entregadas = donacionRepository.count(baseSpec.and(conEstadoActual(EstadoDonacion.ENTREGADA)));
+      
+      long[] globales = self.obtenerMetricasGlobales();
+      long enDeposito = globales[0];
+      long vencidas = globales[1];
+
+      double porcentajeEntregadas = total > 0 ? Math.round(((double) entregadas / total * 100.0) * 10.0) / 10.0 : 0.0;
+  
+      return new MetricasDonacionesResponse(total, entregadas, enDeposito, vencidas, porcentajeEntregadas);
   }
 
   private DonacionSegmentada buscarPorId(Long id) {
@@ -173,3 +216,7 @@ public class DonacionServiceImpl implements DonacionService {
   }
 
 }
+
+
+
+

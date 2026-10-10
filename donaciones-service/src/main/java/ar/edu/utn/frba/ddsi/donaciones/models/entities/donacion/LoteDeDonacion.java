@@ -20,7 +20,7 @@ import java.util.List;
 @Getter
 @Setter
 @Entity
-@Table(name = "LoteDeDonacion")
+@Table(name = "LoteDeDonacion", indexes = {@Index(name = "idx_lote_fecha", columnList = "fechaRegistro")})
 public class LoteDeDonacion {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -73,6 +73,3 @@ public class LoteDeDonacion {
     return new ReferenciaDonante(TipoDonante.JURIDICA, donanteJuridico.getId());
   }
 }
-
-
-

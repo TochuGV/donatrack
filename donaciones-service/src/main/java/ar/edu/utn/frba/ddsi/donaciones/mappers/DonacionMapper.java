@@ -57,11 +57,18 @@ public class DonacionMapper {
   }
 
   public LoteDeDonacionDTO toDTO(LoteDeDonacion loteDeDonacion) { // No se puede renombrar a 'toResponse'.
+    String nombreDonante = null;
+    if (loteDeDonacion.getDonanteHumano() != null) {
+      nombreDonante = loteDeDonacion.getDonanteHumano().getNombre() + " " + loteDeDonacion.getDonanteHumano().getApellido();
+    } else if (loteDeDonacion.getDonanteJuridico() != null) {
+      nombreDonante = loteDeDonacion.getDonanteJuridico().getRazonSocial();
+    }
     return new LoteDeDonacionDTO(
         loteDeDonacion.getId(),
         loteDeDonacion.getDescripcion(),
         loteDeDonacion.getDonanteHumano() != null ? loteDeDonacion.getDonanteHumano().getId() : null,
-        loteDeDonacion.getDonanteJuridico() != null ? loteDeDonacion.getDonanteJuridico().getId() : null
+        loteDeDonacion.getDonanteJuridico() != null ? loteDeDonacion.getDonanteJuridico().getId() : null,
+        nombreDonante
     );
   }
 

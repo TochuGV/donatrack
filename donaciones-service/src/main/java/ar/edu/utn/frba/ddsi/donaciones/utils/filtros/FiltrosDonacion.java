@@ -23,11 +23,19 @@ public class FiltrosDonacion {
   private Long idEntidad;
   private LocalDate desde;
   private LocalDate hasta;
+  private String texto;
 
   public FiltrosDonacion(Long idDonanteHumano, Long idDonanteJuridico,
                          EstadoDonacion estadoDonacion, Long idCategoria,
                          Long idSubcategoria, Long idNecesidad, Long idEntidad,
                          LocalDate desde, LocalDate hasta) {
+    this(idDonanteHumano, idDonanteJuridico, estadoDonacion, idCategoria, idSubcategoria, idNecesidad, idEntidad, desde, hasta, null);
+  }
+
+  public FiltrosDonacion(Long idDonanteHumano, Long idDonanteJuridico,
+                         EstadoDonacion estadoDonacion, Long idCategoria,
+                         Long idSubcategoria, Long idNecesidad, Long idEntidad,
+                         LocalDate desde, LocalDate hasta, String texto) {
     this.idDonanteHumano = idDonanteHumano;
     this.idDonanteJuridico = idDonanteJuridico;
     this.estadoDonacion = estadoDonacion;
@@ -37,5 +45,6 @@ public class FiltrosDonacion {
     this.idEntidad = idEntidad;
     this.desde = desde;
     this.hasta = hasta;
+    this.texto = texto;
   }
 }

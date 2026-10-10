@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.frontend.logistica.controllers;
+package ar.edu.utn.frba.ddsi.frontend.admin.controllers;
 
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionAltaForm;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionDTO;

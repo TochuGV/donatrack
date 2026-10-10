@@ -20,6 +20,10 @@ public class SubcategoriaService {
     return webApiCallerService.get(backendUrl + "/" + id, SubcategoriaResponse.class);
   }
 
+  public List<SubcategoriaResponse> findAll() {
+    return webApiCallerService.getList(backendUrl, SubcategoriaResponse.class);
+  }
+
   public List<SubcategoriaResponse> findAllByCategoriaId(Long categoriaId) {
     UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(backendUrl);
     builder.queryParam("categoriaId", categoriaId);

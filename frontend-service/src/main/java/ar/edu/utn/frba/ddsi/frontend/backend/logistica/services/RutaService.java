@@ -7,7 +7,7 @@ import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RequestIdRutaRes
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaViewDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.SolicitudRutaDTO;
-import ar.edu.utn.frba.ddsi.frontend.logistica.mappers.RutaViewMapper;
+import ar.edu.utn.frba.ddsi.frontend.admin.mappers.RutaViewMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

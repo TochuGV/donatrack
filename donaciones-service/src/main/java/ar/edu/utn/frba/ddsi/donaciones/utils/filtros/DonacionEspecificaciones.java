@@ -54,7 +54,6 @@ public class DonacionEspecificaciones {
   public static Specification<DonacionSegmentada> creadaDesde(LocalDateTime desde) {
     return (root, query, cb) -> desde == null ?
         cb.conjunction() :
-        // CUIDADO ACÁ: Asumo que usas la fecha del Lote (que es cuando se registró)
         cb.greaterThanOrEqualTo(root.get("loteDonacion").get("fechaRegistro"), desde);
   }
 
@@ -68,13 +67,41 @@ public class DonacionEspecificaciones {
     return (root, query, cb) -> {
       if (estado == null) return cb.conjunction();
 
-      // Hacemos el JOIN con la tabla historial
       Join<DonacionSegmentada, RegistroEstadoDonacion> historialJoin = root.join("historialEstadosDonacion");
 
       // El estado es el actual si coincide y su fecha de finalización es NULL
       return cb.and(
           cb.equal(historialJoin.get("estadoDonacion"), estado),
           cb.isNull(historialJoin.get("fechaDeFinalizacion"))
+      );
+    };
+  }
+
+  public static Specification<DonacionSegmentada> conTexto(String texto) {
+    return (root, query, cb) -> {
+      if (texto == null || texto.isBlank()) return cb.conjunction();
+
+      String pattern = "%" + texto.trim().toLowerCase() + "%";
+
+      Join<Object, Object> loteJoin = root.join("loteDonacion", jakarta.persistence.criteria.JoinType.LEFT);
+      Join<Object, Object> humanoJoin = loteJoin.join("donanteHumano", jakarta.persistence.criteria.JoinType.LEFT);
+      Join<Object, Object> juridicoJoin = loteJoin.join("donanteJuridico", jakarta.persistence.criteria.JoinType.LEFT);
+      Join<Object, Object> subcatJoin = root.join("subCategoria", jakarta.persistence.criteria.JoinType.LEFT);
+
+      jakarta.persistence.criteria.Predicate idMatch = cb.disjunction();
+      String cleanIdStr = texto.trim().replace("#", "").replace("DS-", "").replace("ds-", "");
+      try {
+        Long idBuscado = Long.parseLong(cleanIdStr);
+        idMatch = cb.equal(root.get("id"), idBuscado);
+      } catch (NumberFormatException ignored) {}
+
+      return cb.or(
+          cb.like(cb.lower(loteJoin.get("descripcion")), pattern),
+          cb.like(cb.lower(humanoJoin.get("nombre")), pattern),
+          cb.like(cb.lower(humanoJoin.get("apellido")), pattern),
+          cb.like(cb.lower(juridicoJoin.get("razonSocial")), pattern),
+          cb.like(cb.lower(subcatJoin.get("nombre")), pattern),
+          idMatch
       );
     };
   }

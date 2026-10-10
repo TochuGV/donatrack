@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.MetricasDonacionesResponse;
 import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,9 +38,17 @@ public class DonacionService{
     if (filtros.idEntidad() != null) builder.queryParam("idEntidad", filtros.idEntidad());
     if (filtros.desde() != null) builder.queryParam("desde", filtros.desde()); 
     if (filtros.hasta() != null) builder.queryParam("hasta", filtros.hasta());
+    if (filtros.texto() != null && !filtros.texto().isBlank()) builder.queryParam("texto", filtros.texto().trim());
 
     String urlFinal = builder.toUriString();
     return webApiCallerService.getList(urlFinal, DonacionResponse.class);
+  }
+
+  public MetricasDonacionesResponse obtenerMetricas(java.time.LocalDate desde, java.time.LocalDate hasta) {
+    UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(backendUrl + "/metricas");
+    if (desde != null) builder.queryParam("desde", desde);
+    if (hasta != null) builder.queryParam("hasta", hasta);
+    return webApiCallerService.get(builder.toUriString(), MetricasDonacionesResponse.class);
   }
 
   public List<DonacionResponse> findAllById(List<Long> ids) {

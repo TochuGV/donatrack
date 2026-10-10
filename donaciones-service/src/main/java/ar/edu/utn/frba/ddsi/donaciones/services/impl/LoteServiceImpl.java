@@ -19,6 +19,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaReposi
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.LoteService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -39,6 +41,7 @@ public class LoteServiceImpl implements LoteService {
 
   @Override
   @Transactional //multiples escrituras y calculos que deben ser exitosos en su totalidad
+  @CacheEvict(value = "metricasGlobalesDonaciones", allEntries = true)
   public LoteDeDonacionResponse registrarCarga(LoteDeDonacionRequest request) {
 
     List<ItemBien> items = construirItems(request.bienes());

@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.frontend.logistica.mappers;
+package ar.edu.utn.frba.ddsi.frontend.admin.mappers;
 
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.medida.MedidaDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.ParadaDTO;
@@ -16,10 +16,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Mapper desacoplado encargado de transformar las respuestas del microservicio
- * de logística a DTOs de presentación optimizados para Thymeleaf.
- */
 @Component
 public class RutaViewMapper {
 
