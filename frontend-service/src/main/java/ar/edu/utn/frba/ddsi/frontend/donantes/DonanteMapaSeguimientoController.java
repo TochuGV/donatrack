@@ -39,7 +39,8 @@ public class DonanteMapaSeguimientoController {
     List<DonacionEnViaje> enviosActivos;
     String errorMapa = null;
     try {
-      viajes = viajeService.findAll(true, null, DONANTE_ID_MOCK, null);
+      viajes = new ArrayList<>();
+          //viajeService.findAll(true, null, DONANTE_ID_MOCK, null);
       enviosActivos = obtenerEnviosActivos(viajes);
       Set<String> viajesConEnviosActivos = enviosActivos.stream()
           .map(DonacionEnViaje::viajeId)

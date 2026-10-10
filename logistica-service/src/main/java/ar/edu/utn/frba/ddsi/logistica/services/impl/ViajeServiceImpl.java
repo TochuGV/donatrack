@@ -11,7 +11,11 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Parada;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.ViajeRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.ViajeService;
+import java.util.Collections;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -28,10 +32,11 @@ public class ViajeServiceImpl implements ViajeService {
   private final ViajeMapper mapper;
 
   @Override
-  public List<ViajeResponse> getAll(Boolean activo, Long entidadId, Long humanoId, Long juridicaId) {
+  public Page<ViajeResponse> getAll(Boolean activo, Long entidadId, Long humanoId, Long juridicaId, Pageable pageable) {
     long idsInformados = Stream.of(entidadId, humanoId, juridicaId)
         .filter(Objects::nonNull)
         .count();
+
     if (idsInformados > 1) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST,
@@ -39,11 +44,25 @@ public class ViajeServiceImpl implements ViajeService {
       );
     }
 
-    return this.repository.findAll().stream()
+    // 1. Camino óptimo: Si no hay filtros aplicados, usamos la paginación nativa de MongoDB
+    if (activo == null && idsInformados == 0) {
+      return this.repository.findAll(pageable).map(this.mapper::toResponse);
+    }
+
+    // 2. Camino complejo: Si hay filtros, traemos todos, filtramos y paginamos manualmente en memoria
+    List<ViajeResponse> filtrados = this.repository.findAll().stream()
         .filter(viaje -> activo == null || viaje.isActivo() == activo)
         .filter(viaje -> idsInformados == 0 || this.coincideId(viaje, entidadId, humanoId, juridicaId))
         .map(this.mapper::toResponse)
         .toList();
+
+    int start = (int) pageable.getOffset();
+    int end = Math.min((start + pageable.getPageSize()), filtrados.size());
+
+    // Evitar errores de subList si el offset supera el tamaño de la lista
+    List<ViajeResponse> contenidoPagina = start <= end ? filtrados.subList(start, end) : Collections.emptyList();
+
+    return new PageImpl<>(contenidoPagina, pageable, filtrados.size());
   }
 
   @Override
@@ -69,6 +88,7 @@ public class ViajeServiceImpl implements ViajeService {
     Camion camion = this.camionRepository.findByPatente(patente)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró ningún camión con patente: " + patente));
 
+    // Usamos el findAll() sin paginar para poder buscar el activo en memoria
     return this.repository.findAll().stream()
         .filter(Viaje::isActivo)
         .filter(viaje -> viaje.getRuta() != null && viaje.getRuta().getCamionAsociado() != null)
@@ -82,7 +102,7 @@ public class ViajeServiceImpl implements ViajeService {
     return obtenerDonaciones(viaje).anyMatch(donacion ->
         (entidadId != null && entidadId.equals(donacion.getIdEntidad()))
             || (humanoId != null && humanoId.equals(donacion.getIdDonanteHumano()))
-            || (juridicaId != null && juridicaId.equals(donacion.getIdDonanteJuridico()))
+            || (juridicaId != null && juridicaId.equals(donacion.getIdDonanteJuridico())) // Asegúrate que el método coincida con tu entidad
     );
   }
 
@@ -93,5 +113,4 @@ public class ViajeServiceImpl implements ViajeService {
         .flatMap(entrega -> entrega.obtenerDonaciones().stream());
   }
 }
-
 

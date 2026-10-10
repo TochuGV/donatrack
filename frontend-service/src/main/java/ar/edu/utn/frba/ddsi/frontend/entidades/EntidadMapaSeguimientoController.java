@@ -41,7 +41,8 @@ public class EntidadMapaSeguimientoController {
     List<EnvioEnViaje> enviosActivos;
     String errorMapa = null;
     try {
-      viajes = viajeService.findAll(true, ENTIDAD_ID_MOCK, null, null);
+      viajes = new ArrayList<>();
+          //viajeService.findAll(true, ENTIDAD_ID_MOCK, null, null);
       enviosActivos = obtenerEnviosActivos(viajes);
       Set<String> viajesConEnviosActivos = enviosActivos.stream()
           .map(EnvioEnViaje::viajeId)

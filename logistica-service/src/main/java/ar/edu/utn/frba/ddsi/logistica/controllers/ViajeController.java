@@ -1,9 +1,12 @@
 package ar.edu.utn.frba.ddsi.logistica.controllers;
 
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.viaje.ViajeResponse;
 import ar.edu.utn.frba.ddsi.logistica.services.ViajeService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -14,13 +17,14 @@ public class ViajeController {
   private final ViajeService service;
 
   @GetMapping
-  public List<ViajeResponse> getAll(
+  public PageResponse<ViajeResponse> getAll(
       @RequestParam(name = "activo", required = false) Boolean activo,
       @RequestParam(name = "entidadId", required = false) Long entidadId,
       @RequestParam(name = "humanoId", required = false) Long humanoId,
-      @RequestParam(name = "juridicaId", required = false) Long juridicaId
+      @RequestParam(name = "juridicaId", required = false) Long juridicaId,
+      @PageableDefault(size = 9) Pageable pageable
   ) {
-    return this.service.getAll(activo, entidadId, humanoId, juridicaId);
+    return PageResponse.from(this.service.getAll(activo, entidadId, humanoId, juridicaId, pageable));
   }
 
   @GetMapping("/{id}")

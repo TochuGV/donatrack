@@ -13,8 +13,8 @@ public class GeneracionRutasSchedulers {
   }
 
   //@Scheduled(cron = "0 0 2 * * ?")
-  //@Scheduled(initialDelay = 15000, fixedRate = 60000)
-  @Scheduled(cron = "0 0 2 * * ?")
+  @Scheduled(initialDelay = 15000, fixedRate = 60000)
+  //@Scheduled(cron = "0 0 2 * * ?")
   public void generarRutasDiarias() {
     this.service.generarRutas();
   }

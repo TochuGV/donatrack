@@ -1,6 +1,8 @@
 (() => {
   document.querySelectorAll('[data-mapa-viajes]').forEach(mapa => {
-    const url = mapa.dataset.url;
+    // 1. Cambiamos a 'let' para poder actualizar la URL al paginar
+    let url = mapa.dataset.url;
+
     const canvas = mapa.querySelector('[data-mapa-canvas]');
     const resumen = mapa.querySelector('[data-mapa-resumen]');
     const vacio = mapa.querySelector('[data-mapa-vacio]');
@@ -12,8 +14,8 @@
     const radioMapaKm = 50;
     const coloresRuta = ['#f8b525', '#5fb65c', '#ff2c6a', '#529bda'];
     const marcadoresExistentes = new Map(
-      Array.from(canvas.querySelectorAll('[data-mapa-marcador]'))
-        .map(marcador => [marcador.dataset.viajeId, marcador])
+        Array.from(canvas.querySelectorAll('[data-mapa-marcador]'))
+            .map(marcador => [marcador.dataset.viajeId, marcador])
     );
     let consultando = false;
     let viajeSeleccionadoId = null;
@@ -53,8 +55,8 @@
         const entrega = parada.entregaAsociada;
         const ubicacion = coordenadas(ubicaciones[indice]) || coordenadas(entrega?.ubicacion);
         const entidad = entrega?.donaciones
-          ?.map(donacion => donacion.contactoEntidad?.alias)
-          .find(Boolean);
+            ?.map(donacion => donacion.contactoEntidad?.alias)
+            .find(Boolean);
         return { ubicacion, nombre: entidad || `Parada ${indice + 1}` };
       }).filter(parada => parada.ubicacion);
     }
@@ -62,6 +64,7 @@
     function proyectar(ubicacion, margen = 12) {
       const punto = coordenadasEnKm(ubicacion);
       const limitar = valor => Math.max(margen, Math.min(100 - margen, valor));
+
       return {
         x: limitar(50 + (punto.x / radioMapaKm) * 38),
         y: limitar(50 - (punto.y / radioMapaKm) * 38)
@@ -71,16 +74,16 @@
     function textoUbicacion(viaje) {
       const ubicacion = coordenadasViaje(viaje);
       return ubicacion
-        ? `${ubicacion.latitud.toFixed(4)}, ${ubicacion.longitud.toFixed(4)}`
-        : 'Ubicación no disponible';
+          ? `${ubicacion.latitud.toFixed(4)}, ${ubicacion.longitud.toFixed(4)}`
+          : 'Ubicación no disponible';
     }
 
     function textoFecha(fecha) {
       if (!fecha) return 'Sin actualizar';
       const valor = new Date(fecha);
       return Number.isNaN(valor.getTime())
-        ? fecha
-        : valor.toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
+          ? fecha
+          : valor.toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
     }
 
     function posicionarMarcadores(marcadores) {
@@ -103,7 +106,7 @@
         const paradas = paradasDelViaje(viaje);
         if (paradas.length === 0) return;
         const puntos = [depositoCoordenadas, ...paradas.map(parada => parada.ubicacion)]
-          .map(punto => proyectar(punto));
+            .map(punto => proyectar(punto));
         const linea = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
         linea.setAttribute('points', puntos.map(punto => `${punto.x},${punto.y}`).join(' '));
         linea.setAttribute('class', 'mapa-viajes-linea-ruta');
@@ -165,19 +168,19 @@
       const chofer = camion?.chofer;
       const ruta = viaje.ruta;
       const distancia = ruta?.distancia?.valor == null
-        ? 'No informada'
-        : `${(Number(ruta.distancia.valor) / 1000).toFixed(1)} km`;
+          ? 'No informada'
+          : `${(Number(ruta.distancia.valor) / 1000).toFixed(1)} km`;
       const duracion = ruta?.duracionEnMinutos == null
-        ? 'No informada'
-        : `${ruta.duracionEnMinutos} min`;
+          ? 'No informada'
+          : `${ruta.duracionEnMinutos} min`;
 
       modal.querySelector('[data-detalle-titulo]').textContent = `Camión ${camion?.patente || 'sin patente'}`;
       modal.querySelector('[data-detalle-chofer]').textContent = chofer
-        ? `Chofer: ${chofer.nombre} ${chofer.apellido}`
-        : 'Chofer no informado';
+          ? `Chofer: ${chofer.nombre} ${chofer.apellido}`
+          : 'Chofer no informado';
       modal.querySelector('[data-detalle-estado]').textContent = viaje.activo ? 'En traslado' : 'Inactivo';
       modal.querySelector('[data-detalle-ruta]').textContent =
-        `${ruta?.paradas?.length || 0} paradas`;
+          `${ruta?.paradas?.length || 0} paradas`;
       modal.querySelector('[data-detalle-duracion]').textContent = `${distancia} · ${duracion}`;
       modal.querySelector('[data-detalle-ubicacion]').textContent = textoUbicacion(viaje);
       modal.querySelector('[data-detalle-actualizacion]').textContent = textoFecha(viaje.fechaUltimaActualizacion);
@@ -189,8 +192,8 @@
       vacio.hidden = viajesActivos.length !== 0;
       canvas.classList.toggle('map-canvas--vacio', viajesActivos.length === 0);
       resumen.textContent = viajesActivos.length === 1
-        ? '1 camión transmitiendo ubicación.'
-        : `${viajesActivos.length} camiones transmitiendo ubicación.`;
+          ? '1 camión transmitiendo ubicación.'
+          : `${viajesActivos.length} camiones transmitiendo ubicación.`;
 
       if (viajesActivos.length > 0 && intervaloPolling === null) {
         intervaloPolling = window.setInterval(actualizarViajes, 6000);
@@ -213,6 +216,7 @@
       posicionarMarcadores(marcadores);
       dibujarRutas(marcadores);
       const viajesPorId = new Map(viajesActivos.map(viaje => [String(viaje.id), viaje]));
+
       if (viajeSeleccionadoId) {
         if (viajesPorId.has(viajeSeleccionadoId)) {
           mostrarDetalle(viajesPorId.get(viajeSeleccionadoId));
@@ -221,6 +225,7 @@
           viajeSeleccionadoId = null;
         }
       }
+
       document.querySelectorAll('[data-viaje-fila]').forEach(fila => {
         const viaje = viajesPorId.get(fila.dataset.viajeFila);
         if (!viaje) return;
@@ -229,6 +234,7 @@
         if (ubicacion) ubicacion.textContent = textoUbicacion(viaje);
         if (actualizacion) actualizacion.textContent = textoFecha(viaje.fechaUltimaActualizacion);
       });
+
       document.dispatchEvent(new CustomEvent('mapa-viajes:actualizado', { detail: viajesActivos }));
     }
 
@@ -241,7 +247,12 @@
           resumen.textContent = 'No se pudieron consultar los viajes activos.';
           return;
         }
-        renderizar(await respuesta.json());
+
+        const data = await respuesta.json();
+        // 2. Soporte para backend paginado: extraemos el array de .content si existe
+        const arrayViajes = data.content ? data.content : data;
+        renderizar(arrayViajes);
+
       } catch (error) {
         resumen.textContent = error.message || 'No se pudo actualizar la ubicación.';
       } finally {
@@ -249,24 +260,39 @@
       }
     }
 
-    document.querySelectorAll('[data-viaje-link]').forEach(enlace => {
-      enlace.addEventListener('click', () => {
-        const marcador = Array.from(canvas.querySelectorAll('[data-mapa-marcador]'))
-          .find(elemento => elemento.dataset.viajeId === enlace.dataset.viajeLink);
-        marcador?.click();
+    // 3. Extraemos la asignación de eventos de la tabla a una función reutilizable
+    function enlazarBotonesTabla() {
+      document.querySelectorAll('[data-viaje-link]').forEach(enlace => {
+        if (enlace.dataset.inicializado) return; // Evita bindear múltiples veces el mismo botón
+
+        enlace.addEventListener('click', () => {
+          const marcador = Array.from(canvas.querySelectorAll('[data-mapa-marcador]'))
+              .find(elemento => elemento.dataset.viajeId === enlace.dataset.viajeLink);
+          marcador?.click();
+        });
+        enlace.dataset.inicializado = 'true';
       });
+    }
+
+    // 4. Escuchador mágico de HTMX: Se ejecuta cada vez que el fragmento de la tabla es reemplazado
+    document.body.addEventListener('htmx:load', function() {
+      enlazarBotonesTabla(); // Revivimos los botones de la nueva tabla
+
+      const seccionTabla = document.querySelector('[data-mapa-api-url]');
+      if (seccionTabla && seccionTabla.dataset.mapaApiUrl) {
+        const nuevaUrl = seccionTabla.dataset.mapaApiUrl;
+
+        // Si la URL cambió (cambiaste de página), actualizamos y forzamos un fetch instantáneo
+        if (url !== nuevaUrl) {
+          url = nuevaUrl;
+          actualizarViajes();
+        }
+      }
     });
 
     posicionarMarcadores([]);
     dibujarRutas([]);
-    actualizarViajes();
+    enlazarBotonesTabla(); // Bind inicial
+    actualizarViajes();    // Fetch inicial
   });
 })();
-
-
-
-
-
-
-
-

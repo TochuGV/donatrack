@@ -81,13 +81,21 @@ public class CamionController {
       cargarAtributosVaciosPorDefecto(model); // Método de soporte para limpiar el código
     }
 
-    // Monitoreo de viajes (sin paginación por ahora, según indicaste)
-    model.addAttribute("viajesUrl", "/api/mapa-viajes");
+    model.addAttribute("viajesUrl", "/api/mapa-viajes?page=0&size=1");
     try {
-      model.addAttribute("viajes", viajeService.findAll(true, null, null, null));
+      int sizeViajes = 1; // Cantidad de viajes por página
+      // Solicitamos solo los activos (true), sin filtros de ID (null, null, null) para la pág 0
+      var viajesPage = viajeService.findAll(true, null, null, null, 0, sizeViajes);
+
+      model.addAttribute("viajes", viajesPage.content());
+      model.addAttribute("currentViajesPage", 0);
+      model.addAttribute("totalViajesPages", viajesPage.totalPages());
+      model.addAttribute("viajesSize", sizeViajes);
     } catch (WebClientResponseException | WebClientRequestException e) {
       log.warn("No se pudieron cargar los viajes activos para el mapa del admin", e);
       model.addAttribute("viajes", List.of());
+      model.addAttribute("currentViajesPage", 0);
+      model.addAttribute("totalViajesPages", 1);
       model.addAttribute("errorMapa", "No se pudieron cargar los viajes activos para el mapa.");
     }
 
@@ -95,6 +103,22 @@ public class CamionController {
   }
 
   // 2. ENDPOINTS DE FRAGMENTOS PARA PAGINACIÓN ASÍNCRONA
+
+  @GetMapping({"/logistica/viajes/fragmento-viajes", "/admin/gestion-camiones/fragmento-viajes"})
+  public String paginarViajes(
+      @RequestParam(defaultValue = "0") Integer page,
+      @RequestParam(defaultValue = "1") Integer size,
+      Model model) {
+
+    var viajesPage = viajeService.findAll(true, null, null, null, page, size);
+
+    model.addAttribute("viajes", viajesPage.content());
+    model.addAttribute("currentViajesPage", page);
+    model.addAttribute("totalViajesPages", viajesPage.totalPages());
+    model.addAttribute("viajesSize", size);
+
+    return "admin/gestion-camiones :: tabla-viajes";
+  }
 
   @GetMapping({"/logistica/camiones/fragmento-camiones", "/admin/gestion-camiones/fragmento-camiones"})
   public String paginarCamiones(

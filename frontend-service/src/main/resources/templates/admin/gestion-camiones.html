@@ -378,19 +378,28 @@
         <p th:if="${errorMapa}" class="info-banner" role="alert" th:text="${errorMapa}">
           No se pudieron cargar los viajes activos.
         </p>
+
+        <!-- El mapa queda afuera del fragmento para que no se recargue al paginar la tabla -->
         <div th:replace="~{components/mapa-viajes :: mapaViajes(${viajes}, ${viajesUrl})}"></div>
 
-        <section class="card table-container" style="margin-top: var(--space-4);">
+        <!-- FRAGMENTO HTMX PARA LA TABLA DE VIAJES -->
+        <section class="card table-container"
+                 style="margin-top: var(--space-4);"
+                 th:fragment="tabla-viajes"
+                 th:attr="data-mapa-api-url=@{/api/mapa-viajes(page=${currentViajesPage != null ? currentViajesPage : 0}, size=${viajesSize != null ? viajesSize : 5})}">
+
           <div class="map-panel-header">
             <div>
               <h2>Detalle de Viajes Activos</h2>
               <p>Ubicación actual y última actualización recibida de cada camión.</p>
             </div>
           </div>
+
           <p th:if="${viajes.isEmpty()}" class="empty-state" role="status">
             No hay viajes activos para mostrar.
           </p>
-          <table class="data-table">
+
+          <table class="data-table" th:unless="${viajes.isEmpty()}">
             <thead>
             <tr>
               <th>Camión</th>
@@ -417,8 +426,35 @@
             </tr>
             </tbody>
           </table>
-        </section>
 
+          <!-- Controles de Paginación -->
+          <div class="pagination">
+            <span th:text="|Página ${currentViajesPage + 1} de ${totalViajesPages > 0 ? totalViajesPages : 1}|">Página 1 de 1</span>
+            <div class="pagination-controls">
+
+              <!-- Botón Anterior HTMX -->
+              <button th:if="${currentViajesPage > 0}"
+                      th:attr="data-hx-get=@{/admin/gestion-camiones/fragmento-viajes(page=${currentViajesPage - 1}, size=${viajesSize})}"
+                      data-hx-target="closest section"
+                      data-hx-swap="outerHTML"
+                      class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-primary);">
+                Anterior
+              </button>
+              <span th:unless="${currentViajesPage > 0}" class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-secondary); opacity: 0.5; cursor: not-allowed;">Anterior</span>
+
+              <!-- Botón Siguiente HTMX -->
+              <button th:if="${currentViajesPage + 1 < totalViajesPages}"
+                      th:attr="data-hx-get=@{/admin/gestion-camiones/fragmento-viajes(page=${currentViajesPage + 1}, size=${viajesSize})}"
+                      data-hx-target="closest section"
+                      data-hx-swap="outerHTML"
+                      class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-primary);">
+                Siguiente
+              </button>
+              <span th:unless="${currentViajesPage + 1 < totalViajesPages}" class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-secondary); opacity: 0.5; cursor: not-allowed;">Siguiente</span>
+
+            </div>
+          </div>
+        </section>
       </div>
 
     </div>
