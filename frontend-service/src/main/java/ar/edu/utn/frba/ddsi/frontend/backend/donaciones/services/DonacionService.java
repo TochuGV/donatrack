@@ -51,10 +51,7 @@ public class DonacionService{
     return webApiCallerService.get(builder.toUriString(), MetricasDonacionesResponse.class);
   }
 
-  public List<DonacionResponse> findAllById(List<Long> ids) {
-    String url = UriComponentsBuilder.fromUriString(backendUrl).queryParam("ids", ids).toUriString();
-    return webApiCallerService.getList(url, DonacionResponse.class);
-  }
+
 
   public void delete(Long id) {
     webApiCallerService.delete(backendUrl + "/" + id);

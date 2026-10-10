@@ -7,9 +7,12 @@ import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.MetricasFlotaD
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.MetricasRutasResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaViewDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.MetricasCamionesResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.SolicitudRutaDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.CamionService;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.RutaService;
+import ar.edu.utn.frba.ddsi.frontend.admin.mappers.CamionViewMapper;
 import ar.edu.utn.frba.ddsi.frontend.admin.mappers.RutaViewMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -37,13 +40,17 @@ public class CamionController {
   private final CamionService camionService;
   private final RutaService rutaService;
   private final RutaViewMapper rutaViewMapper;
+  private final CamionViewMapper camionViewMapper;
 
   @GetMapping({"/logistica/camiones", "/admin/gestion-camiones"})
   public String dashboardLogistica(Model model) {
     try {
+      List<CamionResponse> camionesEntities = camionService.findAll();
       List<RutaResponse> rutasEntities = rutaService.findAll();
-      List<CamionDTO> camiones = camionService.listarCamionesConRutas(rutasEntities);
-      MetricasFlotaDTO metricasFlota = camionService.obtenerMetricasFlota();
+      MetricasCamionesResponse metricasFlotaResponse = camionService.obtenerMetricas();
+
+      List<CamionDTO> camiones = camionViewMapper.toViewList(camionesEntities, rutasEntities);
+      MetricasFlotaDTO metricasFlota = camionViewMapper.toMetricasFlotaDTO(metricasFlotaResponse);
 
       List<RutaViewDTO> rutas = rutaViewMapper.toViewList(rutasEntities);
       List<SolicitudRutaDTO> solicitudes = rutaViewMapper.toSolicitudViewList(rutaService.findAllRequestPendientes());
@@ -79,7 +86,7 @@ public class CamionController {
       return "redirect:/admin/gestion-camiones#tab-camiones";
     }
     try {
-      camionService.registrarCamion(form);
+      camionService.create(camionViewMapper.toRequest(form));
       redirectAttributes.addFlashAttribute("mensajeExito", "Camión patente " + form.patente() + " registrado exitosamente en la flota.");
     } catch (Exception e) {
       log.error("Error al registrar camión con patente: {}", form.patente(), e);
@@ -111,7 +118,7 @@ public class CamionController {
       return "redirect:/admin/gestion-camiones#tab-camiones";
     }
     try {
-      camionService.actualizarCamion(id, form);
+      camionService.update(id, camionViewMapper.toUpdateRequest(form));
       redirectAttributes.addFlashAttribute("mensajeExito", "Datos del vehículo actualizados exitosamente.");
     } catch (Exception e) {
       log.error("Error al actualizar camión ID: {}", id, e);
@@ -159,8 +166,8 @@ public class CamionController {
         if (err != null && err.message() != null && !err.message().isBlank()) {
           return err.message();
         }
-      } catch (Exception ignored) {
-        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ignored.getMessage());
+      } catch (Exception ex) {
+        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ex.getMessage());
       }
       if (wcre.getStatusCode().value() == 409) {
         return "Ya existe un vehículo registrado con esos datos.";

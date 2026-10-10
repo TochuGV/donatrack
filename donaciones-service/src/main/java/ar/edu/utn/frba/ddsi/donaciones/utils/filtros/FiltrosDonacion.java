@@ -25,11 +25,4 @@ public class FiltrosDonacion {
   private LocalDate desde;
   private LocalDate hasta;
   private String texto;
-
-  public FiltrosDonacion(Long idDonanteHumano, Long idDonanteJuridico,
-                         EstadoDonacion estadoDonacion, Long idCategoria,
-                         Long idSubcategoria, Long idNecesidad, Long idEntidad,
-                         LocalDate desde, LocalDate hasta) {
-    this(idDonanteHumano, idDonanteJuridico, estadoDonacion, idCategoria, idSubcategoria, idNecesidad, idEntidad, desde, hasta, null);
-  }
 }

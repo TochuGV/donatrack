@@ -206,8 +206,8 @@ public class HistorialDonacionesController {
         if (err != null && err.message() != null && !err.message().isBlank()) {
           return err.message();
         }
-      } catch (Exception ignored) {
-        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ignored.getMessage());
+      } catch (Exception ex) {
+        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ex.getMessage());
       }
       if (wcre.getStatusCode().value() == 400) {
         return "La transición de estado solicitada no es válida para el estado actual de la donación.";

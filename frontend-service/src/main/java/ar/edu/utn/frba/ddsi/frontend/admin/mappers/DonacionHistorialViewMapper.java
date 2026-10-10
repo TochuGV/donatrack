@@ -34,7 +34,7 @@ public class DonacionHistorialViewMapper {
     String estadoRaw = response.estadoDonacion() != null ? response.estadoDonacion() : "DESCONOCIDO";
 
     EstadoDonacionVista vista = EstadoDonacionVista.desdeString(estadoRaw);
-    String estadoLabel = vista != null ? vista.getLabel() : (estadoRaw != null ? estadoRaw : "Desconocido");
+    String estadoLabel = vista != null ? vista.getLabel() : estadoRaw;
     String estadoBadgeClass = vista != null ? vista.getBadgeClass() : "badge-info";
     boolean puedeEditar = vista != null && vista.isEditable();
 

@@ -110,7 +110,7 @@ public class AsignacionController {
 
   private String extraerMensajeError(WebClientResponseException ex) {
     String body = ex.getResponseBodyAsString();
-    if (body != null && !body.isBlank()) {
+    if (!body.isBlank()) {
       Matcher mMessage = PATTERN_MESSAGE.matcher(body);
       if (mMessage.find()) {
         return mMessage.group(1);

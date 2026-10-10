@@ -14,7 +14,4 @@ public record DonacionCambioEstadoForm(
 
     String returnUrl
 ) {
-  public DonacionCambioEstadoForm(Long donacionId, String nuevoEstado, String motivo) {
-    this(donacionId, nuevoEstado, motivo, null);
-  }
 }

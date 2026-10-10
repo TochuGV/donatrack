@@ -146,9 +146,21 @@ document.addEventListener('DOMContentLoaded', () => {
     if (desdeVal) url += 'desde=' + encodeURIComponent(desdeVal) + '&';
     if (hastaVal) url += 'hasta=' + encodeURIComponent(hastaVal);
 
+    function resetearKpis() {
+      actualizarKpi('kpi-total', '-');
+      actualizarKpi('kpi-entregadas', '-');
+      actualizarKpi('kpi-deposito', '-');
+      actualizarKpi('kpi-vencidas', '-');
+      actualizarKpi('kpi-porcentaje', '-');
+    }
+
     try {
       const response = await fetch(url);
-      if (!response.ok) throw new Error('Network response was not ok');
+      if (!response.ok) {
+        console.error('Error fetching metrics. Status:', response.status);
+        resetearKpis();
+        return;
+      }
       const metricas = await response.json();
 
       actualizarKpi('kpi-total', metricas.totalPeriodo);
@@ -159,11 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
       actualizarKpi('kpi-porcentaje', porcentaje);
     } catch (error) {
       console.error('Error fetching metrics:', error);
-      actualizarKpi('kpi-total', '-');
-      actualizarKpi('kpi-entregadas', '-');
-      actualizarKpi('kpi-deposito', '-');
-      actualizarKpi('kpi-vencidas', '-');
-      actualizarKpi('kpi-porcentaje', '-');
+      resetearKpis();
     }
   }
 
@@ -224,7 +232,11 @@ document.addEventListener('DOMContentLoaded', () => {
         signal: abortController.signal
       });
 
-      if (!resp.ok) throw new Error('Error al filtrar: ' + resp.status);
+      if (!resp.ok) {
+        console.warn('Fallback a recarga tradicional tras error HTTP status:', resp.status);
+        window.location.href = url;
+        return;
+      }
 
       const htmlFragment = await resp.text();
       const currentContainer = document.getElementById('workspace-table-container');

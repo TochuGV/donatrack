@@ -33,20 +33,8 @@ public class RutaService {
     return webApiCallerService.get(backendUrl + "/" + id, RutaResponse.class);
   }
 
-  public RutaResponse findByCamionId(String id) {
-    String url = UriComponentsBuilder.fromUriString(backendUrl)
-        .queryParam("camionId", id)
-        .toUriString();
-    return webApiCallerService.get(url, RutaResponse.class);
-  }
-
   public RutaResponse update(String id, CambioEstadoRutaRequest request) {
     return webApiCallerService.patch(backendUrl + "/" + id, request, RutaResponse.class);
-  }
-
-  public List<RequestIdRutaResponse> findAllRequest() {
-    List<RequestIdRutaResponse> list = webApiCallerService.getList(backendUrl + "/requests", RequestIdRutaResponse.class);
-    return list != null ? list : Collections.emptyList();
   }
 
   public List<RequestIdRutaResponse> findAllRequestPendientes() {
