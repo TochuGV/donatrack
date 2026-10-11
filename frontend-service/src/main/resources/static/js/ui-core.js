@@ -1,16 +1,16 @@
 /**
- * UI Core - Componentes y comportamientos globales y accesibles (WAI-ARIA).
+ * UI Core - Componentes y comportamientos globales y accesibles
  * Agrupa la gestión agnóstica de:
- *  1. Tabs / Pestañas accesibles (WAI-ARIA Tabs pattern con navegación por teclado).
- *  2. Modales accesibles (Diálogos, apertura, cierre, focus trap y restauración de foco).
- *  3. Toasts y Notificaciones flotantes con auto-cierre accesible.
+ *  Tabs / Pestañas accesibles.
+ *  Modals accesibles.
+ *  Toasts y Notificaciones flotantes.
  */
 
 (function () {
   'use strict';
 
   // =========================================================================
-  // 1. TABS ACCESIBLES (WAI-ARIA Tabs Design Pattern)
+  // TABS
   // =========================================================================
   function inicializarTabs() {
     const tablists = document.querySelectorAll('.tab-nav[role="tablist"]');
@@ -101,7 +101,7 @@
   }
 
   // =========================================================================
-  // 2. MODALES ACCESIBLES (WAI-ARIA Dialog Modal Pattern)
+  // MODALS
   // =========================================================================
   let triggerModalActivo = null;
 
@@ -141,11 +141,11 @@
   }
 
   function obtenerModalActivo() {
-    // 1. Modal activo explícito
+    // Modal activo
     const activoPorClase = document.querySelector('.modal.is-active:not(.is-closed)');
     if (activoPorClase) return activoPorClase;
 
-    // 2. Modal por hash en URL si no fue cerrado
+    // Modal por hash en URL si no fue cerrado
     if (window.location.hash) {
       try {
         const targetEl = document.querySelector(window.location.hash);
@@ -198,7 +198,7 @@
       });
     });
 
-    // Cierre al cliquear en el fondo oscuro (backdrop)
+    // Cierre al cliquear en el fondo
     document.querySelectorAll('.modal').forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) {
@@ -207,7 +207,7 @@
       });
     });
 
-    // Manejo global de Escape y trampa de foco dentro del modal
+    // Manejo global de Esc
     document.addEventListener('keydown', (e) => {
       const modal = obtenerModalActivo();
       if (!modal) return;
@@ -243,15 +243,15 @@
   }
 
   // =========================================================================
-  // 3. AUTO-CIERRE TEMPORAL DE NOTIFICACIONES TOAST
+  // CIERRE DE NOTIFICACIONES TOAST
   // =========================================================================
   function inicializarToasts() {
     document.querySelectorAll('.toast-container .alert-feedback').forEach(toast => {
       const timer = setTimeout(() => {
         desvanecerToast(toast);
-      }, 6000);
+      }, 5000);
 
-      const btnCerrar = toast.querySelector('.toast-close, .alert-close, [data-dismiss="toast"]');
+      const btnCerrar = toast.querySelector('.toast-close, .alert-close, .alert-dismiss-btn, [data-dismiss="toast"]');
       if (btnCerrar) {
         btnCerrar.addEventListener('click', (e) => {
           e.preventDefault();

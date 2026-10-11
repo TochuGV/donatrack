@@ -223,7 +223,10 @@
       if (itemCargando) itemCargando.style.display = 'flex';
 
       fetch(`/admin/asignaciones/donaciones/${idDonacion}/candidatos`)
-        .then(res => res.json())
+        .then(res => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
         .then(candidatos => {
           if (itemCargando) itemCargando.style.display = 'none';
 
@@ -345,6 +348,9 @@
           if (itemSinCompatibles) {
             if (textoSubcatVacia) textoSubcatVacia.textContent = 'error de conexión al consultar candidatos';
             itemSinCompatibles.style.display = 'flex';
+          }
+          if (window.DonaTrackUI && typeof window.DonaTrackUI.Toast?.show === 'function') {
+            window.DonaTrackUI.Toast.show('No se pudieron obtener las entidades candidatas desde el servicio backend.', 'error');
           }
         });
     }

@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.MetricasDonacionesResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +44,7 @@ public class DonacionService{
     if (filtros.idEntidad() != null) builder.queryParam("idEntidad", filtros.idEntidad());
     if (filtros.desde() != null) builder.queryParam("desde", filtros.desde()); 
     if (filtros.hasta() != null) builder.queryParam("hasta", filtros.hasta());
+    if (filtros.texto() != null && !filtros.texto().isBlank()) builder.queryParam("texto", filtros.texto().trim());
 
     String urlFinal = builder.toUriString();
     //return webApiCallerService.getList(urlFinal, DonacionResponse.class);
@@ -62,10 +64,18 @@ public class DonacionService{
     return donaciones;
   }
 
+  public MetricasDonacionesResponse obtenerMetricas(java.time.LocalDate desde, java.time.LocalDate hasta) {
+    UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(backendUrl + "/metricas");
+    if (desde != null) builder.queryParam("desde", desde);
+    if (hasta != null) builder.queryParam("hasta", hasta);
+    return webApiCallerService.get(builder.toUriString(), MetricasDonacionesResponse.class);
+  }
+
   public List<DonacionResponse> findAllById(List<Long> ids) {
     String url = UriComponentsBuilder.fromUriString(backendUrl).queryParam("ids", ids).toUriString();
     return webApiCallerService.getList(url, DonacionResponse.class);
   }
+
 
   public void delete(Long id) {
     webApiCallerService.delete(backendUrl + "/" + id);

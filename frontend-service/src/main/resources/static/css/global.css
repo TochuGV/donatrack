@@ -39,6 +39,9 @@
   --radius-lg: 16px;
   --radius-xl: 24px;
   --shadow-glow: 0 0 20px rgba(82, 155, 218, 0.15);
+
+  /* Controles estándar */
+  --control-h: 42px;
 }
 
 :focus-visible {

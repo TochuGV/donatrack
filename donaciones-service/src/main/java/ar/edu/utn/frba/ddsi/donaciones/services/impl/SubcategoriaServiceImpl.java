@@ -1,10 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CategoriaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.SubcategoriaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.CategorizacionMapper;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.SubcategoriaService;
@@ -29,6 +27,11 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
   @Override
   public List<SubcategoriaResponse> getAllByCategoriaId(Long categoriaId){
     return this.repository.findByCategoriaId(categoriaId).stream().map(this.mapper::toSubcategoriaResponse).toList();
+  }
+
+  @Override
+  public List<SubcategoriaResponse> getAll() {
+    return this.repository.findAll().stream().map(this.mapper::toSubcategoriaResponse).toList();
   }
 
   private Subcategoria obtenerPorId(Long id){

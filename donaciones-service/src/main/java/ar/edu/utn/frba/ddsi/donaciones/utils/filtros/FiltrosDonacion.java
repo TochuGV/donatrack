@@ -1,18 +1,19 @@
 package ar.edu.utn.frba.ddsi.donaciones.utils.filtros;
 
-
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 
 import java.time.LocalDate;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-//@NoArgsConstructor
-//sugerencia, agregar NoArgsConstructor e ir agregando los campos a mano
 @Setter
 @Getter
+@Builder
 @NoArgsConstructor
+@AllArgsConstructor
 public class FiltrosDonacion {
   private Long idDonanteHumano;
   private Long idDonanteJuridico;
@@ -23,19 +24,5 @@ public class FiltrosDonacion {
   private Long idEntidad;
   private LocalDate desde;
   private LocalDate hasta;
-
-  public FiltrosDonacion(Long idDonanteHumano, Long idDonanteJuridico,
-                         EstadoDonacion estadoDonacion, Long idCategoria,
-                         Long idSubcategoria, Long idNecesidad, Long idEntidad,
-                         LocalDate desde, LocalDate hasta) {
-    this.idDonanteHumano = idDonanteHumano;
-    this.idDonanteJuridico = idDonanteJuridico;
-    this.estadoDonacion = estadoDonacion;
-    this.idCategoria = idCategoria;
-    this.idSubcategoria = idSubcategoria;
-    this.idNecesidad = idNecesidad;
-    this.idEntidad = idEntidad;
-    this.desde = desde;
-    this.hasta = hasta;
-  }
+  private String texto;
 }

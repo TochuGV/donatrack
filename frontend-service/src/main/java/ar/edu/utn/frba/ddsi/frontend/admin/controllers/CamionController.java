@@ -1,79 +1,78 @@
-package ar.edu.utn.frba.ddsi.frontend.admin;
+package ar.edu.utn.frba.ddsi.frontend.admin.controllers;
 
 import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.frontend.admin.mappers.CamionViewMapper;
+import ar.edu.utn.frba.ddsi.frontend.admin.mappers.RutaViewMapper;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionAltaForm;
-import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionEdicionForm;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.MetricasFlotaDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.MetricasRutasResponse;
-import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaResponse;
-import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaViewDTO;
-import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.SolicitudRutaDTO;
-import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.viaje.ViajeResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.MetricasCamionesResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.CamionService;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.RutaService;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.ViajeService;
+import ar.edu.utn.frba.ddsi.frontend.admin.mappers.CamionViewMapper;
+import ar.edu.utn.frba.ddsi.frontend.admin.mappers.RutaViewMapper;
 import jakarta.validation.Valid;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.Locale;
 
 @Slf4j
 @Controller
-@RequestMapping
 @RequiredArgsConstructor
 public class CamionController {
 
   private final CamionService camionService;
   private final RutaService rutaService;
   private final ViajeService viajeService;
+  private final RutaViewMapper rutaViewMapper;
+  private final CamionViewMapper camionViewMapper;
 
   // 1. CARGA INICIAL COMPLETA (Dashboard)
   @GetMapping({"/logistica/camiones", "/admin/gestion-camiones"})
   public String dashboardLogistica(Model model) {
     try {
-      // Cargar métricas globales
-      model.addAttribute("metricasFlota", camionService.obtenerMetricasFlota());
-      model.addAttribute("metricasRutas", rutaService.obtenerMetricasRutas());
 
-      // Cargar Página 0 de Camiones
       int sizeCamiones = 1;
       var camionesPage = camionService.findAll(0, sizeCamiones);
-      model.addAttribute("camiones", camionService.mapearCamiones(camionesPage.content()));
+      model.addAttribute("camiones", this.camionViewMapper.toViewList(camionesPage.content())); //TODO CAMBIAR
       model.addAttribute("currentCamionesPage", 0);
-      model.addAttribute("totalCamionesPages", camionesPage.totalPages());
+      model.addAttribute("totalCamionesPages",camionesPage.totalPages());
       model.addAttribute("camionesSize", sizeCamiones);
 
       // Cargar Página 0 de Rutas
       int sizeRutas = 1;
       var rutasPage = rutaService.findAll(0, sizeRutas);
-      model.addAttribute("rutas", rutaService.listarRutasView(rutasPage.content()));
+      model.addAttribute("rutas", rutaViewMapper.toViewList(rutasPage.content())); //TODO CAMBIAR MAPPER
       model.addAttribute("currentRutasPage", 0);
       model.addAttribute("totalRutasPages", rutasPage.totalPages());
       model.addAttribute("rutasSize", sizeRutas);
 
-      // Cargar Página 0 de Solicitudes Pendientes
       int sizeSolicitudes = 1;
       var solicitudesPage = rutaService.findAllRequestPendientes(0, sizeSolicitudes);
-      model.addAttribute("solicitudes", rutaService.listarSolicitudesPendientesView(solicitudesPage.content()));
+      model.addAttribute("solicitudes", rutaViewMapper.toSolicitudViewList(solicitudesPage.content()));
       model.addAttribute("currentSolicitudesPage", 0);
       model.addAttribute("totalSolicitudesPages", solicitudesPage.totalPages());
       model.addAttribute("solicitudesSize", sizeSolicitudes);
+
 
     } catch (Exception e) {
       log.error("Error al obtener la información de logística", e);
@@ -126,7 +125,7 @@ public class CamionController {
       @RequestParam(defaultValue = "1") Integer size,
       Model model) {
     var camionesPage = camionService.findAll(page, size);
-    model.addAttribute("camiones", camionService.mapearCamiones(camionesPage.content()));
+    model.addAttribute("camiones", (this.camionViewMapper.toViewList(camionesPage.content()))); //FIXME CAMBIAR CON VIEW
     model.addAttribute("currentCamionesPage", page);
     model.addAttribute("totalCamionesPages", camionesPage.totalPages());
     model.addAttribute("camionesSize", size);
@@ -141,7 +140,7 @@ public class CamionController {
       @RequestParam(defaultValue = "1") Integer size,
       Model model) {
     var rutasPage = rutaService.findAll(page, size);
-    model.addAttribute("rutas", rutaService.listarRutasView(rutasPage.content()));
+    model.addAttribute("rutas", rutaViewMapper.toViewList(rutasPage.content())); //FIXME CAMBIAR CON VIEW
     model.addAttribute("currentRutasPage", page);
     model.addAttribute("totalRutasPages", rutasPage.totalPages());
     model.addAttribute("rutasSize", size);
@@ -155,7 +154,7 @@ public class CamionController {
       @RequestParam(defaultValue = "1") Integer size,
       Model model) {
     var solicitudesPage = rutaService.findAllRequestPendientes(page, size);
-    model.addAttribute("solicitudes", rutaService.listarSolicitudesPendientesView(solicitudesPage.content()));
+    model.addAttribute("solicitudes", rutaViewMapper.toSolicitudViewList(solicitudesPage.content())); //FIXME CAMBIAR CON VIEW
     model.addAttribute("currentSolicitudesPage", page);
     model.addAttribute("totalSolicitudesPages", solicitudesPage.totalPages());
     model.addAttribute("solicitudesSize", size);
@@ -168,6 +167,9 @@ public class CamionController {
                             BindingResult bindingResult,
                             RedirectAttributes redirectAttributes) {
     if (bindingResult.hasErrors()) {
+      if (bindingResult.hasFieldErrors("patente")) {
+        redirectAttributes.addFlashAttribute("errorPatente", bindingResult.getFieldError("patente").getDefaultMessage());
+      }
       String primerError = bindingResult.getAllErrors().get(0).getDefaultMessage();
       redirectAttributes.addFlashAttribute("mensajeError", "Datos del camión inválidos: " + primerError);
       redirectAttributes.addFlashAttribute("reabrirModalCamion", true);
@@ -175,15 +177,20 @@ public class CamionController {
       return "redirect:/admin/gestion-camiones#tab-camiones";
     }
     try {
-      camionService.registrarCamion(form);
+      camionService.create(camionViewMapper.toRequest(form));
       redirectAttributes.addFlashAttribute("mensajeExito", "Camión patente " + form.patente() + " registrado exitosamente en la flota.");
     } catch (Exception e) {
       log.error("Error al registrar camión con patente: {}", form.patente(), e);
       String mensaje = extraerMensajeError(e);
-      if (mensaje != null && mensaje.toLowerCase().contains("patente") && mensaje.toLowerCase().contains("existe")) {
-        redirectAttributes.addFlashAttribute("errorPatente", mensaje);
+      if (mensaje != null) {
+        String lower = mensaje.toLowerCase(Locale.ROOT);
+        if (lower.contains("patente") && lower.contains("existe")) {
+          redirectAttributes.addFlashAttribute("errorPatente", mensaje);
+        } else {
+          redirectAttributes.addFlashAttribute("mensajeError", "Error al registrar el camión: " + mensaje);
+        }
       } else {
-        redirectAttributes.addFlashAttribute("mensajeError", "Error al registrar el camión: " + mensaje);
+        redirectAttributes.addFlashAttribute("mensajeError", "Error al registrar el camión.");
       }
       redirectAttributes.addFlashAttribute("reabrirModalCamion", true);
       redirectAttributes.addFlashAttribute("camionFormPrevio", form);
@@ -205,12 +212,12 @@ public class CamionController {
                              BindingResult bindingResult,
                              RedirectAttributes redirectAttributes) {
     if (bindingResult.hasErrors()) {
-      String primerError = bindingResult.getAllErrors().get(0).getDefaultMessage();
+      String primerError = bindingResult.getAllErrors().getFirst().getDefaultMessage();
       redirectAttributes.addFlashAttribute("mensajeError", "Datos de actualización inválidos: " + primerError);
       return "redirect:/admin/gestion-camiones#tab-camiones";
     }
     try {
-      camionService.actualizarCamion(id, form);
+      camionService.update(id, camionViewMapper.toUpdateRequest(form));
       redirectAttributes.addFlashAttribute("mensajeExito", "Datos del vehículo actualizados exitosamente.");
     } catch (Exception e) {
       log.error("Error al actualizar camión ID: {}", id, e);
@@ -258,7 +265,8 @@ public class CamionController {
         if (err != null && err.message() != null && !err.message().isBlank()) {
           return err.message();
         }
-      } catch (Exception ignored) {
+      } catch (Exception ex) {
+        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ex.getMessage());
       }
       if (wcre.getStatusCode().value() == 409) {
         return "Ya existe un vehículo registrado con esos datos.";

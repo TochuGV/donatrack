@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DonaTrack - Asignaciones</title>
-  <link rel="stylesheet" th:href="@{/css/reset.css}" href="../../assets/css/reset.css">
-  <link rel="stylesheet" th:href="@{/css/global.css}" href="../../assets/css/global.css">
-  <link rel="stylesheet" th:href="@{/css/layout.css}" href="../../assets/css/layout.css">
-  <link rel="stylesheet" th:href="@{/css/components.css}" href="../../assets/css/components.css">
-  <link rel="stylesheet" th:href="@{/css/dashboard.css}" href="../../assets/css/dashboard.css">
-  <link rel="stylesheet" th:href="@{/css/asignaciones.css}" href="../../assets/css/asignaciones.css">
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/asignaciones.css}">
   <style>
     /* Ilumina la pestaña activa en el menú de navegación */
     .nav-links a[href*="asignaciones"] {
@@ -54,30 +54,30 @@
              ========================================== -->
         <section class="view-section" id="vista-listado">
 
-          <!-- Métricas del Depósito (Rejilla Responsiva y Accesible) -->
-          <div class="asignaciones-metrics-grid" role="region" aria-label="Resumen de donaciones en depósito">
-            <div class="metric-card metric-card-clickable is-active" data-filtro="todos" role="button" tabindex="0" aria-pressed="true" aria-label="Ver todas las donaciones en depósito">
-              <span class="metric-label">En Depósito (Todas)</span>
-              <p class="metric-value metric-value-sm"
-                 th:text="${donacionesPendientes != null ? donacionesPendientes.size() : 0}">0</p>
-              <p style="color: var(--text-secondary); font-size: 0.85rem;">Donaciones registradas pendientes de destino</p>
+          <!-- Métricas del Depósito -->
+          <div class="kpi-strip" role="region" aria-label="Resumen de donaciones en depósito">
+            <div class="kpi-item metric-card-clickable is-active" data-filtro="todos" role="button" tabindex="0" aria-pressed="true" aria-label="Ver todas las donaciones en depósito">
+              <span class="kpi-label">En Depósito (Todas)</span>
+              <span class="kpi-value"
+                    th:text="${donacionesPendientes != null ? donacionesPendientes.size() : 0}">0</span>
+              <span class="kpi-desc">Donaciones registradas pendientes de destino</span>
             </div>
-            <div class="metric-card metric-card-clickable" data-filtro="con-algoritmo" role="button" tabindex="0" aria-pressed="false" aria-label="Ver donaciones con recomendaciones del algoritmo">
-              <span class="metric-label">Con Recomendaciones del Algoritmo</span>
-              <p class="metric-value metric-value-sm" style="color: var(--color-success);"
-                 th:text="${candidatosIds != null ? candidatosIds.size() : 0}">0</p>
-              <p style="color: var(--text-secondary); font-size: 0.85rem;">Listas para asignación sugerida</p>
+            <div class="kpi-item metric-card-clickable" data-filtro="con-algoritmo" role="button" tabindex="0" aria-pressed="false" aria-label="Ver donaciones con recomendaciones del algoritmo">
+              <span class="kpi-label">Con Recomendaciones</span>
+              <span class="kpi-value" style="color: var(--color-success);"
+                    th:text="${candidatosIds != null ? candidatosIds.size() : 0}">0</span>
+              <span class="kpi-desc">Listas para asignación sugerida</span>
             </div>
-            <div class="metric-card metric-card-clickable" data-filtro="sin-algoritmo" role="button" tabindex="0" aria-pressed="false" aria-label="Ver donaciones pendientes de asignación manual">
-              <span class="metric-label">Para Asignación Manual</span>
-              <p class="metric-value metric-value-sm" style="color: var(--color-warning);"
-                 th:text="${donacionesPendientes != null and candidatosIds != null ? (donacionesPendientes.size() - candidatosIds.size() > 0 ? donacionesPendientes.size() - candidatosIds.size() : 0) : 0}">0</p>
-              <p style="color: var(--text-secondary); font-size: 0.85rem;">Sin sugerencias automáticas</p>
+            <div class="kpi-item metric-card-clickable" data-filtro="sin-algoritmo" role="button" tabindex="0" aria-pressed="false" aria-label="Ver donaciones pendientes de asignación manual">
+              <span class="kpi-label">Para Asignación Manual</span>
+              <span class="kpi-value" style="color: var(--color-warning);"
+                    th:text="${donacionesPendientes != null and candidatosIds != null ? (donacionesPendientes.size() - candidatosIds.size() > 0 ? donacionesPendientes.size() - candidatosIds.size() : 0) : 0}">0</span>
+              <span class="kpi-desc">Sin sugerencias automáticas</span>
             </div>
           </div>
 
-          <!-- Barra de Herramientas Simplificada: Pestañas de Estado + Buscador Limpio -->
-          <div class="card asignaciones-toolbar">
+          <!-- Barra de Herramientas -->
+          <div class="asignaciones-toolbar filter-toolbar">
             <!-- Pestañas Segmentadas (WCAG 2.1 AA Tablist) -->
             <div class="filter-tabs" role="tablist" aria-label="Filtrar donaciones por estado">
               <button type="button" role="tab" class="filter-tab is-active" data-filtro="todos" aria-selected="true" id="tab-todos" aria-controls="tabla-donaciones-deposito">
@@ -97,7 +97,7 @@
               </button>
             </div>
 
-            <!-- Buscador Unificado (sin sombras extrañas ni recuadros oscuros superpuestos) -->
+            <!-- Buscador -->
             <div class="search-input-wrapper">
               <label for="buscar-donacion-deposito" class="sr-only">Buscar donaciones en depósito</label>
               <div class="input-icon-group">
@@ -112,8 +112,9 @@
           </div>
 
           <!-- Tabla de Donaciones en Depósito -->
-          <div class="card table-container" role="region" aria-label="Tabla de donaciones en depósito" tabindex="0">
-            <table class="data-table" id="tabla-donaciones-deposito">
+          <div class="data-workspace table-container" role="region" aria-label="Tabla de donaciones en depósito" tabindex="0">
+            <div class="table-responsive">
+              <table class="data-table" id="tabla-donaciones-deposito">
               <thead>
                 <tr>
                   <th scope="col">Donación</th>
@@ -143,7 +144,7 @@
                           th:unless="${candidatosIds != null and candidatosIds.contains(donacion.id)}">Sin recomendaciones automáticas</span>
                   </td>
                   <td>
-                    <!-- Botón uniforme de asignación con touch target accesible -->
+                    <!-- Botón de asignación -->
                     <button type="button" class="btn btn-primary btn-accion-asignar"
                             style="min-height: 38px; font-size: 0.85rem;"
                             th:data-id="${donacion.id}"
@@ -189,6 +190,7 @@
                 </tr>
               </tbody>
             </table>
+          </div>
 
             <!-- Controles de Paginación Estándar Accesibles -->
             <nav class="pagination" aria-label="Paginación de donaciones">
@@ -213,7 +215,6 @@
 
         <!-- ==========================================
              PANTALLA COMPLETA DE ASIGNACIÓN
-             (Espaciosa, Simple, Sin porcentajes abstractos)
              ========================================== -->
         <section class="view-section" id="vista-asignar">
 
@@ -252,14 +253,14 @@
           <!-- Layout a Dos Columnas -->
           <div class="asignacion-layout-grid">
 
-            <!-- Columna Izquierda: Sugerencias del Algoritmo (Jerarquía simple #1, #2 sin porcentajes) -->
+            <!-- Sugerencias del Algoritmo -->
             <div class="algorithm-column">
               <div class="column-header">
                 <h2>Recomendaciones del Algoritmo</h2>
                 <span class="column-header-tag" id="tag-algoritmo-estado">Ordenadas por prioridad</span>
               </div>
 
-              <!-- Contenedor Dinámico de Sugerencias del Algoritmo -->
+              <!-- Contenedor de Sugerencias del Algoritmo -->
               <div class="suggestion-list" id="contenedor-sugerencias">
                 <!-- Se puebla dinámicamente desde JavaScript con los datos de candidatosDelDia -->
               </div>
@@ -283,7 +284,7 @@
               </div>
             </div>
 
-            <!-- Columna Derecha: Búsqueda y Selección Manual de Entidades -->
+            <!-- Búsqueda y Selección de Entidades -->
             <div class="manual-column">
               <div class="manual-search-panel">
                 <div class="column-header">
@@ -340,7 +341,7 @@
     </div>
   </main>
 
-  <!-- Modal Ligero de Confirmación Final -->
+  <!-- Modal de Confirmación -->
   <div class="modal" id="modal-confirmacion" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-confirmacion">
     <div class="modal-card" style="width: min(520px, 94%);">
       <button type="button" class="modal-close" id="btn-cerrar-modal" aria-label="Cerrar modal de confirmación">
@@ -374,10 +375,10 @@
     </div>
   </div>
 
-  <!-- Footer institucional con Thymeleaf -->
+  <!-- Footer -->
   <footer th:replace="~{layout/footer :: footer}"></footer>
 
-  <!-- Almacén de candidatos del algoritmo procesado limpiamente por Thymeleaf -->
+  <!-- Candidatos del algoritmo -->
   <div id="almacen-candidatos-algoritmo" style="display: none;" aria-hidden="true">
     <div th:each="candidatoDonacion : ${candidatosDelDia}"
          class="item-donacion-candidata"

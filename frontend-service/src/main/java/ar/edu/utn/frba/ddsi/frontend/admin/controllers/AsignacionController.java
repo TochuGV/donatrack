@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.frontend.common.controllers;
+package ar.edu.utn.frba.ddsi.frontend.admin.controllers;
 
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.CandidatoEntidadResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.CandidatosAsignacionResponse;
@@ -6,8 +6,7 @@ import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionRes
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.AsignacionService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.DonacionService;
-import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.EntidadBeneficiariaService;
-import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.NecesidadService;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +37,10 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 public class AsignacionController {
   private static final Logger LOGGER = LoggerFactory.getLogger(AsignacionController.class);
 
+  private static final Pattern PATTERN_MESSAGE = Pattern.compile("\"message\"\\s*:\\s*\"([^\"]+)\"");
+  private static final Pattern PATTERN_MENSAJE = Pattern.compile("\"mensaje\"\\s*:\\s*\"([^\"]+)\"");
+  private static final Pattern PATTERN_ERROR   = Pattern.compile("\"error\"\\s*:\\s*\"([^\"]+)\"");
+
   private final AsignacionService asignacionService;
   private final DonacionService donacionService;
 
@@ -45,7 +48,7 @@ public class AsignacionController {
   public String mostrarAsignaciones(Model model) {
     var rankingsDelDia = intentar(asignacionService::obtenerRankingsDelDia);
     var donacionesEnDeposito = intentar(() -> donacionService.findAllFiltered(
-        new FiltrosDonacionDTO(null, null, "EN_DEPOSITO", null, null, null, null, null, null)));
+        FiltrosDonacionDTO.soloEstado("EN_DEPOSITO")));
 
     List<CandidatosAsignacionResponse> candidatosList = rankingsDelDia.orElse(List.of());
     boolean rankingsDisponibles = !candidatosList.isEmpty();
@@ -78,7 +81,7 @@ public class AsignacionController {
       return ResponseEntity.ok(candidatos);
     } catch (Exception ex) {
       LOGGER.error("Error al obtener candidatos para donación {}", id, ex);
-      return ResponseEntity.ok(List.of());
+      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
     }
   }
 
@@ -107,16 +110,16 @@ public class AsignacionController {
 
   private String extraerMensajeError(WebClientResponseException ex) {
     String body = ex.getResponseBodyAsString();
-    if (body != null && !body.isBlank()) {
-      Matcher mMessage = Pattern.compile("\"message\"\\s*:\\s*\"([^\"]+)\"").matcher(body);
+    if (!body.isBlank()) {
+      Matcher mMessage = PATTERN_MESSAGE.matcher(body);
       if (mMessage.find()) {
         return mMessage.group(1);
       }
-      Matcher mMensaje = Pattern.compile("\"mensaje\"\\s*:\\s*\"([^\"]+)\"").matcher(body);
+      Matcher mMensaje = PATTERN_MENSAJE.matcher(body);
       if (mMensaje.find()) {
         return mMensaje.group(1);
       }
-      Matcher mError = Pattern.compile("\"error\"\\s*:\\s*\"([^\"]+)\"").matcher(body);
+      Matcher mError = PATTERN_ERROR.matcher(body);
       if (mError.find()) {
         return mError.group(1);
       }
