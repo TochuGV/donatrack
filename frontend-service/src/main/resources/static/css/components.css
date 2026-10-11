@@ -1435,3 +1435,79 @@
     animation: skeleton-shimmer 1.5s infinite linear;
     color: transparent !important;
 }
+
+/* ========================================================
+   COMPONENTE GENÉRICO: Paginación Compleja HTMX
+   ======================================================== */
+.pagination-complex {
+    display: flex;
+    justify-content: center; /* O flex-end, según prefieras alinearlo */
+    align-items: center;
+    padding: var(--space-4) 0;
+    margin-top: var(--space-4);
+}
+
+.pagination-controls-complex {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Espaciado entre los números */
+}
+
+/* Botones Anterior / Siguiente con íconos */
+.btn-page-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 6px 12px;
+    transition: color 0.2s ease;
+}
+
+.btn-page-nav:hover:not(.disabled) {
+    color: var(--text-primary);
+}
+
+.btn-page-nav.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Números de Página */
+.btn-page-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    background: transparent;
+    border: 1px solid transparent; /* Oculto por defecto */
+    border-radius: 4px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-page-number:hover:not(.current-page) {
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+}
+
+/* Página Activa (Resaltada en Azul) */
+.btn-page-number.current-page {
+    border-color: #3b82f6; /* Azul característico */
+    color: var(--text-primary);
+    font-weight: 600;
+    cursor: default;
+}
+
+/* Los 3 puntos (Elipsis) */
+.page-ellipsis {
+    color: var(--text-secondary);
+    padding: 0 4px;
+    user-select: none;
+}
