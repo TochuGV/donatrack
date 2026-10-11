@@ -11,6 +11,8 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.CamionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -21,8 +23,8 @@ public class CamionServiceImpl implements CamionService {
   private final CamionMapper mapper;
 
   @Override
-  public List<CamionResponse> getAll() {
-    return this.camionRepository.findAll().stream().map(this.mapper::toResponse).toList();
+  public Page<CamionResponse> getAll(Pageable pageable) {
+    return this.camionRepository.findAll(pageable).map(this.mapper::toResponse); // completar aca
   }
 
   @Override

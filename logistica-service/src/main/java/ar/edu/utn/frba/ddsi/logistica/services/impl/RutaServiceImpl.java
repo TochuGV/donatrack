@@ -38,6 +38,8 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,8 +64,8 @@ public class RutaServiceImpl implements RutaService {
   private final RequestIdRutaRepository requestIdRutaRepository;
 
   @Override
-  public List<RutaResponse> getAll() {
-    return this.repository.findAll().stream().map(this.mapper::toResponse).toList();
+  public Page<RutaResponse> getAll(Pageable pageable) {
+    return this.repository.findAll(pageable).map(this.mapper::toResponse);
   }
 
   @Override
@@ -143,7 +145,7 @@ public class RutaServiceImpl implements RutaService {
 
   @Override
   public List<RequestIdRutaResponse> realizarPolling() {
-    List<RequestIdRuta> idsPendientes = this.requestIdRutaRepository.findAllPendientes();
+    List<RequestIdRuta> idsPendientes = this.requestIdRutaRepository.findAllPendientesList();
 
     if (idsPendientes.isEmpty()) {
       log.debug("No hay solicitudes pendientes");
@@ -281,14 +283,14 @@ public class RutaServiceImpl implements RutaService {
   }
 
   private void limpiarRequestsPendientes(){
-    List<RequestIdRuta> requestsVencidas = this.requestIdRutaRepository.findAllPendientes();
+    List<RequestIdRuta> requestsVencidas = this.requestIdRutaRepository.findAllPendientesList();
     requestsVencidas.forEach(requestIdRuta -> requestIdRuta.cambiarEstado(EstadoRequestIdRuta.FALLIDO));
     this.requestIdRutaRepository.saveAll(requestsVencidas);
   }
 
   private void limpiarEntregasNoRecibidas() {
     LocalDateTime hace24Horas = LocalDateTime.now().minusHours(24);
-    List<Ruta> rutasFinalizadasAyer = this.repository.findAll()
+    List<Ruta> rutasFinalizadasAyer = this.repository.findAllList()
       .stream()
       .filter(r -> {
         var estadoActual = r.estadoActual();

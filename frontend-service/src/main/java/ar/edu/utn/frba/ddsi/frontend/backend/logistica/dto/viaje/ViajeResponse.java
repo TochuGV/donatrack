@@ -11,5 +11,5 @@ public record ViajeResponse(
     UbicacionDTO ubicacionActual,
     LocalDateTime fechaUltimaActualizacion,
     List<UbicacionDTO> ubicacionesParadas,
-    boolean activo
+    Boolean activo
 ) {}

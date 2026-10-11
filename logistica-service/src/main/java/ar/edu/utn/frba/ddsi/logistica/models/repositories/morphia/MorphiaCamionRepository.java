@@ -4,10 +4,14 @@ import ar.edu.utn.frba.ddsi.logistica.dto.camion.MetricasCamionesResponse;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.CamionRepository;
 import dev.morphia.Datastore;
+import dev.morphia.query.FindOptions;
 import dev.morphia.query.filters.Filters;
 import lombok.RequiredArgsConstructor;
 import org.bson.Document;
 import org.bson.types.ObjectId;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -19,8 +23,18 @@ public class MorphiaCamionRepository implements CamionRepository {
   private final Datastore datastore;
 
   @Override
-  public List<Camion> findAll() {
-    return this.datastore.find(Camion.class).stream().toList();
+  public Page<Camion> findAll(Pageable pageable) {
+
+    long total = this.datastore.find(Camion.class).count();
+
+    FindOptions findOptions = new FindOptions()
+        .skip((int) pageable.getOffset())
+        .limit(pageable.getPageSize());
+
+    try (var cursor = this.datastore.find(Camion.class, findOptions).iterator()) {
+      List<Camion> camiones = cursor.toList();
+      return new PageImpl<>(camiones, pageable, total);
+    }
   }
 
   @Override

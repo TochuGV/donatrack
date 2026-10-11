@@ -1,22 +1,22 @@
 package ar.edu.utn.frba.ddsi.frontend.admin.controllers;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.frontend.admin.mappers.CamionViewMapper;
+import ar.edu.utn.frba.ddsi.frontend.admin.mappers.RutaViewMapper;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionAltaForm;
-import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionEdicionForm;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.MetricasFlotaDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.MetricasRutasResponse;
-import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaResponse;
-import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaViewDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.MetricasCamionesResponse;
-import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.SolicitudRutaDTO;
-import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.viaje.ViajeResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.CamionService;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.RutaService;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.ViajeService;
 import ar.edu.utn.frba.ddsi.frontend.admin.mappers.CamionViewMapper;
 import ar.edu.utn.frba.ddsi.frontend.admin.mappers.RutaViewMapper;
 import jakarta.validation.Valid;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
@@ -46,45 +46,120 @@ public class CamionController {
   private final RutaViewMapper rutaViewMapper;
   private final CamionViewMapper camionViewMapper;
 
+  // 1. CARGA INICIAL COMPLETA (Dashboard)
   @GetMapping({"/logistica/camiones", "/admin/gestion-camiones"})
   public String dashboardLogistica(Model model) {
     try {
-      List<CamionResponse> camionesEntities = camionService.findAll();
-      List<RutaResponse> rutasEntities = rutaService.findAll();
-      MetricasCamionesResponse metricasFlotaResponse = camionService.obtenerMetricas();
 
-      List<CamionDTO> camiones = camionViewMapper.toViewList(camionesEntities, rutasEntities);
-      MetricasFlotaDTO metricasFlota = camionViewMapper.toMetricasFlotaDTO(metricasFlotaResponse);
+      int sizeCamiones = 1;
+      var camionesPage = camionService.findAll(0, sizeCamiones);
+      model.addAttribute("camiones", this.camionViewMapper.toViewList(camionesPage.content())); //TODO CAMBIAR
+      model.addAttribute("currentCamionesPage", 0);
+      model.addAttribute("totalCamionesPages",camionesPage.totalPages());
+      model.addAttribute("camionesSize", sizeCamiones);
 
-      List<RutaViewDTO> rutas = rutaViewMapper.toViewList(rutasEntities);
-      List<SolicitudRutaDTO> solicitudes = rutaViewMapper.toSolicitudViewList(rutaService.findAllRequestPendientes());
-      MetricasRutasResponse metricasRutas = rutaService.obtenerMetricasRutas();
+      // Cargar Página 0 de Rutas
+      int sizeRutas = 1;
+      var rutasPage = rutaService.findAll(0, sizeRutas);
+      model.addAttribute("rutas", rutaViewMapper.toViewList(rutasPage.content())); //TODO CAMBIAR MAPPER
+      model.addAttribute("currentRutasPage", 0);
+      model.addAttribute("totalRutasPages", rutasPage.totalPages());
+      model.addAttribute("rutasSize", sizeRutas);
 
-      model.addAttribute("camiones", camiones);
-      model.addAttribute("metricasFlota", metricasFlota);
-      model.addAttribute("rutas", rutas);
-      model.addAttribute("solicitudes", solicitudes);
-      model.addAttribute("metricasRutas", metricasRutas);
+      int sizeSolicitudes = 1;
+      var solicitudesPage = rutaService.findAllRequestPendientes(0, sizeSolicitudes);
+      model.addAttribute("solicitudes", rutaViewMapper.toSolicitudViewList(solicitudesPage.content()));
+      model.addAttribute("currentSolicitudesPage", 0);
+      model.addAttribute("totalSolicitudesPages", solicitudesPage.totalPages());
+      model.addAttribute("solicitudesSize", sizeSolicitudes);
+
+
     } catch (Exception e) {
       log.error("Error al obtener la información de logística", e);
-      model.addAttribute("camiones", List.of());
-      model.addAttribute("metricasFlota", new MetricasFlotaDTO(0, 0, 0, "0 kg", "0 m³"));
-      model.addAttribute("rutas", List.of());
-      model.addAttribute("solicitudes", List.of());
-      model.addAttribute("metricasRutas", new MetricasRutasResponse(0, 0, 0, 0));
       model.addAttribute("mensajeError", "No se pudo sincronizar la información con el servicio de logística: " + e.getMessage());
+      cargarAtributosVaciosPorDefecto(model); // Método de soporte para limpiar el código
     }
 
-    model.addAttribute("viajesUrl", "/api/mapa-viajes");
+    model.addAttribute("viajesUrl", "/api/mapa-viajes?page=0&size=1");
     try {
-      model.addAttribute("viajes", viajeService.findAll(true, null, null, null));
+      int sizeViajes = 1; // Cantidad de viajes por página
+      // Solicitamos solo los activos (true), sin filtros de ID (null, null, null) para la pág 0
+      var viajesPage = viajeService.findAll(true, null, null, null, 0, sizeViajes);
+
+      model.addAttribute("viajes", viajesPage.content());
+      model.addAttribute("currentViajesPage", 0);
+      model.addAttribute("totalViajesPages", viajesPage.totalPages());
+      model.addAttribute("viajesSize", sizeViajes);
     } catch (WebClientResponseException | WebClientRequestException e) {
       log.warn("No se pudieron cargar los viajes activos para el mapa del admin", e);
-      model.addAttribute("viajes", List.<ViajeResponse>of());
+      model.addAttribute("viajes", List.of());
+      model.addAttribute("currentViajesPage", 0);
+      model.addAttribute("totalViajesPages", 1);
       model.addAttribute("errorMapa", "No se pudieron cargar los viajes activos para el mapa.");
     }
 
     return "admin/gestion-camiones";
+  }
+
+  // 2. ENDPOINTS DE FRAGMENTOS PARA PAGINACIÓN ASÍNCRONA
+
+  @GetMapping({"/logistica/viajes/fragmento-viajes", "/admin/gestion-camiones/fragmento-viajes"})
+  public String paginarViajes(
+      @RequestParam(defaultValue = "0") Integer page,
+      @RequestParam(defaultValue = "1") Integer size,
+      Model model) {
+
+    var viajesPage = viajeService.findAll(true, null, null, null, page, size);
+
+    model.addAttribute("viajes", viajesPage.content());
+    model.addAttribute("currentViajesPage", page);
+    model.addAttribute("totalViajesPages", viajesPage.totalPages());
+    model.addAttribute("viajesSize", size);
+
+    return "admin/gestion-camiones :: tabla-viajes";
+  }
+
+  @GetMapping({"/logistica/camiones/fragmento-camiones", "/admin/gestion-camiones/fragmento-camiones"})
+  public String paginarCamiones(
+      @RequestParam(defaultValue = "0") Integer page,
+      @RequestParam(defaultValue = "1") Integer size,
+      Model model) {
+    var camionesPage = camionService.findAll(page, size);
+    model.addAttribute("camiones", (this.camionViewMapper.toViewList(camionesPage.content()))); //FIXME CAMBIAR CON VIEW
+    model.addAttribute("currentCamionesPage", page);
+    model.addAttribute("totalCamionesPages", camionesPage.totalPages());
+    model.addAttribute("camionesSize", size);
+
+    // Devuelve solo el trozo de HTML marcado con th:fragment="tabla-camiones"
+    return "admin/gestion-camiones :: tabla-camiones";
+  }
+
+  @GetMapping({"/logistica/rutas/fragmento-rutas", "/admin/gestion-camiones/fragmento-rutas"})
+  public String paginarRutas(
+      @RequestParam(defaultValue = "0") Integer page,
+      @RequestParam(defaultValue = "1") Integer size,
+      Model model) {
+    var rutasPage = rutaService.findAll(page, size);
+    model.addAttribute("rutas", rutaViewMapper.toViewList(rutasPage.content())); //FIXME CAMBIAR CON VIEW
+    model.addAttribute("currentRutasPage", page);
+    model.addAttribute("totalRutasPages", rutasPage.totalPages());
+    model.addAttribute("rutasSize", size);
+
+    return "admin/gestion-camiones :: tabla-rutas";
+  }
+
+  @GetMapping({"/logistica/rutas/fragmento-solicitudes", "/admin/gestion-camiones/fragmento-solicitudes"})
+  public String paginarSolicitudes(
+      @RequestParam(defaultValue = "0") Integer page,
+      @RequestParam(defaultValue = "1") Integer size,
+      Model model) {
+    var solicitudesPage = rutaService.findAllRequestPendientes(page, size);
+    model.addAttribute("solicitudes", rutaViewMapper.toSolicitudViewList(solicitudesPage.content())); //FIXME CAMBIAR CON VIEW
+    model.addAttribute("currentSolicitudesPage", page);
+    model.addAttribute("totalSolicitudesPages", solicitudesPage.totalPages());
+    model.addAttribute("solicitudesSize", size);
+
+    return "admin/gestion-camiones :: tabla-solicitudes";
   }
 
   @PostMapping({"/logistica/camiones", "/admin/gestion-camiones/camiones"})
@@ -95,7 +170,7 @@ public class CamionController {
       if (bindingResult.hasFieldErrors("patente")) {
         redirectAttributes.addFlashAttribute("errorPatente", bindingResult.getFieldError("patente").getDefaultMessage());
       }
-      String primerError = bindingResult.getAllErrors().getFirst().getDefaultMessage();
+      String primerError = bindingResult.getAllErrors().get(0).getDefaultMessage();
       redirectAttributes.addFlashAttribute("mensajeError", "Datos del camión inválidos: " + primerError);
       redirectAttributes.addFlashAttribute("reabrirModalCamion", true);
       redirectAttributes.addFlashAttribute("camionFormPrevio", form);
@@ -121,6 +196,14 @@ public class CamionController {
       redirectAttributes.addFlashAttribute("camionFormPrevio", form);
     }
     return "redirect:/admin/gestion-camiones#tab-camiones";
+  }
+
+  private void cargarAtributosVaciosPorDefecto(Model model) {
+    model.addAttribute("camiones", List.of());
+    model.addAttribute("rutas", List.of());
+    model.addAttribute("solicitudes", List.of());
+    model.addAttribute("metricasFlota", new MetricasFlotaDTO(0, 0, 0, "0 kg", "0 m³"));
+    model.addAttribute("metricasRutas", new MetricasRutasResponse(0, 0, 0, 0));
   }
 
   @PostMapping({"/logistica/camiones/{id}/editar", "/admin/gestion-camiones/camiones/{id}/editar"})

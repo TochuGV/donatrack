@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
 import ar.edu.utn.frba.ddsi.logistica.clients.DonacionesRestClient;
+import ar.edu.utn.frba.ddsi.logistica.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.DonacionEntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
@@ -22,6 +23,8 @@ import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -92,6 +95,18 @@ public class EntregaServiceImpl implements EntregaService {
       .filter(entrega -> estado == null || entrega.estadoActual().toString().equalsIgnoreCase(estado))
       .map(this.mapper::toResponse).toList();
   }
+
+  @Override
+  public Page<EntregaResponse> obtenerEntregasEnTraslado(Long entidadId, Pageable pageable){
+    return this.repository.findEntregasEnTrasladoByEntidadId(entidadId, pageable).map(this.mapper::toResponse);
+  }
+
+  @Override
+  public  Page<DonacionDTO> obtenerDonacionesEnTraslado(Long humanoId, Long juridicaId, Pageable pageable){
+    if(humanoId != null && juridicaId != null) throw new RuntimeException("Solo consultar un tipo de Donante a la Vez!");
+    return this.repository.findDonacionesEnTrasladoByDonanteId(humanoId, juridicaId, pageable).map(this.mapper::toDto);
+  }
+
 
   @Override
   public EntregaResponse getById(String id) {

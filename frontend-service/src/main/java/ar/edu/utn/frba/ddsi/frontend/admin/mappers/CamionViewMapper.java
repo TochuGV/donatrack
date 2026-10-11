@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.admin.mappers;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionAltaForm;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.camion.CamionEdicionForm;
@@ -29,26 +30,39 @@ public class CamionViewMapper {
   private static final ThreadLocal<DecimalFormat> DF_ENTERO = ThreadLocal.withInitial(() -> new DecimalFormat("#,##0", SYMBOLS_AR));
   private static final ThreadLocal<DecimalFormat> DF_DECIMAL = ThreadLocal.withInitial(() -> new DecimalFormat("#,##0.0", SYMBOLS_AR));
 
-  public List<CamionDTO> toViewList(List<CamionResponse> camiones, List<RutaResponse> rutas) {
+  // 1. Mapeo paginado
+  public PageResponse<CamionDTO> toViewPage(PageResponse<CamionResponse> pageResponse) {
+    if (pageResponse == null) {
+      return null;
+    }
+
+    List<CamionDTO> content = toViewList(pageResponse.content());
+
+    // Asumiendo que tu record PageResponse tiene un constructor con estos campos.
+    // Ajustá los getters (pageNumber(), pageSize(), etc) si en tu versión se llaman distinto.
+    return new PageResponse<>(
+        content,
+        pageResponse.number(),
+        pageResponse.size(),
+        pageResponse.totalPages(),
+        pageResponse.totalElements(),
+        pageResponse.first(),
+        pageResponse.last()
+    );
+  }
+
+  // 2. Mapeo de listas directo
+  public List<CamionDTO> toViewList(List<CamionResponse> camiones) {
     if (camiones == null) {
       return Collections.emptyList();
     }
-    Map<String, RutaResponse> rutasPorPatente = (rutas != null)
-        ? rutas.stream()
-            .filter(r -> r.camionAsociado() != null && r.camionAsociado().patente() != null)
-            .collect(Collectors.toMap(
-                r -> r.camionAsociado().patente().trim().toUpperCase(Locale.ROOT),
-                r -> r,
-                (existente, reemplazo) -> existente
-            ))
-        : Collections.emptyMap();
-
     return camiones.stream()
-        .map(camion -> toView(camion, rutasPorPatente))
+        .map(this::toView)
         .toList();
   }
 
-  public CamionDTO toView(CamionResponse r, Map<String, RutaResponse> rutasMap) {
+  // 3. Mapeo individual simplificado (Sin rutas)
+  public CamionDTO toView(CamionResponse r) {
     String choferNombre = r.chofer() != null && r.chofer().nombre() != null ? r.chofer().nombre() : "";
     String choferApellido = r.chofer() != null && r.chofer().apellido() != null ? r.chofer().apellido() : "";
     String choferCompleto = (choferNombre + " " + choferApellido).trim();
@@ -67,24 +81,9 @@ public class CamionViewMapper {
     boolean disponible = r.disponible();
     String estadoTexto = disponible ? "Disponible" : "En ruta";
 
+    // Al aislar las rutas de este mapper, delegamos en el HTML la muestra de "Sin ruta asignada"
     String rutaId = null;
     String rutaDestino = null;
-
-    if (r.patente() != null && rutasMap != null && !rutasMap.isEmpty()) {
-      RutaResponse ruta = rutasMap.get(r.patente().trim().toUpperCase(Locale.ROOT));
-      if (ruta != null) {
-        rutaId = ruta.id();
-        if (ruta.paradas() != null && !ruta.paradas().isEmpty()) {
-          ParadaDTO primeraParada = ruta.paradas().getFirst();
-          if (primeraParada.entregaAsociada() != null && primeraParada.entregaAsociada().direccion() != null) {
-            rutaDestino = "→ " + primeraParada.entregaAsociada().direccion().calle() + " " +
-                primeraParada.entregaAsociada().direccion().altura();
-          } else {
-            rutaDestino = "→ Parada #" + primeraParada.numero();
-          }
-        }
-      }
-    }
 
     return new CamionDTO(
         r.id(),

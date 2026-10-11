@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.logistica.services;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.MetricasRutasResponse;
@@ -8,7 +9,9 @@ import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.ruta.RutaResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.Collections;
 import java.util.List;
@@ -23,22 +26,42 @@ public class RutaService {
   @Value("${logistica.service.url}/rutas")
   private String backendUrl;
 
-  public List<RutaResponse> findAll() {
-    List<RutaResponse> list = webApiCallerService.getList(backendUrl, RutaResponse.class);
-    return list != null ? list : Collections.emptyList();
+  public PageResponse<RutaResponse> findAll(Integer page, Integer size) {
+    String url = UriComponentsBuilder.fromUriString(backendUrl)
+        .queryParam("page", page)
+        .queryParam("size", size)
+        .toUriString();;
+    return webApiCallerService.getPage(
+        url, new ParameterizedTypeReference<PageResponse<RutaResponse>>() {});
   }
 
   public RutaResponse findById(String id) {
     return webApiCallerService.get(backendUrl + "/" + id, RutaResponse.class);
   }
 
+  public RutaResponse findByCamionId(String id) {
+    String url = UriComponentsBuilder.fromUriString(backendUrl)
+        .queryParam("camionId", id)
+        .toUriString();
+    return webApiCallerService.get(url, RutaResponse.class);
+  }
+
   public RutaResponse update(String id, CambioEstadoRutaRequest request) {
     return webApiCallerService.patch(backendUrl + "/" + id, request, RutaResponse.class);
   }
 
-  public List<RequestIdRutaResponse> findAllRequestPendientes() {
-    List<RequestIdRutaResponse> list = webApiCallerService.getList(backendUrl + "/requests?pendiente=true", RequestIdRutaResponse.class);
+  public List<RequestIdRutaResponse> findAllRequest() {
+    List<RequestIdRutaResponse> list = webApiCallerService.getList(backendUrl + "/requests", RequestIdRutaResponse.class);
     return list != null ? list : Collections.emptyList();
+  }
+
+  public PageResponse<RequestIdRutaResponse> findAllRequestPendientes(Integer page, Integer size) {
+    String url = UriComponentsBuilder.fromUriString(backendUrl + "/requests?pendiente=true")
+        .queryParam("page", page)
+        .queryParam("size", size)
+        .toUriString();;
+    return webApiCallerService.getPage(
+        url, new ParameterizedTypeReference<PageResponse<RequestIdRutaResponse>>() {});
   }
 
   public List<RequestIdRutaResponse> pollingManualAll() {

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.logistica.services;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.entrega.CambioEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.entrega.EntregaResponse;
@@ -20,6 +21,7 @@ public class EntregaService {
   public List<EntregaResponse> findAll() {
     return webApiCallerService.getList(backendUrl, EntregaResponse.class);
   }
+
 
   public EntregaResponse findById(String id) {
     return webApiCallerService.get(backendUrl + "/" + id, EntregaResponse.class);
