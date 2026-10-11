@@ -45,7 +45,7 @@ public class GlobalExceptionHandler {
     return build(HttpStatus.FORBIDDEN, "forbidden", "No tenés permisos para realizar esta acción");
   }
 
-  @ExceptionHandler(ConflictException.class)
+  @ExceptionHandler({ConflictException.class, IllegalStateException.class})
   public ResponseEntity<ErrorResponse> handleConflict(ConflictException ex) {
     log.warn(ex.getMessage());
     return build(HttpStatus.CONFLICT, "conflict", ex.getMessage());

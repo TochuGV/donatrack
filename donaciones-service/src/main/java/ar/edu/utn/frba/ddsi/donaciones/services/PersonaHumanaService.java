@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.services;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 
 import java.util.List;
 
@@ -12,5 +13,6 @@ public interface PersonaHumanaService {
   PersonaHumanaResponse create(PersonaHumanaCreateRequest request);
   PersonaHumanaResponse update(Long id, PersonaHumanaUpdateRequest request);
   PersonaHumanaResponse procesarDonanteImportado(PersonaHumanaCreateRequest request);
+  PersonaHumanaResponse vincularUsuario(Long id, VinculoUsuarioRequest request);
   void delete(Long id);
 }
