@@ -46,14 +46,14 @@
       </div>
     </div>
 
-    <!-- El mapa usa viajesMapa para tener la visión global -->
     <div th:replace="~{components/mapa-viajes :: mapaViajes(${viajesMapa}, ${viajesUrl})}"></div>
 
-    <!-- Detalle de envíos activos (FRAGMENTO HTMX) -->
+    <!-- TABLA DE ENVÍOS (FRAGMENTO HTMX) -->
     <section class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
              style="margin-bottom: var(--space-8);"
              th:fragment="tabla-envios"
-             th:attr="data-mapa-api-url=@{/api/mapa-viajes(humanoId=1, page=${currentEnviosPage != null ? currentEnviosPage : 0}, size=${enviosSize != null ? enviosSize : 5})}">
+             th:attr="data-mapa-api-url=@{/api/mapa-viajes(humanoId=1, page=${currentEnviosPage != null ? currentEnviosPage : 0}, size=${enviosSize != null ? enviosSize : 1})}">
+
       <div class="map-panel-header">
         <div>
           <h2>Mis Envíos Activos</h2>
@@ -94,11 +94,11 @@
         </tbody>
       </table>
 
-      <!-- Controles de Paginación -->
+      <!-- Controles de Paginación HTMX -->
       <div class="pagination">
         <span th:text="|Página ${currentEnviosPage + 1} de ${totalEnviosPages > 0 ? totalEnviosPages : 1}|">Página 1 de 1</span>
         <div class="pagination-controls">
-          <!-- Botón Anterior HTMX -->
+          <!-- Botón Anterior -->
           <button th:if="${currentEnviosPage > 0}"
                   th:attr="data-hx-get=@{/donantes/mapa-seguimiento/fragmento-envios(page=${currentEnviosPage - 1}, size=${enviosSize})}"
                   data-hx-target="closest section"
@@ -108,7 +108,7 @@
           </button>
           <span th:unless="${currentEnviosPage > 0}" class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-secondary); opacity: 0.5; cursor: not-allowed;">Anterior</span>
 
-          <!-- Botón Siguiente HTMX -->
+          <!-- Botón Siguiente -->
           <button th:if="${currentEnviosPage + 1 < totalEnviosPages}"
                   th:attr="data-hx-get=@{/donantes/mapa-seguimiento/fragmento-envios(page=${currentEnviosPage + 1}, size=${enviosSize})}"
                   data-hx-target="closest section"
