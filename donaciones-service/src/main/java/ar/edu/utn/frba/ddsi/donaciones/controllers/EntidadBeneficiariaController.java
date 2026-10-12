@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiar
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import java.util.List;
@@ -17,6 +18,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -68,6 +70,11 @@ public class EntidadBeneficiariaController {
   @PutMapping("/{id}")
   public EntidadBeneficiariaResponse update(@PathVariable Long id, @Valid @RequestBody EntidadBeneficiariaUpdateRequest request) {
     return this.entidadBeneficiariaService.update(id, request);
+  }
+
+  @PatchMapping("/{id}")
+  public EntidadBeneficiariaResponse updateUserId(@PathVariable Long id, @Valid @RequestBody VinculoUsuarioRequest request) {
+    return this.entidadBeneficiariaService.vincularUsuario(id, request);
   }
 
   @DeleteMapping("/{id}")

@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.autenticacion.services.impl;
 
-import ar.edu.utn.frba.ddsi.autenticacion.dto.AuthResponse;
-import ar.edu.utn.frba.ddsi.autenticacion.dto.LoginRequest;
-import ar.edu.utn.frba.ddsi.autenticacion.dto.RefreshRequest;
+import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.AuthResponse;
+import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.LoginRequest;
+import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.RefreshRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UnauthorizedException;
 import ar.edu.utn.frba.ddsi.autenticacion.models.entities.Usuario;
 import ar.edu.utn.frba.ddsi.autenticacion.models.repositories.UsuarioRepository;
@@ -11,7 +11,7 @@ import ar.edu.utn.frba.ddsi.autenticacion.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 public class LoginServiceImpl implements LoginService {
   private final UsuarioRepository usuarioRepository;
   private final JwtUtil jwtUtil;
-  private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+  private final PasswordEncoder passwordEncoder;
 
   @Override
   public AuthResponse authenticate(LoginRequest request) {

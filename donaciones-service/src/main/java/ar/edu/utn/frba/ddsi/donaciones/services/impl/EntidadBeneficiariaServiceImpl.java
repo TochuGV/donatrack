@@ -4,6 +4,7 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificac
 
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -59,6 +61,15 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   }
 
   @Override
+  public List<NecesidadEntidadResponse> findNecesidadesById(Long id) {
+    FiltrosNecesidades filtros = new FiltrosNecesidades();
+    filtros.setEntidadId(id);
+    Specification<Necesidad> spec = Specification
+      .where(conEntidad(filtros.getEntidadId()));
+    return this.necesidadRepository.findAll(spec).stream().map(this.mapper::toResponse).toList();
+  }
+
+  @Override
   public EntidadBeneficiariaResponse create(EntidadBeneficiariaCreateRequest request) {
     UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
     if (ubicacionDTO == null)
@@ -87,12 +98,20 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   }
 
   @Override
+  @Transactional
+  public EntidadBeneficiariaResponse vincularUsuario(Long id, VinculoUsuarioRequest request) {
+    EntidadBeneficiaria entidad = this.buscarPorId(id);
+    entidad.vincularUsuario(request.usuarioId());
+    this.entidadBeneficiariaRepository.save(entidad);
+    // TODO: Publicar el evento a Notificaciones con el mensaje de bienvenida.
+    return this.mapper.toResponse(entidad);
+  }
+
   public void delete(Long id) {
     EntidadBeneficiaria entidad = this.buscarPorId(id);
     this.necesidadRepository.deleteByEntidadBeneficiaria_Id(id);
     this.entidadBeneficiariaRepository.delete(entidad);
   }
-
 
   private EntidadBeneficiaria buscarPorId(Long id) {
     return this.entidadBeneficiariaRepository.findById(id)

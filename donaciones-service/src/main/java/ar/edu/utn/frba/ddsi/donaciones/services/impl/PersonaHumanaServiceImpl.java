@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
@@ -114,6 +115,16 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
     } else {
       return this.create(request);
     }
+  }
+
+  @Override
+  @Transactional
+  public PersonaHumanaResponse vincularUsuario(Long id, VinculoUsuarioRequest request) {
+    PersonaHumana persona = this.buscarPorId(id);
+    persona.vincularUsuario(request.usuarioId());
+    this.repository.save(persona);
+    // TODO: Publicar el evento a Notificaciones con el mensaje de bienvenida.
+    return this.mapper.toResponse(persona);
   }
 
   @Override

@@ -1,0 +1,396 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+class PersonaHumana {
+    - nombre: String
+    - apellido: String
+    - fechaNacimiento: LocalDate
+    - documento: Documento
+    - genero: Genero
+    - direccion: Direccion
+    - mediosContacto: List<MedioContacto>
+    - usuarioId: Long
+
+    + obtenerEdad(): Integer
+    + inicializarMediosContacto(medios: List<MedioContacto>): void
+    + obtenerMediosContacto(): List<MedioContacto>
+    + agregarMedioContacto(medio: MedioContacto): void
+    + eliminarMedioContacto(medio: MedioContacto): void
+    + vincularUsuario(usuarioId: Long): void
+    - esCorreoElectronico(medio: MedioContacto): boolean
+    - contieneAlMenosUnCorreoElectronico(): boolean
+    - obtenerMedioObligatorio(): MedioContacto
+}
+
+class PersonaJuridica {
+    - razonSocial: String
+    - documento: Documento
+    - tipo: TipoPersonaJuridica
+    - rubro: Rubro
+    - mediosContacto: List<MedioContacto>
+    - representantes: List<Representante>
+    - direccion: Direccion
+    - usuarioId: Long
+
+    + obtenerMediosContacto(): List<MedioContacto>
+    + agregarMedioContacto(medio: MedioContacto): void
+    + eliminarMedioContacto(medio: MedioContacto): void
+    + reemplazarMediosContacto(medios: List<MedioContacto>): void
+    + obtenerRepresentantes(): List<Representante>
+    + agregarRepresentante(representante: Representante): void
+    + eliminarRepresentante(representante: Representante): void
+    + vincularUsuario(usuarioId: Long): void
+}
+
+class Documento {
+    - tipo: TipoDocumento
+    - valor: String
+}
+
+enum TipoDocumento {
+    DNI
+    CUIT
+}
+
+class Direccion {
+  - ubicacion: Ubicacion
+  - calle: String
+  - altura: Integer
+  - ciudad: String
+  - provincia: String
+  - pais: String
+}
+
+class Ubicacion {
+  - latitud: Double
+  - longitud: Double
+}
+
+class Rubro {
+    - nombre: String
+    - descripcion: String
+}
+
+class Representante {
+    - nombre: String
+    - apellido: String
+    - medioContacto: MedioContacto
+}
+
+enum Genero {
+    MASCULINO
+    FEMENINO
+    OTRO
+}
+
+enum TipoPersonaJuridica {
+    GUBERNAMENTAL
+    ONG
+    EMPRESA
+    INSTITUCION
+}
+
+class MedioContacto {
+    - tipo: TipoMedioContacto
+    - valor: String
+    - esPreferido: boolean
+}
+
+enum TipoMedioContacto {
+    WHATSAPP
+    CORREO
+    SMS
+}
+
+class ItemBien {
+    - bien: Bien
+    - cantidad: Integer
+
+    + obtenerClaveAgrupacion(): ClaveAgrupacion
+    + obtenerSubcategoria(): Subcategoria
+    + obtenerDescripcion(): String
+    + obtenerUnidadDeMedida(): Unidad
+}
+
+class Bien {
+    - subcategoria: Subcategoria
+    - descripcion: String
+    - foto: Foto
+    - fechaDeVencimiento?: LocalDate
+    - estadoDeUso?: EstadoDeUso
+    - largo: Medida
+    - ancho: Medida
+    - altura: Medida
+    - peso: Medida
+
+    + obtenerClaveAgrupacion(): ClaveAgrupacion
+    + obtenerCondicionAgrupacion(): String
+    + estaVencido(): Boolean
+}
+
+record ClaveAgrupacion {
+    - subcategoria: Subcategoria
+    - claveAgrupado: String
+}
+
+enum EstadoDeUso {
+    NUEVO
+    USADO
+}
+
+class Foto {
+    - url: String
+    - descripcion: String
+}
+
+
+class DonacionSegmentada {
+    - bienesAsociados: List<ItemBien>
+    - subcategoria: Subcategoria
+    - historialEstadosDonacion: List<RegistroEstadoDonacion>
+    - necesidadAsignada?: Necesidad
+    - loteDeDonacion: LoteDeDonacion
+    - usuarioId: Long
+
+    + obtenerEntidadAsignada(): EntidadBeneficiaria
+    + obtenerCantidadTotal(): Integer
+    + obtenerFechaRegistro(): LocalDateTime
+    + estadoActual(): EstadoDonacion
+    + cambiarEstado(): void
+    + obtenerUnidadDeMedida(): UnidadDeMedida
+    + obtenerIdDonante(): Long
+    + asignarA(necesidad: Necesidad): void
+    + vincularUsuario(usuarioId: Long): void
+}
+
+class RegistroEstadoDonacion {
+    - estado: EstadoDonacion
+    - fechaInicio: LocalDateTime
+    - fechaFin: LocalDateTime
+    - motivo: String
+}
+
+enum EstadoDonacion {
+    EN_DEPOSITO
+    ASIGNACION_REALIZADA
+    LISTA_PARA_ENTREGAR
+    EN_TRASLADO
+    ENTREGADA
+    ENTREGA_FALLIDA
+    VENCIDA
+}
+
+class LoteDeDonacion {
+    - descripcion: String
+    - bienesAsociados: List<ItemBien>
+    - donanteHumano?: PersonaHumana
+    - donanteJuridico?: PersonaJuridica
+    - donacionesSegmentadas: List<DonacionSegmentada>
+    - fechaRegistro: LocalDate
+
+    + obtenerIdDonante(): Long
+}
+
+class Segmentador {
+    + segmentarCarga(loteDeDonacion: LoteDeDonacion): List<DonacionSegmentada>
+}
+
+class Categoria {
+    - nombre: String
+    - TipoDeProducto: TipoDeProducto
+}
+
+class Subcategoria {
+    - nombre: String
+    - categoria: Categoria
+    - unidadDeMedida: Unidad
+}
+
+class Medida {
+  - valor: Double
+  - unidad: Unidad
+}
+
+enum Unidad {
+    METROS
+    GRAMOS
+    LITROS
+}
+
+enum TipoDeProducto {
+    UTILIZABLE
+    PERECIBLE
+    GENERICO
+}
+
+class EntidadBeneficiaria {
+    - razonSocial: String
+    - direccion: Direccion
+    - telefono: String
+    - representantes: List<Representante>
+
+    + obtenerRepresentantes(): List<Representante>
+    + reemplazarRepresentantes(representante: Representante): void
+    + cambiarTelefono(telefono: String): void
+}
+
+class Necesidad {
+    - subcategoria: Subcategoria
+    - periodo?: Periodo
+    - descripcion: String
+    - cantidadObjetivo: Integer
+    - entidadBeneficiaria: EntidadBeneficiaria
+    - fechaInicio: LocalDate
+    - fechaFinal: LocalDate
+
+    + calcularFechaFinal(): LocalDate
+    + esRecurrente(): boolean
+    + estaSatisfecha(cantidadRecibida: Integer): boolean
+    + cambiarDescripcion(descripcion: String): void
+    + cambiarPeriodo(periodo: Periodo): void
+    + cambiarCantidadObjetivo(cantidadObjetivo: Integer): void
+    + estaVencida(): boolean
+}
+
+enum Periodo {
+    DIARIO
+    SEMANAL
+    MENSUAL
+    ANUAL
+}
+
+class Importador {
+    + importarDesdeRuta(ruta: String): Importacion
+}
+
+class Importacion {
+    - fecha: LocalDate
+    - exitos: Integer
+    - fallos: Integer
+    - personasHumanas: List<PersonaHumana>
+    - personasJuridicas: List<PersonaJuridica>
+
+    + registrarExito(): void
+    + registrarFallo(): void
+}
+
+interface Algoritmo {
+    + buscarCandidatos(donacion: DonacionSegmentada, necesidades: List<Necesidad> , metricasAsignacion: MetricasAsignacion): Ranking
+}
+
+class AlgoritmoDePrioridades {
+   - config:  ConfiguracionAlgoritmoSemantico
+
+   + buscarCandidatos(donacion: DonacionSegmentada, necesidades: List<Necesidad> , metricasAsignacion: MetricasAsignacion): Ranking
+   - calcularPuntaje (donacion: DonacionSegmentada, necesidad: Necesidad , entregasTrimestrales: Map<Long, Integer>): PuntuacionNecesidad
+}
+
+class AlgoritmoDeCompatibilidadSemantica {
+    - config: ConfiguracionAlgoritmoPrioridades
+
+    + buscarCandidatos(donacion: DonacionSegmentada, necesidades: List<Necesidad> , metricasAsignacion: MetricasAsignacion): Ranking
+    - calcularPuntaje (necesidad: Necesidad , progresoNecesidades: Map<Long, Integer>): PuntuacionNecesidad
+    - distLevenshtein(nombreBien: String, descripcionNecesidad: String): Double
+    - coberturaVolumen(cantDonacion: Integer, cantObjetivo: Integer) : Double
+    - tipoNecesidad(necesidad: Necesidad): Double
+}
+
+class MetricasAsignacion {
+    - donacionesPorEntidadBeneficiaria: Map<Long, Integer>
+    - donacionesPorNecesidad: Map<Long, Integer>
+}
+
+record PuntuacionNecesidad {
+    - necesidad: Necesidad
+    - puntaje: Double
+}
+
+record Ranking {
+    - origen: String
+    - candidatos: List<PuntuacionNecesidad>
+}
+
+class CandidatosAsignacionDonacion {
+  - donacion: DonacionSegmentada
+  - fechaDeEjecucion: LocalDateTime
+  - rankings: List<Ranking>
+}
+
+AlgoritmoDeCompatibilidadSemantica ..|> Algoritmo
+AlgoritmoDeCompatibilidadSemantica ..> PuntuacionNecesidad
+AlgoritmoDePrioridades ..|> Algoritmo
+AlgoritmoDePrioridades ..> PuntuacionNecesidad
+
+Algoritmo ..> DonacionSegmentada
+Algoritmo ..> "*"Necesidad
+Algoritmo ..> MetricasAsignacion
+Algoritmo ..> Ranking
+
+Ranking -> "*"PuntuacionNecesidad
+
+PuntuacionNecesidad --> Necesidad
+
+CandidatosAsignacionDonacion --> "*" Ranking
+CandidatosAsignacionDonacion --> DonacionSegmentada
+
+PersonaHumana --> Documento
+PersonaHumana -> Genero
+PersonaHumana --> Direccion
+PersonaHumana --> "*" MedioContacto
+
+PersonaJuridica --> Documento
+PersonaJuridica --> TipoPersonaJuridica
+PersonaJuridica --> Rubro
+PersonaJuridica --> "*" Representante
+PersonaJuridica --> "*" MedioContacto
+PersonaJuridica --> Direccion
+
+Documento -> TipoDocumento
+MedioContacto -> TipoMedioContacto
+Representante --> MedioContacto
+
+LoteDeDonacion --> "*" DonacionSegmentada
+LoteDeDonacion --> PersonaHumana
+LoteDeDonacion --> PersonaJuridica
+
+DonacionSegmentada --> Subcategoria
+DonacionSegmentada --> "*" ItemBien
+DonacionSegmentada --> "*" RegistroEstadoDonacion
+DonacionSegmentada --> Necesidad
+DonacionSegmentada --> LoteDeDonacion
+
+RegistroEstadoDonacion --> EstadoDonacion
+
+ItemBien -> Bien
+ItemBien ..> ClaveAgrupacion
+
+Bien -> Foto
+Bien --> Subcategoria
+Bien --> EstadoDeUso
+Bien ..> ClaveAgrupacion
+Bien --> Medida
+
+Medida --> Unidad
+
+Subcategoria --> Unidad
+Subcategoria --> Categoria
+
+Categoria -> TipoDeProducto
+ClaveAgrupacion --> Subcategoria
+
+EntidadBeneficiaria --> Direccion
+EntidadBeneficiaria --> "*" Representante
+Necesidad --> EntidadBeneficiaria
+Necesidad --> Periodo
+Necesidad --> Subcategoria
+
+Segmentador ..> LoteDeDonacion
+
+Importador ..> Importacion
+
+Importacion --> "*" PersonaHumana
+Importacion --> "*" PersonaJuridica
+
+Direccion -> Ubicacion
+
+@enduml

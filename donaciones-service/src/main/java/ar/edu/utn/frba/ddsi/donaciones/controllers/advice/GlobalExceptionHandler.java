@@ -10,11 +10,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -37,7 +39,13 @@ public class GlobalExceptionHandler {
     return build(HttpStatus.BAD_REQUEST, "bad_request", ex.getMessage());
   }
 
-  @ExceptionHandler(ConflictException.class)
+  @ExceptionHandler(AccessDeniedException.class)
+  public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex) {
+    log.warn(ex.getMessage());
+    return build(HttpStatus.FORBIDDEN, "forbidden", "No tenés permisos para realizar esta acción");
+  }
+
+  @ExceptionHandler({ConflictException.class, IllegalStateException.class})
   public ResponseEntity<ErrorResponse> handleConflict(ConflictException ex) {
     log.warn(ex.getMessage());
     return build(HttpStatus.CONFLICT, "conflict", ex.getMessage());

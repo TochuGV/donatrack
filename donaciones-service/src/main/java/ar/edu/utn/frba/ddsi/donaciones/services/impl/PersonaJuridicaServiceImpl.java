@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreate
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
@@ -96,6 +97,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     this.repository.save(persona);
     return this.mapper.toResponse(persona);
   } // TODO: Ver si es necesario un método 'reemplazarContactos'
+  
   @Override
   public PersonaJuridicaResponse procesarDonanteImportado(PersonaJuridicaCreateRequest request) { // FIXME: Revisar si es mejor crear un DTO separado o utilizar el de creación.
     String email = request.contactos().stream()
@@ -116,6 +118,16 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     } else {
       return this.create(request);
     }
+  }
+
+  @Override
+  @Transactional
+  public PersonaJuridicaResponse vincularUsuario(Long id, VinculoUsuarioRequest request) {
+    PersonaJuridica persona = this.buscarPorId(id);
+    persona.vincularUsuario(request.usuarioId());
+    this.repository.save(persona);
+    // TODO: Publicar el evento a Notificaciones con el mensaje de bienvenida.
+    return this.mapper.toResponse(persona);
   }
 
   @Override
