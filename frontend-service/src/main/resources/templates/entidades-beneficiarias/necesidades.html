@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
+  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DonaTrack - Necesidades</title>
@@ -54,23 +55,26 @@
         <p id="descripcion-pagina">Requerimientos registrados para orientar las donaciones.</p>
       </div>
     </header>
-
-    <section class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
+    <section id="contenedor-tabla-necesidades"
+             class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
+             th:fragment="tabla-necesidades"
              aria-labelledby="titulo-listado" aria-describedby="resumen-necesidades">
+
       <h2 id="titulo-listado">Necesidades registradas</h2>
+
       <p id="resumen-necesidades" role="status" aria-live="polite">
         <span th:if="${necesidades == null or necesidades.isEmpty()}">No hay necesidades registradas.</span>
         <span th:unless="${necesidades == null or necesidades.isEmpty()}"
-              th:text="|Se encontraron ${pagina.totalElements} necesidades registradas.|">
+              th:text="|Se encontraron ${totalNecesidadesElements} necesidades registradas.|">
             Se encontraron 0 necesidades registradas.
-          </span>
+        </span>
       </p>
 
       <p th:if="${necesidades == null or necesidades.isEmpty()}" class="empty-state">
         Aún no hay requerimientos para mostrar.
       </p>
 
-      <div th:if="${necesidades != null and !necesidades.isEmpty()}"
+      <div th:unless="${necesidades == null or necesidades.isEmpty()}"
            role="region" aria-label="Tabla de necesidades registradas" tabindex="0">
         <table class="data-table">
           <caption>Necesidades registradas y su avance de donaciones</caption>
@@ -124,8 +128,15 @@
         </table>
       </div>
 
-      <!-- Fragmento reutilizable de Paginación -->
-      <div th:replace="~{layout/paginador :: paginador(${pagina}, '/entidades-beneficiarias/necesidades', '')}"></div>
+      <!-- Componente Genérico de Paginación HTMX -->
+      <div th:unless="${necesidades == null or necesidades.isEmpty()}"
+           th:replace="~{components/paginador :: paginador(
+              currentPage=${currentNecesidadesPage},
+              totalPages=${totalNecesidadesPages},
+              pageSize=${necesidadesSize},
+              baseUrl='/entidades-beneficiarias/necesidades/fragmento-necesidades'
+           )}">
+      </div>
 
     </section>
   </div>

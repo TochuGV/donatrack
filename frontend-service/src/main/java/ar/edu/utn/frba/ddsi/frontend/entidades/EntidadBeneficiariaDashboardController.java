@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.entrega.CambioEstadoE
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.entrega.RegistroEstadoEntregaDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.EntregaService;
+import ar.edu.utn.frba.ddsi.frontend.backend.logistica.services.ViajeService;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -33,8 +34,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Controller
 @RequiredArgsConstructor
 public class EntidadBeneficiariaDashboardController {
+
   private static final Long ENTIDAD_ID_MOCK = 1L;
-  private static final String VISTA_DASHBOARD = "entidades-beneficiarias/dashboard";
   private static final List<String> ESTADOS_DONACION = List.of(
       "EN_DEPOSITO", "ASIGNACION_REALIZADA", "LISTA_PARA_ENTREGAR", "EN_TRASLADO",
       "ENTREGADA", "ENTREGA_FALLIDA", "VENCIDA");
@@ -43,67 +44,117 @@ public class EntidadBeneficiariaDashboardController {
   private final SubcategoriaService subcategoriaService;
   private final DonacionService donacionService;
   private final EntregaService entregaService;
+  private final ViajeService viajeService;
+
+  // ==========================================================
+  // 1. CARGA INICIAL COMPLETA
+  // ==========================================================
   @GetMapping({"/entidades-beneficiarias/dashboard", "/views/entidad-beneficiaria/dashboard.html"})
-  String mostrarDashboard(
+  public String mostrarDashboard(
       @RequestParam(required = false) Long categoriaId,
       @RequestParam(required = false) Long subcategoriaId,
-      @RequestParam(required = false) String estadoDonacion,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "1") int size,
       Model model) {
 
+    // Filtros Estáticos
     var categorias = categoriaService.findAll();
     Long categoriaSeleccionada = categorias.stream()
-        .anyMatch(categoria -> categoriaId != null && categoriaId.equals(categoria.id()))
-        ? categoriaId
-        : null;
+        .anyMatch(categoria -> categoriaId != null && categoriaId.equals(categoria.id())) ? categoriaId : null;
 
-    List<SubcategoriaResponse> subcategorias = categoriaSeleccionada == null
-        ? List.of()
-        : subcategoriaService.findAllByCategoriaId(categoriaSeleccionada);
+    List<SubcategoriaResponse> subcategorias = categoriaSeleccionada == null ? List.of() : subcategoriaService.findAllByCategoriaId(categoriaSeleccionada);
 
-    boolean subcategoriaValida = subcategoriaId != null
-        && subcategorias.stream().anyMatch(subcategoria -> subcategoriaId.equals(subcategoria.id()));
+    boolean subcategoriaValida = subcategoriaId != null && subcategorias.stream().anyMatch(sub -> subcategoriaId.equals(sub.id()));
     Long subcategoriaSeleccionada = subcategoriaValida ? subcategoriaId : null;
 
-    String estadoSeleccionado = estadoDonacion != null && ESTADOS_DONACION.contains(estadoDonacion)
-        ? estadoDonacion
-        : null;
+    //String estadoSeleccionado = estadoDonacion != null && ESTADOS_DONACION.contains(estadoDonacion) ? estadoDonacion : null;
 
-    // 1. Invocación paginada al servicio
-    PageResponse<DonacionResponse> paginaDonaciones = donacionService.findAllFiltered(
-        new FiltrosDonacionDTO(
-            null, null, estadoSeleccionado, categoriaSeleccionada,
-            subcategoriaValida ? subcategoriaSeleccionada : null,
-            null,  ENTIDAD_ID_MOCK, null, null),
-        page,
-        size
-    );
+    // Carga de tablas por defecto (Página 0)
+    int sizeDonaciones = 1;
+    int sizeEntregas = 1;
 
-    List<EntregaVista> entregas;
-    String errorEntregas = null;
-    try {
-      entregas = entregaService.findAll().stream().map(this::aVista).toList();
-    } catch (WebClientResponseException | WebClientRequestException ex) {
-      entregas = List.of();
-      errorEntregas = "No se pudieron cargar las entregas. Intente nuevamente más tarde.";
-    }
+    cargarFragmentoDonaciones(categoriaSeleccionada, subcategoriaSeleccionada, null, 0, sizeDonaciones, model);
+    cargarFragmentoEntregas(0, sizeEntregas, model);
 
+    // Atributos Globales
     model.addAttribute("categorias", categorias);
     model.addAttribute("subcategorias", subcategorias);
     model.addAttribute("categoriaId", categoriaSeleccionada);
     model.addAttribute("subcategoriaId", subcategoriaSeleccionada);
-    model.addAttribute("estadoDonacion", estadoSeleccionado);
+    model.addAttribute("estadoDonacion", null);
 
-    // 2. Atributos para la vista y el paginador
-    model.addAttribute("pagina", paginaDonaciones);
-    model.addAttribute("donaciones", paginaDonaciones != null ? paginaDonaciones.content() : List.of());
-
-    model.addAttribute("entregas", entregas);
-    model.addAttribute("errorEntregas", errorEntregas);
-
-    return VISTA_DASHBOARD;
+    return "entidades-beneficiarias/dashboard";
   }
+
+  // ==========================================================
+  // 2. ENDPOINTS HTMX PARA FRAGMENTOS
+  // ==========================================================
+  @GetMapping("/entidades-beneficiarias/dashboard/fragmento-donaciones")
+  public String paginarDonaciones(
+      @RequestParam(required = false) Long categoriaId,
+      @RequestParam(required = false) Long subcategoriaId,
+      @RequestParam(required = false) String estadoDonacion,
+      @RequestParam(defaultValue = "0") Integer page,
+      @RequestParam(defaultValue = "1") Integer size,
+      Model model) {
+
+    String estadoSeleccionado = estadoDonacion != null && ESTADOS_DONACION.contains(estadoDonacion) ? estadoDonacion : null;
+    cargarFragmentoDonaciones(categoriaId, subcategoriaId, estadoSeleccionado, page, size, model);
+
+    return "entidades-beneficiarias/dashboard :: tabla-donaciones";
+  }
+
+  @GetMapping("/entidades-beneficiarias/dashboard/fragmento-entregas")
+  public String paginarEntregas(
+      @RequestParam(defaultValue = "0") Integer page,
+      @RequestParam(defaultValue = "1") Integer size,
+      Model model) {
+
+    cargarFragmentoEntregas(page, size, model);
+
+    return "entidades-beneficiarias/dashboard :: tabla-entregas";
+  }
+
+  // ==========================================================
+  // 3. LÓGICA DE CARGA AISLADA
+  // ==========================================================
+  private void cargarFragmentoDonaciones(Long catId, Long subId, String est, int page, int size, Model model) {
+    try {
+      FiltrosDonacionDTO filtros = filtrosDonante(catId, subId, est);
+      var donacionesPage = donacionService.findAllFiltered(filtros, page, size);
+
+      model.addAttribute("donaciones", donacionesPage.content());
+      model.addAttribute("currentDonacionesPage", page);
+      model.addAttribute("totalDonacionesPages", donacionesPage.totalPages());
+      model.addAttribute("donacionesSize", size);
+    } catch (Exception ex) {
+      model.addAttribute("donaciones", List.of());
+      model.addAttribute("currentDonacionesPage", page);
+      model.addAttribute("totalDonacionesPages", 1);
+      model.addAttribute("donacionesSize", size);
+      model.addAttribute("errorDonaciones", "No se pudieron cargar las donaciones.");
+    }
+  }
+
+  private void cargarFragmentoEntregas(int page, int size, Model model) {
+    try {
+      var entregasPage = this.viajeService.findAllEntregasEnViajeByEntidadId(ENTIDAD_ID_MOCK, page, size);
+      List<EntregaVista> entregasResponse = entregasPage.content().stream().map(this::aVista).toList();
+
+      model.addAttribute("entregas", entregasResponse);
+      model.addAttribute("currentEntregasPage", page);
+      model.addAttribute("totalEntregasPages", entregasPage.totalPages());
+      model.addAttribute("entregasSize", size);
+    } catch (WebClientResponseException | WebClientRequestException ex) {
+      model.addAttribute("entregas", List.of());
+      model.addAttribute("currentEntregasPage", page);
+      model.addAttribute("totalEntregasPages", 1);
+      model.addAttribute("entregasSize", size);
+      model.addAttribute("errorEntregas", "No se pudieron cargar las entregas. Intente nuevamente más tarde.");
+    }
+  }
+
+  // ==========================================================
+  // 4. MÉTODOS DE APOYO
+  // ==========================================================
   @GetMapping("/entidades-beneficiarias/subcategorias")
   @ResponseBody
   List<SubcategoriaResponse> obtenerSubcategorias(@RequestParam Long categoriaId) {
@@ -113,55 +164,40 @@ public class EntidadBeneficiariaDashboardController {
   @PostMapping("/entidades-beneficiarias/entregas/{id}/entregada")
   ResponseEntity<Map<String, Object>> confirmarRecepcionEntrega(@PathVariable String id) {
     try {
-      EntregaResponse entrega = entregaService.update(id, new CambioEstadoEntregaRequest(
-          "ENTREGADA", "Recepción confirmada por la entidad beneficiaria"));
-      List<Long> donacionIds = entrega.donaciones() == null
-          ? List.of()
-          : entrega.donaciones().stream().map(DonacionDTO::id).toList();
-      return ResponseEntity.ok(Map.of(
-          "mensaje", "La recepción de la entrega fue confirmada.",
-          "estado", "ENTREGADA",
-          "donacionIds", donacionIds));
+      EntregaResponse entrega = entregaService.update(id, new CambioEstadoEntregaRequest("ENTREGADA", "Recepción confirmada por la entidad beneficiaria"));
+      List<Long> donacionIds = entrega.donaciones() == null ? List.of() : entrega.donaciones().stream().map(DonacionDTO::id).toList();
+      return ResponseEntity.ok(Map.of("mensaje", "La recepción de la entrega fue confirmada.", "estado", "ENTREGADA", "donacionIds", donacionIds));
     } catch (WebClientResponseException ex) {
-      String mensaje = "No se pudo actualizar la entrega. Compruebe su estado antes de reintentar.";
-      return ResponseEntity.status(ex.getStatusCode()).body(Map.<String, Object>of("mensaje", mensaje));
+      return ResponseEntity.status(ex.getStatusCode()).body(Map.<String, Object>of("mensaje", "No se pudo actualizar la entrega. Compruebe su estado antes de reintentar."));
     } catch (WebClientRequestException ex) {
-      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-          .body(Map.<String, Object>of(
-              "mensaje", "No se pudo conectar con el servicio de logística. Intente nuevamente más tarde."));
+      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.<String, Object>of("mensaje", "No se pudo conectar con el servicio de logística. Intente nuevamente más tarde."));
     }
   }
 
   @PatchMapping("/entidades-beneficiarias/donaciones/{id}/foto")
-  ResponseEntity<Map<String, Object>> cargarFotoDonacion(
-      @PathVariable Long id, @RequestBody UrlFotoRequest request) {
+  ResponseEntity<Map<String, Object>> cargarFotoDonacion(@PathVariable Long id, @RequestBody UrlFotoRequest request) {
     String urlFoto = request.urlFoto();
-    if (urlFoto == null || urlFoto.isBlank() || urlFoto.length() > 100) {
-      return ResponseEntity.badRequest().body(Map.of(
-          "mensaje", "Ingrese una URL de foto válida de hasta 100 caracteres."));
-    }
-
+    if (urlFoto == null || urlFoto.isBlank() || urlFoto.length() > 100) return ResponseEntity.badRequest().body(Map.of("mensaje", "Ingrese una URL válida de hasta 100 caracteres."));
     try {
       donacionService.update(id, new DonacionUpdateRequest(null, null, urlFoto));
       return ResponseEntity.ok(Map.of("mensaje", "La URL de la foto fue guardada."));
     } catch (WebClientResponseException ex) {
-      return ResponseEntity.status(ex.getStatusCode()).body(Map.of(
-          "mensaje", "No se pudo guardar la foto. Verifique que la donación esté entregada."));
+      return ResponseEntity.status(ex.getStatusCode()).body(Map.of("mensaje", "No se pudo guardar la foto. Verifique que la donación esté entregada."));
     } catch (WebClientRequestException ex) {
-      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
-          "mensaje", "No se pudo conectar con el servicio de donaciones. Intente nuevamente más tarde."));
+      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("mensaje", "No se pudo conectar. Intente nuevamente más tarde."));
     }
   }
 
   private EntregaVista aVista(EntregaResponse entrega) {
     List<RegistroEstadoEntregaDTO> historial = entrega.historialRegistroEstadoEntrega();
-    String estadoActual = historial == null || historial.isEmpty()
-        ? "DESCONOCIDO"
-        : historial.get(historial.size() - 1).estadoEntrega();
+    String estadoActual = historial == null || historial.isEmpty() ? "DESCONOCIDO" : historial.get(historial.size() - 1).estadoEntrega();
     return new EntregaVista(entrega, estadoActual);
   }
 
   public record EntregaVista(EntregaResponse entrega, String estadoActual) {}
-
   public record UrlFotoRequest(String urlFoto) {}
+
+  private FiltrosDonacionDTO filtrosDonante(Long categoriaId, Long subcategoriaId, String estadoDonacion) {
+    return new FiltrosDonacionDTO(null, null, estadoDonacion, categoriaId, subcategoriaId, null, ENTIDAD_ID_MOCK, null, null);
+  }
 }

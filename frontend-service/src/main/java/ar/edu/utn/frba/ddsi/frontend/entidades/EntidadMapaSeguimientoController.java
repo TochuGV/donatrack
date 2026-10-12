@@ -30,6 +30,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 @Controller
 @RequiredArgsConstructor
 public class EntidadMapaSeguimientoController {
+
   private static final Long ENTIDAD_ID_MOCK = 1L;
   private static final DateTimeFormatter FECHA_ULTIMA_ACTUALIZACION = DateTimeFormatter.ofPattern("dd/MM/yyyy - HH:mm 'hs'");
 
@@ -75,12 +76,14 @@ public class EntidadMapaSeguimientoController {
     return "entidades-beneficiarias/mapa-seguimiento :: tabla-envios";
   }
 
-  // Lógica centralizada
+  // ==========================================================
+  // Lógica centralizada: 1 Entrega = 1 Fila
+  // ==========================================================
   private void cargarFragmentoEnvios(int page, int size, Model model) {
     PageResponse<EntregaResponse> pagina = viajeService.findAllEntregasEnViajeByEntidadId(ENTIDAD_ID_MOCK, page, size);
 
     if (pagina.content() == null || pagina.content().isEmpty()) {
-      model.addAttribute("enviosActivos", List.of());
+      model.addAttribute("entregasActivas", List.of());
       model.addAttribute("viajesMapa", List.of());
       model.addAttribute("currentEnviosPage", page);
       model.addAttribute("totalEnviosPages", 1);
@@ -94,48 +97,34 @@ public class EntidadMapaSeguimientoController {
         pagina.content().stream().map(EntregaResponse::id).toList()
     );
 
-    // 2. Buscamos los detalles de las Donaciones (Lotes/Subcategorías) en 1 sola petición
-    Map<Long, DonacionResponse> donacionesDetalle = donacionService.findAllById(
-        pagina.content().stream().flatMap(e -> e.donaciones().stream()).map(DonacionDTO::id).toList()
-    ).stream().collect(Collectors.toMap(DonacionResponse::id, d -> d));
+    // 2. Mapeo directo: Transformamos cada Entrega en una Vista para la tabla
+    List<EntregaEnMapaVista> entregasActivas = pagina.content().stream().map(entrega -> {
 
-    // 3. Mapeo directo y funcional
-    List<EnvioEnViaje> enviosActivos = pagina.content().stream().flatMap(entrega -> {
-
-      // Encontramos el viaje de esta entrega
+      // Encontramos el viaje de esta entrega específica
       ViajeResponse viaje = viajes.stream()
           .filter(v -> v.ruta() != null && v.ruta().paradas() != null && v.ruta().paradas().stream()
               .anyMatch(p -> p.entregaAsociada() != null && entrega.id().equals(p.entregaAsociada().id())))
           .findFirst().orElse(null);
 
-      return entrega.donaciones().stream()
-          .filter(d -> d.contactoEntidad() != null && ENTIDAD_ID_MOCK.equals(d.contactoEntidad().id()))
-          .map(donacion -> {
-            DonacionResponse detalle = donacionesDetalle.get(donacion.id());
-            boolean tieneViaje = viaje != null && viaje.ruta() != null;
-            var camion = tieneViaje ? viaje.ruta().camionAsociado() : null;
+      boolean tieneViaje = viaje != null && viaje.ruta() != null;
+      var camion = tieneViaje ? viaje.ruta().camionAsociado() : null;
+      int cantDonaciones = entrega.donaciones() != null ? entrega.donaciones().size() : 0;
 
-            return new EnvioEnViaje(
-                donacion.id(),
-                (detalle != null && detalle.lote() != null) ? detalle.lote().id() : null,
-                (detalle != null && detalle.lote() != null) ? detalle.lote().descripcion() : null,
-                (detalle != null) ? detalle.subcategoria() : null,
-                (donacion.contactoDonante() != null && donacion.contactoDonante().alias() != null) ? donacion.contactoDonante().alias() : "Sin alias",
-                (camion != null) ? camion.patente() : "Sin patente",
-                (camion != null && camion.chofer() != null) ? camion.chofer().nombre() + " " + camion.chofer().apellido() : "Sin chofer",
-                (tieneViaje) ? viaje.id() : null,
-                1, // Parada mockeada (o calcular index si se desea)
-                (tieneViaje && viaje.ruta().paradas() != null) ? viaje.ruta().paradas().size() : 0,
-                (tieneViaje && viaje.ubicacionActual() != null && viaje.ubicacionActual().latitud() != null)
-                    ? String.format(Locale.ROOT, "%.4f, %.4f", viaje.ubicacionActual().latitud(), viaje.ubicacionActual().longitud()) : "Ubicación no disponible",
-                (tieneViaje && viaje.fechaUltimaActualizacion() != null)
-                    ? viaje.fechaUltimaActualizacion().format(FECHA_ULTIMA_ACTUALIZACION) : "Sin actualizar"
-            );
-          });
+      return new EntregaEnMapaVista(
+          entrega.id(),
+          cantDonaciones,
+          (camion != null) ? camion.patente() : "Sin patente",
+          (camion != null && camion.chofer() != null) ? camion.chofer().nombre() + " " + camion.chofer().apellido() : "Sin chofer",
+          (tieneViaje) ? viaje.id() : null,
+          (tieneViaje && viaje.ubicacionActual() != null && viaje.ubicacionActual().latitud() != null)
+              ? String.format(Locale.ROOT, "%.4f, %.4f", viaje.ubicacionActual().latitud(), viaje.ubicacionActual().longitud()) : "Ubicación no disponible",
+          (tieneViaje && viaje.fechaUltimaActualizacion() != null)
+              ? viaje.fechaUltimaActualizacion().format(FECHA_ULTIMA_ACTUALIZACION) : "Sin actualizar"
+      );
     }).toList();
 
     // Atributos para la tabla
-    model.addAttribute("enviosActivos", enviosActivos);
+    model.addAttribute("entregasActivas", entregasActivas);
     model.addAttribute("currentEnviosPage", page);
     model.addAttribute("totalEnviosPages", pagina.totalPages());
     model.addAttribute("enviosSize", size);
@@ -145,9 +134,14 @@ public class EntidadMapaSeguimientoController {
     model.addAttribute("cantidadCamiones", viajes.size());
   }
 
-  public record EnvioEnViaje(
-      Long donacionId, Long loteId, String descripcionLote, String subcategoria,
-      String donante, String patente, String chofer, String viajeId,
-      Integer numeroParada, int cantidadParadas, String ubicacionActual, String fechaUltimaActualizacion
+  // Nuevo Record simplificado para representar 1 Entrega
+  public record EntregaEnMapaVista(
+      String entregaId,
+      int cantidadDonaciones,
+      String patente,
+      String chofer,
+      String viajeId,
+      String ubicacionActual,
+      String fechaUltimaActualizacion
   ) {}
 }
