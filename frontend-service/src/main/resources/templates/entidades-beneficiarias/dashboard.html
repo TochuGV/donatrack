@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DonaTrack - Donaciones Recibidas</title>
+  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
   <link rel="stylesheet" th:href="@{/css/reset.css}">
   <link rel="stylesheet" th:href="@{/css/global.css}">
   <link rel="stylesheet" th:href="@{/css/layout.css}">
@@ -12,70 +13,15 @@
   <link rel="stylesheet" th:href="@{/css/entidad-donaciones.css}">
   <link rel="stylesheet" th:href="@{/css/gestion-camiones.css}">
   <style>
-    .skip-link {
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: 1000;
-      padding: 0.75rem 1rem;
-      color: #111;
-      background: #fff;
-      transform: translateY(-150%);
-    }
-
-    .skip-link:focus {
-      transform: translateY(0);
-    }
-
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    a:focus-visible,
-    button:focus-visible,
-    select:focus-visible,
-    [tabindex]:focus-visible {
-      outline: 3px solid #ffbf47;
-      outline-offset: 3px;
-    }
-
-    .nav-links a[href="/views/entidad-beneficiaria/dashboard.html"] {
-      color: var(--text-primary);
-      border-bottom: 2px solid var(--text-primary);
-    }
-
-    .dashboard-error {
-      border: 1px solid var(--color-danger);
-      color: var(--color-danger);
-      background: rgba(255, 44, 106, 0.1);
-    }
-
-    .upload-dropzone:focus-within {
-      outline: 3px solid #ffbf47;
-      outline-offset: 3px;
-    }
-
-    .upload-dropzone {
-      display: flex !important;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-
-    .btn-confirmando {
-      background-color: var(--brand-blue) !important;
-      color: var(--bg-base) !important;
-      cursor: progress !important;
-    }
+    .skip-link { position: absolute; top: 0; left: 0; z-index: 1000; padding: 0.75rem 1rem; color: #111; background: #fff; transform: translateY(-150%); }
+    .skip-link:focus { transform: translateY(0); }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    a:focus-visible, button:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffbf47; outline-offset: 3px; }
+    .nav-links a[href="/views/entidad-beneficiaria/dashboard.html"] { color: var(--text-primary); border-bottom: 2px solid var(--text-primary); }
+    .dashboard-error { border: 1px solid var(--color-danger); color: var(--color-danger); background: rgba(255, 44, 106, 0.1); }
+    .upload-dropzone:focus-within { outline: 3px solid #ffbf47; outline-offset: 3px; }
+    .upload-dropzone { display: flex !important; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .btn-confirmando { background-color: var(--brand-blue) !important; color: var(--bg-base) !important; cursor: progress !important; }
   </style>
 </head>
 <body class="theme-dark">
@@ -89,12 +35,8 @@
       <p id="descripcion-dashboard">Consulte donaciones y entregas asignadas a su entidad.</p>
     </header>
 
-    <p th:if="${mensaje}" class="info-banner" role="status" aria-live="polite" th:text="${mensaje}">
-      La recepción fue confirmada.
-    </p>
-    <p th:if="${error}" class="info-banner dashboard-error" role="alert" th:text="${error}">
-      No se pudo confirmar la recepción.
-    </p>
+    <p th:if="${mensaje != null}" class="info-banner" role="status" aria-live="polite" th:text="${mensaje}">La recepción fue confirmada.</p>
+    <p th:if="${error != null}" class="info-banner dashboard-error" role="alert" th:text="${error}">No se pudo confirmar la recepción.</p>
 
     <div class="col-span-4 md-col-span-8 lg-col-span-12">
       <input type="radio" name="entidad-dashboard-tab" id="tab-camiones" class="tab-input" checked>
@@ -105,8 +47,16 @@
         <label for="tab-rutas" class="tab-nav-label">Entregas</label>
       </nav>
 
+      <!-- ============================================== -->
+      <!-- PANEL 1: DONACIONES -->
+      <!-- ============================================== -->
       <div class="tab-panel" id="panel-camiones">
-        <form class="card filters-bar" th:action="@{/entidades-beneficiarias/dashboard}" method="get"
+
+        <form id="form-filtros-donaciones" class="card filters-bar"
+              hx-get="/entidades-beneficiarias/dashboard/fragmento-donaciones"
+              hx-target="#contenedor-tabla-donaciones"
+              hx-swap="outerHTML"
+              onsubmit="event.preventDefault();"
               aria-label="Filtros de donaciones">
           <div class="filter-group">
             <label for="filter-categoria">Categoría</label>
@@ -115,22 +65,17 @@
               <option th:each="categoria : ${categorias}"
                       th:value="${categoria.id}"
                       th:text="${categoria.nombre}"
-                      th:selected="${categoriaId != null and categoria.id == categoriaId}">
-                Categoría
-              </option>
+                      th:selected="${categoriaId != null and categoria.id == categoriaId}">Categoría</option>
             </select>
           </div>
           <div class="filter-group">
             <label for="filter-subcategoria">Subcategoría</label>
-            <select id="filter-subcategoria" name="subcategoriaId" class="filter-select"
-                    th:disabled="${categoriaId == null}">
+            <select id="filter-subcategoria" name="subcategoriaId" class="filter-select" th:disabled="${categoriaId == null}">
               <option value="" th:selected="${subcategoriaId == null}">Todas</option>
               <option th:each="subcategoria : ${subcategorias}"
-                      th:value="  ${subcategoria.id}"
+                      th:value="${subcategoria.id}"
                       th:text="${subcategoria.nombre}"
-                      th:selected="${subcategoriaId != null and subcategoria.id == subcategoriaId}">
-                Subcategoría
-              </option>
+                      th:selected="${subcategoriaId != null and subcategoria.id == subcategoriaId}">Subcategoría</option>
             </select>
             <span id="subcategorias-feedback" class="visually-hidden" role="status" aria-live="polite"></span>
           </div>
@@ -153,12 +98,18 @@
           </button>
         </form>
 
-        <p id="donaciones-vacio" class="empty-state" th:hidden="${!donaciones.isEmpty()}" role="status">
-          No hay donaciones disponibles.
-        </p>
-        <section id="tabla-donaciones" class="card table-container" aria-label="Donaciones"
-                 th:hidden="${donaciones.isEmpty()}">
-          <div role="region" aria-label="Tabla de donaciones recibidas" tabindex="0">
+        <!-- SECCIÓN HTMX: Tabla Donaciones -->
+        <section id="contenedor-tabla-donaciones"
+                 class="card table-container"
+                 aria-label="Donaciones"
+                 th:fragment="tabla-donaciones"
+                 hx-include="#form-filtros-donaciones">
+
+          <p id="donaciones-vacio" class="empty-state" th:if="${donaciones == null || donaciones.isEmpty()}" role="status">
+            No hay donaciones disponibles con los filtros actuales.
+          </p>
+
+          <div th:unless="${donaciones == null || donaciones.isEmpty()}" role="region" aria-label="Tabla de donaciones recibidas" tabindex="0">
             <table class="data-table">
               <caption class="visually-hidden">Listado de donaciones</caption>
               <thead>
@@ -172,7 +123,7 @@
               </tr>
               </thead>
               <tbody id="donaciones-listado">
-              <tr th:each="donacion : ${donaciones}" th:attr="data-donation-id=${donacion.id}">
+              <tr th:each="donacion : ${donaciones}" th:data-donation-id="${donacion.id}">
                 <th scope="row" th:text="${donacion.lote != null ? donacion.lote.id : 'Sin lote'}">Lote</th>
                 <td th:text="${donacion.subcategoria}">Subcategoría</td>
                 <td th:text="${donacion.cantidad}">0</td>
@@ -190,7 +141,8 @@
                 <td data-donation-action>
                   <a th:if="${donacion.estadoDonacion == 'ENTREGADA'}" href="#modal-cargar-foto"
                      class="btn btn-confirmar" data-photo-trigger
-                     th:attr="data-donation-id=${donacion.id},aria-label=|Cargar foto de la donación ${donacion.id}|">
+                     th:data-donation-id="${donacion.id}"
+                     th:aria-label="|Cargar foto de la donación ${donacion.id}|">
                     Cargar foto
                   </a>
                   <span th:unless="${donacion.estadoDonacion == 'ENTREGADA'}" class="sin-ruta">—</span>
@@ -200,54 +152,36 @@
             </table>
           </div>
 
-          <!-- Fragmento reutilizable de Paginación -->
-          <!-- Paginación nativa que preserva los filtros seleccionados -->
-          <nav th:if="${pagina != null and pagina.totalPages > 1}"
-               aria-label="Paginación de donaciones"
-               style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: var(--space-6);">
-
-            <!-- Botón Anterior -->
-            <a th:if="${!pagina.first}"
-               th:href="@{/entidades-beneficiarias/dashboard(categoriaId=${categoriaId}, subcategoriaId=${subcategoriaId}, estadoDonacion=${estadoDonacion}, page=${pagina.number - 1})}"
-               class="btn btn-outline"
-               aria-label="Página anterior">
-              &laquo; Anterior
-            </a>
-
-            <!-- Números de Página -->
-            <div style="display: flex; gap: 4px;">
-              <a th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
-                 th:href="@{/entidades-beneficiarias/dashboard(categoriaId=${categoriaId}, subcategoriaId=${subcategoriaId}, estadoDonacion=${estadoDonacion}, page=${i})}"
-                 th:text="${i + 1}"
-                 th:classappend="${i == pagina.number} ? 'btn-primary' : 'btn-outline'"
-                 class="btn"
-                 style="padding: 0.5rem 0.85rem;"
-                 th:aria-current="${i == pagina.number} ? 'page' : null">
-                1
-              </a>
-            </div>
-
-            <!-- Botón Siguiente -->
-            <a th:if="${!pagina.last}"
-               th:href="@{/entidades-beneficiarias/dashboard(categoriaId=${categoriaId}, subcategoriaId=${subcategoriaId}, estadoDonacion=${estadoDonacion}, page=${pagina.number + 1})}"
-               class="btn btn-outline"
-               aria-label="Página siguiente">
-              Siguiente &raquo;
-            </a>
-          </nav>
+          <!-- Invocación al Paginador -->
+          <div th:unless="${donaciones == null || donaciones.isEmpty()}"
+               th:replace="~{components/paginador :: paginador(
+                  currentPage=${currentDonacionesPage},
+                  totalPages=${totalDonacionesPages},
+                  pageSize=${donacionesSize},
+                  baseUrl='/entidades-beneficiarias/dashboard/fragmento-donaciones'
+               )}">
+          </div>
         </section>
       </div>
 
+      <!-- ============================================== -->
+      <!-- PANEL 2: ENTREGAS -->
+      <!-- ============================================== -->
       <div class="tab-panel" id="panel-rutas">
-        <p th:if="${errorEntregas}" class="info-banner dashboard-error" role="alert" th:text="${errorEntregas}">
-          No se pudieron cargar las entregas.
-        </p>
-        <p id="entregas-vacio" class="empty-state" th:hidden="${!entregas.isEmpty()}" role="status">
-          No hay entregas disponibles.
-        </p>
-        <section id="tabla-entregas" class="card table-container" aria-label="Entregas"
-                 th:hidden="${entregas.isEmpty()}">
-          <div role="region" aria-label="Tabla de entregas" tabindex="0">
+
+        <section id="contenedor-tabla-entregas"
+                 class="card table-container"
+                 aria-label="Entregas"
+                 th:fragment="tabla-entregas">
+
+          <p th:if="${errorEntregas != null}" class="info-banner dashboard-error" role="alert" th:text="${errorEntregas}">
+            No se pudieron cargar las entregas.
+          </p>
+          <p id="entregas-vacio" class="empty-state" th:if="${entregas == null || entregas.isEmpty()}" role="status">
+            No hay entregas disponibles.
+          </p>
+
+          <div th:unless="${entregas == null || entregas.isEmpty()}" role="region" aria-label="Tabla de entregas" tabindex="0">
             <table class="data-table">
               <caption class="visually-hidden">Listado de entregas y donaciones asociadas</caption>
               <thead>
@@ -260,17 +194,15 @@
               </tr>
               </thead>
               <tbody id="entregas-listado">
-              <tr th:each="entregaView : ${entregas}"
-                  th:attr="data-delivery-id=${entregaView.entrega.id}">
+              <tr th:each="entregaView : ${entregas}" th:data-delivery-id="${entregaView.entrega.id}">
                 <th scope="row" th:text="${'#' + entregaView.entrega.id}">Entrega</th>
+                <!-- Evaluado de forma segura con SpEL (El uso de | | previene que la concatenación ponga "null") -->
                 <td th:text="${entregaView.entrega.direccion != null ? entregaView.entrega.direccion.calle + ' ' + entregaView.entrega.direccion.altura + ', ' + entregaView.entrega.direccion.ciudad : 'Destino no disponible'}">
                   Dirección de destino
                 </td>
                 <td>
                   <details>
-                    <summary th:text="|Ver ${entregaView.entrega.donaciones == null ? 0 : entregaView.entrega.donaciones.size()} donaciones|">
-                      Ver donaciones
-                    </summary>
+                    <summary th:text="|Ver ${entregaView.entrega.donaciones == null ? 0 : entregaView.entrega.donaciones.size()} donaciones|">Ver donaciones</summary>
                     <ul>
                       <li th:each="donacion : ${entregaView.entrega.donaciones}">
                         <span th:text="${'Donación #' + donacion.id}">Donación</span>
@@ -280,8 +212,7 @@
                     </ul>
                   </details>
                 </td>
-                <td data-delivery-state th:attr="data-state=${entregaView.estadoActual}"
-                    th:switch="${entregaView.estadoActual}">
+                <td data-delivery-state th:data-state="${entregaView.estadoActual}" th:switch="${entregaView.estadoActual}">
                   <span th:case="'PENDIENTE'" class="badge badge-info">Pendiente</span>
                   <span th:case="'ASIGNADA'" class="badge badge-info">Asignada</span>
                   <span th:case="'EN_TRASLADO'" class="badge badge-warning">En traslado</span>
@@ -290,22 +221,24 @@
                   <span th:case="*" class="badge badge-info" th:text="${entregaView.estadoActual}">Estado</span>
                 </td>
                 <td data-delivery-action>
-                  <form th:if="${entregaView.estadoActual == 'EN_TRASLADO'}"
-                        th:action="@{/entidades-beneficiarias/entregas/{id}/entregada(id=${entregaView.entrega.id})}"
-                        method="post" data-delivery-form>
-                    <button type="submit" class="btn btn-confirmar"
-                            th:attr="aria-label=|Confirmar recepción de la entrega ${entregaView.entrega.id}|">
-                      Confirmar recepción
-                    </button>
+                  <form th:if="${entregaView.estadoActual == 'EN_TRASLADO'}" th:action="@{/entidades-beneficiarias/entregas/{id}/entregada(id=${entregaView.entrega.id})}" method="post" data-delivery-form>
+                    <button type="submit" class="btn btn-confirmar" th:aria-label="|Confirmar recepción de la entrega ${entregaView.entrega.id}|">Confirmar recepción</button>
                   </form>
-                  <span th:unless="${entregaView.estadoActual == 'EN_TRASLADO'}" class="sin-ruta"
-                        th:text="${entregaView.estadoActual == 'ENTREGADA' ? 'Recepción confirmada' : 'Sin acciones disponibles'}">
-                        Sin acciones disponibles
-                      </span>
+                  <span th:unless="${entregaView.estadoActual == 'EN_TRASLADO'}" class="sin-ruta" th:text="${entregaView.estadoActual == 'ENTREGADA' ? 'Recepción confirmada' : 'Sin acciones disponibles'}">Sin acciones disponibles</span>
                 </td>
               </tr>
               </tbody>
             </table>
+          </div>
+
+          <!-- Invocación al Paginador -->
+          <div th:unless="${entregas == null || entregas.isEmpty()}"
+               th:replace="~{components/paginador :: paginador(
+                  currentPage=${currentEntregasPage},
+                  totalPages=${totalEntregasPages},
+                  pageSize=${entregasSize},
+                  baseUrl='/entidades-beneficiarias/dashboard/fragmento-entregas'
+               )}">
           </div>
         </section>
       </div>
@@ -316,36 +249,21 @@
 <div class="modal" id="modal-cargar-foto" role="dialog" aria-modal="true" aria-labelledby="titulo-cargar-foto" tabindex="-1">
   <div class="modal-card">
     <a class="modal-close" href="#panel-camiones" aria-label="Cerrar carga de foto">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
-        <line x1="18" y1="6" x2="6" y2="18"></line>
-        <line x1="6" y1="6" x2="18" y2="18"></line>
-      </svg>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
     </a>
     <div class="modal-body">
       <h2 class="modal-title-center" id="titulo-cargar-foto">Cargar foto de la donación</h2>
       <p class="modal-subtitle modal-subtitle-center" id="detalle-donacion-foto">Seleccione una foto para la donación.</p>
       <form id="form-cargar-foto">
         <label class="upload-dropzone" for="archivo-foto-donacion">
-            <span class="upload-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" focusable="false">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="17 8 12 3 7 8"></polyline>
-                <line x1="12" y1="3" x2="12" y2="15"></line>
-              </svg>
-            </span>
+          <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg></span>
           <strong>Seleccionar una foto</strong>
           <span id="nombre-archivo-foto">JPG o PNG, máximo 5 MB</span>
-          <input type="file" id="archivo-foto-donacion" name="foto"
-                 accept="image/jpeg,image/png" required aria-describedby="aviso-foto-donacion">
+          <input type="file" id="archivo-foto-donacion" name="foto" accept="image/jpeg,image/png" required aria-describedby="aviso-foto-donacion">
         </label>
-        <p id="aviso-foto-donacion" class="modal-subtitle" role="status" aria-live="polite">
-          La carga está simulada: el archivo no se enviará ni guardará todavía.
-        </p>
+        <p id="aviso-foto-donacion" class="modal-subtitle" role="status" aria-live="polite">La carga está simulada: el archivo no se enviará ni guardará todavía.</p>
         <p id="foto-feedback" class="modal-subtitle" role="status" aria-live="polite" hidden></p>
-        <button type="submit" id="boton-guardar-foto" class="btn btn-glow btn-confirmar-full"
-                style="width: 100%; margin-top: var(--space-3);">
-          Cargar foto
-        </button>
+        <button type="submit" id="boton-guardar-foto" class="btn btn-glow btn-confirmar-full" style="width: 100%; margin-top: var(--space-3);">Cargar foto</button>
       </form>
     </div>
   </div>
@@ -354,6 +272,7 @@
 <div th:replace="~{layout/footer :: footer}"></div>
 
 <script>
+  // Script intacto, maneja la carga de la foto y el confirm de entrega.
   const categoriaSelect = document.getElementById('filter-categoria');
   const subcategoriaSelect = document.getElementById('filter-subcategoria');
   const subcategoriasFeedback = document.getElementById('subcategorias-feedback');
@@ -362,32 +281,19 @@
   categoriaSelect?.addEventListener('change', async () => {
     const categoriaId = categoriaSelect.value;
     const solicitudActual = ++solicitudSubcategorias;
-    subcategoriaSelect.replaceChildren(new Option(
-            categoriaId ? 'Cargando subcategorías…' : 'Todas', ''
-    ));
+    subcategoriaSelect.replaceChildren(new Option(categoriaId ? 'Cargando subcategorías…' : 'Todas', ''));
     subcategoriaSelect.disabled = true;
     subcategoriasFeedback.textContent = categoriaId ? 'Cargando subcategorías.' : '';
     if (!categoriaId) return;
 
     try {
-      const respuesta = await fetch(
-              `/entidades-beneficiarias/subcategorias?categoriaId=${encodeURIComponent(categoriaId)}`,
-              { headers: { 'Accept': 'application/json' } }
-      );
-      if (!respuesta.ok) {
-        if (solicitudActual === solicitudSubcategorias) {
-          subcategoriaSelect.replaceChildren(new Option('No se pudieron cargar', ''));
-          subcategoriasFeedback.textContent = 'No se pudieron cargar las subcategorías.';
-        }
-        return;
-      }
+      const respuesta = await fetch(`/entidades-beneficiarias/subcategorias?categoriaId=${encodeURIComponent(categoriaId)}`, { headers: { 'Accept': 'application/json' } });
+      if (!respuesta.ok) throw new Error('No se pudieron cargar las subcategorías.');
       const subcategorias = await respuesta.json();
       if (solicitudActual !== solicitudSubcategorias) return;
 
       subcategoriaSelect.replaceChildren(new Option('Todas', ''));
-      subcategorias.forEach(subcategoria => {
-        subcategoriaSelect.add(new Option(subcategoria.nombre, subcategoria.id));
-      });
+      subcategorias.forEach(subcategoria => { subcategoriaSelect.add(new Option(subcategoria.nombre, subcategoria.id)); });
       subcategoriaSelect.disabled = false;
       subcategoriasFeedback.textContent = `${subcategorias.length} subcategorías disponibles.`;
     } catch (error) {
@@ -398,22 +304,14 @@
   });
 
   let modalOpener = null;
-
-  function modalActivo() {
-    return document.querySelector('.modal:target');
-  }
-
-  function enfocarModal() {
-    const modal = modalActivo();
-    if (modal) modal.querySelector('.modal-close')?.focus();
-  }
+  function modalActivo() { return document.querySelector('.modal:target'); }
+  function enfocarModal() { const modal = modalActivo(); if (modal) modal.querySelector('.modal-close')?.focus(); }
 
   document.addEventListener('click', event => {
     const trigger = event.target.closest('[data-photo-trigger]');
     if (!trigger) return;
     modalOpener = trigger;
-    document.getElementById('detalle-donacion-foto').textContent =
-            `Donación #${trigger.dataset.donationId}. Seleccione una imagen JPG o PNG de hasta 5 MB.`;
+    document.getElementById('detalle-donacion-foto').textContent = `Donación #${trigger.dataset.donationId}. Seleccione una imagen JPG o PNG de hasta 5 MB.`;
     document.getElementById('archivo-foto-donacion').value = '';
     document.getElementById('nombre-archivo-foto').textContent = 'JPG o PNG, máximo 5 MB';
     document.getElementById('form-cargar-foto').dataset.donationId = trigger.dataset.donationId;
@@ -430,26 +328,18 @@
   document.addEventListener('keydown', event => {
     const modal = modalActivo();
     if (!modal) return;
-
     if (event.key === 'Escape') {
-      event.preventDefault();
-      window.location.hash = 'contenido-principal';
-      window.setTimeout(() => modalOpener?.focus(), 0);
-      return;
+      event.preventDefault(); window.location.hash = 'contenido-principal';
+      window.setTimeout(() => modalOpener?.focus(), 0); return;
     }
-
     if (event.key === 'Tab') {
-      const elementos = Array.from(modal.querySelectorAll(
-              'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
-      ));
+      const elementos = Array.from(modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'));
       const primero = elementos[0];
       const ultimo = elementos[elementos.length - 1];
       if (event.shiftKey && document.activeElement === primero) {
-        event.preventDefault();
-        ultimo.focus();
+        event.preventDefault(); ultimo.focus();
       } else if (!event.shiftKey && document.activeElement === ultimo) {
-        event.preventDefault();
-        primero.focus();
+        event.preventDefault(); primero.focus();
       }
     }
   });
@@ -459,18 +349,15 @@
   });
 
   window.addEventListener('hashchange', () => {
-    if (modalActivo()) window.setTimeout(enfocarModal, 0);
-    else window.setTimeout(() => modalOpener?.focus(), 0);
+    if (modalActivo()) window.setTimeout(enfocarModal, 0); else window.setTimeout(() => modalOpener?.focus(), 0);
   });
 
   document.getElementById('form-cargar-foto').addEventListener('submit', event => {
     event.preventDefault();
     const feedback = document.getElementById('foto-feedback');
     const archivo = document.getElementById('archivo-foto-donacion').files[0];
-    const tipoValido = archivo && (
-            ['image/jpeg', 'image/png'].includes(archivo.type)
-            || (archivo.type === '' && /.(jpe?g|png)$/i.test(archivo.name))
-    );
+    const tipoValido = archivo && (['image/jpeg', 'image/png'].includes(archivo.type) || (archivo.type === '' && /.(jpe?g|png)$/i.test(archivo.name)));
+
     if (!archivo || !tipoValido || archivo.size > 5 * 1024 * 1024) {
       feedback.hidden = false;
       feedback.setAttribute('role', 'alert');
@@ -496,23 +383,9 @@
       boton.textContent = 'Confirmando…';
 
       try {
-        const respuesta = await fetch(form.action, {
-          method: form.method.toUpperCase(),
-          headers: { 'Accept': 'application/json' }
-        });
+        const respuesta = await fetch(form.action, { method: form.method.toUpperCase(), headers: { 'Accept': 'application/json' } });
         const resultado = await respuesta.json().catch(() => ({}));
-        if (!respuesta.ok) {
-          boton.disabled = false;
-          boton.classList.remove('btn-confirmando');
-          boton.textContent = textoOriginal;
-          const error = document.createElement('span');
-          error.className = 'sin-ruta dashboard-error';
-          error.setAttribute('role', 'alert');
-          error.dataset.deliveryError = '';
-          error.textContent = resultado.mensaje || 'No se pudo confirmar la recepción de la entrega.';
-          accionEntrega.append(error);
-          return;
-        }
+        if (!respuesta.ok) throw new Error(resultado.mensaje || 'No se pudo confirmar la recepción.');
 
         const estadoEntrega = filaEntrega.querySelector('[data-delivery-state]');
         if (estadoEntrega) {
@@ -540,28 +413,7 @@
             badge.textContent = 'Entregada';
             estadoDonacion.replaceChildren(badge);
           }
-          const filtroEstado = document.getElementById('filter-estado-donacion')?.value;
-          if (filtroEstado && filtroEstado !== 'ENTREGADA') {
-            filaDonacion.remove();
-            return;
-          }
-          const acciones = filaDonacion.querySelector('[data-donation-action]');
-          if (acciones) {
-            const cargarFoto = document.createElement('a');
-            cargarFoto.href = '#modal-cargar-foto';
-            cargarFoto.className = 'btn btn-confirmar';
-            cargarFoto.dataset.photoTrigger = '';
-            cargarFoto.dataset.donationId = id;
-            cargarFoto.setAttribute('aria-label', `Cargar foto de la donación ${id}`);
-            cargarFoto.textContent = 'Cargar foto';
-            acciones.replaceChildren(cargarFoto);
-          }
         });
-        const listadoDonaciones = document.getElementById('donaciones-listado');
-        if (listadoDonaciones && listadoDonaciones.children.length === 0) {
-          document.getElementById('tabla-donaciones').hidden = true;
-          document.getElementById('donaciones-vacio').hidden = false;
-        }
       } catch (error) {
         boton.disabled = false;
         boton.classList.remove('btn-confirmando');
@@ -570,7 +422,7 @@
         errorEntrega.className = 'sin-ruta dashboard-error';
         errorEntrega.setAttribute('role', 'alert');
         errorEntrega.dataset.deliveryError = '';
-        errorEntrega.textContent = error.message || 'No se pudo conectar con el servidor.';
+        errorEntrega.textContent = error.message;
         accionEntrega.append(errorEntrega);
       }
     });

@@ -165,31 +165,15 @@
           </div>
 
           <!-- Controles HTMX para Camiones -->
-          <div class="pagination">
-            <span th:text="|Página ${currentCamionesPage + 1} de ${totalCamionesPages > 0 ? totalCamionesPages : 1}|">Página 1 de 1</span>
-            <div class="pagination-controls">
-              <button th:if="${currentCamionesPage > 0}"
-                      th:attr="hx-get=@{/admin/gestion-camiones/fragmento-camiones(page=${currentCamionesPage - 1}, size=${camionesSize})}"
-                      hx-target="closest section"
-                      hx-swap="outerHTML"
-                      class="btn btn-outline"
-                      style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-primary);">
-                Anterior
-              </button>
-              <span th:unless="${currentCamionesPage > 0}" class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-secondary); opacity: 0.5; cursor: not-allowed;">Anterior</span>
-
-              <button th:if="${currentCamionesPage + 1 < totalCamionesPages}"
-                      th:attr="hx-get=@{/admin/gestion-camiones/fragmento-camiones(page=${currentCamionesPage + 1}, size=${camionesSize})}"
-                      hx-target="closest section"
-                      hx-swap="outerHTML"
-                      class="btn btn-outline"
-                      style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-primary);">
-                Siguiente
-              </button>
-              <span th:unless="${currentCamionesPage + 1 < totalCamionesPages}" class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-secondary); opacity: 0.5; cursor: not-allowed;">Siguiente</span>
-            </div>
+          <div th:replace="~{components/paginador :: paginador(
+        currentPage=${currentCamionesPage},
+        totalPages=${totalCamionesPages},
+        pageSize=${camionesSize},
+        baseUrl='/admin/gestion-camiones/fragmento-camiones'
+          )}">
           </div>
         </section>
+
       </div>
 
       <!-- ===================== PANEL: RUTAS ===================== -->
@@ -271,27 +255,12 @@
           </form>
 
           <!-- Controles HTMX para Solicitudes -->
-          <div class="pagination">
-            <span th:text="|Página ${currentSolicitudesPage + 1} de ${totalSolicitudesPages > 0 ? totalSolicitudesPages : 1}|">Página 1 de 1</span>
-            <div class="pagination-controls">
-              <button th:if="${currentSolicitudesPage > 0}"
-                      th:attr="hx-get=@{/admin/gestion-camiones/fragmento-solicitudes(page=${currentSolicitudesPage - 1}, size=${solicitudesSize})}"
-                      hx-target="closest section"
-                      hx-swap="outerHTML"
-                      class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-primary);">
-                Anterior
-              </button>
-              <span th:unless="${currentSolicitudesPage > 0}" class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-secondary); opacity: 0.5; cursor: not-allowed;">Anterior</span>
-
-              <button th:if="${currentSolicitudesPage + 1 < totalSolicitudesPages}"
-                      th:attr="hx-get=@{/admin/gestion-camiones/fragmento-solicitudes(page=${currentSolicitudesPage + 1}, size=${solicitudesSize})}"
-                      hx-target="closest section"
-                      hx-swap="outerHTML"
-                      class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-primary);">
-                Siguiente
-              </button>
-              <span th:unless="${currentSolicitudesPage + 1 < totalSolicitudesPages}" class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-secondary); opacity: 0.5; cursor: not-allowed;">Siguiente</span>
-            </div>
+          <div th:replace="~{components/paginador :: paginador(
+            currentPage=${currentSolicitudesPage},
+            totalPages=${totalSolicitudesPages},
+            pageSize=${solicitudesSize},
+            baseUrl='/admin/gestion-camiones/fragmento-solicitudes'
+          )}">
           </div>
         </section>
 
@@ -352,29 +321,12 @@
               </tbody>
             </table>
           </div>
-
-          <!-- Controles HTMX para Rutas -->
-          <div class="pagination">
-            <span th:text="|Página ${currentRutasPage + 1} de ${totalRutasPages > 0 ? totalRutasPages : 1}|">Página 1 de 1</span>
-            <div class="pagination-controls">
-              <button th:if="${currentRutasPage > 0}"
-                      th:attr="hx-get=@{/admin/gestion-camiones/fragmento-rutas(page=${currentRutasPage - 1}, size=${rutasSize})}"
-                      hx-target="closest section"
-                      hx-swap="outerHTML"
-                      class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-primary);">
-                Anterior
-              </button>
-              <span th:unless="${currentRutasPage > 0}" class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-secondary); opacity: 0.5; cursor: not-allowed;">Anterior</span>
-
-              <button th:if="${currentRutasPage + 1 < totalRutasPages}"
-                      th:attr="hx-get=@{/admin/gestion-camiones/fragmento-rutas(page=${currentRutasPage + 1}, size=${rutasSize})}"
-                      hx-target="closest section"
-                      hx-swap="outerHTML"
-                      class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-primary);">
-                Siguiente
-              </button>
-              <span th:unless="${currentRutasPage + 1 < totalRutasPages}" class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-secondary); opacity: 0.5; cursor: not-allowed;">Siguiente</span>
-            </div>
+          <div th:replace="~{components/paginador :: paginador(
+            currentPage=${currentRutasPage},
+            totalPages=${totalRutasPages},
+            pageSize=${rutasSize},
+            baseUrl='/admin/gestion-camiones/fragmento-rutas'
+          )}">
           </div>
         </section>
       </div>
@@ -435,27 +387,12 @@
           </div>
 
           <!-- Controles HTMX para Viajes/Monitoreo -->
-          <div class="pagination">
-            <span th:text="|Página ${currentViajesPage + 1} de ${totalViajesPages > 0 ? totalViajesPages : 1}|">Página 1 de 1</span>
-            <div class="pagination-controls">
-              <button th:if="${currentViajesPage > 0}"
-                      th:attr="data-hx-get=@{/admin/gestion-camiones/fragmento-viajes(page=${currentViajesPage - 1}, size=${viajesSize})}"
-                      data-hx-target="closest section"
-                      data-hx-swap="outerHTML"
-                      class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-primary);">
-                Anterior
-              </button>
-              <span th:unless="${currentViajesPage > 0}" class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); color: var(--text-secondary); opacity: 0.5; cursor: not-allowed;">Anterior</span>
-
-              <button th:if="${currentViajesPage + 1 < totalViajesPages}"
-                      th:attr="data-hx-get=@{/admin/gestion-camiones/fragmento-viajes(page=${currentViajesPage + 1}, size=${viajesSize})}"
-                      data-hx-target="closest section"
-                      data-hx-swap="outerHTML"
-                      class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-primary);">
-                Siguiente
-              </button>
-              <span th:unless="${currentViajesPage + 1 < totalViajesPages}" class="btn btn-outline" style="min-height: 32px; font-size: 0.8rem; border-color: var(--bg-elevated); background: var(--bg-elevated); color: var(--text-secondary); opacity: 0.5; cursor: not-allowed;">Siguiente</span>
-            </div>
+          <div th:replace="~{components/paginador :: paginador(
+            currentPage=${currentViajesPage},
+            totalPages=${totalViajesPages},
+            pageSize=${viajesSize},
+            baseUrl='/admin/gestion-camiones/fragmento-viajes'
+          )}">
           </div>
         </section>
 

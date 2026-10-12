@@ -40,9 +40,13 @@ public class MorphiaEntregaRepository implements EntregaRepository {
 
   @Override
   public Page<Entrega> findEntregasEnTrasladoByEntidadId(Long entidadId, Pageable pageable) {
-    var query = this.datastore.find(Entrega.class).filter(
-        Filters.eq("donaciones.idEntidad", entidadId),
 
+    FindOptions findOptions = new FindOptions()
+        .skip((int) pageable.getOffset())
+        .limit(pageable.getPageSize());
+
+    var query = this.datastore.find(Entrega.class, findOptions).filter(
+        Filters.eq("donaciones.idEntidad", entidadId),
         // Buscamos dentro del array el elemento que tenga fechaFin nula y sea EN_TRASLADO
         Filters.elemMatch("historialEstadosEntrega",
             Filters.and(
@@ -51,14 +55,19 @@ public class MorphiaEntregaRepository implements EntregaRepository {
             )
         )
     );
+    //CONTAS EL TOTAL DE REGISTROS
+    long total = this.datastore.find(Entrega.class).filter(
+        Filters.eq("donaciones.idEntidad", entidadId),
+        // Buscamos dentro del array el elemento que tenga fechaFin nula y sea EN_TRASLADO
+        Filters.elemMatch("historialEstadosEntrega",
+            Filters.and(
+                Filters.eq("estadoEntrega", EstadoEntrega.EN_TRASLADO),
+                Filters.eq("fechaFin", null)
+            )
+        )
+    ).count();
 
-    long total = query.count();
-
-    FindOptions findOptions = new FindOptions()
-        .skip((int) pageable.getOffset())
-        .limit(pageable.getPageSize());
-
-    try (var cursor = this.datastore.find(Entrega.class, findOptions).iterator()) {
+    try (var cursor = query.iterator()) {
       List<Entrega> entregas = cursor.toList();
       return new PageImpl<>(entregas, pageable, total);
     }
@@ -70,24 +79,23 @@ public class MorphiaEntregaRepository implements EntregaRepository {
       return Optional.empty();
     }
 
-    // 1. Buscamos la entrega que contiene la donación
     Entrega entrega = this.datastore.find(Entrega.class)
         .filter(Filters.eq("donaciones.id", donacionId))
         .first();
 
-    // 2. Encapsulamos con ofNullable y extraemos el String del ID
+
     return Optional.ofNullable(entrega)
-        .map(e -> e.getId().toString()); // o e.getIdAsString() según como tengas definido el getter
+        .map(e -> e.getId().toString());
   }
 
   @Override
   public Page<Donacion> findDonacionesEnTrasladoByDonanteId(Long humanoId, Long juridicaId, Pageable pageable) {
-    // Validamos cuál de los dos IDs está informado
+
     if (humanoId == null && juridicaId == null) {
       return new PageImpl<>(List.of(), pageable, 0);
     }
 
-    // Construimos el filtro de la base de datos según corresponda
+    // Se construye el filtro de la base de datos según corresponda
     dev.morphia.query.filters.Filter donanteFilter = humanoId != null
         ? Filters.eq("donaciones.idDonanteHumano", humanoId)
         : Filters.eq("donaciones.idDonanteJuridico", juridicaId);
@@ -120,7 +128,7 @@ public class MorphiaEntregaRepository implements EntregaRepository {
 
       long total = donacionesFiltradas.size();
 
-      // Paginación segura en memoria basada en el Pageable
+      // Paginación
       int start = (int) pageable.getOffset();
       int end = Math.min((start + pageable.getPageSize()), donacionesFiltradas.size());
 
