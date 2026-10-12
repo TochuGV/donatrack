@@ -10,7 +10,6 @@ import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.Subcategori
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.CategoriaService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.LoteService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.SubcategoriaService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +23,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import org.springframework.context.support.DefaultMessageSourceResolvable;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 import java.util.Objects;
