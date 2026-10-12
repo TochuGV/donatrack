@@ -1,0 +1,116 @@
+package ar.edu.utn.frba.ddsi.frontend.admin.controllers;
+
+import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
+import ar.edu.utn.frba.ddsi.frontend.admin.dto.DonacionRegistroForm;
+import ar.edu.utn.frba.ddsi.frontend.admin.dto.ItemBienForm;
+import ar.edu.utn.frba.ddsi.frontend.admin.mappers.DonacionRegistroViewMapper;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.CategoriaResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.LoteDeDonacionRequest;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.SubcategoriaResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.CategoriaService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.LoteService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.SubcategoriaService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import org.springframework.context.support.DefaultMessageSourceResolvable;
+
+import java.util.List;
+import java.util.Objects;
+
+@Slf4j
+@Controller
+@RequiredArgsConstructor
+public class RegistrarDonacionController {
+
+  private final CategoriaService categoriaService;
+  private final SubcategoriaService subcategoriaService;
+  private final LoteService loteService;
+  private final DonacionRegistroViewMapper viewMapper;
+  private final ObjectMapper objectMapper = new ObjectMapper();
+
+  @GetMapping("/admin/registrar-donacion")
+  public String mostrarFormulario(Model model) {
+    if (!model.containsAttribute("donacionForm")) {
+      DonacionRegistroForm form = new DonacionRegistroForm();
+      form.getBienes().add(new ItemBienForm());
+      model.addAttribute("donacionForm", form);
+    }
+
+    cargarDatosFormulario(model);
+    return "admin/registrar-donacion";
+  }
+
+  @PostMapping("/admin/registrar-donacion")
+  public String registrarDonacion(@Valid @ModelAttribute("donacionForm") DonacionRegistroForm form,
+                                  BindingResult bindingResult,
+                                  Model model,
+                                  RedirectAttributes redirectAttributes) {
+    if (bindingResult.hasErrors()) {
+      List<String> errores = bindingResult.getAllErrors().stream()
+          .map(DefaultMessageSourceResolvable::getDefaultMessage)
+          .filter(Objects::nonNull)
+          .filter(s -> !s.isBlank())
+          .distinct()
+          .toList();
+      model.addAttribute("erroresValidacion", errores);
+      cargarDatosFormulario(model);
+      return "admin/registrar-donacion";
+    }
+
+    try {
+      LoteDeDonacionRequest request = viewMapper.toRequest(form);
+      loteService.create(request);
+      redirectAttributes.addFlashAttribute("mensajeExito", "¡Donación registrada con éxito en el depósito!");
+      return "redirect:/admin/historial-donaciones";
+    } catch (Exception e) {
+      log.error("Error al registrar donación", e);
+      String mensaje = extraerMensajeError(e);
+      model.addAttribute("mensajeError", "Error al registrar la donación: " + mensaje);
+      cargarDatosFormulario(model);
+      return "admin/registrar-donacion";
+    }
+  }
+
+  private void cargarDatosFormulario(Model model) {
+    try {
+      List<CategoriaResponse> categorias = categoriaService.findAll();
+      List<SubcategoriaResponse> subcategorias = subcategoriaService.findAll();
+
+      model.addAttribute("categorias", categorias);
+      model.addAttribute("subcategorias", subcategorias);
+      model.addAttribute("subcategoriasJson", objectMapper.writeValueAsString(subcategorias));
+    } catch (Exception e) {
+      log.error("Error al cargar datos para el formulario de registro de donación", e);
+      model.addAttribute("categorias", List.of());
+      model.addAttribute("subcategorias", List.of());
+      model.addAttribute("subcategoriasJson", "[]");
+      model.addAttribute("mensajeError", "No se pudo sincronizar la información con el servicio de donaciones: " + e.getMessage());
+    }
+  }
+
+  private String extraerMensajeError(Exception e) {
+    if (e instanceof WebClientResponseException wcre) {
+      try {
+        ErrorResponse err = wcre.getResponseBodyAs(ErrorResponse.class);
+        if (err != null && err.message() != null && !err.message().isBlank()) {
+          return err.message();
+        }
+      } catch (Exception ex) {
+        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ex.getMessage());
+      }
+      return "Error de comunicación con el servicio de donaciones (" + wcre.getStatusCode().value() + ").";
+    }
+    return e.getMessage() != null ? e.getMessage() : "Ocurrió un error inesperado al registrar la donación.";
+  }
+}

@@ -20,6 +20,14 @@ public class PersonaHumanaService {
     return webApiCallerService.getList(backendUrl, PersonaHumanaResponse.class);
   }
 
+  public List<PersonaHumanaResponse> buscar(String q) {
+    if (q != null && !q.isBlank()) {
+      String encoded = java.net.URLEncoder.encode(q.trim(), java.nio.charset.StandardCharsets.UTF_8);
+      return webApiCallerService.getList(backendUrl + "?q=" + encoded, PersonaHumanaResponse.class);
+    }
+    return findAll();
+  }
+
   public PersonaHumanaResponse findById(Long id) {
     return webApiCallerService.get(backendUrl + "/" + id, PersonaHumanaResponse.class);
   }

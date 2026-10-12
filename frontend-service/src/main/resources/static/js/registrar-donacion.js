@@ -1,0 +1,789 @@
+(function () {
+  'use strict';
+
+  function inicializarRegistroDonacion() {
+    // -------------------------------------------------------------------------
+    // CARGA DE DATOS DESDE EL SERVIDOR
+    // -------------------------------------------------------------------------
+    function cargarSubcategoriasSeguras() {
+      // 1. Priorizar lectura desde script tag JSON (fuente canónica generada por Jackson en Spring Boot)
+      const scriptSubcat = document.getElementById('subcategorias-data');
+      if (scriptSubcat && scriptSubcat.textContent) {
+        try {
+          let raw = scriptSubcat.textContent.trim();
+          if (raw.includes('&quot;') || raw.includes('&amp;') || raw.includes('&#')) {
+            const dec = document.createElement('textarea');
+            dec.innerHTML = raw;
+            raw = dec.value;
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0 && parsed[0] && parsed[0].id !== undefined) {
+            return parsed;
+          }
+        } catch (e) {
+          console.error('Error al parsear subcategorias-data JSON:', e);
+        }
+      }
+
+      // Fallback por si estuvieran disponibles datos válidos en window
+      if (window.__SUBCATEGORIAS_DATA__ && Array.isArray(window.__SUBCATEGORIAS_DATA__)) {
+        if (window.__SUBCATEGORIAS_DATA__.length > 0 && window.__SUBCATEGORIAS_DATA__[0] && window.__SUBCATEGORIAS_DATA__[0].id !== undefined) {
+          return window.__SUBCATEGORIAS_DATA__;
+        }
+      }
+
+      return [];
+    }
+
+    const subcategorias = cargarSubcategoriasSeguras();
+
+    // -------------------------------------------------------------------------
+    // BUSCADOR Y SELECCIÓN DE DONANTE
+    // -------------------------------------------------------------------------
+    const inputBuscar = document.getElementById('buscar-donante');
+    const inputGroupBuscar = document.getElementById('buscar-donante-input-group');
+    const btnLimpiarBusqueda = document.getElementById('btn-limpiar-busqueda');
+    const btnBuscarDonante = document.getElementById('btn-buscar-donante');
+    const listaResultados = document.getElementById('lista-donantes');
+    const emptyStateDonantes = document.getElementById('empty-state-donantes');
+    const emptyStateMsg = document.getElementById('empty-state-donantes-msg');
+    const hintContainer = document.getElementById('donante-search-hint');
+    const hintText = document.getElementById('donante-search-hint-text');
+    const hintCounter = document.getElementById('donante-search-counter');
+    const statusLive = document.getElementById('status-donantes-live');
+    const cardConfirmacion = document.getElementById('donante-confirmacion');
+    const wrapperBuscador = document.getElementById('buscador-donante-wrapper');
+    const btnCambiarDonante = document.getElementById('btn-cambiar-donante');
+    const hiddenIdDonante = document.getElementById('hidden-id-donante');
+    const hiddenTipoDonante = document.getElementById('hidden-tipo-donante');
+    const spanNombreDonante = document.getElementById('confirm-nombre-donante');
+    const spanDocDonante = document.getElementById('confirm-doc-donante');
+    const spanTipoDonante = document.getElementById('confirm-tipo-donante');
+
+    // Elementos y estado de paginación de donantes
+    const paginacionDonantes = document.getElementById('donantes-pagination');
+    const paginacionDonantesInfo = document.getElementById('donantes-pagination-info');
+    const btnDonantePagPrev = document.getElementById('btn-donante-pag-prev');
+    const btnDonantePagNext = document.getElementById('btn-donante-pag-next');
+
+    let queryActualDonantes = '';
+    let paginaActualDonantes = 0;
+    let totalPaginasDonantes = 0;
+    const TAMANO_PAGINA_DONANTES = 10;
+
+    function ocultarPaginacionDonantes() {
+      if (paginacionDonantes) {
+        paginacionDonantes.style.display = 'none';
+        paginacionDonantes.classList.add('is-hidden');
+      }
+    }
+
+    function actualizarEstadoIndicadorBusqueda() {
+      if (!inputBuscar) return;
+      const query = inputBuscar.value.trim();
+      const len = query.length;
+
+      // Visibilidad del botón de limpieza
+      if (btnLimpiarBusqueda) {
+        btnLimpiarBusqueda.classList.toggle('is-hidden', inputBuscar.value.length === 0);
+      }
+
+      // Limpiar advertencia ante nueva escritura
+      if (inputGroupBuscar) inputGroupBuscar.classList.remove('has-warning');
+      if (hintContainer) hintContainer.classList.remove('is-warning');
+      inputBuscar.removeAttribute('aria-invalid');
+
+      if (len === 0) {
+        if (hintContainer) hintContainer.classList.remove('is-ready');
+        if (hintText) hintText.textContent = 'Mínimo 3 caracteres para iniciar la búsqueda';
+        if (hintCounter) hintCounter.textContent = '0/3';
+        if (btnBuscarDonante) btnBuscarDonante.classList.remove('btn-search-trigger--ready');
+      } else if (len < 3) {
+        if (hintContainer) hintContainer.classList.remove('is-ready');
+        const faltan = 3 - len;
+        if (hintText) hintText.textContent = `Ingrese ${faltan} caracter${faltan > 1 ? 'es' : ''} más para buscar`;
+        if (hintCounter) hintCounter.textContent = `${len}/3`;
+        if (btnBuscarDonante) btnBuscarDonante.classList.remove('btn-search-trigger--ready');
+      } else {
+        if (hintContainer) hintContainer.classList.add('is-ready');
+        if (hintText) hintText.textContent = 'Listo para buscar (presione Enter o clic en Buscar)';
+        if (hintCounter) hintCounter.textContent = `${len} letras ✓`;
+        if (btnBuscarDonante) btnBuscarDonante.classList.add('btn-search-trigger--ready');
+      }
+    }
+
+    function seleccionarDonante(donante) {
+      if (!donante) return;
+
+      if (hiddenIdDonante) hiddenIdDonante.value = donante.id;
+      if (hiddenTipoDonante) hiddenTipoDonante.value = donante.tipo;
+
+      if (spanNombreDonante) spanNombreDonante.textContent = donante.nombreCompleto;
+      if (spanDocDonante) spanDocDonante.textContent = donante.documento ? `Documento: ${donante.documento}` : '';
+      if (spanTipoDonante) {
+        spanTipoDonante.textContent = donante.tipo === 'HUMANA' ? 'Persona Humana' : 'Persona Jurídica';
+        spanTipoDonante.className = `badge ${donante.tipo === 'HUMANA' ? 'badge-info' : 'badge-warning'}`;
+      }
+
+      if (listaResultados) {
+        listaResultados.innerHTML = '';
+        listaResultados.style.display = 'none';
+      }
+      ocultarPaginacionDonantes();
+      if (emptyStateDonantes) emptyStateDonantes.style.display = 'none';
+      if (wrapperBuscador) wrapperBuscador.style.display = 'none';
+      if (cardConfirmacion) cardConfirmacion.style.display = 'flex';
+
+      if (statusLive) {
+        statusLive.textContent = `Donante seleccionado: ${donante.nombreCompleto}`;
+      }
+
+      if (btnCambiarDonante) {
+        btnCambiarDonante.focus();
+      }
+    }
+
+    function deseleccionarDonante() {
+      if (hiddenIdDonante) hiddenIdDonante.value = '';
+      if (hiddenTipoDonante) hiddenTipoDonante.value = '';
+
+      ocultarPaginacionDonantes();
+      paginaActualDonantes = 0;
+      totalPaginasDonantes = 0;
+      queryActualDonantes = '';
+
+      if (cardConfirmacion) cardConfirmacion.style.display = 'none';
+      if (wrapperBuscador) wrapperBuscador.style.display = 'block';
+      if (emptyStateDonantes) emptyStateDonantes.style.display = 'none';
+
+      if (inputBuscar) {
+        inputBuscar.value = '';
+        actualizarEstadoIndicadorBusqueda();
+        inputBuscar.focus();
+      }
+
+      if (statusLive) {
+        statusLive.textContent = 'Selección de donante cancelada. Ingrese un término para buscar.';
+      }
+    }
+
+    function ejecutarBusquedaDonantes(pagina = 0) {
+      if (!inputBuscar) return;
+      const query = inputBuscar.value.trim();
+
+      if (query.length < 3) {
+        // Alerta interactiva accesible: prevención de llamada innecesaria al servidor
+        if (inputGroupBuscar) {
+          inputGroupBuscar.classList.remove('has-warning');
+          void inputGroupBuscar.offsetWidth; // Forzar re-trigger del keyframe shake
+          inputGroupBuscar.classList.add('has-warning');
+        }
+        if (hintContainer) {
+          hintContainer.classList.remove('is-ready');
+          hintContainer.classList.add('is-warning');
+        }
+        if (hintText) {
+          hintText.textContent = '⚠️ Ingrese al menos 3 caracteres para iniciar la búsqueda';
+        }
+        if (hintCounter) {
+          hintCounter.textContent = `${query.length}/3`;
+        }
+        inputBuscar.setAttribute('aria-invalid', 'true');
+        if (statusLive) {
+          statusLive.textContent = 'Atención: Debe ingresar al menos 3 caracteres para iniciar la búsqueda.';
+        }
+        if (listaResultados) {
+          listaResultados.innerHTML = '';
+          listaResultados.style.display = 'none';
+        }
+        ocultarPaginacionDonantes();
+        if (emptyStateDonantes) emptyStateDonantes.style.display = 'none';
+        inputBuscar.focus();
+        return;
+      }
+
+      queryActualDonantes = query;
+      paginaActualDonantes = pagina;
+      actualizarEstadoIndicadorBusqueda();
+
+      // Estado de carga
+      if (btnBuscarDonante) {
+        btnBuscarDonante.disabled = true;
+        btnBuscarDonante.setAttribute('aria-busy', 'true');
+        const icon = btnBuscarDonante.querySelector('.search-trigger-icon');
+        const spinner = btnBuscarDonante.querySelector('.search-trigger-spinner');
+        if (icon) icon.style.display = 'none';
+        if (spinner) spinner.style.display = 'inline-block';
+      }
+
+      if (emptyStateDonantes) emptyStateDonantes.style.display = 'none';
+      if (listaResultados) {
+        listaResultados.innerHTML = '<li class="search-result-item" style="cursor: default; color: var(--text-secondary);">Buscando donantes...</li>';
+        listaResultados.style.display = 'block';
+      }
+      ocultarPaginacionDonantes();
+      if (statusLive) statusLive.textContent = 'Buscando donantes...';
+
+      fetch(`/api/admin/donantes?q=${encodeURIComponent(query)}&page=${pagina}&size=${TAMANO_PAGINA_DONANTES}`)
+        .then(response => {
+          if (!response.ok) {
+            return response.json().then(err => { throw new Error(err.message || 'Error al buscar donantes'); });
+          }
+          return response.json();
+        })
+        .then(data => {
+          if (!listaResultados) return;
+          listaResultados.innerHTML = '';
+          const resultados = (data && data.content) ? data.content : [];
+
+          if (resultados.length === 0) {
+            listaResultados.style.display = 'none';
+            ocultarPaginacionDonantes();
+            if (emptyStateDonantes) {
+              emptyStateDonantes.style.display = 'flex';
+              if (emptyStateMsg) {
+                emptyStateMsg.textContent = `No se encontraron donantes para "${query}". ¿Desea registrar uno nuevo?`;
+              }
+            }
+            if (statusLive) statusLive.textContent = `No se encontraron donantes para "${query}".`;
+            return;
+          }
+
+          if (emptyStateDonantes) emptyStateDonantes.style.display = 'none';
+
+          resultados.forEach(d => {
+            const li = document.createElement('li');
+            li.className = 'search-result-item';
+            li.setAttribute('role', 'option');
+            li.setAttribute('tabindex', '0');
+
+            const infoDiv = document.createElement('div');
+            const strongName = document.createElement('span');
+            strongName.className = 'search-result-name';
+            strongName.textContent = d.nombreCompleto;
+
+            const spanDoc = document.createElement('span');
+            spanDoc.className = 'search-result-doc';
+            spanDoc.textContent = d.documento ? ` - ${d.documento}` : '';
+
+            infoDiv.appendChild(strongName);
+            infoDiv.appendChild(spanDoc);
+
+            const badgeTipo = document.createElement('span');
+            badgeTipo.className = `badge ${d.tipo === 'HUMANA' ? 'badge-info' : 'badge-warning'}`;
+            badgeTipo.style.fontSize = '0.75rem';
+            badgeTipo.textContent = d.tipo === 'HUMANA' ? 'Humana' : 'Jurídica';
+
+            li.appendChild(infoDiv);
+            li.appendChild(badgeTipo);
+
+            function clickHandler() {
+              seleccionarDonante(d);
+            }
+
+            li.addEventListener('click', clickHandler);
+            li.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                clickHandler();
+              }
+            });
+
+            listaResultados.appendChild(li);
+          });
+
+          listaResultados.style.display = 'block';
+          inputBuscar.setAttribute('aria-expanded', 'true');
+
+          totalPaginasDonantes = data.totalPages || 0;
+          paginaActualDonantes = data.currentPage || 0;
+          const totalElements = data.totalElements || resultados.length;
+
+          if (totalPaginasDonantes > 1 && paginacionDonantes) {
+            paginacionDonantes.classList.remove('is-hidden');
+            paginacionDonantes.style.display = 'flex';
+            if (paginacionDonantesInfo) {
+              paginacionDonantesInfo.textContent = `Página ${paginaActualDonantes + 1} de ${totalPaginasDonantes} (${totalElements} donantes)`;
+            }
+            if (btnDonantePagPrev) {
+              btnDonantePagPrev.disabled = paginaActualDonantes <= 0;
+            }
+            if (btnDonantePagNext) {
+              btnDonantePagNext.disabled = paginaActualDonantes >= totalPaginasDonantes - 1;
+            }
+          } else {
+            ocultarPaginacionDonantes();
+          }
+
+          if (statusLive) {
+            statusLive.textContent = `Se encontraron ${totalElements} donante(s) (Página ${paginaActualDonantes + 1} de ${Math.max(1, totalPaginasDonantes)}). Use las flechas o tabulador para seleccionar.`;
+          }
+        })
+        .catch(err => {
+          if (listaResultados) {
+            listaResultados.innerHTML = '';
+            listaResultados.style.display = 'none';
+          }
+          ocultarPaginacionDonantes();
+          if (emptyStateDonantes) {
+            emptyStateDonantes.style.display = 'flex';
+            if (emptyStateMsg) {
+              emptyStateMsg.textContent = err.message || 'Error al conectar con el servidor.';
+            }
+          }
+          if (statusLive) statusLive.textContent = err.message || 'Error al consultar donantes.';
+        })
+        .finally(() => {
+          if (btnBuscarDonante) {
+            btnBuscarDonante.disabled = false;
+            btnBuscarDonante.removeAttribute('aria-busy');
+            const icon = btnBuscarDonante.querySelector('.search-trigger-icon');
+            const spinner = btnBuscarDonante.querySelector('.search-trigger-spinner');
+            if (icon) icon.style.display = 'inline-flex';
+            if (spinner) spinner.style.display = 'none';
+          }
+        });
+    }
+
+    if (btnDonantePagPrev) {
+      btnDonantePagPrev.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (paginaActualDonantes > 0) {
+          ejecutarBusquedaDonantes(paginaActualDonantes - 1);
+        }
+      });
+    }
+
+    if (btnDonantePagNext) {
+      btnDonantePagNext.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (paginaActualDonantes < totalPaginasDonantes - 1) {
+          ejecutarBusquedaDonantes(paginaActualDonantes + 1);
+        }
+      });
+    }
+
+    if (btnCambiarDonante) {
+      btnCambiarDonante.addEventListener('click', deseleccionarDonante);
+    }
+
+    if (btnBuscarDonante) {
+      btnBuscarDonante.addEventListener('click', () => ejecutarBusquedaDonantes(0));
+    }
+
+    if (btnLimpiarBusqueda) {
+      btnLimpiarBusqueda.addEventListener('click', () => {
+        if (inputBuscar) {
+          inputBuscar.value = '';
+          actualizarEstadoIndicadorBusqueda();
+          inputBuscar.focus();
+        }
+        if (listaResultados) {
+          listaResultados.innerHTML = '';
+          listaResultados.style.display = 'none';
+        }
+        ocultarPaginacionDonantes();
+        paginaActualDonantes = 0;
+        totalPaginasDonantes = 0;
+        queryActualDonantes = '';
+        if (emptyStateDonantes) emptyStateDonantes.style.display = 'none';
+        if (statusLive) statusLive.textContent = 'Término de búsqueda borrado.';
+      });
+    }
+
+    if (inputBuscar) {
+      inputBuscar.addEventListener('input', actualizarEstadoIndicadorBusqueda);
+      inputBuscar.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          ejecutarBusquedaDonantes(0);
+        } else if (e.key === 'Escape') {
+          if (listaResultados) listaResultados.style.display = 'none';
+          ocultarPaginacionDonantes();
+          inputBuscar.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    // Cerrar resultados al hacer click fuera
+    document.addEventListener('click', (e) => {
+      if (wrapperBuscador && !wrapperBuscador.contains(e.target)) {
+        if (listaResultados) listaResultados.style.display = 'none';
+        ocultarPaginacionDonantes();
+        if (inputBuscar) inputBuscar.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Si la página se cargó con donante ya preseleccionado en campos ocultos
+    if (hiddenIdDonante && hiddenIdDonante.value && hiddenTipoDonante && hiddenTipoDonante.value) {
+      if (spanNombreDonante && spanNombreDonante.textContent.trim()) {
+        if (cardConfirmacion) cardConfirmacion.style.display = 'flex';
+        if (wrapperBuscador) wrapperBuscador.style.display = 'none';
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // SUBCATEGORÍAS
+    // -------------------------------------------------------------------------
+    function actualizarSubcategoriasEnBloque(bloque, subcategoriaPreseleccionadaId = null) {
+      const selectCat = bloque.querySelector('.select-categoria-bien');
+      const selectSubcat = bloque.querySelector('.select-subcategoria-bien');
+      if (!selectCat || !selectSubcat) return;
+
+      const catId = selectCat.value ? Number(selectCat.value) : null;
+      selectSubcat.innerHTML = '';
+
+      const optDefault = document.createElement('option');
+      optDefault.value = '';
+      optDefault.textContent = 'Seleccione subcategoría...';
+      selectSubcat.appendChild(optDefault);
+
+      if (!catId) {
+        selectSubcat.disabled = true;
+        selectSubcat.setAttribute('disabled', 'disabled');
+        return;
+      }
+
+      const filtradas = subcategorias.filter(s => {
+        const sCatId = s.categoria && s.categoria.id !== undefined && s.categoria.id !== null
+          ? Number(s.categoria.id)
+          : (s.categoriaId !== undefined && s.categoriaId !== null ? Number(s.categoriaId) : null);
+        return sCatId !== null && sCatId === catId;
+      });
+
+      filtradas.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.nombre;
+        if (subcategoriaPreseleccionadaId && Number(subcategoriaPreseleccionadaId) === Number(s.id)) {
+          opt.selected = true;
+        }
+        selectSubcat.appendChild(opt);
+      });
+
+      if (filtradas.length > 0) {
+        selectSubcat.disabled = false;
+        selectSubcat.removeAttribute('disabled');
+      } else {
+        selectSubcat.disabled = true;
+        selectSubcat.setAttribute('disabled', 'disabled');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // RECÁLCULO DE ÍNDICES
+    // -------------------------------------------------------------------------
+    function reindexarBienes() {
+      const bloques = document.querySelectorAll('.bien-block');
+      bloques.forEach((bloque, index) => {
+        bloque.id = `bien-${index}`;
+
+        // 1. Número visible
+        const spanNumero = bloque.querySelector('.bien-number');
+        if (spanNumero) spanNumero.textContent = (index + 1);
+
+        // 2. Botón eliminar (mostrar si hay más de 1 bien)
+        const btnEliminar = bloque.querySelector('.btn-eliminar-bien');
+        if (btnEliminar) {
+          btnEliminar.classList.toggle('is-hidden', bloques.length <= 1);
+          btnEliminar.setAttribute('aria-label', `Eliminar bien número ${index + 1}`);
+        }
+
+        // 3. Reindexar inputs, selects y textareas (omitir radios ya que se reindexan en el paso 4)
+        const campos = bloque.querySelectorAll('input:not([type="radio"]), select, textarea');
+        campos.forEach(campo => {
+          const nameActual = campo.getAttribute('name');
+          if (nameActual && nameActual.startsWith('bienes[')) {
+            const cierreCorchete = nameActual.indexOf('].');
+            if (cierreCorchete !== -1) {
+              const propiedad = nameActual.substring(cierreCorchete + 2);
+              campo.setAttribute('name', `bienes[${index}].${propiedad}`);
+
+              const oldId = campo.id;
+              const newId = `bienes-${index}-${propiedad}`;
+              campo.id = newId;
+
+              // Actualizar label asociada
+              if (oldId) {
+                const label = bloque.querySelector(`label[for="${oldId}"]`);
+                if (label) {
+                  label.setAttribute('for', newId);
+                }
+              }
+            }
+          }
+        });
+
+        // 4. Radios de condición (NUEVO / USADO)
+        const radiosCond = bloque.querySelectorAll('input[type="radio"][name*="condicion"]');
+        radiosCond.forEach(radio => {
+          radio.name = `bienes[${index}].condicion`;
+          const val = (radio.value || 'usado').toLowerCase();
+          const newId = `bienes-${index}-condicion-${val}`;
+          radio.id = newId;
+
+          const label = radio.closest('.condicion-radio-option') || bloque.querySelector(`label[for*="condicion-${val}"]`);
+          if (label) {
+            label.setAttribute('for', newId);
+          }
+        });
+
+        // 5. Hint de vencimiento y aria-describedby
+        const inputVenc = bloque.querySelector('.input-vencimiento');
+        const hintVenc = bloque.querySelector('.form-hint-caducidad');
+        if (inputVenc && hintVenc) {
+          const newHintId = `bienes-${index}-vencimiento-hint`;
+          hintVenc.id = newHintId;
+          inputVenc.setAttribute('aria-describedby', newHintId);
+        }
+
+        // 6. Foto del bien y preview
+        const dropzone = bloque.querySelector('.foto-dropzone');
+        const fileInput = bloque.querySelector('.input-foto-bien');
+        const previewCard = bloque.querySelector('.foto-preview-card');
+        const previewImg = bloque.querySelector('.foto-preview-img');
+        const previewName = bloque.querySelector('.foto-preview-name');
+        const btnQuitar = bloque.querySelector('.btn-quitar-foto');
+        const labelFoto = bloque.querySelector('.bien-foto-container .form-label');
+
+        const newFileId = `bienes-${index}-fileFoto`;
+        if (fileInput) fileInput.id = newFileId;
+        if (dropzone) {
+          dropzone.id = `bienes-${index}-dropzone`;
+          dropzone.setAttribute('for', newFileId);
+        }
+        if (labelFoto) labelFoto.setAttribute('for', newFileId);
+        if (previewCard) previewCard.id = `bienes-${index}-previewCard`;
+        if (previewImg) previewImg.id = `bienes-${index}-previewImg`;
+        if (previewName) previewName.id = `bienes-${index}-previewName`;
+        if (btnQuitar) btnQuitar.id = `bienes-${index}-btnQuitarFoto`;
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // VINCULACIÓN DE EVENTOS EN BLOQUES DE BIEN
+    // -------------------------------------------------------------------------
+    function vincularEventosBloque(bloque) {
+      // Nota: Los cambios en select-categoria-bien son manejados centralmente por delegación en containerBienes
+
+      // Selección intuitiva de condición (clic en cualquier parte del botón)
+      const opcionesCondicion = bloque.querySelectorAll('.condicion-radio-option');
+      opcionesCondicion.forEach(opcion => {
+        opcion.addEventListener('click', (e) => {
+          const radio = opcion.querySelector('input[type="radio"]');
+          if (radio && e.target !== radio && !radio.checked) {
+            radio.checked = true;
+            radio.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        });
+      });
+
+      // Checkbox perecedero -> habilitar/deshabilitar fecha vencimiento
+      const chkPerecedero = bloque.querySelector('.chk-perecedero');
+      const inputVencimiento = bloque.querySelector('.input-vencimiento');
+      const wrapperVencimiento = bloque.querySelector('.bien-fecha-wrapper');
+
+      if (chkPerecedero && inputVencimiento) {
+        function sincronizarVencimiento() {
+          const esPerecedero = chkPerecedero.checked;
+          inputVencimiento.disabled = !esPerecedero;
+          if (!esPerecedero) {
+            inputVencimiento.value = '';
+          }
+          const hintCaducidad = wrapperVencimiento ? wrapperVencimiento.querySelector('.form-hint-caducidad') : null;
+          if (hintCaducidad) {
+            hintCaducidad.textContent = esPerecedero
+              ? 'Indique la fecha límite de vencimiento'
+              : 'Habilite "¿Es perecedero?" para ingresar la fecha';
+          }
+        }
+
+        chkPerecedero.addEventListener('change', sincronizarVencimiento);
+        sincronizarVencimiento();
+      }
+
+      // Botón eliminar este bien
+      const btnEliminar = bloque.querySelector('.btn-eliminar-bien');
+      if (btnEliminar) {
+        btnEliminar.addEventListener('click', () => {
+          const todosLosBloques = document.querySelectorAll('.bien-block');
+          if (todosLosBloques.length <= 1) return;
+
+          bloque.remove();
+          reindexarBienes();
+
+          const btnAdd = document.getElementById('btn-add-bien');
+          if (btnAdd) btnAdd.focus();
+        });
+      }
+
+      // Carga y previsualización de foto del bien
+      const inputFoto = bloque.querySelector('.input-foto-bien');
+      const dropzoneFoto = bloque.querySelector('.foto-dropzone');
+      const cardPreview = bloque.querySelector('.foto-preview-card');
+      const imgPreview = bloque.querySelector('.foto-preview-img');
+      const namePreview = bloque.querySelector('.foto-preview-name');
+      const sizePreview = bloque.querySelector('.foto-preview-size');
+      const btnQuitarFoto = bloque.querySelector('.btn-quitar-foto');
+      const hiddenUrlFoto = bloque.querySelector('.hidden-url-foto');
+
+      if (inputFoto) {
+        inputFoto.addEventListener('change', function () {
+          const file = this.files && this.files[0];
+          if (!file) return;
+
+          if (file.size > 5 * 1024 * 1024) {
+            alert('El archivo supera los 5 MB permitidos.');
+            this.value = '';
+            return;
+          }
+
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            const dataUrl = e.target.result;
+            if (hiddenUrlFoto) hiddenUrlFoto.value = dataUrl;
+            if (imgPreview) imgPreview.src = dataUrl;
+            if (namePreview) namePreview.textContent = file.name;
+            if (sizePreview) {
+              const sizeKb = Math.round(file.size / 1024);
+              sizePreview.textContent = sizeKb >= 1024
+                ? `${(sizeKb / 1024).toFixed(1)} MB — Listo para registrar`
+                : `${sizeKb} KB — Listo para registrar`;
+            }
+            if (dropzoneFoto) dropzoneFoto.classList.add('is-hidden');
+            if (cardPreview) cardPreview.classList.remove('is-hidden');
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (btnQuitarFoto) {
+        btnQuitarFoto.addEventListener('click', function () {
+          if (inputFoto) inputFoto.value = '';
+          if (hiddenUrlFoto) hiddenUrlFoto.value = '';
+          if (imgPreview) imgPreview.src = '';
+          if (cardPreview) cardPreview.classList.add('is-hidden');
+          if (dropzoneFoto) dropzoneFoto.classList.remove('is-hidden');
+        });
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // AGREGAR OTRO BIEN
+    // -------------------------------------------------------------------------
+    const btnAddBien = document.getElementById('btn-add-bien');
+    const containerBienes = document.getElementById('bienes-container');
+
+    if (btnAddBien && containerBienes) {
+      btnAddBien.addEventListener('click', () => {
+        const primerBloque = containerBienes.querySelector('.bien-block');
+        if (!primerBloque) return;
+
+        const nuevoBloque = primerBloque.cloneNode(true);
+
+        nuevoBloque.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+        nuevoBloque.querySelectorAll('.invalid-feedback').forEach(el => el.remove());
+
+        nuevoBloque.querySelectorAll('input').forEach(input => {
+          if (input.type === 'radio') {
+            input.checked = input.value === 'USADO'; // Usado por defecto
+          } else if (input.type === 'checkbox') {
+            input.checked = false;
+          } else if (input.type === 'file') {
+            input.value = '';
+          } else if (input.name && input.name.includes('cantidad')) {
+            input.value = '1';
+          } else if (input.name && (input.name.includes('largo') || input.name.includes('ancho') || input.name.includes('altura'))) {
+            input.value = '10.0';
+          } else if (input.name && input.name.includes('peso')) {
+            input.value = '1.0';
+          } else {
+            input.value = ''; // Descripción, urlFoto, fecha, etc.
+          }
+        });
+
+        const selectCat = nuevoBloque.querySelector('.select-categoria-bien');
+        const selectSub = nuevoBloque.querySelector('.select-subcategoria-bien');
+        if (selectCat) selectCat.value = '';
+        if (selectSub) {
+          selectSub.innerHTML = '<option value="">Seleccione subcategoría...</option>';
+          selectSub.disabled = true;
+          selectSub.removeAttribute('data-selected-subcategoria');
+        }
+
+        const dropzone = nuevoBloque.querySelector('.foto-dropzone');
+        const previewCard = nuevoBloque.querySelector('.foto-preview-card');
+        const previewImg = nuevoBloque.querySelector('.foto-preview-img');
+        const previewName = nuevoBloque.querySelector('.foto-preview-name');
+        if (dropzone) dropzone.classList.remove('is-hidden');
+        if (previewCard) previewCard.classList.add('is-hidden');
+        if (previewImg) previewImg.src = '';
+        if (previewName) previewName.textContent = 'Fotografía adjunta';
+
+        const inputFecha = nuevoBloque.querySelector('.input-vencimiento');
+        if (inputFecha) inputFecha.disabled = true;
+
+        containerBienes.appendChild(nuevoBloque);
+        vincularEventosBloque(nuevoBloque);
+        reindexarBienes();
+
+        if (selectCat) selectCat.focus();
+      });
+
+      // Delegación reactiva de eventos para cambios de categoría en cualquier bien
+      containerBienes.addEventListener('change', (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains('select-categoria-bien')) {
+          const bloque = e.target.closest('.bien-block');
+          if (bloque) {
+            actualizarSubcategoriasEnBloque(bloque);
+          }
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // ENVÍO INVOLUNTARIO POR ENTER
+    // -------------------------------------------------------------------------
+    const formDonacion = document.getElementById('form-donacion');
+    if (formDonacion) {
+      formDonacion.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          // Permitir enter en textareas o botón de submit
+          if (e.target.tagName === 'TEXTAREA' || e.target.type === 'submit') {
+            return;
+          }
+          // Si el usuario está parado en el input de búsqueda de donantes, ejecutar búsqueda
+          if (e.target.id === 'buscar-donante') {
+            e.preventDefault();
+            ejecutarBusquedaDonantes();
+            return;
+          }
+          // En cualquier otro campo regular (texto, número, selects), evitar el envío accidental
+          e.preventDefault();
+        }
+      });
+    }
+
+    // Inicializar bloques presentes en el HTML al cargar la página
+    document.querySelectorAll('.bien-block').forEach(bloque => {
+      vincularEventosBloque(bloque);
+
+      // Si el bloque ya traía categoría seleccionada del servidor, poblar subcategorías
+      const selectCat = bloque.querySelector('.select-categoria-bien');
+      const selectSubcat = bloque.querySelector('.select-subcategoria-bien');
+      const subcatSeleccionada = selectSubcat ? selectSubcat.getAttribute('data-selected-subcategoria') : null;
+
+      if (selectCat && selectCat.value) {
+        actualizarSubcategoriasEnBloque(bloque, subcatSeleccionada);
+      }
+    });
+
+    reindexarBienes();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', inicializarRegistroDonacion);
+  } else {
+    inicializarRegistroDonacion();
+  }
+})();

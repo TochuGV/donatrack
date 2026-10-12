@@ -24,6 +24,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.AsignacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionEstadoCambiadoEvent;
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.services.AsignacionService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
@@ -33,6 +34,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -55,6 +57,7 @@ public class AsignacionServiceImpl implements AsignacionService {
   private final DonacionesEventPublisher donacionesEventPublisher;
   private final AsignacionMapper mapper;
   private final DonacionMapper donacionMapper;
+  private final ApplicationEventPublisher eventPublisher;
 
   @Override
   public List<CandidatosAsignacionDonacion> generarRankings() {
@@ -152,6 +155,7 @@ public class AsignacionServiceImpl implements AsignacionService {
     }
 
     this.asignacionRepository.deleteByDonacion_Id(idDonacion);
+    this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(idDonacion, EstadoDonacion.ASIGNACION_REALIZADA));
 
     return donacionMapper.toResponse(donacion);
   }

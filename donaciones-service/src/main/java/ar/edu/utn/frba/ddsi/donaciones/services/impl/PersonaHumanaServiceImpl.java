@@ -43,6 +43,22 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
 
   @Override
   @Transactional(readOnly = true)
+  public List<PersonaHumanaResponse> buscar(String q) {
+    if (q == null || q.isBlank()) {
+      return this.repository.findTop10ByOrderByIdAsc().stream()
+          .map(this.mapper::toResponse)
+          .toList();
+    }
+    String termino = q.trim();
+    return this.repository
+        .buscarTop10(termino)
+        .stream()
+        .map(this.mapper::toResponse)
+        .toList();
+  }
+
+  @Override
+  @Transactional(readOnly = true)
   public PersonaHumanaResponse findById(Long id) {
     return this.mapper.toResponse(this.buscarPorId(id));
   }
