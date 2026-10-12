@@ -23,10 +23,12 @@
   <!-- Categoría y Subcategoría -->
   <div class="form-row">
     <div class="form-group">
-      <label th:for="|bienes-${iterStat.index}-idCategoria|">Categoría</label>
+      <label th:for="|bienes-${iterStat.index}-idCategoria|">Categoría <span class="required" aria-hidden="true">*</span></label>
       <select class="filter-select select-categoria-bien"
               th:id="|bienes-${iterStat.index}-idCategoria|"
-              th:name="|bienes[${iterStat.index}].idCategoria|">
+              th:name="|bienes[${iterStat.index}].idCategoria|"
+              required
+              aria-required="true">
         <option value="">Seleccione categoría...</option>
         <option th:each="cat : ${categorias}"
                 th:value="${cat.id}"
@@ -38,14 +40,15 @@
     </div>
 
     <div class="form-group">
-      <label th:for="|bienes-${iterStat.index}-idSubcategoria|">Subcategoría *</label>
+      <label th:for="|bienes-${iterStat.index}-idSubcategoria|">Subcategoría <span class="required" aria-hidden="true">*</span></label>
       <select class="filter-select select-subcategoria-bien"
               th:id="|bienes-${iterStat.index}-idSubcategoria|"
               th:name="|bienes[${iterStat.index}].idSubcategoria|"
               th:errorclass="is-invalid"
               th:attr="data-selected-subcategoria=${bien.idSubcategoria}"
               th:disabled="${bien.idCategoria == null}"
-              required>
+              required
+              aria-required="true">
         <option value="">Seleccione subcategoría...</option>
       </select>
       <span class="invalid-feedback"
@@ -59,13 +62,14 @@
   <!-- Cantidad y Descripción -->
   <div class="form-row">
     <div class="form-group form-group--short">
-      <label th:for="|bienes-${iterStat.index}-cantidad|">Cantidad *</label>
+      <label th:for="|bienes-${iterStat.index}-cantidad|">Cantidad <span class="required" aria-hidden="true">*</span></label>
       <input type="number" min="1" step="1" class="form-input"
              th:id="|bienes-${iterStat.index}-cantidad|"
              th:name="|bienes[${iterStat.index}].cantidad|"
              th:value="${bien.cantidad != null ? bien.cantidad : 1}"
              th:errorclass="is-invalid"
-             required>
+             required
+             aria-required="true">
       <span class="invalid-feedback"
             th:if="${#fields.hasErrors('bienes[' + iterStat.index + '].cantidad')}"
             th:errors="*{bienes[__${iterStat.index}__].cantidad}">
@@ -74,14 +78,15 @@
     </div>
 
     <div class="form-group">
-      <label th:for="|bienes-${iterStat.index}-descripcion|">Descripción / Nombre del bien *</label>
+      <label th:for="|bienes-${iterStat.index}-descripcion|">Descripción / Nombre del bien <span class="required" aria-hidden="true">*</span></label>
       <input type="text" class="form-input"
              th:id="|bienes-${iterStat.index}-descripcion|"
              th:name="|bienes[${iterStat.index}].descripcion|"
              th:value="${bien.descripcion}"
              th:errorclass="is-invalid"
              placeholder="Ej: Leche Larga Vida 1L, Pantalones de jean talle 40..."
-             required>
+             required
+             aria-required="true">
       <span class="invalid-feedback"
             th:if="${#fields.hasErrors('bienes[' + iterStat.index + '].descripcion')}"
             th:errors="*{bienes[__${iterStat.index}__].descripcion}">
@@ -93,36 +98,68 @@
   <!-- Dimensiones y Peso -->
   <div class="form-row">
     <div class="form-group">
-      <label th:for="|bienes-${iterStat.index}-largo|">Largo (cm)</label>
+      <label th:for="|bienes-${iterStat.index}-largo|">Largo (cm) <span class="required" aria-hidden="true">*</span></label>
       <input type="number" min="0.1" step="0.1" class="form-input"
              th:id="|bienes-${iterStat.index}-largo|"
              th:name="|bienes[${iterStat.index}].largo|"
              th:value="${bien.largo != null ? bien.largo : 10.0}"
-             placeholder="10.0">
+             th:errorclass="is-invalid"
+             placeholder="10.0"
+             required
+             aria-required="true">
+      <span class="invalid-feedback"
+            th:if="${#fields.hasErrors('bienes[' + iterStat.index + '].largo')}"
+            th:errors="*{bienes[__${iterStat.index}__].largo}">
+        El largo es obligatorio
+      </span>
     </div>
     <div class="form-group">
-      <label th:for="|bienes-${iterStat.index}-ancho|">Ancho (cm)</label>
+      <label th:for="|bienes-${iterStat.index}-ancho|">Ancho (cm) <span class="required" aria-hidden="true">*</span></label>
       <input type="number" min="0.1" step="0.1" class="form-input"
              th:id="|bienes-${iterStat.index}-ancho|"
              th:name="|bienes[${iterStat.index}].ancho|"
              th:value="${bien.ancho != null ? bien.ancho : 10.0}"
-             placeholder="10.0">
+             th:errorclass="is-invalid"
+             placeholder="10.0"
+             required
+             aria-required="true">
+      <span class="invalid-feedback"
+            th:if="${#fields.hasErrors('bienes[' + iterStat.index + '].ancho')}"
+            th:errors="*{bienes[__${iterStat.index}__].ancho}">
+        El ancho es obligatorio
+      </span>
     </div>
     <div class="form-group">
-      <label th:for="|bienes-${iterStat.index}-altura|">Altura (cm)</label>
+      <label th:for="|bienes-${iterStat.index}-altura|">Altura (cm) <span class="required" aria-hidden="true">*</span></label>
       <input type="number" min="0.1" step="0.1" class="form-input"
              th:id="|bienes-${iterStat.index}-altura|"
              th:name="|bienes[${iterStat.index}].altura|"
              th:value="${bien.altura != null ? bien.altura : 10.0}"
-             placeholder="10.0">
+             th:errorclass="is-invalid"
+             placeholder="10.0"
+             required
+             aria-required="true">
+      <span class="invalid-feedback"
+            th:if="${#fields.hasErrors('bienes[' + iterStat.index + '].altura')}"
+            th:errors="*{bienes[__${iterStat.index}__].altura}">
+        La altura es obligatoria
+      </span>
     </div>
     <div class="form-group">
-      <label th:for="|bienes-${iterStat.index}-peso|">Peso unitario (kg)</label>
+      <label th:for="|bienes-${iterStat.index}-peso|">Peso unitario (kg) <span class="required" aria-hidden="true">*</span></label>
       <input type="number" min="0.1" step="0.1" class="form-input"
              th:id="|bienes-${iterStat.index}-peso|"
              th:name="|bienes[${iterStat.index}].peso|"
              th:value="${bien.peso != null ? bien.peso : 1.0}"
-             placeholder="1.0">
+             th:errorclass="is-invalid"
+             placeholder="1.0"
+             required
+             aria-required="true">
+      <span class="invalid-feedback"
+            th:if="${#fields.hasErrors('bienes[' + iterStat.index + '].peso')}"
+            th:errors="*{bienes[__${iterStat.index}__].peso}">
+        El peso es obligatorio
+      </span>
     </div>
   </div>
 

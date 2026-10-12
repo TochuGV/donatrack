@@ -17,6 +17,34 @@ import java.util.Locale;
 @Component
 public class DonacionRegistroViewMapper {
 
+  public DonanteBusquedaDTO toDonanteBusqueda(PersonaHumanaResponse h) {
+    if (h == null) return null;
+    String nombre = (h.nombre() != null ? h.nombre() : "") + " " + (h.apellido() != null ? h.apellido() : "");
+    String doc = "";
+    if (h.documento() != null) {
+      doc = (h.documento().tipo() != null ? h.documento().tipo() + " " : "") +
+            (h.documento().numero() != null ? h.documento().numero() : "");
+    }
+    String contacto = (h.contactos() != null && !h.contactos().isEmpty() && h.contactos().getFirst().valor() != null)
+        ? h.contactos().getFirst().valor()
+        : "";
+    return new DonanteBusquedaDTO(h.id(), "HUMANA", nombre.trim(), doc.trim(), contacto.trim());
+  }
+
+  public DonanteBusquedaDTO toDonanteBusqueda(PersonaJuridicaResponse j) {
+    if (j == null) return null;
+    String nombre = j.razonSocial() != null ? j.razonSocial() : "Entidad Jurídica";
+    String doc = "";
+    if (j.documento() != null) {
+      doc = (j.documento().tipo() != null ? j.documento().tipo() + " " : "") +
+            (j.documento().numero() != null ? j.documento().numero() : "");
+    }
+    String contacto = (j.contactos() != null && !j.contactos().isEmpty() && j.contactos().getFirst().valor() != null)
+        ? j.contactos().getFirst().valor()
+        : "";
+    return new DonanteBusquedaDTO(j.id(), "JURIDICA", nombre.trim(), doc.trim(), contacto.trim());
+  }
+
   public List<DonanteBusquedaDTO> toDonanteBusquedaList(
       List<PersonaHumanaResponse> humanas,
       List<PersonaJuridicaResponse> juridicas
@@ -25,33 +53,15 @@ public class DonacionRegistroViewMapper {
 
     if (humanas != null) {
       for (PersonaHumanaResponse h : humanas) {
-        String nombre = (h.nombre() != null ? h.nombre() : "") + " " + (h.apellido() != null ? h.apellido() : "");
-        String doc = "";
-        if (h.documento() != null) {
-          doc = (h.documento().tipo() != null ? h.documento().tipo() + " " : "") +
-                (h.documento().numero() != null ? h.documento().numero() : "");
-        }
-        String contacto = (h.contactos() != null && !h.contactos().isEmpty() && h.contactos().getFirst().valor() != null)
-            ? h.contactos().getFirst().valor()
-            : "";
-
-        resultado.add(new DonanteBusquedaDTO(h.id(), "HUMANA", nombre.trim(), doc.trim(), contacto.trim()));
+        DonanteBusquedaDTO dto = toDonanteBusqueda(h);
+        if (dto != null) resultado.add(dto);
       }
     }
 
     if (juridicas != null) {
       for (PersonaJuridicaResponse j : juridicas) {
-        String nombre = j.razonSocial() != null ? j.razonSocial() : "Entidad Jurídica";
-        String doc = "";
-        if (j.documento() != null) {
-          doc = (j.documento().tipo() != null ? j.documento().tipo() + " " : "") +
-                (j.documento().numero() != null ? j.documento().numero() : "");
-        }
-        String contacto = (j.contactos() != null && !j.contactos().isEmpty() && j.contactos().getFirst().valor() != null)
-            ? j.contactos().getFirst().valor()
-            : "";
-
-        resultado.add(new DonanteBusquedaDTO(j.id(), "JURIDICA", nombre.trim(), doc.trim(), contacto.trim()));
+        DonanteBusquedaDTO dto = toDonanteBusqueda(j);
+        if (dto != null) resultado.add(dto);
       }
     }
 

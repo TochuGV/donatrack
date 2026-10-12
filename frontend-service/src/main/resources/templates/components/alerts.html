@@ -53,6 +53,35 @@
     </button>
   </div>
 
+  <!-- =========================================================
+       RESUMEN DE ERRORES DE VALIDACIÓN (FORMULARIOS)
+       Firma: validationSummary(errores)
+       Uso: th:replace="~{components/alerts :: validationSummary(${erroresValidacion})}"
+       ========================================================= -->
+  <div th:fragment="validationSummary(errores)"
+       th:if="${errores != null and !errores.isEmpty()}"
+       class="alert-feedback alert-feedback--danger"
+       role="alert"
+       aria-live="polite">
+    <div class="alert-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="15" y1="9" x2="9" y2="15"></line>
+        <line x1="9" y1="9" x2="15" y2="15"></line>
+      </svg>
+    </div>
+    <div class="alert-content">
+      <div class="alert-title">Inconsistencias en el Formulario</div>
+      <p class="alert-message" th:text="|Se detectaron ${#lists.size(errores)} inconsistencia(s) en el formulario:|">Corrija los siguientes errores:</p>
+      <ul class="alert-error-list">
+        <li th:each="err : ${errores}" th:text="${err}">Error específico</li>
+      </ul>
+    </div>
+    <button type="button" class="alert-dismiss-btn" aria-label="Cerrar notificación" onclick="this.closest('.alert-feedback').remove()">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+  </div>
+
 
   <!-- =========================================================
        BANNER DE ESTADO BATCH DIARIO (MATCHMAKING / PROCESOS)

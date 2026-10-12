@@ -125,26 +125,27 @@
           </div>
         </form>
 
-        <!-- Nivel 2 y 3: Fragmento AJAX de Resumen y Tabla -->
-        <div id="workspace-table-container" th:fragment="workspaceTableFragment">
-          <div class="data-workspace-header">
-            <div class="summary-metric-group">
-              <svg class="summary-metric-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-              <span id="periodo-label" class="summary-periodo-label" th:text="${(filtros != null and filtros.esPeriodoPersonalizado()) ? 'Total del Período:' : 'Total (Últimos 30 días):'}">Total (Últimos 30 días):</span>
-              <span class="summary-counter-wrapper">
-                <strong id="kpi-total" class="skeleton-text">0</strong>
-                <span class="summary-counter-unit">donaciones</span>
-              </span>
-            </div>
-
-            <div class="summary-metric-badge">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              <span><span id="kpi-entregadas" class="skeleton-text">0</span> Entregadas</span>
-              <span class="summary-badge-pct">(<span id="kpi-porcentaje" class="skeleton-text">0%</span>)</span>
-            </div>
+        <!-- Resumen Métricas del Período -->
+        <div class="data-workspace-header">
+          <div class="summary-metric-group">
+            <svg class="summary-metric-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span id="periodo-label" class="summary-periodo-label" th:text="${(filtros != null and filtros.esPeriodoPersonalizado()) ? 'Total del Período:' : 'Total (Últimos 30 días):'}">Total (Últimos 30 días):</span>
+            <span class="summary-counter-wrapper">
+              <strong id="kpi-total" class="skeleton-text">0</strong>
+              <span class="summary-counter-unit">donaciones</span>
+            </span>
           </div>
 
-        <div class="table-responsive">
+          <div class="summary-metric-badge">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span><span id="kpi-entregadas" class="skeleton-text">0</span> Entregadas</span>
+            <span class="summary-badge-pct">(<span id="kpi-porcentaje" class="skeleton-text">0%</span>)</span>
+          </div>
+        </div>
+
+        <!-- Fragmento de Tabla y Paginación -->
+        <div id="workspace-table-container" th:fragment="workspaceTableFragment">
+          <div class="table-responsive">
           <table class="data-table">
             <thead>
               <tr>

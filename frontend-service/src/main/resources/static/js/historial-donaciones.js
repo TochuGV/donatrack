@@ -146,6 +146,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (desdeVal) url += 'desde=' + encodeURIComponent(desdeVal) + '&';
     if (hastaVal) url += 'hasta=' + encodeURIComponent(hastaVal);
 
+    const periodoLabel = document.getElementById('periodo-label');
+    if (periodoLabel) {
+      periodoLabel.textContent = (desdeVal || hastaVal) ? 'Total del Período:' : 'Total (Últimos 30 días):';
+    }
+
     function resetearKpis() {
       actualizarKpi('kpi-total', '-');
       actualizarKpi('kpi-entregadas', '-');
@@ -215,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  async function ejecutarFiltradoAjax(url, { push = true } = {}) {
+  async function ejecutarFiltradoAjax(url, { push = true, actualizarMetricas = false } = {}) {
     if (abortController) {
       abortController.abort();
     }
@@ -253,7 +258,9 @@ document.addEventListener('DOMContentLoaded', () => {
         window.history.pushState(null, '', url);
       }
       vincularBotonesEdicion();
-      cargarMetricas(url);
+      if (actualizarMetricas) {
+        cargarMetricas(url);
+      }
     } catch (err) {
       if (err.name === 'AbortError') {
         return; // Petición cancelada intencionalmente por nueva acción
@@ -286,7 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
       params.set('page', '0');
 
       const url = formFiltros.action + (params.toString() ? '?' + params.toString() : '');
-      ejecutarFiltradoAjax(url, { push: true });
+      ejecutarFiltradoAjax(url, { push: true, actualizarMetricas: true });
     });
 
     const btnLimpiar = document.getElementById('btn-limpiar-filtros');
@@ -311,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (inputHasta) inputHasta.value = formatDate(hoy);
 
         sincronizarSubcategorias(null);
-        ejecutarFiltradoAjax(btnLimpiar.href, { push: true });
+        ejecutarFiltradoAjax(btnLimpiar.href, { push: true, actualizarMetricas: true });
       });
     }
   }
@@ -323,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const enlacePaginacion = e.target.closest('#workspace-table-container .pagination-controls a');
     if (enlacePaginacion && enlacePaginacion.href) {
       e.preventDefault();
-      ejecutarFiltradoAjax(enlacePaginacion.href, { push: true });
+      ejecutarFiltradoAjax(enlacePaginacion.href, { push: true, actualizarMetricas: false });
     }
   });
 
@@ -333,13 +340,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const currentUrl = new URL(window.location.href);
       currentUrl.searchParams.set('size', nuevoTamano);
       currentUrl.searchParams.set('page', '0');
-      ejecutarFiltradoAjax(currentUrl.toString(), { push: true });
+      ejecutarFiltradoAjax(currentUrl.toString(), { push: true, actualizarMetricas: false });
     }
   });
 
   window.addEventListener('popstate', () => {
+    const prevDesde = document.getElementById('filter-fecha-desde') ? document.getElementById('filter-fecha-desde').value : '';
+    const prevHasta = document.getElementById('filter-fecha-hasta') ? document.getElementById('filter-fecha-hasta').value : '';
     rehidratarFormularioDesdeUrl(window.location.href);
-    ejecutarFiltradoAjax(window.location.href, { push: false });
+    const newDesde = document.getElementById('filter-fecha-desde') ? document.getElementById('filter-fecha-desde').value : '';
+    const newHasta = document.getElementById('filter-fecha-hasta') ? document.getElementById('filter-fecha-hasta').value : '';
+    const fechasCambiaron = prevDesde !== newDesde || prevHasta !== newHasta;
+    ejecutarFiltradoAjax(window.location.href, { push: false, actualizarMetricas: fechasCambiaron });
   });
 
   // Carga inicial

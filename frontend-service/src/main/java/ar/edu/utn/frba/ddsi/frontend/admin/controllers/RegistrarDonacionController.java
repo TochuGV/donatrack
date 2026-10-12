@@ -9,6 +9,8 @@ import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.LoteDeDonac
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.SubcategoriaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.CategoriaService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.LoteService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.PersonaHumanaService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.PersonaJuridicaService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.SubcategoriaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -36,15 +39,39 @@ public class RegistrarDonacionController {
   private final CategoriaService categoriaService;
   private final SubcategoriaService subcategoriaService;
   private final LoteService loteService;
+  private final PersonaHumanaService personaHumanaService;
+  private final PersonaJuridicaService personaJuridicaService;
   private final DonacionRegistroViewMapper viewMapper;
   private final ObjectMapper objectMapper = new ObjectMapper();
 
   @GetMapping("/admin/registrar-donacion")
-  public String mostrarFormulario(Model model) {
+  public String mostrarFormulario(@RequestParam(required = false) Long donanteId,
+                                  @RequestParam(required = false) String tipoDonante,
+                                  Model model) {
+    DonacionRegistroForm form;
     if (!model.containsAttribute("donacionForm")) {
-      DonacionRegistroForm form = new DonacionRegistroForm();
+      form = new DonacionRegistroForm();
       form.getBienes().add(new ItemBienForm());
       model.addAttribute("donacionForm", form);
+    } else {
+      form = (DonacionRegistroForm) model.getAttribute("donacionForm");
+    }
+
+    if (donanteId != null && form != null) {
+      String tipo = (tipoDonante != null && !tipoDonante.isBlank()) ? tipoDonante.trim().toUpperCase() : "HUMANA";
+      form.setIdDonante(donanteId);
+      form.setTipoDonante(tipo);
+      try {
+        if ("JURIDICA".equalsIgnoreCase(tipo)) {
+          var juridica = personaJuridicaService.findById(donanteId);
+          model.addAttribute("donantePreseleccionado", viewMapper.toDonanteBusqueda(juridica));
+        } else {
+          var humana = personaHumanaService.findById(donanteId);
+          model.addAttribute("donantePreseleccionado", viewMapper.toDonanteBusqueda(humana));
+        }
+      } catch (Exception e) {
+        log.warn("No se pudo precargar la información del donante con id={}: {}", donanteId, e.getMessage());
+      }
     }
 
     cargarDatosFormulario(model);

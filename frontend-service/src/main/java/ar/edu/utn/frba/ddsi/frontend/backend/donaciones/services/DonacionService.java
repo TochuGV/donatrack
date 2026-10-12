@@ -51,6 +51,7 @@ public class DonacionService{
     return webApiCallerService.getPage(urlFinal, new ParameterizedTypeReference<PageResponse<DonacionResponse>>() {});
   }
 
+  @Deprecated
   public List<DonacionResponse> findAllFiltered(FiltrosDonacionDTO filtros) {
     List<DonacionResponse> donaciones = new ArrayList<>();
     int pagina = 0;
