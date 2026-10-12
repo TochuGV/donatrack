@@ -27,28 +27,7 @@
         </th:block>
         
         <!-- Notificación de Error de Validación -->
-        <div th:if="${erroresValidacion != null and !erroresValidacion.isEmpty()}"
-             class="alert-feedback alert-feedback--danger"
-             role="alert"
-             aria-live="polite">
-          <div class="alert-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="15" y1="9" x2="9" y2="15"></line>
-              <line x1="9" y1="9" x2="15" y2="15"></line>
-            </svg>
-          </div>
-          <div class="alert-content">
-            <div class="alert-title">Inconsistencias en el Formulario</div>
-            <p class="alert-message" th:text="|Se detectaron ${#lists.size(erroresValidacion)} inconsistencia(s) en el formulario:|">Corrija los siguientes errores:</p>
-            <ul class="alert-error-list">
-              <li th:each="err : ${erroresValidacion}" th:text="${err}">Error específico</li>
-            </ul>
-          </div>
-          <button type="button" class="alert-dismiss-btn" aria-label="Cerrar notificación">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-          </button>
-        </div>
+        <div th:replace="~{components/alerts :: validationSummary(${erroresValidacion})}"></div>
 
         <!-- Notificación de Error de Backend / Sistema (Sólo si NO hay errores de validación) -->
         <th:block th:if="${(erroresValidacion == null or erroresValidacion.isEmpty()) and mensajeError != null}">
@@ -66,12 +45,9 @@
       <section class="form-workspace col-span-4 md-col-span-8 lg-col-span-12 form-workspace--padded">
         <form id="form-donacion" th:action="@{/admin/registrar-donacion}" th:object="${donacionForm}" method="post" novalidate>
           
-          <!-- 1. IDENTIFICACIÓN DEL DONANTE -->
+          <!-- IDENTIFICACIÓN DEL DONANTE -->
           <div class="form-section">
-            <div class="form-section-title">
-              <span class="form-section-number" aria-hidden="true">1</span>
-              <h2>Identificación del Donante</h2>
-            </div>
+            <div th:replace="~{components/forms :: sectionHeader(1, 'Identificación del Donante', null)}"></div>
 
             <!-- Campos ocultos requeridos para el POST -->
             <input type="hidden" id="hidden-id-donante" th:field="*{idDonante}">
@@ -83,15 +59,16 @@
             </div>
 
             <!-- Buscador de Donante -->
-            <div id="buscador-donante-wrapper">
+            <div id="buscador-donante-wrapper" th:style="${donantePreseleccionado != null ? 'display: none;' : null}">
               <div class="form-group">
-                <label for="buscar-donante">Buscar donante registrado</label>
+                <label for="buscar-donante">Buscar donante registrado <span class="required" aria-hidden="true">*</span></label>
                 <div class="input-icon-group input-icon-group--search-action" id="buscar-donante-input-group">
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                   <input type="search" id="buscar-donante"
                          role="combobox"
                          aria-autocomplete="list"
                          aria-expanded="false"
+                         aria-required="true"
                          aria-controls="lista-donantes"
                          aria-describedby="donante-search-hint"
                          placeholder="Buscar por nombre, razón social o DNI/CUIL...">
@@ -131,21 +108,23 @@
               <!-- Empty state interactivo si no hay resultados -->
               <div id="empty-state-donantes" class="search-empty-state is-hidden" role="status">
                 <p id="empty-state-donantes-msg">No se encontraron donantes coincidentes.</p>
-                <a th:href="@{/admin/registrar-donante}" class="btn btn-outline btn-nuevo-donante">
+                <a th:href="@{/admin/registrar-donante(returnUrl='/admin/registrar-donacion')}" class="btn btn-outline btn-nuevo-donante">
                   + Registrar Nuevo Donante
                 </a>
               </div>
             </div>
 
             <!-- Card de Donante -->
-            <div class="donante-confirm-card is-hidden" id="donante-confirmacion" role="region" aria-label="Donante seleccionado">
+            <div class="donante-confirm-card" th:classappend="${donantePreseleccionado == null ? 'is-hidden' : ''}" id="donante-confirmacion" role="region" aria-label="Donante seleccionado" th:style="${donantePreseleccionado != null ? 'display: flex;' : null}">
               <div class="modal-icon-box modal-icon-box--blue modal-icon-box--compact" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
               </div>
               <div class="donante-confirm-info">
-                <strong id="confirm-nombre-donante">Nombre del Donante</strong>
-                <span id="confirm-doc-donante">Documento</span>
-                <span id="confirm-tipo-donante" class="badge badge-info badge-donante-tipo">Persona Humana</span>
+                <strong id="confirm-nombre-donante" th:text="${donantePreseleccionado != null ? donantePreseleccionado.nombreCompleto : 'Nombre del Donante'}">Nombre del Donante</strong>
+                <span id="confirm-doc-donante" th:text="${donantePreseleccionado != null and donantePreseleccionado.documento != null and !donantePreseleccionado.documento.isBlank() ? ('Documento: ' + donantePreseleccionado.documento) : ''}">Documento</span>
+                <span id="confirm-tipo-donante"
+                      th:class="|badge ${donantePreseleccionado != null and donantePreseleccionado.tipo == 'HUMANA' ? 'badge-info' : 'badge-warning'} badge-donante-tipo|"
+                      th:text="${donantePreseleccionado != null ? (donantePreseleccionado.tipo == 'HUMANA' ? 'Persona Humana' : 'Persona Jurídica') : 'Persona Humana'}">Persona Humana</span>
               </div>
               <button type="button" id="btn-cambiar-donante" class="btn btn-outline btn-cambiar-donante">
                 Cambiar Donante
@@ -163,10 +142,7 @@
 
           <!-- Detalle bienes -->
           <div class="form-section">
-            <div class="form-section-title">
-              <span class="form-section-number" aria-hidden="true">2</span>
-              <h2>Detalle de los Bienes Donados</h2>
-            </div>
+            <div th:replace="~{components/forms :: sectionHeader(2, 'Detalle de los Bienes', null)}"></div>
 
             <!-- Contenedor de bienes -->
             <div id="bienes-container">
@@ -190,10 +166,7 @@
           </div>
 
           <!-- Footer -->
-          <div class="form-card-footer">
-            <a th:href="@{/admin/historial-donaciones}" class="btn btn-outline btn-footer-action">Cancelar</a>
-            <button type="submit" class="btn btn-primary btn-glow btn-footer-action">Registrar Donación</button>
-          </div>
+          <div th:replace="~{components/forms :: formFooter('/admin/historial-donaciones', 'Registrar Donación en Depósito')}"></div>
         </form>
       </section>
     </div>

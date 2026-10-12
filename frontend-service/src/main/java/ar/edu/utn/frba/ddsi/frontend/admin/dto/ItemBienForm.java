@@ -30,15 +30,19 @@ public class ItemBienForm {
   @Min(value = 1, message = "La cantidad mínima debe ser 1")
   private Integer cantidad = 1;
 
+  @NotNull(message = "El largo es obligatorio")
   @Positive(message = "El largo debe ser un número positivo")
   private Double largo = 10.0;
 
+  @NotNull(message = "El ancho es obligatorio")
   @Positive(message = "El ancho debe ser un número positivo")
   private Double ancho = 10.0;
 
+  @NotNull(message = "La altura es obligatoria")
   @Positive(message = "La altura debe ser un número positivo")
   private Double altura = 10.0;
 
+  @NotNull(message = "El peso es obligatorio")
   @Positive(message = "El peso debe ser un número positivo")
   private Double peso = 1.0;
 
