@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.common.controllers;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.EntidadBeneficiariaService;
@@ -33,33 +34,31 @@ public class HomeController {
   public String home(Model model) {
     LocalDate hoy = LocalDate.now();
     //TODO: SI VAMOS A PAGINAR TODO ESTO, ESTAS LLAMADAS HAY QUE CAMBIARLAS
-    var necesidades = intentar(()->necesidadService.findAll(0,9));
-    var donacionesUltimoAnio = intentar(() -> donacionService.findAllFiltered(
+    /*
+    var necesidades =  necesidadService.findAll(0,9);
+    var donacionesUltimoAnio = donacionService.findAllFiltered(
         new FiltrosDonacionDTO(null, null, null, null, null, null, null, hoy.minusYears(1), hoy), 0, 9));
     var personasHumanas = intentar(personaHumanaService::findAll);
     var personasJuridicas = intentar(personaJuridicaService::findAll);
     var entidades = intentar(() -> entidadBeneficiariaService.findAll(null, 0, 9));
-
     Integer donantesRegistrados = personasHumanas.isPresent() && personasJuridicas.isPresent()
         ? personasHumanas.get().size() + personasJuridicas.get().size()
         : null;
 
-    model.addAttribute("necesidades", necesidades.get().content());
-    model.addAttribute("donacionesUltimoAnio", donacionesUltimoAnio.map(donacion -> donacion.content().size()).orElse(null));
+    model.addAttribute("necesidades", necesidades.content());
+    model.addAttribute("donacionesUltimoAnio", 0);
     model.addAttribute("donantesRegistrados", donantesRegistrados);
     model.addAttribute("entidadesAliadas", entidades.map(ent -> ent.content().size()).orElse(null));
-    model.addAttribute("datosIncompletos", necesidades.isEmpty() || donacionesUltimoAnio.isEmpty()
+    model.addAttribute("datosIncompletos", necesidades.content().isEmpty() || donacionesUltimoAnio.content().isEmpty()
         || personasHumanas.isEmpty() || personasJuridicas.isEmpty() || entidades.isEmpty());
-    return "landing";
-  }
+    */
 
-  private <T> Optional<T> intentar(Supplier<T> consulta) {
-    try {
-      return Optional.ofNullable(consulta.get());
-    } catch (WebClientException ex) {
-      LOGGER.warn("No se pudieron cargar todos los datos de la landing", ex);
-      return Optional.empty();
-    }
+    model.addAttribute("necesidades", 1);
+    model.addAttribute("donacionesUltimoAnio", 1);
+    model.addAttribute("donantesRegistrados", 1);
+    model.addAttribute("entidadesAliadas", 1);
+    model.addAttribute("datosIncompletos", 1);
+    return "landing";
   }
 
   @GetMapping("/favicon.ico")
