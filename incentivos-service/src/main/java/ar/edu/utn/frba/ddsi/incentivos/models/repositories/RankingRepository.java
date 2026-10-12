@@ -12,16 +12,16 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface RankingRepository extends JpaRepository<RankingMensual, Long> {
-  @Query("SELECT r FROM RankingMensual r WHERE YEAR(r.fecha) = :anio AND MONTH(r.fecha) = :mes")
-  Optional<RankingMensual> findByAnioYMes(@Param("anio") Integer anio, @Param("mes") Integer mes);
+  @Query("SELECT r FROM RankingMensual r WHERE r.fecha >= :inicio AND r.fecha < :fin")
+  Optional<RankingMensual> findByRangoFecha(@Param("inicio") LocalDate inicio, @Param("fin") LocalDate fin);
 
   @Query("SELECT r.fecha FROM RankingMensual r ORDER BY r.fecha DESC")
   List<LocalDate> findAllFechas();
 
-  @Query("SELECT p FROM RankingMensual r JOIN r.posiciones p WHERE YEAR(r.fecha) = :anio AND MONTH(r.fecha) = :mes ORDER BY p.posicion ASC")
-  Page<PosicionRanking> findPosicionesByAnioYMes(
-      @Param("anio") Integer anio,
-      @Param("mes") Integer mes,
+  @Query("SELECT p FROM RankingMensual r JOIN r.posiciones p WHERE r.fecha >= :inicio AND r.fecha < :fin ORDER BY p.posicion ASC")
+  Page<PosicionRanking> findPosicionesByRangoFecha(
+      @Param("inicio") LocalDate inicio,
+      @Param("fin") LocalDate fin,
       Pageable pageable);
 
 }

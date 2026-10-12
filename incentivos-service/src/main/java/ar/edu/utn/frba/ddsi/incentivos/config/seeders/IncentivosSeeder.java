@@ -74,37 +74,56 @@ public class IncentivosSeeder implements ApplicationRunner {
       this.categoriaRepository.save(categoria);
     }
 
-    MedioContacto contactoDonante = new MedioContacto("juan.perez@gmail.com", TipoMedioContacto.CORREO);
-    String alias = "JuanPerez";
-    Donante donanteNuevo = new Donante(1L, TipoDonante.HUMANA, alias, contactoDonante, this.sistemaIncentivos.getCategoriaInicial());
-    MedioContacto contactoDonante2 = new MedioContacto("martin.perez@gmail.com", TipoMedioContacto.CORREO);
-    String alias2 = "MartinPerez";
-    Donante donanteNuevo2 = new Donante(2L, TipoDonante.HUMANA, alias2, contactoDonante2, this.sistemaIncentivos.getCategoriaInicial());
-    this.donanteRepository.save(donanteNuevo);
-    this.donanteRepository.save(donanteNuevo2);
-    log.info("Seeder Incentivos: Donante inicializado y sincronizado con ID 1 (JuanPerez).");
+    record DonanteSeed(Long id, TipoDonante tipo, String alias, String email, int misionesMes, int misionesMesAnterior) {}
+    List<DonanteSeed> seeds = List.of(
+        new DonanteSeed(1L, TipoDonante.HUMANA, "Juan Pérez", "juan.perez@gmail.com", 25, 18),
+        new DonanteSeed(2L, TipoDonante.JURIDICA, "Supermercado Don José S.A.", "contacto@donjose.com.ar", 21, 22),
+        new DonanteSeed(3L, TipoDonante.HUMANA, "María González", "maria.gonzalez@gmail.com", 18, 14),
+        new DonanteSeed(4L, TipoDonante.JURIDICA, "Distribuidora Central S.R.L.", "info@distcentral.com", 15, 10),
+        new DonanteSeed(5L, TipoDonante.HUMANA, "Carlos Rodríguez", "carlos.rodriguez@outlook.com", 12, 11),
+        new DonanteSeed(6L, TipoDonante.HUMANA, "Lucía Fernández", "lucia.f@gmail.com", 10, 8),
+        new DonanteSeed(7L, TipoDonante.JURIDICA, "Banco de Alimentos Norte", "donaciones@banconorte.org", 9, 12),
+        new DonanteSeed(8L, TipoDonante.HUMANA, "Martín Pérez", "martin.perez@gmail.com", 8, 9),
+        new DonanteSeed(9L, TipoDonante.HUMANA, "Sofía Martínez", "sofia.m@gmail.com", 7, 5),
+        new DonanteSeed(10L, TipoDonante.JURIDICA, "Logística Integral S.A.", "contacto@logintegral.com", 6, 7),
+        new DonanteSeed(11L, TipoDonante.HUMANA, "Diego López", "diego.lopez@gmail.com", 5, 4),
+        new DonanteSeed(12L, TipoDonante.HUMANA, "Valentina Rossi", "v.rossi@gmail.com", 4, 3),
+        new DonanteSeed(13L, TipoDonante.JURIDICA, "Fundación Solidaria", "info@fundacionsolidaria.org", 3, 2),
+        new DonanteSeed(14L, TipoDonante.HUMANA, "Joaquín Gómez", "joaquin.gomez@gmail.com", 2, 1),
+        new DonanteSeed(15L, TipoDonante.HUMANA, "Mateo Díaz", "mateo.diaz@gmail.com", 1, 1)
+    );
+
+    List<Donante> donantesPersistidos = new ArrayList<>();
+    for (DonanteSeed seed : seeds) {
+      MedioContacto contacto = new MedioContacto(seed.email(), TipoMedioContacto.CORREO);
+      Donante donante = new Donante(seed.id(), seed.tipo(), seed.alias(), contacto, this.sistemaIncentivos.getCategoriaInicial());
+      this.donanteRepository.save(donante);
+      donantesPersistidos.add(donante);
+    }
+    log.info("Seeder Incentivos: 15 donantes inicializados con éxito.");
+
+    int totalMisionesMes = seeds.stream().mapToInt(DonanteSeed::misionesMes).sum();
+    int totalMisionesMesAnt = seeds.stream().mapToInt(DonanteSeed::misionesMesAnterior).sum();
 
     LocalDate fechaRanking = LocalDate.now().minusMonths(1).withDayOfMonth(5);
-    RankingMensual rankingMensual = new RankingMensual(fechaRanking);
+    RankingMensual rankingMensual = new RankingMensual(fechaRanking, seeds.size(), totalMisionesMes);
     LocalDate fechaRankingAnterior = LocalDate.now().minusMonths(2).withDayOfMonth(5);
-    RankingMensual rankingAnterior  = new RankingMensual(fechaRankingAnterior);
+    RankingMensual rankingAnterior = new RankingMensual(fechaRankingAnterior, seeds.size(), totalMisionesMesAnt);
 
-    PosicionRanking posicionJuan = new PosicionRanking(donanteNuevo, 5, 1, rankingMensual);
-    PosicionRanking posicionJuanAnterior =  new PosicionRanking(donanteNuevo, 2, 2, rankingAnterior);
-    PosicionRanking posicionMartin = new PosicionRanking(donanteNuevo2, 3, 2, rankingMensual);
-    PosicionRanking posicionMartinAnterior =  new PosicionRanking(donanteNuevo2, 4, 1, rankingAnterior);
+    for (int i = 0; i < seeds.size(); i++) {
+      Donante donante = donantesPersistidos.get(i);
+      DonanteSeed seed = seeds.get(i);
 
-    rankingMensual.agregarPosicion(posicionJuan);
-    rankingAnterior.agregarPosicion(posicionJuanAnterior);
+      PosicionRanking posActual = new PosicionRanking(donante, seed.misionesMes(), i + 1, rankingMensual);
+      rankingMensual.agregarPosicion(posActual);
 
-    rankingMensual.agregarPosicion(posicionJuan);
-    rankingMensual.agregarPosicion(posicionMartin);
-    rankingAnterior.agregarPosicion(posicionMartinAnterior);
-    rankingAnterior.agregarPosicion(posicionJuanAnterior);
+      PosicionRanking posAnterior = new PosicionRanking(donante, seed.misionesMesAnterior(), i + 1, rankingAnterior);
+      rankingAnterior.agregarPosicion(posAnterior);
+    }
 
     this.rankingRepository.save(rankingMensual);
     this.rankingRepository.save(rankingAnterior);
-    log.info("Seeder Incentivos: Rankings de mock creados con éxito.");
+    log.info("Seeder Incentivos: Rankings mensuales (15 posiciones por mes, habilitando paginación) creados con éxito.");
   }
   
 }

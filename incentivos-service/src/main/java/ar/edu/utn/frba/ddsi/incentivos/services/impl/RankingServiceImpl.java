@@ -23,10 +23,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class RankingServiceImpl implements RankingService {
   private final RankingRepository rankingRepository;
   private final DonanteRepository donanteRepository;
@@ -34,7 +36,7 @@ public class RankingServiceImpl implements RankingService {
 
   @Override
   public List<RankingResponse> getAll() {
-    return null;
+    return List.of();
   }
 
   @Override
@@ -57,18 +59,35 @@ public class RankingServiceImpl implements RankingService {
   @Override
   public RankingResponse getByFecha(Integer anio, Integer mes, Pageable pageable) {
     RankingMensual ranking = this.buscarPorMesYAnio(anio, mes);
+    LocalDate inicio = LocalDate.of(anio, mes, 1);
+    LocalDate fin = inicio.plusMonths(1);
     Page<PosicionRanking> paginaPosiciones = this.rankingRepository
-        .findPosicionesByAnioYMes(anio, mes, pageable);
+        .findPosicionesByRangoFecha(inicio, fin, pageable);
     return this.mapper.toResponse(ranking, paginaPosiciones);
   }
 
   @Override
+  @Transactional
   public void crear(RankingRequest request) {
-    RankingMensual rankingMensual = mapper.toEntity(request);
+    LocalDate fecha = request.fecha();
+    LocalDate inicio = LocalDate.of(fecha.getYear(), fecha.getMonthValue(), 1);
+    LocalDate fin = inicio.plusMonths(1);
+
+    int totalDonantes = request.posiciones().size();
+    int totalMisiones = request.posiciones().stream()
+        .mapToInt(PosicionRankingDTO::cantidadMisionesCompletadas)
+        .sum();
+
+    // Idempotencia (Upsert): Si ya existe un ranking para el período, se reutiliza y actualiza
+    RankingMensual rankingMensual = this.rankingRepository.findByRangoFecha(inicio, fin)
+        .orElseGet(() -> mapper.toEntity(request));
+
+    rankingMensual.actualizarTotales(totalDonantes, totalMisiones);
+    rankingMensual.limpiarPosiciones();
 
     request.posiciones().forEach(dto -> {
       Donante donante = donanteRepository.findByIdAndTipoDonante(dto.idDonante(), dto.tipoDonante())
-              .orElseThrow(() -> new BusinessException("No existe el donante " + dto.idDonante() + " (" + dto.tipoDonante() + ")"));
+          .orElseThrow(() -> new BusinessException("No existe el donante " + dto.idDonante() + " (" + dto.tipoDonante() + ")"));
       rankingMensual.agregarPosicion(mapper.toEntity(dto, donante, rankingMensual));
     });
     this.rankingRepository.save(rankingMensual);
@@ -90,7 +109,9 @@ public class RankingServiceImpl implements RankingService {
   }
 
   private RankingMensual buscarPorMesYAnio(Integer anio, Integer mes) {
-    return this.rankingRepository.findByAnioYMes(anio, mes)
+    LocalDate inicio = LocalDate.of(anio, mes, 1);
+    LocalDate fin = inicio.plusMonths(1);
+    return this.rankingRepository.findByRangoFecha(inicio, fin)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontro un Ranking para la fecha introducida"));
   }
 

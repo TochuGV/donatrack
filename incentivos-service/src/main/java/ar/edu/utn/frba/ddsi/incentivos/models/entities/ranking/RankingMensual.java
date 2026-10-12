@@ -6,7 +6,6 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.cglib.core.Local;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -16,7 +15,11 @@ import java.util.List;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
-@Table(name = "RankingMensual")
+@Table(
+    name = "ranking_mensual",
+    uniqueConstraints = @UniqueConstraint(name = "uq_ranking_fecha", columnNames = {"fecha"}),
+    indexes = @Index(name = "idx_ranking_mensual_fecha", columnList = "fecha")
+)
 public class RankingMensual {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,7 +28,13 @@ public class RankingMensual {
   @Column(name = "fecha", nullable = false)
   private LocalDate fecha;
 
-  @OneToMany(mappedBy = "rankingMensual", cascade = CascadeType.ALL)
+  @Column(name = "total_donantes_activos")
+  private Integer totalDonantesActivos;
+
+  @Column(name = "total_misiones_completadas")
+  private Integer totalMisionesCompletadas;
+
+  @OneToMany(mappedBy = "rankingMensual", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<PosicionRanking> posiciones = new ArrayList<>();
 
   public RankingMensual(LocalDate fecha, List<PosicionRanking> posiciones) {
@@ -33,12 +42,27 @@ public class RankingMensual {
     this.posiciones = posiciones != null ? new ArrayList<>(posiciones) : new ArrayList<>();
   }
 
+  public RankingMensual(LocalDate fecha, Integer totalDonantesActivos, Integer totalMisionesCompletadas) {
+    this.fecha = fecha;
+    this.totalDonantesActivos = totalDonantesActivos;
+    this.totalMisionesCompletadas = totalMisionesCompletadas;
+  }
+
+  public RankingMensual(LocalDate fecha) {
+    this.fecha = fecha;
+  }
+
   public void agregarPosicion(PosicionRanking posicion) {
     this.posiciones.add(posicion);
   }
 
-  public RankingMensual (LocalDate fecha) {
-    this.fecha = fecha;
+  public void limpiarPosiciones() {
+    this.posiciones.clear();
+  }
+
+  public void actualizarTotales(Integer totalDonantesActivos, Integer totalMisionesCompletadas) {
+    this.totalDonantesActivos = totalDonantesActivos;
+    this.totalMisionesCompletadas = totalMisionesCompletadas;
   }
 
   public List<PosicionRanking> obtenerPosiciones() {
@@ -50,10 +74,12 @@ public class RankingMensual {
         orElseThrow(() -> new ResourceNotFoundException("El Donante no se encuentra en el Ranking"));
   }
 
-  public Integer cantidadDonantesActivos(){
-    return this.posiciones.size();
+  public Integer cantidadDonantesActivos() {
+    return this.totalDonantesActivos != null ? this.totalDonantesActivos : this.posiciones.size();
   }
-  public Integer cantidadMisionesCompletadas(){
-    return this.posiciones.stream().map(PosicionRanking::getCantidadMisionesCompletadas).reduce(0, Integer::sum);
+
+  public Integer cantidadMisionesCompletadas() {
+    return this.totalMisionesCompletadas != null ? this.totalMisionesCompletadas :
+        this.posiciones.stream().map(PosicionRanking::getCantidadMisionesCompletadas).reduce(0, Integer::sum);
   }
-}
+}

@@ -9,7 +9,10 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
-@Table(name = "PosicionRanking")
+@Table(
+    name = "posicion_ranking",
+    indexes = @Index(name = "idx_posicion_ranking_paginacion", columnList = "ranking_mensual_id, posicion")
+)
 public class PosicionRanking {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,7 +32,7 @@ public class PosicionRanking {
   private Donante donante;
 
   @ManyToOne
-  @JoinColumn(name = "rankingMensualId", nullable = false)
+  @JoinColumn(name = "ranking_mensual_id", nullable = false)
   private RankingMensual rankingMensual;
 
   public PosicionRanking(Donante donante, Integer cantidadMisionesCompletadas, Integer posicion, RankingMensual rankingMensual) {
