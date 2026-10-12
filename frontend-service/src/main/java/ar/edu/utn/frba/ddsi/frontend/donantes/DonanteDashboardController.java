@@ -27,6 +27,7 @@ import org.springframework.web.reactive.function.client.WebClientRequestExceptio
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 @Controller
 @RequiredArgsConstructor
+@Slf4j
 public class DonanteDashboardController {
 
   private static final Long DONANTE_ID_MOCK = 1L;
@@ -53,7 +54,6 @@ public class DonanteDashboardController {
     boolean subcategoriaValida = subcategoriaId != null && subcategorias.stream().anyMatch(sub -> subcategoriaId.equals(sub.id()));
     Long subcategoriaSeleccionada = subcategoriaValida ? subcategoriaId : null;
     String estadoSeleccionado = estadoValido(estadoDonacion);
-
     int sizeDonaciones = 1;
     try {
       FiltrosDonacionDTO filtros = filtrosDonante(categoriaSeleccionada, subcategoriaSeleccionada, estadoSeleccionado);

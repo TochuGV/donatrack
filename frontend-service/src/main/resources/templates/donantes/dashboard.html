@@ -71,9 +71,14 @@
     <p th:if="${errorMetricas}" class="info-banner dashboard-error col-span-4 md-col-span-8 lg-col-span-12"
        role="alert" th:text="${errorMetricas}">No se pudieron cargar las métricas del donante.</p>
 
-    <!-- Barra de Filtros -->
-    <form class="card filters-bar col-span-4 md-col-span-8 lg-col-span-12"
-          th:action="@{/donantes/dashboard}" method="get" aria-label="Filtros de donaciones">
+    <!-- Barra de Filtros HTMX -->
+    <form id="form-filtros-donaciones"
+          class="card filters-bar col-span-4 md-col-span-8 lg-col-span-12"
+          aria-label="Filtros de donaciones"
+          data-hx-get="/donantes/dashboard/fragmento-donaciones"
+          data-hx-target="#contenedor-tabla-donaciones"
+          data-hx-swap="outerHTML">
+
       <div class="filter-group">
         <label for="filter-categoria">Categoría</label>
         <select id="filter-categoria" name="categoriaId" class="filter-select">
@@ -112,15 +117,15 @@
         Filtrar
       </button>
     </form>
-
     <!-- Tabla de Datos -->
     <p class="empty-state col-span-4 md-col-span-8 lg-col-span-12" th:if="${donaciones.isEmpty()}" role="status">
       No hay donaciones para los filtros seleccionados.
     </p>
 
-    <section class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
+    <section id="contenedor-tabla-donaciones"
+             class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
              th:fragment="tabla-donaciones"
-             aria-label="Donaciones del donante">
+             data-hx-include="#form-filtros-donaciones">
 
       <p th:if="${donaciones == null || donaciones.isEmpty()}" class="empty-state" role="status" style="text-align: center; padding: var(--space-6); color: var(--text-secondary);">
         No se encontraron donaciones.
