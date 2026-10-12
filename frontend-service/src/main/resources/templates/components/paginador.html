@@ -8,7 +8,8 @@
     <div class="pagination-controls-complex" th:if="${totalPages > 0}">
 
         <!-- Botón Anterior -->
-        <button th:if="${currentPage > 0}"
+        <button type = "button"
+                th:if="${currentPage > 0}"
                 th:attr="hx-get=@{${baseUrl}(page=${currentPage - 1}, size=${pageSize})}"
                 hx-target="closest section" hx-swap="outerHTML"
                 class="btn-page-nav" aria-label="Página anterior">
@@ -32,7 +33,8 @@
                   th:text="${item.pageNumber + 1}">1</span>
 
             <!-- Es Otra Página (Botón clickeable) -->
-            <button th:if="${!item.isEllipsis and !item.isCurrent}"
+            <button type = "button"
+                    th:if="${!item.isEllipsis and !item.isCurrent}"
                     th:attr="hx-get=@{${baseUrl}(page=${item.pageNumber}, size=${pageSize})}"
                     hx-target="closest section" hx-swap="outerHTML"
                     class="btn-page-number"
@@ -41,7 +43,8 @@
         </th:block>
 
         <!-- Botón Siguiente -->
-        <button th:if="${currentPage + 1 < totalPages}"
+        <button type = "button"
+                th:if="${currentPage + 1 < totalPages}"
                 th:attr="hx-get=@{${baseUrl}(page=${currentPage + 1}, size=${pageSize})}"
                 hx-target="closest section" hx-swap="outerHTML"
                 class="btn-page-nav" aria-label="Página siguiente">

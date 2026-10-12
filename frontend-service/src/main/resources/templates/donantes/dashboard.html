@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
+  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DonaTrack - Dashboard Donante</title>
@@ -116,9 +117,16 @@
     <p class="empty-state col-span-4 md-col-span-8 lg-col-span-12" th:if="${donaciones.isEmpty()}" role="status">
       No hay donaciones para los filtros seleccionados.
     </p>
+
     <section class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
-             th:unless="${donaciones.isEmpty()}" aria-label="Donaciones del donante">
-      <table class="data-table">
+             th:fragment="tabla-donaciones"
+             aria-label="Donaciones del donante">
+
+      <p th:if="${donaciones == null || donaciones.isEmpty()}" class="empty-state" role="status" style="text-align: center; padding: var(--space-6); color: var(--text-secondary);">
+        No se encontraron donaciones.
+      </p>
+
+      <table class="data-table" th:unless="${donaciones == null || donaciones.isEmpty()}">
         <caption class="visually-hidden">Donaciones del donante</caption>
         <thead>
         <tr>
@@ -164,40 +172,15 @@
         </tbody>
       </table>
 
-      <!-- Paginación nativa que preserva los filtros seleccionados -->
-      <nav th:if="${pagina != null and pagina.totalPages > 1}"
-           aria-label="Paginación de donaciones"
-           style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: var(--space-6);">
+      <!-- Paginador Genérico referenciando las variables exactas del modelo -->
+      <div th:replace="~{components/paginador :: paginador(
+          currentPage=${currentDonacionesPage},
+          totalPages=${totalDonacionesPages},
+          pageSize=${donacionesSize},
+          baseUrl='/donantes/dashboard/fragmento-donaciones'
+       )}">
+      </div>
 
-        <!-- Botón Anterior -->
-        <a th:if="${!pagina.first}"
-           th:href="@{/donantes/dashboard(categoriaId=${categoriaId}, subcategoriaId=${subcategoriaId}, estadoDonacion=${estadoDonacion}, page=${pagina.number - 1})}"
-           class="btn btn-outline"
-           aria-label="Página anterior">
-          &laquo; Anterior
-        </a>
-
-        <!-- Números de Página -->
-        <div style="display: flex; gap: 4px;">
-          <a th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
-             th:href="@{/donantes/dashboard(categoriaId=${categoriaId}, subcategoriaId=${subcategoriaId}, estadoDonacion=${estadoDonacion}, page=${i})}"
-             th:text="${i + 1}"
-             th:classappend="${i == pagina.number} ? 'btn-primary' : 'btn-outline'"
-             class="btn"
-             style="padding: 0.5rem 0.85rem;"
-             th:aria-current="${i == pagina.number} ? 'page' : null">
-            1
-          </a>
-        </div>
-
-        <!-- Botón Siguiente -->
-        <a th:if="${!pagina.last}"
-           th:href="@{/donantes/dashboard(categoriaId=${categoriaId}, subcategoriaId=${subcategoriaId}, estadoDonacion=${estadoDonacion}, page=${pagina.number + 1})}"
-           class="btn btn-outline"
-           aria-label="Página siguiente">
-          Siguiente &raquo;
-        </a>
-      </nav>
     </section>
 
     <!-- KPIs Bottom -->
