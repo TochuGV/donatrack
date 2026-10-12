@@ -12,6 +12,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -30,7 +31,10 @@ import java.util.List;
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
-@Table(name = "PersonaHumana")
+@Table(name = "PersonaHumana", indexes = {
+    @Index(name = "idx_persona_humana_doc", columnList = "tipoDocumento, valorDocumento"),
+    @Index(name = "idx_persona_humana_nom_ape", columnList = "apellido, nombre")
+})
 public class PersonaHumana {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)

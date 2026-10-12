@@ -18,4 +18,14 @@ public interface PersonaJuridicaRepository extends JpaRepository<PersonaJuridica
   Optional<PersonaJuridica> findByMedioContacto(@Param("valor") String valor);
 
   List<PersonaJuridica> findByIdNotIn(Collection<Long> ids);
+
+  @Query("""
+        SELECT p FROM PersonaJuridica p
+        WHERE LOWER(p.razonSocial) LIKE LOWER(CONCAT('%', :q, '%'))
+           OR p.documento.valor LIKE CONCAT('%', :q, '%')
+        LIMIT 10
+    """)
+    List<PersonaJuridica> buscarTop10(@Param("q") String q);
+
+  List<PersonaJuridica> findTop10ByOrderByIdAsc();
 }

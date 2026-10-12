@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // -------------------------------------------------------------
-  // Filtrado de Subcategorías (Reconstrucción DOM - Compatible Safari/iOS)
+  // Filtrado de Subcategorías
   // -------------------------------------------------------------
   const selectCategoria = document.getElementById('filter-categoria');
   const selectSubcategoria = document.getElementById('filter-subcategoria');
@@ -276,6 +276,15 @@ document.addEventListener('DOMContentLoaded', () => {
           params.append(key, val.trim());
         }
       }
+
+      // Preservar tamaño de página seleccionado
+      const selectTamano = document.getElementById('tamano-pagina');
+      if (selectTamano && selectTamano.value) {
+        params.set('size', selectTamano.value);
+      }
+      // Reiniciar a la primera página al aplicar nuevos filtros
+      params.set('page', '0');
+
       const url = formFiltros.action + (params.toString() ? '?' + params.toString() : '');
       ejecutarFiltradoAjax(url, { push: true });
     });
@@ -306,6 +315,27 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
   }
+
+  // -------------------------------------------------------------
+  // Delegación de eventos para Navegación Paginada AJAX
+  // -------------------------------------------------------------
+  document.addEventListener('click', (e) => {
+    const enlacePaginacion = e.target.closest('#workspace-table-container .pagination-controls a');
+    if (enlacePaginacion && enlacePaginacion.href) {
+      e.preventDefault();
+      ejecutarFiltradoAjax(enlacePaginacion.href, { push: true });
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    if (e.target && e.target.id === 'tamano-pagina') {
+      const nuevoTamano = e.target.value;
+      const currentUrl = new URL(window.location.href);
+      currentUrl.searchParams.set('size', nuevoTamano);
+      currentUrl.searchParams.set('page', '0');
+      ejecutarFiltradoAjax(currentUrl.toString(), { push: true });
+    }
+  });
 
   window.addEventListener('popstate', () => {
     rehidratarFormularioDesdeUrl(window.location.href);

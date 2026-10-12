@@ -55,6 +55,8 @@ public class HistorialDonacionesController {
       @RequestParam(required = false) String estado,
       @RequestParam(required = false) Long idCategoria,
       @RequestParam(required = false) Long idSubcategoria,
+      @RequestParam(name = "page", defaultValue = "0") int page,
+      @RequestParam(name = "size", defaultValue = "10") int size,
       @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
       HttpServletResponse response,
       Model model) {
@@ -63,11 +65,16 @@ public class HistorialDonacionesController {
       response.addHeader("Vary", "X-Requested-With");
     }
 
+    int paginaEfectiva = Math.max(0, page);
+
+    int tamanoEfectivo = (size > 0 && size <= 100) ? size : 10;
+
     LocalDate fechaDesdeEfectiva = resolverFechaDesde(desde);
     LocalDate fechaHastaEfectiva = resolverFechaHasta(hasta);
 
-    // 1. Obtención de Donaciones Filtradas
+    // Obtención de Donaciones Filtradas
     List<DonacionHistorialViewDTO> donacionesView;
+    ar.edu.utn.frba.ddsi.common.dto.error.PageResponse<DonacionResponse> paginaBackend;
     try {
       FiltrosDonacionDTO filtrosBackend = new FiltrosDonacionDTO(
           null,
@@ -81,15 +88,21 @@ public class HistorialDonacionesController {
           fechaHastaEfectiva,
           (q != null && !q.isBlank()) ? q : null
       );
-      List<DonacionResponse> donacionesResponse = donacionService.findAllFiltered(filtrosBackend);
-      donacionesView = mapper.toViewDTOList(donacionesResponse);
+      paginaBackend = donacionService.findAllFiltered(filtrosBackend, paginaEfectiva, tamanoEfectivo);
+      if (paginaBackend != null && paginaBackend.content() != null) {
+        donacionesView = mapper.toViewDTOList(paginaBackend.content());
+      } else {
+        donacionesView = List.of();
+        paginaBackend = new ar.edu.utn.frba.ddsi.common.dto.error.PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
+      }
     } catch (Exception e) {
       log.error("Error al obtener donaciones filtradas desde el backend", e);
       donacionesView = List.of();
+      paginaBackend = new ar.edu.utn.frba.ddsi.common.dto.error.PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
       model.addAttribute("errorCarga", "No se pudieron obtener las donaciones debido a una falla en el servicio backend.");
     }
 
-    // 2. Categorías y Subcategorías para el filtro (enviamos todas para permitir filtrado dinámico en cliente)
+    // Categorías y Subcategorías para el filtro
     List<CategoriaResponse> categorias;
     try {
       categorias = categoriaService.findAll();
@@ -106,8 +119,22 @@ public class HistorialDonacionesController {
       subcategorias = List.of();
     }
 
-    // 3. Inyección al Modelo
+    // Inyección al Modelo
+    int totalPaginas = paginaBackend.totalPages();
+    long totalElementos = paginaBackend.totalElements();
+    int paginaActual = totalPaginas > 0 ? (paginaBackend.number() + 1) : 1;
+    int inicioPagina = Math.max(1, paginaActual - 2);
+    int finPagina = Math.min(Math.max(1, totalPaginas), paginaActual + 2);
+
     model.addAttribute("donaciones", donacionesView);
+    model.addAttribute("pagina", paginaBackend);
+    model.addAttribute("paginaActual", paginaActual);
+    model.addAttribute("totalPaginas", totalPaginas);
+    model.addAttribute("totalElementos", totalElementos);
+    model.addAttribute("tamanoPagina", tamanoEfectivo);
+    model.addAttribute("inicioPagina", inicioPagina);
+    model.addAttribute("finPagina", finPagina);
+
     model.addAttribute("categorias", categorias);
     model.addAttribute("subcategorias", subcategorias);
     model.addAttribute("estadosDonacion", mapper.obtenerOpcionesEstado());

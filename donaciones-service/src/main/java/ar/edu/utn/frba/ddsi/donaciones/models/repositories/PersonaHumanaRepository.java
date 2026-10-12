@@ -18,4 +18,15 @@ public interface PersonaHumanaRepository extends JpaRepository<PersonaHumana, Lo
   Optional<PersonaHumana> findByMedioContacto(@Param("valor") String valor);
 
   List<PersonaHumana> findByIdNotIn(Collection<Long> ids);
+
+  @Query("""
+        SELECT p FROM PersonaHumana p
+        WHERE LOWER(p.nombre) LIKE LOWER(CONCAT('%', :q, '%'))
+           OR LOWER(p.apellido) LIKE LOWER(CONCAT('%', :q, '%'))
+           OR p.documento.valor LIKE CONCAT('%', :q, '%')
+        LIMIT 10
+    """)
+    List<PersonaHumana> buscarTop10(@Param("q") String q);
+
+  List<PersonaHumana> findTop10ByOrderByIdAsc();
 }

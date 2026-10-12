@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -26,7 +27,10 @@ public class PersonaHumanaController {
   private final PersonaHumanaService personaHumanaService;
 
   @GetMapping
-  public List<PersonaHumanaResponse> getAll() {
+  public List<PersonaHumanaResponse> getAll(@RequestParam(required = false) String q) {
+    if (q != null && !q.isBlank()) {
+      return this.personaHumanaService.buscar(q.trim());
+    }
     return this.personaHumanaService.findAll();
   }
 

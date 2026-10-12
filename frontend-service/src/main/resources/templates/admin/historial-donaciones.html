@@ -200,13 +200,79 @@
             </tbody>
           </table>
         </div>
+
+        <!-- Barra de Paginación -->
+        <nav th:if="${totalPaginas != null and totalPaginas > 0}"
+             class="pagination"
+             aria-label="Paginación de donaciones">
+          <div class="pagination-info-group">
+            <label for="tamano-pagina" class="pagination-size-label">Filas:</label>
+            <select id="tamano-pagina" class="pagination-size-select" aria-label="Cantidad de filas por página">
+              <option value="5" th:selected="${tamanoPagina == 5}">5</option>
+              <option value="10" th:selected="${tamanoPagina == 10}">10</option>
+              <option value="25" th:selected="${tamanoPagina == 25}">25</option>
+              <option value="50" th:selected="${tamanoPagina == 50}">50</option>
+            </select>
+            <span class="pagination-counter" aria-live="polite"
+                  th:text="|Página ${paginaActual} de ${totalPaginas} (${totalElementos} donaciones)|">
+              Página 1 de 1 (0 donaciones)
+            </span>
+          </div>
+
+          <div class="pagination-controls" th:if="${totalPaginas > 1}">
+            <!-- Botón Anterior -->
+            <a th:if="${paginaActual > 1}"
+               th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${paginaActual - 2}, size=${tamanoPagina})}"
+               class="btn btn-outline btn-pag-nav"
+               aria-label="Página anterior">‹ Anterior</a>
+            <span th:unless="${paginaActual > 1}"
+                  class="btn btn-outline btn-pag-nav btn-disabled"
+                  aria-disabled="true">‹ Anterior</span>
+
+            <!-- Lista de Páginas con ventana deslizante -->
+            <div class="pagination-pages-list">
+              <!-- Primera página si está fuera de la ventana -->
+              <a th:if="${inicioPagina > 1}"
+                 th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=0, size=${tamanoPagina})}"
+                 class="pagination-page-btn"
+                 aria-label="Página 1">1</a>
+              <span th:if="${inicioPagina > 2}" class="pagination-ellipsis" aria-hidden="true">…</span>
+
+              <!-- Secuencia de la ventana -->
+              <a th:each="p : ${#numbers.sequence(inicioPagina, finPagina)}"
+                 th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${p - 1}, size=${tamanoPagina})}"
+                 class="pagination-page-btn"
+                 th:classappend="${p == paginaActual} ? 'is-active' : ''"
+                 th:attr="aria-current=${p == paginaActual ? 'page' : null}"
+                 th:aria-label="|Página ${p}|"
+                 th:text="${p}">1</a>
+
+              <!-- Última página si está fuera de la ventana -->
+              <span th:if="${finPagina < totalPaginas - 1}" class="pagination-ellipsis" aria-hidden="true">…</span>
+              <a th:if="${finPagina < totalPaginas}"
+                 th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${totalPaginas - 1}, size=${tamanoPagina})}"
+                 class="pagination-page-btn"
+                 th:aria-label="|Página ${totalPaginas}|"
+                 th:text="${totalPaginas}">10</a>
+            </div>
+
+            <!-- Botón Siguiente -->
+            <a th:if="${paginaActual < totalPaginas}"
+               th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${paginaActual}, size=${tamanoPagina})}"
+               class="btn btn-outline btn-pag-nav"
+               aria-label="Página siguiente">Siguiente ›</a>
+            <span th:unless="${paginaActual < totalPaginas}"
+                  class="btn btn-outline btn-pag-nav btn-disabled"
+                  aria-disabled="true">Siguiente ›</span>
+          </div>
+        </nav>
       </div>
     </section>
 
     </div>
   </main>
 
-  <!-- Modal Accesible y Dinámico para Cambio de Estado -->
+  <!-- Modal para Cambio de Estado -->
   <div class="modal is-closed" id="modal-editar-donacion" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
     <div class="modal-card">
       <div class="modal-header">

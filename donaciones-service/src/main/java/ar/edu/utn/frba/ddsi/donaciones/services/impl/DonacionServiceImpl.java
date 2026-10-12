@@ -17,15 +17,16 @@ import ar.edu.utn.frba.ddsi.donaciones.services.StockDonacionesProvider;
 
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.*;
 
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionEstadoCambiadoEvent;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -42,6 +43,7 @@ public class DonacionServiceImpl implements DonacionService {
   private final DonacionMapper mapper;
   private final IncentivosRestClient incentivosRestClient;
   private final StockDonacionesProvider stockDonacionesProvider;
+  private final ApplicationEventPublisher eventPublisher;
 
 
   @Override
@@ -91,13 +93,16 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   @Transactional //Integracion con servicio externo con escritura a base de datos
-  @CacheEvict(value = "stockDonaciones", allEntries = true)
   public DonacionResponse updateById(Long id, DonacionUpdateRequest request) {
     DonacionSegmentada donacionModificada;
     if(request.nuevoEstado() != null) {
       donacionModificada = this.actualizarEstadoDonacion(id, request.nuevoEstado(), request.motivo());
       if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA)
         this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(Collections.singletonList(donacionModificada.getId())));
+      this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(
+          id,
+          donacionModificada.estadoActual().getEstadoDonacion()
+      ));
     } else {
       donacionModificada = this.buscarPorId(id);
       if (donacionModificada.estadoActual().getEstadoDonacion() != EstadoDonacion.ENTREGADA)
@@ -111,7 +116,6 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   @Transactional //Integracion con servicio externo con multiples escrituras a base de datos
-  @CacheEvict(value = "stockDonaciones", allEntries = true)
   public List<DonacionResponse> cambiarEstadoDonacionesPorId(CambioEstadoDonacionesRequest request) {
     List<Long> donacionesIds = request.donacionesIds();
     List<DonacionSegmentada> donacionesModificadas = this.actualizarMultiplesEstadosDeDonaciones(donacionesIds,request.nuevoEstado(), request.motivo());
@@ -122,10 +126,11 @@ public class DonacionServiceImpl implements DonacionService {
   }
 
   @Override
-  @CacheEvict(value = "stockDonaciones", allEntries = true)
+  @Transactional
   public void delete(Long id) {
     DonacionSegmentada donacionABorrar = this.buscarPorId(id);
     this.donacionRepository.delete(donacionABorrar);
+    this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(id, null));
   }
 
   @Override
@@ -200,6 +205,10 @@ public class DonacionServiceImpl implements DonacionService {
     }
     for (DonacionSegmentada donacion : donaciones) {
       donacion.cambiarEstado(estado, motivo);
+      this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(
+          donacion.getId(),
+          donacion.estadoActual().getEstadoDonacion()
+      ));
     }
     this.donacionRepository.saveAll(donaciones);
   return donaciones;
