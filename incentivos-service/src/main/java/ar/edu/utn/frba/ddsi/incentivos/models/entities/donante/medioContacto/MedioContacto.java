@@ -15,7 +15,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Embeddable
 public class MedioContacto {
-  @Column(name = "valorMedioContacto", columnDefinition = "VARCHAR(25)", nullable = false)
+  @Column(name = "valorMedioContacto", columnDefinition = "VARCHAR(100)", nullable = false)
   private String valor;
   @Enumerated(EnumType.STRING)
   @Column(name = "tipoMedioContacto", columnDefinition = "VARCHAR(8)", nullable = false)
