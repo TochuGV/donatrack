@@ -4,6 +4,8 @@ import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RequestIdRutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.mappers.RequestIdRutaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.RequestIdRutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.RequestIdRutaService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -22,7 +24,7 @@ public class RequestIdRutaServiceImpl implements RequestIdRutaService{
   }
 
   @Override
-  public List<RequestIdRutaResponse> getAllPendientes() {
-    return this.requestIdRutaRepository.findAllPendientes().stream().map(this.requestIdRutaMapper::toResponse).toList();
+  public Page<RequestIdRutaResponse> getAllPendientes(Pageable pageable) {
+    return this.requestIdRutaRepository.findAllPendientes(pageable).map(this.requestIdRutaMapper::toResponse);
   }
 }

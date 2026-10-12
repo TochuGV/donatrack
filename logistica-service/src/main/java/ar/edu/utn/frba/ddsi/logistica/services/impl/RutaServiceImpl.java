@@ -7,14 +7,16 @@ import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.PollingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RequestIdRutaResponse;
+import ar.edu.utn.frba.ddsi.logistica.dto.ruta.MetricasRutasResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.events.LogisticaEventPublisher;
+import ar.edu.utn.frba.ddsi.logistica.events.UbicacionMockPublisher;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.RequestIdRutaMapper;
 import ar.edu.utn.frba.ddsi.logistica.mappers.RutaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.dashboard.Viaje;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.viaje.Viaje;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.EstadoRuta;
@@ -32,8 +34,12 @@ import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
 import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
 
 import java.util.Optional;
+import java.time.LocalDateTime;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,13 +58,14 @@ public class RutaServiceImpl implements RutaService {
   private final RutaMapper mapper;
   private final RequestIdRutaMapper requestIdMapper;
   private final LogisticaEventPublisher publisher;
+  private final UbicacionMockPublisher ubicacionMockPublisher;
   private final ViajeRepository viajeRepository;
   private final WareHouseConfig wareHouseConfig;
   private final RequestIdRutaRepository requestIdRutaRepository;
 
   @Override
-  public List<RutaResponse> getAll() {
-    return this.repository.findAll().stream().map(this.mapper::toResponse).toList();
+  public Page<RutaResponse> getAll(Pageable pageable) {
+    return this.repository.findAll(pageable).map(this.mapper::toResponse);
   }
 
   @Override
@@ -72,10 +79,20 @@ public class RutaServiceImpl implements RutaService {
   }
 
   @Override
+  public MetricasRutasResponse obtenerMetricas() {
+    long total = this.repository.count();
+    long enProceso = this.repository.countByEstadoActual(EstadoRuta.EN_PROCESO);
+    long finalizadas = this.repository.countByEstadoActual(EstadoRuta.FINALIZADA);
+    long pendientes = this.requestIdRutaRepository.countPendientes();
+    return new MetricasRutasResponse(total, enProceso, finalizadas, pendientes);
+  }
+
+  @Override
   @Transactional
   //Escribis en base de datos y haces una request a un service externo.
   public void generarRutas() {
     this.limpiarRequestsPendientes();
+    this.limpiarEntregasNoRecibidas();
 
     List<Camion> camionesDisponibles = this.camionRepository.findRandomAvailable(10);
 
@@ -128,7 +145,7 @@ public class RutaServiceImpl implements RutaService {
 
   @Override
   public List<RequestIdRutaResponse> realizarPolling() {
-    List<RequestIdRuta> idsPendientes = this.requestIdRutaRepository.findAllPendientes();
+    List<RequestIdRuta> idsPendientes = this.requestIdRutaRepository.findAllPendientesList();
 
     if (idsPendientes.isEmpty()) {
       log.debug("No hay solicitudes pendientes");
@@ -193,7 +210,11 @@ public class RutaServiceImpl implements RutaService {
 
   private void gestionarInicioRuta(Ruta ruta) {
     Viaje nuevoViaje = new Viaje(ruta, new Ubicacion(wareHouseConfig.getLatitud(), wareHouseConfig.getLongitud()));
-    this.viajeRepository.save(nuevoViaje);
+    Viaje viajeGuardado = this.viajeRepository.save(nuevoViaje);
+    this.ubicacionMockPublisher.iniciar(
+        viajeGuardado.obtenerCamion().getPatente(),
+        viajeGuardado.getUbicacionActual(),
+        viajeGuardado.getUbicacionesParadas());
   }
 
   private void gestionarFinRuta(Ruta ruta) {
@@ -207,6 +228,7 @@ public class RutaServiceImpl implements RutaService {
       Viaje viaje = viajeOptional.get();
       viaje.finalizarViaje();
       this.viajeRepository.save(viaje);
+      this.ubicacionMockPublisher.detener(viaje.obtenerCamion().getPatente());
     }
   }
 
@@ -258,27 +280,31 @@ public class RutaServiceImpl implements RutaService {
       entregas.forEach(e -> this.entregaService.cambiarEstadoEntrega(e.getId().toHexString(), cambioEstadoEntrega));
       this.publisher.publicarNotificacionInicioRuta(ruta);
     }
-
-    else if (nuevoEstado == EstadoRuta.FINALIZADA) {
-      String motivo = "Ha finalizado la ruta y no fue entregada.";
-
-      CambioEstadoEntregaRequest cambioEstadoEntrega = new CambioEstadoEntregaRequest(
-        EstadoEntrega.NO_RECIBIDA.toString(),
-        motivo
-      );
-
-      entregas.forEach(e -> {
-        if (e.estadoActual().getEstadoEntrega() == EstadoEntrega.EN_TRASLADO) {
-          this.entregaService.cambiarEstadoEntrega(e.getId().toHexString(), cambioEstadoEntrega);
-          this.publisher.publicarNotificacionEntregaNoSatisfactoria(e, motivo);
-        }
-      });
-    }
   }
 
   private void limpiarRequestsPendientes(){
-    List<RequestIdRuta> requestsVencidas = this.requestIdRutaRepository.findAllPendientes();
+    List<RequestIdRuta> requestsVencidas = this.requestIdRutaRepository.findAllPendientesList();
     requestsVencidas.forEach(requestIdRuta -> requestIdRuta.cambiarEstado(EstadoRequestIdRuta.FALLIDO));
     this.requestIdRutaRepository.saveAll(requestsVencidas);
+  }
+
+  private void limpiarEntregasNoRecibidas() {
+    LocalDateTime hace24Horas = LocalDateTime.now().minusHours(24);
+    List<Ruta> rutasFinalizadasAyer = this.repository.findAllList()
+      .stream()
+      .filter(r -> {
+        var estadoActual = r.estadoActual();
+        return estadoActual.getEstadoRuta() == EstadoRuta.FINALIZADA
+          && estadoActual.getFechaInicio() != null
+          && !estadoActual.getFechaInicio().isBefore(hace24Horas);
+      })
+      .toList();
+
+    List<Entrega> entregasAyer = rutasFinalizadasAyer.stream()
+      .flatMap(ruta -> ruta.obtenerParadas().stream())
+      .map(Parada::getEntregaAsociada)
+      .filter(Objects::nonNull)
+      .toList();
+    this.entregaService.limpiarEntregasEnTraslado(entregasAyer);
   }
 }

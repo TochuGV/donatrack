@@ -5,6 +5,7 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificac
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiariaMapper;
@@ -16,6 +17,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,15 +34,25 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   private final GeoCodingClient clienteUbicacion;
 
   @Override
-  public List<EntidadBeneficiariaResponse> findAll() {
-    return entidadBeneficiariaRepository.findAll().stream().map(this.mapper::toResponse).toList();
+  public Page<EntidadBeneficiariaResponse> findAll(Pageable pageable) {
+    return entidadBeneficiariaRepository.findAll(pageable)
+        .map(this.mapper::toResponse);
 
   }
 
   @Override
-  public List<EntidadBeneficiariaResponse> findAllByRazonSocial(String razonSocial) {
-    return entidadBeneficiariaRepository.findByRazonSocialContainingIgnoreCase(razonSocial)
-        .stream().map(this.mapper::toResponse).toList();
+  public Page<EntidadBeneficiariaResponse>  findAllByRazonSocial(String razonSocial, Pageable pageable) {
+    return entidadBeneficiariaRepository.findByRazonSocialContainingIgnoreCase(razonSocial, pageable)
+        .map(this.mapper::toResponse);
+  }
+
+  @Override
+  public Page<NecesidadResponse> findNecesidadesById(Long id, Pageable pageable) {
+    FiltrosNecesidades filtros = new FiltrosNecesidades();
+    filtros.setEntidadId(id);
+    Specification<Necesidad> spec = Specification
+        .where(conEntidad(filtros.getEntidadId()));
+    return this.necesidadRepository.findAll(spec, pageable).map(this.mapper::toResponse);
   }
 
   @Override

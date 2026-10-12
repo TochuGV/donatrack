@@ -65,7 +65,7 @@ public class EntregaMapper {
         registroEstadoEntrega.getMotivo()
     );
   }
-  private DonacionDTO toDto(Donacion donacion){
+  public DonacionDTO toDto(Donacion donacion){
     return new DonacionDTO(
         donacion.getId(),
         this.toDto(donacion.getDonante()),

@@ -1,9 +1,12 @@
 package ar.edu.utn.frba.ddsi.incentivos.controllers;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -24,13 +27,19 @@ public class DonanteController {
   }
 
   @GetMapping("/{id}/misiones")
-  public List<MisionCompletadaResponse> getMisionesCompletadas(@PathVariable Long id, @RequestParam TipoDonante tipoDonante) {
-    return this.donanteService.findMisionesCompletadas(id, tipoDonante);
+  public PageResponse<MisionCompletadaResponse> getMisionesCompletadas(
+      @PathVariable Long id,
+      @RequestParam TipoDonante tipoDonante,
+      @PageableDefault(size = 9) Pageable pageable) {
+    return  PageResponse.from(this.donanteService.findMisionesCompletadas(id, tipoDonante, pageable));
   }
 
   @GetMapping("/{id}/insignias")
-  public List<InsigniaResponse> getInsignias(@PathVariable Long id, @RequestParam TipoDonante tipoDonante) {
-    return this.donanteService.findInsignias(id, tipoDonante);
+  public PageResponse<InsigniaResponse> getInsignias(
+      @PathVariable Long id,
+      @RequestParam TipoDonante tipoDonante,
+      @PageableDefault(size = 9) Pageable pageable) {
+    return PageResponse.from(this.donanteService.findInsignias(id, tipoDonante, pageable));
   }
 
   @PatchMapping("/{id}/insignias/{nroMision}")

@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.ddsi.logistica.controllers;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RequestIdRutaResponse;
+import ar.edu.utn.frba.ddsi.logistica.dto.ruta.MetricasRutasResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.services.RequestIdRutaService;
 import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
@@ -11,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -59,8 +63,15 @@ public class RutaController {
   }
 
   @GetMapping
-  public List<RutaResponse> getAll() {
-    return this.rutaService.getAll();
+  public PageResponse<RutaResponse> getAll(
+      @PageableDefault(size = 9) Pageable pageable
+  ) {
+    return PageResponse.from(this.rutaService.getAll(pageable));
+  }
+
+  @GetMapping("/metricas")
+  public MetricasRutasResponse getMetricas() {
+    return this.rutaService.obtenerMetricas();
   }
 
   @GetMapping("/{id}")
@@ -79,13 +90,17 @@ public class RutaController {
   }
 
   @GetMapping("/requests")
-  public List<RequestIdRutaResponse> getAllRequests() {
+  public List<RequestIdRutaResponse> getAllRequests(
+      //@PageableDefault(size = 9) Pageable pageable
+  ) {
     return this.requestIdRutaService.getAll();
   }
 
   @GetMapping(path = "/requests", params = "pendiente=true")
-  public List<RequestIdRutaResponse> getAllRequestsPendientes() {
-    return this.requestIdRutaService.getAllPendientes();
+  public PageResponse<RequestIdRutaResponse> getAllRequestsPendientes(
+      @PageableDefault(size = 9) Pageable pageable
+  ) {
+    return PageResponse.from(this.requestIdRutaService.getAllPendientes(pageable));
   }
 
   @PostMapping("/requests")
@@ -97,7 +112,6 @@ public class RutaController {
   public RequestIdRutaResponse pollingManualById(@PathVariable String requestId){
     return this.rutaService.realizarPollingById(requestId);
   }
-
 
   private boolean esSignatureValida(String signatureRecibida, String rawBody) {
     if (signatureRecibida == null || !signatureRecibida.startsWith("sha256=")) return false;

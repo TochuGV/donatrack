@@ -6,6 +6,9 @@ import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ServiceUnavailableException;
+import com.mongodb.DuplicateKeyException;
+import com.mongodb.ErrorCategory;
+import com.mongodb.MongoWriteException;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -41,6 +44,22 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorResponse> handleConflict(ConflictException ex) {
     log.warn(ex.getMessage());
     return build(HttpStatus.CONFLICT, "conflict", ex.getMessage());
+  }
+
+  @ExceptionHandler(MongoWriteException.class)
+  public ResponseEntity<ErrorResponse> handleMongoWrite(MongoWriteException ex) {
+    if (ex.getError() != null && ex.getError().getCategory() == ErrorCategory.DUPLICATE_KEY) {
+      log.warn("Clave duplicada en MongoDB: {}", ex.getMessage());
+      return build(HttpStatus.CONFLICT, "conflict", "Ya existe un registro con ese identificador único (patente duplicada)");
+    }
+    log.error("Error de escritura en base de datos: {}", ex.getMessage(), ex);
+    return build(HttpStatus.INTERNAL_SERVER_ERROR, "internal_server", "Error de persistencia en la base de datos");
+  }
+
+  @ExceptionHandler(DuplicateKeyException.class)
+  public ResponseEntity<ErrorResponse> handleDuplicateKey(DuplicateKeyException ex) {
+    log.warn("Clave duplicada en MongoDB: {}", ex.getMessage());
+    return build(HttpStatus.CONFLICT, "conflict", "Ya existe un registro con ese identificador único (patente duplicada)");
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -1,0 +1,109 @@
+package ar.edu.utn.frba.ddsi.frontend.dto;
+
+import lombok.Builder;
+
+@Builder
+public record UsuarioSesionDTO(
+    Long id,
+    String username,
+    String nombreCompleto,
+    String email,
+    String rol,
+    String avatarUrl,
+    String categoria,
+    Integer cantidadNotificaciones,
+    boolean autenticado
+) {
+
+  public boolean isAutenticado() {
+    return autenticado;
+  }
+
+  public String getNombreCompleto() {
+    return nombreCompleto;
+  }
+
+  public String getAvatarUrl() {
+    return avatarUrl;
+  }
+
+  public String getRol() {
+    return rol;
+  }
+
+  public String getCategoria() {
+    return categoria;
+  }
+
+  public Integer getCantidadNotificaciones() {
+    return cantidadNotificaciones;
+  }
+
+  public String getEmail() {
+    return email;
+  }
+
+  public String getUsername() {
+    return username;
+  }
+
+  public Long getId() {
+    return id;
+  }
+
+  public static UsuarioSesionDTO mockDonante() {
+    return new UsuarioSesionDTO(
+        1L,
+        "juanperez",
+        "Juan Pérez",
+        "juan.perez@donatrack.org.ar",
+        "DONANTE",
+        "https://i.pravatar.cc/150?img=11",
+        "Colaborador",
+        3,
+        true
+    );
+  }
+
+  public static UsuarioSesionDTO mockAdmin() {
+    return new UsuarioSesionDTO(
+        2L,
+        "admin",
+        "Administrador General",
+        "admin@donatrack.org.ar",
+        "ADMIN",
+        "https://i.pravatar.cc/150?img=68",
+        null,
+        1,
+        true
+    );
+  }
+
+  public static UsuarioSesionDTO mockEntidad() {
+    return new UsuarioSesionDTO(
+        3L,
+        "comedor_sonrisas",
+        "Comedor Escobar Sonrisas",
+        "contacto@comedorsonrisas.org.ar",
+        "ENTIDAD_BENEFICIARIA",
+        "https://i.pravatar.cc/150?img=47",
+        null,
+        3,
+        true
+    );
+  }
+
+  public static UsuarioSesionDTO mockPublico() {
+    return new UsuarioSesionDTO(
+        null,
+        null,
+        null,
+        null,
+        "PUBLICO",
+        null,
+        null,
+        0,
+        false
+    );
+  }
+}

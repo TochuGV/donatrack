@@ -1,11 +1,14 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.LoteService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -18,12 +21,22 @@ public class DonacionController {
   private final LoteService loteService;
 
   @GetMapping
-  public List<DonacionResponse> getAll(FiltrosDonacion filtros) { //puede tener o no tener filtros
-    return this.donacionService.getAllFiltered(filtros);
+  public PageResponse<DonacionResponse> getAll(
+      FiltrosDonacion filtros, //puede tener o no tener filtros
+      @PageableDefault(size = 9) Pageable pageable) {
+    return PageResponse.from(this.donacionService.getAllFiltered(filtros, pageable));
   }
+
   @GetMapping(params = "ids")
   public List<DonacionResponse> getAllById(@RequestParam List<Long> ids) {
     return this.donacionService.getAllById(ids);
+  }
+
+  @GetMapping("/metricas")
+  public MetricasDonacionesResponse getMetricas(
+      @RequestParam(required = false) java.time.LocalDate desde,
+      @RequestParam(required = false) java.time.LocalDate hasta) {
+    return this.donacionService.obtenerMetricas(desde, hasta);
   }
 
   @GetMapping("/{id}")

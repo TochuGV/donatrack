@@ -17,8 +17,11 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.LoteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionEstadoCambiadoEvent;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.services.LoteService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -36,6 +39,7 @@ public class LoteServiceImpl implements LoteService {
   private final SubcategoriaRepository subcategoriaRepository;
   private final PersonaJuridicaRepository personaJuridicaRepository;
   private final PersonaHumanaRepository personaHumanaRepository;
+  private final ApplicationEventPublisher eventPublisher;
 
   @Override
   @Transactional //multiples escrituras y calculos que deben ser exitosos en su totalidad
@@ -48,6 +52,11 @@ public class LoteServiceImpl implements LoteService {
     loteDeDonacion.setDonacionesSegmentadas(donaciones);
     loteRepository.save(loteDeDonacion);
     donacionRepository.saveAll(donaciones);
+
+    for (DonacionSegmentada d : donaciones) {
+      this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(d.getId(), EstadoDonacion.EN_DEPOSITO));
+    }
+
     return mapper.toResponse(loteDeDonacion);
   }
 

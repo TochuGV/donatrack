@@ -4,5 +4,7 @@ public record LoteDeDonacionDTO(
     Long id,
     String descripcion,
     Long idDonanteHumano,
-    Long idDonanteJuridico
-) { }
+    Long idDonanteJuridico,
+    String nombreDonante
+) {
+}

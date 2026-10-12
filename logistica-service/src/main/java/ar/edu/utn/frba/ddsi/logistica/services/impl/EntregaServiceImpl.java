@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
 import ar.edu.utn.frba.ddsi.logistica.clients.DonacionesRestClient;
+import ar.edu.utn.frba.ddsi.logistica.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.DonacionEntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
@@ -8,13 +9,11 @@ import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.logistica.events.LogisticaEventPublisher;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.EntregaMapper;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.dashboard.Viaje;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Unidad;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Parada;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Direccion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
@@ -24,10 +23,11 @@ import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.stream.Stream;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -89,11 +89,24 @@ public class EntregaServiceImpl implements EntregaService {
   }
 
   @Override
-  public List<EntregaResponse> getAll(Long entidadId) {
+  public List<EntregaResponse> getAll(Long entidadId, String estado) {
     return this.repository.findAll().stream()
       .filter(entrega -> entidadId == null || this.coincideId(entrega, entidadId))
+      .filter(entrega -> estado == null || entrega.estadoActual().toString().equalsIgnoreCase(estado))
       .map(this.mapper::toResponse).toList();
   }
+
+  @Override
+  public Page<EntregaResponse> obtenerEntregasEnTraslado(Long entidadId, Pageable pageable){
+    return this.repository.findEntregasEnTrasladoByEntidadId(entidadId, pageable).map(this.mapper::toResponse);
+  }
+
+  @Override
+  public  Page<DonacionDTO> obtenerDonacionesEnTraslado(Long humanoId, Long juridicaId, Pageable pageable){
+    if(humanoId != null && juridicaId != null) throw new RuntimeException("Solo consultar un tipo de Donante a la Vez!");
+    return this.repository.findDonacionesEnTrasladoByDonanteId(humanoId, juridicaId, pageable).map(this.mapper::toDto);
+  }
+
 
   @Override
   public EntregaResponse getById(String id) {
@@ -126,6 +139,23 @@ public class EntregaServiceImpl implements EntregaService {
     String motivo = "La entrega fue asignada a una ruta";
     entrega.cambiarEstado(nuevoEstado, motivo);
     return this.repository.save(entrega);
+  }
+
+  @Override
+  public void limpiarEntregasEnTraslado(List<Entrega> entregas) {
+    if (entregas == null || entregas.isEmpty()) return;
+
+    String motivo = "Ha finalizado la ruta y no fue entregada.";
+
+    entregas.stream()
+        .filter(Objects::nonNull)
+        .filter(entrega -> entrega.estadoActual().getEstadoEntrega() == EstadoEntrega.EN_TRASLADO)
+        .forEach(entrega -> {
+          entrega.cambiarEstado(EstadoEntrega.NO_RECIBIDA, motivo);
+          this.actualizarEstadoDonacionesEntrega(entrega, EstadoEntrega.NO_RECIBIDA, motivo);
+          this.repository.save(entrega);
+          this.publisher.publicarNotificacionEntregaNoSatisfactoria(entrega, motivo);
+        });
   }
 
   private boolean coincideId(Entrega entrega, Long entidadId) {

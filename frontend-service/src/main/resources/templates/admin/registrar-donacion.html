@@ -1,287 +1,183 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DonaTrack - Registrar Donación</title>
-  <link rel="stylesheet" href="../../assets/css/reset.css">
-  <link rel="stylesheet" href="../../assets/css/global.css">
-  <link rel="stylesheet" href="../../assets/css/layout.css">
-  <link rel="stylesheet" href="../../assets/css/components.css">
-  <link rel="stylesheet" href="../../assets/css/dashboard.css">
-  <link rel="stylesheet" href="../../assets/css/registrar-donacion.css">
-  <style>
-    .nav-links a[href="/views/admin/registrar-donacion.html"] {
-      color: var(--text-primary);
-      border-bottom: 2px solid var(--text-primary); 
-    }
-    .quantity-unit-select {
-      background: transparent;
-      border: none;
-      color: var(--text-primary);
-      font-weight: 600;
-      outline: none;
-      padding-right: 8px;
-      cursor: pointer;
-    }
-    .quantity-unit-select option {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-    }
-    .bien-block.colapsado .form-row,
-    .bien-block.colapsado .form-group:not(.header-group) {
-      display: none;
-    }
-    .bien-block.colapsado {
-      border-left: 4px solid var(--color-success);
-      padding-bottom: var(--space-3);
-    }
-    .segmented-toggle.small-toggle {
-      display: flex;
-      flex-direction: row;
-      gap: 4px;
-    }
-  </style>
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/registrar-donacion.css}">
 </head>
 <body class="theme-dark">
 
-  <!--#include fragments/layout/nav-admin.html-->
+  <header th:replace="~{layout/header :: navbar}"></header>
 
   <main>
     <div class="grid-container">
+
+      <!-- Notificaciones Toast -->
+      <aside class="toast-container" aria-live="polite" th:if="${mensajeExito != null or mensajeError != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
+        
+        <!-- Notificación de Éxito -->
+        <th:block th:if="${mensajeExito != null}">
+          <div th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
+        </th:block>
+        
+        <!-- Notificación de Error de Validación -->
+        <div th:replace="~{components/alerts :: validationSummary(${erroresValidacion})}"></div>
+
+        <!-- Notificación de Error de Backend / Sistema (Sólo si NO hay errores de validación) -->
+        <th:block th:if="${(erroresValidacion == null or erroresValidacion.isEmpty()) and mensajeError != null}">
+          <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error en el Registro')}"></div>
+        </th:block>
+      </aside>
+
+      <!-- Encabezado del Dashboard -->
       <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
         <h1>Registrar Donación</h1>
-        <p>Cargue una donación física recién llegada al depósito. Cada bien se segmenta automáticamente por subcategoría.</p>
+        <p>Cargue una donación física recién llegada al depósito. Cada bien se segmentará automáticamente por subcategoría.</p>
       </div>
 
-      <section class="card col-span-4 md-col-span-8 lg-col-span-12" style="padding: var(--space-5); margin-bottom: var(--space-8);">
-        <form action="#" method="post" novalidate>
+      <!-- Formulario de Registro -->
+      <section class="form-workspace col-span-4 md-col-span-8 lg-col-span-12 form-workspace--padded">
+        <form id="form-donacion" th:action="@{/admin/registrar-donacion}" th:object="${donacionForm}" method="post" novalidate>
           
-          <!-- 1. Identificación del donante -->
+          <!-- IDENTIFICACIÓN DEL DONANTE -->
           <div class="form-section">
-            <div class="form-section-title">
-              <span class="form-section-number">1</span>
-              <h2>Identificación del Donante</h2>
+            <div th:replace="~{components/forms :: sectionHeader(1, 'Identificación del Donante', null)}"></div>
+
+            <!-- Campos ocultos requeridos para el POST -->
+            <input type="hidden" id="hidden-id-donante" th:field="*{idDonante}">
+            <input type="hidden" id="hidden-tipo-donante" th:field="*{tipoDonante}">
+
+            <!-- Error inline si no se seleccionó donante -->
+            <div class="form-group-error-inline" th:if="${#fields.hasErrors('idDonante')}">
+              <span class="invalid-feedback" th:errors="*{idDonante}">Debe seleccionar un donante</span>
             </div>
 
-            <div class="form-group">
-              <label for="buscar-donante">Buscar donante</label>
-              <div class="input-icon-group">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input type="search" id="buscar-donante" placeholder="Buscar por nombre o DNI/CUIL...">
+            <!-- Buscador de Donante -->
+            <div id="buscador-donante-wrapper" th:style="${donantePreseleccionado != null ? 'display: none;' : null}">
+              <div class="form-group">
+                <label for="buscar-donante">Buscar donante registrado <span class="required" aria-hidden="true">*</span></label>
+                <div class="input-icon-group input-icon-group--search-action" id="buscar-donante-input-group">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                  <input type="search" id="buscar-donante"
+                         role="combobox"
+                         aria-autocomplete="list"
+                         aria-expanded="false"
+                         aria-required="true"
+                         aria-controls="lista-donantes"
+                         aria-describedby="donante-search-hint"
+                         placeholder="Buscar por nombre, razón social o DNI/CUIL...">
+                  <button type="button" id="btn-limpiar-busqueda" class="search-clear-btn is-hidden" aria-label="Borrar texto de búsqueda" title="Borrar búsqueda">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </button>
+                  <button type="button" id="btn-buscar-donante" class="btn-search-trigger" aria-label="Buscar donantes">
+                    <span class="search-trigger-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </span>
+                    <span class="search-trigger-spinner" aria-hidden="true" style="display: none;"></span>
+                    <span class="search-trigger-text">Buscar</span>
+                  </button>
+                </div>
+                <div id="donante-search-hint" class="donante-search-hint-container" aria-live="polite">
+                  <span id="donante-search-hint-text" class="hint-text">Mínimo 3 caracteres para iniciar la búsqueda</span>
+                  <span id="donante-search-counter" class="hint-counter" aria-hidden="true">0/3</span>
+                </div>
+              </div>
+
+              <div id="status-donantes-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+              <ul id="lista-donantes" class="search-results-list is-hidden" role="listbox" aria-label="Donantes encontrados"></ul>
+
+              <!-- Barra de paginación de donantes -->
+              <div id="donantes-pagination" class="search-results-pagination is-hidden" role="navigation" aria-label="Paginación de resultados de donantes">
+                <span id="donantes-pagination-info" class="pagination-info-text">Página 1 de 1</span>
+                <div class="pagination-actions">
+                  <button type="button" id="btn-donante-pag-prev" class="btn-pag-icon" aria-label="Página anterior de donantes" disabled>‹</button>
+                  <button type="button" id="btn-donante-pag-next" class="btn-pag-icon" aria-label="Página siguiente de donantes" disabled>›</button>
+                </div>
+              </div>
+
+              <!-- Empty state interactivo si no hay resultados -->
+              <div id="empty-state-donantes" class="search-empty-state is-hidden" role="status">
+                <p id="empty-state-donantes-msg">No se encontraron donantes coincidentes.</p>
+                <a th:href="@{/admin/registrar-donante(returnUrl='/admin/registrar-donacion')}" class="btn btn-outline btn-nuevo-donante">
+                  + Registrar Nuevo Donante
+                </a>
               </div>
             </div>
 
-            <ul class="search-results-list">
-              <li class="search-result-item">
-                <span>
-                  <span class="search-result-name">Ana Pérez</span>
-                  <span class="search-result-doc"> - DNI 30.111.222</span>
-                </span>
-              </li>
-              <li class="search-result-item">
-                <span>
-                  <span class="search-result-name">Carlos Gómez</span>
-                  <span class="search-result-doc"> - DNI 28.933.444</span>
-                </span>
-              </li>
-            </ul>
+            <!-- Card de Donante -->
+            <div class="donante-confirm-card" th:classappend="${donantePreseleccionado == null ? 'is-hidden' : ''}" id="donante-confirmacion" role="region" aria-label="Donante seleccionado" th:style="${donantePreseleccionado != null ? 'display: flex;' : null}">
+              <div class="modal-icon-box modal-icon-box--blue modal-icon-box--compact" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              </div>
+              <div class="donante-confirm-info">
+                <strong id="confirm-nombre-donante" th:text="${donantePreseleccionado != null ? donantePreseleccionado.nombreCompleto : 'Nombre del Donante'}">Nombre del Donante</strong>
+                <span id="confirm-doc-donante" th:text="${donantePreseleccionado != null and donantePreseleccionado.documento != null and !donantePreseleccionado.documento.isBlank() ? ('Documento: ' + donantePreseleccionado.documento) : ''}">Documento</span>
+                <span id="confirm-tipo-donante"
+                      th:class="|badge ${donantePreseleccionado != null and donantePreseleccionado.tipo == 'HUMANA' ? 'badge-info' : 'badge-warning'} badge-donante-tipo|"
+                      th:text="${donantePreseleccionado != null ? (donantePreseleccionado.tipo == 'HUMANA' ? 'Persona Humana' : 'Persona Jurídica') : 'Persona Humana'}">Persona Humana</span>
+              </div>
+              <button type="button" id="btn-cambiar-donante" class="btn btn-outline btn-cambiar-donante">
+                Cambiar Donante
+              </button>
+            </div>
 
-            <p class="form-hint" style="margin-top: var(--space-3);">
-              ¿No encontrás al donante en la búsqueda?
-              <a href="/views/admin/registrar-donante.html" class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem; margin-left: var(--space-2);">Es un donante nuevo</a>
-            </p>
+            <!-- Descripción de la donación -->
+            <div class="form-group form-group--spaced">
+              <label for="descripcion-lote">Descripción</label>
+              <input type="text" id="descripcion-lote" th:field="*{descripcionLote}" class="form-input" placeholder="Ej: Recepción de provisiones mensuales de campaña">
+            </div>
           </div>
 
           <div class="form-section-divider"></div>
 
-          <!-- 2. Detalle de los bienes -->
+          <!-- Detalle bienes -->
           <div class="form-section">
-            <div class="form-section-title">
-              <span class="form-section-number">2</span>
-              <h2>Detalle de los Bienes</h2>
-            </div>
+            <div th:replace="~{components/forms :: sectionHeader(2, 'Detalle de los Bienes', null)}"></div>
 
+            <!-- Contenedor de bienes -->
             <div id="bienes-container">
-              <!-- Bien #1 -->
-              <div class="bien-block" id="bien-1">
-                <div class="bien-block-header form-group header-group" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3);">
-                  <h3 style="margin: 0;">Bien #<span class="bien-number">1</span></h3>
-                  <div>
-                    <button type="button" class="btn btn-outline btn-edit" style="display: none; min-height: 32px; padding: 0 12px; font-size: 0.8rem;" onclick="expandirBien(1)">Editar</button>
-                    <button type="button" class="btn btn-outline btn-collapse" style="min-height: 32px; padding: 0 12px; font-size: 0.8rem;" onclick="colapsarBien(1)">Guardar Bien</button>
-                  </div>
-                </div>
-                
-                <div class="form-row">
-                  <div class="form-group">
-                    <label>Categoría</label>
-                    <select class="filter-select">
-                      <option>Alimentos</option>
-                      <option>Textil</option>
-                      <option>Educación</option>
-                      <option>Mobiliario</option>
-                    </select>
-                  </div>
-                  <div class="form-group">
-                    <label>Subcategoría</label>
-                    <select class="filter-select">
-                      <option>Lácteos</option>
-                      <option>Legumbres</option>
-                      <option>Abrigo</option>
-                      <option>Útiles Escolares</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <label>Cantidad y Unidad</label>
-                  <div class="quantity-input-group" style="border: 1px solid var(--bg-elevated); border-radius: 6px; background: var(--bg-base); overflow: hidden;">
-                    <input type="number" min="0" step="0.1" placeholder="0" style="border: none; background: transparent; padding-left: 12px; width: 100%;">
-                    <select class="quantity-unit-select" aria-label="Unidad de medida">
-                      <option>Unidades</option>
-                      <option>Litros</option>
-                      <option>Kilogramos</option>
-                      <option>Gramos</option>
-                      <option>cm³</option>
-                      <option>m³</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="form-row" style="align-items: flex-end;">
-                  <div class="form-group" style="margin-bottom: 0;">
-                    <label class="bien-checkbox" style="margin-bottom: 8px;">
-                      <input type="checkbox" checked onchange="toggleCondicion(this)"> ¿Es usable?
-                    </label>
-                  </div>
-                  <div class="form-group condicion-container" style="margin-bottom: 0;">
-                    <label>Condición</label>
-                    <div class="segmented-toggle small-toggle" style="display: flex; flex-direction: row; gap: 4px;">
-                      <input type="radio" name="condicion-b1" id="cond-nuevo-b1">
-                      <label for="cond-nuevo-b1">Nuevo</label>
-                      <input type="radio" name="condicion-b1" id="cond-usado-b1" checked>
-                      <label for="cond-usado-b1">Usado</label>
-                    </div>
-                  </div>
-                  <div class="form-group" style="margin-bottom: 0; margin-left: auto;">
-                    <label class="bien-checkbox" style="margin-bottom: 8px;">
-                      <input type="checkbox" class="chk-perecedero"> ¿Es perecedero?
-                    </label>
-                  </div>
-                </div>
-
-                <div class="form-group bien-fecha-wrapper" style="margin-top: var(--space-4);">
-                  <label>Fecha de vencimiento</label>
-                  <input type="date" class="form-input" disabled>
-                </div>
-
-                <div class="form-group">
-                  <label>Descripción / Detalles</label>
-                  <textarea class="form-textarea" placeholder="Detalles adicionales sobre el bien..."></textarea>
-                </div>
-
-                <div class="form-group" style="margin-bottom: 0;">
-                  <label>Fotografía del bien</label>
-                  <label class="upload-dropzone">
-                    <span class="upload-icon">
-                      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-                    </span>
-                    <strong>Subir foto del bien</strong>
-                    <span>Formatos: JPG, PNG máx 5MB</span>
-                    <input type="file" accept="image/png, image/jpeg">
-                  </label>
-                </div>
-              </div>
+              <th:block th:each="bien, iterStat : *{bienes}">
+                <div th:replace="~{admin/fragments/bien-form :: bienForm(iterStat=${iterStat}, bien=${bien})}"></div>
+              </th:block>
             </div>
 
             <!-- Botón Agregar más bienes -->
-            <button type="button" id="btn-add-bien" class="btn btn-outline" style="width: 100%; min-height: 56px; border: 2px dashed var(--bg-elevated); margin-top: var(--space-4); justify-content: center; color: var(--text-secondary);">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <button type="button" id="btn-add-bien" class="btn btn-outline btn-add-bien-dashed">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" class="btn-add-icon" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
               Agregar otro bien
             </button>
 
-            <div class="info-banner" style="margin-top: var(--space-4);">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-              <span>Al guardar, cada bien cargado se segmenta automáticamente en donaciones independientes según su subcategoría.</span>
+            <!-- Banner informativo -->
+            <div class="info-banner info-banner--spaced">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              <span>Al guardar, cada bien cargado se segmentará automáticamente en donaciones independientes según su subcategoría en el depósito.</span>
             </div>
 
           </div>
 
-          <div class="form-card-footer">
-            <button type="button" class="btn btn-outline">Cancelar</button>
-            <button type="submit" class="btn btn-primary btn-glow">Registrar Donación</button>
-          </div>
+          <!-- Footer -->
+          <div th:replace="~{components/forms :: formFooter('/admin/historial-donaciones', 'Registrar Donación en Depósito')}"></div>
         </form>
       </section>
     </div>
   </main>
 
-  <script>
-    let bienCount = 1;
+  <footer th:replace="~{layout/footer :: footer}"></footer>
 
-    function toggleCondicion(checkbox) {
-      const container = checkbox.closest('.form-row').querySelector('.condicion-container');
-      if(container) {
-        container.style.display = checkbox.checked ? 'block' : 'none';
-      }
-    }
+  <!-- Datos de subcategorías -->
+  <script id="subcategorias-data" type="application/json" th:text="${subcategoriasJson}">[]</script>
 
-    function colapsarBien(id) {
-      const block = document.getElementById('bien-' + id);
-      if (!block) return;
-      block.classList.add('colapsado');
-      block.querySelector('.btn-edit').style.display = 'inline-flex';
-      block.querySelector('.btn-collapse').style.display = 'none';
-    }
-
-    function expandirBien(id) {
-      const block = document.getElementById('bien-' + id);
-      if (!block) return;
-      block.classList.remove('colapsado');
-      block.querySelector('.btn-edit').style.display = 'none';
-      block.querySelector('.btn-collapse').style.display = 'inline-flex';
-    }
-
-    document.getElementById('btn-add-bien').addEventListener('click', () => {
-      // Colapsar todos los formularios abiertos
-      for(let i = 1; i <= bienCount; i++) {
-        colapsarBien(i);
-      }
-      
-      const container = document.getElementById('bienes-container');
-      const original = document.getElementById('bien-1');
-      const clone = original.cloneNode(true);
-      
-      bienCount++;
-      clone.id = 'bien-' + bienCount;
-      clone.classList.remove('colapsado');
-      
-      clone.querySelector('.btn-edit').style.display = 'none';
-      clone.querySelector('.btn-edit').setAttribute('onclick', `expandirBien(${bienCount})`);
-      
-      clone.querySelector('.btn-collapse').style.display = 'inline-flex';
-      clone.querySelector('.btn-collapse').setAttribute('onclick', `colapsarBien(${bienCount})`);
-      
-      clone.querySelector('.bien-number').innerText = bienCount;
-      
-      clone.querySelectorAll('input[type="number"], textarea, input[type="date"]').forEach(input => input.value = '');
-      
-      const chkUsable = clone.querySelector('input[onchange*="toggleCondicion"]');
-      if(chkUsable) chkUsable.checked = true;
-      clone.querySelector('.condicion-container').style.display = 'block';
-      
-      const radios = clone.querySelectorAll('input[type="radio"]');
-      radios.forEach(radio => {
-        radio.name = 'condicion-b' + bienCount;
-        const oldId = radio.id;
-        radio.id = oldId.replace('b1', 'b' + bienCount);
-        const label = clone.querySelector(`label[for="${oldId}"]`);
-        if(label) label.setAttribute('for', radio.id);
-      });
-
-      container.appendChild(clone);
-    });
-  </script>
+  <script th:src="@{/js/ui-core.js}"></script>
+  <script th:src="@{/js/registrar-donacion.js}"></script>
 </body>
 </html>

@@ -12,4 +12,8 @@ public record ErrorResponse(
       String message,
       Map<String, List<String>> details,
       Instant timestamp
-){}
+){
+  public ErrorResponse(String error, String message) {
+    this(error, message, null, Instant.now());
+  }
+}

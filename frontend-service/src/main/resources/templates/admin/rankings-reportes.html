@@ -1,206 +1,409 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DonaTrack - Rankings y Reportes</title>
-  <link rel="stylesheet" href="../../assets/css/reset.css">
-  <link rel="stylesheet" href="../../assets/css/global.css">
-  <link rel="stylesheet" href="../../assets/css/layout.css">
-  <link rel="stylesheet" href="../../assets/css/components.css">
-  <link rel="stylesheet" href="../../assets/css/dashboard.css">
-  <!-- Agregamos el CSS de ranking para usar la misma estética de medallas -->
-  <link rel="stylesheet" href="../../assets/css/ranking.css">
+
+  <!-- Estilos base y diseño -->
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/ranking.css}">
+  <link rel="stylesheet" th:href="@{/css/rankings-reportes.css}">
+
   <style>
-    /* Estilo para iluminar la pestaña activa */
-    .nav-links a[href="/views/admin/rankings-reportes.html"] {
+    /* Accesibilidad: Skip link */
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      padding: 0.75rem 1rem;
+      color: #111;
+      background: #fff;
+      transform: translateY(-150%);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    /* Iluminar pestaña activa en Navbar */
+    .nav-links a[href*="rankings-reportes"],
+    .nav-links a[href*="rankings"] {
       color: var(--text-primary);
-      border-bottom: 2px solid var(--text-primary); 
+      border-bottom: 2px solid var(--text-primary);
+    }
+
+    /* Transición y feedback visual para carga AJAX */
+    #ranking-content-fragment {
+      transition: opacity 0.2s ease;
+    }
+
+    #ranking-content-fragment.is-loading {
+      opacity: 0.5;
+      pointer-events: none;
     }
   </style>
 </head>
 <body class="theme-dark">
 
-  <!--#include fragments/layout/nav-admin.html-->
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
-  <main>
+  <!-- Navbar Administrativo -->
+  <header th:replace="~{layout/header :: navbar}"></header>
+
+  <main id="contenido-principal" tabindex="-1">
     <div class="grid-container">
-      
+
       <!-- Título y Selector Mensual Integrado -->
       <section class="ranking-header-section col-span-4 md-col-span-8 lg-col-span-12">
         <div class="ranking-title-area">
           <h1>Rankings Mensuales</h1>
           <p>Ranking de donantes según la cantidad de misiones completadas en el mes seleccionado.</p>
         </div>
-        
-        <div class="ranking-controls">
+
+        <form th:action="@{/admin/rankings-reportes}" method="get" class="ranking-controls" id="form-ranking-filtros">
+
+          <!-- Desplegable de Años Dinámico -->
           <div class="control-group">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" color="var(--text-secondary)"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-            <select class="control-select" aria-label="Seleccionar año">
-              <option selected>Año 2026</option>
-              <option>Año 2025</option>
-              <option>Año 2024</option>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" color="var(--text-secondary)" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <select class="control-select" name="anio" id="select-anio" aria-label="Seleccionar año">
+              <option th:each="reg : ${registros}"
+                      th:value="${reg.anio()}"
+                      th:text="'Año ' + ${reg.anio()}"
+                      th:selected="${reg.anio() == anioSeleccionado}">
+              </option>
             </select>
           </div>
-          
+
+          <!-- Desplegable de Meses Dinámico -->
           <div class="control-group">
-            <select class="control-select" aria-label="Seleccionar mes">
-              <option>Enero</option>
-              <option>Febrero</option>
-              <option>Marzo</option>
-              <option>Abril</option>
-              <option>Mayo</option>
-              <option>Junio</option>
-              <option>Julio</option>
-              <option>Agosto</option>
-              <option selected>Septiembre</option>
-              <option>Octubre</option>
-              <option>Noviembre</option>
-              <option>Diciembre</option>
+            <select class="control-select" name="mes" id="select-mes" aria-label="Seleccionar mes">
+              <option th:each="m : ${mesesValidos}"
+                      th:value="${m}"
+                      th:text="${nombresMeses.get(m)}"
+                      th:selected="${m == mesSeleccionado}">
+              </option>
             </select>
           </div>
-        </div>
+
+          <button type="submit" class="btn btn-outline" style="padding: 0.5rem 1rem;">Consultar</button>
+        </form>
       </section>
 
-      <!-- KPIs (Ocupando 50% y 50% de la grilla) -->
-      <div class="subgrid col-span-4 md-col-span-8 lg-col-span-12" style="margin-bottom: var(--space-4);">
-        <div class="metric-card col-span-2 md-col-span-4 lg-col-span-6">
-          <span class="metric-label">Total Misiones</span>
-          <p class="metric-value metric-value-sm">318</p>
-          <p>En el mes seleccionado</p>
+      <!-- Fragmento Dinámico: KPIs, Tabla y Paginación (o Mensaje de Estado) -->
+      <div id="ranking-content-fragment"
+           th:fragment="rankingContentFragment"
+           class="col-span-4 md-col-span-8 lg-col-span-12 subgrid"
+           aria-live="polite">
+
+        <!-- Mensaje de Error o Estado Vacío -->
+        <div th:if="${errorMensaje != null or ranking == null}" class="col-span-4 md-col-span-8 lg-col-span-12">
+          <p class="empty-state" role="status" th:text="${errorMensaje != null ? errorMensaje : 'No hay rankings generados para el período seleccionado.'}">
+            No hay rankings generados para el período seleccionado.
+          </p>
         </div>
-        <div class="metric-card col-span-2 md-col-span-4 lg-col-span-6">
-          <span class="metric-label">Donantes Únicos</span>
-          <p class="metric-value metric-value-sm">146</p>
-          <p>Personas y organizaciones activas</p>
+
+      <!-- Contenedor Principal (Solo si hay ranking disponible) -->
+      <th:block th:if="${ranking != null}">
+
+        <!-- KPIs Dinámicos (KPI Strip Unificado - 2 Columnas) -->
+        <div class="kpi-strip kpi-strip--2cols col-span-4 md-col-span-8 lg-col-span-12" style="margin-bottom: var(--space-4);">
+          <div class="kpi-item">
+            <span class="kpi-label">Total Misiones</span>
+            <span class="kpi-value" th:text="${ranking.cantMisionesCompletadas != null ? ranking.cantMisionesCompletadas : 0}">318</span>
+            <span class="kpi-desc">En el mes seleccionado</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Donantes Únicos</span>
+            <span class="kpi-value" th:text="${ranking.cantDonantesActivos != null ? ranking.cantDonantesActivos : 0}">146</span>
+            <span class="kpi-desc">Personas y organizaciones activas</span>
+          </div>
         </div>
+
+        <!-- Tabla de Ranking Estilizada -->
+        <section th:if="${ranking.posiciones != null and !ranking.posiciones.content.isEmpty()}"
+                 class="ranking-table-container data-workspace col-span-4 md-col-span-8 lg-col-span-12"
+                 aria-label="Tabla de posiciones de donantes">
+          <div class="table-responsive">
+            <table class="ranking-table">
+              <thead>
+                <tr>
+                  <th style="width: 70px; text-align: center;" scope="col">#</th>
+                  <th scope="col">Nombre Completo / Razón Social</th>
+                  <th scope="col" style="text-align: center;">Tipo</th>
+                  <th scope="col" style="text-align: center;">Cant. Misiones</th>
+                </tr>
+              </thead>
+              <tbody>
+
+                <!-- Iteración de cada posición del ranking -->
+                <tr th:each="pos : ${ranking.posiciones.content}">
+
+                  <!-- Columna Puesto / Medalla -->
+                  <td>
+                    <div class="rank-position" th:switch="${pos.posicion}">
+                      <div th:case="1" class="rank-medal medal-gold" title="Primer puesto" aria-label="Primer puesto">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+                      </div>
+                      <div th:case="2" class="rank-medal medal-silver" title="Segundo puesto" aria-label="Segundo puesto">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+                      </div>
+                      <div th:case="3" class="rank-medal medal-bronze" title="Tercer puesto" aria-label="Tercer puesto">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+                      </div>
+                      <span th:case="*" class="rank-number" th:text="${pos.posicion < 10 ? '0' + pos.posicion : pos.posicion}">04</span>
+                    </div>
+                  </td>
+
+                  <!-- Columna Donante -->
+                  <td>
+                    <div class="user-info-cell">
+                      <div class="avatar-initials" th:text="${pos.nombre != null and !pos.nombre.isEmpty() ? #strings.substring(pos.nombre, 0, 1).toUpperCase() : 'D'}">D</div>
+                      <div class="user-info-text">
+                        <span class="user-name" th:text="${pos.nombre}">Nombre del Donante</span>
+                        <span class="user-id">
+                          <span th:text="|ID: ${pos.idDonante}|">ID: 0</span>
+                          <span th:if="${pos.categoria != null and !pos.categoria.isEmpty()}" th:text="| • ${pos.categoria}|"> • Categoría</span>
+                        </span>
+                      </div>
+                    </div>
+                  </td>
+
+                  <!-- Columna Tipo (Badge) -->
+                  <td style="text-align: center;">
+                    <span class="badge-type"
+                          th:classappend="${pos.tipoDonante != null and (pos.tipoDonante.name() == 'HUMANA' or #strings.equals(pos.tipoDonante, 'HUMANA'))} ? 'badge-humana' : 'badge-juridica'"
+                          th:text="${pos.tipoDonante != null ? (pos.tipoDonante.name() == 'HUMANA' or #strings.equals(pos.tipoDonante, 'HUMANA') ? 'HUMANA' : 'JURÍDICA') : 'HUMANA'}">
+                      HUMANA
+                    </span>
+                  </td>
+
+                  <!-- Columna Cantidad de Misiones -->
+                  <td style="text-align: center;">
+                    <span class="stat-number" th:text="${pos.cantidadMisionesCompletadas != null ? pos.cantidadMisionesCompletadas : 0}">0</span>
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Paginación de Servidor -->
+          <nav th:if="${ranking.posiciones != null and ranking.posiciones.totalPages > 1}"
+               aria-label="Paginación de ranking"
+               style="display: flex; justify-content: center; align-items: center; gap: 8px; margin: var(--space-5) 0 var(--space-4) 0;">
+
+            <!-- Botón Anterior -->
+            <a th:if="${!ranking.posiciones.first}"
+               th:href="@{/admin/rankings-reportes(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${ranking.posiciones.number - 1})}"
+               class="btn btn-outline"
+               aria-label="Página anterior">
+              &laquo; Anterior
+            </a>
+
+            <!-- Números de Página -->
+            <div style="display: flex; gap: 4px;">
+              <a th:each="i : ${#numbers.sequence(0, ranking.posiciones.totalPages - 1)}"
+                 th:href="@{/admin/rankings-reportes(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${i})}"
+                 th:text="${i + 1}"
+                 th:classappend="${i == ranking.posiciones.number} ? 'btn-primary' : 'btn-outline'"
+                 class="btn"
+                 style="padding: 0.5rem 0.85rem;"
+                 th:aria-current="${i == ranking.posiciones.number} ? 'page' : null">
+                1
+              </a>
+            </div>
+
+            <!-- Botón Siguiente -->
+            <a th:if="${!ranking.posiciones.last}"
+               th:href="@{/admin/rankings-reportes(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${ranking.posiciones.number + 1})}"
+               class="btn btn-outline"
+               aria-label="Página siguiente">
+              Siguiente &raquo;
+            </a>
+          </nav>
+        </section>
+
+      </th:block>
       </div>
 
-      <!-- Tabla de Ranking Estilizada -->
-      <section class="ranking-table-container col-span-4 md-col-span-8 lg-col-span-12">
-        <table class="ranking-table">
-          <thead>
-            <tr>
-              <th style="width: 60px; text-align: center;">#</th>
-              <th>Nombre Completo / Razón Social</th>
-              <th>Tipo</th>
-              <th style="text-align: center;">Cant. Misiones</th>
-            </tr>
-          </thead>
-          <tbody>
-            
-            <!-- Oro -->
-            <tr>
-              <td>
-                <div class="rank-position">
-                  <div class="rank-medal medal-gold">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
-                  </div>
-                </div>
-              </td>
-              <td>
-                <div class="user-info-cell">
-                  <div class="avatar-initials">SD</div>
-                  <div class="user-info-text">
-                    <span class="user-name">Supermercado Don José S.A.</span>
-                    <span class="user-id">ID: 8823910</span>
-                  </div>
-                </div>
-              </td>
-              <td><span class="badge-type badge-juridica">JURÍDICA</span></td>
-              <td style="text-align: center;"><span class="stat-number">42</span></td>
-            </tr>
-
-            <!-- Plata -->
-            <tr>
-              <td>
-                <div class="rank-position">
-                  <div class="rank-medal medal-silver">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
-                  </div>
-                </div>
-              </td>
-              <td>
-                <div class="user-info-cell">
-                  <img src="https://i.pravatar.cc/150?img=32" alt="Avatar" class="avatar" style="border-radius: 8px;">
-                  <div class="user-info-text">
-                    <span class="user-name">Ana Pérez</span>
-                    <span class="user-id">ID: 30111222</span>
-                  </div>
-                </div>
-              </td>
-              <td><span class="badge-type badge-humana">HUMANA</span></td>
-              <td style="text-align: center;"><span class="stat-number">38</span></td>
-            </tr>
-
-            <!-- Bronce -->
-            <tr>
-              <td>
-                <div class="rank-position">
-                  <div class="rank-medal medal-bronze">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
-                  </div>
-                </div>
-              </td>
-              <td>
-                <div class="user-info-cell">
-                  <div class="avatar-initials">PN</div>
-                  <div class="user-info-text">
-                    <span class="user-name">Papelera Norte S.R.L.</span>
-                    <span class="user-id">ID: 771029</span>
-                  </div>
-                </div>
-              </td>
-              <td><span class="badge-type badge-juridica">JURÍDICA</span></td>
-              <td style="text-align: center;"><span class="stat-number">35</span></td>
-            </tr>
-
-            <!-- Puesto 4 -->
-            <tr>
-              <td>
-                <div class="rank-position">
-                  <span class="rank-number">04</span>
-                </div>
-              </td>
-              <td>
-                <div class="user-info-cell">
-                  <img src="https://i.pravatar.cc/150?img=11" alt="Avatar" class="avatar" style="border-radius: 8px;">
-                  <div class="user-info-text">
-                    <span class="user-name">Carlos Gómez</span>
-                    <span class="user-id">ID: 28933444</span>
-                  </div>
-                </div>
-              </td>
-              <td><span class="badge-type badge-humana">HUMANA</span></td>
-              <td style="text-align: center;"><span class="stat-number">29</span></td>
-            </tr>
-
-            <!-- Puesto 5 -->
-            <tr>
-              <td>
-                <div class="rank-position">
-                  <span class="rank-number">05</span>
-                </div>
-              </td>
-              <td>
-                <div class="user-info-cell">
-                  <div class="avatar-initials">FM</div>
-                  <div class="user-info-text">
-                    <span class="user-name">Fundación Manos Solidarias</span>
-                    <span class="user-id">ID: 554302</span>
-                  </div>
-                </div>
-              </td>
-              <td><span class="badge-type badge-juridica">JURÍDICA</span></td>
-              <td style="text-align: center;"><span class="stat-number">24</span></td>
-            </tr>
-
-          </tbody>
-        </table>
-      </section>
-      
     </div>
   </main>
 
+  <footer th:replace="~{layout/footer :: footer}"></footer>
+
+  <!-- Datos serializados para dinamizar meses según año seleccionado en cliente -->
+  <script id="registros-data" type="application/json" th:text="${registrosJson}">[]</script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const selectAnio = document.getElementById('select-anio');
+      const selectMes = document.getElementById('select-mes');
+      const formFiltros = document.getElementById('form-ranking-filtros');
+      const scriptData = document.getElementById('registros-data');
+
+      const nombresMeses = {
+        1: 'Enero', 2: 'Febrero', 3: 'Marzo', 4: 'Abril',
+        5: 'Mayo', 6: 'Junio', 7: 'Julio', 8: 'Agosto',
+        9: 'Septiembre', 10: 'Octubre', 11: 'Noviembre', 12: 'Diciembre'
+      };
+
+      let registros = [];
+      if (scriptData) {
+        try {
+          registros = JSON.parse(scriptData.textContent || '[]');
+        } catch (e) {
+          console.warn('No se pudo parsear registros-data:', e);
+        }
+      }
+
+      if (selectAnio && selectMes) {
+        selectAnio.addEventListener('change', function () {
+          const anioElegido = parseInt(this.value, 10);
+          const reg = registros.find(r => r.anio === anioElegido);
+
+          if (reg && Array.isArray(reg.meses)) {
+            selectMes.innerHTML = '';
+            reg.meses.forEach(m => {
+              const opt = document.createElement('option');
+              opt.value = m;
+              opt.textContent = nombresMeses[m] || ('Mes ' + m);
+              if (m === reg.meses[0]) {
+                opt.selected = true;
+              }
+              selectMes.appendChild(opt);
+            });
+          }
+        });
+      }
+
+      // -------------------------------------------------------------
+      // Navegación Parcial AJAX (Fragment Replacement) & Scroll Contextual
+      // -------------------------------------------------------------
+      let abortController = null;
+
+      async function cargarRankingAjax(url, { push = true, scroll = false } = {}) {
+        if (abortController) {
+          abortController.abort();
+        }
+        abortController = new AbortController();
+
+        const fragmentContainer = document.getElementById('ranking-content-fragment');
+        if (fragmentContainer) {
+          fragmentContainer.classList.add('is-loading');
+        }
+
+        try {
+          const resp = await fetch(url, {
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest'
+            },
+            signal: abortController.signal
+          });
+
+          if (!resp.ok) {
+            console.warn('Fallback a recarga tradicional tras error HTTP status:', resp.status);
+            window.location.href = url;
+            return;
+          }
+
+          const htmlFragment = await resp.text();
+          const currentContainer = document.getElementById('ranking-content-fragment');
+          if (currentContainer) {
+            currentContainer.outerHTML = htmlFragment;
+          }
+
+          if (push) {
+            window.history.pushState(null, '', url);
+          }
+
+          if (scroll) {
+            const tableTarget = document.querySelector('.ranking-table-container') || document.getElementById('ranking-content-fragment');
+            if (tableTarget) {
+              tableTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            console.error('Error al cargar ranking vía AJAX:', err);
+            window.location.href = url;
+          }
+        } finally {
+          const finalContainer = document.getElementById('ranking-content-fragment');
+          if (finalContainer) {
+            finalContainer.classList.remove('is-loading');
+          }
+        }
+      }
+
+      // 1. Filtrado/Búsqueda por formulario (sin scroll para mantener foco en selectores)
+      if (formFiltros) {
+        formFiltros.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const targetUrl = new URL(formFiltros.action || window.location.href, window.location.origin);
+          const formData = new FormData(formFiltros);
+          for (const [key, value] of formData.entries()) {
+            if (value) {
+              targetUrl.searchParams.set(key, value);
+            }
+          }
+          targetUrl.searchParams.set('page', '0');
+          cargarRankingAjax(targetUrl.toString(), { push: true, scroll: false });
+        });
+      }
+
+      // 2. Paginación: delegación de eventos en clics (scroll suave contextual al inicio de la tabla)
+      document.addEventListener('click', function (e) {
+        const enlace = e.target.closest('#ranking-content-fragment nav[aria-label="Paginación de ranking"] a');
+        if (enlace && enlace.href) {
+          e.preventDefault();
+          cargarRankingAjax(enlace.href, { push: true, scroll: true });
+        }
+      });
+
+      // 3. Sincronización del historial del navegador (Atrás / Adelante)
+      window.addEventListener('popstate', function () {
+        try {
+          const currentUrl = new URL(window.location.href);
+          const anioVal = currentUrl.searchParams.get('anio');
+          const mesVal = currentUrl.searchParams.get('mes');
+
+          if (anioVal && selectAnio) {
+            selectAnio.value = anioVal;
+            const anioNum = parseInt(anioVal, 10);
+            const reg = registros.find(r => r.anio === anioNum);
+            if (reg && Array.isArray(reg.meses) && selectMes) {
+              selectMes.innerHTML = '';
+              reg.meses.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = nombresMeses[m] || ('Mes ' + m);
+                if (mesVal && parseInt(mesVal, 10) === m) {
+                  opt.selected = true;
+                }
+                selectMes.appendChild(opt);
+              });
+            }
+          } else if (mesVal && selectMes) {
+            selectMes.value = mesVal;
+          }
+        } catch (e) {
+          console.warn('Error al sincronizar controles desde popstate:', e);
+        }
+
+        cargarRankingAjax(window.location.href, { push: false, scroll: false });
+      });
+    });
+  </script>
 </body>
 </html>

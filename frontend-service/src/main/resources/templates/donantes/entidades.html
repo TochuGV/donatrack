@@ -89,7 +89,7 @@
         <section class="subgrid col-span-4 md-col-span-8 lg-col-span-12" style="margin-bottom: var(--space-8);"
                  th:if="${entidades != null and !entidades.isEmpty()}" aria-label="Lista de entidades beneficiarias">
 
-            <article class="card col-span-4 md-col-span-4 lg-col-span-4" th:each="entidad : ${entidades}">
+            <article class="card card--interactive col-span-4 md-col-span-4 lg-col-span-4" th:each="entidad : ${entidades}">
 
 
                 <div class="card-image card-image--comedor"></div>
@@ -113,9 +113,11 @@
 
                 </div>
             </article>
+            <div th:replace="~{layout/paginador :: paginador(${pagina}, '/donantes/entidades', ${razonSocial})}"></div>
         </section>
 
     </div>
 </main>
+<div th:replace="~{layout/footer :: footer}"></div>
 </body>
 </html>

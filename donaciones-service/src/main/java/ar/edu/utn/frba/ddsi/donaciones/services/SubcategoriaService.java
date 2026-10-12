@@ -6,4 +6,5 @@ import java.util.List;
 public interface SubcategoriaService {
   SubcategoriaResponse getSubcategoriaPorId(Long idSubcategoria);
   List<SubcategoriaResponse> getAllByCategoriaId(Long categoriaId);
+  List<SubcategoriaResponse> getAll();
 }

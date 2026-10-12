@@ -84,6 +84,15 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     );
     necesidadRepository.save(necesidad);
 
+    Necesidad necesidadSilla = new Necesidad(
+        subSilla,
+        "Necesitamos sillas para el comedor comunitario",
+        null,
+        10,
+        comedor
+    );
+    necesidadRepository.save(necesidadSilla);
+
     PersonaHumana donante = personaRepository.saveAndFlush(crearPersonaHumana());
     personaRepository.save(donante);
 
@@ -127,9 +136,9 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
 
 
   private EntidadBeneficiaria crearEntidadBeneficiaria() {
-    Ubicacion ubicacion = new Ubicacion(-34.5986, -58.4201);
+    Ubicacion ubicacion = new Ubicacion(-34.6820, -58.4610);
 
-    Direccion direccion = new Direccion(ubicacion, "Medrano", 951, "CABA", "Buenos Aires", "Argentina");
+    Direccion direccion = new Direccion(ubicacion, "Av. Lacarra", 3140, "CABA", "Buenos Aires", "Argentina");
 
     MedioContacto medioRep = new MedioContacto(null, "walterhugoelperro@gmail.com", TipoMedioContacto.CORREO, true);
 

@@ -16,6 +16,8 @@ public class MorphiaConfig {
 
   @Bean
   public Datastore datastore(MongoClient mongoClient, MongoProperties properties) {
-    return Morphia.createDatastore(mongoClient, properties.getDatabase());
+    Datastore datastore = Morphia.createDatastore(mongoClient, properties.getDatabase());
+    datastore.ensureIndexes();
+    return datastore;
   }
 }

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+  <!-- =========================================================
+       ENCABEZADO DE SECCIÓN DE FORMULARIO
+       Firma: sectionHeader(numero, titulo, subtitulo)
+       Uso: th:replace="~{components/forms :: sectionHeader(1, 'Identificación del Donante', null)}"
+       ========================================================= -->
+  <div th:fragment="sectionHeader(numero, titulo, subtitulo)" class="form-section-title">
+    <span th:if="${numero != null and !#strings.isEmpty(numero)}" class="form-section-number" aria-hidden="true" th:text="${numero}">1</span>
+    <div>
+      <h2 th:utext="${titulo}">Título de Sección</h2>
+      <p th:if="${subtitulo != null and !#strings.isEmpty(subtitulo)}" class="form-hint" th:text="${subtitulo}">Descripción contextual.</p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       BANNER INFORMATIVO DE FORMULARIO
+       Firma: infoBanner(texto)
+       Uso: th:replace="~{components/forms :: infoBanner('Texto informativo...')}"
+       ========================================================= -->
+  <div th:fragment="infoBanner(texto)" class="info-banner" role="note">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="16" x2="12" y2="12"></line>
+      <line x1="12" y1="8" x2="12.01" y2="8"></line>
+    </svg>
+    <span th:text="${texto}">Información relevante sobre el formulario</span>
+  </div>
+
+  <!-- =========================================================
+       PIE DE TARJETA / BOTONES DE ACCIÓN DEL FORMULARIO
+       Firma: formFooter(cancelUrl, submitText)
+       Uso: th:replace="~{components/forms :: formFooter('/admin/historial-donaciones', 'Registrar Donante')}"
+       ========================================================= -->
+  <div th:fragment="formFooter(cancelUrl, submitText)" class="form-card-footer">
+    <a th:href="${cancelUrl}" class="btn btn-outline">Cancelar</a>
+    <button type="submit" class="btn btn-primary btn-glow" th:text="${submitText}">Guardar</button>
+  </div>
+
+</body>
+</html>
