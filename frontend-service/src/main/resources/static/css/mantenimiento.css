@@ -17,6 +17,15 @@
     margin-bottom: var(--space-4);
 }
 
+.error-code {
+    color: var(--color-info);
+    font-size: clamp(3rem, 12vw, 5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    margin-bottom: var(--space-2);
+}
+
 .error-title {
     margin-bottom: var(--space-2);
     font-size: 2rem;

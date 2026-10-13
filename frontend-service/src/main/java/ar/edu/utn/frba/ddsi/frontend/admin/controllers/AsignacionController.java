@@ -30,7 +30,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.reactive.function.client.WebClientException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 @Controller
@@ -134,7 +133,7 @@ public class AsignacionController {
   private <T> Optional<T> intentar(Supplier<T> consulta) {
     try {
       return Optional.ofNullable(consulta.get());
-    } catch (WebClientException ex) {
+    } catch (RuntimeException ex) {
       LOGGER.warn("No se pudo obtener datos para la pantalla de asignaciones desde el backend", ex);
       return Optional.empty();
     }

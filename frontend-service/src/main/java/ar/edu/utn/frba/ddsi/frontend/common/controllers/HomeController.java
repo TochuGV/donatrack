@@ -12,7 +12,9 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -57,12 +59,14 @@ public class HomeController {
   }
 
   @GetMapping("/401")
+  @ResponseStatus(HttpStatus.UNAUTHORIZED)
   public String unauthorized(Model model) {
     model.addAttribute("titulo", "No autorizado!");
     return "401";
   }
 
   @GetMapping("/403")
+  @ResponseStatus(HttpStatus.FORBIDDEN)
   public String accessDenied(Model model) {
     model.addAttribute("titulo", "Acceso denegado!");
     model.addAttribute("mensaje", "No tiene permiso para acceder a este recurso.");
@@ -70,6 +74,7 @@ public class HomeController {
   }
 
   @GetMapping("/404")
+  @ResponseStatus(HttpStatus.NOT_FOUND)
   public String notFound(Model model) {
     model.addAttribute("titulo", "No encontrado!");
     return "404";

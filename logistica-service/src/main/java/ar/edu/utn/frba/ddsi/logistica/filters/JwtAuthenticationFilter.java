@@ -15,6 +15,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -34,9 +35,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
           return;
         }
 
-        List<GrantedAuthority> authorities = List.of(
-          new SimpleGrantedAuthority("ROLE_" + claims.get("rol", String.class))
-        ); // TODO: Agregar método privado para que tome los permisos también.
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + claims.get("rol", String.class)));
+        Object permisosClaim = claims.get("permisos");
+        if (permisosClaim instanceof Iterable<?> permisos) {
+          permisos.forEach(permiso -> authorities.add(new SimpleGrantedAuthority(String.valueOf(permiso))));
+        }
         var auth = new UsernamePasswordAuthenticationToken(userId.longValue(), null, authorities);
         SecurityContextHolder.getContext().setAuthentication(auth);
       } catch (JwtException | IllegalArgumentException e) {
