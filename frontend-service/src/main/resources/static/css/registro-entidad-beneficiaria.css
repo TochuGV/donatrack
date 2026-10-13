@@ -112,7 +112,7 @@ input.is-invalid:focus {
 }
 
 .credential-highlight {
-  font-family: var(--font-mono, monospace);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
   background: rgba(82, 155, 218, 0.12);
   color: var(--brand-blue);
   padding: 4px 10px;
