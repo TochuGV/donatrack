@@ -21,6 +21,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,6 +30,7 @@ import org.springframework.web.reactive.function.client.WebClientRequestExceptio
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 @Controller
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA')")
 public class EntidadMapaSeguimientoController {
 
   private static final Long ENTIDAD_ID_MOCK = 1L;
@@ -38,6 +40,7 @@ public class EntidadMapaSeguimientoController {
   private final ViajeService viajeService;
 
   // 1. CARGA INICIAL COMPLETA
+  @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('VER_ENTREGAS')")
   @GetMapping({"/entidades-beneficiarias/mapa-seguimiento", "/views/entidad-beneficiaria/mapa-seguimiento.html"})
   public String mostrarMapaSeguimiento(Model model) {
     int initialPage = 0;
@@ -64,6 +67,7 @@ public class EntidadMapaSeguimientoController {
   }
 
   // 2. ENDPOINT PARA HTMX
+  @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('VER_ENTREGAS')")
   @GetMapping("/entidades-beneficiarias/mapa-seguimiento/fragmento-envios")
   public String paginarEnvios(
       @RequestParam(defaultValue = "0") Integer page,

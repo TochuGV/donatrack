@@ -18,6 +18,7 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,6 +30,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 
 @Controller
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('DONANTE')")
 public class DonantePerfilController {
   private static final Long DONANTE_ID_MOCK = 1L;
   private static final TipoDonante TIPO_DONANTE_MOCK = TipoDonante.JURIDICA;
@@ -90,6 +92,7 @@ public class DonantePerfilController {
     model.addAttribute("errorMetricas", errorMetricas);
   }
 
+  @PreAuthorize("hasRole('DONANTE') and hasAnyAuthority('VER_DONACION')")
   @PutMapping("/donantes/perfil/humana")
   @ResponseBody
   ResponseEntity<Map<String, String>> actualizarPerfilHumano(

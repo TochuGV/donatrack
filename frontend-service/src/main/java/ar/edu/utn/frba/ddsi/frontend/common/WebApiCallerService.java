@@ -1,15 +1,17 @@
 package ar.edu.utn.frba.ddsi.frontend.common;
 
-import ar.edu.utn.frba.ddsi.frontend.dto.AuthResponse;
-import ar.edu.utn.frba.ddsi.frontend.dto.RefreshTokenDto;
+import ar.edu.utn.frba.ddsi.frontend.backend.autenticacion.dto.auth.AuthResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.autenticacion.dto.auth.RefreshRequest;
 import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 @Service
 public class WebApiCallerService {
@@ -28,23 +30,27 @@ public class WebApiCallerService {
    * @return resultado de la llamada al API
    */
   public <T> T executeWithTokenRetry(ApiCall<T> apiCall) {
-   /*String accessToken = getAccessTokenFromSession();
+    String accessToken = getAccessTokenFromSession();
     String refreshToken = getRefreshTokenFromSession();
 
-    if (accessToken == null) {
-      throw new IllegalStateException("No hay token de acceso disponible");
-    }
+    if (accessToken == null) throw new IllegalStateException("No hay token de acceso disponible");
 
     try {
       return apiCall.execute(accessToken);
-    } catch (WebClientResponseException.Unauthorized e) {
-      if (refreshToken == null) {
-        throw e;
+    } catch (WebClientResponseException e) {
+      if ((e.getStatusCode() == HttpStatus.UNAUTHORIZED || e.getStatusCode() == HttpStatus.FORBIDDEN) && refreshToken != null) {
+        try {
+          AuthResponse newTokens = refreshToken(refreshToken);
+          return apiCall.execute(newTokens.accessToken());
+        } catch (Exception ex) {
+          throw new RuntimeException("Hubo un error al refrescar token y reintentar: " + ex.getMessage(), ex);
+        }
       }
-      AuthResponse newTokens = refreshToken(refreshToken);
-      return apiCall.execute(newTokens.accessToken());
-    }*/
-    return apiCall.execute("tokenMock");
+      //if (e.getStatusCode() == HttpStatus.NOT_FOUND)
+      throw new RuntimeException("Hubo un error en la llamada a la API: " + e.getMessage(), e);
+    } catch (Exception e) {
+      throw new RuntimeException("Hubo un error de conexión con el servicio: " + e.getMessage(), e);
+    }
   }
 
   /**
@@ -189,8 +195,10 @@ public class WebApiCallerService {
    * Refresca el access token usando el refresh token
    */
   private AuthResponse refreshToken(String refreshToken) {
-    RefreshTokenDto request = RefreshTokenDto.builder().refreshToken(refreshToken).build();
-    AuthResponse response = webClient.post()
+    RefreshRequest request = RefreshRequest.builder().refreshToken(refreshToken).build();
+
+    AuthResponse response = webClient
+      .post()
       .uri(authServiceUrl + "/auth/refresh")
       .bodyValue(request)
       .retrieve()

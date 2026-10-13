@@ -1,21 +1,18 @@
 package ar.edu.utn.frba.ddsi.frontend.common.controllers;
 
 import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
-import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.landing.MetricasLandingResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.NecesidadService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.PersonaHumanaService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.PersonaJuridicaService;
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
-import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.reactive.function.client.WebClientException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,32 +29,20 @@ public class HomeController {
 
   @GetMapping({"/", "/landing", "/views/landing.html"})
   public String home(Model model) {
-    LocalDate hoy = LocalDate.now();
-    //TODO: SI VAMOS A PAGINAR TODO ESTO, ESTAS LLAMADAS HAY QUE CAMBIARLAS
-    /*
-    var necesidades =  necesidadService.findAll(0,9);
-    var donacionesUltimoAnio = donacionService.findAllFiltered(
-        new FiltrosDonacionDTO(null, null, null, null, null, null, null, hoy.minusYears(1), hoy), 0, 9));
-    var personasHumanas = intentar(personaHumanaService::findAll);
-    var personasJuridicas = intentar(personaJuridicaService::findAll);
-    var entidades = intentar(() -> entidadBeneficiariaService.findAll(null, 0, 9));
-    Integer donantesRegistrados = personasHumanas.isPresent() && personasJuridicas.isPresent()
-        ? personasHumanas.get().size() + personasJuridicas.get().size()
-        : null;
+    PageResponse<NecesidadResponse> necesidades = null;
+    MetricasLandingResponse metricas = null;
 
-    model.addAttribute("necesidades", necesidades.content());
-    model.addAttribute("donacionesUltimoAnio", 0);
-    model.addAttribute("donantesRegistrados", donantesRegistrados);
-    model.addAttribute("entidadesAliadas", entidades.map(ent -> ent.content().size()).orElse(null));
-    model.addAttribute("datosIncompletos", necesidades.content().isEmpty() || donacionesUltimoAnio.content().isEmpty()
-        || personasHumanas.isEmpty() || personasJuridicas.isEmpty() || entidades.isEmpty());
-    */
-
-    model.addAttribute("necesidades", 1);
-    model.addAttribute("donacionesUltimoAnio", 1);
-    model.addAttribute("donantesRegistrados", 1);
-    model.addAttribute("entidadesAliadas", 1);
-    model.addAttribute("datosIncompletos", 1);
+    try {
+      necesidades = this.necesidadService.findAll(0, 9);
+      metricas = this.donacionService.obtenerMetricasLanding();
+    } catch (Exception ex) {
+      LOGGER.warn("No se pudieron cargar todos los datos de la landing: {}", ex.getMessage());
+    }
+    model.addAttribute("necesidades", necesidades != null && necesidades.content() != null ? necesidades.content() : List.of());
+    model.addAttribute("donacionesUltimoAnio", metricas != null ? metricas.donacionesUltimoAnio() : null);
+    model.addAttribute("donantesRegistrados", metricas != null ? metricas.donantesRegistrados() : null);
+    model.addAttribute("entidadesAliadas", metricas != null ? metricas.entidadesAliadas() : null);
+    model.addAttribute("datosIncompletos", necesidades == null || metricas == null);
     return "landing";
   }
 
@@ -69,5 +54,24 @@ public class HomeController {
   @GetMapping("/mantenimiento")
   public String mostrarPantallaMantenimiento() {
     return "mantenimiento/index";
+  }
+
+  @GetMapping("/401")
+  public String unauthorized(Model model) {
+    model.addAttribute("titulo", "No autorizado!");
+    return "401";
+  }
+
+  @GetMapping("/403")
+  public String accessDenied(Model model) {
+    model.addAttribute("titulo", "Acceso denegado!");
+    model.addAttribute("mensaje", "No tiene permiso para acceder a este recurso.");
+    return "403";
+  }
+
+  @GetMapping("/404")
+  public String notFound(Model model) {
+    model.addAttribute("titulo", "No encontrado!");
+    return "404";
   }
 }

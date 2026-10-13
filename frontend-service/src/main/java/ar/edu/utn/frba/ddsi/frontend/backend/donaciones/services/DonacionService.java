@@ -5,7 +5,7 @@ import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionRes
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.MetricasDonacionesResponse;
-import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.landing.MetricasLandingResponse;
 import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,7 +17,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class DonacionService{
+public class DonacionService {
   private final WebApiCallerService webApiCallerService;
   @Value("${donaciones.service.url}/donaciones")
   private String backendUrl;
@@ -72,11 +72,14 @@ public class DonacionService{
     return webApiCallerService.get(builder.toUriString(), MetricasDonacionesResponse.class);
   }
 
+  public MetricasLandingResponse obtenerMetricasLanding() {
+    return webApiCallerService.get(backendUrl + "/metricas/landing", MetricasLandingResponse.class);
+  }
+
   public List<DonacionResponse> findAllById(List<Long> ids) {
     String url = UriComponentsBuilder.fromUriString(backendUrl).queryParam("ids", ids).toUriString();
     return webApiCallerService.getList(url, DonacionResponse.class);
   }
-
 
   public void delete(Long id) {
     webApiCallerService.delete(backendUrl + "/" + id);

@@ -10,12 +10,14 @@ import ar.edu.utn.frba.ddsi.logistica.services.ViajeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
 @RequestMapping("/viajes")
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('ADMIN') or hasAuthority('VER_VIAJES')")
 public class ViajeController {
   private final ViajeService service;
   private final EntregaService entregaService;

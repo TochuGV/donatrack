@@ -16,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -62,22 +63,26 @@ public class EntidadBeneficiariaController {
   }
 
   @PostMapping
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_ENTIDADES')")
   @ResponseStatus(HttpStatus.CREATED)
   public EntidadBeneficiariaResponse create(@Valid @RequestBody EntidadBeneficiariaCreateRequest request) {
     return this.entidadBeneficiariaService.create(request);
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize("hasAnyAuthority('EDITAR_PERFIL', 'GESTIONAR_ENTIDADES')")
   public EntidadBeneficiariaResponse update(@PathVariable Long id, @Valid @RequestBody EntidadBeneficiariaUpdateRequest request) {
     return this.entidadBeneficiariaService.update(id, request);
   }
 
   @PatchMapping("/{id}")
+  @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_ENTIDADES')")
   public EntidadBeneficiariaResponse updateUserId(@PathVariable Long id, @Valid @RequestBody VinculoUsuarioRequest request) {
     return this.entidadBeneficiariaService.vincularUsuario(id, request);
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_ENTIDADES')")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable Long id) {
     this.entidadBeneficiariaService.delete(id);

@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services;
 
-
 import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadCreateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadResponse;
@@ -21,8 +20,8 @@ public class NecesidadService {
 
   public PageResponse<NecesidadResponse> findAll(Integer page, Integer size) {
     String url = UriComponentsBuilder.fromUriString(backendUrl)
-        .queryParam("page",page)
-        .queryParam("size",size)
+        .queryParam("page", page)
+        .queryParam("size", size)
         .build().toUriString();
 
     return webApiCallerService.getPage(url, new ParameterizedTypeReference<PageResponse<NecesidadResponse>>() {});
@@ -43,5 +42,4 @@ public class NecesidadService {
   public void delete(Long id) {
     webApiCallerService.delete(backendUrl + "/" + id);
   }
-
 }

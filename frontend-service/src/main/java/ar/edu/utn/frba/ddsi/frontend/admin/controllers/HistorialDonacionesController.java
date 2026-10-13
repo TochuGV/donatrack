@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -40,6 +41,7 @@ import java.util.List;
 @Slf4j
 @Controller
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('ADMIN')")
 public class HistorialDonacionesController {
 
   private final DonacionService donacionService;
@@ -47,6 +49,7 @@ public class HistorialDonacionesController {
   private final SubcategoriaService subcategoriaService;
   private final DonacionHistorialViewMapper mapper;
 
+  @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('VER_DONACION')")
   @GetMapping({"/admin/historial-donaciones", "/views/admin/historial-donaciones.html"})
   public String historialDonaciones(
       @RequestParam(required = false) String q,
@@ -151,6 +154,7 @@ public class HistorialDonacionesController {
     return "admin/historial-donaciones";
   }
 
+
   @GetMapping("/admin/historial-donaciones/api/metricas")
   @ResponseBody
   public ResponseEntity<MetricasDonacionesViewDTO> obtenerMetricasAjax(
@@ -168,6 +172,7 @@ public class HistorialDonacionesController {
     }
   }
 
+  @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('EDITAR_DONACION')")
   @PostMapping("/admin/historial-donaciones/cambiar-estado")
   public String cambiarEstado(
       @Valid @ModelAttribute("formCambioEstado") DonacionCambioEstadoForm form,

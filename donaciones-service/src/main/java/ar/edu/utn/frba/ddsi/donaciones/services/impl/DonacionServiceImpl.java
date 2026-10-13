@@ -4,6 +4,7 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaci
 
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.landing.MetricasLandingResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
@@ -12,6 +13,9 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmenta
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.StockDonaciones;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.StockDonacionesProvider;
 
@@ -23,6 +27,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -40,11 +45,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class DonacionServiceImpl implements DonacionService {
 
   private final DonacionRepository donacionRepository;
+  private final PersonaHumanaRepository personaHumanaRepository;
+  private final PersonaJuridicaRepository personaJuridicaRepository;
+  private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final DonacionMapper mapper;
   private final IncentivosRestClient incentivosRestClient;
   private final StockDonacionesProvider stockDonacionesProvider;
   private final ApplicationEventPublisher eventPublisher;
-
 
   @Override
   @Transactional(readOnly = true)
@@ -152,6 +159,22 @@ public class DonacionServiceImpl implements DonacionService {
       double porcentajeEntregadas = total > 0 ? Math.round(((double) entregadas / total * 100.0) * 10.0) / 10.0 : 0.0;
   
       return new MetricasDonacionesResponse(total, entregadas, enDeposito, vencidas, porcentajeEntregadas);
+  }
+
+  @Override
+  @Cacheable(value = "metricasLanding")
+  public MetricasLandingResponse obtenerMetricasLanding() {
+    LocalDateTime unAnioAtras = LocalDateTime.now().minusYears(1);
+    long donacionesUltimoAnio = this.donacionRepository.count(creadaDesde(unAnioAtras));
+    long donantesHumanos = this.personaHumanaRepository.count();
+    long donantesJuridicos = this.personaJuridicaRepository.count();
+    long entidadesAliadas = this.entidadBeneficiariaRepository.count();
+
+    return new MetricasLandingResponse(
+      donacionesUltimoAnio,
+      donantesHumanos + donantesJuridicos,
+      entidadesAliadas
+    );
   }
 
   private DonacionSegmentada buscarPorId(Long id) {

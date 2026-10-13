@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -29,6 +30,7 @@ public class PersonaJuridicaController {
   private final PersonaJuridicaService personaJuridicaService;
 
   @GetMapping
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_DONANTES')")
   public List<PersonaJuridicaResponse> getAll(@RequestParam(required = false) String q) {
     if (q != null && !q.isBlank()) {
       return this.personaJuridicaService.buscar(q.trim());
@@ -37,27 +39,32 @@ public class PersonaJuridicaController {
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize("hasAnyAuthority('EDITAR_PERFIL', 'GESTIONAR_DONANTES')")
   public PersonaJuridicaResponse getById(@PathVariable Long id) {
     return this.personaJuridicaService.findById(id);
   }
 
   @PostMapping
+  @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_DONANTES')")
   @ResponseStatus(HttpStatus.CREATED)
   public PersonaJuridicaResponse create(@Valid  @RequestBody PersonaJuridicaCreateRequest request) {
     return this.personaJuridicaService.create(request);
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize("hasAnyAuthority('EDITAR_PERFIL', 'GESTIONAR_DONANTES')")
   public PersonaJuridicaResponse update(@PathVariable Long id, @Valid @RequestBody PersonaJuridicaUpdateRequest request) {
     return this.personaJuridicaService.update(id, request);
   }
 
   @PatchMapping("/{id}")
+  @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_USUARIOS')")
   public PersonaJuridicaResponse updateUserId(@PathVariable Long id, @Valid @RequestBody VinculoUsuarioRequest request) {
     return this.personaJuridicaService.vincularUsuario(id, request);
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_DONANTES')")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable Long id) {
     this.personaJuridicaService.delete(id);

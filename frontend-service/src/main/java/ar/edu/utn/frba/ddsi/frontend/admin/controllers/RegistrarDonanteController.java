@@ -14,6 +14,7 @@ import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.PersonaJuridica
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -30,6 +31,7 @@ import java.util.Objects;
 @Slf4j
 @Controller
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('ADMIN')")
 public class RegistrarDonanteController {
 
   private final PersonaHumanaService personaHumanaService;
@@ -50,6 +52,7 @@ public class RegistrarDonanteController {
     return "admin/registrar-donante";
   }
 
+  @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('GESTIONAR_DONANTES')")
   @PostMapping("/admin/registrar-donante")
   public String registrarDonante(@ModelAttribute("donanteForm") DonanteRegistroForm form,
                                  BindingResult bindingResult,

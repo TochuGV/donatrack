@@ -19,6 +19,7 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
@@ -33,6 +34,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA')")
 public class EntidadBeneficiariaDashboardController {
 
   private static final Long ENTIDAD_ID_MOCK = 1L;
@@ -46,9 +48,8 @@ public class EntidadBeneficiariaDashboardController {
   private final EntregaService entregaService;
   private final ViajeService viajeService;
 
-  // ==========================================================
-  // 1. CARGA INICIAL COMPLETA
-  // ==========================================================
+
+  @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('VER_DONACION')")
   @GetMapping({"/entidades-beneficiarias/dashboard", "/views/entidad-beneficiaria/dashboard.html"})
   public String mostrarDashboard(
       @RequestParam(required = false) Long categoriaId,
@@ -87,6 +88,7 @@ public class EntidadBeneficiariaDashboardController {
   // ==========================================================
   // 2. ENDPOINTS HTMX PARA FRAGMENTOS
   // ==========================================================
+  @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('VER_DONACION')")
   @GetMapping("/entidades-beneficiarias/dashboard/fragmento-donaciones")
   public String paginarDonaciones(
       @RequestParam(required = false) Long categoriaId,
@@ -102,6 +104,7 @@ public class EntidadBeneficiariaDashboardController {
     return "entidades-beneficiarias/dashboard :: tabla-donaciones";
   }
 
+  @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('VER_ENTREGAS')")
   @GetMapping("/entidades-beneficiarias/dashboard/fragmento-entregas")
   public String paginarEntregas(
       @RequestParam(defaultValue = "0") Integer page,

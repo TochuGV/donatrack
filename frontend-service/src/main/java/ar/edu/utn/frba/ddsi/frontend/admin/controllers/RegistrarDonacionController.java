@@ -15,6 +15,7 @@ import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.SubcategoriaSer
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -34,6 +35,7 @@ import java.util.Objects;
 @Slf4j
 @Controller
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('ADMIN')")
 public class RegistrarDonacionController {
 
   private final CategoriaService categoriaService;
@@ -44,6 +46,7 @@ public class RegistrarDonacionController {
   private final DonacionRegistroViewMapper viewMapper;
   private final ObjectMapper objectMapper = new ObjectMapper();
 
+  @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('VER_DONACION')")
   @GetMapping("/admin/registrar-donacion")
   public String mostrarFormulario(@RequestParam(required = false) Long donanteId,
                                   @RequestParam(required = false) String tipoDonante,
@@ -78,6 +81,7 @@ public class RegistrarDonacionController {
     return "admin/registrar-donacion";
   }
 
+  @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('CREAR_DONACION')")
   @PostMapping("/admin/registrar-donacion")
   public String registrarDonacion(@Valid @ModelAttribute("donacionForm") DonacionRegistroForm form,
                                   BindingResult bindingResult,

@@ -22,6 +22,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,6 +35,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 
 @Controller
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('ADMIN')")
 public class AsignacionController {
   private static final Logger LOGGER = LoggerFactory.getLogger(AsignacionController.class);
 
@@ -43,6 +45,7 @@ public class AsignacionController {
 
   private final AsignacionService asignacionService;
   private final DonacionService donacionService;
+
 
   @GetMapping({"/admin/asignaciones", "/views/admin/asignaciones.html"})
   public String mostrarAsignaciones(Model model) {
@@ -85,6 +88,7 @@ public class AsignacionController {
     }
   }
 
+  @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('ASIGNAR_DONACION')")
   @PostMapping("/admin/asignaciones/{idDonacion}/confirmar")
   @ResponseBody
   public ResponseEntity<Map<String, String>> confirmarAsignacion(

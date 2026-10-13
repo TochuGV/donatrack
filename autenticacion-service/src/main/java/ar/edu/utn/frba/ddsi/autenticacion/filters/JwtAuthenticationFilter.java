@@ -35,7 +35,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String username = claims.getSubject();
-        List<GrantedAuthority> authorities = this.construirAuthorities(claims);
+        List<GrantedAuthority> authorities = this.buildAuthorities(claims);
 
         var auth = new UsernamePasswordAuthenticationToken(username, null, authorities);
         SecurityContextHolder.getContext().setAuthentication(auth);
@@ -48,7 +48,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     filterChain.doFilter(request, response);
   }
 
-  private List<GrantedAuthority> construirAuthorities(Claims claims) {
+  private List<GrantedAuthority> buildAuthorities(Claims claims) {
     List<GrantedAuthority> authorities = new ArrayList<>();
 
     String rol = claims.get(JwtUtil.CLAIM_ROL, String.class);

@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.NecesidadServic
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.enums.TipoDonante;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA')")
 public class NecesidadEntidadController {
 
   private final NecesidadService necesidadService;
@@ -22,6 +24,7 @@ public class NecesidadEntidadController {
   private static final Long ENTIDAD_ID_MOCK = 1L;
 
   // 1. CARGA INICIAL COMPLETA DE LA PÁGINA
+  @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('VER_NECESIDAD')")
   @GetMapping({"/entidades-beneficiarias/necesidades", "/views/entidad-beneficiaria/necesidades.html"})
   public String listarNecesidades(
       @RequestParam(defaultValue = "0") Integer page,
@@ -50,6 +53,7 @@ public class NecesidadEntidadController {
   }
 
   // 2. ENDPOINT HTMX EXCLUSIVO PARA LA TABLA
+  @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('VER_NECESIDAD')")
   @GetMapping("/entidades-beneficiarias/necesidades/fragmento-necesidades")
   public String paginarNecesidades(
       @RequestParam(defaultValue = "0") Integer page,

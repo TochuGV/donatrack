@@ -20,14 +20,14 @@ public class UsuarioController {
   private final UsuarioService usuarioService;
 
   @PostMapping("/validaciones")
-  @PreAuthorize("hasRole('ADMIN')")
+  @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_USUARIOS')")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void checkIfExists(@Valid @RequestBody UsuarioCreateRequest request) {
     this.usuarioService.checkIfExists(request);
   }
 
   @PostMapping
-  @PreAuthorize("hasRole('ADMIN')")
+  @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_USUARIOS')")
   @ResponseStatus(HttpStatus.CREATED)
   public UsuarioCreateResponse create(@Valid @RequestBody UsuarioCreateRequest request) {
     return this.usuarioService.create(request);

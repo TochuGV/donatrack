@@ -30,6 +30,7 @@ public class PersonaHumanaController {
   private final PersonaHumanaService personaHumanaService;
 
   @GetMapping
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_DONANTES')")
   public List<PersonaHumanaResponse> getAll(@RequestParam(required = false) String q) {
     if (q != null && !q.isBlank()) {
       return this.personaHumanaService.buscar(q.trim());
@@ -38,28 +39,32 @@ public class PersonaHumanaController {
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize("hasAnyAuthority('EDITAR_PERFIL', 'GESTIONAR_DONANTES')")
   public PersonaHumanaResponse getById(@PathVariable Long id) {
     return this.personaHumanaService.findById(id);
   }
 
   @PostMapping
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_DONANTES')")
   @ResponseStatus(HttpStatus.CREATED)
   public PersonaHumanaResponse create(@Valid  @RequestBody PersonaHumanaCreateRequest request) {
     return this.personaHumanaService.create(request);
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize("hasAnyAuthority('EDITAR_PERFIL', 'GESTIONAR_DONANTES')")
   public PersonaHumanaResponse update(@PathVariable Long id, @Valid @RequestBody PersonaHumanaUpdateRequest request) {
     return this.personaHumanaService.update(id, request);
   }
 
   @PatchMapping("/{id}")
-  @PreAuthorize("hasRole('ADMIN')")
+  @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_USUARIOS')")
   public PersonaHumanaResponse updateUserId(@PathVariable Long id, @Valid @RequestBody VinculoUsuarioRequest request) {
     return this.personaHumanaService.vincularUsuario(id, request);
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_DONANTES')")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable Long id) {
     this.personaHumanaService.delete(id);
