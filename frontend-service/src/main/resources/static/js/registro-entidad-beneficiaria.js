@@ -6,18 +6,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('form-entidad-beneficiaria') || document.getElementById('registro-entidad-form');
   const submitBtn = document.getElementById('btn-submit-registro');
   const copyBtn = document.getElementById('btn-copy-password');
-  const syncUserCheckbox = document.getElementById('sync-email-username');
-  const contactTypeSelect = document.getElementById('medio-contacto-tipo');
-  const contactValInput = document.getElementById('medio-contacto-valor');
+  const syncUserCheckbox = document.getElementById('sync-telefono-username');
+  const phoneInput = document.getElementById('telefono');
   const usernameInput = document.getElementById('nombre-usuario');
 
   // --------------------------------------------------------------------------
-  // Sincronización de Correo con Nombre de Usuario
+  // Sincronización de Teléfono Institucional con Nombre de Usuario
   // --------------------------------------------------------------------------
-  if (syncUserCheckbox && contactValInput && usernameInput) {
+  if (syncUserCheckbox && phoneInput && usernameInput) {
     function actualizarSincronizacion() {
       if (syncUserCheckbox.checked) {
-        usernameInput.value = contactValInput.value.trim().toLowerCase();
+        usernameInput.value = phoneInput.value.trim().replace(/\s+/g, '');
         usernameInput.readOnly = true;
       } else {
         usernameInput.readOnly = false;
@@ -26,23 +25,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     syncUserCheckbox.addEventListener('change', actualizarSincronizacion);
 
-    contactValInput.addEventListener('input', () => {
+    phoneInput.addEventListener('input', () => {
       if (syncUserCheckbox.checked) {
-        usernameInput.value = contactValInput.value.trim().toLowerCase();
+        usernameInput.value = phoneInput.value.trim().replace(/\s+/g, '');
       }
     });
-
-    if (contactTypeSelect) {
-      contactTypeSelect.addEventListener('change', () => {
-        if (contactTypeSelect.value !== 'CORREO') {
-          syncUserCheckbox.checked = false;
-          usernameInput.readOnly = false;
-          syncUserCheckbox.parentElement.style.opacity = '0.5';
-        } else {
-          syncUserCheckbox.parentElement.style.opacity = '1';
-        }
-      });
-    }
   }
 
   // --------------------------------------------------------------------------

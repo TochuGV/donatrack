@@ -80,18 +80,18 @@ public class RegistroEntidadBeneficiariaService {
 
   // --- MÉTODOS PRIVADOS ---
 
-  private void validarDisponibilidadUsuario(String email, String token) {
+  private void validarDisponibilidadUsuario(String identificador, String token) {
     try {
       this.webClient.post()
               .uri(this.authServiceUrl + "/usuarios/validaciones")
               .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
-              .bodyValue(new UsuarioCreateRequest(email, RolDTO.ENTIDAD_BENEFICIARIA))
+              .bodyValue(new UsuarioCreateRequest(identificador, RolDTO.ENTIDAD_BENEFICIARIA))
               .retrieve()
               .toBodilessEntity()
               .block();
     } catch (WebClientResponseException e) {
       if (e.getStatusCode() == HttpStatus.CONFLICT) {
-        throw new IllegalArgumentException("El correo '" + email + "' ya se encuentra registrado.");
+        throw new IllegalArgumentException("El usuario / teléfono '" + identificador + "' ya se encuentra registrado.");
       }
       throw new IllegalStateException("Error de comunicación con el servicio de validación.");
     }
@@ -119,11 +119,11 @@ public class RegistroEntidadBeneficiariaService {
     }
   }
 
-  private UsuarioCreateResponse crearUsuario(String email, String token) {
+  private UsuarioCreateResponse crearUsuario(String nombreUsuario, String token) {
     return this.webClient.post()
             .uri(this.authServiceUrl + "/usuarios")
             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
-            .bodyValue(new UsuarioCreateRequest(email, RolDTO.ENTIDAD_BENEFICIARIA))
+            .bodyValue(new UsuarioCreateRequest(nombreUsuario, RolDTO.ENTIDAD_BENEFICIARIA))
             .retrieve()
             .bodyToMono(UsuarioCreateResponse.class)
             .block();

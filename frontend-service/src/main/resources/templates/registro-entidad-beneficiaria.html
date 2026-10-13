@@ -193,14 +193,14 @@
             <div class="form-row">
               <div class="form-group flex-1">
                 <label for="nombre-usuario">Nombre de Usuario Institucional <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="nombre-usuario" th:field="*{nombreUsuario}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: comedor_sol" autocomplete="username" required aria-required="true">
+                <input type="text" id="nombre-usuario" th:field="*{nombreUsuario}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: 01145678900 o comedor_sol" autocomplete="username" required aria-required="true">
                 <span class="invalid-feedback" th:if="${#fields.hasErrors('nombreUsuario')}" th:errors="*{nombreUsuario}" role="alert"></span>
               </div>
             </div>
 
             <label class="checkbox-inline" style="margin-top: var(--space-2); margin-bottom: var(--space-3);">
-              <input type="checkbox" id="sync-email-username">
-              <span>Usar el correo del referente como nombre de usuario</span>
+              <input type="checkbox" id="sync-telefono-username">
+              <span>Usar el teléfono institucional como nombre de usuario</span>
             </label>
 
             <div th:replace="~{components/forms :: infoBanner('El sistema generará una contraseña provisoria segura que se mostrará al finalizar el registro y se despachará al medio de contacto.')}"></div>
