@@ -39,9 +39,15 @@ public class PersonaJuridicaController {
   }
 
   @GetMapping("/{id}")
-  @PreAuthorize("hasAnyAuthority('EDITAR_PERFIL', 'GESTIONAR_DONANTES')")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_DONANTES') and @authorizationUtil.esPersonaJuridicaDelUsuario(#id)")
   public PersonaJuridicaResponse getById(@PathVariable Long id) {
     return this.personaJuridicaService.findById(id);
+  }
+
+  @GetMapping("/users/{id}")
+  @PreAuthorize("hasRole('ADMIN') or #id == @authorizationUtil.usuarioActual()")
+  public PersonaJuridicaResponse getByUserId(@PathVariable Long id) {
+    return this.personaJuridicaService.findByUserId(id);
   }
 
   @PostMapping
@@ -52,19 +58,19 @@ public class PersonaJuridicaController {
   }
 
   @PutMapping("/{id}")
-  @PreAuthorize("hasAnyAuthority('EDITAR_PERFIL', 'GESTIONAR_DONANTES')")
+  @PreAuthorize("hasRole('ADMIN') or hasAnyAuthority('EDITAR_PERFIL', 'GESTIONAR_DONANTES') and @authorizationUtil.esPersonaJuridicaDelUsuario(#id)")
   public PersonaJuridicaResponse update(@PathVariable Long id, @Valid @RequestBody PersonaJuridicaUpdateRequest request) {
     return this.personaJuridicaService.update(id, request);
   }
 
   @PatchMapping("/{id}")
-  @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_USUARIOS')")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_DONANTES') and @authorizationUtil.esPersonaJuridicaDelUsuario(#id)")
   public PersonaJuridicaResponse updateUserId(@PathVariable Long id, @Valid @RequestBody VinculoUsuarioRequest request) {
     return this.personaJuridicaService.vincularUsuario(id, request);
   }
 
   @DeleteMapping("/{id}")
-  @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_DONANTES')")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_DONANTES') and @authorizationUtil.esPersonaJuridicaDelUsuario(#id)")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable Long id) {
     this.personaJuridicaService.delete(id);

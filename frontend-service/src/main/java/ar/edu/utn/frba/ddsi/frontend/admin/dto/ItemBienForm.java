@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 
@@ -58,4 +59,6 @@ public class ItemBienForm {
   private String urlFoto;
 
   private String descripcionFoto;
+
+  private MultipartFile archivoFoto;
 }

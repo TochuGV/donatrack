@@ -4,8 +4,11 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificac
 
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventMapper;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiariaMapper;
@@ -32,6 +35,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   private final NecesidadRepository necesidadRepository;
   private final EntidadBeneficiariaMapper mapper;
   private final GeoCodingClient clienteUbicacion;
+  private final DonacionesEventPublisher eventPublisher;
+  private final DonacionesEventMapper eventMapper;
 
   @Override
   public Page<EntidadBeneficiariaResponse> findAll(Pageable pageable) {
@@ -58,6 +63,14 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   @Override
   public EntidadBeneficiariaResponse findById(Long id) {
     return this.mapper.toResponse(buscarPorId(id));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public EntidadBeneficiariaResponse findByUserId(Long id) {
+    return this.mapper.toResponse(this.entidadBeneficiariaRepository.findByUsuarioId(id).orElseThrow(
+      () -> new ResourceNotFoundException("No se encontro una persona humana con el userId: " + id))
+    );
   }
 
   @Override
@@ -94,7 +107,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     EntidadBeneficiaria entidad = this.buscarPorId(id);
     entidad.vincularUsuario(request.usuarioId());
     this.entidadBeneficiariaRepository.save(entidad);
-    // TODO: Publicar el evento a Notificaciones con el mensaje de bienvenida.
+    this.eventPublisher.publicarNotificacionBienvenida(entidad, request);
     return this.mapper.toResponse(entidad);
   }
 

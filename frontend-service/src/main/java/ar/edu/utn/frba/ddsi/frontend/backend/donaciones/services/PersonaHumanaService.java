@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services;
 
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.common.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.personaHumana.PersonaHumanaUpdateRequest;
@@ -38,6 +39,14 @@ public class PersonaHumanaService {
 
   public PersonaHumanaResponse update(Long id, PersonaHumanaUpdateRequest request) {
     return webApiCallerService.put(backendUrl + "/" + id, request, PersonaHumanaResponse.class);
+  }
+
+  public PersonaHumanaResponse updateUserId(Long id, VinculoUsuarioRequest request) {
+    return webApiCallerService.patch(backendUrl + "/" + id, request, PersonaHumanaResponse.class);
+  }
+
+  public PersonaHumanaResponse findByUserId(Long id) {
+    return webApiCallerService.get(backendUrl + "/users/" + id, PersonaHumanaResponse.class);
   }
 
   public void delete(Long id) {

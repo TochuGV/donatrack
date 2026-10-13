@@ -4,14 +4,14 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record VinculoUsuarioRequest(
-        @NotNull(message = "El usuario es obligatorio")
-        Long usuarioId,
+  @NotNull(message = "El usuario es obligatorio")
+  Long usuarioId,
 
-        @NotBlank(message = "El nombre de usuario es obligatorio")
-        String nombre,
+  @NotBlank(message = "El nombre de usuario es obligatorio")
+  String nombre,
 
-        @NotBlank(message = "La contraseña es obligatoria")
-        String contrasenia
+  @NotBlank(message = "La contraseña es obligatoria")
+  String contrasenia
 ) {
 }
 

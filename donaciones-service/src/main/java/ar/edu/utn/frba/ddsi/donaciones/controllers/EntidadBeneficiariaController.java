@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiar
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
@@ -53,6 +54,12 @@ public class EntidadBeneficiariaController {
   @GetMapping("/{id}")
   public EntidadBeneficiariaResponse getById(@PathVariable Long id) {
     return this.entidadBeneficiariaService.findById(id);
+  }
+
+  @GetMapping("/users/{id}")
+  @PreAuthorize("hasRole('ADMIN') or #id == @authorizationUtil.usuarioActual()")
+  public EntidadBeneficiariaResponse getByUserId(@PathVariable Long id) {
+    return this.entidadBeneficiariaService.findByUserId(id);
   }
 
   @GetMapping("/{id}/necesidades")

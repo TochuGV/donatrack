@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
 import jakarta.validation.Valid;
@@ -39,32 +40,36 @@ public class PersonaHumanaController {
   }
 
   @GetMapping("/{id}")
-  @PreAuthorize("hasAnyAuthority('EDITAR_PERFIL', 'GESTIONAR_DONANTES')")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_DONANTES') and @authorizationUtil.esPersonaHumanaDelUsuario(#id)")
   public PersonaHumanaResponse getById(@PathVariable Long id) {
     return this.personaHumanaService.findById(id);
   }
 
+  @GetMapping("/users/{id}")
+  @PreAuthorize("hasRole('ADMIN') or #id == @authorizationUtil.usuarioActual()")
+  public PersonaHumanaResponse getByUserId(@PathVariable Long id) {return this.personaHumanaService.findByUserId(id);}
+
   @PostMapping
   @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_DONANTES')")
   @ResponseStatus(HttpStatus.CREATED)
-  public PersonaHumanaResponse create(@Valid  @RequestBody PersonaHumanaCreateRequest request) {
+  public PersonaHumanaResponse create(@Valid @RequestBody PersonaHumanaCreateRequest request) {
     return this.personaHumanaService.create(request);
   }
 
   @PutMapping("/{id}")
-  @PreAuthorize("hasAnyAuthority('EDITAR_PERFIL', 'GESTIONAR_DONANTES')")
+  @PreAuthorize("hasRole('ADMIN') or hasAnyAuthority('EDITAR_PERFIL', 'GESTIONAR_DONANTES') and @authorizationUtil.esPersonaHumanaDelUsuario(#id)")
   public PersonaHumanaResponse update(@PathVariable Long id, @Valid @RequestBody PersonaHumanaUpdateRequest request) {
     return this.personaHumanaService.update(id, request);
   }
 
   @PatchMapping("/{id}")
-  @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_USUARIOS')")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_DONANTES') and @authorizationUtil.esPersonaHumanaDelUsuario(#id)")
   public PersonaHumanaResponse updateUserId(@PathVariable Long id, @Valid @RequestBody VinculoUsuarioRequest request) {
     return this.personaHumanaService.vincularUsuario(id, request);
   }
 
   @DeleteMapping("/{id}")
-  @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_DONANTES')")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_DONANTES') and @authorizationUtil.esPersonaHumanaDelUsuario(#id)")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable Long id) {
     this.personaHumanaService.delete(id);

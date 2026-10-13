@@ -2,10 +2,12 @@ package ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services;
 
 
 import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.common.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
 import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -70,6 +72,14 @@ public class EntidadBeneficiariaService {
 
   public EntidadBeneficiariaResponse update(Long id, EntidadBeneficiariaUpdateRequest request) {
     return webApiCallerService.put(backendUrl + "/" + id, request, EntidadBeneficiariaResponse.class);
+  }
+
+  public EntidadBeneficiariaResponse updateUserId(Long id, VinculoUsuarioRequest request) {
+    return webApiCallerService.patch(backendUrl + "/" + id, request, EntidadBeneficiariaResponse.class);
+  }
+
+  public EntidadBeneficiariaResponse findByUserId(Long id) {
+    return webApiCallerService.get(backendUrl + "/users/" + id, EntidadBeneficiariaResponse.class);
   }
 
   public void delete(Long id) {

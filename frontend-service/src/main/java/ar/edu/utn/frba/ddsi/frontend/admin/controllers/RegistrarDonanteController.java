@@ -5,6 +5,11 @@ import ar.edu.utn.frba.ddsi.frontend.admin.dto.ContactoItemForm;
 import ar.edu.utn.frba.ddsi.frontend.admin.dto.DonanteRegistroForm;
 import ar.edu.utn.frba.ddsi.frontend.admin.dto.RepresentanteItemForm;
 import ar.edu.utn.frba.ddsi.frontend.admin.mappers.DonanteRegistroViewMapper;
+import ar.edu.utn.frba.ddsi.frontend.backend.autenticacion.dto.usuario.RolDTO;
+import ar.edu.utn.frba.ddsi.frontend.backend.autenticacion.dto.usuario.UsuarioCreateRequest;
+import ar.edu.utn.frba.ddsi.frontend.backend.autenticacion.dto.usuario.UsuarioCreateResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.autenticacion.services.UsuarioService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.common.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
@@ -36,6 +41,7 @@ public class RegistrarDonanteController {
 
   private final PersonaHumanaService personaHumanaService;
   private final PersonaJuridicaService personaJuridicaService;
+  private final UsuarioService usuarioService;
   private final DonanteRegistroViewMapper viewMapper;
 
   @GetMapping("/admin/registrar-donante")
@@ -75,22 +81,76 @@ public class RegistrarDonanteController {
     try {
       Long idGenerado;
       String tipo = form.getTipoDonante() != null ? form.getTipoDonante().toUpperCase() : "HUMANA";
-      String nombreIdentificador;
+      String nombreDonante;
+      RolDTO rol = RolDTO.DONANTE;
 
-      if ("JURIDICA".equalsIgnoreCase(tipo)) {
+      boolean isJuridica = "JURIDICA".equalsIgnoreCase(tipo);
+
+      String email = null;
+      if (form.getContactos() != null) {
+        for (ContactoItemForm c : form.getContactos()) {
+          if (c.getValor() == null || c.getValor().isBlank()) continue;
+          String val = c.getValor().trim();
+          String t = c.getTipo() != null ? c.getTipo().trim().toUpperCase() : "";
+          if (val.contains("@")) {
+            email = val;
+            break;
+          }
+        }
+      }
+
+      UsuarioCreateRequest request;
+      if (!isJuridica) {
+        if (email == null || email.isBlank()) {
+          throw new IllegalArgumentException("La persona humana debe tener al menos un correo para crear el usuario.");
+        }
+        String nombreUsuario = email.length() > 50 ? email.substring(0, 50) : email;
+        request = new UsuarioCreateRequest(nombreUsuario, rol);
+        usuarioService.checkIfExists(request);
+      } else {
+        if (email != null && !email.isBlank()) {
+          String nombreUsuario = email.length() > 50 ? email.substring(0, 50) : email;
+          request = new UsuarioCreateRequest(nombreUsuario, rol);
+          usuarioService.checkIfExists(request);
+        } else {
+          request = null; // Se generará después como 'jur-<id>'.
+        }
+      }
+
+      if (isJuridica) {
         PersonaJuridicaCreateRequest req = viewMapper.toPersonaJuridicaRequest(form);
         PersonaJuridicaResponse res = personaJuridicaService.create(req);
         idGenerado = res.id();
-        nombreIdentificador = res.razonSocial();
+        nombreDonante = res.razonSocial();
+        if (request == null) {
+          String generated = "jur-" + idGenerado;
+          if (generated.length() > 50) generated = generated.substring(0, 50);
+          request = new UsuarioCreateRequest(generated, rol);
+          usuarioService.checkIfExists(request);
+        }
       } else {
         PersonaHumanaCreateRequest req = viewMapper.toPersonaHumanaRequest(form);
         PersonaHumanaResponse res = personaHumanaService.create(req);
         idGenerado = res.id();
-        nombreIdentificador = res.nombre() + " " + res.apellido();
+        nombreDonante = res.nombre() + " " + res.apellido();
       }
 
-      log.info("Donante registrado exitosamente: id={}, tipo={}", idGenerado, tipo);
-      redirectAttributes.addFlashAttribute("mensajeExito", "¡Donante " + nombreIdentificador + " registrado con éxito!");
+      UsuarioCreateResponse usuarioCreado = usuarioService.create(request);
+
+      VinculoUsuarioRequest vinculo = new VinculoUsuarioRequest(
+        usuarioCreado.id(),
+        usuarioCreado.nombre(),
+        usuarioCreado.contrasenia()
+      );
+
+      if (isJuridica) {
+        personaJuridicaService.updateUserId(idGenerado, vinculo);
+      } else {
+        personaHumanaService.updateUserId(idGenerado, vinculo);
+      }
+
+      log.info("Donante registrado exitosamente: ID={}, Tipo={}", idGenerado, tipo);
+      redirectAttributes.addFlashAttribute("mensajeExito", "¡Donante " + nombreDonante + " registrado con éxito!");
 
       if (form.getReturnUrl() != null && !form.getReturnUrl().isBlank()
           && form.getReturnUrl().startsWith("/") && !form.getReturnUrl().startsWith("//")) {

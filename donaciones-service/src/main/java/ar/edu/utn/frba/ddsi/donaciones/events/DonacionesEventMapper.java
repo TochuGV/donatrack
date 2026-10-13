@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.events;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.events.dto.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
@@ -36,6 +37,30 @@ public class DonacionesEventMapper {
     return new DonacionAsignadaDonanteEvent(
       toDestinatarioEvent(donante),
       necesidad.getEntidadBeneficiaria().getRazonSocial()
+    );
+  }
+
+  public MensajeBienvenidaEvent toEventHumana(PersonaHumana persona, VinculoUsuarioRequest usuarioRequest) {
+    return new MensajeBienvenidaEvent(
+      this.toDestinatarioEvent(persona),
+      usuarioRequest.nombre(),
+      usuarioRequest.contrasenia()
+    );
+  }
+
+  public MensajeBienvenidaEvent toEventJuridica(PersonaJuridica persona, VinculoUsuarioRequest usuarioRequest) {
+    return new MensajeBienvenidaEvent(
+      this.toDestinatarioEvent(persona),
+      usuarioRequest.nombre(),
+      usuarioRequest.contrasenia()
+    );
+  }
+
+  public MensajeBienvenidaEvent toEventEntidad(EntidadBeneficiaria persona, VinculoUsuarioRequest usuarioRequest) {
+    return new MensajeBienvenidaEvent(
+      this.toDestinatarioEvent(persona),
+      usuarioRequest.nombre(),
+      usuarioRequest.contrasenia()
     );
   }
 
