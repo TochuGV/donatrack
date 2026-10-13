@@ -23,24 +23,25 @@ public class DonacionController {
   private final LoteService loteService;
 
   @GetMapping
-  @PreAuthorize("hasAnyAuthority('VER_DONACION') and " +
+  @PreAuthorize("hasRole('ADMIN') or (hasAnyAuthority('VER_DONACION') and " +
     "(@authorizationUtil.esPersonaHumanaDelUsuario(#filtros?.idDonanteHumano) or " +
-    "@authorizationUtil.esPersonaJuridicaDelUsuario(#filtros?.idDonanteJuridico))")
+    "@authorizationUtil.esPersonaJuridicaDelUsuario(#filtros?.idDonanteJuridico)))")
   public PageResponse<DonacionResponse> getAll(
       FiltrosDonacion filtros, //puede tener o no tener filtros
       @PageableDefault(size = 9) Pageable pageable) {
     return PageResponse.from(this.donacionService.getAllFiltered(filtros, pageable));
   }
 
+  /*
   @GetMapping
   @PreAuthorize("hasAnyAuthority('VER_DONACION') and " +
     "(@authorizationUtil.esPersonaHumanaDelUsuario(#filtros?.idDonanteHumano) or " +
     "@authorizationUtil.esPersonaJuridicaDelUsuario(#filtros?.idDonanteJuridico))")
   public List<DonacionResponse> getAllList(
     FiltrosDonacion filtros) {
-    return this.donacionService.getAllFiltered(filtros, pageable);
+    return this.donacionService.getAllFilteredList(filtros);
   }
-
+*/
   @GetMapping(params = "ids")
   @PreAuthorize("hasAnyAuthority('VER_DONACION')")
   public List<DonacionResponse> getAllById(@RequestParam List<Long> ids) {
@@ -74,13 +75,11 @@ public class DonacionController {
   }
 
   @PatchMapping("/{id}")
-  @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('EDITAR_DONACION')")
   public DonacionResponse update(@PathVariable Long id, @Valid @RequestBody DonacionUpdateRequest request) {
     return this.donacionService.updateById(id, request);
   }
 
   @PatchMapping
-  @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('EDITAR_DONACION')")
   public List<DonacionResponse> updateAllEstado(@Valid @RequestBody CambioEstadoDonacionesRequest request) {
     return this.donacionService.cambiarEstadoDonacionesPorId(request);
   }

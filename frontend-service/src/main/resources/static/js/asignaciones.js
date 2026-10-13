@@ -480,7 +480,7 @@
         btnAceptarAsignacion.disabled = true;
 
         fetch(`/admin/asignaciones/${donacionActiva.id}/confirmar?idNecesidadElegida=${necesidadSeleccionada}`, {
-          method: 'POST'
+          method: 'PATCH'
         })
         .then(async res => {
           const data = await res.json().catch(() => ({}));

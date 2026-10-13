@@ -5,8 +5,11 @@ import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionRes
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.SubcategoriaResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.CategoriaService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.DonacionService;
+import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.SubcategoriaService;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.entrega.CambioEstadoEntregaRequest;
@@ -22,6 +25,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,7 +41,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA')")
 public class EntidadBeneficiariaDashboardController {
 
-  private static final Long ENTIDAD_ID_MOCK = 1L;
   private static final List<String> ESTADOS_DONACION = List.of(
       "EN_DEPOSITO", "ASIGNACION_REALIZADA", "LISTA_PARA_ENTREGAR", "EN_TRASLADO",
       "ENTREGADA", "ENTREGA_FALLIDA", "VENCIDA");
@@ -47,6 +50,7 @@ public class EntidadBeneficiariaDashboardController {
   private final DonacionService donacionService;
   private final EntregaService entregaService;
   private final ViajeService viajeService;
+  private final EntidadBeneficiariaService entidadService;
 
 
   @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('VER_DONACION')")
@@ -54,7 +58,10 @@ public class EntidadBeneficiariaDashboardController {
   public String mostrarDashboard(
       @RequestParam(required = false) Long categoriaId,
       @RequestParam(required = false) Long subcategoriaId,
+      @SessionAttribute("userId") Long userId,
       Model model) {
+
+    EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
 
     // Filtros Estáticos
     var categorias = categoriaService.findAll();
@@ -72,8 +79,8 @@ public class EntidadBeneficiariaDashboardController {
     int sizeDonaciones = 1;
     int sizeEntregas = 1;
 
-    cargarFragmentoDonaciones(categoriaSeleccionada, subcategoriaSeleccionada, null, 0, sizeDonaciones, model);
-    cargarFragmentoEntregas(0, sizeEntregas, model);
+    cargarFragmentoDonaciones(entidad.id(), categoriaSeleccionada, subcategoriaSeleccionada, null, 0, sizeDonaciones, model);
+    cargarFragmentoEntregas(0, sizeEntregas, model, entidad.id());
 
     // Atributos Globales
     model.addAttribute("categorias", categorias);
@@ -94,12 +101,15 @@ public class EntidadBeneficiariaDashboardController {
       @RequestParam(required = false) Long categoriaId,
       @RequestParam(required = false) Long subcategoriaId,
       @RequestParam(required = false) String estadoDonacion,
+      @SessionAttribute("userId") Long userId,
       @RequestParam(defaultValue = "0") Integer page,
       @RequestParam(defaultValue = "1") Integer size,
       Model model) {
 
+    EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
     String estadoSeleccionado = estadoDonacion != null && ESTADOS_DONACION.contains(estadoDonacion) ? estadoDonacion : null;
-    cargarFragmentoDonaciones(categoriaId, subcategoriaId, estadoSeleccionado, page, size, model);
+
+    cargarFragmentoDonaciones(entidad.id(), categoriaId, subcategoriaId, estadoSeleccionado, page, size, model);
 
     return "entidades-beneficiarias/dashboard :: tabla-donaciones";
   }
@@ -109,9 +119,12 @@ public class EntidadBeneficiariaDashboardController {
   public String paginarEntregas(
       @RequestParam(defaultValue = "0") Integer page,
       @RequestParam(defaultValue = "1") Integer size,
+      @SessionAttribute("userId") Long userId,
       Model model) {
 
-    cargarFragmentoEntregas(page, size, model);
+    EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
+
+    cargarFragmentoEntregas(page, size, model, entidad.id());
 
     return "entidades-beneficiarias/dashboard :: tabla-entregas";
   }
@@ -119,9 +132,9 @@ public class EntidadBeneficiariaDashboardController {
   // ==========================================================
   // 3. LÓGICA DE CARGA AISLADA
   // ==========================================================
-  private void cargarFragmentoDonaciones(Long catId, Long subId, String est, int page, int size, Model model) {
+  private void cargarFragmentoDonaciones(Long entidadId, Long catId, Long subId, String est, int page, int size, Model model) {
     try {
-      FiltrosDonacionDTO filtros = filtrosDonante(catId, subId, est);
+      FiltrosDonacionDTO filtros = filtrosDonante(catId, subId, est, entidadId);
       var donacionesPage = donacionService.findAllFiltered(filtros, page, size);
 
       model.addAttribute("donaciones", donacionesPage.content());
@@ -137,9 +150,9 @@ public class EntidadBeneficiariaDashboardController {
     }
   }
 
-  private void cargarFragmentoEntregas(int page, int size, Model model) {
+  private void cargarFragmentoEntregas(int page, int size, Model model, Long entidadId) {
     try {
-      var entregasPage = this.viajeService.findAllEntregasEnViajeByEntidadId(ENTIDAD_ID_MOCK, page, size);
+      var entregasPage = this.viajeService.findAllEntregasEnViajeByEntidadId(entidadId, page, size);
       List<EntregaVista> entregasResponse = entregasPage.content().stream().map(this::aVista).toList();
 
       model.addAttribute("entregas", entregasResponse);
@@ -200,7 +213,7 @@ public class EntidadBeneficiariaDashboardController {
   public record EntregaVista(EntregaResponse entrega, String estadoActual) {}
   public record UrlFotoRequest(String urlFoto) {}
 
-  private FiltrosDonacionDTO filtrosDonante(Long categoriaId, Long subcategoriaId, String estadoDonacion) {
-    return new FiltrosDonacionDTO(null, null, estadoDonacion, categoriaId, subcategoriaId, null, ENTIDAD_ID_MOCK, null, null);
+  private FiltrosDonacionDTO filtrosDonante(Long categoriaId, Long subcategoriaId, String estadoDonacion, Long entidadId) {
+    return new FiltrosDonacionDTO(null, null, estadoDonacion, categoriaId, subcategoriaId, null, entidadId, null, null);
   }
 }

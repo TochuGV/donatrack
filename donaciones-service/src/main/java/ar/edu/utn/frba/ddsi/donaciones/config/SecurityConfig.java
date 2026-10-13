@@ -38,18 +38,31 @@ public class SecurityConfig {
       .csrf(AbstractHttpConfigurer::disable)
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(auth -> {
+
+        // 1. Permites los GET
         auth.requestMatchers(HttpMethod.GET,
           "/donaciones/metricas/landing",
           "/donaciones/metricas",
           "/necesidades/**",
           "/entidades-beneficiarias/**",
           "/categorias/**",
-          "/subcategorias/**"
+          "/subcategorias/**",
+          "/entregas/**", //TODO SACAR ESTO, LA INTEGRAR LOGISTICA Y DONACIONES CON JWT PARA COMUNICACION SEGURA
+          "/donaciones/**"
         ).permitAll();
+
+        // 2. Permites los PATCH
+        auth.requestMatchers(HttpMethod.PATCH,
+          "/donaciones/**"
+        ).permitAll();
+
+        // 3. Todo lo demás requiere autenticación (VA UNA SOLA VEZ, AL FINAL)
         auth.anyRequest().authenticated();
+
       })
       .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
       .addFilterBefore(new JwtAuthenticationFilter(jwtParser), UsernamePasswordAuthenticationFilter.class);
+
     return http.build();
   }
 }

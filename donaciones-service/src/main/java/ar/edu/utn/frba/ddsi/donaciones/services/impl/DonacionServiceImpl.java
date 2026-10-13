@@ -82,6 +82,36 @@ public class DonacionServiceImpl implements DonacionService {
 
     return donacionRepository.findAll(spec, pageable);
   }
+/*
+  @Override
+  @Transactional(readOnly = true)
+  public List<DonacionResponse> getAllFilteredList(FiltrosDonacion filtros) {
+    if(filtros.getIdDonanteJuridico() != null && filtros.getIdDonanteHumano() != null)
+      throw new BusinessException("Se puede buscar por 'idDonanteHumano' o 'idDonanteJuridico', pero no por ambos.");
+
+    return this.obtenerDonacionesFiltradas(filtros).stream().map(this.mapper::toResponse).toList();
+  }
+
+  public List<DonacionSegmentada> obtenerDonacionesFiltradas(FiltrosDonacion filtros) {
+    LocalDateTime fechaInicio = (filtros.getDesde() != null) ? filtros.getDesde().atStartOfDay() : null;
+    LocalDateTime fechaFinal = (filtros.getHasta() != null) ? filtros.getHasta().atTime(LocalTime.MAX) : null;
+
+    Long idDonante = filtros.getIdDonanteHumano() != null ? filtros.getIdDonanteHumano() : filtros.getIdDonanteJuridico();
+    String tipoDonante = filtros.getIdDonanteHumano() != null ? "HUMANA": "JURIDICA";
+
+    Specification<DonacionSegmentada> spec = Specification
+      .where(conIdDonante(idDonante, tipoDonante))
+      .and(conCategoria(filtros.getIdCategoria()))
+      .and(conSubcategoria(filtros.getIdSubcategoria()))
+      .and(conNecesidad(filtros.getIdNecesidad()))
+      .and(conEntidad(filtros.getIdEntidad()))
+      .and(creadaDesde(fechaInicio))
+      .and(creadaHasta(fechaFinal))
+      .and(conEstadoActual(filtros.getEstadoDonacion()))
+      .and(conTexto(filtros.getTexto()));
+
+    return donacionRepository.findAll(spec);
+  }*/
 
 
   @Override

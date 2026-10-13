@@ -143,4 +143,20 @@ public class NecesidadEntidadController {
 
     return "redirect:/entidades-beneficiarias/necesidades";
   }
+  @PostMapping("/entidades-beneficiarias/necesidades/eliminar")
+  public String eliminarNecesidad(
+    @RequestParam Long necesidadId,
+    RedirectAttributes redirectAttributes) {
+
+    try {
+      // Llamada a tu servicio de frontend para borrar la necesidad
+      necesidadService.delete(necesidadId);
+
+      redirectAttributes.addFlashAttribute("mensajeExito", "La necesidad fue eliminada correctamente.");
+    } catch (Exception e) {
+      redirectAttributes.addFlashAttribute("mensajeError", "Error al intentar eliminar la necesidad.");
+    }
+
+    return "redirect:/entidades-beneficiarias/necesidades";
+  }
 }

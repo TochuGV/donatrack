@@ -18,6 +18,7 @@ public interface DonacionService {
   MetricasDonacionesResponse obtenerMetricas(LocalDate desde, LocalDate hasta);
   MetricasLandingResponse obtenerMetricasLanding();
   Page<DonacionResponse> getAllFiltered(FiltrosDonacion filtros, Pageable pageable);
+  //List<DonacionResponse> getAllFilteredList(FiltrosDonacion filtros);
   DonacionResponse updateById(Long id, DonacionUpdateRequest request);
   List<DonacionResponse> cambiarEstadoDonacionesPorId(CambioEstadoDonacionesRequest request);
   void delete(Long id);
