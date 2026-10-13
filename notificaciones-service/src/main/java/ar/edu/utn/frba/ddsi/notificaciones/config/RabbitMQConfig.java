@@ -55,6 +55,12 @@ public class RabbitMQConfig {
   @Value("${donatrack.events.queues.entrega-no-satisfactoria-admin}")
   private String entregaNoSatisfactoriaAdminQueueName;
 
+  @Value("${donatrack.events.queues.mensaje-bienvenida-donante}")
+  private String mensajeBienvenidaDonanteQueueName;
+
+  @Value("${donatrack.events.queues.mensaje-bienvenida-entidad}")
+  private String mensajeBienvenidaEntidadQueueName;
+
   @Value("${donatrack.events.routing-keys.inactividad}")
   private String inactividadRoutingKey;
 
@@ -90,6 +96,12 @@ public class RabbitMQConfig {
 
   @Value("${donatrack.events.routing-keys.entrega-no-satisfactoria-admin}")
   private String entregaNoSatisfactoriaAdminRoutingKey;
+
+  @Value("${donatrack.events.routing-keys.mensaje-bienvenida-donante}")
+  private String mensajeBienvenidaDonanteRoutingKey;
+
+  @Value("${donatrack.events.routing-keys.mensaje-bienvenida-entidad}")
+  private String mensajeBienvenidaEntidadRoutingKey;
 
   @Bean
   public DirectExchange eventosExchange() {
@@ -157,6 +169,16 @@ public class RabbitMQConfig {
   }
 
   @Bean
+  public Queue mensajeBienvenidaDonanteQueue() {
+    return QueueBuilder.durable(mensajeBienvenidaDonanteQueueName).build();
+  }
+
+  @Bean
+  public Queue mensajeBienvenidaEntidadQueue() {
+    return QueueBuilder.durable(mensajeBienvenidaEntidadQueueName).build();
+  }
+
+  @Bean
   public Binding inactividadBinding(Queue inactividadQueue, DirectExchange eventosExchange) {
     return BindingBuilder.bind(inactividadQueue).to(eventosExchange).with(inactividadRoutingKey);
   }
@@ -214,6 +236,16 @@ public class RabbitMQConfig {
   @Bean
   public Binding entregaNoSatisfactoriaAdminBinding(Queue entregaNoSatisfactoriaAdminQueue, DirectExchange eventosExchange) {
     return BindingBuilder.bind(entregaNoSatisfactoriaAdminQueue).to(eventosExchange).with(entregaNoSatisfactoriaAdminRoutingKey);
+  }
+
+  @Bean
+  public Binding mensajeBienvenidaDonanteBinding(Queue mensajeBienvenidaDonanteQueue, DirectExchange eventosExchange) {
+    return BindingBuilder.bind(mensajeBienvenidaDonanteQueue).to(eventosExchange).with(mensajeBienvenidaDonanteRoutingKey);
+  }
+
+  @Bean
+  public Binding mensajeBienvenidaEntidadBinding(Queue mensajeBienvenidaEntidadQueue, DirectExchange eventosExchange) {
+    return BindingBuilder.bind(mensajeBienvenidaEntidadQueue).to(eventosExchange).with(mensajeBienvenidaEntidadRoutingKey);
   }
 
   @Bean

@@ -66,6 +66,13 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     // Evitar duplicados si ya hay datos
     //if (entidadRepository.count() > 0) return;
 
+    // CARGA DE SUBCATEGORÍAS
+    /*Subcategoria subFideos = findSubcategoria("Fideos secos");
+    Subcategoria subArroz = findSubcategoria("Arroz");
+    Subcategoria subFrazadas = findSubcategoria("Frazadas");
+    Subcategoria subCamperas = findSubcategoria("Camperas");
+    Subcategoria subLeche = findSubcategoria("Leche");
+    Subcategoria subSilla = findSubcategoria("Silla");*/
 
     Subcategoria subLeche = subcategoriaRepository.findById(2L)
         .orElseThrow(() -> new RuntimeException("No se encontró la subcategoría Leche larga vida"));

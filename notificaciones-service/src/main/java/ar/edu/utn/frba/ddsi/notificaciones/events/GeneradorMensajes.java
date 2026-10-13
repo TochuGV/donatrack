@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.notificaciones.events;
 import ar.edu.utn.frba.ddsi.notificaciones.events.dto.donaciones.DonacionAsignadaDonanteEvent;
 import ar.edu.utn.frba.ddsi.notificaciones.events.dto.donaciones.DonacionAsignadaEntidadEvent;
 import ar.edu.utn.frba.ddsi.notificaciones.events.dto.donaciones.DonanteInactivoEvent;
+import ar.edu.utn.frba.ddsi.notificaciones.events.dto.donaciones.MensajeBienvenidaEvent;
 import ar.edu.utn.frba.ddsi.notificaciones.events.dto.incentivos.CategoriaCambiadaEvent;
 import ar.edu.utn.frba.ddsi.notificaciones.events.dto.incentivos.MisionCumplidaEvent;
 import ar.edu.utn.frba.ddsi.notificaciones.events.dto.logistica.*;
@@ -99,6 +100,14 @@ public class GeneradorMensajes {
       evento.entrega().id(), // Acá está bien utilizar el ID, ya que le llega a un administrador.
       destino(evento.entrega()),
       evento.motivo()
+    );
+  }
+
+  public String generar(MensajeBienvenidaEvent evento) {
+    return String.format(
+      "Bienvenido a la plataforma de DonaTrack!\nEstas son sus credenciales:\nUsuario: %s\nContraseña: %s",
+      evento.nombre(),
+      evento.contrasenia()
     );
   }
 

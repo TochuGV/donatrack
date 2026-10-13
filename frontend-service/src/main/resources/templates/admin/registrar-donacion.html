@@ -43,8 +43,7 @@
 
       <!-- Formulario de Registro -->
       <section class="form-workspace col-span-4 md-col-span-8 lg-col-span-12 form-workspace--padded">
-        <form id="form-donacion" th:action="@{/admin/registrar-donacion}" th:object="${donacionForm}" method="post" novalidate>
-          
+        <form id="form-donacion" th:action="@{/admin/registrar-donacion}" th:object="${donacionForm}" method="post" enctype="multipart/form-data" novalidate>
           <!-- IDENTIFICACIÓN DEL DONANTE -->
           <div class="form-section">
             <div th:replace="~{components/forms :: sectionHeader(1, 'Identificación del Donante', null)}"></div>

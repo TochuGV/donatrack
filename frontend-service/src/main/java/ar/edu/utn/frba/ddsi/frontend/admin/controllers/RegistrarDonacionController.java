@@ -12,6 +12,7 @@ import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.LoteService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.PersonaHumanaService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.PersonaJuridicaService;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services.SubcategoriaService;
+import ar.edu.utn.frba.ddsi.frontend.common.services.AlmacenamientoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -37,7 +39,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
 public class RegistrarDonacionController {
-
+  private final AlmacenamientoService almacenamientoService;
   private final CategoriaService categoriaService;
   private final SubcategoriaService subcategoriaService;
   private final LoteService loteService;
@@ -85,6 +87,7 @@ public class RegistrarDonacionController {
   @PostMapping("/admin/registrar-donacion")
   public String registrarDonacion(@Valid @ModelAttribute("donacionForm") DonacionRegistroForm form,
                                   BindingResult bindingResult,
+                                  @RequestParam(value = "imagenDonacion", required = false) MultipartFile imagenDonacion,
                                   Model model,
                                   RedirectAttributes redirectAttributes) {
     if (bindingResult.hasErrors()) {
@@ -100,6 +103,12 @@ public class RegistrarDonacionController {
     }
 
     try {
+      for (ItemBienForm item : form.getBienes()) {
+        if (item.getArchivoFoto() != null && !item.getArchivoFoto().isEmpty()) {
+          String nombreImagen = almacenamientoService.guardarImagen(item.getArchivoFoto());
+          item.setUrlFoto(nombreImagen);
+        }
+      }
       LoteDeDonacionRequest request = viewMapper.toRequest(form);
       loteService.create(request);
       redirectAttributes.addFlashAttribute("mensajeExito", "¡Donación registrada con éxito en el depósito!");

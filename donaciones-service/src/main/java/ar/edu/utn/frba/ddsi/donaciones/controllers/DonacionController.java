@@ -23,11 +23,22 @@ public class DonacionController {
   private final LoteService loteService;
 
   @GetMapping
-  @PreAuthorize("hasAnyAuthority('VER_DONACION')")
+  @PreAuthorize("hasAnyAuthority('VER_DONACION') and " +
+    "(@authorizationUtil.esPersonaHumanaDelUsuario(#filtros?.idDonanteHumano) or " +
+    "@authorizationUtil.esPersonaJuridicaDelUsuario(#filtros?.idDonanteJuridico))")
   public PageResponse<DonacionResponse> getAll(
       FiltrosDonacion filtros, //puede tener o no tener filtros
       @PageableDefault(size = 9) Pageable pageable) {
     return PageResponse.from(this.donacionService.getAllFiltered(filtros, pageable));
+  }
+
+  @GetMapping
+  @PreAuthorize("hasAnyAuthority('VER_DONACION') and " +
+    "(@authorizationUtil.esPersonaHumanaDelUsuario(#filtros?.idDonanteHumano) or " +
+    "@authorizationUtil.esPersonaJuridicaDelUsuario(#filtros?.idDonanteJuridico))")
+  public List<DonacionResponse> getAllList(
+    FiltrosDonacion filtros) {
+    return this.donacionService.getAllFiltered(filtros, pageable);
   }
 
   @GetMapping(params = "ids")

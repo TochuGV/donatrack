@@ -79,6 +79,16 @@ public class NotificacionesListener {
     // Actualmente no hay destinatario/medio incluido en este evento.
     System.err.println(generador.generar(evento));
   }
+
+  @RabbitListener(queues = "${donatrack.events.queues.mensaje-bienvenida-donante}")
+  public void onMensajeBienvenidaDonante(MensajeBienvenidaEvent evento) {
+    notificar(evento.destinatario(), generador.generar(evento));
+  }
+
+  @RabbitListener(queues = "${donatrack.events.queues.mensaje-bienvenida-entidad}")
+  public void onMensajeBienvenidaEntidad(MensajeBienvenidaEvent evento) {
+    notificar(evento.destinatario(), generador.generar(evento));
+  }
   
   private void notificar(DestinatarioEvent destinatario, String mensaje) {
     logger.info("Notificando a un destinatario de tipo {} con id {}: {}", destinatario.tipoDestinatario(), destinatario.id(), mensaje);
