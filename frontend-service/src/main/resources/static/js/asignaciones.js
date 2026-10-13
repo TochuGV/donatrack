@@ -350,7 +350,7 @@
             itemSinCompatibles.style.display = 'flex';
           }
           if (window.DonaTrackUI && typeof window.DonaTrackUI.Toast?.show === 'function') {
-            window.DonaTrackUI.Toast.show('No se pudieron obtener las entidades candidatas desde el servicio backend.', 'error');
+            window.DonaTrackUI.Toast.show('No se pudieron obtener las entidades candidatas porque el servidor está caído. Vuelva a intentarlo más tarde.', 'error');
           }
         });
     }

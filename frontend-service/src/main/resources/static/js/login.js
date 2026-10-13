@@ -12,6 +12,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const passwordError = document.getElementById('password-error');
     const clientAlert = document.getElementById('login-client-error');
     const clientAlertText = document.getElementById('login-client-error-text');
+    const serverAlert = document.getElementById('login-server-error');
+
+    if (serverAlert && usernameInput) {
+        usernameInput.focus();
+    }
 
 
     // ---------------------------------------------------------
@@ -128,6 +133,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (clientAlert) {
             clientAlert.classList.add('is-hidden');
             if (clientAlertText) clientAlertText.textContent = '';
+        }
+        if (serverAlert) {
+            serverAlert.classList.add('is-hidden');
         }
     }
 

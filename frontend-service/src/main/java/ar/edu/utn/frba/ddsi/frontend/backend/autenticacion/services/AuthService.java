@@ -33,7 +33,7 @@ public class AuthService {
         .bodyToMono(AuthResponse.class)
         .block();
     } catch (WebClientResponseException e) {
-      if (e.getStatusCode() == HttpStatus.NOT_FOUND) {
+      if (e.getStatusCode() == HttpStatus.NOT_FOUND || e.getStatusCode() == HttpStatus.UNAUTHORIZED) {
         return null;
       }
       throw new RuntimeException("Hubo un error en el servicio de Autenticación: " + e.getMessage(), e);

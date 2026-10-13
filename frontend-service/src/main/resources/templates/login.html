@@ -40,7 +40,7 @@
 
 
         <!-- Alertas de servidor (Error / Éxito) -->
-        <div th:if="${mensajeError}" class="alert alert-danger" role="alert" aria-live="polite">
+        <div th:if="${mensajeError}" id="login-server-error" class="alert alert-danger" role="alert" aria-live="polite">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
           <span th:text="${mensajeError}">Error al iniciar sesión</span>
         </div>

@@ -102,7 +102,7 @@ public class HistorialDonacionesController {
       log.error("Error al obtener donaciones filtradas desde el backend", e);
       donacionesView = List.of();
       paginaBackend = new ar.edu.utn.frba.ddsi.common.dto.error.PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
-      model.addAttribute("errorCarga", "No se pudieron obtener las donaciones debido a una falla en el servicio backend.");
+      model.addAttribute("errorCarga", "No se pudieron obtener las donaciones debido a una falla en el servicio. Vuelva a intentarlo más tarde.");
     }
 
     // Categorías y Subcategorías para el filtro
