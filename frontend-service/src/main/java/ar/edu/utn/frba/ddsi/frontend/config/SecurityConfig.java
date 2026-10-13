@@ -69,7 +69,7 @@ public class SecurityConfig {
           response.sendRedirect("/entidades-beneficiarias/dashboard");
           break;
         case "ROLE_ADMIN":
-          response.sendRedirect("/admin/dashboard");
+          response.sendRedirect("/admin/historial-donaciones");
           break;
         default:
           response.sendRedirect("/");
