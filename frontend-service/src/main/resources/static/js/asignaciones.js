@@ -479,22 +479,29 @@
         btnAceptarAsignacion.textContent = 'Asignando...';
         btnAceptarAsignacion.disabled = true;
 
+        const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+        const headers = { 'Accept': 'application/json' };
+        if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
+
         fetch(`/admin/asignaciones/${donacionActiva.id}/confirmar?idNecesidadElegida=${necesidadSeleccionada}`, {
-          method: 'PATCH'
+          method: 'POST',
+          headers,
+          redirect: 'manual'
         })
         .then(async res => {
           const data = await res.json().catch(() => ({}));
           if (res.ok) {
-            alert('¡Asignación confirmada con éxito! La donación pasó a estado ASIGNACION_REALIZADA.');
+            alert('¡Asignación confirmada con éxito!');
             window.location.reload();
           } else {
-            const mensajeError = data.mensaje || 'Error del backend al confirmar la asignación.';
+            const mensajeError = data.mensaje || 'No se pudo confirmar la asignación. Por favor, intente nuevamente.';
             alert(mensajeError);
           }
         })
         .catch(err => {
           console.error('Error de red al confirmar asignación:', err);
-          alert('Error de conexión: No se pudo comunicar con el servidor para confirmar la asignación.');
+          alert('No se pudo confirmar la asignación en este momento. Por favor, intente nuevamente en unos minutos.');
         })
         .finally(() => {
           cerrarConfirmacion();
