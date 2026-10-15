@@ -32,5 +32,4 @@ public class UsuarioController {
   public UsuarioCreateResponse create(@Valid @RequestBody UsuarioCreateRequest request) {
     return this.usuarioService.create(request);
   }
-
 }

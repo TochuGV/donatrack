@@ -41,7 +41,8 @@ public class DonacionController {
     FiltrosDonacion filtros) {
     return this.donacionService.getAllFilteredList(filtros);
   }
-*/
+  */
+
   @GetMapping(params = "ids")
   @PreAuthorize("hasAnyAuthority('VER_DONACION')")
   public List<DonacionResponse> getAllById(@RequestParam List<Long> ids) {

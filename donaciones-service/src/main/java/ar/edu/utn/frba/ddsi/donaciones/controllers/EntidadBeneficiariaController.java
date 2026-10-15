@@ -4,16 +4,12 @@ import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NecesidadEntidadResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
-import java.util.List;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -38,16 +34,15 @@ public class EntidadBeneficiariaController {
 
   @GetMapping
   public PageResponse<EntidadBeneficiariaResponse> getAll(
-      @RequestParam(required = false) String razonSocial,
-      @PageableDefault(size = 9) Pageable pageable) {
-
+    @RequestParam(required = false) String razonSocial,
+    @PageableDefault(size = 9) Pageable pageable) {
     return PageResponse.from(this.entidadBeneficiariaService.findAll(pageable));
   }
 
   @GetMapping(params = "razonSocial")
   public PageResponse<EntidadBeneficiariaResponse> getAllByRazonSocial(
-      @RequestParam String razonSocial ,
-      @PageableDefault(size = 9, sort = "razonSocial") Pageable pageable){
+    @RequestParam String razonSocial,
+    @PageableDefault(size = 9, sort = "razonSocial") Pageable pageable) {
     return PageResponse.from(this.entidadBeneficiariaService.findAllByRazonSocial(razonSocial, pageable));
   }
 
@@ -64,8 +59,8 @@ public class EntidadBeneficiariaController {
 
   @GetMapping("/{id}/necesidades")
   public PageResponse<NecesidadResponse> getNecesidades(
-      @PathVariable Long id,
-      @PageableDefault(size = 9) Pageable pageable) {
+    @PathVariable Long id,
+    @PageableDefault(size = 9) Pageable pageable) {
     return PageResponse.from(this.entidadBeneficiariaService.findNecesidadesById(id, pageable));
   }
 

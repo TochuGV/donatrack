@@ -7,9 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
-import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventMapper;
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
@@ -19,7 +17,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContac
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -33,15 +30,13 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   private final IncentivosRestClient client;
   private final GeoCodingClient clienteUbicacion;
   private final DonacionesEventPublisher eventPublisher;
-  private final DonacionesEventMapper eventMapper;
 
-  public PersonaHumanaServiceImpl(PersonaHumanaRepository repository, PersonaHumanaMapper mapper, IncentivosRestClient client, GeoCodingClient clienteUbicacion, DonacionesEventPublisher eventPublisher, DonacionesEventMapper eventMapper) {
+  public PersonaHumanaServiceImpl(PersonaHumanaRepository repository, PersonaHumanaMapper mapper, IncentivosRestClient client, GeoCodingClient clienteUbicacion, DonacionesEventPublisher eventPublisher) {
     this.repository = repository;
     this.mapper = mapper;
     this.client = client;
     this.clienteUbicacion = clienteUbicacion;
     this.eventPublisher = eventPublisher;
-    this.eventMapper = eventMapper;
   }
 
   @Override

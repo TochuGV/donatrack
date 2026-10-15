@@ -3,7 +3,6 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
 import jakarta.validation.Valid;
@@ -47,7 +46,9 @@ public class PersonaHumanaController {
 
   @GetMapping("/users/{id}")
   @PreAuthorize("hasRole('ADMIN') or #id == @authorizationUtil.usuarioActual()")
-  public PersonaHumanaResponse getByUserId(@PathVariable Long id) {return this.personaHumanaService.findByUserId(id);}
+  public PersonaHumanaResponse getByUserId(@PathVariable Long id) {
+    return this.personaHumanaService.findByUserId(id);
+  }
 
   @PostMapping
   @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_DONANTES')")

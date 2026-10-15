@@ -156,9 +156,9 @@ public class DonacionServiceImpl implements DonacionService {
   public List<DonacionResponse> cambiarEstadoDonacionesPorId(CambioEstadoDonacionesRequest request) {
     List<Long> donacionesIds = request.donacionesIds();
     List<DonacionSegmentada> donacionesModificadas = this.actualizarMultiplesEstadosDeDonaciones(donacionesIds,request.nuevoEstado(), request.motivo());
-    if (Objects.equals(request.nuevoEstado(), String.valueOf(EstadoDonacion.ENTREGADA)))
+    if (Objects.equals(request.nuevoEstado(), String.valueOf(EstadoDonacion.ENTREGADA))) {
       this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(donacionesIds));
-
+    }
     return donacionesModificadas.stream().map(this.mapper::toResponse).toList();
   }
 

@@ -4,7 +4,6 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificac
 
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventMapper;
@@ -40,9 +39,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
 
   @Override
   public Page<EntidadBeneficiariaResponse> findAll(Pageable pageable) {
-    return entidadBeneficiariaRepository.findAll(pageable)
-        .map(this.mapper::toResponse);
-
+    return entidadBeneficiariaRepository.findAll(pageable).map(this.mapper::toResponse);
   }
 
   @Override
@@ -68,8 +65,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   @Override
   @Transactional(readOnly = true)
   public EntidadBeneficiariaResponse findByUserId(Long id) {
-    return this.mapper.toResponse(this.entidadBeneficiariaRepository.findByUsuarioId(id).orElseThrow(
-      () -> new ResourceNotFoundException("No se encontro una persona humana con el userId: " + id))
+    return this.mapper.toResponse(this.entidadBeneficiariaRepository.findByUsuarioId(id)
+      .orElseThrow(() -> new ResourceNotFoundException("No se encontró una persona humana con el userId: " + id))
     );
   }
 

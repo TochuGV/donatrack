@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.donaciones.listeners;
+package ar.edu.utn.frba.ddsi.donaciones.events.listeners;
 
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionEstadoCambiadoEvent;
 import lombok.RequiredArgsConstructor;
@@ -13,15 +13,12 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Component
 @RequiredArgsConstructor
 public class DonacionCacheEventListener {
-
     private final CacheManager cacheManager;
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onDonacionEstadoCambiado(DonacionEstadoCambiadoEvent event) {
         log.debug("Desalojando caché 'stockDonaciones' tras commit de cambio de estado en donación ID: {}", event.donacionId());
         Cache cache = cacheManager.getCache("stockDonaciones");
-        if (cache != null) {
-            cache.clear();
-        }
+        if (cache != null) cache.clear();
     }
 }

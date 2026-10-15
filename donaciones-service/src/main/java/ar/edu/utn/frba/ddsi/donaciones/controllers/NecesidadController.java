@@ -5,7 +5,6 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
-import java.util.List;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,9 +29,7 @@ public class NecesidadController {
   private final NecesidadService necesidadService;
 
   @GetMapping
-  public PageResponse<NecesidadResponse> getAll(
-      @PageableDefault(size = 9) Pageable pageable
-  ) {
+  public PageResponse<NecesidadResponse> getAll(@PageableDefault(size = 9) Pageable pageable) {
     return PageResponse.from(this.necesidadService.findAll(pageable));
   }
 

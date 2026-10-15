@@ -6,22 +6,19 @@ import ar.edu.utn.frba.ddsi.donaciones.mappers.CategorizacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.SubcategoriaService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
-
 @Service
+@RequiredArgsConstructor
 public class SubcategoriaServiceImpl implements SubcategoriaService {
   private final SubcategoriaRepository repository;
   private final CategorizacionMapper mapper;
-  public SubcategoriaServiceImpl(SubcategoriaRepository repository, CategorizacionMapper mapper) {
-    this.repository = repository;
-    this.mapper = mapper;
-  }
 
   @Override
   public SubcategoriaResponse getSubcategoriaPorId(Long idSubcategoria){
-    return  this.mapper.toSubcategoriaResponse(this.obtenerPorId(idSubcategoria));
+    return this.mapper.toSubcategoriaResponse(this.obtenerPorId(idSubcategoria));
   }
 
   @Override
@@ -35,8 +32,7 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
   }
 
   private Subcategoria obtenerPorId(Long id){
-    return  this.repository.findById(id)
+    return this.repository.findById(id)
       .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna subcategoria con el ID: " + id));
   }
-
 }

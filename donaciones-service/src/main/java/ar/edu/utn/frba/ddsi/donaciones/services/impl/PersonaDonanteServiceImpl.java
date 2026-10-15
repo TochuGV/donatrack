@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conIdDonante;
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaDesde;
 
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
@@ -14,26 +13,20 @@ import ar.edu.utn.frba.ddsi.donaciones.services.PersonaDonanteService;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.Set;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class PersonaDonanteServiceImpl implements PersonaDonanteService {
   private final PersonaHumanaRepository humanaRepository;
   private final PersonaJuridicaRepository juridicaRepository;
   private final DonacionRepository donacionRepository;
   private final DonacionesEventPublisher publisher;
-
-  public PersonaDonanteServiceImpl(PersonaHumanaRepository humanaRepository, PersonaJuridicaRepository juridicaRepository, DonacionRepository donacionRepository, DonacionesEventPublisher publisher) {
-    this.humanaRepository = humanaRepository;
-    this.juridicaRepository = juridicaRepository;
-    this.donacionRepository = donacionRepository;
-    this.publisher = publisher;
-  }
 
   @Override
   public void notificarDonantesInactivos() {
