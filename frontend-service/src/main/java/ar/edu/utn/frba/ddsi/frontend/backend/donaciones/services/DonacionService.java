@@ -6,7 +6,7 @@ import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionUpd
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.FiltrosDonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.MetricasDonacionesResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.landing.MetricasLandingResponse;
-import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
+import ar.edu.utn.frba.ddsi.frontend.common.services.internal.WebApiCallerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;

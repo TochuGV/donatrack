@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.logistica.services;
 
-import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
-import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
+import ar.edu.utn.frba.ddsi.frontend.common.services.internal.WebApiCallerService;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.entrega.CambioEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.entrega.EntregaResponse;
 import lombok.RequiredArgsConstructor;

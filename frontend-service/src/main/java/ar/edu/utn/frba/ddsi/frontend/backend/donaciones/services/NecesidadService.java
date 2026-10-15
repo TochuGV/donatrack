@@ -4,7 +4,7 @@ import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadCreateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.necesidad.NecesidadUpdateRequest;
-import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
+import ar.edu.utn.frba.ddsi.frontend.common.services.internal.WebApiCallerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;

@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services;
 
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.LoteDeDonacionRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.LoteDeDonacionResponse;
-import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
+import ar.edu.utn.frba.ddsi.frontend.common.services.internal.WebApiCallerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;

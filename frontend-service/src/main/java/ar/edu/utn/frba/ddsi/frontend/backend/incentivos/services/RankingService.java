@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.frontend.backend.incentivos.services;
 
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.ranking.AnioRegistradoResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.ranking.PosicionRankingResponse;
-import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
+import ar.edu.utn.frba.ddsi.frontend.common.services.internal.WebApiCallerService;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.ranking.RankingRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.ranking.RankingResponse;
 import lombok.RequiredArgsConstructor;

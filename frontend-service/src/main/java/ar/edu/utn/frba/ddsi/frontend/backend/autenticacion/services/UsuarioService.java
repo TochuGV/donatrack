@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.frontend.backend.autenticacion.services;
 
 import ar.edu.utn.frba.ddsi.frontend.backend.autenticacion.dto.usuario.UsuarioCreateRequest;
 import ar.edu.utn.frba.ddsi.frontend.backend.autenticacion.dto.usuario.UsuarioCreateResponse;
-import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
+import ar.edu.utn.frba.ddsi.frontend.common.services.internal.WebApiCallerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;

@@ -1,8 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.incentivos.services;
 
 import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
-import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.donacion.DonacionResponse;
-import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
+import ar.edu.utn.frba.ddsi.frontend.common.services.internal.WebApiCallerService;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.donante.DonanteResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.donante.ImagenDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.donante.InsigniaResponse;

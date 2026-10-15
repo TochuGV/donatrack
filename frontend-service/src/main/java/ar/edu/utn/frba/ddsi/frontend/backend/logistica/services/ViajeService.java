@@ -1,12 +1,11 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.logistica.services;
 
 import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
-import ar.edu.utn.frba.ddsi.frontend.backend.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.frontend.backend.logistica.dto.viaje.ViajeResponse;
-import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
-import java.util.Collections;
+import ar.edu.utn.frba.ddsi.frontend.common.services.internal.WebApiCallerService;
+
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;

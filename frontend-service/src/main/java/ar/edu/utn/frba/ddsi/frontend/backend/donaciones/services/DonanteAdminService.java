@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.donaciones.services;
 
-import ar.edu.utn.frba.ddsi.frontend.admin.dto.DonanteBusquedaDTO;
-import ar.edu.utn.frba.ddsi.frontend.admin.dto.PageDonantesResponse;
-import ar.edu.utn.frba.ddsi.frontend.admin.mappers.DonacionRegistroViewMapper;
+import ar.edu.utn.frba.ddsi.frontend.users.admin.dto.DonanteBusquedaDTO;
+import ar.edu.utn.frba.ddsi.frontend.users.admin.dto.PageDonantesResponse;
+import ar.edu.utn.frba.ddsi.frontend.users.admin.mappers.DonacionRegistroViewMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

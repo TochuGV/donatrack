@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.incentivos.services;
 
-import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
+import ar.edu.utn.frba.ddsi.frontend.common.services.internal.WebApiCallerService;
 import ar.edu.utn.frba.ddsi.frontend.backend.incentivos.dto.donacion.NovedadDonacionesDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;

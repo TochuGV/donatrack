@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.backend.notificaciones.services;
 
-import ar.edu.utn.frba.ddsi.frontend.common.WebApiCallerService;
+import ar.edu.utn.frba.ddsi.frontend.common.services.internal.WebApiCallerService;
 import ar.edu.utn.frba.ddsi.frontend.backend.notificaciones.dto.NotificacionResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
