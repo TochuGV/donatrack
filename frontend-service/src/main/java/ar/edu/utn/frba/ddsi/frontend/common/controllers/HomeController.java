@@ -55,7 +55,7 @@ public class HomeController {
 
   @GetMapping("/mantenimiento")
   public String mostrarPantallaMantenimiento() {
-    return "mantenimiento/index";
+    return "mantenimiento";
   }
 
   @GetMapping("/401")
