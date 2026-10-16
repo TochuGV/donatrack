@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DonaTrack - Sumar mi Entidad Beneficiaria</title>
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/registro-entidad-beneficiaria.css}">
+</head>
+<body class="theme-dark">
+
+  <div th:replace="~{layout/fragments/nav-publico :: nav-content('registro-entidad')}"></div>
+
+  <main>
+    <div class="grid-container">
+
+      <!-- Notificaciones Toast -->
+      <aside class="toast-container" aria-live="polite" th:if="${mensajeExito != null or mensajeError != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
+
+        <!-- Notificación de Éxito -->
+        <th:block th:if="${mensajeExito != null}">
+          <div th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
+        </th:block>
+
+        <!-- Notificación de Error de Validación en Toast -->
+        <div th:replace="~{components/alerts :: validationSummary(${erroresValidacion})}"></div>
+
+        <!-- Notificación de Error de Backend -->
+        <th:block th:if="${(erroresValidacion == null or erroresValidacion.isEmpty()) and mensajeError != null}">
+          <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error en el Registro')}"></div>
+        </th:block>
+      </aside>
+
+      <!-- Encabezado de la Página -->
+      <div class="dashboard-header dashboard-header--row col-span-4 md-col-span-8 lg-col-span-12">
+        <div>
+          <h1>Sumar mi Entidad Beneficiaria</h1>
+          <p>Registrá tu comedor, merendero u organización comunitaria para recibir donaciones en DonaTrack.</p>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- Confirmación de Registro  -->
+      <section class="form-workspace col-span-4 md-col-span-8 lg-col-span-12 form-workspace--padded" th:if="${resultado != null}">
+        <div class="success-header">
+          <div class="success-icon-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <h2>¡Entidad Registrada con Éxito!</h2>
+          <p class="form-hint">
+            La organización <strong th:text="${resultado.entidad.razonSocial}">Mi Comedor</strong> ya forma parte de la red de entidades beneficiarias.
+          </p>
+        </div>
+
+        <div class="credential-box">
+          <div class="credential-row">
+            <span class="credential-label">Usuario institucional:</span>
+            <span class="credential-value" th:text="${resultado.username}">comedor_sol</span>
+          </div>
+          <div class="credential-row">
+            <span class="credential-label">Contraseña provisoria:</span>
+            <div class="credential-value-wrapper">
+              <span class="credential-value credential-highlight" th:text="${resultado.contraseniaProvisoria}">Abc#1234</span>
+              <button type="button" class="btn btn-outline btn-copy" id="btn-copy-password" th:data-clipboard-text="${resultado.contraseniaProvisoria}" aria-label="Copiar contraseña al portapapeles">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Copiar</span>
+              </button>
+            </div>
+          </div>
+          <div class="credential-row">
+            <span class="credential-label">Notificación enviada a:</span>
+            <span class="credential-value text-secondary" th:text="${resultado.medioContactoTipo + ': ' + resultado.medioContactoValor}">CORREO: contacto@comedor.org</span>
+          </div>
+        </div>
+
+        <div th:replace="~{components/forms :: infoBanner('Se ha enviado una copia de respaldo con las credenciales de acceso al medio de contacto registrado. Ya podés ingresar a tu panel institucional para publicar necesidades y recibir donaciones.')}"></div>
+
+        <div class="form-card-footer" style="margin-top: var(--space-5);">
+          <a th:href="@{/login}" class="btn btn-primary btn-glow">
+            Iniciar Sesión en DonaTrack
+          </a>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- Formulario  -->
+      <section class="form-workspace col-span-4 md-col-span-8 lg-col-span-12 form-workspace--padded" th:if="${resultado == null}">
+        <form id="form-entidad-beneficiaria" th:action="@{/registrarse/entidad-beneficiaria}" th:object="${form}" method="post" novalidate>
+
+          <!-- SECCIÓN 1: Datos de la Organización -->
+          <div class="form-section">
+            <div th:replace="~{components/forms :: sectionHeader(1, 'Datos de la Organización <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Identificación de la entidad beneficiaria o comedor.')}"></div>
+
+            <div class="form-row">
+              <div class="form-group flex-2">
+                <label for="razonSocial">Razón Social o Nombre del Comedor <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="razonSocial" th:field="*{razonSocial}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: Comedor Los Bajitos" required aria-required="true">
+                <span class="invalid-feedback" th:if="${#fields.hasErrors('razonSocial')}" th:errors="*{razonSocial}" role="alert"></span>
+              </div>
+
+              <div class="form-group flex-1">
+                <label for="telefono">Teléfono Institucional <span class="required" aria-hidden="true">*</span></label>
+                <input type="tel" id="telefono" th:field="*{telefono}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: 011 4567-8900" required aria-required="true">
+                <span class="invalid-feedback" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}" role="alert"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ubicación de Entrega -->
+          <div class="form-section">
+            <div th:replace="~{components/forms :: sectionHeader(2, 'Ubicación de Entrega <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Indique la dirección física donde se recibirán las donaciones para el cálculo logístico.')}"></div>
+
+            <div class="form-row">
+              <div class="form-group flex-3">
+                <label for="calle">Calle <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="calle" th:field="*{calle}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: Av. Medrano" autocomplete="street-address" required aria-required="true">
+                <span class="invalid-feedback" th:if="${#fields.hasErrors('calle')}" th:errors="*{calle}" role="alert"></span>
+              </div>
+              <div class="form-group flex-1">
+                <label for="altura">Altura <span class="required" aria-hidden="true">*</span></label>
+                <input type="number" id="altura" th:field="*{altura}" th:errorclass="is-invalid" class="form-input" placeholder="951" min="1" required aria-required="true">
+                <span class="invalid-feedback" th:if="${#fields.hasErrors('altura')}" th:errors="*{altura}" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="ciudad">Ciudad / Localidad <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="ciudad" th:field="*{ciudad}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: Almagro / CABA" autocomplete="address-level2" required aria-required="true">
+                <span class="invalid-feedback" th:if="${#fields.hasErrors('ciudad')}" th:errors="*{ciudad}" role="alert"></span>
+              </div>
+              <div class="form-group flex-1">
+                <label for="provincia">Provincia <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="provincia" th:field="*{provincia}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: Buenos Aires" autocomplete="address-level1" required aria-required="true">
+                <span class="invalid-feedback" th:if="${#fields.hasErrors('provincia')}" th:errors="*{provincia}" role="alert"></span>
+              </div>
+              <div class="form-group flex-1">
+                <label for="pais">País <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="pais" th:field="*{pais}" th:errorclass="is-invalid" class="form-input" placeholder="Argentina" autocomplete="country-name" required aria-required="true">
+                <span class="invalid-feedback" th:if="${#fields.hasErrors('pais')}" th:errors="*{pais}" role="alert"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Representante -->
+          <div class="form-section">
+            <div th:replace="~{components/forms :: sectionHeader(3, 'Representante Institucional <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Referente principal de contacto para coordinar la entrega y recepción de bienes.')}"></div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="representanteNombre">Nombre del Referente <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="representanteNombre" th:field="*{representanteNombre}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: Juan" autocomplete="given-name" required aria-required="true">
+                <span class="invalid-feedback" th:if="${#fields.hasErrors('representanteNombre')}" th:errors="*{representanteNombre}" role="alert"></span>
+              </div>
+              <div class="form-group flex-1">
+                <label for="representanteApellido">Apellido del Referente <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="representanteApellido" th:field="*{representanteApellido}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: Pérez" autocomplete="family-name" required aria-required="true">
+                <span class="invalid-feedback" th:if="${#fields.hasErrors('representanteApellido')}" th:errors="*{representanteApellido}" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="medio-contacto-valor">Medio de Contacto del Referente <span class="required" aria-hidden="true">*</span></label>
+                <div class="input-composite-group">
+                  <select id="medio-contacto-tipo" th:field="*{medioContactoTipo}" th:errorclass="is-invalid" class="filter-select" aria-label="Tipo de medio de contacto" required>
+                    <option value="CORREO">Correo Electrónico</option>
+                    <option value="WHATSAPP">WhatsApp</option>
+                    <option value="SMS">Teléfono / SMS</option>
+                  </select>
+                  <input type="text" id="medio-contacto-valor" th:field="*{medioContactoValor}" th:errorclass="is-invalid" class="form-input" placeholder="contacto@comedor.org o 11 4455-6677" required aria-required="true">
+                </div>
+                <span class="invalid-feedback" th:if="${#fields.hasErrors('medioContactoTipo')}" th:errors="*{medioContactoTipo}" role="alert"></span>
+                <span class="invalid-feedback" th:if="${#fields.hasErrors('medioContactoValor')}" th:errors="*{medioContactoValor}" role="alert"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Acceso -->
+          <div class="form-section">
+            <div th:replace="~{components/forms :: sectionHeader(4, 'Acceso Institucional <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Defina el nombre de usuario institucional para gestionar necesidades y pedidos.')}"></div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="nombre-usuario">Nombre de Usuario Institucional <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="nombre-usuario" th:field="*{nombreUsuario}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: 01145678900 o comedor_sol" autocomplete="username" required aria-required="true">
+                <span class="invalid-feedback" th:if="${#fields.hasErrors('nombreUsuario')}" th:errors="*{nombreUsuario}" role="alert"></span>
+              </div>
+            </div>
+
+            <label class="checkbox-inline" style="margin-top: var(--space-2); margin-bottom: var(--space-3);">
+              <input type="checkbox" id="sync-telefono-username">
+              <span>Usar el teléfono institucional como nombre de usuario</span>
+            </label>
+
+            <div th:replace="~{components/forms :: infoBanner('El sistema generará una contraseña provisoria segura que se mostrará al finalizar el registro y se despachará al medio de contacto.')}"></div>
+          </div>
+
+          <!-- Términos y Condiciones -->
+          <div class="form-group">
+            <label class="checkbox-inline checkbox-inline--terms">
+              <input type="checkbox" th:field="*{aceptoTerminos}" th:errorclass="is-invalid" required aria-required="true">
+              <span>Acepto los términos y condiciones de participación y tratamiento de datos para la trazabilidad y recepción de donaciones (Ley 25.326). <span class="required" aria-hidden="true">*</span></span>
+            </label>
+            <span class="invalid-feedback" th:if="${#fields.hasErrors('aceptoTerminos')}" th:errors="*{aceptoTerminos}" role="alert"></span>
+          </div>
+
+          <!-- Botones de Acción -->
+          <div class="form-card-footer">
+            <a th:href="@{/static}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" id="btn-submit-registro" class="btn btn-primary btn-glow">
+              <span class="btn-text">Registrar Entidad</span>
+              <span class="btn-spinner is-hidden" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" class="spin-icon">
+                  <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+                  <path d="M12 2a10 10 0 0 1 10 10"></path>
+                </svg>
+              </span>
+            </button>
+          </div>
+
+        </form>
+      </section>
+
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/fragments/footer :: footer}"></footer>
+
+  <script th:src="@{/js/registro-entidad-beneficiaria.js}"></script>
+</body>
+</html>

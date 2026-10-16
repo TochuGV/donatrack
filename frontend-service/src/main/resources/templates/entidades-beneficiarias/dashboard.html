@@ -26,7 +26,7 @@
 </head>
 <body class="theme-dark">
 <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
-<div th:replace="~{layout/nav-entidad-beneficiaria :: header}"></div>
+<div th:replace="~{layout/fragments/nav-entidad-beneficiaria :: header}"></div>
 
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
@@ -269,7 +269,7 @@
   </div>
 </div>
 
-<div th:replace="~{layout/footer :: footer}"></div>
+<div th:replace="~{layout/fragments/footer :: footer}"></div>
 
 <script>
   // Script intacto, maneja la carga de la foto y el confirm de entrega.

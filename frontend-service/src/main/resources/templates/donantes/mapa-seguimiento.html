@@ -15,7 +15,7 @@
   <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
 </head>
 <body class="theme-dark">
-<div th:replace="~{layout/nav-donante :: nav-content}"></div>
+<div th:replace="~{layout/fragments/nav-donante :: nav-content}"></div>
 <main id="contenido-principal">
   <div class="grid-container">
     <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
@@ -112,7 +112,7 @@
   </div>
 </main>
 
-<div th:replace="~{layout/footer :: footer}"></div>
+<div th:replace="~{layout/fragments/footer :: footer}"></div>
 <script th:src="@{/js/ui-core.js}" defer></script>
 <script th:src="@{/js/mapa-viajes.js}" defer></script>
 </body>

@@ -13,7 +13,7 @@
 </head>
 <body class="theme-dark">
 
-  <header th:replace="~{layout/header :: navbar}"></header>
+  <header th:replace="~{layout/fragments/header :: navbar}"></header>
 
   <main>
     <div class="grid-container">
@@ -171,7 +171,7 @@
     </div>
   </main>
 
-  <footer th:replace="~{layout/footer :: footer}"></footer>
+  <footer th:replace="~{layout/fragments/footer :: footer}"></footer>
 
   <!-- Datos de subcategorías -->
   <script id="subcategorias-data" type="application/json" th:text="${subcategoriasJson}">[]</script>

@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.ddsi.frontend.providers;
 
-import ar.edu.utn.frba.ddsi.frontend.backend.autenticacion.dto.auth.AuthResponse;
-import ar.edu.utn.frba.ddsi.frontend.backend.autenticacion.dto.auth.LoginRequest;
-import ar.edu.utn.frba.ddsi.frontend.backend.autenticacion.dto.usuario.PermisoDTO;
-import ar.edu.utn.frba.ddsi.frontend.backend.autenticacion.dto.usuario.RolDTO;
-import ar.edu.utn.frba.ddsi.frontend.backend.autenticacion.services.AuthService;
+import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.auth.AuthResponse;
+import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.auth.LoginRequest;
+import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.usuario.PermisoDTO;
+import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.usuario.RolDTO;
+import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.services.AuthService;
 import ar.edu.utn.frba.ddsi.frontend.utils.JwtClaimsReaderUtil;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;

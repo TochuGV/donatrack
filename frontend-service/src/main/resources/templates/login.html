@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DonaTrack - Iniciar Sesión</title>
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/login.css}">
+</head>
+<body class="theme-dark">
+  <div class="login-shell">
+    <!-- Navbar público adaptado con fragmento -->
+    <div th:replace="~{layout/fragments/nav-publico :: nav-content('login')}"></div>
+    <main class="login-body">
+      <!-- Panel visual con imagen institucional y resumen de transparencia -->
+      <section class="login-visual" role="img" aria-label="Voluntariado de UTN Solidaria entregando donaciones a comedores">
+        <div class="login-visual-card">
+           <span class="login-visual-badge">
+             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+             Trazabilidad Garantizada
+           </span>
+          <h2>Cada recurso cuenta, cada entrega es visible</h2>
+          <p>Conectamos personas donantes, transporte voluntario y entidades comunitarias bajo un estándar de transparencia abierta.</p>
+        </div>
+      </section>
+
+
+      <!-- Panel del formulario de inicio de sesión -->
+      <section class="login-form-side">
+        <div class="login-card">
+          <h1>Iniciar Sesión</h1>
+          <p class="login-subtitle">Accedé al portal de gestión y seguimiento institucional</p>
+
+
+          <!-- Alertas de servidor (Error / Éxito) -->
+          <div th:if="${mensajeError}" id="login-server-error" class="alert alert-danger" role="alert" aria-live="polite">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <span th:text="${mensajeError}">Error al iniciar sesión</span>
+          </div>
+
+
+          <div th:if="${mensajeExito}" class="alert alert-success" role="status" aria-live="polite">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <span th:text="${mensajeExito}">Sesión cerrada con éxito</span>
+          </div>
+
+
+          <!-- Alerta dinámica de validación en cliente -->
+          <div id="login-client-error" class="alert alert-danger is-hidden" role="alert" aria-live="assertive" tabindex="-1">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <span id="login-client-error-text"></span>
+          </div>
+
+
+          <!-- Formulario de Login -->
+          <form th:action="@{/login}" method="post" id="login-form" novalidate>
+            <!-- Campo: Nombre de usuario -->
+            <div class="form-group">
+              <label for="login-username">Usuario</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <input type="text"
+                       id="login-username"
+                       name="username"
+                       placeholder="Ingresá tu usuario"
+                       autocomplete="username"
+                       required
+                       aria-required="true"
+                       aria-describedby="username-error">
+              </div>
+              <span class="field-error-msg is-hidden" id="username-error" role="alert"></span>
+            </div>
+
+
+            <!-- Campo: Contraseña -->
+            <div class="form-group">
+              <div class="form-label-row">
+                <label for="login-password">Contraseña</label>
+                <a th:href="@{/recuperar-clave}" class="link-forgot">¿Olvidaste tu contraseña?</a>
+              </div>
+              <div class="input-wrapper">
+                <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <input type="password"
+                       id="login-password"
+                       name="password"
+                       placeholder="••••••••••••"
+                       autocomplete="current-password"
+                       required
+                       aria-required="true"
+                       aria-describedby="password-error">
+                <!-- Botón accesible para desenmascarar contraseña -->
+                <button type="button"
+                        id="toggle-password"
+                        class="btn-toggle-password"
+                        aria-label="Mostrar contraseña"
+                        aria-pressed="false"
+                        tabindex="0">
+                  <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="icon-eye-off is-hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                </button>
+              </div>
+              <span class="field-error-msg is-hidden" id="password-error" role="alert"></span>
+            </div>
+
+
+            <!-- Checkbox 'Recordarme' -->
+            <label class="checkbox-row" for="recordarme">
+              <input type="checkbox" id="recordarme" name="recordarme">
+              <span>Recordar mi sesión en este dispositivo</span>
+            </label>
+
+
+            <!-- Botón de Envío -->
+            <button type="submit" id="btn-submit-login" class="btn btn-login btn-glow btn-block">
+              <span class="btn-text">Ingresar a la plataforma</span>
+              <span class="btn-spinner is-hidden" aria-hidden="true"></span>
+              <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </form>
+
+
+          <!-- Pie del Card -->
+          <div class="login-card-footer">
+            <span>¿Nuevo donante o voluntario? <a th:href="@{/landing#impacto}" class="link-action">Conocé la iniciativa</a></span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+
+    <!-- Footer común adaptado con fragmento -->
+    <div th:replace="~{layout/fragments/footer :: footer}"></div>
+  </div>
+
+
+  <!-- Script específico para lógica y accesibilidad del Login -->
+  <script th:src="@{/js/login.js}" defer></script>
+</body>
+</html>

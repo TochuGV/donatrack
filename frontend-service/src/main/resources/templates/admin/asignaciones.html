@@ -24,7 +24,7 @@
 <body class="theme-dark">
 
   <!-- Header / Navbar institucional con Thymeleaf -->
-  <header th:replace="~{layout/header :: navbar}"></header>
+  <header th:replace="~{layout/fragments/header :: navbar}"></header>
 
   <main>
     <div class="grid-container">
@@ -378,7 +378,7 @@
   </div>
 
   <!-- Footer -->
-  <footer th:replace="~{layout/footer :: footer}"></footer>
+  <footer th:replace="~{layout/fragments/footer :: footer}"></footer>
 
   <!-- Candidatos del algoritmo -->
   <div id="almacen-candidatos-algoritmo" style="display: none;" aria-hidden="true">
