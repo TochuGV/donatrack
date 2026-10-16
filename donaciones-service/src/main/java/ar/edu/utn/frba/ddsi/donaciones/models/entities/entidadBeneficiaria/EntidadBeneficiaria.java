@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -24,11 +25,17 @@ public class EntidadBeneficiaria {
   @Column(name = "razonSocial", columnDefinition = "VARCHAR(50)", nullable = false)
   private String razonSocial;
 
+  @Column(name = "descripcion", columnDefinition = "TEXT", nullable = false)
+  private String descripcion;
+
   @Embedded
   private Direccion direccion;
 
   @Column(name = "telefono", columnDefinition = "VARCHAR(20)", nullable = false)
   private String telefono;
+
+  @Embedded
+  private Foto foto;
 
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
@@ -40,7 +47,7 @@ public class EntidadBeneficiaria {
   @Column(name = "usuarioId", unique = true)
   private Long usuarioId;
 
-  public EntidadBeneficiaria(String razonSocial, Direccion direccion, String telefono, List<Representante> representantes) {
+  public EntidadBeneficiaria(String razonSocial, String descripcion,Direccion direccion, String telefono, Foto foto,List<Representante> representantes) {
     if (razonSocial == null || razonSocial.isBlank()) {
       throw new IllegalArgumentException("La razón social es obligatoria.");
     }
@@ -52,8 +59,10 @@ public class EntidadBeneficiaria {
     }
 
     this.razonSocial = razonSocial;
+    this.descripcion = descripcion;
     this.direccion = direccion;
     this.telefono = telefono;
+    this.foto = foto;
     representantes.forEach(this::agregarRepresentante);
 
     // En este constructor, se valida que al menos se ingrese un representante en el momento de la creación de una entidad beneficiaria.

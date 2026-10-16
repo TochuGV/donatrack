@@ -11,6 +11,7 @@ import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiariaMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
@@ -91,8 +92,10 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     }
 
     entidad.setRazonSocial(request.razonSocial());
+    entidad.setDescripcion(request.descripcion());
     entidad.setDireccion(this.mapper.toEntity(request.direccion(), ubicacionDTO));
     entidad.cambiarTelefono(request.telefono());
+    entidad.setFoto(new Foto(request.foto().url(), request.foto().descripcion()));
     this.actualizarRepresentantes(entidad, request.representantes());
     entidadBeneficiariaRepository.save(entidad);
     return this.mapper.toResponse(entidad);

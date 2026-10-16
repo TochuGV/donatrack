@@ -79,7 +79,7 @@ public class DonacionMapper {
   public FotoDTO toDTO(Foto foto) { // No se puede renombrar a 'toResponse'.
     return  foto != null ? new FotoDTO(
       foto.getUrlFoto(),
-      foto.getDescripcion()
+      foto.getDescripcionFoto()
     ) : null;
   }
 

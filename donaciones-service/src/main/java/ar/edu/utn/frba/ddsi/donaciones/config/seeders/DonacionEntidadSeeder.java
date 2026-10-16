@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.config.seeders;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.EstadoDeUso;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
@@ -150,11 +151,13 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     MedioContacto medioRep = new MedioContacto(null, "walterhugoelperro@gmail.com", TipoMedioContacto.CORREO, true);
 
     Representante representante = new Representante(null,"Ivan", "Ales", medioRep);
-
+    Foto foto = new Foto("fotoInventada", "descripcionInventada");
     return new EntidadBeneficiaria(
         "Comedor Los Piletones",
+        "Descripcion de Comedor Los Piletones",
         direccion,
         "1144556677",
+        foto,
         List.of(representante)
     );
   }
