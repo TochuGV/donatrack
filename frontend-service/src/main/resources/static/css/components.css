@@ -104,6 +104,13 @@
     background-position: center;
 }
 
+.card-image__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
 .card-image--escuela {
     background-image: linear-gradient(to bottom, transparent 40%, var(--bg-surface)),
         url('../images/cards/escuela.jpeg');
@@ -144,6 +151,15 @@
     color: var(--text-secondary);
     font-size: 0.9rem;
     margin-bottom: var(--space-4);
+}
+
+.card-content .card-meta {
+    margin-bottom: var(--space-2);
+}
+
+.card-content .card-meta--small {
+    margin-bottom: 0;
+    font-size: 0.82rem;
 }
 
 .card-footer {

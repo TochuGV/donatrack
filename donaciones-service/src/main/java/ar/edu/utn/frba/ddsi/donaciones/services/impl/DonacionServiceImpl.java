@@ -19,25 +19,23 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaReposi
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.StockDonacionesProvider;
 
-import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.*;
-
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionEstadoCambiadoEvent;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -202,7 +200,7 @@ public class DonacionServiceImpl implements DonacionService {
     long entidadesAliadas = this.entidadBeneficiariaRepository.count();
     var donacionesDestacadas = this.donacionRepository.findTopDonacionesImpacto(
       haceTreintaDias,
-      org.springframework.data.domain.PageRequest.of(0, 3)
+      PageRequest.of(0, 3)
     );
 
     return new MetricasLandingResponse(

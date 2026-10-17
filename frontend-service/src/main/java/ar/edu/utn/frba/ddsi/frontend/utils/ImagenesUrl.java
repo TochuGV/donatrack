@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.utils;
 
-public class ImagenesUrl {
+public final class ImagenesUrl {
   private static final String PREFIJO_UPLOADS = "/uploads/";
 
   private ImagenesUrl() {}

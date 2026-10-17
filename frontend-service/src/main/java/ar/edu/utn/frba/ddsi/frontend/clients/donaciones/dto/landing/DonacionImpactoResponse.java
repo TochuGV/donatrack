@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.landing;
 
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.enums.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.frontend.utils.ImagenesUrl;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -9,9 +8,7 @@ public record DonacionImpactoResponse(
         Long id,
         String categoria,
         String subcategoria,
-        String descripcion,
         Integer cantidad,
-        UnidadDeMedida unidadDeMedida,
         String urlFoto,
         String entidadBeneficiaria,
         LocalDateTime fechaRegistro
@@ -23,18 +20,15 @@ public record DonacionImpactoResponse(
     urlFoto = ImagenesUrl.normalizar(urlFoto);
   }
 
-  public String getUnidadFormateada() {
-    return unidadDeMedida == null ? "" : unidadDeMedida.getEtiqueta();
-  }
-
   public String getFechaFormateada() {
     return fechaRegistro == null ? "-" : fechaRegistro.format(FECHA_FORMATTER);
   }
 
   public String getResumenImpacto() {
-    String base = cantidad + " " + getUnidadFormateada() + " de " + subcategoria;
+    int cant = cantidad == null ? 0 : cantidad;
+    String base = "Donación de " + cant + " " + subcategoria.toLowerCase();
     return entidadBeneficiaria == null
-            ? base + " entregados"
-            : base + " entregados a " + entidadBeneficiaria;
+            ? base + " entregada"
+            : base + " entregada a " + entidadBeneficiaria;
   }
 }
