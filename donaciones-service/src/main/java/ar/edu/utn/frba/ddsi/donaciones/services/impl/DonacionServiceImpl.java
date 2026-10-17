@@ -136,10 +136,7 @@ public class DonacionServiceImpl implements DonacionService {
       donacionModificada = this.actualizarEstadoDonacion(id, request.nuevoEstado(), request.motivo());
       if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA)
         this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(Collections.singletonList(donacionModificada.getId())));
-      this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(
-          id,
-          donacionModificada.estadoActual().getEstadoDonacion()
-      ));
+
     } else {
       donacionModificada = this.buscarPorId(id);
       if (donacionModificada.estadoActual().getEstadoDonacion() != EstadoDonacion.ENTREGADA)
@@ -147,7 +144,9 @@ public class DonacionServiceImpl implements DonacionService {
       Foto fotoConfirmada = new Foto(request.urlFoto(), donacionModificada.generarDescripcion());
       donacionModificada.setFoto(fotoConfirmada);
       donacionRepository.save(donacionModificada);
+
     }
+    this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(id, donacionModificada.estadoActual().getEstadoDonacion()));
     return this.mapper.toResponse(donacionModificada);
   }
 
@@ -192,18 +191,25 @@ public class DonacionServiceImpl implements DonacionService {
   }
 
   @Override
+  @Transactional(readOnly = true)
   @Cacheable(value = "metricasLanding")
   public MetricasLandingResponse obtenerMetricasLanding() {
     LocalDateTime unAnioAtras = LocalDateTime.now().minusYears(1);
+    LocalDateTime haceTreintaDias = LocalDate.now().minusDays(30).atStartOfDay();
     long donacionesUltimoAnio = this.donacionRepository.count(creadaDesde(unAnioAtras));
     long donantesHumanos = this.personaHumanaRepository.count();
     long donantesJuridicos = this.personaJuridicaRepository.count();
     long entidadesAliadas = this.entidadBeneficiariaRepository.count();
+    var donacionesDestacadas = this.donacionRepository.findTopDonacionesImpacto(
+      haceTreintaDias,
+      org.springframework.data.domain.PageRequest.of(0, 3)
+    );
 
     return new MetricasLandingResponse(
       donacionesUltimoAnio,
       donantesHumanos + donantesJuridicos,
-      entidadesAliadas
+      entidadesAliadas,
+      donacionesDestacadas
     );
   }
 

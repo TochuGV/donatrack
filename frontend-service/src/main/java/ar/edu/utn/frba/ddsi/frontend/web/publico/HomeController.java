@@ -1,13 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontend.web.publico;
 
-import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.landing.MetricasLandingResponse;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.DonacionService;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.EntidadBeneficiariaService;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.NecesidadService;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaHumanaService;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaJuridicaService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -23,28 +17,22 @@ import org.slf4j.LoggerFactory;
 public class HomeController {
   private static final Logger LOGGER = LoggerFactory.getLogger(HomeController.class);
 
-  private final NecesidadService necesidadService;
   private final DonacionService donacionService;
-  private final PersonaHumanaService personaHumanaService;
-  private final PersonaJuridicaService personaJuridicaService;
-  private final EntidadBeneficiariaService entidadBeneficiariaService;
 
   @GetMapping({"/", "/landing", "/views/landing.html"})
   public String home(Model model) {
-    PageResponse<NecesidadResponse> necesidades = null;
     MetricasLandingResponse metricas = null;
 
     try {
-      necesidades = this.necesidadService.findAll(0, 9);
       metricas = this.donacionService.obtenerMetricasLanding();
     } catch (Exception ex) {
       LOGGER.warn("No se pudieron cargar todos los datos de la landing: {}", ex.getMessage());
     }
-    model.addAttribute("necesidades", necesidades != null && necesidades.content() != null ? necesidades.content() : List.of());
+    model.addAttribute("donacionesDestacadas", metricas != null && metricas.donacionesDestacadas() != null ? metricas.donacionesDestacadas() : List.of());
     model.addAttribute("donacionesUltimoAnio", metricas != null ? metricas.donacionesUltimoAnio() : null);
     model.addAttribute("donantesRegistrados", metricas != null ? metricas.donantesRegistrados() : null);
     model.addAttribute("entidadesAliadas", metricas != null ? metricas.entidadesAliadas() : null);
-    model.addAttribute("datosIncompletos", necesidades == null || metricas == null);
+    model.addAttribute("datosIncompletos", metricas == null);
     return "landing";
   }
 

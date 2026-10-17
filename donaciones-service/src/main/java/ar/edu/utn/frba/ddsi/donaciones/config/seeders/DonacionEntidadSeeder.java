@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.config.seeders;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.EstadoDeUso;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
@@ -9,6 +10,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Ubicacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.Documento;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.TipoDocumento;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.LoteDeDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.Segmentador;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
@@ -66,18 +68,12 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     // Evitar duplicados si ya hay datos
     //if (entidadRepository.count() > 0) return;
 
-    // CARGA DE SUBCATEGORÍAS
-    /*Subcategoria subFideos = findSubcategoria("Fideos secos");
-    Subcategoria subArroz = findSubcategoria("Arroz");
-    Subcategoria subFrazadas = findSubcategoria("Frazadas");
-    Subcategoria subCamperas = findSubcategoria("Camperas");
-    Subcategoria subLeche = findSubcategoria("Leche");
-    Subcategoria subSilla = findSubcategoria("Silla");*/
-
     Subcategoria subLeche = subcategoriaRepository.findById(2L)
         .orElseThrow(() -> new RuntimeException("No se encontró la subcategoría Leche larga vida"));
+    Subcategoria subCamperas = subcategoriaRepository.findById(35L)
+        .orElseThrow(() -> new RuntimeException("No se encontró la subcategoría Camperas"));
     Subcategoria subSilla = subcategoriaRepository.findById(45L)
-        .orElseThrow(() -> new RuntimeException("No se encontró la subcategoría Silla"));
+        .orElseThrow(() -> new RuntimeException("No se encontró la subcategoría Sillas"));
 
     EntidadBeneficiaria comedor = crearEntidadBeneficiaria();
     entidadRepository.save(comedor);
@@ -85,11 +81,20 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     Necesidad necesidad = new Necesidad(
         subLeche,
         "Necesitamos leche para el desayuno de 50 chicos",
-        null, // Periodo (asumimos null por ahora)
+        null, // Extraordinaria (periodo null)
         100,  // Cantidad objetivo
         comedor
     );
     necesidadRepository.save(necesidad);
+
+    Necesidad necesidadCamperas = new Necesidad(
+        subCamperas,
+        "Abrigo de invierno urgente para las familias del comedor",
+        null, // Extraordinaria (periodo null)
+        60,
+        comedor
+    );
+    necesidadRepository.save(necesidadCamperas);
 
     Necesidad necesidadSilla = new Necesidad(
         subSilla,
@@ -103,7 +108,7 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     PersonaHumana donante = personaRepository.saveAndFlush(crearPersonaHumana());
     personaRepository.save(donante);
 
-
+    // Lote 1: En depósito (sin entregar)
     Bien bienLeche = new Bien(
         subLeche,
         "Leche entera La Serenisima",
@@ -114,7 +119,6 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
         new Medida(1.0, Unidad.KILOGRAMOS) // Peso
     );
     ItemBien itemLeche = new ItemBien(bienLeche, 1);
-
 
     Bien bienSilla = new Bien(
         subSilla,
@@ -135,10 +139,80 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     loteRepository.save(lote);
 
     List<DonacionSegmentada> donacionesSegmentadas = segmentador.segmentarCarga(lote);
-
     donacionSegmentadaRepository.saveAll(donacionesSegmentadas);
 
-    System.out.println("Seeder ejecutado: Entidad, Necesidad, Donante y Lote segmentado creados con éxito.");
+    // Lote 2: 3 donaciones ya ENTREGADAS de un mismo lote (2 con foto y 1 sin foto)
+    // 1) Con foto cargada en el bien (depósito)
+    Bien bienLecheEntregada = new Bien(
+        subLeche,
+        "Packs de leche larga vida entera",
+        LocalDate.now().plusMonths(5),
+        null,
+        new Foto("/images/cards/comedor.jpeg", "Pallets de leche larga vida en depósito"),
+        new Medida(10.0, Unidad.CENTIMETROS), new Medida(10.0, Unidad.CENTIMETROS), new Medida(20.0, Unidad.CENTIMETROS),
+        new Medida(1.0, Unidad.KILOGRAMOS)
+    );
+    ItemBien itemLecheEntregada = new ItemBien(bienLecheEntregada, 100);
+
+    // 2) Sin foto en el bien, pero recibirá foto de entrega confirmada en DonacionSegmentada
+    Bien bienCamperasEntregadas = new Bien(
+        subCamperas,
+        "Camperas térmicas de abrigo",
+        null,
+        EstadoDeUso.NUEVO,
+        null,
+        new Medida(40.0, Unidad.CENTIMETROS), new Medida(30.0, Unidad.CENTIMETROS), new Medida(15.0, Unidad.CENTIMETROS),
+        new Medida(1.0, Unidad.KILOGRAMOS)
+    );
+    ItemBien itemCamperasEntregadas = new ItemBien(bienCamperasEntregadas, 60);
+
+    // 3) Sin foto ni en el bien ni en la entrega
+    Bien bienSillasEntregadas = new Bien(
+        subSilla,
+        "Sillas reforzadas para comedor",
+        null,
+        EstadoDeUso.NUEVO,
+        null,
+        new Medida(45.0, Unidad.CENTIMETROS), new Medida(45.0, Unidad.CENTIMETROS), new Medida(80.0, Unidad.CENTIMETROS),
+        new Medida(3.0, Unidad.KILOGRAMOS)
+    );
+    ItemBien itemSillasEntregadas = new ItemBien(bienSillasEntregadas, 10);
+
+    LoteDeDonacion loteEntregado = new LoteDeDonacion(
+        donante,
+        "Refuerzo alimentario, equipamiento y campaña de invierno para el comedor",
+        List.of(itemLecheEntregada, itemCamperasEntregadas, itemSillasEntregadas)
+    );
+    loteRepository.save(loteEntregado);
+
+    List<DonacionSegmentada> donacionesEntregadas = segmentador.segmentarCarga(loteEntregado);
+    for (DonacionSegmentada donacion : donacionesEntregadas) {
+      Long subId = donacion.getSubCategoria().getId();
+      if (subId.equals(subLeche.getId())) {
+        donacion.asignarA(necesidad);
+        necesidad.registrarProgreso(donacion.obtenerCantidadTotal());
+      } else if (subId.equals(subCamperas.getId())) {
+        donacion.asignarA(necesidadCamperas);
+        necesidadCamperas.registrarProgreso(donacion.obtenerCantidadTotal());
+      } else if (subId.equals(subSilla.getId())) {
+        donacion.asignarA(necesidadSilla);
+        necesidadSilla.registrarProgreso(donacion.obtenerCantidadTotal());
+      }
+
+      donacion.cambiarEstado(EstadoDonacion.LISTA_PARA_ENTREGAR, "Preparada para despacho");
+      donacion.cambiarEstado(EstadoDonacion.EN_TRASLADO, "En viaje hacia la entidad beneficiaria");
+      donacion.cambiarEstado(EstadoDonacion.ENTREGADA, "Recepción confirmada por la entidad beneficiaria");
+
+      // A la donación de camperas le adjuntamos foto de recepción confirmada
+      if (subId.equals(subCamperas.getId())) {
+        donacion.setFoto(new Foto("/images/cards/abrigos.jpeg", "Entrega de camperas confirmada en el comedor"));
+      }
+    }
+
+    necesidadRepository.saveAll(List.of(necesidad, necesidadCamperas, necesidadSilla));
+    donacionSegmentadaRepository.saveAll(donacionesEntregadas);
+
+    System.out.println("Seeder ejecutado: Entidad, Necesidades, Donante y Lotes (incluyendo 3 donaciones entregadas: 2 con foto y 1 sin foto) creados con éxito.");
   }
 
 
