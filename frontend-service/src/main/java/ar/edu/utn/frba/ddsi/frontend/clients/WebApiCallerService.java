@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.frontend.clients;
 
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.auth.AuthResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.auth.RefreshRequest;
-import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;

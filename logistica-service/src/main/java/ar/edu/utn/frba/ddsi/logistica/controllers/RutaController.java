@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.controllers;
 
-import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RequestIdRutaResponse;

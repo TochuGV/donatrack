@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.web.publico;
 
-import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.landing.MetricasLandingResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.DonacionService;

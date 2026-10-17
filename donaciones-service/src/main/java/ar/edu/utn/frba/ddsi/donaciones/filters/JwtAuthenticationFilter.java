@@ -30,19 +30,40 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         Claims claims = this.jwtParser.parseClaimsJws(header.substring(7)).getBody();
         Number userId = claims.get("userId", Number.class);
 
-        if ("refresh".equals(claims.get("type")) || userId == null) {
+        if ("refresh".equals(claims.get("type"))) {
           response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token inválido");
           return;
         }
 
+        String subject = claims.getSubject();
+        Object principal;
+        if (userId != null) {
+          principal = userId.longValue(); //Es un user
+        } else if (subject != null) {
+          principal = subject; // Es otro servicio
+        } else {
+          response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token sin identificador"); //sino es ninguno, salta error 401
+          return;
+        }
+
         List<GrantedAuthority> authorities = new ArrayList<>();
-        authorities.add(new SimpleGrantedAuthority("ROLE_" + claims.get("rol", String.class)));
+
+        // Extraer Rol solo si existe
+        String rol = claims.get("rol", String.class);
+        if (rol != null) {
+          authorities.add(new SimpleGrantedAuthority("ROLE_" + rol));
+        }
+
+        // Extraer Permisos (funciona para ambos)
         Object permisosClaim = claims.get("permisos");
         if (permisosClaim instanceof Iterable<?> permisos) {
           permisos.forEach(permiso -> authorities.add(new SimpleGrantedAuthority(String.valueOf(permiso))));
         }
-        var auth = new UsernamePasswordAuthenticationToken(userId.longValue(), null, authorities);
+
+        // Autenticar
+        var auth = new UsernamePasswordAuthenticationToken(principal, null, authorities);
         SecurityContextHolder.getContext().setAuthentication(auth);
+
       } catch (JwtException | IllegalArgumentException e) {
         response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token inválido");
         return;

@@ -47,7 +47,7 @@ public class SecurityConfig {
           "/entidades-beneficiarias/**",
           "/categorias/**",
           "/subcategorias/**",
-          "/entregas/**", //TODO SACAR ESTO, LA INTEGRAR LOGISTICA Y DONACIONES CON JWT PARA COMUNICACION SEGURA
+            //TODO: SACAR ESTO, INTEGRAR LOGISTICA Y DONACIONES DE FORMA SEGURA
           "/donaciones/**"
         ).permitAll();
 

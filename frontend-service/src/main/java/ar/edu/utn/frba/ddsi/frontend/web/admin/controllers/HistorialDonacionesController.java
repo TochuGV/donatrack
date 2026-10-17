@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontend.web.admin.controllers;
 
 import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.web.admin.dto.DonacionCambioEstadoForm;
 import ar.edu.utn.frba.ddsi.frontend.web.admin.dto.DonacionHistorialViewDTO;
 import ar.edu.utn.frba.ddsi.frontend.web.admin.dto.EstadoDonacionVista;
@@ -77,7 +78,7 @@ public class HistorialDonacionesController {
 
     // Obtención de Donaciones Filtradas
     List<DonacionHistorialViewDTO> donacionesView;
-    ar.edu.utn.frba.ddsi.common.dto.error.PageResponse<DonacionResponse> paginaBackend;
+    PageResponse<DonacionResponse> paginaBackend;
     try {
       FiltrosDonacionDTO filtrosBackend = new FiltrosDonacionDTO(
           null,
@@ -96,12 +97,12 @@ public class HistorialDonacionesController {
         donacionesView = mapper.toViewDTOList(paginaBackend.content());
       } else {
         donacionesView = List.of();
-        paginaBackend = new ar.edu.utn.frba.ddsi.common.dto.error.PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
+        paginaBackend = new PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
       }
     } catch (Exception e) {
       log.error("Error al obtener donaciones filtradas desde el backend", e);
       donacionesView = List.of();
-      paginaBackend = new ar.edu.utn.frba.ddsi.common.dto.error.PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
+      paginaBackend = new PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
       model.addAttribute("errorCarga", "No se pudieron obtener las donaciones debido a una falla en el servicio. Vuelva a intentarlo más tarde.");
     }
 
