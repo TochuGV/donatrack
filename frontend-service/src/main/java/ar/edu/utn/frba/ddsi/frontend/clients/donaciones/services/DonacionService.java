@@ -73,7 +73,7 @@ public class DonacionService {
   }
 
   public MetricasLandingResponse obtenerMetricasLanding() {
-    return webApiCallerService.get(backendUrl + "/metricas/landing", MetricasLandingResponse.class);
+    return webApiCallerService.getPublic(backendUrl + "/metricas/landing", MetricasLandingResponse.class);
   }
 
   public List<DonacionResponse> findAllById(List<Long> ids) {

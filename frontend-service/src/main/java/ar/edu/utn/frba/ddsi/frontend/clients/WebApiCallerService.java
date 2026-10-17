@@ -67,6 +67,24 @@ public class WebApiCallerService {
             .block()
     );
   }
+
+  /**
+   * Ejecuta una llamada HTTP GET pública (sin requerir token de sesión)
+   */
+  public <T> T getPublic(String url, Class<T> responseType) {
+    try {
+      return webClient
+          .get()
+          .uri(url)
+          .retrieve()
+          .bodyToMono(responseType)
+          .block();
+    } catch (WebClientResponseException e) {
+      throw new RuntimeException("Hubo un error en la llamada a la API: " + e.getMessage(), e);
+    } catch (Exception e) {
+      throw new RuntimeException("Hubo un error de conexión con el servicio: " + e.getMessage(), e);
+    }
+  }
 //Esto es para paginas, de forma que se puede explicitar el tipo de DTO
   //que envuelven
   public <T> PageResponse<T> getPage(
