@@ -66,7 +66,7 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
   @Transactional
   public void run(ApplicationArguments args) {
     // Evitar duplicados si ya hay datos
-    //if (entidadRepository.count() > 0) return;
+    if (entidadRepository.count() > 0) return;
 
     Subcategoria subLeche = subcategoriaRepository.findById(2L)
         .orElseThrow(() -> new RuntimeException("No se encontró la subcategoría Leche larga vida"));

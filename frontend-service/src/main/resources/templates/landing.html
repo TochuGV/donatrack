@@ -39,26 +39,23 @@
     <article class="card col-span-4 md-col-span-4 lg-col-span-4" th:each="donacion : ${donacionesDestacadas}">
       <div class="card-image"
            th:classappend="${donacion.categoria == 'Educación'} ? 'card-image--escuela' : (${donacion.categoria == 'Alimentos'} ? 'card-image--comedor' : (${donacion.categoria == 'Textil'} ? 'card-image--abrigo' : 'card-image--hogar'))">
-        <img th:if="${donacion.urlFoto != null and !donacion.urlFoto.isEmpty()}"
+        <img class="card-image__img"
+             th:if="${donacion.urlFoto != null and !donacion.urlFoto.isEmpty()}"
              th:src="${donacion.urlFoto}"
-             th:alt="|Foto de donación de ${donacion.subcategoria}|"
+             th:alt="|Foto de la donación de ${donacion.subcategoria}|"
              loading="lazy"
-             onerror="this.style.display='none'"
-             style="width: 100%; height: 100%; object-fit: cover; display: block;">
+             onerror="this.style.display='none'">
         <span class="badge badge-overlay"
               th:text="${donacion.entidadBeneficiaria != null ? donacion.entidadBeneficiaria : 'Entidad beneficiaria'}">
           Entidad beneficiaria
         </span>
       </div>
       <div class="card-content">
-        <h3 th:text="${donacion.categoria + ' – ' + donacion.subcategoria}">
+        <h3 th:text="${donacion.subcategoria}">
           Categoría – Subcategoría
         </h3>
-        <p style="margin-bottom: var(--space-2);">
-          <strong>Cantidad entregada:</strong>
-          <span th:text="|${donacion.cantidad} ${donacion.unidadFormateada}|">0 Unidades</span>
-        </p>
-        <p style="margin-bottom: 0; font-size: 0.82rem;">
+        <p class="card-meta" th:text="${donacion.resumenImpacto}">100 de Leche entregados a Comedor.</p>
+        <p class="card-meta card-meta--small">
           <strong>Fecha de entrega:</strong>
           <span th:text="${donacion.fechaFormateada}">dd/MM/yyyy</span>
         </p>
