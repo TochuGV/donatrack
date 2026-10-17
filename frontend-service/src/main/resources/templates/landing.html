@@ -33,35 +33,41 @@
   <section class="impact-section grid-container" id="impacto" aria-labelledby="impacto-title">
     <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
       <h2 id="impacto-title">Impacto del último mes</h2>
-      <p>Necesidades institucionales que orientan el trabajo de la red. Deslizá horizontalmente para ver más.</p>
+      <p>Las donaciones entregadas más destacadas de los últimos 30 días.</p>
     </div>
 
-    <div class="carousel-container col-span-4 md-col-span-8 lg-col-span-12">
-      <article class="card carousel-item" th:each="necesidad : ${necesidades}">
-        <div class="card-image"
-             th:classappend="${necesidad.subcategoria.categoria.nombre == 'Educación'} ? 'card-image--escuela' : (${necesidad.subcategoria.categoria.nombre == 'Alimentos'} ? 'card-image--comedor' : (${necesidad.subcategoria.categoria.nombre == 'Textil'} ? 'card-image--abrigo' : 'card-image--hogar'))">
-            <span class="badge badge-overlay"
-                  th:text="${necesidad.entidad != null ? necesidad.entidad.razonSocial : 'Entidad beneficiaria'}">
-              Entidad beneficiaria
-            </span>
-        </div>
-        <div class="card-content">
-          <h3 th:text="${necesidad.subcategoria.categoria.nombre + ' – ' + necesidad.subcategoria.nombre}">
-            Categoría – Subcategoría
-          </h3>
-          <p th:text="${necesidad.descripcion}">Descripción de la necesidad.</p>
-          <p>
-            <strong>Avance:</strong>
-            <span th:text="${necesidad.cantidadProgreso != null ? necesidad.cantidadProgreso : 0}">0</span>
-            <span> de </span>
-            <span th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'sin objetivo definido'}">objetivo</span>
-          </p>
-        </div>
-      </article>
-    </div>
+    <article class="card col-span-4 md-col-span-4 lg-col-span-4" th:each="donacion : ${donacionesDestacadas}">
+      <div class="card-image"
+           th:classappend="${donacion.categoria == 'Educación'} ? 'card-image--escuela' : (${donacion.categoria == 'Alimentos'} ? 'card-image--comedor' : (${donacion.categoria == 'Textil'} ? 'card-image--abrigo' : 'card-image--hogar'))">
+        <img th:if="${donacion.urlFoto != null and !donacion.urlFoto.isEmpty()}"
+             th:src="${donacion.urlFoto}"
+             th:alt="|Foto de donación de ${donacion.subcategoria}|"
+             loading="lazy"
+             onerror="this.style.display='none'"
+             style="width: 100%; height: 100%; object-fit: cover; display: block;">
+        <span class="badge badge-overlay"
+              th:text="${donacion.entidadBeneficiaria != null ? donacion.entidadBeneficiaria : 'Entidad beneficiaria'}">
+          Entidad beneficiaria
+        </span>
+      </div>
+      <div class="card-content">
+        <h3 th:text="${donacion.categoria + ' – ' + donacion.subcategoria}">
+          Categoría – Subcategoría
+        </h3>
+        <p style="margin-bottom: var(--space-2);">
+          <strong>Cantidad entregada:</strong>
+          <span th:text="|${donacion.cantidad} ${donacion.unidadFormateada}|">0 Unidades</span>
+        </p>
+        <p style="margin-bottom: 0; font-size: 0.82rem;">
+          <strong>Fecha de entrega:</strong>
+          <span th:text="${donacion.fechaFormateada}">dd/MM/yyyy</span>
+        </p>
+      </div>
+    </article>
+
     <p class="col-span-4 md-col-span-8 lg-col-span-12 empty-state"
-       th:if="${necesidades.isEmpty()}" role="status">
-      En este momento no hay necesidades registradas para mostrar.
+       th:if="${donacionesDestacadas == null or donacionesDestacadas.isEmpty()}" role="status">
+      En este momento no hay donaciones destacadas del último mes para mostrar.
     </p>
   </section>
 
