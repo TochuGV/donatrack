@@ -52,7 +52,7 @@ public class Notificador {
 
   private void procesarResultado(Notificacion notificacion, ResultadoEnvio resultado) {
     if (resultado.exitoso()) {
-      notificacion.marcarComoCompletada();
+      notificacion.marcarComoEnviada();
     } else {
       notificacion.marcarComoFallida(resultado.motivoFalla());
     }

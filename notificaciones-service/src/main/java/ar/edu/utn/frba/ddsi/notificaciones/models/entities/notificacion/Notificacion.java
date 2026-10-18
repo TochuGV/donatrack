@@ -45,9 +45,14 @@ public class Notificacion {
     this.historialEstadosNotificacion.add(new RegistroEstadoNotificacion(EstadoNotificacion.PENDIENTE));
   }
 
-  public void marcarComoCompletada() {
+  public void marcarComoLeida() {
     cerrarEstadoAnterior();
-    this.historialEstadosNotificacion.add(new RegistroEstadoNotificacion(EstadoNotificacion.COMPLETADA));
+    this.historialEstadosNotificacion.add(new RegistroEstadoNotificacion(EstadoNotificacion.LEIDA));
+  }
+
+  public void marcarComoEnviada() {
+    cerrarEstadoAnterior();
+    this.historialEstadosNotificacion.add(new RegistroEstadoNotificacion(EstadoNotificacion.ENVIADA));
   }
 
   public void marcarComoFallida(String motivo) {
