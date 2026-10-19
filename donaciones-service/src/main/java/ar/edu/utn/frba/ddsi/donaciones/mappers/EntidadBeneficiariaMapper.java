@@ -37,9 +37,8 @@ public class EntidadBeneficiariaMapper {
       request.descripcion(),
       toEntity(request.direccion(), ubicacionDTO),
       request.telefono(),
-      new Foto(request.foto().url(), request.foto().descripcion()),
-      representantes
-    );
+      request.foto() != null ? new Foto(request.foto().url(), request.foto().descripcion()) : null,
+      representantes);
   }
 
   public EntidadBeneficiariaResponse toResponse(EntidadBeneficiaria entidad) {

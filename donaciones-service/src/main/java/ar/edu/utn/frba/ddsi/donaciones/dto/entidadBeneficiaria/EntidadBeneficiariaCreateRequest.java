@@ -10,7 +10,7 @@ import java.util.List;
 public record EntidadBeneficiariaCreateRequest(
     @NotBlank(message = "Se debe especificar la razon social")
     String razonSocial,
-    @NotBlank(message = "Se debe especificar una descripcion")
+    //@NotBlank(message = "Se debe especificar una descripcion")
     String descripcion,
     @NotNull(message = "Se debe indicar la direccion de la entidad")
     @Valid

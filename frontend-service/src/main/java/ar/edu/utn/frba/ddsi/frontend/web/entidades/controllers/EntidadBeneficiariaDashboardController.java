@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.web.entidades.controllers;
 
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.CategoriaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.DonacionUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.FiltrosDonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.SubcategoriaResponse;
@@ -55,36 +56,28 @@ public class EntidadBeneficiariaDashboardController {
   public String mostrarDashboard(
       @RequestParam(required = false) Long categoriaId,
       @RequestParam(required = false) Long subcategoriaId,
+      @RequestParam(required = false) String estadoDonacion,
       @SessionAttribute("userId") Long userId,
       Model model) {
 
-    EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
-
     // Filtros Estáticos
-    var categorias = categoriaService.findAll();
+    List<CategoriaResponse> categorias = categoriaService.findAll();
     Long categoriaSeleccionada = categorias.stream()
         .anyMatch(categoria -> categoriaId != null && categoriaId.equals(categoria.id())) ? categoriaId : null;
-
     List<SubcategoriaResponse> subcategorias = categoriaSeleccionada == null ? List.of() : subcategoriaService.findAllByCategoriaId(categoriaSeleccionada);
-
-    boolean subcategoriaValida = subcategoriaId != null && subcategorias.stream().anyMatch(sub -> subcategoriaId.equals(sub.id()));
-    Long subcategoriaSeleccionada = subcategoriaValida ? subcategoriaId : null;
 
     //String estadoSeleccionado = estadoDonacion != null && ESTADOS_DONACION.contains(estadoDonacion) ? estadoDonacion : null;
 
     // Carga de tablas por defecto (Página 0)
     int sizeDonaciones = 1;
     int sizeEntregas = 1;
-
-    cargarFragmentoDonaciones(entidad.id(), categoriaSeleccionada, subcategoriaSeleccionada, null, 0, sizeDonaciones, model);
+    EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
+    cargarFragmentoDonaciones(entidad.id(), categoriaId, subcategoriaId, estadoDonacion, 0, sizeDonaciones, model);
     cargarFragmentoEntregas(0, sizeEntregas, model, entidad.id());
 
     // Atributos Globales
     model.addAttribute("categorias", categorias);
     model.addAttribute("subcategorias", subcategorias);
-    model.addAttribute("categoriaId", categoriaSeleccionada);
-    model.addAttribute("subcategoriaId", subcategoriaSeleccionada);
-    model.addAttribute("estadoDonacion", null);
 
     return "entidades-beneficiarias/dashboard";
   }
@@ -129,7 +122,14 @@ public class EntidadBeneficiariaDashboardController {
   // ==========================================================
   // 3. LÓGICA DE CARGA AISLADA
   // ==========================================================
-  private void cargarFragmentoDonaciones(Long entidadId, Long catId, Long subId, String est, int page, int size, Model model) {
+  private void cargarFragmentoDonaciones(
+      Long entidadId,
+      Long catId,
+      Long subId,
+      String est,
+      int page,
+      int size,
+      Model model) {
     try {
       FiltrosDonacionDTO filtros = filtrosDonante(catId, subId, est, entidadId);
       var donacionesPage = donacionService.findAllFiltered(filtros, page, size);
@@ -168,10 +168,24 @@ public class EntidadBeneficiariaDashboardController {
   // ==========================================================
   // 4. MÉTODOS DE APOYO
   // ==========================================================
-  @GetMapping("/entidades-beneficiarias/subcategorias")
+  /*@GetMapping("/entidades-beneficiarias/subcategorias")
   @ResponseBody
   List<SubcategoriaResponse> obtenerSubcategorias(@RequestParam Long categoriaId) {
     return subcategoriaService.findAllByCategoriaId(categoriaId);
+  }*/
+
+  @GetMapping("/entidades-beneficiarias/subcategorias")
+  public String obtenerSubcategorias(@RequestParam(value = "categoriaId", required = false) Long categoriaId, Model model) {
+    List<SubcategoriaResponse> subcategorias = (categoriaId == null)
+        ? List.of()
+        : subcategoriaService.findAllByCategoriaId(categoriaId);
+
+    model.addAttribute("categoriaId", categoriaId);
+    model.addAttribute("subcategorias", subcategorias);
+    model.addAttribute("subcategoriaId", null);
+
+
+    return "entidades-beneficiarias/dashboard :: selector-subcategorias";
   }
 
   @PostMapping("/entidades-beneficiarias/entregas/{id}/entregada")
