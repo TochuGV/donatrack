@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.TipoD
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.CategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -15,6 +16,7 @@ import java.util.List;
 
 @Component
 @Order(1)
+@Slf4j
 public class CategoriaSeeder implements ApplicationRunner {
   private final CategoriaRepository categoriaRepository;
   private final SubcategoriaRepository subcategoriaRepository;
@@ -27,8 +29,14 @@ public class CategoriaSeeder implements ApplicationRunner {
 
   @Override
   public void run(ApplicationArguments args) {
-    cargarCategorias();
+    if (categoriaRepository.count() == 0 && subcategoriaRepository.count() == 0) {
+      cargarCategorias();
+      log.info("Seeder: Categorías y Subcategorías cargadas con éxito.");
+    } else {
+      log.info("Seeder: Las categorías ya existen. Se omite la carga.");
+    }
   }
+
 
   private void cargarCategorias() {
     crearCategoria("Lacteos", TipoDeProducto.PERECIBLE, List.of(

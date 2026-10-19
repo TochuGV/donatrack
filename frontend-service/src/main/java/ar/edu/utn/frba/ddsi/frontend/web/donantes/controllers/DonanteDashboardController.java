@@ -129,11 +129,18 @@ public class DonanteDashboardController {
     return "donantes/dashboard :: tabla-donaciones";
   }
 
-  // Métodos de soporte (iguales)
   @GetMapping("/donantes/subcategorias")
-  @ResponseBody
-  public List<SubcategoriaResponse> obtenerSubcategorias(@RequestParam Long categoriaId) {
-    return subcategoriaService.findAllByCategoriaId(categoriaId);
+  public String obtenerSubcategorias(@RequestParam(required = false) Long categoriaId, Model model) {
+    List<SubcategoriaResponse> subcategorias = (categoriaId == null)
+        ? List.of()
+        : subcategoriaService.findAllByCategoriaId(categoriaId);
+
+    model.addAttribute("categoriaId", categoriaId);
+    model.addAttribute("subcategorias", subcategorias);
+    model.addAttribute("subcategoriaId", null);
+
+    // Devuelve únicamente el fragmento del desplegable de subcategorías
+    return "donantes/dashboard :: selector-subcategorias";
   }
 
   private FiltrosDonacionDTO filtrosDonante(Long donanteHumanoId, Long donanteJuridicoId, Long categoriaId, Long subcategoriaId, String estadoDonacion) {

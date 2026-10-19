@@ -23,7 +23,7 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
 
   @Override
   public List<SubcategoriaResponse> getAllByCategoriaId(Long categoriaId){
-    return this.repository.findByCategoriaId(categoriaId).stream().map(this.mapper::toSubcategoriaResponse).toList();
+    return this.repository.findByCategoria_Id(categoriaId).stream().map(this.mapper::toSubcategoriaResponse).toList();
   }
 
   @Override
