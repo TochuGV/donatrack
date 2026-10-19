@@ -13,6 +13,7 @@ public class SystemJwtGenerator {
 
     return Jwts.builder()
         .setSubject(subject)
+        .claim("type", "m2m")
         .claim("permisos", permisos)
         .setIssuedAt(new Date())
         .setExpiration(new Date(System.currentTimeMillis() + tiempoExpiracion))
