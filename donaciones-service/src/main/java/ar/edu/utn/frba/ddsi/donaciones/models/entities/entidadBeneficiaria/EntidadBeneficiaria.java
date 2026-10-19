@@ -25,7 +25,7 @@ public class EntidadBeneficiaria {
   @Column(name = "razonSocial", columnDefinition = "VARCHAR(50)", nullable = false)
   private String razonSocial;
 
-  @Column(name = "descripcion", columnDefinition = "TEXT", nullable = false)
+  @Column(name = "descripcion", columnDefinition = "TEXT")
   private String descripcion;
 
   @Embedded

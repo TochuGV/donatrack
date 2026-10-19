@@ -123,6 +123,7 @@ public class DonanteDashboardController {
       model.addAttribute("donaciones", List.of());
       model.addAttribute("currentDonacionesPage", page);
       model.addAttribute("totalDonacionesPages", 1);
+      model.addAttribute("donacionesSize", size);
       model.addAttribute("errorDonaciones", "Error al cargar donaciones.");
     }
 
