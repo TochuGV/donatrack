@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.web.admin.mappers;
 
-import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.camion.CamionAltaForm;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.camion.CamionDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.camion.CamionEdicionForm;

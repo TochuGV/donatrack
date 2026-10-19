@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.web.donantes.controllers;
 
-import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.viaje.ViajeResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.ViajeService;

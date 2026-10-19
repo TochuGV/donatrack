@@ -39,8 +39,7 @@ public class SecurityConfig {
       .authorizeHttpRequests(auth -> {
         auth.requestMatchers(
           "/health",
-          "/callbacks/**",
-          "/novedades/**"
+          "/callbacks/**"
         ).permitAll();
         auth.anyRequest().authenticated();
       })

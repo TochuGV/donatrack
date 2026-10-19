@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.common.dto.error;
+package ar.edu.utn.frba.ddsi.common.dto.pageable;
 
 import java.util.List;
 import org.springframework.data.domain.Page;

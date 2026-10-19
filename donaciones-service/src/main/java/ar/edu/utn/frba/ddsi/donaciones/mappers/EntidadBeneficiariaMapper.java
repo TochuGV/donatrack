@@ -1,10 +1,12 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.FotoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.CategoriaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.SubcategoriaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
@@ -32,8 +34,10 @@ public class EntidadBeneficiariaMapper {
 
     return new EntidadBeneficiaria(
       request.razonSocial(),
+      request.descripcion(),
       toEntity(request.direccion(), ubicacionDTO),
       request.telefono(),
+      new Foto(request.foto().url(), request.foto().descripcion()),
       representantes
     );
   }
@@ -42,9 +46,11 @@ public class EntidadBeneficiariaMapper {
     return new EntidadBeneficiariaResponse(
         entidad.getId(),
         entidad.getRazonSocial(),
+        entidad.getDescripcion(),
         this.toResponse(entidad.getDireccion().getUbicacion()),
         this.toResponse(entidad.getDireccion()),
         entidad.getTelefono(),
+        this.toDTO(entidad.getFoto()),
         this.toResponse(entidad.obtenerRepresentantes())
     );
   }
@@ -83,6 +89,12 @@ public NecesidadResponse toResponse(Necesidad necesidad) {
       null
   );
 }
+  public FotoDTO toDTO(Foto foto) { // No se puede renombrar a 'toResponse'.
+    return  foto != null ? new FotoDTO(
+        foto.getUrlFoto(),
+        foto.getDescripcionFoto()
+    ) : null;
+  }
 
   private List<RepresentanteDTO>  toResponse(List<Representante> representantes) {
     return representantes.stream()

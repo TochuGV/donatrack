@@ -224,11 +224,13 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     MedioContacto medioRep = new MedioContacto(null, "walterhugoelperro@gmail.com", TipoMedioContacto.CORREO, true);
 
     Representante representante = new Representante(null,"Ivan", "Ales", medioRep);
-
+    Foto foto = new Foto("fotoInventada", "descripcionInventada");
     return new EntidadBeneficiaria(
         "Comedor Los Piletones",
+        "Descripcion de Comedor Los Piletones",
         direccion,
         "1144556677",
+        foto,
         List.of(representante)
     );
   }

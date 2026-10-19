@@ -9,11 +9,13 @@ import ar.edu.utn.frba.ddsi.incentivos.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonacionService;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Slf4j
 public class DonacionServiceImpl implements DonacionService {
   private final DonacionesRestClient client;
   private final DonanteService donanteService;
@@ -32,7 +34,7 @@ public class DonacionServiceImpl implements DonacionService {
     List<Long> ids = request.ids();
 
     List<DonacionResponse> donacionesDTO = client.buscarPorIds(ids);
-
+    log.info("DONACIONES RECIBIDAS : {}", donacionesDTO);
     for (DonacionResponse donacionResponse : donacionesDTO) {
       try {
         this.procesarUnaDonacion(donacionResponse);
