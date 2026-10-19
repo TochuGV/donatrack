@@ -44,7 +44,7 @@ public class DonacionController {
   */
 
   @GetMapping(params = "ids")
-  @PreAuthorize("hasAnyAuthority('VER_DONACION')")
+  @PreAuthorize("hasAnyAuthority('SERV_VER_DONACION')")
   public List<DonacionResponse> getAllById(@RequestParam List<Long> ids) {
     return this.donacionService.getAllById(ids);
   }
@@ -75,12 +75,14 @@ public class DonacionController {
     return this.loteService.registrarCarga(request);
   }
 
+  //TODO: AGREGAR AUTORIZACION
   @PatchMapping("/{id}")
   public DonacionResponse update(@PathVariable Long id, @Valid @RequestBody DonacionUpdateRequest request) {
     return this.donacionService.updateById(id, request);
   }
 
   @PatchMapping
+  @PreAuthorize("hasAnyAuthority('SERV_EDITAR_DONACIONES')")
   public List<DonacionResponse> updateAllEstado(@Valid @RequestBody CambioEstadoDonacionesRequest request) {
     return this.donacionService.cambiarEstadoDonacionesPorId(request);
   }

@@ -16,7 +16,7 @@ import java.util.List;
 public class EntregaController {
   private final EntregaService entregaService;
 
-  @PreAuthorize("hasRole('ADMIN') or (hasAnyAuthority('VER_ENTREGAS'))")
+  @PreAuthorize("hasRole('ADMIN') or (hasAnyAuthority('SERV_VER_ENTREGAS'))")
   @GetMapping
   public List<EntregaResponse> obtenerDonacionesDelDia() {
     return entregaService.obtenerEntregasDelDia();
