@@ -17,8 +17,10 @@ public class DonacionCacheEventListener {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onDonacionEstadoCambiado(DonacionEstadoCambiadoEvent event) {
-        log.debug("Desalojando caché 'stockDonaciones' tras commit de cambio de estado en donación ID: {}", event.donacionId());
-        Cache cache = cacheManager.getCache("stockDonaciones");
-        if (cache != null) cache.clear();
+        log.debug("Desalojando cachés 'stockDonaciones' y 'metricasLanding' tras cambio de estado de donación con ID: {}", event.donacionId());
+        Cache stockCache = cacheManager.getCache("stockDonaciones");
+        if (stockCache != null) stockCache.clear();
+        Cache landingCache = cacheManager.getCache("metricasLanding");
+        if (landingCache != null) landingCache.clear();
     }
 }

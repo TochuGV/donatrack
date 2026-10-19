@@ -19,25 +19,23 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaReposi
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.StockDonacionesProvider;
 
-import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.*;
-
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionEstadoCambiadoEvent;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -136,10 +134,7 @@ public class DonacionServiceImpl implements DonacionService {
       donacionModificada = this.actualizarEstadoDonacion(id, request.nuevoEstado(), request.motivo());
       if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA)
         this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(Collections.singletonList(donacionModificada.getId())));
-      this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(
-          id,
-          donacionModificada.estadoActual().getEstadoDonacion()
-      ));
+
     } else {
       donacionModificada = this.buscarPorId(id);
       if (donacionModificada.estadoActual().getEstadoDonacion() != EstadoDonacion.ENTREGADA)
@@ -147,7 +142,9 @@ public class DonacionServiceImpl implements DonacionService {
       Foto fotoConfirmada = new Foto(request.urlFoto(), donacionModificada.generarDescripcion());
       donacionModificada.setFoto(fotoConfirmada);
       donacionRepository.save(donacionModificada);
+
     }
+    this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(id, donacionModificada.estadoActual().getEstadoDonacion()));
     return this.mapper.toResponse(donacionModificada);
   }
 
@@ -192,18 +189,25 @@ public class DonacionServiceImpl implements DonacionService {
   }
 
   @Override
+  @Transactional(readOnly = true)
   @Cacheable(value = "metricasLanding")
   public MetricasLandingResponse obtenerMetricasLanding() {
     LocalDateTime unAnioAtras = LocalDateTime.now().minusYears(1);
+    LocalDateTime haceTreintaDias = LocalDate.now().minusDays(30).atStartOfDay();
     long donacionesUltimoAnio = this.donacionRepository.count(creadaDesde(unAnioAtras));
     long donantesHumanos = this.personaHumanaRepository.count();
     long donantesJuridicos = this.personaJuridicaRepository.count();
     long entidadesAliadas = this.entidadBeneficiariaRepository.count();
+    var donacionesDestacadas = this.donacionRepository.findTopDonacionesImpacto(
+      haceTreintaDias,
+      PageRequest.of(0, 3)
+    );
 
     return new MetricasLandingResponse(
       donacionesUltimoAnio,
       donantesHumanos + donantesJuridicos,
-      entidadesAliadas
+      entidadesAliadas,
+      donacionesDestacadas
     );
   }
 

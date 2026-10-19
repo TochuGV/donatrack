@@ -18,4 +18,10 @@ public class Foto {
 
   @Column(name="descripcionFoto",  columnDefinition = "TEXT")
   private String descripcionFoto;
+
+
+  public boolean tieneUrl() {
+    return urlFoto != null && !urlFoto.isBlank();
+  }
+
 }
