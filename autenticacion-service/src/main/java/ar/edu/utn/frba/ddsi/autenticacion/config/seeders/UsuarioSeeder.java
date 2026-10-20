@@ -18,6 +18,9 @@ public class UsuarioSeeder implements ApplicationRunner {
   @Override
   public void run(ApplicationArguments args) {
     if (this.usuarioRepository.existsByNombre("admin")) return;
-    this.usuarioRepository.save(new Usuario("admin", this.passwordEncoder.encode("admin1234"), Rol.ADMIN));
+    this.usuarioRepository.save(new Usuario("admin", this.passwordEncoder.encode("abc"), Rol.ADMIN));
+    this.usuarioRepository.save(new Usuario("ph1", this.passwordEncoder.encode("123"), Rol.DONANTE));
+    this.usuarioRepository.save(new Usuario("pj1", this.passwordEncoder.encode("456"), Rol.DONANTE));
+    this.usuarioRepository.save(new Usuario("eb1", this.passwordEncoder.encode("789"), Rol.ENTIDAD_BENEFICIARIA));
   }
 }

@@ -21,9 +21,18 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioCo
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.Genero;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.Rubro;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.TipoPersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
-import ar.edu.utn.frba.ddsi.donaciones.models.repositories.*;
-
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.LoteRepository;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -35,38 +44,30 @@ import java.util.List;
 
 @Component
 @Order(2)
+@RequiredArgsConstructor
 public class DonacionEntidadSeeder implements ApplicationRunner {
-
-  private final EntidadBeneficiariaRepository entidadRepository;
+  private final PersonaHumanaRepository personaHumanaRepository;
+  private final PersonaJuridicaRepository personaJuridicaRepository;
+  private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final NecesidadRepository necesidadRepository;
-  private final PersonaHumanaRepository personaRepository;
   private final LoteRepository loteRepository;
   private final DonacionRepository donacionSegmentadaRepository;
   private final SubcategoriaRepository subcategoriaRepository;
   private final Segmentador segmentador;
 
-  public DonacionEntidadSeeder(
-      EntidadBeneficiariaRepository entidadRepository,
-      NecesidadRepository necesidadRepository,
-      PersonaHumanaRepository personaRepository,
-      LoteRepository loteRepository,
-      DonacionRepository donacionSegmentadaRepository,
-      SubcategoriaRepository subcategoriaRepository,
-      Segmentador segmentador) {
-    this.entidadRepository = entidadRepository;
-    this.necesidadRepository = necesidadRepository;
-    this.personaRepository = personaRepository;
-    this.loteRepository = loteRepository;
-    this.donacionSegmentadaRepository = donacionSegmentadaRepository;
-    this.subcategoriaRepository = subcategoriaRepository;
-    this.segmentador = segmentador;
-  }
-
   @Override
   @Transactional
   public void run(ApplicationArguments args) {
+    PersonaHumana donanteHumano = personaHumanaRepository.saveAndFlush(crearPersonaHumana());
+    donanteHumano.vincularUsuario(2L);
+    personaHumanaRepository.save(donanteHumano);
+
+    PersonaJuridica donanteJuridico = crearPersonaJuridica();
+    donanteJuridico.vincularUsuario(2L);
+    personaJuridicaRepository.save(donanteJuridico);
+
     // Evitar duplicados si ya hay datos
-    if (entidadRepository.count() > 0) return;
+    if (entidadBeneficiariaRepository.count() > 0) return;
 
     Subcategoria subLeche = subcategoriaRepository.findById(2L)
         .orElseThrow(() -> new RuntimeException("No se encontró la subcategoría Leche larga vida"));
@@ -76,7 +77,8 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
         .orElseThrow(() -> new RuntimeException("No se encontró la subcategoría Sillas"));
 
     EntidadBeneficiaria comedor = crearEntidadBeneficiaria();
-    entidadRepository.save(comedor);
+    comedor.vincularUsuario(4L);
+    entidadBeneficiariaRepository.save(comedor);
 
     Necesidad necesidad = new Necesidad(
         subLeche,
@@ -105,9 +107,6 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     );
     necesidadRepository.save(necesidadSilla);
 
-    PersonaHumana donante = personaRepository.saveAndFlush(crearPersonaHumana());
-    personaRepository.save(donante);
-
     // Lote 1: En depósito (sin entregar)
     Bien bienLeche = new Bien(
         subLeche,
@@ -132,7 +131,7 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     ItemBien itemSilla = new ItemBien(bienSilla, 2);
 
     LoteDeDonacion lote = new LoteDeDonacion(
-        donante,
+        donanteHumano,
         "Donación de provisiones mensuales",
         List.of(itemLeche, itemSilla)
     );
@@ -179,7 +178,7 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     ItemBien itemSillasEntregadas = new ItemBien(bienSillasEntregadas, 10);
 
     LoteDeDonacion loteEntregado = new LoteDeDonacion(
-        donante,
+        donanteHumano,
         "Refuerzo alimentario, equipamiento y campaña de invierno para el comedor",
         List.of(itemLecheEntregada, itemCamperasEntregadas, itemSillasEntregadas)
     );
@@ -215,35 +214,11 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     System.out.println("Seeder ejecutado: Entidad, Necesidades, Donante y Lotes (incluyendo 3 donaciones entregadas: 2 con foto y 1 sin foto) creados con éxito.");
   }
 
-
-  private EntidadBeneficiaria crearEntidadBeneficiaria() {
-    Ubicacion ubicacion = new Ubicacion(-34.6820, -58.4610);
-
-    Direccion direccion = new Direccion(ubicacion, "Av. Lacarra", 3140, "CABA", "Buenos Aires", "Argentina");
-
-    MedioContacto medioRep = new MedioContacto(null, "walterhugoelperro@gmail.com", TipoMedioContacto.CORREO, true);
-
-    Representante representante = new Representante(null,"Ivan", "Ales", medioRep);
-    Foto foto = new Foto("fotoInventada", "descripcionInventada");
-    return new EntidadBeneficiaria(
-        "Comedor Los Piletones",
-        "Descripcion de Comedor Los Piletones",
-        direccion,
-        "1144556677",
-        foto,
-        List.of(representante)
-    );
-  }
   private PersonaHumana crearPersonaHumana() {
     Documento dni = new Documento(TipoDocumento.DNI, "35123456");
-    //dni.setTipo(TipoDocumento.DNI);
-    //dni.setValor("35123456");
     Ubicacion ubicacion = new Ubicacion(-34.5986, -58.4201);
     Direccion direccionDonante = new Direccion(ubicacion,"Av. Corrientes", 1234, "CABA", "Buenos Aires", "Argentina");
-
-
     MedioContacto emailContacto = new MedioContacto(null, "juan.perez@gmail.com", TipoMedioContacto.CORREO, true);
-
     return new PersonaHumana(
         "Juan",
         "Perez",
@@ -255,4 +230,37 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     );
   }
 
+  private PersonaJuridica crearPersonaJuridica() {
+    Documento cuit = new Documento(TipoDocumento.CUIT, "30712345678");
+    Ubicacion ubicacion = new Ubicacion(-34.6037, -58.3816);
+    Direccion direccionJuridica = new Direccion(ubicacion, "Av. Rivadavia", 5000, "CABA", "Buenos Aires", "Argentina");
+    MedioContacto emailContacto = new MedioContacto(null, "contacto@empresa.com", TipoMedioContacto.CORREO, true);
+    Rubro rubro = new Rubro("Alimentos", "Distribución de productos alimenticios");
+    Representante representante = new Representante(null, "María", "Gómez", emailContacto);
+    return new PersonaJuridica(
+      "Distribuidora Solidaria S.A.",
+      cuit,
+      TipoPersonaJuridica.EMPRESA,
+      rubro,
+      List.of(emailContacto),
+      List.of(representante),
+      direccionJuridica
+    );
+  }
+
+  private EntidadBeneficiaria crearEntidadBeneficiaria() {
+    Ubicacion ubicacion = new Ubicacion(-34.6820, -58.4610);
+    Direccion direccion = new Direccion(ubicacion, "Av. Lacarra", 3140, "CABA", "Buenos Aires", "Argentina");
+    MedioContacto medioRep = new MedioContacto(null, "walterhugoelperro@gmail.com", TipoMedioContacto.CORREO, true);
+    Representante representante = new Representante(null,"Ivan", "Ales", medioRep);
+    Foto foto = new Foto("fotoInventada", "descripcionInventada");
+    return new EntidadBeneficiaria(
+      "Comedor Los Piletones",
+      "Descripcion de Comedor Los Piletones",
+      direccion,
+      "1144556677",
+      foto,
+      List.of(representante)
+    );
+  }
 }
