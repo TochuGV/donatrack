@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion;
 
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.EstadoDeUso;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
@@ -22,6 +23,8 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -67,6 +70,19 @@ public class DonacionSegmentada {
         EstadoDonacion.EN_DEPOSITO,
         "Donación registrada"
     ));
+  }
+
+  public Foto obtenerFoto() {
+    if (foto != null && foto.tieneUrl()) { return foto; }
+    if (bienesAsociados == null) { return null; }
+    return bienesAsociados.stream()
+            .filter(Objects::nonNull)
+            .map(ItemBien::getBien)
+            .filter(Objects::nonNull)
+            .map(Bien::getFoto)
+            .filter(f -> f != null && f.tieneUrl())
+            .findFirst()
+            .orElse(null);
   }
 
   public EntidadBeneficiaria obtenerEntidadAsignada() {

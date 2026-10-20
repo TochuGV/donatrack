@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.TipoD
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.CategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -15,6 +16,7 @@ import java.util.List;
 
 @Component
 @Order(1)
+@Slf4j
 public class CategoriaSeeder implements ApplicationRunner {
   private final CategoriaRepository categoriaRepository;
   private final SubcategoriaRepository subcategoriaRepository;
@@ -27,8 +29,28 @@ public class CategoriaSeeder implements ApplicationRunner {
 
   @Override
   public void run(ApplicationArguments args) {
-    cargarCategorias();
+    long cantCategorias = categoriaRepository.count();
+    long cantSubcategorias = subcategoriaRepository.count();
+
+    log.info("Estado inicial BD -> Categorías: {}, Subcategorías: {}", cantCategorias, cantSubcategorias);
+
+    if (cantCategorias == 0) {
+      // Si no hay categorías, pero quedaron subcategorías "fantasmas" de una corrida anterior, las limpiamos primero
+      log.info("HAY 0 CATEGORIAS : " + cantCategorias);
+      if (cantSubcategorias > 0) {
+        log.warn("Se detectaron {} subcategorías huérfanas. Limpiando la tabla...", cantSubcategorias);
+        subcategoriaRepository.deleteAll();
+      }
+      // Ahora sí, con ambas tablas limpias, insertamos
+      log.info("CARGANDO CATEGORIAS");
+      cargarCategorias();
+      log.info("Seeder: Categorías y Subcategorías cargadas con éxito.");
+
+    } else {
+      log.info("Seeder: Las categorías ya existen. Se omite la carga.");
+    }
   }
+
 
   private void cargarCategorias() {
     crearCategoria("Lacteos", TipoDeProducto.PERECIBLE, List.of(
@@ -148,11 +170,12 @@ public class CategoriaSeeder implements ApplicationRunner {
                               List<SubcategoriaData> nombreSubcategorias) {
 
     // 1. Instanciamos la categoría
-    Categoria categoria = new Categoria(nombre, tipo);
 
+    Categoria categoria = new Categoria(nombre, tipo);
+    log.info("CREANDO CATEGORIA!!!!!!!: " + categoria);
     // 2. La guardamos (Hibernate le asignará el ID autoincremental automáticamente en MySQL)
     categoriaRepository.save(categoria);
-
+    log.info("SE GUARDO " + categoria);
     // 3. Iteramos y guardamos las subcategorías vinculadas a esa categoría ya persistida
     nombreSubcategorias.forEach(subcategoriaData -> {
       Subcategoria sub = new Subcategoria(subcategoriaData.nombre(), categoria, subcategoriaData.unidadDeMedida());

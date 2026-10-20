@@ -1,12 +1,13 @@
 package ar.edu.utn.frba.ddsi.incentivos.controllers;
 
-import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -17,16 +18,19 @@ public class DonanteController {
   private final DonanteService donanteService;
 
   @GetMapping
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_DONANTES')")
   public List<DonanteResponse> getAll() {
     return this.donanteService.findAll();
   }
 
   @GetMapping("/{id}/metricas")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('VER_INCENTIVOS')")
   public MetricasDonanteResponse getMetricas(@PathVariable Long id, @RequestParam TipoDonante tipoDonante) {
     return this.donanteService.findMetricas(id, tipoDonante);
   }
 
   @GetMapping("/{id}/misiones")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('VER_INCENTIVOS')")
   public PageResponse<MisionCompletadaResponse> getMisionesCompletadas(
       @PathVariable Long id,
       @RequestParam TipoDonante tipoDonante,
@@ -35,6 +39,7 @@ public class DonanteController {
   }
 
   @GetMapping("/{id}/insignias")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('VER_INCENTIVOS')")
   public PageResponse<InsigniaResponse> getInsignias(
       @PathVariable Long id,
       @RequestParam TipoDonante tipoDonante,
@@ -43,6 +48,7 @@ public class DonanteController {
   }
 
   @PatchMapping("/{id}/insignias/{nroMision}")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('EDITAR_PERFIL')")
   public void actualizarImagenInsignia(
       @PathVariable Long id,
       @RequestParam TipoDonante tipoDonante,

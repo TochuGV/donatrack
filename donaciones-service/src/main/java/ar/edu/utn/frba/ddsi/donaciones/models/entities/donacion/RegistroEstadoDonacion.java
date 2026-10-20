@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name = "RegistroEstadoDonacion", indexes = {@Index(name = "idx_registro_estado", columnList = "estadoDonacion, fechaDeFinalizacion")})
+@Table(name = "RegistroEstadoDonacion", indexes = {@Index(name = "idx_registro_estado", columnList = "estadoDonacion, fechaDeFinalizacion, fechaDeRegistro")})
 public class RegistroEstadoDonacion {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)

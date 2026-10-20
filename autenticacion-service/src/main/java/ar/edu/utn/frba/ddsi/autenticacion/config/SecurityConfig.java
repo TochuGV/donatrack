@@ -25,11 +25,10 @@ public class SecurityConfig {
       .csrf(AbstractHttpConfigurer::disable)
       .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(auth -> {
-        auth.requestMatchers("/auth", "/auth/refresh").permitAll();
+        auth.requestMatchers("/health", "/auth", "/auth/refresh").permitAll();
         auth.anyRequest().authenticated();
       })
       .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
-
     return http.build();
   }
 

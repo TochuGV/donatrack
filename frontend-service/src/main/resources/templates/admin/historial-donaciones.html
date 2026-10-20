@@ -20,7 +20,7 @@
 </head>
 <body class="theme-dark">
 
-  <header th:replace="~{layout/header :: navbar}"></header>
+  <header th:replace="~{layout/fragments/header :: navbar}"></header>
 
   <!-- Toast Container Flotante para Notificaciones Flash (Auto-dismiss accesible) -->
   <div class="toast-container" aria-live="polite" aria-atomic="true" th:if="${mensajeExito != null or mensajeError != null or errorCarga != null}">
@@ -311,7 +311,7 @@
     </div>
   </div>
 
-  <footer th:replace="~{layout/footer :: footer}"></footer>
+  <footer th:replace="~{layout/fragments/footer :: footer}"></footer>
 
   <script th:src="@{/js/ui-core.js}"></script>
   <script th:src="@{/js/historial-donaciones.js}"></script>

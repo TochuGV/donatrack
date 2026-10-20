@@ -4,6 +4,7 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaci
 
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.landing.MetricasLandingResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
@@ -12,27 +13,29 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmenta
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.StockDonaciones;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.StockDonacionesProvider;
-
-import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.*;
 
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionEstadoCambiadoEvent;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import lombok.RequiredArgsConstructor;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -40,11 +43,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class DonacionServiceImpl implements DonacionService {
 
   private final DonacionRepository donacionRepository;
+  private final PersonaHumanaRepository personaHumanaRepository;
+  private final PersonaJuridicaRepository personaJuridicaRepository;
+  private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final DonacionMapper mapper;
   private final IncentivosRestClient incentivosRestClient;
   private final StockDonacionesProvider stockDonacionesProvider;
   private final ApplicationEventPublisher eventPublisher;
-
 
   @Override
   @Transactional(readOnly = true)
@@ -75,6 +80,36 @@ public class DonacionServiceImpl implements DonacionService {
 
     return donacionRepository.findAll(spec, pageable);
   }
+/*
+  @Override
+  @Transactional(readOnly = true)
+  public List<DonacionResponse> getAllFilteredList(FiltrosDonacion filtros) {
+    if(filtros.getIdDonanteJuridico() != null && filtros.getIdDonanteHumano() != null)
+      throw new BusinessException("Se puede buscar por 'idDonanteHumano' o 'idDonanteJuridico', pero no por ambos.");
+
+    return this.obtenerDonacionesFiltradas(filtros).stream().map(this.mapper::toResponse).toList();
+  }
+
+  public List<DonacionSegmentada> obtenerDonacionesFiltradas(FiltrosDonacion filtros) {
+    LocalDateTime fechaInicio = (filtros.getDesde() != null) ? filtros.getDesde().atStartOfDay() : null;
+    LocalDateTime fechaFinal = (filtros.getHasta() != null) ? filtros.getHasta().atTime(LocalTime.MAX) : null;
+
+    Long idDonante = filtros.getIdDonanteHumano() != null ? filtros.getIdDonanteHumano() : filtros.getIdDonanteJuridico();
+    String tipoDonante = filtros.getIdDonanteHumano() != null ? "HUMANA": "JURIDICA";
+
+    Specification<DonacionSegmentada> spec = Specification
+      .where(conIdDonante(idDonante, tipoDonante))
+      .and(conCategoria(filtros.getIdCategoria()))
+      .and(conSubcategoria(filtros.getIdSubcategoria()))
+      .and(conNecesidad(filtros.getIdNecesidad()))
+      .and(conEntidad(filtros.getIdEntidad()))
+      .and(creadaDesde(fechaInicio))
+      .and(creadaHasta(fechaFinal))
+      .and(conEstadoActual(filtros.getEstadoDonacion()))
+      .and(conTexto(filtros.getTexto()));
+
+    return donacionRepository.findAll(spec);
+  }*/
 
 
   @Override
@@ -99,10 +134,7 @@ public class DonacionServiceImpl implements DonacionService {
       donacionModificada = this.actualizarEstadoDonacion(id, request.nuevoEstado(), request.motivo());
       if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA)
         this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(Collections.singletonList(donacionModificada.getId())));
-      this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(
-          id,
-          donacionModificada.estadoActual().getEstadoDonacion()
-      ));
+
     } else {
       donacionModificada = this.buscarPorId(id);
       if (donacionModificada.estadoActual().getEstadoDonacion() != EstadoDonacion.ENTREGADA)
@@ -110,7 +142,9 @@ public class DonacionServiceImpl implements DonacionService {
       Foto fotoConfirmada = new Foto(request.urlFoto(), donacionModificada.generarDescripcion());
       donacionModificada.setFoto(fotoConfirmada);
       donacionRepository.save(donacionModificada);
+
     }
+    this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(id, donacionModificada.estadoActual().getEstadoDonacion()));
     return this.mapper.toResponse(donacionModificada);
   }
 
@@ -119,9 +153,9 @@ public class DonacionServiceImpl implements DonacionService {
   public List<DonacionResponse> cambiarEstadoDonacionesPorId(CambioEstadoDonacionesRequest request) {
     List<Long> donacionesIds = request.donacionesIds();
     List<DonacionSegmentada> donacionesModificadas = this.actualizarMultiplesEstadosDeDonaciones(donacionesIds,request.nuevoEstado(), request.motivo());
-    if (Objects.equals(request.nuevoEstado(), String.valueOf(EstadoDonacion.ENTREGADA)))
+    if (Objects.equals(request.nuevoEstado(), String.valueOf(EstadoDonacion.ENTREGADA))) {
       this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(donacionesIds));
-
+    }
     return donacionesModificadas.stream().map(this.mapper::toResponse).toList();
   }
 
@@ -152,6 +186,29 @@ public class DonacionServiceImpl implements DonacionService {
       double porcentajeEntregadas = total > 0 ? Math.round(((double) entregadas / total * 100.0) * 10.0) / 10.0 : 0.0;
   
       return new MetricasDonacionesResponse(total, entregadas, enDeposito, vencidas, porcentajeEntregadas);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  @Cacheable(value = "metricasLanding")
+  public MetricasLandingResponse obtenerMetricasLanding() {
+    LocalDateTime unAnioAtras = LocalDateTime.now().minusYears(1);
+    LocalDateTime haceTreintaDias = LocalDate.now().minusDays(30).atStartOfDay();
+    long donacionesUltimoAnio = this.donacionRepository.count(creadaDesde(unAnioAtras));
+    long donantesHumanos = this.personaHumanaRepository.count();
+    long donantesJuridicos = this.personaJuridicaRepository.count();
+    long entidadesAliadas = this.entidadBeneficiariaRepository.count();
+    var donacionesDestacadas = this.donacionRepository.findTopDonacionesImpacto(
+      haceTreintaDias,
+      PageRequest.of(0, 3)
+    );
+
+    return new MetricasLandingResponse(
+      donacionesUltimoAnio,
+      donantesHumanos + donantesJuridicos,
+      entidadesAliadas,
+      donacionesDestacadas
+    );
   }
 
   private DonacionSegmentada buscarPorId(Long id) {

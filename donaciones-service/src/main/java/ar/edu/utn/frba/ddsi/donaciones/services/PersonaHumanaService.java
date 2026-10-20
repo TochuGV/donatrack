@@ -11,6 +11,7 @@ public interface PersonaHumanaService {
   List<PersonaHumanaResponse> findAll();
   List<PersonaHumanaResponse> buscar(String q);
   PersonaHumanaResponse findById(Long id);
+  PersonaHumanaResponse findByUserId(Long id);
   PersonaHumanaResponse create(PersonaHumanaCreateRequest request);
   PersonaHumanaResponse update(Long id, PersonaHumanaUpdateRequest request);
   PersonaHumanaResponse procesarDonanteImportado(PersonaHumanaCreateRequest request);

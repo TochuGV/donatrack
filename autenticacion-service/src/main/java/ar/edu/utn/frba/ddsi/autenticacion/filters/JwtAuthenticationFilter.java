@@ -35,9 +35,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String username = claims.getSubject();
-        List<GrantedAuthority> authorities = this.construirAuthorities(claims);
+        Long userId = claims.get(JwtUtil.CLAIM_USER_ID, Long.class);
+        List<GrantedAuthority> authorities = this.buildAuthorities(claims);
 
         var auth = new UsernamePasswordAuthenticationToken(username, null, authorities);
+        auth.setDetails(userId);
         SecurityContextHolder.getContext().setAuthentication(auth);
       } catch (Exception e) {
         response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token inválido");
@@ -48,7 +50,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     filterChain.doFilter(request, response);
   }
 
-  private List<GrantedAuthority> construirAuthorities(Claims claims) {
+  private List<GrantedAuthority> buildAuthorities(Claims claims) {
     List<GrantedAuthority> authorities = new ArrayList<>();
 
     String rol = claims.get(JwtUtil.CLAIM_ROL, String.class);

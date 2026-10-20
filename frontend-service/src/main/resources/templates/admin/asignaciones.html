@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
   <title>DonaTrack - Asignaciones</title>
   <link rel="stylesheet" th:href="@{/css/reset.css}">
   <link rel="stylesheet" th:href="@{/css/global.css}">
@@ -22,7 +24,7 @@
 <body class="theme-dark">
 
   <!-- Header / Navbar institucional con Thymeleaf -->
-  <header th:replace="~{layout/header :: navbar}"></header>
+  <header th:replace="~{layout/fragments/header :: navbar}"></header>
 
   <main>
     <div class="grid-container">
@@ -376,7 +378,7 @@
   </div>
 
   <!-- Footer -->
-  <footer th:replace="~{layout/footer :: footer}"></footer>
+  <footer th:replace="~{layout/fragments/footer :: footer}"></footer>
 
   <!-- Candidatos del algoritmo -->
   <div id="almacen-candidatos-algoritmo" style="display: none;" aria-hidden="true">

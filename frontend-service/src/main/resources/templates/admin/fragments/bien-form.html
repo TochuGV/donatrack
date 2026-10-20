@@ -229,10 +229,11 @@
            th:name="|bienes[${iterStat.index}].urlFoto|"
            th:value="${bien.urlFoto}">
 
-    <!-- Input de archivo independiente fuera del label para evitar doble evento de clic -->
+    <!-- Input de archivo -->
     <input type="file"
            class="sr-only input-foto-bien"
            th:id="|bienes-${iterStat.index}-fileFoto|"
+           th:name="|bienes[${iterStat.index}].archivoFoto|"
            accept="image/jpeg,image/png,image/webp">
 
     <!-- Dropzone cuando no hay foto seleccionada -->

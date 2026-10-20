@@ -6,9 +6,12 @@ import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventMapper;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiariaMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
@@ -32,12 +35,12 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   private final NecesidadRepository necesidadRepository;
   private final EntidadBeneficiariaMapper mapper;
   private final GeoCodingClient clienteUbicacion;
+  private final DonacionesEventPublisher eventPublisher;
+  private final DonacionesEventMapper eventMapper;
 
   @Override
   public Page<EntidadBeneficiariaResponse> findAll(Pageable pageable) {
-    return entidadBeneficiariaRepository.findAll(pageable)
-        .map(this.mapper::toResponse);
-
+    return entidadBeneficiariaRepository.findAll(pageable).map(this.mapper::toResponse);
   }
 
   @Override
@@ -61,12 +64,11 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   }
 
   @Override
-  public List<NecesidadEntidadResponse> findNecesidadesById(Long id) {
-    FiltrosNecesidades filtros = new FiltrosNecesidades();
-    filtros.setEntidadId(id);
-    Specification<Necesidad> spec = Specification
-      .where(conEntidad(filtros.getEntidadId()));
-    return this.necesidadRepository.findAll(spec).stream().map(this.mapper::toResponse).toList();
+  @Transactional(readOnly = true)
+  public EntidadBeneficiariaResponse findByUserId(Long id) {
+    return this.mapper.toResponse(this.entidadBeneficiariaRepository.findByUsuarioId(id)
+      .orElseThrow(() -> new ResourceNotFoundException("No se encontró una persona humana con el userId: " + id))
+    );
   }
 
   @Override
@@ -90,8 +92,10 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     }
 
     entidad.setRazonSocial(request.razonSocial());
+    entidad.setDescripcion(request.descripcion());
     entidad.setDireccion(this.mapper.toEntity(request.direccion(), ubicacionDTO));
     entidad.cambiarTelefono(request.telefono());
+    entidad.setFoto(new Foto(request.foto().url(), request.foto().descripcion()));
     this.actualizarRepresentantes(entidad, request.representantes());
     entidadBeneficiariaRepository.save(entidad);
     return this.mapper.toResponse(entidad);
@@ -103,7 +107,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     EntidadBeneficiaria entidad = this.buscarPorId(id);
     entidad.vincularUsuario(request.usuarioId());
     this.entidadBeneficiariaRepository.save(entidad);
-    // TODO: Publicar el evento a Notificaciones con el mensaje de bienvenida.
+    this.eventPublisher.publicarNotificacionBienvenida(entidad, request);
     return this.mapper.toResponse(entidad);
   }
 

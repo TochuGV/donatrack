@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="navbar">
+    <!-- Visitante No Autenticado o Rol Publico -->
+    <th:block th:if="${usuario == null || !usuario.autenticado || usuario.rol == 'PUBLICO'}">
+        <div th:replace="~{layout/fragments/nav-publico :: nav-content}"></div>
+    </th:block>
+
+    <!-- Rol Donante -->
+    <th:block th:if="${usuario != null && usuario.autenticado && usuario.rol == 'DONANTE'}">
+        <div th:replace="~{layout/fragments/nav-donante :: nav-content}"></div>
+    </th:block>
+
+    <!-- Rol Administrador -->
+    <th:block th:if="${usuario != null && usuario.autenticado && usuario.rol == 'ADMIN'}">
+        <div th:replace="~{layout/fragments/nav-admin :: nav-content}"></div>
+    </th:block>
+
+    <!-- Rol Entidad Beneficiaria -->
+    <th:block th:if="${usuario != null && usuario.autenticado && (usuario.rol == 'ENTIDAD_BENEFICIARIA' || usuario.rol == 'ENTIDAD')}">
+        <div th:replace="~{layout/fragments/nav-entidad-beneficiaria :: nav-content}"></div>
+    </th:block>
+</div>
+</body>
+</html>

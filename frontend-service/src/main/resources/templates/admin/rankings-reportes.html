@@ -54,7 +54,7 @@
   <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
   <!-- Navbar Administrativo -->
-  <header th:replace="~{layout/header :: navbar}"></header>
+  <header th:replace="~{layout/fragments/header :: navbar}"></header>
 
   <main id="contenido-principal" tabindex="-1">
     <div class="grid-container">
@@ -240,7 +240,7 @@
     </div>
   </main>
 
-  <footer th:replace="~{layout/footer :: footer}"></footer>
+  <footer th:replace="~{layout/fragments/footer :: footer}"></footer>
 
   <!-- Datos serializados para dinamizar meses según año seleccionado en cliente -->
   <script id="registros-data" type="application/json" th:text="${registrosJson}">[]</script>

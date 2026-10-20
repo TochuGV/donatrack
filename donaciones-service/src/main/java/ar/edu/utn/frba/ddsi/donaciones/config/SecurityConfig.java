@@ -7,6 +7,7 @@ import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -36,10 +37,24 @@ public class SecurityConfig {
     http
       .csrf(AbstractHttpConfigurer::disable)
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-      .authorizeHttpRequests(auth -> auth
-        .anyRequest().authenticated())
+      .authorizeHttpRequests(auth -> {
+
+        // Permites los GET
+        auth.requestMatchers(HttpMethod.GET,
+          "/donaciones/metricas/landing",
+          "/donaciones/metricas",
+          "/necesidades/**",
+          "/entidades-beneficiarias/**",
+          "/categorias/**",
+          "/subcategorias/**"
+        ).permitAll();
+        // Todo lo demás requiere autenticación
+        auth.anyRequest().authenticated();
+
+      })
       .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
       .addFilterBefore(new JwtAuthenticationFilter(jwtParser), UsernamePasswordAuthenticationFilter.class);
+
     return http.build();
   }
 }

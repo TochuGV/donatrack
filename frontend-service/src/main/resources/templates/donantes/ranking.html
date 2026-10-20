@@ -43,7 +43,7 @@
 <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
 <!-- Fragmento del Navbar -->
-<div th:replace="~{layout/nav-donante :: header}"></div>
+<div th:replace="~{layout/fragments/nav-donante :: header}"></div>
 
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
@@ -189,18 +189,36 @@
              aria-label="Página anterior">
             &laquo; Anterior
           </a>
+          <span th:if="${ranking.posiciones.first}" class="btn btn-outline" style="opacity: 0.5; pointer-events: none;" aria-hidden="true">
+        &laquo; Anterior
+      </span>
 
-          <!-- Números de Página -->
+          <!-- Números de Página con 3 puntitos -->
           <div style="display: flex; gap: 4px;">
-            <a th:each="i : ${#numbers.sequence(0, ranking.posiciones.totalPages - 1)}"
-               th:href="@{/donantes/ranking(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${i})}"
-               th:text="${i + 1}"
-               th:classappend="${i == ranking.posiciones.number} ? 'btn-primary' : 'btn-outline'"
-               class="btn"
-               style="padding: 0.5rem 0.85rem;"
-               th:aria-current="${i == ranking.posiciones.number} ? 'page' : null">
-              1
-            </a>
+            <th:block th:each="item : ${@paginationUtil.build(ranking.posiciones.number, ranking.posiciones.totalPages, 5)}">
+
+              <!-- Es Elipsis (...) -->
+              <span th:if="${item.isEllipsis}"
+                    class="btn"
+                    style="padding: 0.5rem 0.85rem; pointer-events: none; border-color: transparent; background: transparent;">
+              ...
+            </span>
+
+              <!-- Es Página Actual -->
+              <span th:if="${!item.isEllipsis and item.isCurrent}"
+                    class="btn btn-primary"
+                    style="padding: 0.5rem 0.85rem;"
+                    th:text="${item.pageNumber + 1}"
+                    aria-current="page">1</span>
+
+              <!-- Es Otra Página (Enlace clickeable) -->
+              <a th:if="${!item.isEllipsis and !item.isCurrent}"
+                 th:href="@{/donantes/ranking(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${item.pageNumber})}"
+                 class="btn btn-outline"
+                 style="padding: 0.5rem 0.85rem;"
+                 th:text="${item.pageNumber + 1}">2</a>
+
+            </th:block>
           </div>
 
           <!-- Botón Siguiente -->
@@ -210,12 +228,16 @@
              aria-label="Página siguiente">
             Siguiente &raquo;
           </a>
+          <span th:if="${ranking.posiciones.last}" class="btn btn-outline" style="opacity: 0.5; pointer-events: none;" aria-hidden="true">
+        Siguiente &raquo;
+      </span>
+
         </nav>
       </section>
     </th:block>
 
   </div>
 </main>
-<div th:replace="~{layout/footer :: footer}"></div>
+<div th:replace="~{layout/fragments/footer :: footer}"></div>
 </body>
 </html>

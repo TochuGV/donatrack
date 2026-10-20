@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -17,6 +18,7 @@ public class EntregaController {
 
 
   @GetMapping
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('VER_VIAJES') or hasAuthority('VER_ENTREGAS')")
   public List<EntregaResponse> getAll(@RequestParam(name = "entidadId", required = false) Long entidadId,
                                       @RequestParam(name = "estado", required = false) String estado
                                       ) {
@@ -24,16 +26,19 @@ public class EntregaController {
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize("hasRole('ADMIN') or hasAnyAuthority('VER_VIAJES', 'VER_ENTREGAS')")
   public EntregaResponse getById(@PathVariable String id) {
     return this.entregaService.getById(id);
   }
 
   @PatchMapping("/{id}")
+  @PreAuthorize("hasRole('ADMIN') or hasAnyAuthority('CONFIRMAR_ENTREGAS', 'VER_ENTREGAS')")
   public EntregaResponse update(@PathVariable String id, @Valid @RequestBody CambioEstadoEntregaRequest request) {
     return this.entregaService.cambiarEstadoEntrega(id, request);
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_LOGISTICA')")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable String id) {
     this.entregaService.delete(id);

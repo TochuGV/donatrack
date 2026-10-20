@@ -7,7 +7,7 @@ import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
 
 @Configuration
 @EnableCaching
@@ -15,10 +15,17 @@ public class CacheConfig {
 
   @Bean
   public CacheManager cacheManager() {
-    CaffeineCacheManager cacheManager = new CaffeineCacheManager("stockDonaciones");
-    cacheManager.setCaffeine(Caffeine.newBuilder()
+    CaffeineCacheManager cacheManager = new CaffeineCacheManager();
+    cacheManager.registerCustomCache("stockDonaciones",
+      Caffeine.newBuilder()
         .maximumSize(500)
-        .expireAfterWrite(30, TimeUnit.SECONDS));
+        .expireAfterWrite(Duration.ofMinutes(1))
+        .build());
+    cacheManager.registerCustomCache("metricasLanding",
+      Caffeine.newBuilder()
+        .maximumSize(10)
+        .expireAfterWrite(Duration.ofDays(1))
+        .build());
     return cacheManager;
   }
 }

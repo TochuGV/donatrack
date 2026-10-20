@@ -33,7 +33,7 @@ public class DonacionMapper {
         this.toDTO(donacion.getLoteDonacion()),
         donacion.getSubCategoria().getCategoria().getNombre(),
         donacion.getSubCategoria().getNombre(),
-        this.toDTO(donacion.getFoto()),
+        this.toDTO(donacion.obtenerFoto()),
         donacion.obtenerFechaVencimiento(),
         donacion.obtenerEstadoDeUso() != null ? donacion.obtenerEstadoDeUso().toString() : null,
         donacion.obtenerCantidadTotal(),
@@ -79,7 +79,7 @@ public class DonacionMapper {
   public FotoDTO toDTO(Foto foto) { // No se puede renombrar a 'toResponse'.
     return  foto != null ? new FotoDTO(
       foto.getUrlFoto(),
-      foto.getDescripcion()
+      foto.getDescripcionFoto()
     ) : null;
   }
 
@@ -123,7 +123,7 @@ public class DonacionMapper {
         null,
         donacion.getSubCategoria().getCategoria().getNombre(),
         donacion.getSubCategoria().getNombre(),
-        this.toDTO(donacion.getFoto()),
+        this.toDTO(donacion.obtenerFoto()),
         donacion.obtenerFechaVencimiento(),
         donacion.obtenerEstadoDeUso() != null ? donacion.obtenerEstadoDeUso().toString() : null,
         donacion.obtenerCantidadTotal(),

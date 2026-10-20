@@ -17,5 +17,11 @@ public class Foto {
   private String urlFoto;
 
   @Column(name="descripcionFoto",  columnDefinition = "TEXT")
-  private String descripcion;
+  private String descripcionFoto;
+
+
+  public boolean tieneUrl() {
+    return urlFoto != null && !urlFoto.isBlank();
+  }
+
 }

@@ -9,6 +9,10 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaRespon
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventMapper;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
+import ar.edu.utn.frba.ddsi.donaciones.events.dto.DestinatarioEvent;
+import ar.edu.utn.frba.ddsi.donaciones.events.dto.MensajeBienvenidaEvent;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
@@ -18,6 +22,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJu
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -33,12 +38,16 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   private final PersonaJuridicaMapper mapper;
   private final IncentivosRestClient client;
   private final GeoCodingClient clienteUbicacion;
+  private final DonacionesEventPublisher eventPublisher;
+  private final DonacionesEventMapper eventMapper;
 
-  public PersonaJuridicaServiceImpl(PersonaJuridicaRepository repository, PersonaJuridicaMapper mapper, IncentivosRestClient client, GeoCodingClient clienteUbicacion) {
+  public PersonaJuridicaServiceImpl(PersonaJuridicaRepository repository, PersonaJuridicaMapper mapper, IncentivosRestClient client, GeoCodingClient clienteUbicacion, DonacionesEventPublisher eventPublisher, DonacionesEventMapper eventMapper) {
     this.repository = repository;
     this.mapper = mapper;
     this.client = client;
     this.clienteUbicacion = clienteUbicacion;
+    this.eventPublisher = eventPublisher;
+    this.eventMapper = eventMapper;
   }
 
   @Override
@@ -67,6 +76,14 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   @Transactional(readOnly = true)
   public PersonaJuridicaResponse findById(Long id) {
     return this.mapper.toResponse(this.buscarPorId(id));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public PersonaJuridicaResponse findByUserId(Long id) {
+    return this.mapper.toResponse(this.repository.findByUsuarioId(id).orElseThrow(
+      () -> new ResourceNotFoundException("No se encontro una persona juridica con el userId: " + id))
+    );
   }
 
   @Override
@@ -126,7 +143,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     PersonaJuridica persona = this.buscarPorId(id);
     persona.vincularUsuario(request.usuarioId());
     this.repository.save(persona);
-    // TODO: Publicar el evento a Notificaciones con el mensaje de bienvenida.
+    this.eventPublisher.publicarNotificacionBienvenida(persona, request);
     return this.mapper.toResponse(persona);
   }
 

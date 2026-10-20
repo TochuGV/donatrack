@@ -24,7 +24,7 @@
 </head>
 <body class="theme-dark">
 
-<header th:replace="~{layout/header :: navbar}"></header>
+<header th:replace="~{layout/fragments/header :: navbar}"></header>
 
 <main>
   <div class="grid-container">
@@ -513,7 +513,7 @@
 </th:block>
 
 <!-- Footer -->
-<footer th:replace="~{layout/footer :: footer}"></footer>
+<footer th:replace="~{layout/fragments/footer :: footer}"></footer>
 
 <script th:src="@{/js/ui-core.js}" defer></script>
 <script th:src="@{/js/gestion-camiones.js}" defer></script>

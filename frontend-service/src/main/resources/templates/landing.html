@@ -8,111 +8,123 @@
   <link rel="stylesheet" th:href="@{/css/global.css}">
   <link rel="stylesheet" th:href="@{/css/layout.css}">
   <link rel="stylesheet" th:href="@{/css/components.css}">
+  <style>
+    /* Iluminar pestaña activa en Navbar */
+    .nav-links a[data-nav="inicio"],
+    .nav-links a[href="/"],
+    .nav-links a[href="/landing"] {
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--text-primary);
+    }
+  </style>
 </head>
 
 <body class="theme-dark">
-  <div th:replace="~{layout/nav-publico :: nav-content}"></div>
-  <main>
-    <section class="hero-section grid-container" id="inicio" aria-labelledby="hero-title">
-      <div class="hero-content col-span-4 md-col-span-6 lg-col-span-7">
-        <h1 id="hero-title" class="hero-title">Cada donación, una <span class="text-highlight">historia de impacto real.</span></h1>
-        <p class="hero-subtitle">DonaTrack organiza, registra y rastrea bienes desde el depósito de UTN Solidaria hasta la entrega a entidades beneficiarias. El objetivo es mejorar la distribución de recursos y fortalecer la confianza de personas donantes y organizaciones.</p>
-        <a th:href="@{/mapa-entregas}" class="btn btn-primary">Explorar entidades en el mapa</a>
-      </div>
-    </section>
+<div th:replace="~{layout/fragments/nav-publico :: nav-content('inicio')}"></div>
+<main>
+  <section class="hero-section grid-container" id="inicio" aria-labelledby="hero-title">
+    <div class="hero-content col-span-4 md-col-span-6 lg-col-span-7">
+      <h1 id="hero-title" class="hero-title">Cada donación, una <span class="text-highlight">historia de impacto real.</span></h1>
+      <p class="hero-subtitle">DonaTrack organiza, registra y rastrea bienes desde el depósito de UTN Solidaria hasta la entrega a entidades beneficiarias. El objetivo es mejorar la distribución de recursos y fortalecer la confianza de personas donantes y organizaciones.</p>
+      <a th:href="@{/mapa-entregas}" class="btn btn-primary">Explorar entidades en el mapa</a>
+    </div>
+  </section>
 
-    <section class="impact-section grid-container" id="impacto" aria-labelledby="impacto-title">
-      <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
-        <h2 id="impacto-title">Impacto del último mes</h2>
-          <p>Necesidades institucionales que orientan el trabajo de la red. Deslizá horizontalmente para ver más.</p>
-      </div>
+  <section class="impact-section grid-container" id="impacto" aria-labelledby="impacto-title">
+    <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
+      <h2 id="impacto-title">Impacto del último mes</h2>
+      <p>Las donaciones entregadas más destacadas de los últimos 30 días.</p>
+    </div>
 
-      <div class="carousel-container col-span-4 md-col-span-8 lg-col-span-12">
-        <article class="card carousel-item" th:each="necesidad : ${necesidades}">
-          <div class="card-image"
-               th:classappend="${necesidad.subcategoria.categoria.nombre == 'Educación'} ? 'card-image--escuela' : (${necesidad.subcategoria.categoria.nombre == 'Alimentos'} ? 'card-image--comedor' : (${necesidad.subcategoria.categoria.nombre == 'Textil'} ? 'card-image--abrigo' : 'card-image--hogar'))">
-            <span class="badge badge-overlay"
-                  th:text="${necesidad.entidad != null ? necesidad.entidad.razonSocial : 'Entidad beneficiaria'}">
-              Entidad beneficiaria
-            </span>
-          </div>
-          <div class="card-content">
-            <h3 th:text="${necesidad.subcategoria.categoria.nombre + ' – ' + necesidad.subcategoria.nombre}">
-              Categoría – Subcategoría
-            </h3>
-            <p th:text="${necesidad.descripcion}">Descripción de la necesidad.</p>
-            <p>
-              <strong>Avance:</strong>
-              <span th:text="${necesidad.cantidadProgreso != null ? necesidad.cantidadProgreso : 0}">0</span>
-              <span> de </span>
-              <span th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'sin objetivo definido'}">objetivo</span>
-            </p>
-          </div>
-        </article>
+    <article class="card col-span-4 md-col-span-4 lg-col-span-4" th:each="donacion : ${donacionesDestacadas}">
+      <div class="card-image"
+           th:classappend="${donacion.categoria == 'Educación'} ? 'card-image--escuela' : (${donacion.categoria == 'Alimentos'} ? 'card-image--comedor' : (${donacion.categoria == 'Textil'} ? 'card-image--abrigo' : 'card-image--hogar'))">
+        <img class="card-image__img"
+             th:if="${donacion.urlFoto != null and !donacion.urlFoto.isEmpty()}"
+             th:src="${donacion.urlFoto}"
+             th:alt="|Foto de la donación de ${donacion.subcategoria}|"
+             loading="lazy"
+             onerror="this.style.display='none'">
+        <span class="badge badge-overlay"
+              th:text="${donacion.entidadBeneficiaria != null ? donacion.entidadBeneficiaria : 'Entidad beneficiaria'}">
+          Entidad beneficiaria
+        </span>
       </div>
-      <p class="col-span-4 md-col-span-8 lg-col-span-12 empty-state"
-         th:if="${necesidades.isEmpty()}" role="status">
-        En este momento no hay necesidades registradas para mostrar.
-      </p>
-    </section>
+      <div class="card-content">
+        <h3 th:text="${donacion.subcategoria}">
+          Categoría – Subcategoría
+        </h3>
+        <p class="card-meta" th:text="${donacion.resumenImpacto}">100 de Leche entregados a Comedor.</p>
+        <p class="card-meta card-meta--small">
+          <strong>Fecha de entrega:</strong>
+          <span th:text="${donacion.fechaFormateada}">dd/MM/yyyy</span>
+        </p>
+      </div>
+    </article>
 
-    <section class="about-section grid-container" id="nosotros" aria-labelledby="nosotros-title">
-      <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
-        <h2 id="nosotros-title">Para qué existe DonaTrack</h2>
-        <p>UTN Solidaria articula donaciones de alimentos, ropa, abrigo y mobiliario. El sistema unifica el registro para evitar desorden, duplicados y falta de destino claro.</p>
-      </div>
-      <article class="objective-card col-span-4 md-col-span-4 lg-col-span-4">
-        <h3>Registrar</h3>
-        <p>Alta de personas donantes (humanas o jurídicas), entidades beneficiarias y bienes segmentados por categoría y subcategoría.</p>
-      </article>
-      <article class="objective-card col-span-4 md-col-span-4 lg-col-span-4">
-        <h3>Trazar</h3>
-        <p>Cada donación recorre estados auditables: depósito, asignación, traslado y entrega confirmada con foto.</p>
-      </article>
-      <article class="objective-card col-span-4 md-col-span-8 lg-col-span-4">
-        <h3>Entregar</h3>
-        <p>Rutas de camiones, seguimiento y confirmación por la entidad. El impacto queda visible para la comunidad.</p>
-      </article>
-    </section>
+    <p class="col-span-4 md-col-span-8 lg-col-span-12 empty-state"
+       th:if="${donacionesDestacadas == null or donacionesDestacadas.isEmpty()}" role="status">
+      En este momento no hay donaciones destacadas del último mes para mostrar.
+    </p>
+  </section>
 
-    <section class="metrics-section grid-container" aria-labelledby="metricas-title">
-      <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
-        <h2 id="metricas-title">Números de la red</h2>
+  <section class="about-section grid-container" id="nosotros" aria-labelledby="nosotros-title">
+    <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
+      <h2 id="nosotros-title">Para qué existe DonaTrack</h2>
+      <p>UTN Solidaria articula donaciones de alimentos, ropa, abrigo y mobiliario. El sistema unifica el registro para evitar desorden, duplicados y falta de destino claro.</p>
+    </div>
+    <article class="objective-card col-span-4 md-col-span-4 lg-col-span-4">
+      <h3>Registrar</h3>
+      <p>Alta de personas donantes (humanas o jurídicas), entidades beneficiarias y bienes segmentados por categoría y subcategoría.</p>
+    </article>
+    <article class="objective-card col-span-4 md-col-span-4 lg-col-span-4">
+      <h3>Trazar</h3>
+      <p>Cada donación recorre estados auditables: depósito, asignación, traslado y entrega confirmada con foto.</p>
+    </article>
+    <article class="objective-card col-span-4 md-col-span-8 lg-col-span-4">
+      <h3>Entregar</h3>
+      <p>Rutas de camiones, seguimiento y confirmación por la entidad. El impacto queda visible para la comunidad.</p>
+    </article>
+  </section>
+
+  <section class="metrics-section grid-container" aria-labelledby="metricas-title">
+    <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
+      <h2 id="metricas-title">Números de la red</h2>
+    </div>
+    <div class="metrics-grid col-span-4 md-col-span-8 lg-col-span-12 subgrid">
+      <div class="metric-card highlight col-span-4 md-col-span-8 lg-col-span-6 lg-row-span-2">
+        <span class="metric-label-landing">Donaciones registradas</span>
+        <p class="metric-value" th:text="${donacionesUltimoAnio != null ? donacionesUltimoAnio : '—'}">0</p>
+        <p>Donaciones registradas durante los últimos 12 meses.</p>
       </div>
-        <div class="metrics-grid col-span-4 md-col-span-8 lg-col-span-12 subgrid">
-          <div class="metric-card highlight col-span-4 md-col-span-8 lg-col-span-6 lg-row-span-2">
-            <span class="metric-label-landing">Donaciones registradas</span>
-            <p class="metric-value" th:text="${donacionesUltimoAnio != null ? donacionesUltimoAnio : '—'}">0</p>
-            <p>Donaciones registradas durante los últimos 12 meses.</p>
-          </div>
-          <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
+      <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
             <span class="metric-icon metric-icon-text"
                   th:text="${donantesRegistrados != null ? donantesRegistrados : '—'}">0</span>
-            <p>Donantes registrados</p>
-          </div>
-          <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
+        <p>Donantes registrados</p>
+      </div>
+      <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
             <span class="metric-icon metric-icon-text"
                   th:text="${entidadesAliadas != null ? entidadesAliadas : '—'}">0</span>
-            <p>Entidades aliadas</p>
-          </div>
-          <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
-            <span class="metric-icon metric-icon-text">100%</span>
-            <p>Trazabilidad</p>
-          </div>
-          <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
-            <span class="metric-icon metric-icon-text">24h</span>
-            <p>Disponibilidad</p>
-          </div>
-        </div>
-      <p class="col-span-4 md-col-span-8 lg-col-span-12" th:if="${datosIncompletos}"
-         role="status" aria-live="polite">
-        Algunas métricas no están disponibles temporalmente.
-      </p>
-    </section>
+        <p>Entidades aliadas</p>
+      </div>
+      <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
+        <span class="metric-icon metric-icon-text">100%</span>
+        <p>Trazabilidad</p>
+      </div>
+      <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
+        <span class="metric-icon metric-icon-text">24h</span>
+        <p>Disponibilidad</p>
+      </div>
+    </div>
+    <p class="col-span-4 md-col-span-8 lg-col-span-12" th:if="${datosIncompletos}"
+       role="status" aria-live="polite">
+      Algunas métricas no están disponibles temporalmente.
+    </p>
+  </section>
 
-  </main>
+</main>
 
-  <div th:replace="~{layout/footer :: footer}"></div>
+<div th:replace="~{layout/fragments/footer :: footer}"></div>
 
 </body>
 </html>

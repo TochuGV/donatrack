@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.controllers;
 
-import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.RoutingResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RequestIdRutaResponse;
@@ -17,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.ObjectMapper;
 
@@ -63,6 +64,7 @@ public class RutaController {
   }
 
   @GetMapping
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('VER_RUTAS')")
   public PageResponse<RutaResponse> getAll(
       @PageableDefault(size = 9) Pageable pageable
   ) {
@@ -70,26 +72,31 @@ public class RutaController {
   }
 
   @GetMapping("/metricas")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('VER_RUTAS')")
   public MetricasRutasResponse getMetricas() {
     return this.rutaService.obtenerMetricas();
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('VER_RUTAS')")
   public RutaResponse getById(@PathVariable String id) {
     return this.rutaService.getById(id);
   }
 
   @GetMapping(params = "camionId")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('VER_RUTAS')")
   public RutaResponse getByCamionId(@RequestParam String camionId) {
     return this.rutaService.getByCamionId(camionId);
   }
 
   @PatchMapping("/{id}")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_LOGISTICA')")
   public RutaResponse update(@PathVariable String id, @Valid @RequestBody CambioEstadoRutaRequest request) {
     return this.rutaService.cambiarEstadoRuta(id, request);
   }
 
   @GetMapping("/requests")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('VER_RUTAS')")
   public List<RequestIdRutaResponse> getAllRequests(
       //@PageableDefault(size = 9) Pageable pageable
   ) {
@@ -97,6 +104,7 @@ public class RutaController {
   }
 
   @GetMapping(path = "/requests", params = "pendiente=true")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('VER_RUTAS')")
   public PageResponse<RequestIdRutaResponse> getAllRequestsPendientes(
       @PageableDefault(size = 9) Pageable pageable
   ) {
@@ -104,11 +112,13 @@ public class RutaController {
   }
 
   @PostMapping("/requests")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_LOGISTICA')")
   public List<RequestIdRutaResponse> pollingManualAll(){
     return this.rutaService.realizarPolling();
   }
 
   @PostMapping("/requests/{requestId}")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_LOGISTICA')")
   public RequestIdRutaResponse pollingManualById(@PathVariable String requestId){
     return this.rutaService.realizarPollingById(requestId);
   }

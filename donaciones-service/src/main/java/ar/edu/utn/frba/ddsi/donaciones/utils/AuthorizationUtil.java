@@ -4,6 +4,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRe
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -13,15 +15,21 @@ public class AuthorizationUtil {
   private final PersonaJuridicaRepository personaJuridicaRepository;
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
 
-  public boolean esPersonaHumanaDelUsuario(Long personaId, Long usuarioId) {
-    return this.personaHumanaRepository.existsByIdAndUsuarioId(personaId, usuarioId);
+  public boolean esPersonaHumanaDelUsuario(Long personaId) {
+    return this.personaHumanaRepository.existsByIdAndUsuarioId(personaId, this.usuarioActual());
   }
 
-  public boolean esPersonaJuridicaDelUsuario(Long personaId, Long usuarioId) {
-    return this.personaJuridicaRepository.existsByIdAndUsuarioId(personaId, usuarioId);
+  public boolean esPersonaJuridicaDelUsuario(Long personaId) {
+    return this.personaJuridicaRepository.existsByIdAndUsuarioId(personaId, this.usuarioActual());
   }
 
-  public boolean esEntidadBeneficiariaDelUsuario(Long entidadId, Long usuarioId) {
-    return this.entidadBeneficiariaRepository.existsByIdAndUsuarioId(entidadId, usuarioId);
+  public boolean esEntidadBeneficiariaDelUsuario(Long entidadId) {
+    return this.entidadBeneficiariaRepository.existsByIdAndUsuarioId(entidadId, this.usuarioActual());
+  }
+
+  public Long usuarioActual() {
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+    if (auth == null || !(auth.getPrincipal() instanceof Long userId)) return null;
+    return userId;
   }
 }
