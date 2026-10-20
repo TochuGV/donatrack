@@ -3,8 +3,10 @@ package ar.edu.utn.frba.ddsi.frontend.web.entidades.controllers;
 import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.FiltrosDonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.DonacionService;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.viaje.ViajeResponse;
+import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.EntregaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.ViajeService;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -16,64 +18,67 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttribute;
 
 @Controller
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA')")
 public class EntidadMapaSeguimientoController {
 
-  private static final Long ENTIDAD_ID_MOCK = 1L;
   private static final DateTimeFormatter FECHA_ULTIMA_ACTUALIZACION = DateTimeFormatter.ofPattern("dd/MM/yyyy - HH:mm 'hs'");
 
   private final DonacionService donacionService;
   private final ViajeService viajeService;
+  private final EntidadBeneficiariaService entidadBeneficiariaService;
 
-  // 1. CARGA INICIAL COMPLETA
   @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('VER_ENTREGAS')")
   @GetMapping({"/entidades-beneficiarias/mapa-seguimiento", "/views/entidad-beneficiaria/mapa-seguimiento.html"})
-  public String mostrarMapaSeguimiento(Model model) {
+  public String mostrarMapaSeguimiento(
+      @SessionAttribute("userId") Long userId,
+      Model model) {
+    Long idEntidad = entidadBeneficiariaService.findByUserId(userId).id();
+
     int initialPage = 0;
-    int initialSize = 1; // Paginación de a 1
+    int initialSize = 1;
 
-    // A. Cargar datos de la primera página
-    cargarFragmentoEnvios(initialPage, initialSize, model);
+    cargarFragmentoEnvios(idEntidad, initialPage, initialSize, model);
 
-    // B. Cargar KPI Global
     long totalDonaciones = 0;
     try {
       var respuesta = donacionService.findAllFiltered(
-          new FiltrosDonacionDTO(null, null, null, null, null, null, ENTIDAD_ID_MOCK, null, null), 0, 1);
+          new FiltrosDonacionDTO(null, null, null, null, null, null, idEntidad, null, null), 0, 1);
       totalDonaciones = respuesta != null ? respuesta.totalElements() : 0;
     } catch (Exception ex) {
       // Ignorar, queda en 0
     }
+
     model.addAttribute("totalDonaciones", totalDonaciones);
 
-    // C. Inyectar la URL para el fetch del JavaScript
-    model.addAttribute("viajesUrl", "/api/mapa-viajes?entidadId=" + ENTIDAD_ID_MOCK + "&page=" + initialPage + "&size=" + initialSize);
+    // CORRECCIÓN: Inyectamos entidadId al modelo y lo usamos para armar la URL inicial
+    model.addAttribute("entidadId", idEntidad);
+    model.addAttribute("viajesUrl", "/api/mapa-viajes?entidadId=" + idEntidad + "&page=" + initialPage + "&size=" + initialSize);
 
     return "entidades-beneficiarias/mapa-seguimiento";
   }
 
-  // 2. ENDPOINT PARA HTMX
   @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('VER_ENTREGAS')")
   @GetMapping("/entidades-beneficiarias/mapa-seguimiento/fragmento-envios")
   public String paginarEnvios(
       @RequestParam(defaultValue = "0") Integer page,
       @RequestParam(defaultValue = "1") Integer size,
+      @SessionAttribute("userId") Long userId,
       Model model) {
+    Long idEntidad = entidadBeneficiariaService.findByUserId(userId).id();
+    cargarFragmentoEnvios(idEntidad, page, size, model);
 
-    cargarFragmentoEnvios(page, size, model);
+    // CORRECCIÓN: Mantener el entidadId al paginar para el JS
+    model.addAttribute("entidadId", idEntidad);
 
-    // Devolvemos EXCLUSIVAMENTE la tabla
     return "entidades-beneficiarias/mapa-seguimiento :: tabla-envios";
   }
 
-  // ==========================================================
-  // Lógica centralizada: 1 Entrega = 1 Fila
-  // ==========================================================
-  private void cargarFragmentoEnvios(int page, int size, Model model) {
-    PageResponse<EntregaResponse> pagina = viajeService.findAllEntregasEnViajeByEntidadId(ENTIDAD_ID_MOCK, page, size);
+  private void cargarFragmentoEnvios(Long idEntidad, int page, int size, Model model) {
+    PageResponse<EntregaResponse> pagina = viajeService.findAllEntregasEnViajeByEntidadId(idEntidad, page, size);
 
     if (pagina.content() == null || pagina.content().isEmpty()) {
       model.addAttribute("entregasActivas", List.of());
@@ -85,15 +90,11 @@ public class EntidadMapaSeguimientoController {
       return;
     }
 
-    // 1. Buscamos los Viajes asociados a estas entregas en 1 sola petición
     List<ViajeResponse> viajes = viajeService.getViajeByEntregasId(
         pagina.content().stream().map(EntregaResponse::id).toList()
     );
 
-    // 2. Mapeo directo: Transformamos cada Entrega en una Vista para la tabla
     List<EntregaEnMapaVista> entregasActivas = pagina.content().stream().map(entrega -> {
-
-      // Encontramos el viaje de esta entrega específica
       ViajeResponse viaje = viajes.stream()
           .filter(v -> v.ruta() != null && v.ruta().paradas() != null && v.ruta().paradas().stream()
               .anyMatch(p -> p.entregaAsociada() != null && entrega.id().equals(p.entregaAsociada().id())))
@@ -116,18 +117,15 @@ public class EntidadMapaSeguimientoController {
       );
     }).toList();
 
-    // Atributos para la tabla
     model.addAttribute("entregasActivas", entregasActivas);
     model.addAttribute("currentEnviosPage", page);
     model.addAttribute("totalEnviosPages", pagina.totalPages());
     model.addAttribute("enviosSize", size);
 
-    // Atributos para el mapa (Solo de esta página)
     model.addAttribute("viajesMapa", viajes);
     model.addAttribute("cantidadCamiones", viajes.size());
   }
 
-  // Nuevo Record simplificado para representar 1 Entrega
   public record EntregaEnMapaVista(
       String entregaId,
       int cantidadDonaciones,

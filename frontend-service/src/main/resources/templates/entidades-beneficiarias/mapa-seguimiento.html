@@ -17,7 +17,6 @@
       border-bottom: 2px solid var(--text-primary);
     }
   </style>
-  <!-- Script HTMX agregado -->
   <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
 </head>
 <body class="theme-dark">
@@ -34,7 +33,8 @@
     <div class="subgrid col-span-4 md-col-span-8 lg-col-span-12" style="margin-bottom: var(--space-4);">
       <div class="metric-card col-span-4 md-col-span-4 lg-col-span-4">
         <span class="metric-label">Donaciones en esta página</span>
-        <p class="metric-value metric-value-sm" th:text="${enviosActivos != null ? enviosActivos.size() : 0}">0</p>
+        <!-- CORRECCIÓN: enviosActivos cambiado a entregasActivas para coincidir con el controlador -->
+        <p class="metric-value metric-value-sm" th:text="${entregasActivas != null ? entregasActivas.size() : 0}">0</p>
         <p>Sobre <span th:text="${totalDonaciones}">0</span> totales asignadas</p>
       </div>
       <div class="metric-card col-span-4 md-col-span-4 lg-col-span-4">
@@ -44,14 +44,15 @@
       </div>
     </div>
 
-    <!-- MAPA AISLADO (No se actualiza por HTMX, lo maneja el JS) -->
+    <!-- MAPA AISLADO -->
     <div th:replace="~{components/mapa-viajes :: mapaViajes(${viajesMapa}, ${viajesUrl})}"></div>
 
+    <!-- CORRECCIÓN: Literal string dinámica para la API URL -->
     <section class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
              style="margin-bottom: var(--space-8);"
              id="contenedor-tabla-envios"
              th:fragment="tabla-envios"
-             th:attr="data-mapa-api-url=@{/api/mapa-viajes(entidadId=1, page=${currentEnviosPage != null ? currentEnviosPage : 0}, size=${enviosSize != null ? enviosSize : 1})}">
+             th:attr="data-mapa-api-url=|/api/mapa-viajes?entidadId=${entidadId}&page=${currentEnviosPage ?: 0}&size=${enviosSize ?: 1}|">
 
       <div class="map-panel-header">
         <div>
@@ -74,7 +75,6 @@
           <th scope="col">Última Actualización</th>
         </tr>
         </thead>
-        <!-- El <tbody> protegido por si viajeId es null para interactuar con JS del mapa -->
         <tbody>
         <tr th:each="entrega : ${entregasActivas}" th:attr="data-viaje-fila=${entrega.viajeId != null ? entrega.viajeId : ''}">
 
@@ -83,7 +83,6 @@
           <td th:text="|${entrega.cantidadDonaciones} donación(es)|">Donaciones</td>
 
           <td>
-            <!-- Botón protegido -->
             <button th:if="${entrega.viajeId != null}" type="button" class="ruta-asignada mapa-viajes-enlace"
                     th:attr="data-viaje-link=${entrega.viajeId},aria-label=|Enfocar el camión ${entrega.patente != null ? entrega.patente : 'Sin patente'} en el mapa|"
                     th:text="${entrega.patente != null ? entrega.patente : 'Sin patente'}">Patente</button>
