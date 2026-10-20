@@ -131,6 +131,8 @@
     select:focus-visible,
     [tabindex]:focus-visible { outline: 3px solid #ffbf47; outline-offset: 3px; }
   </style>
+  <meta name="_csrf" th:content="${_csrf.token}"/>
+  <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
 </head>
 <body class="theme-dark">
 
@@ -488,7 +490,7 @@
         const textoOriginal = boton.textContent;
         const prefijo = tipo === 'humana' ? 'humana' : 'juridica';
         const contactosContainer = document.getElementById(
-          tipo === 'humana' ? 'contactos-humana-container' : 'contactos-juridica-container'
+                tipo === 'humana' ? 'contactos-humana-container' : 'contactos-juridica-container'
         );
         const request = {
           direccion: obtenerDireccion(prefijo),
@@ -519,6 +521,19 @@
           return;
         }
 
+        // --- LECTURA DE CABECERA Y TOKEN CSRF ---
+        const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+
+        const headers = {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        };
+
+        if (csrfToken && csrfHeader) {
+          headers[csrfHeader] = csrfToken;
+        }
+
         boton.disabled = true;
         boton.textContent = 'Guardando...';
         feedback.hidden = false;
@@ -529,7 +544,7 @@
         try {
           const respuesta = await fetch(form.action, {
             method: 'PUT',
-            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+            headers: headers, // <-- OBJETO CON CABECERAS CSRF INCLUIDAS
             body: JSON.stringify(request)
           });
           const resultado = await respuesta.json().catch(() => ({}));
