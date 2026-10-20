@@ -172,7 +172,7 @@ public class DonanteDashboardController {
     Long donanteId = entry.getKey();
     String tipoDonante = entry.getValue();
 
-    if ("PERSONA_JURIDICA".equals(tipoDonante)) {
+    if ("JURIDICA".equals(tipoDonante)) {
       return new FiltrosDonacionDTO(null, donanteId, estadoSeleccionado, categoriaId, subcategoriaId, null, null, null, null);
     } else {
       return new FiltrosDonacionDTO(donanteId, null, estadoSeleccionado, categoriaId, subcategoriaId, null, null, null, null);
@@ -183,14 +183,14 @@ public class DonanteDashboardController {
     try {
       PersonaHumanaResponse personaHumana = this.personaHumanaService.findByUserId(userId);
       if (personaHumana != null) {
-        return Map.of(personaHumana.id(), "PERSONA_HUMANA");
+        return Map.of(personaHumana.id(), "HUMANA");
       }
     } catch (Exception ignored) {}
 
     try {
       PersonaJuridicaResponse personaJuridica = this.personaJuridicaService.findByUserId(userId);
       if (personaJuridica != null) {
-        return Map.of(personaJuridica.id(), "PERSONA_JURIDICA");
+        return Map.of(personaJuridica.id(), "JURIDICA");
       }
     } catch (Exception ignored) {}
 

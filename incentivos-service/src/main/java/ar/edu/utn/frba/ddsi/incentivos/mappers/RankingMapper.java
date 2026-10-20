@@ -38,7 +38,7 @@ public class RankingMapper {
   public PosicionRankingResponse toResponse(List<PosicionRanking> topTresDonantes, PosicionRanking posicionDonante, String mensajePersonalizado){
     return new PosicionRankingResponse(
         topTresDonantes.stream().map(this::toResponse).toList(),
-        this.toResponse(posicionDonante),
+        posicionDonante != null ? this.toResponse(posicionDonante) : null,
         mensajePersonalizado
     );
   }

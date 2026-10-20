@@ -40,7 +40,7 @@ public class RankingServiceImpl implements RankingService {
   }
 
   @Override
-  public List<AnioRegistradoResponse> getFechasValidas(){
+  public List<AnioRegistradoResponse> getFechasValidas() {
     List<LocalDate> fechas = rankingRepository.findAllFechas();
 //Lista de Anios con meses
     //Se agrupan por anio en un map
@@ -94,14 +94,18 @@ public class RankingServiceImpl implements RankingService {
   }
 
   @Override
-  public PosicionRankingResponse getPosicionRankingDelMes(Long id, TipoDonante tipoDonante){
+  public PosicionRankingResponse getPosicionRankingDelMes(Long id, TipoDonante tipoDonante) {
+    //Se verifica existencia de Donante
+    donanteRepository.findByIdAndTipoDonante(id, tipoDonante)
+        .orElseThrow(() -> new ResourceNotFoundException("No existe el donante " + id + " (" + tipoDonante + ")"));
+
     LocalDate mesAnterior = LocalDate.now().minusMonths(1);
     RankingMensual rankingMesAnterior = this.buscarPorMesYAnio(mesAnterior.getYear(), mesAnterior.getMonthValue());
 
     List<PosicionRanking> topTresDonantes = rankingMesAnterior.obtenerPosiciones().stream()
         .limit(3)
         .toList();
-
+    //Se verifica si participo en el ranking anterior, si no participo, se hace un mensaje personalizado
     PosicionRanking posicionDonante = rankingMesAnterior.obtenerPosicionPorId(id, tipoDonante);
     String mensajePersonalizado = this.generarMensaje(posicionDonante);
 
@@ -112,15 +116,18 @@ public class RankingServiceImpl implements RankingService {
     LocalDate inicio = LocalDate.of(anio, mes, 1);
     LocalDate fin = inicio.plusMonths(1);
     return this.rankingRepository.findByRangoFecha(inicio, fin)
-        .orElseThrow(() -> new ResourceNotFoundException("No se encontro un Ranking para la fecha introducida"));
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontro un Ranking para la fecha especificada"));
   }
 
-  private String generarMensaje(PosicionRanking posicionDonante){
-    if(posicionDonante.getPosicion() <= 3){
+  private String generarMensaje(PosicionRanking posicionDonante) {
+    if (posicionDonante == null) {
+      return "El mes pasado no participaste. Te invitamos a realizar donaciones hasta llegar al top 3!";
+    } else if (posicionDonante.getPosicion() <= 3) {
       return "Felicitaciones! Estuviste en el top 3 de mejores donantes el mes pasado";
-    }else{
-      return "Estuviste en la Posicion nro " +  posicionDonante.getPosicion() + " . Segui asi hasta llegar al top 3 !";
-    }
-  }
+    } else {
+      return "Estuviste en la Posicion nro " + posicionDonante.getPosicion() + " . Segui asi hasta llegar al top 3 !";
 
+    }
+
+  }
 }
