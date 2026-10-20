@@ -53,7 +53,7 @@
              style="margin-bottom: var(--space-8);"
              id="contenedor-tabla-envios"
              th:fragment="tabla-envios"
-             th:attr="data-mapa-api-url=@{/api/mapa-viajes(humanoId=1, page=${currentEnviosPage != null ? currentEnviosPage : 0}, size=${enviosSize != null ? enviosSize : 1})}">
+             th:attr="data-mapa-api-url=|/api/mapa-viajes?${tipoDonante == 'JURIDICA' ? 'juridicoId' : 'humanoId'}=${donanteId}&page=${currentEnviosPage ?: 0}&size=${enviosSize ?: 1}|">
 
       <div class="map-panel-header">
         <div>
