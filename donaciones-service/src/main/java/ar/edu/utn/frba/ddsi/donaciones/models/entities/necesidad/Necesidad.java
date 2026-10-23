@@ -61,6 +61,7 @@ public class Necesidad {
     this.descripcion = descripcion;
     this.periodo = periodo;
     this.cantidadObjetivo = cantidadObjetivo;
+    this.progresoObjetivo = 0;
     this.entidadBeneficiaria = entidadBeneficiaria;
     this.fechaInicio = LocalDate.now();
     this.fechaFinal = null;
