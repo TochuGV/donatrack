@@ -40,9 +40,9 @@ public class MedioContacto {
     this.tipo = tipo;
     this.esPreferido = esPreferido;
   }
+
   public MedioContacto(String valor, TipoMedioContacto tipo) {
     this.valor = valor;
     this.tipo = tipo;
   }
-
 }
