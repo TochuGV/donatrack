@@ -10,8 +10,13 @@
     const capaRutas = mapa.querySelector('[data-mapa-rutas]');
     const capaParadas = mapa.querySelector('[data-mapa-paradas]');
     const deposito = mapa.querySelector('[data-mapa-deposito]');
-    const depositoCoordenadas = { latitud: -34.3556, longitud: -58.42015 };
-    const radioMapaKm = 50;
+    const depositoCoordenadas = { latitud: -34.5986, longitud: -58.42015 };
+    const MAPA_BOUNDS = {
+      minLongitud: -58.6166,
+      maxLongitud: -58.2479,
+      minLatitud: -34.7212,
+      maxLatitud: -34.5132
+    };
     const coloresRuta = ['#f8b525', '#5fb65c', '#ff2c6a', '#529bda'];
     const marcadoresExistentes = new Map(
         Array.from(canvas.querySelectorAll('[data-mapa-marcador]'))
@@ -33,13 +38,6 @@
       return coordenadas(viaje.ubicacionActual);
     }
 
-    function coordenadasEnKm(ubicacion) {
-      const kmPorGradoLongitud = 111.32 * Math.cos(depositoCoordenadas.latitud * Math.PI / 180);
-      return {
-        x: (ubicacion.longitud - depositoCoordenadas.longitud) * kmPorGradoLongitud,
-        y: (ubicacion.latitud - depositoCoordenadas.latitud) * 111.32
-      };
-    }
 
     function paradasDelViaje(viaje) {
       const paradasRuta = viaje.ruta?.paradas || [];
@@ -61,13 +59,14 @@
       }).filter(parada => parada.ubicacion);
     }
 
-    function proyectar(ubicacion, margen = 12) {
-      const punto = coordenadasEnKm(ubicacion);
+    function proyectar(ubicacion, margen = 6) {
+      if (!ubicacion) return { x: 50, y: 50 };
+      const x = ((ubicacion.longitud - MAPA_BOUNDS.minLongitud) / (MAPA_BOUNDS.maxLongitud - MAPA_BOUNDS.minLongitud)) * 100;
+      const y = ((MAPA_BOUNDS.maxLatitud - ubicacion.latitud) / (MAPA_BOUNDS.maxLatitud - MAPA_BOUNDS.minLatitud)) * 100;
       const limitar = valor => Math.max(margen, Math.min(100 - margen, valor));
-
       return {
-        x: limitar(50 + (punto.x / radioMapaKm) * 38),
-        y: limitar(50 - (punto.y / radioMapaKm) * 38)
+        x: limitar(x),
+        y: limitar(y)
       };
     }
 
@@ -88,12 +87,12 @@
 
     function posicionarMarcadores(marcadores) {
       marcadores.forEach(({ viaje, boton }) => {
-        const posicion = proyectar(coordenadasViaje(viaje) || depositoCoordenadas, 14);
+        const posicion = proyectar(coordenadasViaje(viaje) || depositoCoordenadas, 6);
         boton.style.left = `${posicion.x}%`;
         boton.style.top = `${posicion.y}%`;
       });
       if (deposito) {
-        const posicionDeposito = proyectar(depositoCoordenadas, 12);
+        const posicionDeposito = proyectar(depositoCoordenadas, 6);
         deposito.style.left = `${posicionDeposito.x}%`;
         deposito.style.top = `${posicionDeposito.y}%`;
       }
@@ -106,14 +105,14 @@
         const paradas = paradasDelViaje(viaje);
         if (paradas.length === 0) return;
         const puntos = [depositoCoordenadas, ...paradas.map(parada => parada.ubicacion)]
-            .map(punto => proyectar(punto));
+            .map(punto => proyectar(punto, 6));
         const linea = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
         linea.setAttribute('points', puntos.map(punto => `${punto.x},${punto.y}`).join(' '));
         linea.setAttribute('class', 'mapa-viajes-linea-ruta');
         linea.setAttribute('stroke', color);
         capaRutas.append(linea);
         paradas.forEach(parada => {
-          const posicion = proyectar(parada.ubicacion, 14);
+          const posicion = proyectar(parada.ubicacion, 6);
           const punto = document.createElement('span');
           punto.className = 'mapa-viajes-punto-parada';
           punto.style.left = `${posicion.x}%`;

@@ -57,7 +57,7 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
 
   private record DatosHumano(String nombre, String apellido, String dni, LocalDate fechaNacimiento, String email) {}
   private record DatosJuridica(String razonSocial, String cuit, String rubroNombre, String rubroDescripcion, String repNombre, String repApellido, String repEmail) {}
-  private record DatosEntidad(String razonSocial, String descripcion, String telefono, String repNombre, String repApellido, String repEmail) {}
+  private record DatosEntidad(String razonSocial, String descripcion, String telefono, String repNombre, String repApellido, String repEmail, String calle, Integer altura, Double latitud, Double longitud) {}
 
   private static final List<DatosHumano> HUMANOS = List.of(
     new DatosHumano("Juan", "Perez", "35123456", LocalDate.of(1990, 5, 20), "juan.perez@gmail.com"),
@@ -76,11 +76,11 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
   );
 
   private static final List<DatosEntidad> ENTIDADES = List.of(
-    new DatosEntidad("Comedor Los Piletones", "Comedor comunitario en Villa Lugano", "1144556677", "Ivan", "Ales", "walterhugoelperro@gmail.com"),
-    new DatosEntidad("Comedor San Cayetano", "Comedor barrial en Liniers", "1133221144", "Rosa", "Benítez", "comedorsancayetano@gmail.com"),
-    new DatosEntidad("Hogar de Día Esperanza", "Hogar de día para adultos mayores", "1155667788", "Carlos", "Ibarra", "hogaresperanza@gmail.com"),
-    new DatosEntidad("Merendero El Progreso", "Merendero infantil en Flores", "1166778899", "Marcela", "Ruiz", "merenderoprogreso@gmail.com"),
-    new DatosEntidad("Fundación Manos Solidarias", "Fundación de asistencia social", "1177889900", "Diego", "Paz", "manossolidarias@gmail.com")
+    new DatosEntidad("Comedor Los Piletones", "Comedor comunitario en Villa Lugano", "1144556677", "Ivan", "Ales", "walterhugoelperro@gmail.com", "Plumerillo", 3995, -34.6650, -58.4485),
+    new DatosEntidad("Comedor San Cayetano", "Comedor barrial en Liniers", "1133221144", "Rosa", "Benítez", "comedorsancayetano@gmail.com", "Cuzco", 150, -34.6379, -58.5281),
+    new DatosEntidad("Hogar de Día Esperanza", "Hogar de día para adultos mayores", "1155667788", "Carlos", "Ibarra", "hogaresperanza@gmail.com", "Av. Cabildo", 2230, -34.5610, -58.4582),
+    new DatosEntidad("Merendero El Progreso", "Merendero infantil en Flores", "1166778899", "Marcela", "Ruiz", "merenderoprogreso@gmail.com", "Av. Rivadavia", 6850, -34.6295, -58.4632),
+    new DatosEntidad("Fundación Manos Solidarias", "Fundación de asistencia social", "1177889900", "Diego", "Paz", "manossolidarias@gmail.com", "Defensa", 1050, -34.6206, -58.3714)
   );
 
   @Override
@@ -287,8 +287,8 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
   }
 
   private EntidadBeneficiaria crearEntidadBeneficiaria(DatosEntidad datos) {
-    Ubicacion ubicacion = new Ubicacion(-34.6820, -58.4610);
-    Direccion direccion = new Direccion(ubicacion, "Av. Lacarra", 3140, "CABA", "Buenos Aires", "Argentina");
+    Ubicacion ubicacion = new Ubicacion(datos.latitud(), datos.longitud());
+    Direccion direccion = new Direccion(ubicacion, datos.calle(), datos.altura(), "CABA", "Buenos Aires", "Argentina");
     MedioContacto medioRep = new MedioContacto(datos.repEmail(), TipoMedioContacto.CORREO, true);
     Representante representante = new Representante(datos.repNombre(), datos.repApellido(), medioRep);
     Foto foto = new Foto("fotoInventada", "descripcionInventada");
