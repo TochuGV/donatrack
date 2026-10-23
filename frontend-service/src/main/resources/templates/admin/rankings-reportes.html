@@ -168,12 +168,16 @@
                   <!-- Columna Donante -->
                   <td>
                     <div class="user-info-cell">
-                      <div class="avatar-initials" th:text="${pos.nombre != null and !pos.nombre.isEmpty() ? #strings.substring(pos.nombre, 0, 1).toUpperCase() : 'D'}">D</div>
+                      <div class="avatar-initials"
+                           th:if="${pos.nombre != null and !pos.nombre.isEmpty()}"
+                           th:with="partes=${#strings.arraySplit(pos.nombre, ' ')}"
+                           th:text="${#arrays.length(partes) > 1 ? (#strings.substring(partes[0],0,1) + #strings.substring(partes[1],0,1)).toUpperCase() : (#strings.length(partes[0]) > 1 ? #strings.substring(partes[0],0,2).toUpperCase() : #strings.substring(partes[0],0,1).toUpperCase())}">D</div>
+                      <div class="avatar-initials" th:unless="${pos.nombre != null and !pos.nombre.isEmpty()}">D</div>
                       <div class="user-info-text">
                         <span class="user-name" th:text="${pos.nombre}">Nombre del Donante</span>
                         <span class="user-id">
                           <span th:text="|ID: ${pos.idDonante}|">ID: 0</span>
-                          <span th:if="${pos.categoria != null and !pos.categoria.isEmpty()}" th:text="| • ${pos.categoria}|"> • Categoría</span>
+                          <span th:if="${pos.categoria != null and !pos.categoria.isEmpty()}" th:text="|  ${pos.categoria}|">  Categoría</span>
                         </span>
                       </div>
                     </div>

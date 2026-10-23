@@ -148,8 +148,12 @@
             <!-- Columna Info del Usuario -->
             <td>
               <div class="user-info-cell">
-                <!-- Obtiene la inicial directamente del nombre -->
-                <div class="avatar-initials" th:text="${#strings.substring(pos.nombre, 0, 1).toUpperCase()}">D</div>
+                <!-- Obtiene las iniciales directamente del nombre -->
+                <div class="avatar-initials"
+                     th:if="${pos.nombre != null and !pos.nombre.isEmpty()}"
+                     th:with="partes=${#strings.arraySplit(pos.nombre, ' ')}"
+                     th:text="${#arrays.length(partes) > 1 ? (#strings.substring(partes[0],0,1) + #strings.substring(partes[1],0,1)).toUpperCase() : (#strings.length(partes[0]) > 1 ? #strings.substring(partes[0],0,2).toUpperCase() : #strings.substring(partes[0],0,1).toUpperCase())}">D</div>
+                <div class="avatar-initials" th:unless="${pos.nombre != null and !pos.nombre.isEmpty()}">D</div>
                 <div class="user-info-text">
                   <span class="user-name" th:text="${pos.nombre}">Nombre del Donante</span>
                   <!-- Mostramos el ID y la Categoría nueva -->

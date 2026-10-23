@@ -216,18 +216,19 @@
     justify-content: flex-start;
 }
 
-.avatar-initials {
+.user-info-cell .avatar-initials {
     width: 34px;
     height: 34px;
-    border-radius: var(--radius-md);
-    background: var(--bg-elevated);
+    border-radius: 50%;
+    background-color: var(--brand-blue, #529bda);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 800;
+    font-weight: 700;
     font-size: 0.85rem;
-    color: var(--text-secondary);
+    color: #ffffff;
     flex-shrink: 0;
+    text-transform: uppercase;
 }
 
 .user-info-text {
