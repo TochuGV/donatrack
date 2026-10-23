@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.TipoD
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.CategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -17,15 +18,10 @@ import java.util.List;
 @Component
 @Order(1)
 @Slf4j
+@RequiredArgsConstructor
 public class CategoriaSeeder implements ApplicationRunner {
   private final CategoriaRepository categoriaRepository;
   private final SubcategoriaRepository subcategoriaRepository;
-
-  public CategoriaSeeder(CategoriaRepository categoriaRepository,
-                         SubcategoriaRepository subcategoriaRepository) {
-    this.categoriaRepository = categoriaRepository;
-    this.subcategoriaRepository = subcategoriaRepository;
-  }
 
   @Override
   public void run(ApplicationArguments args) {
