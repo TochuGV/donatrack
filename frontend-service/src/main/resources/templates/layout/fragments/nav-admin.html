@@ -30,33 +30,13 @@
 
       <div class="nav-actions-dashboard">
 
-        <!-- Desplegable de notificaciones -->
-        <details class="notification-dropdown">
-          <summary class="icon-btn" aria-label="Notificaciones">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-            <span class="notification-dot"
-                  th:if="${usuario != null && usuario.cantidadNotificaciones != null && usuario.cantidadNotificaciones > 0}"
-                  th:text="${usuario.cantidadNotificaciones}">1</span>
-          </summary>
-          <div class="notification-panel">
-            <div class="notification-panel-header">
-              <h2>Notificaciones</h2>
-              <span class="badge badge-warning"
-                    th:text="${(usuario != null && usuario.cantidadNotificaciones != null ? usuario.cantidadNotificaciones : 1) + ' nueva'}">1 nueva</span>
-            </div>
-            <ul class="notification-list">
-              <li class="notification-item unread">
-                <span class="notification-icon notification-icon--warning">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                </span>
-                <div>
-                  <p>Alerta: Entrega no satisfactoria reportada en el lote #DS-7492.</p>
-                  <span class="notification-time">Hace 10 min</span>
-                </div>
-              </li>
-            </ul>
-          </div>
-        </details>
+        <!-- Enlace a la vista de notificaciones -->
+        <a th:href="@{/admin/notificaciones}" class="icon-btn" aria-label="Notificaciones" id="nav-notification-btn">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <span class="notification-dot"
+                id="notification-badge"
+                th:style="${(session != null && session.tieneNotificacionesNoLeidas == true) || (tieneNotificacionesNoLeidas != null && tieneNotificacionesNoLeidas == true) ? 'width: 10px; height: 10px; min-width: 10px; padding: 0;' : 'display: none;'}"></span>
+        </a>
 
         <!-- Perfil Arriba a la Derecha -->
         <div class="user-avatar-wrapper">

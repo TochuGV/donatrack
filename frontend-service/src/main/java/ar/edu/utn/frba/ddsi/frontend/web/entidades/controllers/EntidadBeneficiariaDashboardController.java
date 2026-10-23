@@ -15,9 +15,13 @@ import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.entrega.EntregaRespon
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.entrega.RegistroEstadoEntregaDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.EntregaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.ViajeService;
+import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.dto.NotificacionResponse;
+import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.services.NotificacionService;
+import jakarta.servlet.http.HttpSession;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,6 +38,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA')")
@@ -49,6 +54,7 @@ public class EntidadBeneficiariaDashboardController {
   private final EntregaService entregaService;
   private final ViajeService viajeService;
   private final EntidadBeneficiariaService entidadService;
+  private final NotificacionService notificacionService;
 
 
   @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('VER_DONACION')")
@@ -58,6 +64,7 @@ public class EntidadBeneficiariaDashboardController {
       @RequestParam(required = false) Long subcategoriaId,
       @RequestParam(required = false) String estadoDonacion,
       @SessionAttribute("userId") Long userId,
+      HttpSession session,
       Model model) {
 
     // Filtros Estáticos
@@ -66,14 +73,26 @@ public class EntidadBeneficiariaDashboardController {
         .anyMatch(categoria -> categoriaId != null && categoriaId.equals(categoria.id())) ? categoriaId : null;
     List<SubcategoriaResponse> subcategorias = categoriaSeleccionada == null ? List.of() : subcategoriaService.findAllByCategoriaId(categoriaSeleccionada);
 
-    //String estadoSeleccionado = estadoDonacion != null && ESTADOS_DONACION.contains(estadoDonacion) ? estadoDonacion : null;
-
     // Carga de tablas por defecto (Página 0)
     int sizeDonaciones = 1;
     int sizeEntregas = 1;
     EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
     cargarFragmentoDonaciones(entidad.id(), categoriaId, subcategoriaId, estadoDonacion, 0, sizeDonaciones, model);
     cargarFragmentoEntregas(0, sizeEntregas, model, entidad.id());
+
+    // Verificar notificaciones pendientes para mostrar el indicador en navbar
+    try {
+      if (entidad != null) {
+        List<NotificacionResponse> notifs = notificacionService.findAllByDestinatario("ENTIDAD_BENEFICIARIA", entidad.id());
+        boolean tieneNoLeidas = notifs != null && notifs.stream().anyMatch(NotificacionResponse::isEnviada);
+        if (session != null) {
+          session.setAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
+        }
+        model.addAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
+      }
+    } catch (Exception e) {
+      log.warn("No se pudieron verificar notificaciones para la entidad {}: {}", userId, e.getMessage());
+    }
 
     // Atributos Globales
     model.addAttribute("categorias", categorias);
@@ -168,12 +187,6 @@ public class EntidadBeneficiariaDashboardController {
   // ==========================================================
   // 4. MÉTODOS DE APOYO
   // ==========================================================
-  /*@GetMapping("/entidades-beneficiarias/subcategorias")
-  @ResponseBody
-  List<SubcategoriaResponse> obtenerSubcategorias(@RequestParam Long categoriaId) {
-    return subcategoriaService.findAllByCategoriaId(categoriaId);
-  }*/
-
   @GetMapping("/entidades-beneficiarias/subcategorias")
   public String obtenerSubcategorias(@RequestParam(value = "categoriaId", required = false) Long categoriaId, Model model) {
     List<SubcategoriaResponse> subcategorias = (categoriaId == null)
@@ -183,7 +196,6 @@ public class EntidadBeneficiariaDashboardController {
     model.addAttribute("categoriaId", categoriaId);
     model.addAttribute("subcategorias", subcategorias);
     model.addAttribute("subcategoriaId", null);
-
 
     return "entidades-beneficiarias/dashboard :: selector-subcategorias";
   }

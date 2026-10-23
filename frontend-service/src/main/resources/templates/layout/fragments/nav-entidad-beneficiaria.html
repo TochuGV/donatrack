@@ -25,50 +25,13 @@
       </div>
 
       <div class="nav-actions-dashboard">
-        <details class="notification-dropdown">
-          <summary class="icon-btn" aria-label="Notificaciones">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-            <span class="notification-dot"
-                  th:if="${usuario != null && usuario.cantidadNotificaciones != null && usuario.cantidadNotificaciones > 0}"
-                  th:text="${usuario.cantidadNotificaciones}">3</span>
-          </summary>
-          <div class="notification-panel">
-            <div class="notification-panel-header">
-              <h2>Notificaciones</h2>
-              <span class="badge badge-info"
-                    th:text="${(usuario != null && usuario.cantidadNotificaciones != null ? usuario.cantidadNotificaciones : 3) + ' nuevas'}">3 nuevas</span>
-            </div>
-            <ul class="notification-list">
-              <li class="notification-item unread">
-                <span class="notification-icon notification-icon--info">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-                </span>
-                <div>
-                  <p>Se asignó una nueva donación (#L-9188) a tu entidad.</p>
-                  <span class="notification-time">Hace 3 horas</span>
-                </div>
-              </li>
-              <li class="notification-item unread">
-                <span class="notification-icon notification-icon--warning">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-                </span>
-                <div>
-                  <p>El camión con tu donación #L-5042 está en camino.</p>
-                  <span class="notification-time">Hace 5 horas</span>
-                </div>
-              </li>
-              <li class="notification-item">
-                <span class="notification-icon notification-icon--success">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"></path></svg>
-                </span>
-                <div>
-                  <p>Confirmaste la recepción de la donación #L-3750. ¡Gracias!</p>
-                  <span class="notification-time">Hace 2 días</span>
-                </div>
-              </li>
-            </ul>
-          </div>
-        </details>
+        <!-- Enlace a la vista de notificaciones -->
+        <a th:href="@{/entidades-beneficiarias/notificaciones}" class="icon-btn" aria-label="Notificaciones" id="nav-notification-btn">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <span class="notification-dot"
+                id="notification-badge"
+                th:style="${(session != null && session.tieneNotificacionesNoLeidas == true) || (tieneNotificacionesNoLeidas != null && tieneNotificacionesNoLeidas == true) ? 'width: 10px; height: 10px; min-width: 10px; padding: 0;' : 'display: none;'}"></span>
+        </a>
 
         <!-- Perfil Arriba a la Derecha -->
         <div class="user-avatar-wrapper">

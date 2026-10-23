@@ -4,7 +4,7 @@
 <div th:fragment="navbar">
     <!-- Visitante No Autenticado o Rol Publico -->
     <th:block th:if="${usuario == null || !usuario.autenticado || usuario.rol == 'PUBLICO'}">
-        <div th:replace="~{layout/fragments/nav-publico :: nav-content}"></div>
+        <div th:replace="~{layout/fragments/nav-publico :: nav-content(null)}"></div>
     </th:block>
 
     <!-- Rol Donante -->
