@@ -128,7 +128,49 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
         new LoteDeDonacion(juridico, "Campaña empresarial de donación", nuevosItemsEntregados(subLeche, subCamperas, subSilla)),
         necesidadLeche, necesidadCamperas, necesidadSilla, subLeche, subCamperas, subSilla
       );
+
+      registrarNecesidadesPendientes(entidad, subLeche, subCamperas, subSilla, i);
     }
+  }
+
+  private void registrarNecesidadesPendientes(
+      EntidadBeneficiaria entidad,
+      Subcategoria subLeche,
+      Subcategoria subCamperas,
+      Subcategoria subSilla,
+      int indiceEntidad
+  ) {
+    // Objetivos para testing: algunos bajos (1 o 2) para completar la necesidad con una sola donación en depósito,
+    // y otros moderados para probar asignaciones parciales y progreso incremental.
+    int[] objetivosLeche = { 1, 1, 5, 1, 10 };
+    int[] objetivosCamperas = { 1, 5, 10, 1, 15 };
+    int[] objetivosSilla = { 2, 2, 6, 2, 8 };
+
+    Necesidad nuevaLeche = new Necesidad(
+      subLeche,
+      "Refuerzo de leche larga vida para meriendas comunitarias",
+      null,
+      objetivosLeche[indiceEntidad],
+      entidad
+    );
+
+    Necesidad nuevaCamperas = new Necesidad(
+      subCamperas,
+      "Camperas y ropa de abrigo para campaña de invierno",
+      null,
+      objetivosCamperas[indiceEntidad],
+      entidad
+    );
+
+    Necesidad nuevaSilla = new Necesidad(
+      subSilla,
+      "Sillas de comedor para equipamiento de mesas comunitarias",
+      null,
+      objetivosSilla[indiceEntidad],
+      entidad
+    );
+
+    necesidadRepository.saveAll(List.of(nuevaLeche, nuevaCamperas, nuevaSilla));
   }
 
   private List<ItemBien> nuevosItemsEnDeposito(Subcategoria subLeche, Subcategoria subSilla) {
