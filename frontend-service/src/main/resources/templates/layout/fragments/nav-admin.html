@@ -39,11 +39,16 @@
         </a>
 
         <!-- Perfil Arriba a la Derecha -->
-        <div class="user-avatar-wrapper">
-          <img th:src="${usuario != null && usuario.avatarUrl != null ? usuario.avatarUrl : 'https://i.pravatar.cc/150?img=68'}"
-               th:alt="${usuario != null ? usuario.nombreCompleto : 'Perfil Admin'}"
-               class="avatar"
-               th:title="${usuario != null ? usuario.nombreCompleto : 'Administrador'}">
+        <div class="user-avatar-wrapper avatar-link"
+             th:attr="aria-label='Perfil Administrador',title=${usuario != null and usuario.nombreCompleto != null ? usuario.nombreCompleto : 'Administrador'}">
+          <div class="avatar-initials" 
+               th:if="${usuario != null and usuario.nombreCompleto != null and !#strings.isEmpty(usuario.nombreCompleto)}"
+               th:with="partes=${#strings.arraySplit(usuario.nombreCompleto, ' ')}"
+               th:text="${#arrays.length(partes) > 1 ? (#strings.substring(partes[0],0,1) + #strings.substring(partes[1],0,1)).toUpperCase() : (#strings.length(partes[0]) > 1 ? #strings.substring(partes[0],0,2).toUpperCase() : #strings.substring(partes[0],0,1).toUpperCase())}">
+          </div>
+          <div class="avatar-initials" th:unless="${usuario != null and usuario.nombreCompleto != null and !#strings.isEmpty(usuario.nombreCompleto)}">
+            --
+          </div>
         </div>
       </div>
     </div>

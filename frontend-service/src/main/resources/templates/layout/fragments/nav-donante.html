@@ -37,9 +37,15 @@
 
         <!-- Perfil Arriba a la Derecha -->
         <a th:href="@{/donantes/perfil}" class="avatar-link"
-           th:attr="aria-label='Ver mi perfil',title=${usuario != null ? usuario.nombreCompleto : 'Mi Perfil'}">
-          <img th:src="${usuario != null && usuario.avatarUrl != null ? usuario.avatarUrl : 'https://i.pravatar.cc/150?img=11'}"
-               th:alt="${usuario != null ? usuario.nombreCompleto : 'Perfil'}" class="avatar">
+           th:attr="aria-label='Ver mi perfil',title=${usuario != null and usuario.nombreCompleto != null ? usuario.nombreCompleto : 'Mi Perfil'}">
+          <div class="avatar-initials" 
+               th:if="${usuario != null and usuario.nombreCompleto != null and !#strings.isEmpty(usuario.nombreCompleto)}"
+               th:with="partes=${#strings.arraySplit(usuario.nombreCompleto, ' ')}"
+               th:text="${#arrays.length(partes) > 1 ? (#strings.substring(partes[0],0,1) + #strings.substring(partes[1],0,1)).toUpperCase() : (#strings.length(partes[0]) > 1 ? #strings.substring(partes[0],0,2).toUpperCase() : #strings.substring(partes[0],0,1).toUpperCase())}">
+          </div>
+          <div class="avatar-initials" th:unless="${usuario != null and usuario.nombreCompleto != null and !#strings.isEmpty(usuario.nombreCompleto)}">
+            --
+          </div>
         </a>
       </div>
     </div>

@@ -237,8 +237,13 @@
              th:classappend="${donanteTop.posicion == 1 ? 'medal-gold' : (donanteTop.posicion == 2 ? 'medal-silver' : 'medal-bronze')}"
              th:text="${donanteTop.posicion}">1</div>
 
-        <!-- Avatar Temporal con Iniciales -->
-        <div class="avatar-initials" style="margin: 16px auto; width: 64px; height: 64px; font-size: 1.5rem;" th:text="${#strings.substring(donanteTop.tipoDonante, 0, 1)}">D</div>
+        <!-- Avatar con Iniciales -->
+        <div class="avatar-initials ranking-avatar"
+             th:if="${donanteTop.nombre != null and !#strings.isEmpty(donanteTop.nombre)}"
+             th:with="partes=${#strings.arraySplit(donanteTop.nombre, ' ')}"
+             th:text="${#arrays.length(partes) > 1 ? (#strings.substring(partes[0],0,1) + #strings.substring(partes[1],0,1)).toUpperCase() : (#strings.length(partes[0]) > 1 ? #strings.substring(partes[0],0,2).toUpperCase() : #strings.substring(partes[0],0,1).toUpperCase())}">D</div>
+        <div class="avatar-initials ranking-avatar"
+             th:unless="${donanteTop.nombre != null and !#strings.isEmpty(donanteTop.nombre)}">D</div>
 
         <h3 class="ranking-name" th:text="${donanteTop.nombre}">TechCorp S.A.</h3>
         <span class="badge badge-info" style="margin-top: 8px;" th:text="${donanteTop.categoria}">Sostenedor</span>
@@ -251,7 +256,12 @@
 
         <div style="font-size: 1.5rem; font-weight: 800; color: var(--text-secondary); width: 50px; text-align: center; margin-right: 16px;" th:text="|${rankingMes.posicionPropia.posicion}|">#45</div>
 
-        <div class="avatar-initials" style="margin-bottom: 0; margin-right: 16px; width: 48px; height: 48px;" th:text="${#strings.substring(rankingMes.posicionPropia.tipoDonante, 0, 1)}">U</div>
+        <div class="avatar-initials" style="margin-bottom: 0; margin-right: 16px; width: 48px; height: 48px; font-size: 1.15rem;"
+             th:if="${rankingMes.posicionPropia.nombre != null and !#strings.isEmpty(rankingMes.posicionPropia.nombre)}"
+             th:with="partes=${#strings.arraySplit(rankingMes.posicionPropia.nombre, ' ')}"
+             th:text="${#arrays.length(partes) > 1 ? (#strings.substring(partes[0],0,1) + #strings.substring(partes[1],0,1)).toUpperCase() : (#strings.length(partes[0]) > 1 ? #strings.substring(partes[0],0,2).toUpperCase() : #strings.substring(partes[0],0,1).toUpperCase())}">U</div>
+        <div class="avatar-initials" style="margin-bottom: 0; margin-right: 16px; width: 48px; height: 48px; font-size: 1.15rem;"
+             th:unless="${rankingMes.posicionPropia.nombre != null and !#strings.isEmpty(rankingMes.posicionPropia.nombre)}">U</div>
 
         <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
           <h3 class="ranking-name" style="margin: 0;" th:text="|Tú (${rankingMes.posicionPropia.nombre})|">Tú (Juan Pérez)</h3>
