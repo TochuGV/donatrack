@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 
 public record RegistroEstadoNotificacionDTO(
   Long id,
-  @Pattern(regexp = "^(PENDIENTE|COMPLETADA|FALLIDA)$")
+  @Pattern(regexp = "^(PENDIENTE|ENVIADA|FALLIDA|LEIDA)$")
   String estado,
   LocalDateTime fechaInicio,
   LocalDateTime fechaFin,

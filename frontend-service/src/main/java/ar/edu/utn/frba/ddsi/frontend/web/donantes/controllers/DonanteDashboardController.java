@@ -15,6 +15,9 @@ import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.dto.donante.MetricasDona
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.dto.donante.MisionEnProgresoDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.enums.TipoDonante;
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.services.DonanteService;
+import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.dto.NotificacionResponse;
+import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.services.NotificacionService;
+import jakarta.servlet.http.HttpSession;
 import java.util.List;
 import java.util.Map;
 
@@ -40,6 +43,7 @@ public class DonanteDashboardController {
   private final DonanteService donanteService;
   private final PersonaHumanaService personaHumanaService;
   private final PersonaJuridicaService personaJuridicaService;
+  private final NotificacionService notificacionService;
 
   // CARGA INICIAL COMPLETA (Dashboard)
   @GetMapping({"/donantes/dashboard", "/views/donante/dashboard.html"})
@@ -48,6 +52,7 @@ public class DonanteDashboardController {
       @RequestParam(required = false) Long subcategoriaId,
       @RequestParam(required = false) String estadoDonacion,
       @SessionAttribute("userId") Long userId,
+      HttpSession session,
       Model model) {
 
     List<CategoriaResponse> categorias = categoriaService.findAll();
@@ -92,6 +97,21 @@ public class DonanteDashboardController {
       model.addAttribute("errorMetricas", "No se pudieron cargar las métricas.");
       model.addAttribute("misionActual", null);
       model.addAttribute("progresoMision", 0);
+    }
+
+    // Verificar notificaciones pendientes para mostrar el indicador en navbar
+    try {
+      Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
+      Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
+      String tipoDest = "HUMANA".equals(entry.getValue()) ? "DONANTE_HUMANO" : "DONANTE_JURIDICO";
+      List<NotificacionResponse> notifs = notificacionService.findAllByDestinatario(tipoDest, entry.getKey());
+      boolean tieneNoLeidas = notifs != null && notifs.stream().anyMatch(NotificacionResponse::isEnviada);
+      if (session != null) {
+        session.setAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
+      }
+      model.addAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
+    } catch (Exception e) {
+      log.warn("No se pudieron verificar notificaciones para el donante {}: {}", userId, e.getMessage());
     }
 
     model.addAttribute("categorias", categorias);
@@ -157,8 +177,6 @@ public class DonanteDashboardController {
     if (mision == null || mision.progreso() == null) return 0;
     return Math.clamp((int) Math.round(mision.progreso() * 100), 0, 100);
   }
-
-
 
   private FiltrosDonacionDTO obtenerFiltros(String estadoDonacion,
                                             Long categoriaId,

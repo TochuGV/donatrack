@@ -1,11 +1,8 @@
 package ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.dto;
 
-import jakarta.validation.constraints.Pattern;
 
 public record DestinatarioDTO(
-  @Pattern(regexp = "^(DONANTE_HUMANO|DONANTE_JURIDICO|ENTIDAD_BENEFICIARIA|ADMINISTRADOR)$")
-  String tipoDestinatario,
-  Long id,
+  DestinatarioIdDTO destinatarioId,
   String alias,
   MedioContactoDTO medioContacto
 ) {}
