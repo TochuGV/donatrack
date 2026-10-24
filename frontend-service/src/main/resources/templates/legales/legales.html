@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Legales | DonaTrack</title>
+  <meta name="description" content="Términos de uso y Política de privacidad de DonaTrack (UTN Solidaria). Tratamiento de datos personales conforme a la Ley 25.326 y accesibilidad web Ley 26.653.">
+  <meta name="theme-color" content="#0B0F19">
+
+  <link rel="preload" th:href="@{/fonts/inter-latin-var.woff2}" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/legales.css}">
+</head>
+
+<body class="theme-dark legales-body">
+<div th:replace="~{layout/fragments/nav-publico :: nav-content(null)}"></div>
+
+<main id="contenido-principal" tabindex="-1">
+
+  <!-- Encabezado principal -->
+  <div class="legales-hero">
+    <div class="container">
+      <h1 class="legales-title">Legales</h1>
+      <p class="legales-subtitle">Términos de uso y política de privacidad</p>
+      <p class="legales-meta">
+        <span>Versión <strong>1.0</strong></span>
+        <span aria-hidden="true"> - </span>
+        <span>Vigente desde <strong>19 de octubre de 2026</strong></span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Contenedor dos columnas -->
+  <div class="container legales-container">
+
+    <!-- Barra lateral con índice de contenidos -->
+    <aside class="legales-sidebar">
+      <details class="legales-toc-details" open>
+        <summary class="legales-toc-summary">
+          <span class="toc-summary-text">Índice de contenidos</span>
+          <svg class="toc-summary-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </summary>
+
+        <!--suppress HtmlUnknownAnchorTarget -->
+        <nav class="legales-toc" aria-label="Índice de legales">
+          <!-- Términos de uso -->
+          <div class="toc-doc">
+            <a href="#terminos" class="toc-doc-title">Términos de uso</a>
+
+            <!-- Plataforma, Roles y Cuentas (pts. 1 a 4) -->
+            <details class="toc-accordion" name="legales-toc">
+              <summary class="toc-accordion-summary">
+                <span class="toc-accordion-title">Plataforma, Roles y Cuentas</span>
+                <svg class="toc-accordion-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </summary>
+              <ol class="toc-sublist">
+                <li><a href="#terminos-quienes">1. Quiénes somos y para qué sirve</a></li>
+                <li><a href="#terminos-aceptacion">2. Aceptación y cambios</a></li>
+                <li><a href="#terminos-roles">3. Quién usa DonaTrack</a></li>
+                <li><a href="#terminos-cuenta">4. Tu cuenta</a></li>
+              </ol>
+            </details>
+
+            <!-- Donaciones, Entidades y Envíos (pts. 5 a 8) -->
+            <details class="toc-accordion" name="legales-toc">
+              <summary class="toc-accordion-summary">
+                <span class="toc-accordion-title">Donaciones, Entidades y Envíos</span>
+                <svg class="toc-accordion-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </summary>
+              <ol class="toc-sublist">
+                <li><a href="#terminos-bienes">5. Qué se puede donar y qué no</a></li>
+                <li><a href="#terminos-donacion">6. Cómo funciona una donación</a></li>
+                <li><a href="#terminos-entidades">7. Qué se espera de las entidades</a></li>
+                <li><a href="#terminos-entregas">8. Entregas y transporte</a></li>
+              </ol>
+            </details>
+
+            <!-- Contenido, Comunidad y Gamificación (pts. 9 a 12) -->
+            <details class="toc-accordion" name="legales-toc">
+              <summary class="toc-accordion-summary">
+                <span class="toc-accordion-title">Contenido, Comunidad y Gamificación</span>
+                <svg class="toc-accordion-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </summary>
+              <ol class="toc-sublist">
+                <li><a href="#terminos-fotos">9. Fotos y contenido que subís</a></li>
+                <li><a href="#terminos-incentivos">10. Misiones e insignias</a></li>
+                <li><a href="#terminos-redes">11. Publicaciones en redes sociales</a></li>
+                <li><a href="#terminos-notificaciones">12. Notificaciones</a></li>
+              </ol>
+            </details>
+
+            <!-- Normas, Responsabilidad y Legales (pts. 13 a 17) -->
+            <details class="toc-accordion" name="legales-toc">
+              <summary class="toc-accordion-summary">
+                <span class="toc-accordion-title">Normas, Responsabilidad y Legales</span>
+                <svg class="toc-accordion-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </summary>
+              <ol class="toc-sublist">
+                <li><a href="#terminos-prohibido">13. Uso prohibido</a></li>
+                <li><a href="#terminos-propiedad">14. Propiedad intelectual</a></li>
+                <li><a href="#terminos-responsabilidad">15. Disponibilidad y responsabilidad</a></li>
+                <li><a href="#terminos-baja">16. Suspensión y baja</a></li>
+                <li><a href="#terminos-ley">17. Ley aplicable y reclamos</a></li>
+              </ol>
+            </details>
+          </div>
+
+          <!-- Política de privacidad -->
+          <div class="toc-doc">
+            <a href="#privacidad" class="toc-doc-title">Política de privacidad</a>
+
+            <!-- Responsable y Bases del Tratamiento (pts. 1 a 5) -->
+            <details class="toc-accordion" name="legales-toc">
+              <summary class="toc-accordion-summary">
+                <span class="toc-accordion-title">Responsable y Bases del Tratamiento</span>
+                <svg class="toc-accordion-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </summary>
+              <ol class="toc-sublist">
+                <li><a href="#privacidad-responsable">1. Responsable de tus datos</a></li>
+                <li><a href="#privacidad-marco">2. Marco legal</a></li>
+                <li><a href="#privacidad-datos">3. Qué datos tratamos</a></li>
+                <li><a href="#privacidad-finalidades">4. Para qué usamos tus datos</a></li>
+                <li><a href="#privacidad-consentimiento">5. Consentimiento</a></li>
+              </ol>
+            </details>
+
+            <!-- Visibilidad, Medios y Geolocalización (pts. 6 a 9) -->
+            <details class="toc-accordion" name="legales-toc">
+              <summary class="toc-accordion-summary">
+                <span class="toc-accordion-title">Visibilidad, Medios y Geolocalización</span>
+                <svg class="toc-accordion-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </summary>
+              <ol class="toc-sublist">
+                <li><a href="#privacidad-publico">6. Qué es público y qué no</a></li>
+                <li><a href="#privacidad-fotos">7. Fotos</a></li>
+                <li><a href="#privacidad-ubicacion">8. Ubicación de camiones</a></li>
+                <li><a href="#privacidad-comunicaciones">9. Comunicaciones</a></li>
+              </ol>
+            </details>
+
+            <!-- Destinatarios, Terceros y Automatización (pts. 10 a 13) -->
+            <details class="toc-accordion" name="legales-toc">
+              <summary class="toc-accordion-summary">
+                <span class="toc-accordion-title">Destinatarios, Terceros y Automatización</span>
+                <svg class="toc-accordion-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </summary>
+              <ol class="toc-sublist">
+                <li><a href="#privacidad-cesion">10. Con quién compartimos</a></li>
+                <li><a href="#privacidad-proveedores">11. Proveedores y transferencias</a></li>
+                <li><a href="#privacidad-migracion">12. Donantes migrados</a></li>
+                <li><a href="#privacidad-automatizadas">13. Decisiones automatizadas</a></li>
+              </ol>
+            </details>
+
+            <!-- Seguridad, Conservación y Menores (pts. 14 a 17) -->
+            <details class="toc-accordion" name="legales-toc">
+              <summary class="toc-accordion-summary">
+                <span class="toc-accordion-title">Seguridad, Conservación y Menores</span>
+                <svg class="toc-accordion-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </summary>
+              <ol class="toc-sublist">
+                <li><a href="#privacidad-conservacion">14. Plazos de conservación</a></li>
+                <li><a href="#privacidad-seguridad">15. Seguridad y confidencialidad</a></li>
+                <li><a href="#privacidad-menores">16. Menores de edad</a></li>
+                <li><a href="#privacidad-cookies">17. Cookies</a></li>
+              </ol>
+            </details>
+
+            <!-- Derechos y Control del Titular (pts. 18 y 19) -->
+            <details class="toc-accordion" name="legales-toc">
+              <summary class="toc-accordion-summary">
+                <span class="toc-accordion-title">Derechos y Control del Titular</span>
+                <svg class="toc-accordion-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </summary>
+              <ol class="toc-sublist">
+                <li><a href="#privacidad-derechos">18. Tus derechos y cómo ejercerlos</a></li>
+                <li><a href="#privacidad-cambios">19. Cambios en esta política</a></li>
+              </ol>
+            </details>
+          </div>
+
+          <!-- Accesibilidad -->
+          <div class="toc-doc toc-doc--standalone">
+            <a href="#accesibilidad" class="toc-doc-title">Accesibilidad</a>
+          </div>
+        </nav>
+      </details>
+    </aside>
+
+    <!-- Columna de contenido legal -->
+    <div class="legales-content">
+
+      <!-- Fragmento Términos de uso -->
+      <div th:replace="~{legales/fragments/terminos :: terminos}"></div>
+
+      <!-- Fragmento Política de privacidad -->
+      <div th:replace="~{legales/fragments/privacidad :: privacidad}"></div>
+
+      <!-- Accesibilidad -->
+      <section id="accesibilidad" class="legal-article" aria-labelledby="accesibilidad-heading">
+        <h2 id="accesibilidad-heading">Accesibilidad</h2>
+        <div class="legal-section">
+          <p>
+            Buscamos que DonaTrack sea accesible para todas las personas, siguiendo las pautas WCAG 2.1 nivel AA y la Ley 26.653. Si encontrás una barrera para usar el sitio, escribinos a <a href="mailto:contacto@donatrack.org.ar">contacto@donatrack.org.ar</a> y la corregimos.
+          </p>
+        </div>
+      </section>
+
+      <!-- Botón Volver arriba -->
+      <div class="back-to-top-wrapper">
+        <a href="#contenido-principal" class="btn btn-outline btn-back-to-top" aria-label="Volver arriba">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="19" x2="12" y2="5"></line>
+            <polyline points="5 12 12 5 19 12"></polyline>
+          </svg>
+          <span>Volver arriba</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div th:replace="~{layout/fragments/footer :: footer}"></div>
+
+<script th:src="@{/js/legales.js}" defer></script>
+</body>
+</html>

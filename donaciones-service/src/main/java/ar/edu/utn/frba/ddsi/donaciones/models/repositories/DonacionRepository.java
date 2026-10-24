@@ -24,8 +24,7 @@ public interface DonacionRepository extends
           s.nombre,
           SUM(ib.cantidad),
           COALESCE(NULLIF(d.foto.urlFoto, ''), MAX(NULLIF(ib.bien.foto.urlFoto, ''))),
-          e.razonSocial,
-          h.fechaDeRegistro
+          e.razonSocial
       )
       FROM DonacionSegmentada d
       JOIN d.subCategoria s

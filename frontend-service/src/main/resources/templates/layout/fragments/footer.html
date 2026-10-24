@@ -1,64 +1,63 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
 <body>
 <footer class="site-footer" th:fragment="footer">
-    <div class="footer-grid">
-        <!-- Branding -->
-        <div class="footer-brand">
-            <div class="logo">
-                <a th:href="@{/}" style="display: flex; align-items: center; gap: var(--space-2); text-decoration: none; color: inherit;">
-                    <img th:src="@{/images/logo.svg}" alt="DonaTrack Logo" width="32" height="32">
-                    <span>DonaTrack</span>
-                </a>
-            </div>
-            <p>Redefiniendo la filantropía a través de la tecnología y la transparencia absoluta. Trazamos cada donación desde el depósito hasta la entidad beneficiaria.</p>
-        </div>
-
-        <!-- Contacto Operativo -->
-        <div class="footer-links">
-            <h2>Sede operativa UTN</h2>
-            <ul class="contact-list">
-                <li class="contact-item">
-                    <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <span>Medrano 951, Almagro</span>
-                </li>
-                <li class="contact-item">
-                    <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                    <span>+54 11 4867-7500</span>
-                </li>
-                <li class="contact-item">
-                    <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                    <span>contacto@donatrack.org.ar</span>
-                </li>
-                <li class="contact-item">
-                    <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                    <a href="https://instagram.com/donatrack.frba" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;">@donatrack.frba</a>
-                </li>
-            </ul>
-        </div>
-
-        <!-- Legal -->
-        <div class="footer-links">
-            <h2>Legal</h2>
-            <ul class="contact-list">
-                <li><a href="#legal" style="color: inherit;">Políticas de privacidad</a></li>
-                <li><a href="#legal" style="color: inherit;">Términos de uso</a></li>
-            </ul>
-        </div>
-
-        <!-- Recursos -->
-        <div class="footer-links">
-            <h2>Recursos</h2>
-            <ul class="contact-list">
-                <li><a href="#nosotros" style="color: inherit;">Sobre Nosotros</a></li>
-                <li><a href="#contacto" style="color: inherit;">Contactarnos</a></li>
-            </ul>
-        </div>
+  <div class="footer-grid">
+    <!-- Branding -->
+    <div class="footer-brand">
+      <a th:href="@{/}" class="logo">
+        <img th:src="@{/images/logo.svg}" alt="" width="32" height="32" loading="lazy" decoding="async">
+        <span>DonaTrack</span>
+      </a>
+      <p>Recibimos donaciones en la sede de UTN Buenos Aires y coordinamos su entrega a comedores, escuelas y hogares.</p>
     </div>
 
-    <div class="footer-bottom" style="padding: var(--space-4); text-align: center; border-top: 1px solid var(--bg-elevated); color: var(--text-secondary); font-size: 0.85rem;">
-        <p>© 2026 DonaTrack · UTN Solidaria - Facultad Regional Buenos Aires</p>
+    <!-- Contacto Operativo -->
+    <div class="footer-links" id="contacto">
+      <h2>Contacto</h2>
+      <ul class="contact-list">
+        <li class="contact-item">
+          <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          <span>Medrano 951, Almagro, CABA</span>
+        </li>
+        <li class="contact-item">
+          <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+          <span>+54 11 4867-7500</span>
+        </li>
+        <li class="contact-item">
+          <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          <span>contacto@donatrack.org.ar</span>
+        </li>
+        <li class="contact-item">
+          <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+          <a href="https://instagram.com/donatrack.frba" target="_blank" rel="noopener noreferrer">@donatrack.frba</a>
+        </li>
+      </ul>
     </div>
+
+    <!-- Legal -->
+    <div class="footer-links">
+      <h2>Legal y privacidad</h2>
+      <ul class="contact-list">
+        <li><a th:href="@{/legales#privacidad}">Política de privacidad (Ley 25.326)</a></li>
+        <li><a th:href="@{/legales#terminos}">Términos de uso</a></li>
+      </ul>
+    </div>
+
+    <!-- Navegación -->
+    <div class="footer-links">
+      <h2>Navegación</h2>
+      <ul class="contact-list">
+        <li><a th:href="@{/#como-funciona}">Cómo funciona</a></li>
+        <li><a th:href="@{/#donde-donar}">Dónde y cuándo donar</a></li>
+        <li><a th:href="@{/mapa-entidades}">Mapa de entidades</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© 2026 DonaTrack - UTN Solidaria - Facultad Regional Buenos Aires</p>
+  </div>
 </footer>
 </body>
 </html>

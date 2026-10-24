@@ -1,130 +1,244 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack - Inicio</title>
+  <title>DonaTrack</title>
+  <meta name="description" content="Acercá tu donación a la sede de Medrano de UTN Buenos Aires y mirá a qué comedores, escuelas y hogares llega.">
+  <meta name="theme-color" content="#0B0F19">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:site_name" content="DonaTrack - UTN Solidaria">
+  <meta property="og:title" content="Mirá a dónde llegó tu donación - DonaTrack">
+  <meta property="og:description" content="Acercá alimentos, abrigo, útiles o muebles a la sede de Medrano. Te damos tu usuario cuando donás para seguir la entrega hasta un comedor, escuela u hogar.">
+  <meta property="og:image" th:content="@{/images/cards/comedor-960.webp}">
+
+  <link rel="preload" th:href="@{/fonts/inter-latin-var.woff2}" as="font" type="font/woff2" crossorigin>
+
   <link rel="stylesheet" th:href="@{/css/reset.css}">
   <link rel="stylesheet" th:href="@{/css/global.css}">
   <link rel="stylesheet" th:href="@{/css/layout.css}">
   <link rel="stylesheet" th:href="@{/css/components.css}">
-  <style>
-    /* Iluminar pestaña activa en Navbar */
-    .nav-links a[data-nav="inicio"],
-    .nav-links a[href="/"],
-    .nav-links a[href="/landing"] {
-      color: var(--text-primary);
-      border-bottom: 2px solid var(--text-primary);
-    }
-  </style>
+  <link rel="stylesheet" th:href="@{/css/landing.css}">
 </head>
 
 <body class="theme-dark">
 <div th:replace="~{layout/fragments/nav-publico :: nav-content('inicio')}"></div>
-<main>
-  <section class="hero-section grid-container" id="inicio" aria-labelledby="hero-title">
-    <div class="hero-content col-span-4 md-col-span-6 lg-col-span-7">
-      <h1 id="hero-title" class="hero-title">Cada donación, una <span class="text-highlight">historia de impacto real.</span></h1>
-      <p class="hero-subtitle">DonaTrack organiza, registra y rastrea bienes desde el depósito de UTN Solidaria hasta la entrega a entidades beneficiarias. El objetivo es mejorar la distribución de recursos y fortalecer la confianza de personas donantes y organizaciones.</p>
-      <a th:href="@{/mapa-entregas}" class="btn btn-primary">Explorar entidades en el mapa</a>
+
+<main id="contenido-principal" tabindex="-1">
+
+  <!-- HERO -->
+  <section class="hero-section" id="inicio" aria-labelledby="hero-title">
+    <div class="hero-bg" aria-hidden="true">
+      <img th:src="@{/images/cards/comedor-1280.webp}"
+           th:srcset="|@{/images/cards/comedor-640.webp} 640w, @{/images/cards/comedor-960.webp} 960w, @{/images/cards/comedor-1280.webp} 1280w|"
+           sizes="100vw"
+           width="1280"
+           height="699"
+           fetchpriority="high"
+           alt=""
+           class="hero-bg__img">
+    </div>
+
+    <div class="container hero-inner">
+      <div class="hero-content">
+        <p class="hero-eyebrow">UTN Solidaria - Facultad Regional Buenos Aires</p>
+        <h1 id="hero-title" class="hero-title">Mirá a dónde llegó tu donación.</h1>
+        <p class="hero-subtitle">Acercá alimentos, abrigo, útiles o muebles a la sede de Medrano. Te damos tu usuario cuando donás para ver a qué comedor, escuela u hogar llega tu aporte.</p>
+        <div class="hero-actions">
+          <a href="#donde-donar" class="btn btn-primary">Cómo donar</a>
+          <a th:href="@{/mapa-entidades}" class="btn btn-outline">Ver mapa de entidades</a>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="impact-section grid-container" id="impacto" aria-labelledby="impacto-title">
-    <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
-      <h2 id="impacto-title">Impacto del último mes</h2>
-      <p>Las donaciones entregadas más destacadas de los últimos 30 días.</p>
-    </div>
+  <!-- MÉTRICAS -->
+  <section class="section section--compact section--surface" aria-labelledby="metricas-title">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="metricas-title">Actividad de la red</h2>
+      </div>
 
-    <article class="card col-span-4 md-col-span-4 lg-col-span-4" th:each="donacion : ${donacionesDestacadas}">
-      <div class="card-image"
-           th:classappend="${donacion.categoria == 'Educación'} ? 'card-image--escuela' : (${donacion.categoria == 'Alimentos'} ? 'card-image--comedor' : (${donacion.categoria == 'Textil'} ? 'card-image--abrigo' : 'card-image--hogar'))">
-        <img class="card-image__img"
-             th:if="${donacion.urlFoto != null and !donacion.urlFoto.isEmpty()}"
-             th:src="${donacion.urlFoto}"
-             th:alt="|Foto de la donación de ${donacion.subcategoria}|"
+      <dl class="kpi-strip">
+        <div class="stat-item">
+          <dd class="stat-value"
+              th:text="${donacionesUltimoAnio != null ? #numbers.formatInteger(donacionesUltimoAnio, 1, 'POINT') : '—'}">0</dd>
+          <dt class="stat-label">Donaciones en los últimos 12 meses</dt>
+        </div>
+
+        <div class="stat-item">
+          <dd class="stat-value"
+              th:text="${donantesRegistrados != null ? #numbers.formatInteger(donantesRegistrados, 1, 'POINT') : '—'}">0</dd>
+          <dt class="stat-label">Donantes en la red</dt>
+        </div>
+
+        <div class="stat-item">
+          <dd class="stat-value"
+              th:text="${entidadesAliadas != null ? #numbers.formatInteger(entidadesAliadas, 1, 'POINT') : '—'}">0</dd>
+          <dt class="stat-label">Comedores, escuelas y hogares</dt>
+        </div>
+      </dl>
+
+      <p class="metrics-notice" th:if="${datosIncompletos}" role="status" aria-live="polite">
+        Algunas métricas no están disponibles temporalmente.
+      </p>
+    </div>
+  </section>
+
+  <!-- ENTREGAS DEL ÚLTIMO MES -->
+  <section class="section reveal-on-scroll" id="impacto" aria-labelledby="impacto-title">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="impacto-title">Entregas del último mes</h2>
+        <p>Donaciones que recibieron comedores, escuelas y hogares en los últimos 30 días.</p>
+      </div>
+
+      <ul class="deliveries-grid" th:if="${donacionesDestacadas != null and !donacionesDestacadas.isEmpty()}">
+        <li class="delivery-tile" th:each="donacion, iter : ${donacionesDestacadas}" th:if="${iter.index < 3}">
+          <figure class="delivery-tile__body">
+            <div class="delivery-tile__media">
+              <!-- Foto de la entrega (alt vacío porque el figcaption inmediato ya describe la entrega, evitando doble lectura en lectores de pantalla) -->
+              <img th:if="${donacion.tieneFoto()}"
+                   class="delivery-tile__img"
+                   th:src="${donacion.urlFoto}"
+                   alt=""
+                   width="600"
+                   height="400"
+                   loading="lazy"
+                   decoding="async">
+            </div>
+
+            <figcaption class="delivery-tile__content">
+              <p class="delivery-tile__impact">
+                Donación de <strong class="delivery-tile__highlight" th:text="${donacion.detalleBien}">10 alimentos</strong>
+                <th:block th:if="${donacion.entidadBeneficiaria != null and !donacion.entidadBeneficiaria.isBlank()}">
+                  entregada a <strong class="delivery-tile__highlight" th:text="${donacion.entidadBeneficiaria}">Comedor Los Piletones</strong>
+                </th:block>
+                <th:block th:if="${donacion.entidadBeneficiaria == null or donacion.entidadBeneficiaria.isBlank()}">
+                  entregada
+                </th:block>
+              </p>
+            </figcaption>
+          </figure>
+        </li>
+      </ul>
+
+      <div class="empty-state"
+           th:if="${donacionesDestacadas == null or donacionesDestacadas.isEmpty()}"
+           role="status">
+        <p class="empty-state__title">Aún no hay entregas publicadas en los últimos 30 días.</p>
+        <p class="empty-state__desc">Cuando un comedor, escuela u hogar confirma que recibió una donación, la mostramos acá.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CÓMO FUNCIONA -->
+  <section class="section section--surface reveal-on-scroll" id="como-funciona" aria-labelledby="como-funciona-title">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="como-funciona-title">Cómo funciona</h2>
+        <p>Seguís todo el recorrido de lo que donás desde que lo acercás a la facultad hasta que llega a destino.</p>
+      </div>
+
+      <ol class="process-list">
+        <li class="process-step">
+          <span class="process-step__num" aria-hidden="true">01</span>
+          <h3>Traés tu donación a la sede</h3>
+          <p>La recibimos y, si es tu primera vez, te damos tu usuario.</p>
+        </li>
+        <li class="process-step">
+          <span class="process-step__num" aria-hidden="true">02</span>
+          <h3>La asociamos con quien la necesita</h3>
+          <p>Cruzamos tu donación con un comedor, escuela u hogar que la requiere.</p>
+        </li>
+        <li class="process-step">
+          <span class="process-step__num" aria-hidden="true">03</span>
+          <h3>Coordinamos el transporte</h3>
+          <p>Llevamos tu donación al lugar del comedor, escuela u hogar.</p>
+        </li>
+        <li class="process-step">
+          <span class="process-step__num" aria-hidden="true">04</span>
+          <h3>Te mostramos cómo llegó</h3>
+          <p>Te avisamos, ves la entrega en tu cuenta y completas misiones.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- DÓNDE Y CUÁNDO DONAR -->
+  <section class="section reveal-on-scroll" id="donde-donar" aria-labelledby="donde-donar-title">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="donde-donar-title">Dónde y cuándo donar</h2>
+        <p>No hace falta registrarte antes: te damos tu usuario cuando donás.</p>
+      </div>
+
+      <div class="donation-info__columns">
+        <div class="donation-info__col">
+          <h3>Dirección y horarios</h3>
+          <p>Medrano 951, Almagro, CABA (Planta Baja, Secretaría de Extensión Universitaria)</p>
+          <p>Lunes a viernes de 9:00 a 20:00 · Sábados de 9:00 a 13:00</p>
+        </div>
+
+        <div class="donation-info__col">
+          <h3>Qué aceptamos</h3>
+          <ul class="donation-bullets">
+            <li>Alimentos</li>
+            <li>Ropa limpia y en buen estado</li>
+            <li>Calzado</li>
+            <li>Útiles escolares</li>
+            <li>Muebles</li>
+            <li>Entre otras cosas</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAPA -->
+  <section class="section section--surface reveal-on-scroll" id="mapa-teaser" aria-labelledby="mapa-teaser-title">
+    <div class="container map-facade">
+      <div class="map-facade__copy">
+        <h2 id="mapa-teaser-title">Dónde están los comedores, escuelas y hogares</h2>
+        <p>Conocé en el mapa la ubicación y el contacto de cada comedor, merendero, escuela y hogar que recibe tus donaciones.</p>
+        <a th:href="@{/mapa-entidades}" class="btn btn-outline">Ver mapa de entidades</a>
+      </div>
+
+      <div class="map-facade__media">
+        <img th:src="@{/images/mapa-caba-1200.webp}"
+             th:srcset="|@{/images/mapa-caba-640.webp} 640w, @{/images/mapa-caba-1200.webp} 1200w|"
+             sizes="(min-width: 1024px) 52vw, 92vw"
+             width="1200"
+             height="674"
              loading="lazy"
-             onerror="this.style.display='none'">
-        <span class="badge badge-overlay"
-              th:text="${donacion.entidadBeneficiaria != null ? donacion.entidadBeneficiaria : 'Entidad beneficiaria'}">
-          Entidad beneficiaria
-        </span>
+             decoding="async"
+             alt="Vista previa del mapa de comedores, escuelas y hogares en Buenos Aires"
+             class="map-facade__img">
       </div>
-      <div class="card-content">
-        <h3 th:text="${donacion.subcategoria}">
-          Categoría – Subcategoría
-        </h3>
-        <p class="card-meta" th:text="${donacion.resumenImpacto}">100 de Leche entregados a Comedor.</p>
-        <p class="card-meta card-meta--small">
-          <strong>Fecha de entrega:</strong>
-          <span th:text="${donacion.fechaFormateada}">dd/MM/yyyy</span>
-        </p>
-      </div>
-    </article>
-
-    <p class="col-span-4 md-col-span-8 lg-col-span-12 empty-state"
-       th:if="${donacionesDestacadas == null or donacionesDestacadas.isEmpty()}" role="status">
-      En este momento no hay donaciones destacadas del último mes para mostrar.
-    </p>
+    </div>
   </section>
 
-  <section class="about-section grid-container" id="nosotros" aria-labelledby="nosotros-title">
-    <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
-      <h2 id="nosotros-title">Para qué existe DonaTrack</h2>
-      <p>UTN Solidaria articula donaciones de alimentos, ropa, abrigo y mobiliario. El sistema unifica el registro para evitar desorden, duplicados y falta de destino claro.</p>
-    </div>
-    <article class="objective-card col-span-4 md-col-span-4 lg-col-span-4">
-      <h3>Registrar</h3>
-      <p>Alta de personas donantes (humanas o jurídicas), entidades beneficiarias y bienes segmentados por categoría y subcategoría.</p>
-    </article>
-    <article class="objective-card col-span-4 md-col-span-4 lg-col-span-4">
-      <h3>Trazar</h3>
-      <p>Cada donación recorre estados auditables: depósito, asignación, traslado y entrega confirmada con foto.</p>
-    </article>
-    <article class="objective-card col-span-4 md-col-span-8 lg-col-span-4">
-      <h3>Entregar</h3>
-      <p>Rutas de camiones, seguimiento y confirmación por la entidad. El impacto queda visible para la comunidad.</p>
-    </article>
-  </section>
-
-  <section class="metrics-section grid-container" aria-labelledby="metricas-title">
-    <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
-      <h2 id="metricas-title">Números de la red</h2>
-    </div>
-    <div class="metrics-grid col-span-4 md-col-span-8 lg-col-span-12 subgrid">
-      <div class="metric-card highlight col-span-4 md-col-span-8 lg-col-span-6 lg-row-span-2">
-        <span class="metric-label-landing">Donaciones registradas</span>
-        <p class="metric-value" th:text="${donacionesUltimoAnio != null ? donacionesUltimoAnio : '—'}">0</p>
-        <p>Donaciones registradas durante los últimos 12 meses.</p>
-      </div>
-      <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
-            <span class="metric-icon metric-icon-text"
-                  th:text="${donantesRegistrados != null ? donantesRegistrados : '—'}">0</span>
-        <p>Donantes registrados</p>
-      </div>
-      <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
-            <span class="metric-icon metric-icon-text"
-                  th:text="${entidadesAliadas != null ? entidadesAliadas : '—'}">0</span>
-        <p>Entidades aliadas</p>
-      </div>
-      <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
-        <span class="metric-icon metric-icon-text">100%</span>
-        <p>Trazabilidad</p>
-      </div>
-      <div class="metric-card col-span-2 md-col-span-4 lg-col-span-3">
-        <span class="metric-icon metric-icon-text">24h</span>
-        <p>Disponibilidad</p>
+  <!-- CIERRE -->
+  <section class="section reveal-on-scroll" id="participar" aria-labelledby="participar-title">
+    <div class="container">
+      <div class="closing-block">
+        <div class="closing-block__content">
+          <h2 id="participar-title">¿Representás un comedor, escuela u hogar?</h2>
+          <p>Registrá tu institución para informar qué necesitan y confirmar cuando reciben una donación.</p>
+        </div>
+        <div class="closing-block__actions">
+          <a th:href="@{/registrarse/entidad-beneficiaria}" class="btn btn-primary">Registrá tu entidad</a>
+        </div>
       </div>
     </div>
-    <p class="col-span-4 md-col-span-8 lg-col-span-12" th:if="${datosIncompletos}"
-       role="status" aria-live="polite">
-      Algunas métricas no están disponibles temporalmente.
-    </p>
   </section>
 
 </main>
 
 <div th:replace="~{layout/fragments/footer :: footer}"></div>
 
+<script th:src="@{/js/landing.js}" defer></script>
 </body>
 </html>
