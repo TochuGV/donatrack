@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.mappers;
 
-import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.AnioRegistradoResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.PosicionRankingDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.PosicionRankingResponse;
@@ -9,7 +9,6 @@ import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingResponse;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.PosicionRanking;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual;
-import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
@@ -39,7 +38,7 @@ public class RankingMapper {
   public PosicionRankingResponse toResponse(List<PosicionRanking> topTresDonantes, PosicionRanking posicionDonante, String mensajePersonalizado){
     return new PosicionRankingResponse(
         topTresDonantes.stream().map(this::toResponse).toList(),
-        this.toResponse(posicionDonante),
+        posicionDonante != null ? this.toResponse(posicionDonante) : null,
         mensajePersonalizado
     );
   }

@@ -85,3 +85,27 @@
   color: var(--text-secondary);
   margin-top: var(--space-2);
 }
+
+/* Avatar con Iniciales */
+.avatar-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--brand-blue, #529bda);
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 16px;
+  text-transform: uppercase;
+  user-select: none;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.avatar-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}

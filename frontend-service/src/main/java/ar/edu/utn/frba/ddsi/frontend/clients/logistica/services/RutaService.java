@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.clients.logistica.services;
 
-import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.WebApiCallerService;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.ruta.CambioEstadoRutaRequest;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.ruta.MetricasRutasResponse;

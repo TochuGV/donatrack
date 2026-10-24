@@ -1,11 +1,16 @@
 package ar.edu.utn.frba.ddsi.donaciones.clients;
 
+import ar.edu.utn.frba.ddsi.common.utils.SystemJwtGenerator;
 import ar.edu.utn.frba.ddsi.donaciones.config.RestIncentivosProperties;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.NovedadDonacionesDTO;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BadGatewayException;
 import java.net.URI;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequest;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -14,7 +19,8 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class IncentivosRestClient {
   private final RestTemplate restTemplate;
   private final RestIncentivosProperties propiedades;
-
+  @Value("${jwt.secret}")
+  private String secret;
   public IncentivosRestClient(RestTemplate restTemplate, RestIncentivosProperties propiedades){
     this.restTemplate = restTemplate;
     this.propiedades = propiedades;
@@ -25,8 +31,18 @@ public class IncentivosRestClient {
         .path("/novedades/donaciones")
         .build()
         .toUri();
+
+    String token = SystemJwtGenerator.generarToken(
+        "sistema-donaciones",
+        List.of("SERV_ENVIAR_DONACIONES"),
+        secret
+    );
+    HttpHeaders headers = new HttpHeaders();
+    headers.setBearerAuth(token);
+
     try {
-      restTemplate.postForObject(uri, request, Void.class);
+      HttpEntity<NovedadDonacionesDTO> requestEntity = new HttpEntity<>(request, headers);
+      restTemplate.postForObject(uri, requestEntity, Void.class);
     }catch(Exception e){
       throw new BadGatewayException("Error al intentar notificar al servicio de incentivos sobre un nuevo progreso de donacion : " + e.getMessage());
     }
@@ -38,8 +54,17 @@ public class IncentivosRestClient {
             .path("/novedades/donantes")
             .build()
             .toUri();
+    String token = SystemJwtGenerator.generarToken(
+        "sistema-donaciones",
+        List.of("SERV_ENVIAR_DONANTE"),
+        secret
+    );
+    HttpHeaders headers = new HttpHeaders();
+    headers.setBearerAuth(token);
+
     try {
-      restTemplate.postForObject(uri, request, Void.class);
+      HttpEntity<ReferenciaExternaRequest> requestEntity = new HttpEntity<>(request, headers);
+      restTemplate.postForObject(uri, requestEntity, Void.class);
     }catch(Exception e){
       throw new BadGatewayException("Error al intentar registrar un donante al servicio de incentivos : " + e.getMessage());
     }

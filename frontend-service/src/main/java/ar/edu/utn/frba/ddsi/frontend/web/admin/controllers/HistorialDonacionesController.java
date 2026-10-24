@@ -1,12 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontend.web.admin.controllers;
 
 import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
-import ar.edu.utn.frba.ddsi.frontend.web.admin.dto.DonacionCambioEstadoForm;
-import ar.edu.utn.frba.ddsi.frontend.web.admin.dto.DonacionHistorialViewDTO;
-import ar.edu.utn.frba.ddsi.frontend.web.admin.dto.EstadoDonacionVista;
-import ar.edu.utn.frba.ddsi.frontend.web.admin.dto.FiltrosHistorialDonacionesDTO;
-import ar.edu.utn.frba.ddsi.frontend.web.admin.dto.MetricasDonacionesViewDTO;
-import ar.edu.utn.frba.ddsi.frontend.web.admin.mappers.DonacionHistorialViewMapper;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.CategoriaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.DonacionUpdateRequest;
@@ -16,7 +11,16 @@ import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.Subcategori
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.CategoriaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.SubcategoriaService;
+import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.dto.NotificacionResponse;
+import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.services.NotificacionService;
+import ar.edu.utn.frba.ddsi.frontend.web.admin.dto.DonacionCambioEstadoForm;
+import ar.edu.utn.frba.ddsi.frontend.web.admin.dto.DonacionHistorialViewDTO;
+import ar.edu.utn.frba.ddsi.frontend.web.admin.dto.EstadoDonacionVista;
+import ar.edu.utn.frba.ddsi.frontend.web.admin.dto.FiltrosHistorialDonacionesDTO;
+import ar.edu.utn.frba.ddsi.frontend.web.admin.dto.MetricasDonacionesViewDTO;
+import ar.edu.utn.frba.ddsi.frontend.web.admin.mappers.DonacionHistorialViewMapper;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +36,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -48,6 +53,7 @@ public class HistorialDonacionesController {
   private final CategoriaService categoriaService;
   private final SubcategoriaService subcategoriaService;
   private final DonacionHistorialViewMapper mapper;
+  private final NotificacionService notificacionService;
 
   @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('VER_DONACION')")
   @GetMapping({"/admin/historial-donaciones", "/views/admin/historial-donaciones.html"})
@@ -61,6 +67,8 @@ public class HistorialDonacionesController {
       @RequestParam(name = "page", defaultValue = "0") int page,
       @RequestParam(name = "size", defaultValue = "10") int size,
       @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
+      @SessionAttribute(value = "userId", required = false) Long userId,
+      HttpSession session,
       HttpServletResponse response,
       Model model) {
 
@@ -77,7 +85,7 @@ public class HistorialDonacionesController {
 
     // Obtención de Donaciones Filtradas
     List<DonacionHistorialViewDTO> donacionesView;
-    ar.edu.utn.frba.ddsi.common.dto.error.PageResponse<DonacionResponse> paginaBackend;
+    PageResponse<DonacionResponse> paginaBackend;
     try {
       FiltrosDonacionDTO filtrosBackend = new FiltrosDonacionDTO(
           null,
@@ -96,12 +104,12 @@ public class HistorialDonacionesController {
         donacionesView = mapper.toViewDTOList(paginaBackend.content());
       } else {
         donacionesView = List.of();
-        paginaBackend = new ar.edu.utn.frba.ddsi.common.dto.error.PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
+        paginaBackend = new PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
       }
     } catch (Exception e) {
       log.error("Error al obtener donaciones filtradas desde el backend", e);
       donacionesView = List.of();
-      paginaBackend = new ar.edu.utn.frba.ddsi.common.dto.error.PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
+      paginaBackend = new PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
       model.addAttribute("errorCarga", "No se pudieron obtener las donaciones debido a una falla en el servicio. Vuelva a intentarlo más tarde.");
     }
 
@@ -120,6 +128,19 @@ public class HistorialDonacionesController {
     } catch (Exception e) {
       log.error("Error al obtener subcategorias", e);
       subcategorias = List.of();
+    }
+
+    // Verificar notificaciones pendientes para mostrar el indicador en navbar
+    try {
+      Long adminId = userId != null ? userId : 2L;
+      List<NotificacionResponse> notifs = notificacionService.findAllByDestinatario("ADMINISTRADOR", adminId);
+      boolean tieneNoLeidas = notifs != null && notifs.stream().anyMatch(NotificacionResponse::isEnviada);
+      if (session != null) {
+        session.setAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
+      }
+      model.addAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
+    } catch (Exception e) {
+      log.warn("No se pudieron verificar notificaciones para el administrador: {}", e.getMessage());
     }
 
     // Inyección al Modelo

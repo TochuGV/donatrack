@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.clients.incentivos.dto.ranking;
 
-import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import java.time.LocalDate;
 
 public record RankingResponse(

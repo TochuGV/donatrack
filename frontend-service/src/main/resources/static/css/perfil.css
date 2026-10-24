@@ -25,9 +25,18 @@
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  object-fit: cover;
   border: 3px solid var(--bg-elevated);
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--brand-blue, #529bda);
+  color: #ffffff;
+  font-size: 2rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  user-select: none;
+  letter-spacing: 1px;
 }
 
 .profile-summary-info {

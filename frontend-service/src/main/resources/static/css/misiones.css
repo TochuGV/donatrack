@@ -266,12 +266,20 @@
 .medal-bronze { background: #D97706; color: var(--text-primary); }
 
 .ranking-avatar {
-    width: 80px;
-    height: 80px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
-    margin: var(--space-3) 0;
+    margin: var(--space-3) auto;
     border: 3px solid var(--bg-elevated);
-    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--brand-blue, #529bda);
+    color: #ffffff;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    user-select: none;
 }
 
 .ranking-card.top-1 .ranking-avatar {

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequiredArgsConstructor
@@ -32,9 +33,10 @@ public class NecesidadEntidadController {
   public String listarNecesidades(
     @RequestParam(defaultValue = "0") Integer page,
     @RequestParam(defaultValue = "1") Integer size,
+    @SessionAttribute("userId") Long userId,
     Model model) {
 
-    Long id = ENTIDAD_ID_MOCK;
+    Long id = entidadBeneficiariaService.findByUserId(userId).id();
 
     // A. Carga de datos para el Modal (Subcategorías arranca vacío)
     model.addAttribute("categorias", categoriaService.findAll());
@@ -60,7 +62,7 @@ public class NecesidadEntidadController {
   }
 
   @GetMapping("/entidades-beneficiarias/dashboard/opciones-subcategoria")
-  @ResponseBody // <- CLAVE: Evita que Thymeleaf intente renderizar una página completa
+  @ResponseBody
   public String opcionesSubcategoriaHTMX(@RequestParam(required = false) Long categoriaId) {
 
     // Si no hay categoría, devolvemos un option vacío
@@ -85,9 +87,10 @@ public class NecesidadEntidadController {
   public String paginarNecesidades(
     @RequestParam(defaultValue = "0") Integer page,
     @RequestParam(defaultValue = "1") Integer size,
+    @SessionAttribute("userId") Long userId,
     Model model) {
 
-    Long id = ENTIDAD_ID_MOCK;
+    Long id = entidadBeneficiariaService.findByUserId(userId).id();
 
     try {
       var necesidadesPage = entidadBeneficiariaService.findNecesidadesById(id, page, size);
@@ -117,13 +120,15 @@ public class NecesidadEntidadController {
     @RequestParam Integer cantidadObjetivo,
     @RequestParam String descripcion,
     @RequestParam(required = false) String periodo,
+    @SessionAttribute("userId") Long userId,
     RedirectAttributes redirectAttributes) {
 
+    Long id = entidadBeneficiariaService.findByUserId(userId).id();
     try {
       String periodoSaneado = (periodo != null && !periodo.isBlank()) ? periodo : null;
 
       NecesidadCreateRequest request = new NecesidadCreateRequest(
-        ENTIDAD_ID_MOCK,
+        id,
         subcategoriaId,
         cantidadObjetivo,
         descripcion,

@@ -16,6 +16,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -25,26 +26,34 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
-
 @Controller
 @RequiredArgsConstructor
+@Slf4j
 @PreAuthorize("hasRole('DONANTE')")
 public class DonantePerfilController {
-  private static final Long DONANTE_ID_MOCK = 1L;
-  private static final TipoDonante TIPO_DONANTE_MOCK = TipoDonante.JURIDICA;
 
   private final PersonaHumanaService personaHumanaService;
   private final PersonaJuridicaService personaJuridicaService;
   private final DonanteService donanteService;
 
   @GetMapping({"/donantes/perfil", "/views/donante/perfil.html"})
-  String mostrarPerfil(Model model) {
-    model.addAttribute("tipoDonante", TIPO_DONANTE_MOCK.name());
+  public String mostrarPerfil(
+      @SessionAttribute("userId") Long userId,
+      Model model) {
+
     try {
-      if (TIPO_DONANTE_MOCK == TipoDonante.HUMANA) {
-        PersonaHumanaResponse persona = personaHumanaService.findById(DONANTE_ID_MOCK);
+      Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
+      Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
+      Long donanteId = entry.getKey();
+      TipoDonante tipoDonante = TipoDonante.valueOf(entry.getValue());
+
+      model.addAttribute("tipoDonante", tipoDonante.name());
+
+      if (tipoDonante == TipoDonante.HUMANA) {
+        PersonaHumanaResponse persona = personaHumanaService.findById(donanteId);
         model.addAttribute("personaHumana", persona);
         List<MedioContactoHumanoDTO> contactos = persona.contactos() == null
             ? List.of()
@@ -54,7 +63,7 @@ public class DonantePerfilController {
             .filter(MedioContactoHumanoDTO::esPreferido)
             .findFirst().orElse(contactos.isEmpty() ? null : contactos.getFirst()));
       } else {
-        PersonaJuridicaResponse persona = personaJuridicaService.findById(DONANTE_ID_MOCK);
+        PersonaJuridicaResponse persona = personaJuridicaService.findById(donanteId);
         model.addAttribute("personaJuridica", persona);
         List<MedioContactoDTO> contactos = persona.contactos() == null
             ? List.of()
@@ -62,25 +71,35 @@ public class DonantePerfilController {
         model.addAttribute("contactosPerfil", contactos);
         model.addAttribute("contactoPrincipal", contactos.isEmpty() ? null : contactos.getFirst());
       }
+
+      cargarMetricas(donanteId, tipoDonante, model);
+
     } catch (WebClientResponseException | WebClientRequestException ex) {
+      log.error("Error al obtener datos del perfil para el usuario {}: {}", userId, ex.getMessage());
       model.addAttribute("errorPerfil", "No se pudo cargar el perfil. Intente nuevamente más tarde.");
+    } catch (Exception ex) {
+      log.error("Error inesperado en perfil para usuario {}: {}", userId, ex.getMessage());
+      model.addAttribute("errorPerfil", "No se encontró un perfil asociado a su usuario.");
     }
-    cargarMetricas(model);
+
     return "donantes/perfil";
   }
 
-  private void cargarMetricas(Model model) {
+  private void cargarMetricas(Long donanteId, TipoDonante tipoDonante, Model model) {
     String categoriaActual = "No disponible";
     int cantidadInsignias = 0;
     String errorMetricas = null;
     try {
-      MetricasDonanteResponse metricas = donanteService.findMetricas(DONANTE_ID_MOCK, TIPO_DONANTE_MOCK);
-      if (metricas != null && metricas.categoria() != null) categoriaActual = metricas.categoria();
+      MetricasDonanteResponse metricas = donanteService.findMetricas(donanteId, tipoDonante);
+      if (metricas != null && metricas.categoria() != null) {
+        categoriaActual = metricas.categoria();
+      }
     } catch (WebClientResponseException | WebClientRequestException ex) {
       errorMetricas = "No se pudo cargar la categoría actual.";
     }
+
     try {
-      List<InsigniaResponse> insignias = donanteService.findInsignias(DONANTE_ID_MOCK, TIPO_DONANTE_MOCK);
+      List<InsigniaResponse> insignias = donanteService.findInsignias(donanteId, tipoDonante);
       cantidadInsignias = insignias == null ? 0 : insignias.size();
     } catch (WebClientResponseException | WebClientRequestException ex) {
       errorMetricas = errorMetricas == null
@@ -92,16 +111,24 @@ public class DonantePerfilController {
     model.addAttribute("errorMetricas", errorMetricas);
   }
 
-  @PreAuthorize("hasRole('DONANTE') and hasAnyAuthority('VER_DONACION')")
+  //@PreAuthorize("hasRole('DONANTE') and hasAnyAuthority('VER_DONACION')")
   @PutMapping("/donantes/perfil/humana")
   @ResponseBody
-  ResponseEntity<Map<String, String>> actualizarPerfilHumano(
+  public ResponseEntity<Map<String, String>> actualizarPerfilHumano(
+      @SessionAttribute("userId") Long userId,
       @Valid @RequestBody PersonaHumanaUpdateRequest request) {
-    if (TIPO_DONANTE_MOCK != TipoDonante.HUMANA) {
-      return ResponseEntity.badRequest().body(Map.of("mensaje", "El perfil no corresponde a una persona humana."));
-    }
+
     try {
-      personaHumanaService.update(DONANTE_ID_MOCK, request);
+      Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
+      Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
+      Long donanteId = entry.getKey();
+      TipoDonante tipoDonante = TipoDonante.valueOf(entry.getValue());
+
+      if (tipoDonante != TipoDonante.HUMANA) {
+        return ResponseEntity.badRequest().body(Map.of("mensaje", "El perfil no corresponde a una persona humana."));
+      }
+
+      personaHumanaService.update(donanteId, request);
       return ResponseEntity.ok(Map.of("mensaje", "El perfil se actualizó correctamente."));
     } catch (WebClientResponseException ex) {
       return ResponseEntity.status(ex.getStatusCode()).body(Map.of(
@@ -109,25 +136,57 @@ public class DonantePerfilController {
     } catch (WebClientRequestException ex) {
       return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
           "mensaje", "No se pudo conectar con el servicio de donaciones."));
+    } catch (Exception ex) {
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+          "mensaje", "Error interno al procesar la solicitud de actualización."));
     }
   }
 
   @PutMapping("/donantes/perfil/juridica")
   @ResponseBody
-  ResponseEntity<Map<String, String>> actualizarPerfilJuridico(
+  public ResponseEntity<Map<String, String>> actualizarPerfilJuridico(
+      @SessionAttribute("userId") Long userId,
       @Valid @RequestBody PersonaJuridicaUpdateRequest request) {
-    if (TIPO_DONANTE_MOCK != TipoDonante.JURIDICA) {
-      return ResponseEntity.badRequest().body(Map.of("mensaje", "El perfil no corresponde a una persona jurídica."));
-    }
+
     try {
-      personaJuridicaService.update(DONANTE_ID_MOCK, request);
+      Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
+      Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
+      Long donanteId = entry.getKey();
+      TipoDonante tipoDonante = TipoDonante.valueOf(entry.getValue());
+
+      if (tipoDonante != TipoDonante.JURIDICA) {
+        return ResponseEntity.badRequest().body(Map.of("mensaje", "El perfil no corresponde a una persona jurídica."));
+      }
+      personaJuridicaService.update(donanteId, request);
       return ResponseEntity.ok(Map.of("mensaje", "El perfil se actualizó correctamente."));
+
     } catch (WebClientResponseException ex) {
       return ResponseEntity.status(ex.getStatusCode()).body(Map.of(
           "mensaje", "No se pudo actualizar el perfil. Revise los datos ingresados."));
     } catch (WebClientRequestException ex) {
       return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
           "mensaje", "No se pudo conectar con el servicio de donaciones."));
+    } catch (Exception ex) {
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+          "mensaje", "Error interno al procesar la solicitud de actualización."));
     }
+  }
+
+  private Map<Long, String> obtenerIdDonante(Long userId) {
+    try {
+      PersonaHumanaResponse personaHumana = this.personaHumanaService.findByUserId(userId);
+      if (personaHumana != null) {
+        return Map.of(personaHumana.id(), "HUMANA");
+      }
+    } catch (Exception ignored) {}
+
+    try {
+      PersonaJuridicaResponse personaJuridica = this.personaJuridicaService.findByUserId(userId);
+      if (personaJuridica != null) {
+        return Map.of(personaJuridica.id(), "JURIDICA");
+      }
+    } catch (Exception ignored) {}
+
+    throw new IllegalStateException("El usuario " + userId + " no tiene un perfil de donante asociado.");
   }
 }

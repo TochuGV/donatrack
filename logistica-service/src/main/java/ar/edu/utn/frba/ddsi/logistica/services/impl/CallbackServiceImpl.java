@@ -66,7 +66,8 @@ public class CallbackServiceImpl implements CallbackService {
       restTemplate.patchForObject(uri, requestEntity, Void.class);
       log.info("Webhook actualizado nativamente con API Key.");
     } catch (Exception e) {
-      throw new BadGateWayException("Error al actualizar el Webhook: " + e.getMessage());
+      log.error("La API externa de Rutas está caída. Iniciando Logística sin actualizar el webhook: {}", e.getMessage());
+      //throw new BadGateWayException("Error al actualizar el Webhook: " + e.getMessage());
     }
   }
 }

@@ -51,6 +51,19 @@ public record UsuarioSesionDTO(
     return id;
   }
 
+  public String getIniciales() {
+    if (nombreCompleto == null || nombreCompleto.isBlank()) {
+      return "--";
+    }
+    String[] partes = nombreCompleto.trim().split("\\s+");
+    if (partes.length > 1) {
+      return (partes[0].substring(0, 1) + partes[1].substring(0, 1)).toUpperCase();
+    }
+    return partes[0].length() > 1
+        ? partes[0].substring(0, 2).toUpperCase()
+        : partes[0].substring(0, 1).toUpperCase();
+  }
+
   public static UsuarioSesionDTO mockDonante() {
     return new UsuarioSesionDTO(
         1L,

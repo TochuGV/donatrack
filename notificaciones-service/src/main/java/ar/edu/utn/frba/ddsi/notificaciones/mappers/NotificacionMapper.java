@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.mappers;
 
-import ar.edu.utn.frba.ddsi.notificaciones.dto.DestinatarioDTO;
-import ar.edu.utn.frba.ddsi.notificaciones.dto.MedioContactoDTO;
-import ar.edu.utn.frba.ddsi.notificaciones.dto.NotificacionResponse;
-import ar.edu.utn.frba.ddsi.notificaciones.dto.RegistroEstadoNotificacionDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.*;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.Destinatario;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
@@ -25,8 +22,8 @@ public class NotificacionMapper {
 
   public DestinatarioDTO toDTO(Destinatario destinatario) {
     return new DestinatarioDTO(
-      destinatario.getId().getTipoDestinatario().toString(),
-      destinatario.getId().getId(),
+      new DestinatarioIdDTO(destinatario.getId().getTipoDestinatario().toString(),
+        destinatario.getId().getId()),
       destinatario.getAlias(),
       this.toDTO(destinatario.getMedioContacto())
     );

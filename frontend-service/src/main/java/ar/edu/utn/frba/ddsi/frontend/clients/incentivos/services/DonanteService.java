@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.clients.incentivos.services;
 
-import ar.edu.utn.frba.ddsi.common.dto.error.PageResponse;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.WebApiCallerService;
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.dto.donante.DonanteResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.dto.donante.ImagenDTO;

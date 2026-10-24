@@ -18,7 +18,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 @RequiredArgsConstructor
 public class MapaEntregasController {
   private static final Logger LOGGER = LoggerFactory.getLogger(MapaEntregasController.class);
-  private static final double MARGEN_MAPA = 12.0;
+
+  // Coordenadas límite que encuadran el mapa de fondo de CABA (mapa-caba.png)
+  private static final double MIN_LONGITUD = -58.6166;
+  private static final double MAX_LONGITUD = -58.2479;
+  private static final double MIN_LATITUD = -34.7212;
+  private static final double MAX_LATITUD = -34.5132;
+  private static final double MARGEN_MIN = 6.0;
+  private static final double MARGEN_MAX = 94.0;
 
   private final EntidadBeneficiariaService entidadBeneficiariaService;
 
@@ -45,26 +52,14 @@ public class MapaEntregasController {
   }
 
   private List<EntidadEnMapa> posicionarEntidades(List<EntidadBeneficiariaResponse> entidades) {
-    List<EntidadBeneficiariaResponse> ubicadas = entidades.stream()
-      .filter(entidad -> coordenadasValidas(entidad.ubicacion()))
-      .toList();
-    double minLatitud = ubicadas.stream().mapToDouble(e -> e.ubicacion().latitud()).min().orElse(0.0);
-    double maxLatitud = ubicadas.stream().mapToDouble(e -> e.ubicacion().latitud()).max().orElse(0.0);
-    double minLongitud = ubicadas.stream().mapToDouble(e -> e.ubicacion().longitud()).min().orElse(0.0);
-    double maxLongitud = ubicadas.stream().mapToDouble(e -> e.ubicacion().longitud()).max().orElse(0.0);
-
     return entidades.stream()
       .sorted(Comparator.comparing(EntidadBeneficiariaResponse::razonSocial,
         Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
       .map(entidad -> {
         UbicacionDTO ubicacion = entidad.ubicacion();
         boolean tieneUbicacion = coordenadasValidas(ubicacion);
-        String top = tieneUbicacion
-          ? porcentaje(maxLatitud - ubicacion.latitud(), maxLatitud - minLatitud)
-          : null;
-        String left = tieneUbicacion
-          ? porcentaje(ubicacion.longitud() - minLongitud, maxLongitud - minLongitud)
-          : null;
+        String top = tieneUbicacion ? calcularTop(ubicacion.latitud()) : null;
+        String left = tieneUbicacion ? calcularLeft(ubicacion.longitud()) : null;
 
         return new EntidadEnMapa(
           entidad.id(),
@@ -87,10 +82,16 @@ public class MapaEntregasController {
       && Double.isFinite(ubicacion.latitud()) && Double.isFinite(ubicacion.longitud());
   }
 
-  private String porcentaje(double valor, double rango) {
-    double normalizado = rango == 0.0 ? 0.5 : valor / rango;
-    double posicion = MARGEN_MAPA + normalizado * (100.0 - 2.0 * MARGEN_MAPA);
-    return String.format(Locale.ROOT, "%.2f%%", posicion);
+  private String calcularTop(double latitud) {
+    double y = ((MAX_LATITUD - latitud) / (MAX_LATITUD - MIN_LATITUD)) * 100.0;
+    double clamped = Math.max(MARGEN_MIN, Math.min(MARGEN_MAX, y));
+    return String.format(Locale.ROOT, "%.2f%%", clamped);
+  }
+
+  private String calcularLeft(double longitud) {
+    double x = ((longitud - MIN_LONGITUD) / (MAX_LONGITUD - MIN_LONGITUD)) * 100.0;
+    double clamped = Math.max(MARGEN_MIN, Math.min(MARGEN_MAX, x));
+    return String.format(Locale.ROOT, "%.2f%%", clamped);
   }
 
   private String direccion(EntidadBeneficiariaResponse entidad) {

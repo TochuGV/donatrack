@@ -70,8 +70,8 @@ public class RankingMensual {
   }
 
   public PosicionRanking obtenerPosicionPorId(Long id, TipoDonante tipoDonante) {
-    return this.posiciones.stream().filter(p -> p.getId().equals(id) && tipoDonante.equals(p.getDonante().getTipoDonante())).findFirst().
-        orElseThrow(() -> new ResourceNotFoundException("El Donante no se encuentra en el Ranking"));
+    return this.posiciones.stream().filter(p -> p.getId().equals(id) && tipoDonante.equals(p.getDonante().getTipoDonante())).findFirst()
+        .orElse(null);
   }
 
   public Integer cantidadDonantesActivos() {
@@ -82,4 +82,4 @@ public class RankingMensual {
     return this.totalMisionesCompletadas != null ? this.totalMisionesCompletadas :
         this.posiciones.stream().map(PosicionRanking::getCantidadMisionesCompletadas).reduce(0, Integer::sum);
   }
-}
+}

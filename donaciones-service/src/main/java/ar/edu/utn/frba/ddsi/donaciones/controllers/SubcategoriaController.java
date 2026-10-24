@@ -18,8 +18,10 @@ public class SubcategoriaController {
   private final SubcategoriaService subcategoriaService;
 
   @GetMapping
-  public List<SubcategoriaResponse> getAll(@RequestParam(required = false) Long categoriaId) {
-    if (categoriaId != null) return this.subcategoriaService.getAllByCategoriaId(categoriaId);
+  public List<SubcategoriaResponse> getAll(@RequestParam(value = "categoriaId", required = false) Long categoriaId) {
+    if (categoriaId != null) {
+      return this.subcategoriaService.getAllByCategoriaId(categoriaId);
+    }
     return this.subcategoriaService.getAll();
   }
 

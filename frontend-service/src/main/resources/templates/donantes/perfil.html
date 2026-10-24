@@ -131,6 +131,8 @@
     select:focus-visible,
     [tabindex]:focus-visible { outline: 3px solid #ffbf47; outline-offset: 3px; }
   </style>
+  <meta name="_csrf" th:content="${_csrf.token}"/>
+  <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
 </head>
 <body class="theme-dark">
 
@@ -151,6 +153,11 @@
       <!-- Resumen del perfil -->
       <section th:if="${tipoDonante == 'HUMANA' and personaHumana != null}"
                class="card profile-summary col-span-4 md-col-span-8 lg-col-span-12">
+        <div class="avatar-initials profile-avatar"
+             th:with="nombreComp=${(personaHumana.nombre != null ? personaHumana.nombre : '') + ' ' + (personaHumana.apellido != null ? personaHumana.apellido : '')}, partes=${#strings.arraySplit(#strings.trim(nombreComp), ' ')}"
+             th:text="${#arrays.length(partes) > 1 ? (#strings.substring(partes[0],0,1) + #strings.substring(partes[1],0,1)).toUpperCase() : (#arrays.length(partes) == 1 ? (#strings.length(partes[0]) > 1 ? #strings.substring(partes[0],0,2).toUpperCase() : #strings.substring(partes[0],0,1).toUpperCase()) : '--')}">
+          --
+        </div>
         <div class="profile-summary-info">
           <h2 th:text="${personaHumana.nombre + ' ' + personaHumana.apellido}">Nombre Apellido</h2>
           <p class="profile-summary-sub">Persona donante humana</p>
@@ -167,6 +174,11 @@
 
       <section th:if="${tipoDonante == 'JURIDICA' and personaJuridica != null}"
                class="card profile-summary col-span-4 md-col-span-8 lg-col-span-12">
+        <div class="avatar-initials profile-avatar"
+             th:with="partes=${#strings.arraySplit(#strings.trim(personaJuridica.razonSocial), ' ')}"
+             th:text="${#arrays.length(partes) > 1 ? (#strings.substring(partes[0],0,1) + #strings.substring(partes[1],0,1)).toUpperCase() : (#arrays.length(partes) == 1 ? (#strings.length(partes[0]) > 1 ? #strings.substring(partes[0],0,2).toUpperCase() : #strings.substring(partes[0],0,1).toUpperCase()) : '--')}">
+          --
+        </div>
         <div class="profile-summary-info">
           <h2 th:text="${personaJuridica.razonSocial}">Razón social</h2>
           <p class="profile-summary-sub" th:text="${'Persona donante jurídica - ' + personaJuridica.tipo}">Persona donante jurídica</p>
@@ -488,7 +500,7 @@
         const textoOriginal = boton.textContent;
         const prefijo = tipo === 'humana' ? 'humana' : 'juridica';
         const contactosContainer = document.getElementById(
-          tipo === 'humana' ? 'contactos-humana-container' : 'contactos-juridica-container'
+                tipo === 'humana' ? 'contactos-humana-container' : 'contactos-juridica-container'
         );
         const request = {
           direccion: obtenerDireccion(prefijo),
@@ -519,6 +531,19 @@
           return;
         }
 
+        // --- LECTURA DE CABECERA Y TOKEN CSRF ---
+        const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+
+        const headers = {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        };
+
+        if (csrfToken && csrfHeader) {
+          headers[csrfHeader] = csrfToken;
+        }
+
         boton.disabled = true;
         boton.textContent = 'Guardando...';
         feedback.hidden = false;
@@ -529,7 +554,7 @@
         try {
           const respuesta = await fetch(form.action, {
             method: 'PUT',
-            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+            headers: headers, // <-- OBJETO CON CABECERAS CSRF INCLUIDAS
             body: JSON.stringify(request)
           });
           const resultado = await respuesta.json().catch(() => ({}));
