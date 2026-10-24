@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontend.config;
 
 import ar.edu.utn.frba.ddsi.frontend.providers.CustomAuthProvider;
+import java.util.Objects;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -11,22 +12,22 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
-@EnableMethodSecurity(prePostEnabled = true)
+@EnableMethodSecurity
 @Configuration
 public class SecurityConfig {
 
   @Bean
-  public AuthenticationManager authManager(HttpSecurity http, CustomAuthProvider provider) throws Exception {
+  public AuthenticationManager authManager(HttpSecurity http, CustomAuthProvider provider) {
     return http.getSharedObject(AuthenticationManagerBuilder.class)
       .authenticationProvider(provider)
       .build();
   }
 
   @Bean
-  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+  public SecurityFilterChain securityFilterChain(HttpSecurity http) {
     http
       .authorizeHttpRequests(auth -> auth
-        .requestMatchers("/", "/login", "/registrarse/**", "/registro-entidad/**", "/mapa-entregas", "/landing", "/401", "/403", "/404", "/mantenimiento", "/css/**", "/js/**", "/images/**", "/uploads/**").permitAll()
+        .requestMatchers("/", "/login", "/registrarse/**", "/registro-entidad/**", "/mapa-entidades", "/mapa-entregas", "/landing", "/legales", "/privacidad", "/terminos", "/401", "/403", "/404", "/mantenimiento", "/css/**", "/js/**", "/images/**", "/fonts/**", "/uploads/**").permitAll()
         .anyRequest().authenticated()
       )
       .formLogin(form -> form
@@ -58,6 +59,7 @@ public class SecurityConfig {
 
       String rol = authentication.getAuthorities().stream()
         .map(GrantedAuthority::getAuthority)
+        .filter(Objects::nonNull)
         .filter(auth -> auth.startsWith("ROLE_"))
         .findFirst()
         .orElse("ROLE_DESCONOCIDO");

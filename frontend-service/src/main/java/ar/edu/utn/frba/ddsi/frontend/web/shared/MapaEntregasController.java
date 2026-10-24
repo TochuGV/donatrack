@@ -29,7 +29,7 @@ public class MapaEntregasController {
 
   private final EntidadBeneficiariaService entidadBeneficiariaService;
 
-  @GetMapping({"/mapa-entregas", "/views/mapa-entregas.html"})
+  @GetMapping({"/mapa-entidades", "/mapa-entregas", "/views/mapa-entregas.html"})
   public String mostrarMapaEntregas(Model model) {
     List<EntidadBeneficiariaResponse> entidades = List.of();
     String errorMapa = null;

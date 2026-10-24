@@ -15,7 +15,7 @@
 <body class="theme-dark">
 <header class="site-header">
   <div class="nav-container grid-container">
-    <a th:href="@{/static}" class="logo logo-center col-span-4 md-col-span-8 lg-col-span-12" aria-label="DonaTrack - Inicio">
+    <a th:href="@{/}" class="logo logo-center col-span-4 md-col-span-8 lg-col-span-12" aria-label="DonaTrack - Inicio">
       <img th:src="@{/images/logo.svg}" alt="" width="32" height="32">
       <span>DonaTrack</span>
     </a>
@@ -33,7 +33,7 @@
         <p class="error-code" aria-label="Error 404">404</p>
         <h1 class="error-title" id="error-titulo" th:text="${titulo != null ? titulo : 'Página no encontrada'}">Página no encontrada</h1>
         <p class="error-message">No encontramos la página que buscás. Puede que la dirección haya cambiado o que el enlace ya no esté disponible.</p>
-        <a th:href="@{/static}" class="btn-return">
+        <a th:href="@{/}" class="btn-return">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <line x1="19" y1="12" x2="5" y2="12"></line>
             <polyline points="12 19 5 12 12 5"></polyline>

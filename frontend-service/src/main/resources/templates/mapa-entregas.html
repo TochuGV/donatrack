@@ -9,19 +9,11 @@
     <link rel="stylesheet" th:href="@{/css/layout.css}">
     <link rel="stylesheet" th:href="@{/css/components.css}">
     <link rel="stylesheet" th:href="@{/css/mapa-entregas.css}">
-    <style>
-        /* Iluminar pestaña activa en Navbar */
-        .nav-links a[data-nav="mapa-entregas"],
-        .nav-links a[href*="mapa-entregas"] {
-            color: var(--text-primary);
-            border-bottom: 2px solid var(--text-primary);
-        }
-    </style>
 </head>
 <body class="theme-dark">
 <div th:replace="~{layout/fragments/nav-publico :: nav-content('mapa')}"></div>
 
-<main>
+<main id="contenido-principal" tabindex="-1">
     <section class="grid-container" aria-labelledby="mapa-page-title">
         <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
             <h1 id="mapa-page-title">Mapa de Entidades Beneficiarias</h1>
