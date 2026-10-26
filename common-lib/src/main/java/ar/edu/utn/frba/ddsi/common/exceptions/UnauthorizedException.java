@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.autenticacion.exceptions;
+package ar.edu.utn.frba.ddsi.common.exceptions;
 
 public class UnauthorizedException extends RuntimeException {
   public UnauthorizedException(String message) {
