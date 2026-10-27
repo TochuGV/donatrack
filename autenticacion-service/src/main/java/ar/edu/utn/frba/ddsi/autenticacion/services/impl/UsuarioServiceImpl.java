@@ -2,11 +2,11 @@ package ar.edu.utn.frba.ddsi.autenticacion.services.impl;
 
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuario.UsuarioCreateRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuario.UsuarioCreateResponse;
-import ar.edu.utn.frba.ddsi.autenticacion.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.autenticacion.models.entities.Usuario;
 import ar.edu.utn.frba.ddsi.autenticacion.models.repositories.UsuarioRepository;
 import ar.edu.utn.frba.ddsi.autenticacion.services.UsuarioService;
 import ar.edu.utn.frba.ddsi.autenticacion.utils.PasswordGeneratorUtil;
+import ar.edu.utn.frba.ddsi.common.exceptions.ConflictException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
