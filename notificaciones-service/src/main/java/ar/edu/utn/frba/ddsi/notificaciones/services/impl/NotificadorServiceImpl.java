@@ -10,13 +10,11 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notifica
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.DestinatarioRepository;
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.NotificacionRepository;
 import ar.edu.utn.frba.ddsi.notificaciones.services.NotificadorService;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
+
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
