@@ -1,14 +1,15 @@
 package ar.edu.utn.frba.ddsi.incentivos.services.impl;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.ServiceUnavailableException;
 import ar.edu.utn.frba.ddsi.incentivos.clients.DonacionesRestClient;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.LoteDeDonacionDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.NovedadDonacionesDTO;
-import ar.edu.utn.frba.ddsi.incentivos.exceptions.ServiceUnavailableException;
 import ar.edu.utn.frba.ddsi.incentivos.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonacionService;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -16,17 +17,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class DonacionServiceImpl implements DonacionService {
   private final DonacionesRestClient client;
   private final DonanteService donanteService;
   private final DonacionMapper mapper;
-
-
-  public DonacionServiceImpl(DonacionesRestClient client, DonanteService donanteService, DonacionMapper mapper) {
-    this.client = client;
-    this.donanteService = donanteService;
-    this.mapper = mapper;
-  }
 
   @Transactional
   @Override
@@ -39,7 +34,7 @@ public class DonacionServiceImpl implements DonacionService {
       try {
         this.procesarUnaDonacion(donacionResponse);
       } catch (ServiceUnavailableException e) {
-        throw new ServiceUnavailableException("Hubo un error para la publicacion de un evento", e);
+        throw new ServiceUnavailableException("Hubo un error para la publicacion de un evento: ", e);
       }
     }
   }

@@ -1,12 +1,12 @@
 package ar.edu.utn.frba.ddsi.incentivos.services.impl;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.AnioRegistradoResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.PosicionRankingDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.PosicionRankingResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingRequest;
 import ar.edu.utn.frba.ddsi.incentivos.dto.ranking.RankingResponse;
-import ar.edu.utn.frba.ddsi.incentivos.exceptions.BusinessException;
-import ar.edu.utn.frba.ddsi.incentivos.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.incentivos.mappers.RankingMapper;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
@@ -15,16 +15,17 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.RankingRepository;
 import ar.edu.utn.frba.ddsi.incentivos.services.RankingService;
-import java.time.LocalDate;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -42,7 +43,7 @@ public class RankingServiceImpl implements RankingService {
   @Override
   public List<AnioRegistradoResponse> getFechasValidas() {
     List<LocalDate> fechas = rankingRepository.findAllFechas();
-//Lista de Anios con meses
+    //Lista de Anios con meses
     //Se agrupan por anio en un map
     Map<Integer, List<Integer>> agrupado = fechas.stream()
         .collect(Collectors.groupingBy(
@@ -126,8 +127,6 @@ public class RankingServiceImpl implements RankingService {
       return "Felicitaciones! Estuviste en el top 3 de mejores donantes el mes pasado";
     } else {
       return "Estuviste en la Posicion nro " + posicionDonante.getPosicion() + " . Segui asi hasta llegar al top 3 !";
-
     }
-
   }
 }

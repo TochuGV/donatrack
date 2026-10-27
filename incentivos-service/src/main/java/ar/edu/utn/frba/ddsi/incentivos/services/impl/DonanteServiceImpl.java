@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.incentivos.services.impl;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
 import ar.edu.utn.frba.ddsi.incentivos.clients.N8nRestClient;
-import ar.edu.utn.frba.ddsi.incentivos.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.incentivos.mappers.DonanteMapper;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donacion.Donacion;
@@ -19,8 +19,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -83,7 +84,7 @@ public class DonanteServiceImpl implements DonanteService {
 
   @Override
   public void recibirNuevoDonante(ReferenciaExternaDTO referenciaDTO){
-    if(this.donanteRepository.existsByIdAndTipoDonante(referenciaDTO.id(), TipoDonante.valueOf(referenciaDTO.tipoDonante()))){
+    if (this.donanteRepository.existsByIdAndTipoDonante(referenciaDTO.id(), TipoDonante.valueOf(referenciaDTO.tipoDonante()))) {
       throw new IllegalArgumentException("El donante ya esta registrado");
     }
     Donante donanteNuevo = this.mapper.toEntity(referenciaDTO, this.sistemaIncentivos.getCategoriaInicial());

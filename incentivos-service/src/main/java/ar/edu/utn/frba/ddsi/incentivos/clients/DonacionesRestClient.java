@@ -1,11 +1,13 @@
 package ar.edu.utn.frba.ddsi.incentivos.clients;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.BadGatewayException;
 import ar.edu.utn.frba.ddsi.common.utils.SystemJwtGenerator;
 import ar.edu.utn.frba.ddsi.incentivos.config.RestDonacionesProperties;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionResponse;
-import ar.edu.utn.frba.ddsi.incentivos.exceptions.BadGateWayException;
 import java.util.Arrays;
 import java.util.Collections;
+
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -19,17 +21,12 @@ import java.net.URI;
 import java.util.List;
 
 @Component
+@RequiredArgsConstructor
 public class DonacionesRestClient {
   private final RestTemplate restTemplate;
   private final RestDonacionesProperties propiedades;
-
   @Value("${jwt.secret}")
   private String secret;
-
-  public DonacionesRestClient(RestTemplate restTemplate, RestDonacionesProperties propiedades) {
-    this.restTemplate = restTemplate;
-    this.propiedades = propiedades;
-  }
 
   public List<DonacionResponse> buscarPorIds(List<Long> ids) {
     URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())
@@ -52,9 +49,9 @@ public class DonacionesRestClient {
           requestEntity,
           DonacionResponse[].class
       );
-      if(response.getBody() != null) return Arrays.asList(response.getBody());
-    }catch (Exception e){
-      throw new BadGateWayException("Error al donaciones nuevas: " + e.getMessage());
+      if (response.getBody() != null) return Arrays.asList(response.getBody());
+    } catch (Exception e) {
+      throw new BadGatewayException("Error al donaciones nuevas: " + e.getMessage());
     }
     return Collections.emptyList();
   }
