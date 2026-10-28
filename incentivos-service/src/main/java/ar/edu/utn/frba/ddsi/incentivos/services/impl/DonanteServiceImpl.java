@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.services.impl;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
 import ar.edu.utn.frba.ddsi.incentivos.clients.N8nRestClient;
@@ -85,7 +86,7 @@ public class DonanteServiceImpl implements DonanteService {
   @Override
   public void recibirNuevoDonante(ReferenciaExternaDTO referenciaDTO){
     if (this.donanteRepository.existsByIdAndTipoDonante(referenciaDTO.id(), TipoDonante.valueOf(referenciaDTO.tipoDonante()))) {
-      throw new IllegalArgumentException("El donante ya esta registrado");
+      throw new ConflictException("El donante ya esta registrado");
     }
     Donante donanteNuevo = this.mapper.toEntity(referenciaDTO, this.sistemaIncentivos.getCategoriaInicial());
     this.donanteRepository.save(donanteNuevo);

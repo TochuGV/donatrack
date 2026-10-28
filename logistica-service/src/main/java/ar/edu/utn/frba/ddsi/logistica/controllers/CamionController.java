@@ -23,9 +23,7 @@ public class CamionController {
   private final CamionService camionService;
 
   @GetMapping
-  public PageResponse<CamionResponse> getAll(
-      @PageableDefault(size = 9) Pageable pageable
-  ) {
+  public PageResponse<CamionResponse> getAll(@PageableDefault(size = 9) Pageable pageable) {
     return PageResponse.from(this.camionService.getAll(pageable));
   }
 

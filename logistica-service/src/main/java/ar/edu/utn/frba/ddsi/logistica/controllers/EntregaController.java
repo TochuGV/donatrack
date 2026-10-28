@@ -16,12 +16,12 @@ import java.util.List;
 public class EntregaController {
   private final EntregaService entregaService;
 
-
   @GetMapping
   @PreAuthorize("hasRole('ADMIN') or hasAuthority('VER_VIAJES') or hasAuthority('VER_ENTREGAS')")
-  public List<EntregaResponse> getAll(@RequestParam(name = "entidadId", required = false) Long entidadId,
-                                      @RequestParam(name = "estado", required = false) String estado
-                                      ) {
+  public List<EntregaResponse> getAll(
+    @RequestParam(name = "entidadId", required = false) Long entidadId,
+    @RequestParam(name = "estado", required = false) String estado
+  ) {
     return this.entregaService.getAll(entidadId, estado);
   }
 

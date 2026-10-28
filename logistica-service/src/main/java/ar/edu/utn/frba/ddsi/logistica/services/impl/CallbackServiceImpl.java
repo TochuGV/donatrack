@@ -1,11 +1,10 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.BadGatewayException;
 import ar.edu.utn.frba.ddsi.logistica.config.RestRutasProperties;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.ConfigPatchDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.ConfigPostDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RegistroGrupoResponse;
-import ar.edu.utn.frba.ddsi.logistica.exceptions.BadGateWayException;
-import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.services.CallbackService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -42,7 +41,7 @@ public class CallbackServiceImpl implements CallbackService {
       log.info("Webhook registrado nativamente con API Key.");
       return restTemplate.postForObject(uri, requestEntity, RegistroGrupoResponse.class);
     } catch (Exception e) {
-      throw new BadGateWayException("Error al registrar el Webhook: " + e.getMessage());
+      throw new BadGatewayException("Error al registrar el Webhook: " + e.getMessage());
     }
   }
 
