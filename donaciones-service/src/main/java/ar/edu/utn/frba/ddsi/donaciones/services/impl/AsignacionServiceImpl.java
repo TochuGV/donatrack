@@ -4,11 +4,11 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaci
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaDesde;
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.estaActiva;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatoEntidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CandidatosAsignacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.AsignacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.algoritmosAsignacion.Algoritmo;
