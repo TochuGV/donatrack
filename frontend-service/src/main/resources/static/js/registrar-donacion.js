@@ -632,11 +632,11 @@
           const file = this.files && this.files[0];
           if (!file) return;
 
-          if (file.size > 5 * 1024 * 1024) {
+          /*if (file.size > 5 * 1024 * 1024) {
             alert('El archivo supera los 5 MB permitidos.');
             this.value = '';
             return;
-          }
+          }*/ //fixme esto va aca siquiera?
 
           const reader = new FileReader();
           reader.onload = function (e) {
