@@ -65,9 +65,7 @@ public class RutaController {
 
   @GetMapping
   @PreAuthorize("hasRole('ADMIN') or hasAuthority('VER_RUTAS')")
-  public PageResponse<RutaResponse> getAll(
-      @PageableDefault(size = 9) Pageable pageable
-  ) {
+  public PageResponse<RutaResponse> getAll(@PageableDefault(size = 9) Pageable pageable) {
     return PageResponse.from(this.rutaService.getAll(pageable));
   }
 

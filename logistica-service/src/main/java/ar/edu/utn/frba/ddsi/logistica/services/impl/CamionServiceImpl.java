@@ -1,11 +1,11 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.ConflictException;
+import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.MetricasCamionesResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.camion.CamionUpdateRequest;
-import ar.edu.utn.frba.ddsi.logistica.exceptions.ConflictException;
-import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.CamionMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.CamionRepository;
@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor

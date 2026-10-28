@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking;
 
-import ar.edu.utn.frba.ddsi.incentivos.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import jakarta.persistence.*;
 import lombok.AccessLevel;

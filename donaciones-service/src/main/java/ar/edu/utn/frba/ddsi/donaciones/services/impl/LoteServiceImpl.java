@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
