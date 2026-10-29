@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class ImportacionService {
@@ -16,5 +18,9 @@ public class ImportacionService {
 
   public ImportacionResponse importar(MultipartFile archivo) {
     return webApiCallerService.postMultipart(backendUrl, archivo, "archivo", ImportacionResponse.class);
+  }
+
+  public List<ImportacionResponse> obtenerTodas() {
+    return webApiCallerService.getList(backendUrl, ImportacionResponse.class);
   }
 }

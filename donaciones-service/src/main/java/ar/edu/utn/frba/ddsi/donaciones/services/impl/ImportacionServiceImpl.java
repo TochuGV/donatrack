@@ -55,15 +55,18 @@ public class ImportacionServiceImpl implements ImportacionService {
 
     Importacion importacion = new Importacion();
     importacion.setEstado(EstadoImportacion.EN_PROCESO);
+    importacion.setPorcentaje(0);
     importacion = this.repository.save(importacion);
 
     try (InputStream is = archivo.getInputStream();
          CSVParser records = importador.importar(is)) {
 
+      List<List<FilaImportacionEvent>> todosLosLotes = new ArrayList<>();
       List<FilaImportacionEvent> batch = new ArrayList<>(this.tamanioLote);
-      int numeroLote = 1;
+      int totalRegistros = 0;
 
       for (CSVRecord record : records) {
+        totalRegistros++;
         FilaImportacionEvent fila = new FilaImportacionEvent(
             record.get(ColumnasCSV.TIPO_PERSONA).trim().toUpperCase(),
             record.get(ColumnasCSV.TIPO_DOC).trim().toUpperCase(),
@@ -77,15 +80,33 @@ public class ImportacionServiceImpl implements ImportacionService {
         batch.add(fila);
 
         if (batch.size() >= this.tamanioLote) {
-          this.importacionPublisher.publicarLote(
-              new LoteImportacionEvent(importacion.getId(), numeroLote++, false, new ArrayList<>(batch)));
+          todosLosLotes.add(new ArrayList<>(batch));
           batch.clear();
         }
       }
 
-      // Enviar el último lote (marca esUltimoLote = true)
-      this.importacionPublisher.publicarLote(
-          new LoteImportacionEvent(importacion.getId(), numeroLote, true, new ArrayList<>(batch)));
+      if (!batch.isEmpty() || todosLosLotes.isEmpty()) {
+        todosLosLotes.add(new ArrayList<>(batch));
+      }
+
+      importacion.setTotalRegistros(totalRegistros);
+      importacion.setPorcentaje(0);
+      importacion = this.repository.save(importacion);
+
+      int numeroLote = 1;
+      int cantidadLotes = todosLosLotes.size();
+      for (int i = 0; i < cantidadLotes; i++) {
+        boolean esUltimo = (i == cantidadLotes - 1);
+        this.importacionPublisher.publicarLote(
+            new LoteImportacionEvent(
+                importacion.getId(),
+                numeroLote++,
+                esUltimo,
+                totalRegistros,
+                todosLosLotes.get(i)
+            )
+        );
+      }
 
     } catch (Exception e) {
       log.error("Error al procesar y encolar el archivo CSV", e);
@@ -101,6 +122,10 @@ public class ImportacionServiceImpl implements ImportacionService {
   public void procesarLote(LoteImportacionEvent lote) {
     Importacion importacion = this.repository.findById(lote.importacionId())
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró la importación con ID: " + lote.importacionId()));
+
+    if (lote.totalRegistros() != null && lote.totalRegistros() > 0) {
+      importacion.setTotalRegistros(lote.totalRegistros());
+    }
 
     int exitos = 0;
     int fallos = 0;
@@ -119,14 +144,23 @@ public class ImportacionServiceImpl implements ImportacionService {
 
     importacion.incrementarExitos(exitos);
     importacion.incrementarFallos(fallos);
+    importacion.calcularPorcentaje();
 
     if (lote.esUltimoLote()) {
       importacion.finalizar();
-      log.info("Importación ID {} finalizada. Total éxitos: {}, Total fallos: {}",
-          importacion.getId(), importacion.getExitos(), importacion.getFallos());
+      log.info("Importación ID {} finalizada. Total éxitos: {}, Total fallos: {}, Porcentaje: {}%",
+          importacion.getId(), importacion.getExitos(), importacion.getFallos(), importacion.getPorcentaje());
     }
 
     this.repository.save(importacion);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<ImportacionResponse> findAll() {
+    return this.repository.findAllByOrderByIdDesc().stream()
+        .map(this.mapper::toResponse)
+        .toList();
   }
 
   private void procesarFila(FilaImportacionEvent fila, Long importacionId) {

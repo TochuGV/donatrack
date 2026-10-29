@@ -32,6 +32,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.List;
 import java.util.Objects;
@@ -235,6 +238,19 @@ public class RegistrarDonanteController {
       if (!hasContactoValido) {
         bindingResult.rejectValue("contactos", "error.contactos", "Debe registrar al menos un medio de contacto.");
       }
+    }
+  }
+
+  @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('GESTIONAR_DONANTES', 'IMPORTAR_DONANTES')")
+  @GetMapping("/admin/donantes/importaciones")
+  @ResponseBody
+  public ResponseEntity<List<ImportacionResponse>> listarImportaciones() {
+    try {
+      List<ImportacionResponse> importaciones = importacionService.obtenerTodas();
+      return ResponseEntity.ok(importaciones != null ? importaciones : List.of());
+    } catch (Exception e) {
+      log.error("Error al obtener la lista de importaciones", e);
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
     }
   }
 
