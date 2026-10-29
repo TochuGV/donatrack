@@ -10,6 +10,7 @@
   <link rel="stylesheet" th:href="@{/css/components.css}">
   <link rel="stylesheet" th:href="@{/css/dashboard.css}">
   <link rel="stylesheet" th:href="@{/css/gestion-camiones.css}">
+  <link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}">
   <link rel="stylesheet" th:href="@{/css/mapa-viajes.css}">
   <style>
     .nav-links a[href*="gestion-camiones"],
@@ -513,10 +514,11 @@
 </th:block>
 
 <!-- Footer -->
-<footer th:replace="~{layout/fragments/footer :: footer}"></footer>
+<footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
 
 <script th:src="@{/js/ui-core.js}" defer></script>
 <script th:src="@{/js/gestion-camiones.js}" defer></script>
+<script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
 <script th:src="@{/js/mapa-viajes.js}" defer></script>
 </body>
 </html>

@@ -19,17 +19,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class MapaEntregasController {
   private static final Logger LOGGER = LoggerFactory.getLogger(MapaEntregasController.class);
 
-  // Coordenadas límite que encuadran el mapa de fondo de CABA (mapa-caba.png)
-  private static final double MIN_LONGITUD = -58.6166;
-  private static final double MAX_LONGITUD = -58.2479;
-  private static final double MIN_LATITUD = -34.7212;
-  private static final double MAX_LATITUD = -34.5132;
-  private static final double MARGEN_MIN = 6.0;
-  private static final double MARGEN_MAX = 94.0;
-
   private final EntidadBeneficiariaService entidadBeneficiariaService;
 
-  @GetMapping({"/mapa-entidades", "/mapa-entregas", "/views/mapa-entregas.html"})
+  @GetMapping({"/mapa-entregas", "/views/mapa-entregas.html"})
   public String mostrarMapaEntregas(Model model) {
     List<EntidadBeneficiariaResponse> entidades = List.of();
     String errorMapa = null;
@@ -58,8 +50,6 @@ public class MapaEntregasController {
       .map(entidad -> {
         UbicacionDTO ubicacion = entidad.ubicacion();
         boolean tieneUbicacion = coordenadasValidas(ubicacion);
-        String top = tieneUbicacion ? calcularTop(ubicacion.latitud()) : null;
-        String left = tieneUbicacion ? calcularLeft(ubicacion.longitud()) : null;
 
         return new EntidadEnMapa(
           entidad.id(),
@@ -71,8 +61,8 @@ public class MapaEntregasController {
             ? String.format(Locale.ROOT, "%.5f, %.5f", ubicacion.latitud(), ubicacion.longitud())
             : "Ubicación no informada",
           tieneUbicacion,
-          top,
-          left);
+          tieneUbicacion ? ubicacion.latitud() : null,
+          tieneUbicacion ? ubicacion.longitud() : null);
       })
       .toList();
   }
@@ -80,18 +70,6 @@ public class MapaEntregasController {
   private boolean coordenadasValidas(UbicacionDTO ubicacion) {
     return ubicacion != null && ubicacion.latitud() != null && ubicacion.longitud() != null
       && Double.isFinite(ubicacion.latitud()) && Double.isFinite(ubicacion.longitud());
-  }
-
-  private String calcularTop(double latitud) {
-    double y = ((MAX_LATITUD - latitud) / (MAX_LATITUD - MIN_LATITUD)) * 100.0;
-    double clamped = Math.max(MARGEN_MIN, Math.min(MARGEN_MAX, y));
-    return String.format(Locale.ROOT, "%.2f%%", clamped);
-  }
-
-  private String calcularLeft(double longitud) {
-    double x = ((longitud - MIN_LONGITUD) / (MAX_LONGITUD - MIN_LONGITUD)) * 100.0;
-    double clamped = Math.max(MARGEN_MIN, Math.min(MARGEN_MAX, x));
-    return String.format(Locale.ROOT, "%.2f%%", clamped);
   }
 
   private String direccion(EntidadBeneficiariaResponse entidad) {
@@ -112,7 +90,7 @@ public class MapaEntregasController {
     String telefono,
     String coordenadas,
     boolean tieneUbicacion,
-    String top,
-    String left
+    Double latitud,
+    Double longitud
   ) {}
 }

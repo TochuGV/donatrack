@@ -10,6 +10,7 @@
   <link rel="stylesheet" th:href="@{/css/components.css}">
   <link rel="stylesheet" th:href="@{/css/dashboard.css}">
   <link rel="stylesheet" th:href="@{/css/entidad-mapa-seguimiento.css}">
+  <link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}">
   <link rel="stylesheet" th:href="@{/css/mapa-viajes.css}">
   <style>
     .nav-links a[href*="mapa-seguimiento"] {
@@ -112,8 +113,8 @@
     </section>
   </div>
 </main>
-<div th:replace="~{layout/fragments/footer :: footer}"></div>
 <script th:src="@{/js/ui-core.js}" defer></script>
+<script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
 <script th:src="@{/js/mapa-viajes.js}" defer></script>
 </body>
 </html>

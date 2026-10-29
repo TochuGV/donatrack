@@ -60,14 +60,24 @@ public class MorphiaRutaRepository implements RutaRepository {
       this.datastore.find(Ruta.class).filter(Filters.eq("paradas.entregaAsociada", new ObjectId(id))).first()
     );
   }
-
+  // Pedimos solo rutas que no estén finalizadas, no tiene sentido ver el historial de un camión en este sistema
   @Override
   public Optional<Ruta> findByCamionId(String id) {
     if (isInvalidId(id)) return Optional.empty();
 
-    return Optional.ofNullable(
-      this.datastore.find(Ruta.class).filter(Filters.eq("camionAsociado", new ObjectId(id))).first()
-    );
+    List<Ruta> rutasCamion = this.datastore.find(Ruta.class)
+        .filter(Filters.eq("camionAsociado", new ObjectId(id)))
+        .stream()
+        .toList();
+
+    if (rutasCamion.isEmpty()) {
+      return Optional.empty();
+    }
+
+    return rutasCamion.stream()
+        .filter(r -> r.estadoActual() != null && r.estadoActual().getEstadoRuta() != EstadoRuta.FINALIZADA)
+        .reduce((primera, ultima) -> ultima)
+        .or(() -> Optional.of(rutasCamion.getLast()));
   }
 
   @Override
