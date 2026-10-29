@@ -379,6 +379,25 @@
 
   <!-- Footer -->
   <footer th:replace="~{layout/fragments/footer :: footer}"></footer>
+  <!-- Notificaciones Toast -->
+  <aside class="toast-container" aria-live="polite"
+         style="position: fixed; top: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 12px;"
+         th:if="${mensajeExito != null or mensajeError != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
+
+    <!-- Notificación de Éxito -->
+    <th:block th:if="${mensajeExito != null}">
+      <div th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
+    </th:block>
+
+    <!-- Notificación de Error de Validación -->
+    <div th:replace="~{components/alerts :: validationSummary(${erroresValidacion})}"></div>
+
+    <!-- Notificación de Error de Backend -->
+    <th:block th:if="${(erroresValidacion == null or erroresValidacion.isEmpty()) and mensajeError != null}">
+      <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error')}"></div>
+    </th:block>
+
+  </aside>
 
   <!-- Candidatos del algoritmo -->
   <div id="almacen-candidatos-algoritmo" style="display: none;" aria-hidden="true">
