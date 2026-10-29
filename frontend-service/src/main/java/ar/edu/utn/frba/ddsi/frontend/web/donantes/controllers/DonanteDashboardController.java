@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.web.donantes.controllers;
 
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.CategoriaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.FiltrosDonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.SubcategoriaResponse;
@@ -104,8 +105,11 @@ public class DonanteDashboardController {
       Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
       Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
       String tipoDest = "HUMANA".equals(entry.getValue()) ? "DONANTE_HUMANO" : "DONANTE_JURIDICO";
-      List<NotificacionResponse> notifs = notificacionService.findAllByDestinatario(tipoDest, entry.getKey());
-      boolean tieneNoLeidas = notifs != null && notifs.stream().anyMatch(NotificacionResponse::isEnviada);
+
+      PageResponse<NotificacionResponse> notifs= notificacionService
+          .findAllByDestinatario(tipoDest, entry.getKey(), "ENVIADA", 0, 1);
+      boolean tieneNoLeidas = notifs.totalElements() >= 1;
+
       if (session != null) {
         session.setAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
       }

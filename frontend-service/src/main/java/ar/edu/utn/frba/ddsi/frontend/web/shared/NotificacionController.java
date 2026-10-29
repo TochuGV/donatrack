@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.web.shared;
 
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
@@ -37,7 +38,7 @@ public class NotificacionController {
       @SessionAttribute(value = "userId", required = false) Long userId,
       @RequestParam(required = false) String estado,
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "5") Integer size,
+      @RequestParam(defaultValue = "1") Integer size,
       HttpSession session,
       Model model) {
 
@@ -53,7 +54,7 @@ public class NotificacionController {
       @SessionAttribute(value = "userId", required = false) Long userId,
       @RequestParam(required = false) String estado,
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "5") Integer size,
+      @RequestParam(defaultValue = "1") Integer size,
       HttpSession session,
       Model model) {
 
@@ -70,10 +71,12 @@ public class NotificacionController {
       Model model) {
 
     DestinatarioInfo destinatario = resolverDestinatario(userId, session);
-    List<NotificacionResponse> todas = notificacionService.findAllByDestinatario(
-        destinatario.tipoDestinatario(), destinatario.id());
+    PageResponse<NotificacionResponse> noLeidas = notificacionService
+        .findAllByDestinatario(destinatario.tipoDestinatario(), destinatario.id(), "ENVIADA", 0, 1);
 
-    boolean tieneNoLeidas = todas != null && todas.stream().anyMatch(NotificacionResponse::isEnviada);
+    long cantidadNoLeidas = noLeidas.totalElements();
+    boolean tieneNoLeidas = cantidadNoLeidas > 0;
+
     if (session != null) {
       session.setAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
     }
@@ -118,53 +121,27 @@ public class NotificacionController {
       HttpSession session,
       Model model) {
 
-    List<NotificacionResponse> todas = notificacionService.findAllByDestinatario(
-        destinatario.tipoDestinatario(), destinatario.id());
+    PageResponse<NotificacionResponse> notificaciones = notificacionService
+        .findAllByDestinatario(destinatario.tipoDestinatario(), destinatario.id(), estado, page, size);
 
-    long cantidadNoLeidas = todas.stream().filter(NotificacionResponse::isEnviada).count();
+    PageResponse<NotificacionResponse> noLeidas = notificacionService
+        .findAllByDestinatario(destinatario.tipoDestinatario(), destinatario.id(), "ENVIADA", page, size);
+
+    long cantidadNoLeidas = noLeidas.totalElements();
     boolean tieneNoLeidas = cantidadNoLeidas > 0;
+
     if (session != null) {
       session.setAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
     }
     model.addAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
     model.addAttribute("cantidadNoLeidas", cantidadNoLeidas);
 
-    // Filtrar según el estado: "ENVIADA", "LEIDA", o todas si vacío/null
-    List<NotificacionResponse> filtradas;
-    if (estado != null && !estado.isBlank()) {
-      filtradas = todas.stream()
-          .filter(n -> estado.equalsIgnoreCase(n.getEstadoActual()))
-          .toList();
-    } else {
-      filtradas = todas;
-    }
-
-    int totalElementos = filtradas.size();
-    int totalPages = calcularTotalPaginas(totalElementos, size);
-    int validPage = Math.max(0, totalPages > 0 ? Math.min(page, totalPages - 1) : 0);
-    List<NotificacionResponse> paginadas = paginarLista(filtradas, validPage, size);
-
-    model.addAttribute("notificaciones", paginadas);
-    model.addAttribute("currentPage", validPage);
-    model.addAttribute("totalPages", totalPages);
+    model.addAttribute("notificaciones", notificaciones.content()); //ESTOS METODOS DE TOTAL PAGES Y CONTENT VIENEN DE PAGINATION DE SPRING
+    model.addAttribute("currentPage", page);
+    model.addAttribute("totalPages", notificaciones.totalPages());
     model.addAttribute("size", size);
-    model.addAttribute("totalNotificaciones", totalElementos);
+    model.addAttribute("totalNotificaciones", notificaciones.totalElements());
     model.addAttribute("estadoSeleccionado", estado != null ? estado : "");
-  }
-
-  private <T> List<T> paginarLista(List<T> lista, int page, int size) {
-    int total = lista.size();
-    int fromIndex = page * size;
-    if (fromIndex >= total) {
-      return List.of();
-    }
-    int toIndex = Math.min(fromIndex + size, total);
-    return lista.subList(fromIndex, toIndex);
-  }
-
-  private int calcularTotalPaginas(int totalElementos, int size) {
-    if (totalElementos == 0) return 0;
-    return (int) Math.ceil((double) totalElementos / size);
   }
 
   private DestinatarioInfo resolverDestinatario(Long userId, HttpSession session) {
