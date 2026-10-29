@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.frontend.clients.WebApiCallerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
@@ -13,8 +14,7 @@ public class ImportacionService {
   @Value("${donaciones.service.url}/importaciones")
   private String backendUrl;
 
-  public ImportacionResponse importar(String filePath) {
-    return webApiCallerService.post(backendUrl, filePath, ImportacionResponse.class);
+  public ImportacionResponse importar(MultipartFile archivo) {
+    return webApiCallerService.postMultipart(backendUrl, archivo, "archivo", ImportacionResponse.class);
   }
 }
-

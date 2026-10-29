@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaImportadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
@@ -14,7 +15,7 @@ public interface PersonaJuridicaService {
   PersonaJuridicaResponse findByUserId(Long id);
   PersonaJuridicaResponse create(PersonaJuridicaCreateRequest request);
   PersonaJuridicaResponse update(Long id, PersonaJuridicaUpdateRequest request);
-  PersonaJuridicaResponse procesarDonanteImportado(PersonaJuridicaCreateRequest juridicaCreateDTO);
+  PersonaJuridicaResponse procesarDonanteImportado(PersonaJuridicaImportadaRequest request);
   PersonaJuridicaResponse vincularUsuario(Long id, VinculoUsuarioRequest request);
   void delete(Long id);
 }

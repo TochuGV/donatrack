@@ -14,6 +14,8 @@ import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaHumana.Person
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaDonante.ImportacionResponse;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.ImportacionService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaHumanaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaJuridicaService;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -43,6 +46,7 @@ public class RegistrarDonanteController {
   private final PersonaJuridicaService personaJuridicaService;
   private final UsuarioService usuarioService;
   private final DonanteRegistroViewMapper viewMapper;
+  private final ImportacionService importacionService;
 
   @GetMapping("/admin/registrar-donante")
   public String mostrarFormulario(@RequestParam(required = false) String returnUrl, Model model) {
@@ -231,6 +235,49 @@ public class RegistrarDonanteController {
       if (!hasContactoValido) {
         bindingResult.rejectValue("contactos", "error.contactos", "Debe registrar al menos un medio de contacto.");
       }
+    }
+  }
+
+  @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('GESTIONAR_DONANTES', 'IMPORTAR_DONANTES')")
+  @PostMapping("/admin/donantes/importar")
+  public String importarDonantes(@RequestParam("csv") MultipartFile archivo,
+                                 RedirectAttributes redirectAttributes) {
+    if (archivo == null || archivo.isEmpty()) {
+      redirectAttributes.addFlashAttribute("mensajeError", "Debe seleccionar un archivo CSV para importar.");
+      return "redirect:/admin/registrar-donante#importar-csv";
+    }
+
+    String filename = archivo.getOriginalFilename();
+    if (filename == null || !filename.toLowerCase().endsWith(".csv")) {
+      redirectAttributes.addFlashAttribute("mensajeError", "El archivo seleccionado debe tener extensión .csv.");
+      return "redirect:/admin/registrar-donante#importar-csv";
+    }
+
+    try {
+      ImportacionResponse response = importacionService.importar(archivo);
+      int exitos = response.exitos() != null ? response.exitos() : 0;
+      int fallos = response.fallos() != null ? response.fallos() : 0;
+
+      if (fallos == 0 && exitos > 0) {
+        redirectAttributes.addFlashAttribute("mensajeExito",
+            "Importación completada con éxito. Se importaron " + exitos + " donante(s) correctamente.");
+      } else if (exitos > 0 && fallos > 0) {
+        redirectAttributes.addFlashAttribute("mensajeAdvertencia",
+            "Importación finalizada: " + exitos + " donante(s) procesados con éxito, " + fallos + " registro(s) fallaron.");
+      } else if (exitos == 0 && fallos > 0) {
+        redirectAttributes.addFlashAttribute("mensajeError",
+            "La importación finalizó con errores. Fallaron los " + fallos + " registros analizados.");
+      } else {
+        redirectAttributes.addFlashAttribute("mensajeAdvertencia",
+            "El archivo fue procesado, pero no se registraron nuevos donantes.");
+      }
+      return "redirect:/admin/registrar-donante";
+
+    } catch (Exception e) {
+      log.error("Error al importar donantes vía CSV", e);
+      String mensaje = extraerMensajeError(e);
+      redirectAttributes.addFlashAttribute("mensajeError", "Error al procesar la importación: " + mensaje);
+      return "redirect:/admin/registrar-donante#importar-csv";
     }
   }
 

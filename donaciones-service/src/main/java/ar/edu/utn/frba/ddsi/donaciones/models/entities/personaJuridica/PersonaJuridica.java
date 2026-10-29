@@ -47,7 +47,7 @@ public class PersonaJuridica {
   private Documento documento;
 
   @Enumerated(EnumType.STRING)
-  @Column(name = "tipoPersonaJuridica", columnDefinition = "VARCHAR(14)",nullable = false)
+  @Column(name = "tipoPersonaJuridica", columnDefinition = "VARCHAR(14)")
   private TipoPersonaJuridica tipo;
 
   @Embedded

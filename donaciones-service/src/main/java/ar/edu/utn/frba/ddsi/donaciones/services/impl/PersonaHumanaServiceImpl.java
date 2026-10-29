@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaImportadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
@@ -78,9 +79,12 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   @Override
   @Transactional //implica escritura e integracion con servicio externo
   public PersonaHumanaResponse create(PersonaHumanaCreateRequest request) {
-    UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
-    if (ubicacionDTO == null) {
-      throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+    UbicacionDTO ubicacionDTO = null;
+    if (request.direccion() != null && request.direccion().calle() != null && !request.direccion().calle().isBlank()) {
+      ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
+      if (ubicacionDTO == null) {
+        throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+      }
     }
     PersonaHumana persona = this.mapper.toEntity(request, ubicacionDTO);
     this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
@@ -93,9 +97,12 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   @Transactional
   public PersonaHumanaResponse update(Long id, PersonaHumanaUpdateRequest request) {
     PersonaHumana persona = this.buscarPorId(id);
-    UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
-    if (ubicacionDTO == null) {
-      throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+    UbicacionDTO ubicacionDTO = null;
+    if (request.direccion() != null && request.direccion().calle() != null && !request.direccion().calle().isBlank()) {
+      ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
+      if (ubicacionDTO == null) {
+        throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+      }
     }
     persona.setDireccion(this.mapper.toEntity(request.direccion(), ubicacionDTO));
     this.actualizarContactos(persona, request.contactos(), id);
@@ -104,7 +111,8 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   }
 
   @Override
-  public PersonaHumanaResponse procesarDonanteImportado(PersonaHumanaCreateRequest request) { // FIXME: Revisar si es mejor crear un DTO separado o utilizar el de creación.
+  @Transactional
+  public PersonaHumanaResponse procesarDonanteImportado(PersonaHumanaImportadaRequest request) {
     String email = request.contactos().stream()
             .filter(c -> c.tipo().equalsIgnoreCase("CORREO"))
             .map(MedioContactoHumanoDTO::valor)
@@ -124,7 +132,11 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
       this.actualizarContactos(persona, request.contactos(), persona.getId());
       return this.mapper.toResponse(this.repository.save(persona));
     } else {
-      return this.create(request);
+      PersonaHumana nuevaPersona = this.mapper.toEntity(request);
+      this.validarContactosUnicos(nuevaPersona.obtenerMediosContacto(), null);
+      PersonaHumanaResponse response = this.mapper.toResponse(this.repository.save(nuevaPersona));
+      client.enviarDonante(this.mapper.toDTO(nuevaPersona));
+      return response;
     }
   }
 

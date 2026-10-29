@@ -10,6 +10,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+
+import org.springframework.http.MediaType;
+import org.springframework.http.client.MultipartBodyBuilder;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
@@ -147,8 +152,25 @@ public class WebApiCallerService {
   }
 
   /**
-   * Ejecuta una llamada HTTP PUT
+   * Ejecuta una llamada HTTP POST enviando un archivo multipart
    */
+  public <T> T postMultipart(String url, MultipartFile archivo, String partName, Class<T> responseType) {
+    return executeWithTokenRetry(accessToken -> {
+      MultipartBodyBuilder builder = new MultipartBodyBuilder();
+      builder.part(partName, archivo.getResource());
+
+      return webClient
+          .post()
+          .uri(url)
+          .header("Authorization", "Bearer " + accessToken)
+          .contentType(MediaType.MULTIPART_FORM_DATA)
+          .body(BodyInserters.fromMultipartData(builder.build()))
+          .retrieve()
+          .bodyToMono(responseType)
+          .block();
+    });
+  }
+
   public <T> T put(String url, Object body, Class<T> responseType) {
     return executeWithTokenRetry(accessToken ->
         webClient

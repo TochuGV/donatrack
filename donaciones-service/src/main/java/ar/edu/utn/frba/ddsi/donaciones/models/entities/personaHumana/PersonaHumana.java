@@ -53,7 +53,7 @@ public class PersonaHumana {
   private Documento documento;
 
   @Enumerated(EnumType.STRING)
-  @Column(name = "genero", columnDefinition = "VARCHAR(9)", nullable = false)
+  @Column(name = "genero", columnDefinition = "VARCHAR(9)")
   private Genero genero;
 
   @Embedded

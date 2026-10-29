@@ -21,7 +21,7 @@ public class Importacion {
   private Long id;
 
   @Column(name = "fecha", columnDefinition = "DATE", nullable = false)
-  private final LocalDate fecha = LocalDate.now();
+  private LocalDate fecha = LocalDate.now();
 
   @Column(name = "exitos", columnDefinition = "INTEGER", nullable = false)
   private Integer exitos = 0;
@@ -29,11 +29,11 @@ public class Importacion {
   @Column(name = "fallos", columnDefinition = "INTEGER", nullable = false)
   private Integer fallos = 0;
 
-  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+  @OneToMany
   @JoinColumn(name="importacionId")
   private List<PersonaHumana> personasHumanas = new ArrayList<>();
 
-  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+  @OneToMany
   @JoinColumn(name="importacionId")
   private List<PersonaJuridica> personasJuridicas = new ArrayList<>();
 

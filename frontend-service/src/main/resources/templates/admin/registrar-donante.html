@@ -19,11 +19,16 @@
     <div class="grid-container">
 
       <!-- Notificaciones Toast -->
-      <aside class="toast-container" aria-live="polite" th:if="${mensajeExito != null or mensajeError != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
+      <aside class="toast-container" aria-live="polite" th:if="${mensajeExito != null or mensajeError != null or mensajeAdvertencia != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
 
         <!-- Notificación de Éxito -->
         <th:block th:if="${mensajeExito != null}">
           <div th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
+        </th:block>
+
+        <!-- Notificación de Advertencia -->
+        <th:block th:if="${mensajeAdvertencia != null}">
+          <div th:replace="~{components/alerts :: alertFeedback('warning', ${mensajeAdvertencia}, 'Resultado de Importación')}"></div>
         </th:block>
 
         <!-- Notificación de Error de Validación -->
@@ -308,22 +313,28 @@
         <h2 id="modal-importar-titulo">Importar Donantes en Lote</h2>
         <p class="modal-subtitle">Suba un archivo CSV con las columnas requeridas: tipo_persona, nombre, documento, contacto.</p>
 
-        <label class="upload-dropzone upload-dropzone--spaced" for="csv-file">
+        <form id="form-importar-csv" th:action="@{/admin/donantes/importar}" method="post" enctype="multipart/form-data">
+          <label class="upload-dropzone upload-dropzone--spaced" for="csv-file">
           <span class="upload-icon">
             <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
           </span>
-          <strong>Arrastre su archivo aquí o haga clic para seleccionarlo</strong>
-          <span>Formato CSV - Máximo 20.000 filas por archivo</span>
-          <input type="file" id="csv-file" name="csv" accept=".csv">
+            <strong id="dropzone-text">Arrastre su archivo aquí o haga clic para seleccionarlo</strong>
+            <span id="dropzone-hint">Formato CSV - Máximo 20.000 filas por archivo</span>
+            <input type="file" id="csv-file" name="csv" accept=".csv" required>
         </label>
 
         <p class="form-hint modal-hint">
           Para importar, asegúrese de contar con encabezados compatibles con el servicio de donaciones.
         </p>
 
-        <div class="form-card-footer">
-          <a href="#" class="btn btn-outline">Cerrar</a>
-        </div>
+          <div class="form-card-footer" style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+            <a href="#" class="btn btn-outline">Cancelar</a>
+            <button type="submit" id="btn-submit-importar" class="btn btn-primary" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right: 0.35rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              Importar Donantes
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -530,7 +541,39 @@
         });
       }
 
-      // 4. Alert Feedback dismiss
+      // 4. Modal Importación CSV - Feedback de archivo seleccionado
+      const csvInput = document.getElementById('csv-file');
+      const dropzoneText = document.getElementById('dropzone-text');
+      const dropzoneHint = document.getElementById('dropzone-hint');
+      const btnSubmitImportar = document.getElementById('btn-submit-importar');
+      const formImportar = document.getElementById('form-importar-csv');
+
+      if (csvInput && btnSubmitImportar) {
+        csvInput.addEventListener('change', function () {
+          if (this.files && this.files.length > 0) {
+            const file = this.files[0];
+            if (dropzoneText) dropzoneText.textContent = file.name;
+            if (dropzoneHint) {
+              const sizeKB = (file.size / 1024).toFixed(1);
+              dropzoneHint.textContent = `Archivo seleccionado (${sizeKB} KB). Listo para importar.`;
+            }
+            btnSubmitImportar.removeAttribute('disabled');
+          } else {
+            if (dropzoneText) dropzoneText.textContent = 'Arrastre su archivo aquí o haga clic para seleccionarlo';
+            if (dropzoneHint) dropzoneHint.textContent = 'Formato CSV - Máximo 20.000 filas por archivo';
+            btnSubmitImportar.setAttribute('disabled', 'true');
+          }
+        });
+
+        if (formImportar) {
+          formImportar.addEventListener('submit', function () {
+            btnSubmitImportar.setAttribute('disabled', 'true');
+            btnSubmitImportar.textContent = 'Procesando importación...';
+          });
+        }
+      }
+
+      // 5. Alert Feedback dismiss
       document.querySelectorAll('.alert-dismiss-btn').forEach(btn => {
         btn.addEventListener('click', function () {
           const alert = this.closest('.alert-feedback');

@@ -2,14 +2,11 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.constants.ColumnasCSV;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ImportacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.RubroDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaImportadaRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaImportadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.ImportacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaHumanaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaJuridicaMapper;
@@ -23,10 +20,13 @@ import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.time.LocalDate;
+import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -43,25 +43,39 @@ public class ImportacionServiceImpl implements ImportacionService {
   private final ImportacionMapper mapper;
 
   @Override
-  public ImportacionResponse importar(String filePath) {
-      Iterable<CSVRecord> records = importador.importarDesdeRuta(filePath);
-      Importacion importacion = new Importacion();
+  public ImportacionResponse importar(MultipartFile archivo) {
+    if (archivo == null || archivo.isEmpty()) {
+      throw new IllegalArgumentException("El archivo CSV no puede estar vacío.");
+    }
+    try (InputStream is = archivo.getInputStream()) { // Flujo de bytes del archivo en si
+      return this.procesarStream(is);
+    } catch (Exception e) {
+      log.error("Error al procesar el archivo CSV", e);
+      throw new RuntimeException("Error al procesar el archivo CSV: " + e.getMessage(), e);
+    }
+  }
 
-      int numeroFila = 2; // Empieza en 2 porque la 1 es el encabezado
+  private ImportacionResponse procesarStream(InputStream is) {
+    Importacion importacion = new Importacion();
+    int numeroFila = 2; // Empieza en 2 porque la 1 es el encabezado
 
+    try (CSVParser records = importador.importar(is)) {
       for (CSVRecord record : records) {
         try {
           this.procesarRecord(record, importacion);
           importacion.registrarExito();
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
           log.error("Error en la fila " + numeroFila + ": " + e.getMessage());
           importacion.registrarFallo();
         }
         numeroFila++;
       }
+    } catch (Exception e) {
+      log.error("Error al parsear registros CSV", e);
+      throw new RuntimeException("Error al parsear el archivo CSV.", e);
+    }
 
-      return this.mapper.toResponse(this.repository.save(importacion));
+    return this.mapper.toResponse(this.repository.save(importacion));
   }
 
   private void procesarRecord(CSVRecord record, Importacion importacion) {
@@ -77,46 +91,58 @@ public class ImportacionServiceImpl implements ImportacionService {
     }
   }
 
-
   private void procesarHumana(Importacion importacion, CSVRecord record, DocumentoDTO documento) {
-    List<MedioContactoHumanoDTO> contactosHumanos = List.of(
-      new MedioContactoHumanoDTO("WHATSAPP", record.get(ColumnasCSV.TELEFONO).trim(), false),
-      new MedioContactoHumanoDTO("CORREO", record.get(ColumnasCSV.EMAIL).trim(), false),
-      new MedioContactoHumanoDTO("SMS", record.get(ColumnasCSV.TELEFONO).trim(), false)
-    );
+    List<MedioContactoHumanoDTO> contactosHumanos = new ArrayList<>();
+    String email = record.isMapped(ColumnasCSV.EMAIL) && record.get(ColumnasCSV.EMAIL) != null 
+        ? record.get(ColumnasCSV.EMAIL).trim() : "";
+    String telefono = record.isMapped(ColumnasCSV.TELEFONO) && record.get(ColumnasCSV.TELEFONO) != null 
+        ? record.get(ColumnasCSV.TELEFONO).trim() : "";
+
+    if (!email.isBlank()) {
+      contactosHumanos.add(new MedioContactoHumanoDTO("CORREO", email, true));
+    }
+    if (!telefono.isBlank()) {
+      contactosHumanos.add(new MedioContactoHumanoDTO("WHATSAPP", telefono, false));
+      contactosHumanos.add(new MedioContactoHumanoDTO("SMS", telefono, false));
+    }
+
     String[] nombreCompleto = this.separarNombreYApellido(record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL).trim());
     String nombre = nombreCompleto[0];
     String apellido = nombreCompleto[1];
-    PersonaHumanaCreateRequest humanaCreateDTO = new PersonaHumanaCreateRequest(
+
+    PersonaHumanaImportadaRequest humanaDTO = new PersonaHumanaImportadaRequest(
       nombre,
       apellido,
       documento,
-      contactosHumanos,
-      new DireccionDTO("S/D", 1, "S/D", "S/D", "S/D"),
-      "OTRO",
-      LocalDate.of(1900, 1, 1));
-    PersonaHumana personaHumana = this.mapperHumana.toEntityImportada(this.personaHumanaService.procesarDonanteImportado(humanaCreateDTO));
+      contactosHumanos
+    );
+    PersonaHumana personaHumana = this.mapperHumana.toEntityImportada(this.personaHumanaService.procesarDonanteImportado(humanaDTO));
     importacion.agregarHumana(personaHumana);
   }
 
   private void procesarJuridica(Importacion importacion, CSVRecord record, DocumentoDTO documento) {
-    String razonSocial = record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL);
+    String razonSocial = record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL).trim();
 
-    List<MedioContactoDTO> contactosJuridicos = List.of(
-      new MedioContactoDTO("WHATSAPP", record.get(ColumnasCSV.TELEFONO).trim()),
-      new MedioContactoDTO("CORREO", record.get(ColumnasCSV.EMAIL).trim()),
-      new MedioContactoDTO("SMS", record.get(ColumnasCSV.TELEFONO).trim())
-    );
+    List<MedioContactoDTO> contactosJuridicos = new ArrayList<>();
+    String email = record.isMapped(ColumnasCSV.EMAIL) && record.get(ColumnasCSV.EMAIL) != null 
+        ? record.get(ColumnasCSV.EMAIL).trim() : "";
+    String telefono = record.isMapped(ColumnasCSV.TELEFONO) && record.get(ColumnasCSV.TELEFONO) != null 
+        ? record.get(ColumnasCSV.TELEFONO).trim() : "";
 
-    PersonaJuridicaCreateRequest juridicaCreateDTO = new PersonaJuridicaCreateRequest(
+    if (!email.isBlank()) {
+      contactosJuridicos.add(new MedioContactoDTO("CORREO", email));
+    }
+    if (!telefono.isBlank()) {
+      contactosJuridicos.add(new MedioContactoDTO("WHATSAPP", telefono));
+      contactosJuridicos.add(new MedioContactoDTO("SMS", telefono));
+    }
+
+    PersonaJuridicaImportadaRequest juridicaDTO = new PersonaJuridicaImportadaRequest(
       razonSocial,
       documento,
-      "OTRO",
-      new RubroDTO("S/D", "S/D"),
-      contactosJuridicos,
-      List.of(new RepresentanteDTO("S/D", "S/D", new MedioContactoDTO("SMS", "S/D"), null)),
-      new DireccionDTO("S/D", 1, "S/D", "S/D", "S/D"));
-    PersonaJuridica personaJuridica = this.mapperJuridica.toEntityImportada(this.personaJuridicaService.procesarDonanteImportado(juridicaCreateDTO));
+      contactosJuridicos
+    );
+    PersonaJuridica personaJuridica = this.mapperJuridica.toEntityImportada(this.personaJuridicaService.procesarDonanteImportado(juridicaDTO));
     importacion.agregarJuridica(personaJuridica);
   }
 
@@ -125,4 +151,3 @@ public class ImportacionServiceImpl implements ImportacionService {
     return new String[]{partes[0], partes[1]};
   }
 }
-
