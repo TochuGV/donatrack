@@ -34,9 +34,9 @@
         </a>
 
         <!-- Perfil Arriba a la Derecha -->
-        <div class="user-avatar-wrapper avatar-link"
-             th:attr="aria-label='Perfil Entidad Beneficiaria',title=${usuario != null and usuario.nombreCompleto != null ? usuario.nombreCompleto : 'Entidad Beneficiaria'}">
-          <div class="avatar-initials" 
+        <a th:href="@{/entidades-beneficiarias/perfil}" class="avatar-link"
+           th:attr="aria-label='Ver mi perfil',title=${usuario != null and usuario.nombreCompleto != null ? usuario.nombreCompleto : 'Mi Perfil'}">
+          <div class="avatar-initials"
                th:if="${usuario != null and usuario.nombreCompleto != null and !#strings.isEmpty(usuario.nombreCompleto)}"
                th:with="partes=${#strings.arraySplit(usuario.nombreCompleto, ' ')}"
                th:text="${#arrays.length(partes) > 1 ? (#strings.substring(partes[0],0,1) + #strings.substring(partes[1],0,1)).toUpperCase() : (#strings.length(partes[0]) > 1 ? #strings.substring(partes[0],0,2).toUpperCase() : #strings.substring(partes[0],0,1).toUpperCase())}">
@@ -44,7 +44,7 @@
           <div class="avatar-initials" th:unless="${usuario != null and usuario.nombreCompleto != null and !#strings.isEmpty(usuario.nombreCompleto)}">
             --
           </div>
-        </div>
+        </a>
       </div>
     </div>
   </nav>
