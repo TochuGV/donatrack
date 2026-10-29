@@ -81,6 +81,8 @@
                  style="padding: var(--space-5); margin-bottom: var(--space-8);">
             <h2 style="margin-bottom: var(--space-4);">Editar perfil</h2>
             <form id="form-perfil-entidad" class="perfil-form" th:action="@{/entidades-beneficiarias/perfil}" method="post">
+                <!-- Campo oculto para cumplir con la validación del backend -->
+                <input type="hidden" id="entidad-razon-social" th:value="${entidad.razonSocial}">
 
                 <fieldset class="profile-fieldset">
                     <legend>Contacto Institucional</legend>
@@ -217,6 +219,8 @@
             const textoOriginal = boton.textContent;
 
             const request = {
+                // Se agrega la razon social para que la request sea valida.
+                razonSocial: document.getElementById('entidad-razon-social').value,
                 telefono: document.getElementById('entidad-telefono').value.trim(),
                 direccion: {
                     calle: document.getElementById('entidad-calle').value.trim(),
@@ -235,7 +239,6 @@
                     }
                 }))
             };
-
             const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
             const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
             const headers = { 'Accept': 'application/json', 'Content-Type': 'application/json' };
