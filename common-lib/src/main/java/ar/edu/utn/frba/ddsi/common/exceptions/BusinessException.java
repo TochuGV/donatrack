@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.incentivos.exceptions;
+package ar.edu.utn.frba.ddsi.common.exceptions;
 
 public class BusinessException extends RuntimeException {
   public BusinessException(String message) {

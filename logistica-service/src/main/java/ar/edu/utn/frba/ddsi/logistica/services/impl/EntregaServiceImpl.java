@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.clients.DonacionesRestClient;
 import ar.edu.utn.frba.ddsi.logistica.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
@@ -7,7 +8,6 @@ import ar.edu.utn.frba.ddsi.logistica.dto.entrega.DonacionEntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.logistica.events.LogisticaEventPublisher;
-import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.EntregaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
@@ -107,7 +107,6 @@ public class EntregaServiceImpl implements EntregaService {
     return this.repository.findDonacionesEnTrasladoByDonanteId(humanoId, juridicaId, pageable).map(this.mapper::toDto);
   }
 
-
   @Override
   public EntregaResponse getById(String id) {
     return this.mapper.toResponse(this.buscarPorId(id));
@@ -163,8 +162,6 @@ public class EntregaServiceImpl implements EntregaService {
       (entidadId != null && entidadId.equals(donacion.getIdEntidad()))
     );
   }
-
-
 
   private void actualizarEstadoDonacionesEntrega(Entrega entrega, EstadoEntrega nuevoEstado, String motivo) {
     String nuevoEstadoDonacion = this.convertirAEstadoDonacion(nuevoEstado);

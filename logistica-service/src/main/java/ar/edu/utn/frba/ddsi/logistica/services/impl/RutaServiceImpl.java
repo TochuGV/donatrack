@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.config.WareHouseConfig;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
@@ -11,8 +13,6 @@ import ar.edu.utn.frba.ddsi.logistica.dto.ruta.MetricasRutasResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.logistica.events.LogisticaEventPublisher;
 import ar.edu.utn.frba.ddsi.logistica.events.UbicacionMockPublisher;
-import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
-import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.RequestIdRutaMapper;
 import ar.edu.utn.frba.ddsi.logistica.mappers.RutaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;

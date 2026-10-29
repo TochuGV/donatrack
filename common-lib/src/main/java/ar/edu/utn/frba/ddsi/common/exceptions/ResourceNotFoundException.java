@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.notificaciones.exceptions;
+package ar.edu.utn.frba.ddsi.common.exceptions;
 
 public class ResourceNotFoundException extends RuntimeException {
   public ResourceNotFoundException(String message) {

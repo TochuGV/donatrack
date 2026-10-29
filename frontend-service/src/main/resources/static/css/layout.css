@@ -304,6 +304,67 @@ section[id] {
   margin-bottom: var(--space-2);
 }
 
+.profile-menu {
+  position: relative;
+}
+
+.profile-menu-trigger {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.profile-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 200px;
+  background: rgba(31, 41, 55, 0.95);
+  border: 1px solid var(--bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.2);
+  display: none;
+  flex-direction: column;
+  padding: 8px;
+  z-index: 1000;
+}
+
+.profile-menu-panel.is-open {
+  display: flex;
+}
+
+.profile-menu-panel a,
+.profile-menu-panel button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  background: none;
+  border: none;
+  text-align: left;
+  font: inherit;
+  color: var(--text-primary);
+  text-decoration: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.profile-menu-panel a:hover,
+.profile-menu-panel button:hover {
+  background: rgba(82, 155, 218, 0.22);
+}
+
+.profile-menu-panel svg {
+  flex-shrink: 0;
+  stroke: currentColor;
+}
+
+.profile-menu-panel form {
+  margin: 0;
+}
+
 /* =========================================================
    MAPA INTERACTIVO (Usado en /mapa-entregas y /mapa-viajes)
    ========================================================= */

@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.ddsi.notificaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.notificaciones.dto.DestinatarioIdDTO;
 import ar.edu.utn.frba.ddsi.notificaciones.dto.NotificacionResponse;
 import ar.edu.utn.frba.ddsi.notificaciones.dto.NotificacionUpdateRequest;
-import ar.edu.utn.frba.ddsi.notificaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.notificaciones.mappers.NotificacionMapper;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.EstadoNotificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
@@ -16,7 +16,7 @@ import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
-public class NotificacionesServiceImpl implements NotificacionService {
+public class NotificacionServiceImpl implements NotificacionService {
   private final NotificacionRepository repository;
   private final NotificacionMapper mapper;
 
@@ -34,7 +34,8 @@ public class NotificacionesServiceImpl implements NotificacionService {
 
   @Override
   public NotificacionResponse getById(Long id) {
-    return this.mapper.toResponse(this.buscarPorId(id));  }
+    return this.mapper.toResponse(this.buscarPorId(id));
+  }
 
   @Override
   public NotificacionResponse update(Long id, NotificacionUpdateRequest request) {
@@ -49,12 +50,11 @@ public class NotificacionesServiceImpl implements NotificacionService {
 
   @Override
   public void delete(Long id) {
-    Notificacion notificacionABorrar = this.buscarPorId(id);
-    this.repository.delete(notificacionABorrar);
+    this.repository.delete(this.buscarPorId(id));
   }
 
   private Notificacion buscarPorId(Long id) {
     return this.repository.findById(id)
-      .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ningun camion con el ID: " + id));
+      .orElseThrow(() -> new ResourceNotFoundException("No se encontró ninguna notificación con el ID: " + id));
   }
 }
