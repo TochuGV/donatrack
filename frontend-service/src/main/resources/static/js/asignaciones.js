@@ -461,17 +461,17 @@
         if (btnManual.disabled) return;
         const entidad = btnManual.dataset.entidad;
         const idNec = btnManual.dataset.idNecesidad;
-        if (!idNec) {
+        /*if (!idNec) {
           alert('Esta entidad no posee una necesidad activa compatible con la donación seleccionada.');
           return;
-        }
+        }*/ //Seria incorrecto un alert para esto.
         abrirConfirmacion(entidad, idNec, 'Asignación Manual Directa', btnManual);
       }
     });
 
     // Confirmar Asignación definitiva llamando al endpoint POST del BFF
     if (btnAceptarAsignacion) {
-      btnAceptarAsignacion.addEventListener('click', () => {
+      /*btnAceptarAsignacion.addEventListener('click', () => {
         if (!donacionActiva || !necesidadSeleccionada) {
           alert('Error: Debe seleccionar una donación y una entidad destino válida.');
           return;
@@ -508,6 +508,27 @@
           btnAceptarAsignacion.textContent = 'Confirmar Asignación';
           btnAceptarAsignacion.disabled = false;
         });
+      });*/
+      //la logica de mostrar el mensaje de resultado se movio al controller, para poder mostrarlo como html estilizado
+      btnAceptarAsignacion.addEventListener('click', () => {
+        if (!donacionActiva || !necesidadSeleccionada) return;
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/admin/asignaciones/${donacionActiva.id}/confirmar?idNecesidadElegida=${necesidadSeleccionada}`;
+
+        // Inyectar Token CSRF
+        const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+        if (csrfToken) {
+          const inputCsrf = document.createElement('input');
+          inputCsrf.type = 'hidden';
+          inputCsrf.name = '_csrf';
+          inputCsrf.value = csrfToken;
+          form.appendChild(inputCsrf);
+        }
+
+        document.body.appendChild(form);
+        form.submit(); // El navegador procesa la redirección nativamente
       });
     }
 

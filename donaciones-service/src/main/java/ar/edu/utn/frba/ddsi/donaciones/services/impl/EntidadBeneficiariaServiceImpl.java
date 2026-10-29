@@ -2,6 +2,8 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.conEntidad;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;

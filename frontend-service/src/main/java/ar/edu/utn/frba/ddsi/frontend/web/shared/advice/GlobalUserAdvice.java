@@ -3,6 +3,9 @@ package ar.edu.utn.frba.ddsi.frontend.web.shared.advice;
 import ar.edu.utn.frba.ddsi.frontend.dto.UsuarioSesionDTO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
@@ -10,20 +13,17 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 public class GlobalUserAdvice {
 
   @ModelAttribute("usuario")
-  public UsuarioSesionDTO populateUsuario(HttpServletRequest request) {
-    if (request == null) {
-      return UsuarioSesionDTO.mockPublico();
+  public UsuarioSesionDTO populateUsuario(HttpServletRequest request, Authentication authentication) {
+    Authentication auth = authentication != null
+        ? authentication
+        : SecurityContextHolder.getContext().getAuthentication();
+
+    if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
+      return null;
     }
 
-    String mockRol = request.getParameter("mockRol");
-    if (mockRol != null && !mockRol.isBlank()) {
-      return switch (mockRol.trim().toUpperCase()) {
-        case "ADMIN" -> UsuarioSesionDTO.mockAdmin();
-        case "ENTIDAD_BENEFICIARIA", "ENTIDAD" -> UsuarioSesionDTO.mockEntidad();
-        case "DONANTE" -> UsuarioSesionDTO.mockDonante();
-        case "PUBLICO" -> UsuarioSesionDTO.mockPublico();
-        default -> UsuarioSesionDTO.mockDonante();
-      };
+    if (request == null) {
+      return null;
     }
 
     HttpSession session = request.getSession(false);
@@ -31,19 +31,36 @@ public class GlobalUserAdvice {
       return usuario;
     }
 
-    String uri = request.getRequestURI();
-    if (uri != null) {
-      if (uri.startsWith("/admin") || uri.startsWith("/views/admin")) {
-        return UsuarioSesionDTO.mockAdmin();
-      }
-      if (uri.startsWith("/entidades-beneficiarias") || uri.startsWith("/views/entidad")) {
-        return UsuarioSesionDTO.mockEntidad();
-      }
-      if (uri.startsWith("/donantes") || uri.startsWith("/views/donante")) {
-        return UsuarioSesionDTO.mockDonante();
-      }
+    // Fallback anormal que construye el usuario con info de la autenticacion
+    String rol = null;
+    if (session != null && session.getAttribute("rol") != null) {
+      rol = session.getAttribute("rol").toString();
+    } else if (auth.getAuthorities() != null && !auth.getAuthorities().isEmpty()) {
+      rol = auth.getAuthorities().stream()
+          .map(a -> a.getAuthority())
+          .filter(a -> a.startsWith("ROLE_"))
+          .map(a -> a.substring(5))
+          .findFirst()
+          .orElse(null);
     }
 
-    return UsuarioSesionDTO.mockPublico();
+    Long userId = session != null && session.getAttribute("userId") instanceof Long id
+        ? id
+        : null;
+
+    UsuarioSesionDTO usuarioFallback = UsuarioSesionDTO.builder()
+        .id(userId)
+        .username(auth.getName())
+        .nombreCompleto(auth.getName())
+        .rol(rol)
+        .cantidadNotificaciones(0)
+        .autenticado(true)
+        .build();
+
+    if (session != null) {
+      session.setAttribute("usuario", usuarioFallback);
+    }
+
+    return usuarioFallback;
   }
 }

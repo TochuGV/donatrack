@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequiredArgsConstructor
@@ -86,7 +87,7 @@ public class AsignacionController {
       return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
     }
   }
-
+/*
   @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('ASIGNAR_DONACION')")
   @PostMapping("/admin/asignaciones/{idDonacion}/confirmar")
   @ResponseBody
@@ -109,7 +110,33 @@ public class AsignacionController {
       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
           .body(Map.of("mensaje", "Ocurrió un error inesperado al procesar la asignación."));
     }
+  }*/
+
+  //Esto ahora no retorna mas un ResponseBody, sino que recarga la pagina y muestra un mensaje por flash attribute si funciono o no
+@PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('ASIGNAR_DONACION')")
+@PostMapping("/admin/asignaciones/{idDonacion}/confirmar")
+public String confirmarAsignacion(
+    @PathVariable Long idDonacion,
+    @RequestParam Long idNecesidadElegida,
+    RedirectAttributes redirectAttributes) {
+
+  try {
+    DonacionResponse respuesta = asignacionService.confirmarAsignacion(idDonacion, idNecesidadElegida);
+
+    redirectAttributes.addFlashAttribute("mensajeExito", "¡Asignación confirmada con éxito!");
+
+  } catch (WebClientResponseException ex) {
+    LOGGER.error("Error devuelto por el backend al confirmar asignación", ex);
+    redirectAttributes.addFlashAttribute("mensajeError", extraerMensajeError(ex));
+
+  } catch (Exception ex) {
+    LOGGER.error("Fallo inesperado al confirmar asignación", ex);
+    redirectAttributes.addFlashAttribute("mensajeError", "Ocurrió un error inesperado al procesar la asignación.");
   }
+
+
+  return "redirect:/admin/asignaciones";
+}
 
   private String extraerMensajeError(WebClientResponseException ex) {
     String body = ex.getResponseBodyAsString();

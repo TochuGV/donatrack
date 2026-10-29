@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.common.exceptions.ConflictException;
+import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
@@ -9,20 +12,14 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaRespon
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
-import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventMapper;
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
-import ar.edu.utn.frba.ddsi.donaciones.events.dto.DestinatarioEvent;
-import ar.edu.utn.frba.ddsi.donaciones.events.dto.MensajeBienvenidaEvent;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaJuridicaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
-import org.springframework.context.ApplicationEventPublisher;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -33,22 +30,13 @@ import java.util.Set;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   private final PersonaJuridicaRepository repository;
   private final PersonaJuridicaMapper mapper;
   private final IncentivosRestClient client;
   private final GeoCodingClient clienteUbicacion;
   private final DonacionesEventPublisher eventPublisher;
-  private final DonacionesEventMapper eventMapper;
-
-  public PersonaJuridicaServiceImpl(PersonaJuridicaRepository repository, PersonaJuridicaMapper mapper, IncentivosRestClient client, GeoCodingClient clienteUbicacion, DonacionesEventPublisher eventPublisher, DonacionesEventMapper eventMapper) {
-    this.repository = repository;
-    this.mapper = mapper;
-    this.client = client;
-    this.clienteUbicacion = clienteUbicacion;
-    this.eventPublisher = eventPublisher;
-    this.eventMapper = eventMapper;
-  }
 
   @Override
   @Transactional(readOnly = true)

@@ -11,10 +11,8 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.*;
 
 import ar.edu.utn.frba.ddsi.incentivos.presets.SistemaIncentivos;
-import ar.edu.utn.frba.ddsi.incentivos.services.impl.DonacionServiceImpl;
 import ch.qos.logback.classic.Logger;
 import java.time.LocalDate;
-import lombok.AllArgsConstructor;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -76,21 +74,16 @@ public class IncentivosSeeder implements ApplicationRunner {
 
     record DonanteSeed(Long id, TipoDonante tipo, String alias, String email, int misionesMes, int misionesMesAnterior) {}
     List<DonanteSeed> seeds = List.of(
-        new DonanteSeed(1L, TipoDonante.HUMANA, "Juan Pérez", "juan.perez@gmail.com", 25, 18),
-        new DonanteSeed(2L, TipoDonante.JURIDICA, "Supermercado Don José S.A.", "contacto@donjose.com.ar", 21, 22),
-        new DonanteSeed(3L, TipoDonante.HUMANA, "María González", "maria.gonzalez@gmail.com", 18, 14),
-        new DonanteSeed(4L, TipoDonante.JURIDICA, "Distribuidora Central S.R.L.", "info@distcentral.com", 15, 10),
-        new DonanteSeed(5L, TipoDonante.HUMANA, "Carlos Rodríguez", "carlos.rodriguez@outlook.com", 12, 11),
-        new DonanteSeed(6L, TipoDonante.HUMANA, "Lucía Fernández", "lucia.f@gmail.com", 10, 8),
-        new DonanteSeed(7L, TipoDonante.JURIDICA, "Banco de Alimentos Norte", "donaciones@banconorte.org", 9, 12),
-        new DonanteSeed(8L, TipoDonante.HUMANA, "Martín Pérez", "martin.perez@gmail.com", 8, 9),
-        new DonanteSeed(9L, TipoDonante.HUMANA, "Sofía Martínez", "sofia.m@gmail.com", 7, 5),
-        new DonanteSeed(10L, TipoDonante.JURIDICA, "Logística Integral S.A.", "contacto@logintegral.com", 6, 7),
-        new DonanteSeed(11L, TipoDonante.HUMANA, "Diego López", "diego.lopez@gmail.com", 5, 4),
-        new DonanteSeed(12L, TipoDonante.HUMANA, "Valentina Rossi", "v.rossi@gmail.com", 4, 3),
-        new DonanteSeed(13L, TipoDonante.JURIDICA, "Fundación Solidaria", "info@fundacionsolidaria.org", 3, 2),
-        new DonanteSeed(14L, TipoDonante.HUMANA, "Joaquín Gómez", "joaquin.gomez@gmail.com", 2, 1),
-        new DonanteSeed(15L, TipoDonante.HUMANA, "Mateo Díaz", "mateo.diaz@gmail.com", 1, 1)
+        new DonanteSeed(1L, TipoDonante.HUMANA, "Juan Perez", "juan.perez@gmail.com", 25, 18),
+        new DonanteSeed(1L, TipoDonante.JURIDICA, "Distribuidora Solidaria S.A.", "contacto@distribuidorasolidaria.com", 21, 22),
+        new DonanteSeed(2L, TipoDonante.HUMANA, "Lucía Fernández", "lucia.fernandez@gmail.com", 18, 14),
+        new DonanteSeed(2L, TipoDonante.JURIDICA, "Textiles del Sur S.R.L.", "contacto@textilesdelsur.com", 15, 10),
+        new DonanteSeed(3L, TipoDonante.HUMANA, "Martín Gómez", "martin.gomez@gmail.com", 12, 11),
+        new DonanteSeed(3L, TipoDonante.JURIDICA, "Supermercados Norte S.A.", "contacto@superconorte.com", 10, 8),
+        new DonanteSeed(4L, TipoDonante.HUMANA, "Sofía Díaz", "sofia.diaz@gmail.com", 9, 12),
+        new DonanteSeed(4L, TipoDonante.JURIDICA, "Muebles La Económica S.R.L.", "contacto@lamueblera.com", 8, 9),
+        new DonanteSeed(5L, TipoDonante.HUMANA, "Nicolás Romero", "nicolas.romero@gmail.com", 6, 7),
+        new DonanteSeed(5L, TipoDonante.JURIDICA, "Panificadora Central S.A.", "contacto@panificadoracentral.com", 4, 3)
     );
 
     List<Donante> donantesPersistidos = new ArrayList<>();
@@ -100,7 +93,7 @@ public class IncentivosSeeder implements ApplicationRunner {
       this.donanteRepository.save(donante);
       donantesPersistidos.add(donante);
     }
-    log.info("Seeder Incentivos: 15 donantes inicializados con éxito.");
+    log.info("Seeder Incentivos: 10 donantes inicializados con éxito.");
 
     int totalMisionesMes = seeds.stream().mapToInt(DonanteSeed::misionesMes).sum();
     int totalMisionesMesAnt = seeds.stream().mapToInt(DonanteSeed::misionesMesAnterior).sum();
@@ -123,7 +116,6 @@ public class IncentivosSeeder implements ApplicationRunner {
 
     this.rankingRepository.save(rankingMensual);
     this.rankingRepository.save(rankingAnterior);
-    log.info("Seeder Incentivos: Rankings mensuales (15 posiciones por mes, habilitando paginación) creados con éxito.");
+    log.info("Seeder Incentivos: Rankings mensuales (10 posiciones por mes, habilitando paginación) creados con éxito.");
   }
-  
 }

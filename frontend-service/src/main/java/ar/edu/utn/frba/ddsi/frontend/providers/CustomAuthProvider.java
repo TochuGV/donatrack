@@ -5,6 +5,15 @@ import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.auth.LoginRequest
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.usuario.PermisoDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.usuario.RolDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.services.AuthService;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaDonante.MedioContactoDTO;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaHumana.PersonaHumanaResponse;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.EntidadBeneficiariaService;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaHumanaService;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaJuridicaService;
+import ar.edu.utn.frba.ddsi.frontend.dto.UsuarioSesionDTO;
 import ar.edu.utn.frba.ddsi.frontend.utils.JwtClaimsReaderUtil;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,6 +41,9 @@ public class CustomAuthProvider implements AuthenticationProvider {
   private static final Logger log = LoggerFactory.getLogger(CustomAuthProvider.class);
   private final AuthService externalAuthService;
   private final JwtClaimsReaderUtil jwtClaimsReader;
+  private final PersonaHumanaService personaHumanaService;
+  private final PersonaJuridicaService personaJuridicaService;
+  private final EntidadBeneficiariaService entidadBeneficiariaService;
 
   @Override
   public Authentication authenticate(Authentication authentication) throws AuthenticationException {
@@ -66,6 +78,9 @@ public class CustomAuthProvider implements AuthenticationProvider {
       request.getSession().setAttribute("rol", rol);
       request.getSession().setAttribute("permisos", permisos);
 
+      UsuarioSesionDTO usuarioDTO = resolverUsuarioSesion(usuarioId, username, rol);
+      request.getSession().setAttribute("usuario", usuarioDTO);
+
       List<GrantedAuthority> authorities = new ArrayList<>();
       permisos.forEach(permiso -> authorities.add(new SimpleGrantedAuthority(permiso.name())));
       authorities.add(new SimpleGrantedAuthority("ROLE_" + rol.name()));
@@ -74,6 +89,76 @@ public class CustomAuthProvider implements AuthenticationProvider {
     } catch (RuntimeException e) {
       throw new BadCredentialsException("Hubo un error en el sistema de autenticación: " + e.getMessage());
     }
+  }
+
+  private UsuarioSesionDTO resolverUsuarioSesion(Long usuarioId, String username, RolDTO rol) {
+    String nombreCompleto = username;
+    String email = null;
+
+    try {
+      if (rol == RolDTO.DONANTE) {
+        try {
+          PersonaHumanaResponse humana = personaHumanaService.findByUserId(usuarioId);
+          if (humana != null) {
+            String nom = humana.nombre() != null ? humana.nombre().trim() : "";
+            String ape = humana.apellido() != null ? humana.apellido().trim() : "";
+            String res = (nom + " " + ape).trim();
+            if (!res.isEmpty()) {
+              nombreCompleto = res;
+            }
+            if (humana.contactos() != null) {
+              email = humana.contactos().stream()
+                  .filter(c -> c.tipo() != null && (c.tipo().toUpperCase().contains("MAIL") || c.tipo().toUpperCase().contains("CORREO")))
+                  .map(MedioContactoHumanoDTO::valor)
+                  .findFirst()
+                  .orElse(null);
+            }
+          }
+        } catch (Exception exHumana) {
+          log.debug("No se encontró persona humana para userId {}: {}", usuarioId, exHumana.getMessage());
+          try {
+            PersonaJuridicaResponse juridica = personaJuridicaService.findByUserId(usuarioId);
+            if (juridica != null) {
+              if (juridica.razonSocial() != null && !juridica.razonSocial().isBlank()) {
+                nombreCompleto = juridica.razonSocial().trim();
+              }
+              if (juridica.contactos() != null) {
+                email = juridica.contactos().stream()
+                    .filter(c -> c.tipo() != null && (c.tipo().toUpperCase().contains("MAIL") || c.tipo().toUpperCase().contains("CORREO")))
+                    .map(MedioContactoDTO::valor)
+                    .findFirst()
+                    .orElse(null);
+              }
+            }
+          } catch (Exception exJuridica) {
+            log.debug("No se encontró persona jurídica para userId {}: {}", usuarioId, exJuridica.getMessage());
+          }
+        }
+      } else if (rol == RolDTO.ENTIDAD_BENEFICIARIA) {
+        try {
+          EntidadBeneficiariaResponse entidad = entidadBeneficiariaService.findByUserId(usuarioId);
+          if (entidad != null && entidad.razonSocial() != null && !entidad.razonSocial().isBlank()) {
+            nombreCompleto = entidad.razonSocial().trim();
+          }
+        } catch (Exception exEntidad) {
+          log.warn("No se pudo obtener datos de la entidad beneficiaria para userId {}: {}", usuarioId, exEntidad.getMessage());
+        }
+      } else if (rol == RolDTO.ADMIN) {
+        nombreCompleto = "admin".equalsIgnoreCase(username) ? "Administrador General" : "Administrador (" + username + ")";
+      }
+    } catch (Exception e) {
+      log.warn("Error al resolver perfil del usuario {}: {}", username, e.getMessage());
+    }
+
+    return UsuarioSesionDTO.builder()
+        .id(usuarioId)
+        .username(username)
+        .nombreCompleto(nombreCompleto)
+        .email(email)
+        .rol(rol.name())
+        .cantidadNotificaciones(0)
+        .autenticado(true)
+        .build();
   }
 
   @Override
