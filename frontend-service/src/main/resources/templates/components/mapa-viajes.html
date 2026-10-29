@@ -7,40 +7,35 @@
   <div class="map-panel-header">
     <div>
       <h2>Viajes activos</h2>
-        <p data-mapa-resumen role="status" aria-live="polite"
-           th:text="|${viajes.size()} camiones transmitiendo ubicación.|">Cargando viajes activos…</p>
+      <p data-mapa-resumen role="status" aria-live="polite"
+         th:text="|${viajes.size()} camiones transmitiendo ubicación.|">Cargando viajes activos…</p>
     </div>
   </div>
 
   <div class="map-canvas" data-mapa-canvas role="group" tabindex="-1"
        aria-label="Ubicación actual de los camiones en viajes activos">
-    <svg class="mapa-viajes-capa-rutas" data-mapa-rutas viewBox="0 0 100 100"
-         preserveAspectRatio="none" aria-hidden="true"></svg>
-    <div class="mapa-viajes-capa-paradas" data-mapa-paradas aria-hidden="true"></div>
-    <span class="mapa-viajes-deposito" data-mapa-deposito aria-label="Depósito central">
-      <span class="mapa-viajes-deposito-punto"></span>
-      <span class="mapa-viajes-deposito-etiqueta">Depósito</span>
-    </span>
+    <div class="mapa-viajes-leaflet" data-mapa-leaflet></div>
     <p class="empty-state" data-mapa-vacio th:hidden="${!viajes.isEmpty()}">
       No hay viajes activos para mostrar.
     </p>
-    <button th:each="viaje : ${viajes}"
-            th:if="${viaje.activo and viaje.ruta != null and viaje.ruta.camionAsociado != null}"
-            type="button" class="map-marker mapa-viajes-marcador"
-            data-mapa-marcador th:attr="data-viaje-id=${viaje.id},aria-label=|Ver viaje del camión ${viaje.ruta.camionAsociado.patente}|"
-            style="top: 50%; left: 50%;">
-      <span class="map-marker-dot"></span>
-      <span class="map-marker-label" th:text="${viaje.ruta.camionAsociado.patente}">Patente</span>
-    </button>
   </div>
+
   <div class="map-legend">
     <span class="map-legend-item">
       <span class="map-legend-dot" style="background: var(--color-warning);"></span>
       Camión en traslado
     </span>
     <span class="map-legend-item">
+      <span class="map-legend-dot" style="background: var(--brand-green);"></span>
+      Depósito central
+    </span>
+    <span class="map-legend-item">
+      <span class="map-legend-dot" style="background: var(--brand-pink);"></span>
+      Paradas de entrega
+    </span>
+    <span class="map-legend-item">
       <span class="mapa-viajes-leyenda-ruta"></span>
-      Recorrido y paradas
+      Recorrido asignado
     </span>
   </div>
 
@@ -71,7 +66,3 @@
 </section>
 </body>
 </html>
-
-
-
-

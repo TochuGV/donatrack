@@ -33,18 +33,19 @@ public class SecurityConfig {
   }
 
   @Bean
-  public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtParser jwtParser) throws Exception {
+  public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtParser jwtParser) {
     http
       .csrf(AbstractHttpConfigurer::disable)
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(auth -> {
 
-        // Permites los GET
+        // Permites los GET públicos explícitamente acotados
         auth.requestMatchers(HttpMethod.GET,
           "/donaciones/metricas/landing",
           "/donaciones/metricas",
           "/necesidades/**",
-          "/entidades-beneficiarias/**",
+          "/entidades-beneficiarias/resumen",
+          "/entidades-beneficiarias/*/donaciones-recibidas",
           "/categorias/**",
           "/subcategorias/**"
         ).permitAll();

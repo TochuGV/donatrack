@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -54,4 +55,22 @@ public interface DonacionRepository extends
           LocalDateTime desde, Pageable pageable) {
     return buscarImpactoPorEstado(EstadoDonacion.ENTREGADA, desde, pageable);
   }
+
+  @Query("""
+      SELECT d
+      FROM DonacionSegmentada d
+      LEFT JOIN FETCH d.subCategoria s
+      LEFT JOIN FETCH s.categoria c
+      JOIN d.necesidadAsignada n
+      JOIN d.historialEstadosDonacion h
+      WHERE n.entidadBeneficiaria.id = :entidadId
+        AND h.estadoDonacion = :estado
+        AND h.fechaDeFinalizacion IS NULL
+      ORDER BY h.fechaDeRegistro DESC, d.id DESC
+      """)
+  Slice<DonacionSegmentada> findByEntidadBeneficiariaIdAndEstadoActual(
+          @Param("entidadId") Long entidadId,
+          @Param("estado") EstadoDonacion estado,
+          Pageable pageable
+  );
 }

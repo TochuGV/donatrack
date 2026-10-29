@@ -1,14 +1,18 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
 import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.SliceResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DonacionRecibidaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResumenResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -34,7 +38,6 @@ public class EntidadBeneficiariaController {
 
   @GetMapping
   public PageResponse<EntidadBeneficiariaResponse> getAll(
-    @RequestParam(required = false) String razonSocial,
     @PageableDefault(size = 9) Pageable pageable) {
     return PageResponse.from(this.entidadBeneficiariaService.findAll(pageable));
   }
@@ -44,6 +47,18 @@ public class EntidadBeneficiariaController {
     @RequestParam String razonSocial,
     @PageableDefault(size = 9, sort = "razonSocial") Pageable pageable) {
     return PageResponse.from(this.entidadBeneficiariaService.findAllByRazonSocial(razonSocial, pageable));
+  }
+
+  @GetMapping("/resumen")
+  public List<EntidadBeneficiariaResumenResponse> getAllResumen() {
+    return this.entidadBeneficiariaService.findAllResumen();
+  }
+
+  @GetMapping("/{id}/donaciones-recibidas")
+  public SliceResponse<DonacionRecibidaResponse> getDonacionesRecibidas(
+    @PathVariable Long id,
+    @PageableDefault(size = 5) Pageable pageable) {
+    return SliceResponse.from(this.entidadBeneficiariaService.findDonacionesRecibidasById(id, pageable));
   }
 
   @GetMapping("/{id}")
