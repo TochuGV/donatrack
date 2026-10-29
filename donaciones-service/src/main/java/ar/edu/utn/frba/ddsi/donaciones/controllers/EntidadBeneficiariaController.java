@@ -38,7 +38,6 @@ public class EntidadBeneficiariaController {
 
   @GetMapping
   public PageResponse<EntidadBeneficiariaResponse> getAll(
-    @RequestParam(required = false) String razonSocial,
     @PageableDefault(size = 9) Pageable pageable) {
     return PageResponse.from(this.entidadBeneficiariaService.findAll(pageable));
   }

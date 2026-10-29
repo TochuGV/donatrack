@@ -37,7 +37,7 @@ public class EntidadBeneficiariaService {
 
     String url = builder.build().toUriString();
     return webApiCallerService.getPage(
-        url, new ParameterizedTypeReference<PageResponse<EntidadBeneficiariaResponse>>() {});
+        url, new ParameterizedTypeReference<>() {});
   }
 
   public List<EntidadBeneficiariaResponse> findAll() {
@@ -60,14 +60,14 @@ public class EntidadBeneficiariaService {
 
   public SliceResponse<DonacionRecibidaResponse> findDonacionesRecibidasById(Long id, int page, int size) {
     int pageSeguro = Math.max(0, page);
-    int sizeSeguro = Math.max(1, Math.min(size, 20));
+    int sizeSeguro = Math.clamp(size, 1, 20);
     String url = UriComponentsBuilder.fromUriString(backendUrl + "/" + id + "/donaciones-recibidas")
         .queryParam("page", pageSeguro)
         .queryParam("size", sizeSeguro)
         .build()
         .toUriString();
     return webApiCallerService.getSlicePublic(
-        url, new ParameterizedTypeReference<SliceResponse<DonacionRecibidaResponse>>() {});
+        url, new ParameterizedTypeReference<>() {});
   }
 
   public PageResponse<NecesidadResponse> findNecesidadesById(Long id, Integer page, Integer size) {
@@ -77,7 +77,7 @@ public class EntidadBeneficiariaService {
         .build().toUriString();
 
     return webApiCallerService.getPage(
-        url, new ParameterizedTypeReference<PageResponse<NecesidadResponse>>() {});
+        url, new ParameterizedTypeReference<>() {});
   }
 
   public EntidadBeneficiariaResponse findById(Long id) {

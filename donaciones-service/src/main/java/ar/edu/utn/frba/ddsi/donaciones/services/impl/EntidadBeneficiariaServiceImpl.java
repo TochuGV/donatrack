@@ -6,7 +6,6 @@ import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
-import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventMapper;
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
@@ -44,7 +43,6 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   private final DonacionMapper donacionMapper;
   private final GeoCodingClient clienteUbicacion;
   private final DonacionesEventPublisher eventPublisher;
-  private final DonacionesEventMapper eventMapper;
 
   @Override
   public Page<EntidadBeneficiariaResponse> findAll(Pageable pageable) {
@@ -74,7 +72,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     }
 
     int pageNumber = pageable != null ? Math.max(0, pageable.getPageNumber()) : 0;
-    int pageSize = pageable != null ? Math.max(1, Math.min(pageable.getPageSize(), 20)) : 5;
+    int pageSize = pageable != null ? Math.clamp(pageable.getPageSize(), 1, 20) : 5;
 
     return this.donacionRepository.findByEntidadBeneficiariaIdAndEstadoActual(
         id,

@@ -1,9 +1,7 @@
 package ar.edu.utn.frba.ddsi.logistica.models.repositories.morphia;
 
-import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.EstadoRuta;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
-import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.generadorRutas.RequestIdRuta;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.FindOptions;

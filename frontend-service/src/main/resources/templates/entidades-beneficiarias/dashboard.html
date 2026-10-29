@@ -120,7 +120,7 @@
                  class="card table-container"
                  aria-label="Donaciones"
                  th:fragment="tabla-donaciones"
-                 hx-include="#form-filtros-donaciones">
+                 data-hx-include="#form-filtros-donaciones">
 
           <p id="donaciones-vacio" class="empty-state" th:if="${donaciones == null || donaciones.isEmpty()}" role="status">
             No hay donaciones disponibles con los filtros actuales.

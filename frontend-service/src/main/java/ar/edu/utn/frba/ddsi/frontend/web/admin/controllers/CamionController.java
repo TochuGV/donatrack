@@ -171,9 +171,12 @@ public class CamionController {
                             RedirectAttributes redirectAttributes) {
     if (bindingResult.hasErrors()) {
       if (bindingResult.hasFieldErrors("patente")) {
-        redirectAttributes.addFlashAttribute("errorPatente", bindingResult.getFieldError("patente").getDefaultMessage());
+        var errorPatente = bindingResult.getFieldError("patente");
+        if (errorPatente != null) {
+          redirectAttributes.addFlashAttribute("errorPatente", errorPatente.getDefaultMessage());
+        }
       }
-      String primerError = bindingResult.getAllErrors().get(0).getDefaultMessage();
+      String primerError = bindingResult.getAllErrors().getFirst().getDefaultMessage();
       redirectAttributes.addFlashAttribute("mensajeError", "Datos del camión inválidos: " + primerError);
       redirectAttributes.addFlashAttribute("reabrirModalCamion", true);
       redirectAttributes.addFlashAttribute("camionFormPrevio", form);

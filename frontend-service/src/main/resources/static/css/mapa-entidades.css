@@ -48,7 +48,7 @@
   height: 100%;
   z-index: 1;
   background-color: var(--bg-base);
-  font-family: var(--font-sans);
+  font-family: var(--font-sans), sans-serif;
 }
 
 /* Adaptación oscura de tiles OpenStreetMap */

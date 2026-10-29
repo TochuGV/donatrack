@@ -118,7 +118,7 @@ public class WebApiCallerService {
           .get()
           .uri(url)
           .retrieve()
-          .<SliceResponse<T>>bodyToMono(typeReference)
+          .bodyToMono(typeReference)
           .block();
     } catch (WebClientResponseException e) {
       throw new RuntimeException("Hubo un error en la llamada a la API: " + e.getMessage(), e);
@@ -137,7 +137,7 @@ public class WebApiCallerService {
             .uri(url)
             .header("Authorization", "Bearer " + accessToken)
             .retrieve()
-            .<PageResponse<T>>bodyToMono(typeReference)
+            .bodyToMono(typeReference)
             .block()
     );
   }
@@ -264,7 +264,9 @@ public class WebApiCallerService {
       .retrieve()
       .bodyToMono(AuthResponse.class)
       .block();
-    updateTokensInSession(response.accessToken(), response.refreshToken());
+    if (response != null && response.accessToken() != null) {
+      updateTokensInSession(response.accessToken(), response.refreshToken());
+    }
     return response;
   }
 
