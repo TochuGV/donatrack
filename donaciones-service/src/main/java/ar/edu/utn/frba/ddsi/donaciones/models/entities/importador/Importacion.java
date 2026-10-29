@@ -1,18 +1,15 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.importador;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
-@NoArgsConstructor(access  = AccessLevel.PUBLIC)
+@NoArgsConstructor(access = AccessLevel.PUBLIC)
 @Getter
+@Setter
 @Entity
 @Table(name = "Importacion")
 public class Importacion {
@@ -29,30 +26,23 @@ public class Importacion {
   @Column(name = "fallos", columnDefinition = "INTEGER", nullable = false)
   private Integer fallos = 0;
 
-  @OneToMany
-  @JoinColumn(name="importacionId")
-  private List<PersonaHumana> personasHumanas = new ArrayList<>();
+  @Enumerated(EnumType.STRING)
+  @Column(name = "estado", length = 20)
+  private EstadoImportacion estado = EstadoImportacion.EN_PROCESO;
 
-  @OneToMany
-  @JoinColumn(name="importacionId")
-  private List<PersonaJuridica> personasJuridicas = new ArrayList<>();
-
-  public void registrarExito() { this.exitos++; }
-  public void registrarFallo() { this.fallos++; }
-
-  public void agregarHumana(PersonaHumana humana) {
-    this.personasHumanas.add(humana);
+  public void incrementarExitos(int cantidad) {
+    this.exitos = (this.exitos != null ? this.exitos : 0) + cantidad;
   }
 
-  public void agregarJuridica(PersonaJuridica juridica) {
-    this.personasJuridicas.add(juridica);
+  public void incrementarFallos(int cantidad) {
+    this.fallos = (this.fallos != null ? this.fallos : 0) + cantidad;
   }
 
-  public List<PersonaHumana> obtenerHumanos() {
-    return Collections.unmodifiableList(this.personasHumanas);
+  public void finalizar() {
+    this.estado = EstadoImportacion.FINALIZADA;
   }
 
-  public List<PersonaJuridica> obtenerJuridicas() {
-    return Collections.unmodifiableList(this.personasJuridicas);
+  public void marcarError() {
+    this.estado = EstadoImportacion.ERROR;
   }
 }

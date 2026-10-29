@@ -72,6 +72,9 @@ public class PersonaJuridica {
   @Column(name = "usuarioId", unique = true)
   private Long usuarioId;
 
+  @Column(name = "importacionId")
+  private Long importacionId;
+
   public PersonaJuridica(String razonSocial, Documento documento, TipoPersonaJuridica tipo, Rubro rubro, List<MedioContacto> mediosContacto, List<Representante> representantes, Direccion direccion) {
     if (razonSocial == null || razonSocial.isBlank()) throw new IllegalArgumentException("La razón social es obligatoria.");
     if (documento == null) throw new IllegalArgumentException("El documento es obligatorio.");

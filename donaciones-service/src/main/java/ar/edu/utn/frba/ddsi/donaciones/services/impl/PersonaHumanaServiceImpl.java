@@ -25,6 +25,7 @@ import java.util.Optional;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@lombok.extern.slf4j.Slf4j
 public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   private final PersonaHumanaRepository repository;
   private final PersonaHumanaMapper mapper;
@@ -112,7 +113,7 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
 
   @Override
   @Transactional
-  public PersonaHumanaResponse procesarDonanteImportado(PersonaHumanaImportadaRequest request) {
+  public PersonaHumanaResponse procesarDonanteImportado(PersonaHumanaImportadaRequest request, Long importacionId) {
     String email = request.contactos().stream()
             .filter(c -> c.tipo().equalsIgnoreCase("CORREO"))
             .map(MedioContactoHumanoDTO::valor)
@@ -128,14 +129,20 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
 
       if (request.nombre() != null) persona.setNombre(request.nombre());
       if (request.apellido() != null) persona.setApellido(request.apellido());
+      if (importacionId != null) persona.setImportacionId(importacionId);
 
       this.actualizarContactos(persona, request.contactos(), persona.getId());
       return this.mapper.toResponse(this.repository.save(persona));
     } else {
       PersonaHumana nuevaPersona = this.mapper.toEntity(request);
+      if (importacionId != null) nuevaPersona.setImportacionId(importacionId);
       this.validarContactosUnicos(nuevaPersona.obtenerMediosContacto(), null);
       PersonaHumanaResponse response = this.mapper.toResponse(this.repository.save(nuevaPersona));
-      client.enviarDonante(this.mapper.toDTO(nuevaPersona));
+      try {
+        client.enviarDonante(this.mapper.toDTO(nuevaPersona));
+      } catch (Exception e) {
+        log.warn("No se pudo notificar al servicio de incentivos para el nuevo donante ID {}: {}", nuevaPersona.getId(), e.getMessage());
+      }
       return response;
     }
   }

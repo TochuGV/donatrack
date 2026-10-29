@@ -15,7 +15,7 @@ public interface PersonaJuridicaService {
   PersonaJuridicaResponse findByUserId(Long id);
   PersonaJuridicaResponse create(PersonaJuridicaCreateRequest request);
   PersonaJuridicaResponse update(Long id, PersonaJuridicaUpdateRequest request);
-  PersonaJuridicaResponse procesarDonanteImportado(PersonaJuridicaImportadaRequest request);
+  PersonaJuridicaResponse procesarDonanteImportado(PersonaJuridicaImportadaRequest request, Long importacionId);
   PersonaJuridicaResponse vincularUsuario(Long id, VinculoUsuarioRequest request);
   void delete(Long id);
 }

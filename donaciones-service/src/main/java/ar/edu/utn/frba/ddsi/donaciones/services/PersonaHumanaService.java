@@ -15,7 +15,7 @@ public interface PersonaHumanaService {
   PersonaHumanaResponse findByUserId(Long id);
   PersonaHumanaResponse create(PersonaHumanaCreateRequest request);
   PersonaHumanaResponse update(Long id, PersonaHumanaUpdateRequest request);
-  PersonaHumanaResponse procesarDonanteImportado(PersonaHumanaImportadaRequest request);
+  PersonaHumanaResponse procesarDonanteImportado(PersonaHumanaImportadaRequest request, Long importacionId);
   PersonaHumanaResponse vincularUsuario(Long id, VinculoUsuarioRequest request);
   void delete(Long id);
 }

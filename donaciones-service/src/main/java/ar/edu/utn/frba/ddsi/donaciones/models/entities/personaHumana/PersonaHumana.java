@@ -69,6 +69,9 @@ public class PersonaHumana {
   @Column(name = "usuarioId", unique = true)
   private Long usuarioId;
 
+  @Column(name = "importacionId")
+  private Long importacionId;
+
   public PersonaHumana(String nombre, String apellido, LocalDate fechaNacimiento, Documento documento, Genero genero, Direccion direccion, List<MedioContacto> mediosContacto) {
     if (nombre == null || nombre.isBlank()) throw new IllegalArgumentException("El nombre es obligatorio.");
     if (apellido == null || apellido.isBlank()) throw new IllegalArgumentException("El apellido es obligatorio.");

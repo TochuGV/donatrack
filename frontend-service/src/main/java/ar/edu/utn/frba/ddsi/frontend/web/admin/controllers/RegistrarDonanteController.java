@@ -255,22 +255,10 @@ public class RegistrarDonanteController {
 
     try {
       ImportacionResponse response = importacionService.importar(archivo);
-      int exitos = response.exitos() != null ? response.exitos() : 0;
-      int fallos = response.fallos() != null ? response.fallos() : 0;
-
-      if (fallos == 0 && exitos > 0) {
-        redirectAttributes.addFlashAttribute("mensajeExito",
-            "Importación completada con éxito. Se importaron " + exitos + " donante(s) correctamente.");
-      } else if (exitos > 0 && fallos > 0) {
-        redirectAttributes.addFlashAttribute("mensajeAdvertencia",
-            "Importación finalizada: " + exitos + " donante(s) procesados con éxito, " + fallos + " registro(s) fallaron.");
-      } else if (exitos == 0 && fallos > 0) {
-        redirectAttributes.addFlashAttribute("mensajeError",
-            "La importación finalizó con errores. Fallaron los " + fallos + " registros analizados.");
-      } else {
-        redirectAttributes.addFlashAttribute("mensajeAdvertencia",
-            "El archivo fue procesado, pero no se registraron nuevos donantes.");
-      }
+      Long importacionId = response != null ? response.id() : null;
+      redirectAttributes.addFlashAttribute("mensajeExito",
+          "El archivo CSV fue recibido con éxito y se está procesando en segundo plano" +
+          (importacionId != null ? " (Lote de importación #" + importacionId + ")." : "."));
       return "redirect:/admin/registrar-donante";
 
     } catch (Exception e) {

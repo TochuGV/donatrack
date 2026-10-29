@@ -34,6 +34,7 @@ import java.util.Set;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@lombok.extern.slf4j.Slf4j
 public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   private final PersonaJuridicaRepository repository;
   private final PersonaJuridicaMapper mapper;
@@ -125,7 +126,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
 
   @Override
   @Transactional
-  public PersonaJuridicaResponse procesarDonanteImportado(PersonaJuridicaImportadaRequest request) {
+  public PersonaJuridicaResponse procesarDonanteImportado(PersonaJuridicaImportadaRequest request, Long importacionId) {
     String email = request.contactos().stream()
             .filter(c -> c.tipo().equalsIgnoreCase("CORREO"))
             .map(MedioContactoDTO::valor)
@@ -139,13 +140,19 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     if (donanteExistente.isPresent()) {
       PersonaJuridica persona = donanteExistente.get();
       if (request.razonSocial() != null) persona.setRazonSocial(request.razonSocial());
+      if (importacionId != null) persona.setImportacionId(importacionId);
       this.actualizarContactos(persona, request.contactos(), persona.getId());
       return this.mapper.toResponse(this.repository.save(persona));
     } else {
       PersonaJuridica nuevaPersona = this.mapper.toEntity(request);
+      if (importacionId != null) nuevaPersona.setImportacionId(importacionId);
       this.validarContactosUnicos(nuevaPersona.obtenerMediosContacto(), null);
       PersonaJuridicaResponse response = this.mapper.toResponse(this.repository.save(nuevaPersona));
-      client.enviarDonante(this.mapper.toDTO(nuevaPersona));
+      try {
+        client.enviarDonante(this.mapper.toDTO(nuevaPersona));
+      } catch (Exception e) {
+        log.warn("No se pudo notificar al servicio de incentivos para la persona jurídica ID {}: {}", nuevaPersona.getId(), e.getMessage());
+      }
       return response;
     }
   }
