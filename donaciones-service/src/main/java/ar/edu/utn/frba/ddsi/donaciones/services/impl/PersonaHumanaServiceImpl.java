@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.common.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.DonanteActivacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
@@ -35,6 +36,22 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   private final IncentivosRestClient client;
   private final GeoCodingClient clienteUbicacion;
   private final DonacionesEventPublisher eventPublisher;
+
+  @Override
+  @Transactional(readOnly = true)
+  public DonanteActivacionResponse buscarParaActivacion(String contacto) {
+    if (contacto == null || contacto.isBlank()) {
+      return this.mapper.toActivacionResponse(null);
+    }
+
+    String contactoLimpio = contacto.trim();
+    PersonaHumana persona = this.buscarPorContacto(contactoLimpio).orElse(null);
+    if (persona == null) {
+      log.info("No se encontró donante humano para el contacto: {}", contactoLimpio);
+    }
+
+    return this.mapper.toActivacionResponse(persona);
+  }
 
   @Override
   @Transactional(readOnly = true)
@@ -101,6 +118,12 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
       }
     }
     persona.setDireccion(this.mapper.toEntity(request.direccion(), ubicacionDTO));
+    if (request.genero() != null && !request.genero().isBlank()) {
+      persona.setGenero(ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.Genero.valueOf(request.genero().trim().toUpperCase()));
+    }
+    if (request.fechaNacimiento() != null) {
+      persona.setFechaNacimiento(request.fechaNacimiento());
+    }
     this.actualizarContactos(persona, request.contactos(), id);
     this.repository.save(persona);
     return this.mapper.toResponse(persona);
@@ -156,6 +179,25 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   public void delete(Long id){
     PersonaHumana persona = this.buscarPorId(id);
     this.repository.delete(persona);
+  }
+
+  private Optional<PersonaHumana> buscarPorContacto(String contacto) {
+    Optional<PersonaHumana> encontrado = this.repository.findByMedioContacto(contacto);
+    if (encontrado.isPresent()) {
+      return encontrado;
+    }
+    String digitos = contacto.replaceAll("[^0-9]", "");
+    return this.repository.findAll().stream()
+        .filter(ph -> ph.obtenerMediosContacto().stream().anyMatch(m ->
+            (m.getValor() != null && m.getValor().trim().equalsIgnoreCase(contacto))
+            || (digitos.length() >= 6 && coincideTelefono(m, digitos))
+        ))
+        .findFirst();
+  }
+
+  private boolean coincideTelefono(MedioContacto medio, String digitosBuscados) {
+    String mDigitos = medio.getValor() != null ? medio.getValor().replaceAll("[^0-9]", "") : "";
+    return !mDigitos.isBlank() && (mDigitos.endsWith(digitosBuscados) || digitosBuscados.endsWith(mDigitos));
   }
 
   private PersonaHumana buscarPorId(Long id) {

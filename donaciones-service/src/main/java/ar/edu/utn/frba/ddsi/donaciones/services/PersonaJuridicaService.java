@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.DonanteActivacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaImportadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
@@ -9,6 +10,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import java.util.List;
 
 public interface PersonaJuridicaService {
+  DonanteActivacionResponse buscarParaActivacion(String contacto);
   List<PersonaJuridicaResponse> findAll();
   List<PersonaJuridicaResponse> buscar(String q);
   PersonaJuridicaResponse findById(Long id);

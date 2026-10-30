@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.common.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.DonanteActivacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
@@ -40,6 +41,22 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   private final IncentivosRestClient client;
   private final GeoCodingClient clienteUbicacion;
   private final DonacionesEventPublisher eventPublisher;
+
+  @Override
+  @Transactional(readOnly = true)
+  public DonanteActivacionResponse buscarParaActivacion(String contacto) {
+    if (contacto == null || contacto.isBlank()) {
+      return this.mapper.toActivacionResponse(null);
+    }
+
+    String contactoLimpio = contacto.trim();
+    PersonaJuridica persona = this.buscarPorContacto(contactoLimpio).orElse(null);
+    if (persona == null) {
+      log.info("No se encontró donante jurídico para el contacto: {}", contactoLimpio);
+    }
+
+    return this.mapper.toActivacionResponse(persona);
+  }
 
   @Override
   @Transactional(readOnly = true)
@@ -107,6 +124,9 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     }
     persona.setDireccion(this.mapper.toEntity(request.direccion(), ubicacionDTO));
     persona.setRubro(this.mapper.toEntity(request.rubro()));
+    if (request.tipoOrganizacion() != null && !request.tipoOrganizacion().isBlank()) {
+      persona.setTipo(ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.TipoPersonaJuridica.valueOf(request.tipoOrganizacion().trim().toUpperCase()));
+    }
     this.actualizarContactos(persona, request.contactos(), id);
     this.actualizarRepresentantes(persona, request.representantes());
     this.repository.save(persona);
@@ -160,6 +180,25 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   public void delete(Long id){
     PersonaJuridica persona = this.buscarPorId(id);
     this.repository.delete(persona);
+  }
+
+  private Optional<PersonaJuridica> buscarPorContacto(String contacto) {
+    Optional<PersonaJuridica> encontrado = this.repository.findByMedioContacto(contacto);
+    if (encontrado.isPresent()) {
+      return encontrado;
+    }
+    String digitos = contacto.replaceAll("[^0-9]", "");
+    return this.repository.findAll().stream()
+        .filter(pj -> pj.obtenerMediosContacto().stream().anyMatch(m ->
+            (m.getValor() != null && m.getValor().trim().equalsIgnoreCase(contacto))
+            || (digitos.length() >= 6 && coincideTelefono(m, digitos))
+        ))
+        .findFirst();
+  }
+
+  private boolean coincideTelefono(MedioContacto medio, String digitosBuscados) {
+    String mDigitos = medio.getValor() != null ? medio.getValor().replaceAll("[^0-9]", "") : "";
+    return !mDigitos.isBlank() && (mDigitos.endsWith(digitosBuscados) || digitosBuscados.endsWith(mDigitos));
   }
 
   private PersonaJuridica buscarPorId(Long id) {

@@ -1,11 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.DonanteActivacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaImportadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
@@ -87,6 +89,36 @@ public class PersonaJuridicaMapper {
       persona.getDireccion() == null ? null : toResponse(persona.getDireccion().getUbicacion()),
       persona.getRubro() == null ? null : toResponse(persona.getRubro()),
       toResponseRepresentantes(persona.obtenerRepresentantes())
+    );
+  }
+
+  public DonanteActivacionResponse toActivacionResponse(PersonaJuridica persona) {
+    if (persona == null) {
+      return new DonanteActivacionResponse(false, "JURIDICA", null, false, null, null, null, null, null, List.of());
+    }
+    String tipoDoc = persona.getDocumento() != null && persona.getDocumento().getTipo() != null
+        ? persona.getDocumento().getTipo().name() : "CUIT";
+    String numDoc = persona.getDocumento() != null ? persona.getDocumento().getValor() : null;
+
+    List<MedioContactoHumanoDTO> contactos = persona.obtenerMediosContacto().stream()
+        .map(m -> new MedioContactoHumanoDTO(
+            m.getTipo() != null ? m.getTipo().name() : "CORREO",
+            m.getValor(),
+            false
+        ))
+        .toList();
+
+    return new DonanteActivacionResponse(
+        true,
+        "JURIDICA",
+        persona.getId(),
+        persona.getUsuarioId() != null,
+        null,
+        null,
+        persona.getRazonSocial(),
+        tipoDoc,
+        numDoc,
+        contactos
     );
   }
 

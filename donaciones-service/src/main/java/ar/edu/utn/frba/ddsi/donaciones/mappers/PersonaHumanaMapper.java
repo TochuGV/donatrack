@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.DonanteActivacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
@@ -57,6 +58,36 @@ public class PersonaHumanaMapper {
       persona.getDireccion() == null ? null : this.toDTO(persona.getDireccion().getUbicacion()),
       persona.getGenero() == null ? null : persona.getGenero().toString(),
       persona.getFechaNacimiento()
+    );
+  }
+
+  public DonanteActivacionResponse toActivacionResponse(PersonaHumana persona) {
+    if (persona == null) {
+      return new DonanteActivacionResponse(false, "HUMANA", null, false, null, null, null, null, null, List.of());
+    }
+    String tipoDoc = persona.getDocumento() != null && persona.getDocumento().getTipo() != null
+        ? persona.getDocumento().getTipo().name() : "DNI";
+    String numDoc = persona.getDocumento() != null ? persona.getDocumento().getValor() : null;
+
+    List<MedioContactoHumanoDTO> contactos = persona.obtenerMediosContacto().stream()
+        .map(m -> new MedioContactoHumanoDTO(
+            m.getTipo() != null ? m.getTipo().name() : "CORREO",
+            m.getValor(),
+            m.isEsPreferido()
+        ))
+        .toList();
+
+    return new DonanteActivacionResponse(
+        true,
+        "HUMANA",
+        persona.getId(),
+        persona.getUsuarioId() != null,
+        persona.getNombre(),
+        persona.getApellido(),
+        null,
+        tipoDoc,
+        numDoc,
+        contactos
     );
   }
 
