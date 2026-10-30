@@ -129,7 +129,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     entidad.setDescripcion(request.descripcion());
     entidad.setDireccion(this.mapper.toEntity(request.direccion(), ubicacionDTO));
     entidad.cambiarTelefono(request.telefono());
-    entidad.setFoto(new Foto(request.foto().url(), request.foto().descripcion()));
+    if(request.foto() != null)
+      entidad.setFoto(new Foto(request.foto().url(), request.foto().descripcion()));
     this.actualizarRepresentantes(entidad, request.representantes());
     entidadBeneficiariaRepository.save(entidad);
     return this.mapper.toResponse(entidad);

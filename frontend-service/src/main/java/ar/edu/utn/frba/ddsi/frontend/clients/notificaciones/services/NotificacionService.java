@@ -1,13 +1,17 @@
 package ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.services;
 
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.WebApiCallerService;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.dto.NotificacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.dto.NotificacionUpdateRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +25,20 @@ public class NotificacionService {
     return webApiCallerService.getList(backendUrl, NotificacionResponse.class);
   }
 
+  public PageResponse<NotificacionResponse> findAllByDestinatario(String tipoDestinatario, Long id, String estado, Integer page, Integer size) {
+    UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(backendUrl)
+        .queryParam("tipoDestinatario", tipoDestinatario)
+        .queryParam("id", id)
+        .queryParam("estado", estado)
+        .queryParam("page", page)
+        .queryParam("size", size);
+
+    String url = builder.build().toUriString();
+    return webApiCallerService.getPage(
+        url, new ParameterizedTypeReference<PageResponse<NotificacionResponse>>() {});
+  }
+
+/*
   public List<NotificacionResponse> findAllByDestinatario(String tipoDestinatario, Long id) {
     try {
       String url = backendUrl + "?tipoDestinatario=" + tipoDestinatario + "&id=" + id;
@@ -30,7 +48,7 @@ public class NotificacionService {
       return List.of();
     }
   }
-
+*/
   public NotificacionResponse findById(Long id) {
     return webApiCallerService.get(backendUrl + "/" + id, NotificacionResponse.class);
   }
