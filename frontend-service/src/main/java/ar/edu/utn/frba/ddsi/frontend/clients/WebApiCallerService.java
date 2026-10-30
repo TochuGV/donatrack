@@ -55,7 +55,7 @@ public class WebApiCallerService {
         }
       }
       //if (e.getStatusCode() == HttpStatus.NOT_FOUND)
-      throw new RuntimeException("Hubo un error en la llamada a la API: " + e.getMessage(), e);
+      throw e;
     } catch (Exception e) {
       throw new RuntimeException("Hubo un error de conexión con el servicio: " + e.getMessage(), e);
     }
