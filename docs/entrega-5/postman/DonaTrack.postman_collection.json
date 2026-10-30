@@ -7,6 +7,230 @@
   },
   "item": [
     {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "Health Check",
+          "item": [
+            {
+              "name": "Health Check",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{autenticationUrl}}/health",
+                  "host": [
+                    "{{autenticationUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Sesión",
+          "item": [
+            {
+              "name": "Iniciar sesión",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.environment.set(\"accessToken\", pm.response.json().accessToken);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"abc\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{autenticationUrl}}/auth",
+                  "host": [
+                    "{{autenticationUrl}}"
+                  ],
+                  "path": [
+                    "auth"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Actualizar Refresh Token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.environment.set(\"accessToken\", pm.response.json().accessToken);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"refreshToken\": \"\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{autenticationUrl}}/auth/refresh",
+                  "host": [
+                    "{{autenticationUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "refresh"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "auth": {
+            "type": "noauth"
+          }
+        },
+        {
+          "name": "Usuarios",
+          "item": [
+            {
+              "name": "Crear",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"nombre\": \"tvallejos@frba.utn.edu.ar\",\r\n    \"rol\": \"DONANTE\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{autenticationUrl}}/usuarios",
+                  "host": [
+                    "{{autenticationUrl}}"
+                  ],
+                  "path": [
+                    "usuarios"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Validar existencia",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"nombre\": \"test@gmail.com\",\r\n    \"rol\": \"DONANTE\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{autenticationUrl}}/usuarios/validaciones",
+                  "host": [
+                    "{{autenticationUrl}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "validaciones"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cambiar nombre propio",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"nombre\": \"admin\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{autenticationUrl}}/usuarios/me/nombre",
+                  "host": [
+                    "{{autenticationUrl}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "me",
+                    "nombre"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cambiar contraseña propia",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"contraseniaActual\": \"abc\",\r\n    \"contraseniaNueva\": \"abcdefgh\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{autenticationUrl}}/usuarios/me/contrasenia",
+                  "host": [
+                    "{{autenticationUrl}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "me",
+                    "contrasenia"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Donaciones",
       "item": [
         {
@@ -76,6 +300,31 @@
               "response": []
             },
             {
+              "name": "Obtener por usuario",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-humanas/users/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-humanas",
+                    "users",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
               "name": "Crear",
               "request": {
                 "method": "POST",
@@ -128,6 +377,39 @@
                     {
                       "key": "id",
                       "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Vincular usuario",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"usuarioId\": 2,\r\n    \"nombre\": \"test@gmail.com\",\r\n    \"contrasenia\": \"bs858XYXcTsu\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-humanas/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-humanas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "4"
                     }
                   ]
                 }
@@ -214,6 +496,31 @@
               "response": []
             },
             {
+              "name": "Obtener por usuario",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-juridicas/users/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-juridicas",
+                    "users",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
               "name": "Crear",
               "request": {
                 "method": "POST",
@@ -273,6 +580,30 @@
               "response": []
             },
             {
+              "name": "Vincular usuario",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-humanas/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-humanas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": ""
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
               "name": "Eliminar",
               "request": {
                 "method": "DELETE",
@@ -293,6 +624,227 @@
                   ],
                   "path": [
                     "personas-juridicas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Entidades Beneficiarias",
+          "item": [
+            {
+              "name": "Obtener todas",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener por usuario",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias/users/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias",
+                    "users",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener necesidades",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias/:id/necesidades",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias",
+                    ":id",
+                    "necesidades"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Crear",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"razonSocial\": \"UTNsolidaria\",\r\n    \"direccion\":  {\r\n        \"pais\": \"Argentina\",\r\n        \"provincia\": \"CABA\",\r\n        \"ciudad\": \"Almagro\",\r\n        \"calle\": \"Medrano\",\r\n        \"altura\": 1234,\r\n        \"piso\": 6,\r\n        \"departamento\": \"Sistemas\",\r\n        \"codigoPostal\": \"1900\"\r\n    },\r\n    \"telefono\": \"123456789\",\r\n    \"representantes\": [\r\n        {\r\n            \"nombre\": \"Ivan\",\r\n            \"apellido\": \"Ales\",\r\n            \"medioDeContacto\": {\r\n                \"tipo\": \"CORREO\",\r\n                \"valor\": \"walterhugoelperro@gmail.com\",\r\n                \"esPreferido\": true\r\n            }\r\n        }\r\n    ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Actualizar",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"razonSocial\": \"UTNsolidaria\",\r\n    \"direccion\":  {\r\n        \"pais\": \"Argentina\",\r\n        \"provincia\": \"CABA\",\r\n        \"ciudad\": \"Almagro\",\r\n        \"calle\": \"Medrano\",\r\n        \"altura\": 1234,\r\n        \"piso\": 6,\r\n        \"departamento\": \"Sistemas\",\r\n        \"codigoPostal\": \"1900\"\r\n    },\r\n    \"telefono\": \"123456789\",\r\n    \"representantes\": [\r\n        {\r\n            \"nombre\": \"Ivan\",\r\n            \"apellido\": \"Ales\",\r\n            \"medioDeContacto\": {\r\n                \"tipo\": \"CORREO\",\r\n                \"valor\": \"walterhugoelperro@gmail.com\",\r\n                \"esPreferido\": true\r\n            }\r\n        }\r\n    ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Vincular usuario",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"razonSocial\": \"UTNsolidaria\",\r\n    \"direccion\":  {\r\n        \"pais\": \"Argentina\",\r\n        \"provincia\": \"CABA\",\r\n        \"ciudad\": \"Almagro\",\r\n        \"calle\": \"Medrano\",\r\n        \"altura\": 1234,\r\n        \"piso\": 6,\r\n        \"departamento\": \"Sistemas\",\r\n        \"codigoPostal\": \"1900\"\r\n    },\r\n    \"telefono\": \"123456789\",\r\n    \"representantes\": [\r\n        {\r\n            \"nombre\": \"Ivan\",\r\n            \"apellido\": \"Ales\",\r\n            \"medioDeContacto\": {\r\n                \"tipo\": \"CORREO\",\r\n                \"valor\": \"walterhugoelperro@gmail.com\",\r\n                \"esPreferido\": true\r\n            }\r\n        }\r\n    ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Eliminar",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"razonSocial\": \"UTNsolidaria\",\r\n    \"direccion\":  {\r\n        \"pais\": \"Argentina\",\r\n        \"provincia\": \"CABA\",\r\n        \"ciudad\": \"Almagro\",\r\n        \"calle\": \"Medrano\",\r\n        \"altura\": 1234,\r\n        \"piso\": 6,\r\n        \"departamento\": \"Sistemas\",\r\n        \"codigoPostal\": \"1900\"\r\n    },\r\n    \"telefono\": \"123456789\",\r\n    \"representantes\": [\r\n        {\r\n            \"nombre\": \"Ivan\",\r\n            \"apellido\": \"Ales\",\r\n            \"medioDeContacto\": {\r\n                \"tipo\": \"CORREO\",\r\n                \"valor\": \"walterhugoelperro@gmail.com\",\r\n                \"esPreferido\": true\r\n            }\r\n        }\r\n    ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias",
                     ":id"
                   ],
                   "variable": [
@@ -333,7 +885,7 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{donacionesUrl}}/donaciones?ids=1,2,3",
+                  "raw": "{{donacionesUrl}}/donaciones?ids=1,2,3,4,5",
                   "host": [
                     "{{donacionesUrl}}"
                   ],
@@ -343,7 +895,7 @@
                   "query": [
                     {
                       "key": "ids",
-                      "value": "1,2,3"
+                      "value": "1,2,3,4,5"
                     }
                   ]
                 }
@@ -367,7 +919,7 @@
                   "variable": [
                     {
                       "key": "id",
-                      "value": "4"
+                      "value": "3"
                     }
                   ]
                 }
@@ -375,13 +927,13 @@
               "response": []
             },
             {
-              "name": "Crear un lote de donación",
+              "name": "Crear un lote",
               "request": {
                 "method": "POST",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"descripcion\": \"Una muy linda descripción\",\r\n    \"idDonanteHumano\": null,\r\n    \"idDonanteJuridico\": null,\r\n    \"bienes\": [{\r\n        \"descripcion\" : \"Silla\",\r\n        \"cantidad\" : \"7\",\r\n        \"idSubcategoria\" : \"45\",\r\n        \"largo\": \"40\",\r\n        \"ancho\": \"40\",\r\n        \"altura\": \"80\",\r\n        \"peso\": \"3\",\r\n        \"unidad\" : \"KILOGRAMOS\",\r\n        \"fechaDeVencimiento\" : null,\r\n        \"estadoFisico\" : \"NUEVO\",\r\n        \"urlFoto\" : \"https://imgur.com/ejemplo_sillas.jpg\",\r\n        \"descripcionFoto\" : \"Sillas plasticas apilables\"\r\n    },\r\n    {\r\n        \"descripcion\" : \"Silla\",\r\n        \"cantidad\" : \"2\",\r\n        \"idSubcategoria\" : \"45\",\r\n        \"largo\": \"40\",\r\n        \"ancho\": \"40\",\r\n        \"altura\": \"80\",\r\n        \"peso\": \"3\",\r\n        \"unidad\" : \"KILOGRAMOS\",\r\n        \"fechaDeVencimiento\" : null,\r\n        \"estadoFisico\" : \"USADO\",\r\n        \"urlFoto\" : null,\r\n        \"descripcionFoto\" : null\r\n    },\r\n    {\r\n        \"descripcion\" : \"Leche larga vida\",\r\n        \"cantidad\" : \"1\",\r\n        \"idSubcategoria\" : \"2\",\r\n        \"largo\": \"15\",\r\n        \"ancho\": \"15\",\r\n        \"altura\": \"15\",\r\n        \"peso\": \"1\",\r\n        \"unidad\" : \"LITROS\",\r\n        \"fechaDeVencimiento\" : \"2026-04-19\",\r\n        \"estadoFisico\" : null,\r\n        \"urlFoto\" : null,\r\n        \"descripcionFoto\" : null\r\n    }]\r\n}",
+                  "raw": "{\r\n    \"descripcion\": \"Una muy linda descripción\",\r\n    \"idDonanteHumano\": 2,\r\n    \"idDonanteJuridico\": null,\r\n    \"bienes\": [{\r\n        \"descripcion\" : \"Silla\",\r\n        \"cantidad\" : \"7\",\r\n        \"idSubcategoria\" : \"45\",\r\n        \"largo\": \"40\",\r\n        \"ancho\": \"40\",\r\n        \"altura\": \"80\",\r\n        \"peso\": \"3\",\r\n        \"unidad\" : \"KILOGRAMOS\",\r\n        \"fechaDeVencimiento\" : null,\r\n        \"estadoFisico\" : \"NUEVO\",\r\n        \"urlFoto\" : \"https://imgur.com/ejemplo_sillas.jpg\",\r\n        \"descripcionFoto\" : \"Sillas plasticas apilables\"\r\n    },\r\n    {\r\n        \"descripcion\" : \"Silla\",\r\n        \"cantidad\" : \"2\",\r\n        \"idSubcategoria\" : \"45\",\r\n        \"largo\": \"40\",\r\n        \"ancho\": \"40\",\r\n        \"altura\": \"80\",\r\n        \"peso\": \"3\",\r\n        \"unidad\" : \"KILOGRAMOS\",\r\n        \"fechaDeVencimiento\" : null,\r\n        \"estadoFisico\" : \"USADO\",\r\n        \"urlFoto\" : null,\r\n        \"descripcionFoto\" : null\r\n    },\r\n    {\r\n        \"descripcion\" : \"Leche larga vida\",\r\n        \"cantidad\" : \"1\",\r\n        \"idSubcategoria\" : \"2\",\r\n        \"largo\": \"15\",\r\n        \"ancho\": \"15\",\r\n        \"altura\": \"15\",\r\n        \"peso\": \"1\",\r\n        \"unidad\" : \"LITROS\",\r\n        \"fechaDeVencimiento\" : \"2026-04-19\",\r\n        \"estadoFisico\" : null,\r\n        \"urlFoto\" : null,\r\n        \"descripcionFoto\" : null\r\n    }]\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -432,37 +984,15 @@
                 }
               },
               "response": []
-            }
-          ]
-        },
-        {
-          "name": "Entidades Beneficiarias",
-          "item": [
-            {
-              "name": "Obtener todas",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{donacionesUrl}}/entidades-beneficiarias",
-                  "host": [
-                    "{{donacionesUrl}}"
-                  ],
-                  "path": [
-                    "entidades-beneficiarias"
-                  ]
-                }
-              },
-              "response": []
             },
             {
-              "name": "Crear",
+              "name": "Cambiar estado de varias",
               "request": {
-                "method": "POST",
+                "method": "PATCH",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"razonSocial\": \"UTNsolidaria\",\r\n    \"direccion\":  {\r\n        \"pais\": \"Argentina\",\r\n        \"provincia\": \"CABA\",\r\n        \"ciudad\": \"Almagro\",\r\n        \"calle\": \"Medrano\",\r\n        \"altura\": 1234,\r\n        \"piso\": 6,\r\n        \"departamento\": \"Sistemas\",\r\n        \"codigoPostal\": \"1900\"\r\n    },\r\n    \"telefono\": \"123456789\",\r\n    \"representantes\": [\r\n        {\r\n            \"nombre\": \"Ivan\",\r\n            \"apellido\": \"Ales\",\r\n            \"medioDeContacto\": {\r\n                \"tipo\": \"CORREO\",\r\n                \"valor\": \"walterhugoelperro@gmail.com\",\r\n                \"esPreferido\": true\r\n            }\r\n        }\r\n    ]\r\n}",
+                  "raw": "{\r\n    \"donacionesIds\": [1,2,3],\r\n    \"nuevoEstado\": \"EN_TRASLADO\",\r\n    \"motivo\": \"Alguno\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -470,55 +1000,30 @@
                   }
                 },
                 "url": {
-                  "raw": "{{donacionesUrl}}/entidades-beneficiarias",
+                  "raw": "{{donacionesUrl}}/donaciones",
                   "host": [
                     "{{donacionesUrl}}"
                   ],
                   "path": [
-                    "entidades-beneficiarias"
+                    "donaciones"
                   ]
                 }
               },
               "response": []
             },
             {
-              "name": "Obtener por ID",
+              "name": "Eliminar",
               "request": {
-                "method": "GET",
+                "method": "DELETE",
                 "header": [],
                 "url": {
-                  "raw": "{{donacionesUrl}}/entidades-beneficiarias/:id",
+                  "raw": "{{donacionesUrl}}/donaciones/:id",
                   "host": [
                     "{{donacionesUrl}}"
                   ],
                   "path": [
-                    "entidades-beneficiarias",
+                    "donaciones",
                     ":id"
-                  ],
-                  "variable": [
-                    {
-                      "key": "id",
-                      "value": "1"
-                    }
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "Obtener necesidades",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{donacionesUrl}}/entidades-beneficiarias/:id/necesidades",
-                  "host": [
-                    "{{donacionesUrl}}"
-                  ],
-                  "path": [
-                    "entidades-beneficiarias",
-                    ":id",
-                    "necesidades"
                   ],
                   "variable": [
                     {
@@ -601,6 +1106,153 @@
                 }
               },
               "response": []
+            },
+            {
+              "name": "Actualizar",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/necesidades/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "necesidades",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Eliminar",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/necesidades/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "necesidades",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Categorías",
+          "item": [
+            {
+              "name": "Obtener todas",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/categorias",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "categorias"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/categorias/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "categorias",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Subcategorías",
+          "item": [
+            {
+              "name": "Obtener todas",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/subcategorias",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "subcategorias"
+                  ],
+                  "query": [
+                    {
+                      "key": "categoriaId",
+                      "value": "1",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/subcategorias/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "subcategorias",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
             }
           ]
         },
@@ -628,23 +1280,21 @@
             {
               "name": "Confirmar donación",
               "request": {
-                "method": "POST",
+                "method": "PATCH",
                 "header": [],
                 "url": {
-                  "raw": "{{donacionesUrl}}/asignaciones?idDonacion=5&idNecesidadElegida=1",
+                  "raw": "{{donacionesUrl}}/asignaciones/donaciones/1?idNecesidad=1",
                   "host": [
                     "{{donacionesUrl}}"
                   ],
                   "path": [
-                    "asignaciones"
+                    "asignaciones",
+                    "donaciones",
+                    "1"
                   ],
                   "query": [
                     {
-                      "key": "idDonacion",
-                      "value": "5"
-                    },
-                    {
-                      "key": "idNecesidadElegida",
+                      "key": "idNecesidad",
                       "value": "1"
                     }
                   ]
@@ -665,33 +1315,6 @@
                   "path": [
                     "asignaciones",
                     "rankings"
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Notificaciones",
-      "item": [
-        {
-          "name": "Health Check",
-          "item": [
-            {
-              "name": "Health Check",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{notificacionesUrl}}/health",
-                  "host": [
-                    "{{notificacionesUrl}}"
-                  ],
-                  "path": [
-                    "health"
                   ]
                 }
               },
@@ -1015,7 +1638,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"nuevoEstado\": \"FINALIZADA\"\r\n}",
+                  "raw": "{\r\n    \"nuevoEstado\": \"EN_PROCESO\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1023,7 +1646,7 @@
                   }
                 },
                 "url": {
-                  "raw": "http://localhost:8083/rutas/6a9dd7cf66c21639fee1c148",
+                  "raw": "http://localhost:8083/rutas/:id",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -1031,7 +1654,13 @@
                   "port": "8083",
                   "path": [
                     "rutas",
-                    "6a9dd7cf66c21639fee1c148"
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "6ace99961d1ce78676705920"
+                    }
                   ]
                 }
               },
@@ -1122,81 +1751,43 @@
       ]
     },
     {
-      "name": "Autenticación",
+      "name": "Notificaciones",
       "item": [
         {
           "name": "Health Check",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{autenticacionUrl}}/health",
-              "host": [
-                "{{autenticacionUrl}}"
-              ],
-              "path": [
-                "health"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Iniciar sesión",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"admin123\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+          "item": [
+            {
+              "name": "Health Check",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{notificacionesUrl}}/health",
+                  "host": [
+                    "{{notificacionesUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
                 }
-              }
-            },
-            "url": {
-              "raw": "{{autenticacionUrl}}/auth",
-              "host": [
-                "{{autenticacionUrl}}"
-              ],
-              "path": [
-                "auth"
-              ]
+              },
+              "response": []
             }
-          },
-          "response": []
-        },
-        {
-          "name": "Actualizar Refresh Token",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"refreshToken\": \"\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{autenticacionUrl}}/auth/refresh",
-              "host": [
-                "{{autenticacionUrl}}"
-              ],
-              "path": [
-                "auth",
-                "refresh"
-              ]
-            }
-          },
-          "response": []
+          ]
         }
       ]
     }
   ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
   "event": [
     {
       "listen": "prerequest",
@@ -1219,28 +1810,6 @@
           ""
         ]
       }
-    }
-  ],
-  "variable": [
-    {
-      "key": "donacionesUrl",
-      "value": "http://localhost:8080"
-    },
-    {
-      "key": "notificacionesUrl",
-      "value": "http://localhost:8081"
-    },
-    {
-      "key": "incentivosUrl",
-      "value": "http://localhost:8082"
-    },
-    {
-      "key": "logisticaUrl",
-      "value": "http://localhost:8083"
-    },
-    {
-      "key": "autenticacionUrl",
-      "value": "http://localhost:8084"
     }
   ]
 }
