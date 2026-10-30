@@ -431,3 +431,25 @@ html, body {
 .is-hidden {
   display: none !important;
 }
+
+/* --------------------------------------------------------------------------
+  Botón Activar Cuenta (Donantes Importados)
+  -------------------------------------------------------------------------- */
+.btn-activar-cuenta {
+  background-color: var(--bg-elevated, #1f2937);
+  color: var(--text-secondary, #9ca3af);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  margin-top: var(--space-3);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-activar-cuenta:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary, #ffffff);
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}

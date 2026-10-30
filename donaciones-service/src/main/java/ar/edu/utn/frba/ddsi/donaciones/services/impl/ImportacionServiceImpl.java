@@ -2,126 +2,230 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.constants.ColumnasCSV;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ImportacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.RubroDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaImportadaRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaImportadaRequest;
+import ar.edu.utn.frba.ddsi.donaciones.events.ImportacionPublisher;
+import ar.edu.utn.frba.ddsi.donaciones.events.dto.FilaImportacionEvent;
+import ar.edu.utn.frba.ddsi.donaciones.events.dto.LoteImportacionEvent;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.ImportacionMapper;
-import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaHumanaMapper;
-import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaJuridicaMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.EstadoImportacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.Importacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.importador.Importador;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.ImportacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.ImportacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.time.LocalDate;
+import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 
+@RequiredArgsConstructor
 @Service
 @Slf4j
-@RequiredArgsConstructor
 public class ImportacionServiceImpl implements ImportacionService {
+
+  @Value("${importaciones.tamanio-lote:400}")
+  private int tamanioLote;
+
   private final ImportacionRepository repository;
   private final PersonaHumanaService personaHumanaService;
   private final PersonaJuridicaService personaJuridicaService;
   private final Importador importador;
-  private final PersonaHumanaMapper mapperHumana;
-  private final PersonaJuridicaMapper mapperJuridica;
   private final ImportacionMapper mapper;
+  private final ImportacionPublisher importacionPublisher;
 
   @Override
-  public ImportacionResponse importar(String filePath) {
-      Iterable<CSVRecord> records = importador.importarDesdeRuta(filePath);
-      Importacion importacion = new Importacion();
+  public ImportacionResponse importar(MultipartFile archivo) {
+    if (archivo == null || archivo.isEmpty()) {
+      throw new IllegalArgumentException("El archivo CSV no puede estar vacío.");
+    }
 
-      int numeroFila = 2; // Empieza en 2 porque la 1 es el encabezado
+    Importacion importacion = new Importacion();
+    importacion.setEstado(EstadoImportacion.EN_PROCESO);
+    importacion.setPorcentaje(0);
+    importacion = this.repository.save(importacion);
+
+    try (InputStream is = archivo.getInputStream();
+         CSVParser records = importador.importar(is)) {
+
+      List<List<FilaImportacionEvent>> todosLosLotes = new ArrayList<>();
+      List<FilaImportacionEvent> batch = new ArrayList<>(this.tamanioLote);
+      int totalRegistros = 0;
 
       for (CSVRecord record : records) {
-        try {
-          this.procesarRecord(record, importacion);
-          importacion.registrarExito();
+        totalRegistros++;
+        FilaImportacionEvent fila = new FilaImportacionEvent(
+            record.get(ColumnasCSV.TIPO_PERSONA).trim().toUpperCase(),
+            record.get(ColumnasCSV.TIPO_DOC).trim().toUpperCase(),
+            record.get(ColumnasCSV.DOCUMENTO).trim(),
+            record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL).trim(),
+            record.isMapped(ColumnasCSV.EMAIL) && record.get(ColumnasCSV.EMAIL) != null
+                ? record.get(ColumnasCSV.EMAIL).trim() : null,
+            record.isMapped(ColumnasCSV.TELEFONO) && record.get(ColumnasCSV.TELEFONO) != null
+                ? record.get(ColumnasCSV.TELEFONO).trim() : null
+        );
+        batch.add(fila);
+
+        if (batch.size() >= this.tamanioLote) {
+          todosLosLotes.add(new ArrayList<>(batch));
+          batch.clear();
         }
-        catch (Exception e) {
-          log.error("Error en la fila " + numeroFila + ": " + e.getMessage());
-          importacion.registrarFallo();
-        }
-        numeroFila++;
       }
 
-      return this.mapper.toResponse(this.repository.save(importacion));
+      if (!batch.isEmpty() || todosLosLotes.isEmpty()) {
+        todosLosLotes.add(new ArrayList<>(batch));
+      }
+
+      importacion.setTotalRegistros(totalRegistros);
+      importacion.setPorcentaje(0);
+      importacion = this.repository.save(importacion);
+
+      int numeroLote = 1;
+      int cantidadLotes = todosLosLotes.size();
+      for (int i = 0; i < cantidadLotes; i++) {
+        boolean esUltimo = (i == cantidadLotes - 1);
+        this.importacionPublisher.publicarLote(
+            new LoteImportacionEvent(
+                importacion.getId(),
+                numeroLote++,
+                esUltimo,
+                totalRegistros,
+                todosLosLotes.get(i)
+            )
+        );
+      }
+
+    } catch (Exception e) {
+      log.error("Error al procesar y encolar el archivo CSV", e);
+      importacion.marcarError();
+      this.repository.save(importacion);
+      throw new RuntimeException("Error al procesar el archivo CSV: " + e.getMessage(), e);
+    }
+
+    return this.mapper.toResponse(importacion);
   }
 
-  private void procesarRecord(CSVRecord record, Importacion importacion) {
-    DocumentoDTO documento = new DocumentoDTO(
-            record.get(ColumnasCSV.TIPO_DOC).trim().toUpperCase(),
-            record.get(ColumnasCSV.DOCUMENTO).trim()
-    );
+  @Override
+  public void procesarLote(LoteImportacionEvent lote) {
+    Importacion importacion = this.repository.findById(lote.importacionId())
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró la importación con ID: " + lote.importacionId()));
 
-    if (record.get(ColumnasCSV.TIPO_PERSONA).trim().equalsIgnoreCase("HUMANA")) {
-      this.procesarHumana(importacion, record, documento);
-    } else if (record.get(ColumnasCSV.TIPO_PERSONA).trim().equalsIgnoreCase("JURIDICA")) {
-      this.procesarJuridica(importacion, record, documento);
+    if (lote.totalRegistros() != null && lote.totalRegistros() > 0) {
+      importacion.setTotalRegistros(lote.totalRegistros());
+    }
+
+    int exitos = 0;
+    int fallos = 0;
+
+    if (lote.filas() != null) {
+      for (FilaImportacionEvent fila : lote.filas()) {
+        try {
+          this.procesarFila(fila, importacion.getId());
+          exitos++;
+        } catch (Exception e) {
+          log.error("Error al procesar fila en lote #{}: {}", lote.numeroLote(), e.getMessage());
+          fallos++;
+        }
+      }
+    }
+
+    importacion.incrementarExitos(exitos);
+    importacion.incrementarFallos(fallos);
+    importacion.calcularPorcentaje();
+
+    if (lote.esUltimoLote()) {
+      importacion.finalizar();
+      log.info("Importación ID {} finalizada. Total éxitos: {}, Total fallos: {}, Porcentaje: {}%",
+          importacion.getId(), importacion.getExitos(), importacion.getFallos(), importacion.getPorcentaje());
+    }
+
+    this.repository.save(importacion);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<ImportacionResponse> findAll() {
+    return this.repository.findAllByOrderByIdDesc().stream()
+        .map(this.mapper::toResponse)
+        .toList();
+  }
+
+  private void procesarFila(FilaImportacionEvent fila, Long importacionId) {
+    DocumentoDTO documento = new DocumentoDTO(fila.tipoDoc(), fila.documento());
+
+    if ("HUMANA".equalsIgnoreCase(fila.tipoPersona())) {
+      this.procesarHumana(fila, documento, importacionId);
+    } else if ("JURIDICA".equalsIgnoreCase(fila.tipoPersona())) {
+      this.procesarJuridica(fila, documento, importacionId);
+    } else {
+      throw new IllegalArgumentException("Tipo de persona no soportado: " + fila.tipoPersona());
     }
   }
 
+  private void procesarHumana(FilaImportacionEvent fila, DocumentoDTO documento, Long importacionId) {
+    List<MedioContactoHumanoDTO> contactosHumanos = new ArrayList<>();
+    String email = fila.email() != null ? fila.email().trim() : "";
+    String telefono = fila.telefono() != null ? fila.telefono().trim() : "";
 
-  private void procesarHumana(Importacion importacion, CSVRecord record, DocumentoDTO documento) {
-    List<MedioContactoHumanoDTO> contactosHumanos = List.of(
-      new MedioContactoHumanoDTO("WHATSAPP", record.get(ColumnasCSV.TELEFONO).trim(), false),
-      new MedioContactoHumanoDTO("CORREO", record.get(ColumnasCSV.EMAIL).trim(), false),
-      new MedioContactoHumanoDTO("SMS", record.get(ColumnasCSV.TELEFONO).trim(), false)
-    );
-    String[] nombreCompleto = this.separarNombreYApellido(record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL).trim());
+    if (!email.isBlank()) {
+      contactosHumanos.add(new MedioContactoHumanoDTO("CORREO", email, true));
+    }
+    if (!telefono.isBlank()) {
+      contactosHumanos.add(new MedioContactoHumanoDTO("WHATSAPP", telefono, false));
+      contactosHumanos.add(new MedioContactoHumanoDTO("SMS", telefono, false));
+    }
+
+    String[] nombreCompleto = this.separarNombreYApellido(fila.nombreRazonSocial());
     String nombre = nombreCompleto[0];
     String apellido = nombreCompleto[1];
-    PersonaHumanaCreateRequest humanaCreateDTO = new PersonaHumanaCreateRequest(
-      nombre,
-      apellido,
-      documento,
-      contactosHumanos,
-      new DireccionDTO("S/D", 1, "S/D", "S/D", "S/D"),
-      "OTRO",
-      LocalDate.of(1900, 1, 1));
-    PersonaHumana personaHumana = this.mapperHumana.toEntityImportada(this.personaHumanaService.procesarDonanteImportado(humanaCreateDTO));
-    importacion.agregarHumana(personaHumana);
-  }
 
-  private void procesarJuridica(Importacion importacion, CSVRecord record, DocumentoDTO documento) {
-    String razonSocial = record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL);
-
-    List<MedioContactoDTO> contactosJuridicos = List.of(
-      new MedioContactoDTO("WHATSAPP", record.get(ColumnasCSV.TELEFONO).trim()),
-      new MedioContactoDTO("CORREO", record.get(ColumnasCSV.EMAIL).trim()),
-      new MedioContactoDTO("SMS", record.get(ColumnasCSV.TELEFONO).trim())
+    PersonaHumanaImportadaRequest humanaDTO = new PersonaHumanaImportadaRequest(
+        nombre,
+        apellido,
+        documento,
+        contactosHumanos
     );
-
-    PersonaJuridicaCreateRequest juridicaCreateDTO = new PersonaJuridicaCreateRequest(
-      razonSocial,
-      documento,
-      "OTRO",
-      new RubroDTO("S/D", "S/D"),
-      contactosJuridicos,
-      List.of(new RepresentanteDTO("S/D", "S/D", new MedioContactoDTO("SMS", "S/D"), null)),
-      new DireccionDTO("S/D", 1, "S/D", "S/D", "S/D"));
-    PersonaJuridica personaJuridica = this.mapperJuridica.toEntityImportada(this.personaJuridicaService.procesarDonanteImportado(juridicaCreateDTO));
-    importacion.agregarJuridica(personaJuridica);
+    this.personaHumanaService.procesarDonanteImportado(humanaDTO, importacionId);
   }
 
-  private String[] separarNombreYApellido(String nombreCompleto) { // Aclaracion: Solo anda con 1 nombre y 1 apellido (KISS)
-    String[] partes = nombreCompleto.split("\\s+");
-    return new String[]{partes[0], partes[1]};
+  private void procesarJuridica(FilaImportacionEvent fila, DocumentoDTO documento, Long importacionId) {
+    String razonSocial = fila.nombreRazonSocial() != null ? fila.nombreRazonSocial().trim() : "";
+
+    List<MedioContactoDTO> contactosJuridicos = new ArrayList<>();
+    String email = fila.email() != null ? fila.email().trim() : "";
+    String telefono = fila.telefono() != null ? fila.telefono().trim() : "";
+
+    if (!email.isBlank()) {
+      contactosJuridicos.add(new MedioContactoDTO("CORREO", email));
+    }
+    if (!telefono.isBlank()) {
+      contactosJuridicos.add(new MedioContactoDTO("WHATSAPP", telefono));
+      contactosJuridicos.add(new MedioContactoDTO("SMS", telefono));
+    }
+
+    PersonaJuridicaImportadaRequest juridicaDTO = new PersonaJuridicaImportadaRequest(
+        razonSocial,
+        documento,
+        contactosJuridicos
+    );
+    this.personaJuridicaService.procesarDonanteImportado(juridicaDTO, importacionId);
+  }
+
+  private String[] separarNombreYApellido(String nombreCompleto) {
+    String[] partes = nombreCompleto.trim().split("\\s+", 2);
+    return new String[]{partes[0], partes.length > 1 ? partes[1] : null};
   }
 }
-

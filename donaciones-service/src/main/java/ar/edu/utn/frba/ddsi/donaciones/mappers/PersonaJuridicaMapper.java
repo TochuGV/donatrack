@@ -1,12 +1,15 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.DonanteActivacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.DocumentoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaDonante.MedioContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaImportadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaJuridica.RubroDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
@@ -30,15 +33,24 @@ public class PersonaJuridicaMapper {
     return new PersonaJuridica(
       request.razonSocial(),
       toEntity(request.documento()),
-      TipoPersonaJuridica.valueOf(request.tipo()),
+      request.tipo() != null ? TipoPersonaJuridica.valueOf(request.tipo()) : null,
       toEntity(request.rubro()),
       toEntityContactos(request.contactos()),
       toEntityRepresentantes(request.representantes()),
-      toEntity(request.direccion(), ubicacionDTO)
+      request.direccion() != null ? toEntity(request.direccion(), ubicacionDTO) : null
+    );
+  }
+
+  public PersonaJuridica toEntity(PersonaJuridicaImportadaRequest request) {
+    return new PersonaJuridica(
+      request.razonSocial(),
+      toEntity(request.documento()),
+      toEntityContactos(request.contactos())
     );
   }
 
   public Rubro toEntity(RubroDTO rubroDTO) {
+    if (rubroDTO == null) return null;
     return new Rubro(
       rubroDTO.nombre(),
       rubroDTO.descripcion()
@@ -58,6 +70,7 @@ public class PersonaJuridicaMapper {
   }
 
   public MedioContacto toEntity(MedioContactoDTO request) {
+    if (request == null) return null;
     return new MedioContacto(
       request.valor(),
       TipoMedioContacto.valueOf(request.tipo().toUpperCase())
@@ -65,6 +78,7 @@ public class PersonaJuridicaMapper {
   }
 
   public PersonaJuridicaResponse toResponse(PersonaJuridica persona) {
+    if (persona == null) return null;
     return new PersonaJuridicaResponse(
       persona.getId(),
       persona.getRazonSocial(),
@@ -78,11 +92,45 @@ public class PersonaJuridicaMapper {
     );
   }
 
+  public DonanteActivacionResponse toActivacionResponse(PersonaJuridica persona) {
+    if (persona == null) {
+      return new DonanteActivacionResponse(false, "JURIDICA", null, false, null, null, null, null, null, List.of());
+    }
+    String tipoDoc = persona.getDocumento() != null && persona.getDocumento().getTipo() != null
+        ? persona.getDocumento().getTipo().name() : "CUIT";
+    String numDoc = persona.getDocumento() != null ? persona.getDocumento().getValor() : null;
+
+    List<MedioContactoHumanoDTO> contactos = persona.obtenerMediosContacto().stream()
+        .map(m -> new MedioContactoHumanoDTO(
+            m.getTipo() != null ? m.getTipo().name() : "CORREO",
+            m.getValor(),
+            false
+        ))
+        .toList();
+
+    return new DonanteActivacionResponse(
+        true,
+        "JURIDICA",
+        persona.getId(),
+        persona.getUsuarioId() != null,
+        null,
+        null,
+        persona.getRazonSocial(),
+        tipoDoc,
+        numDoc,
+        contactos
+    );
+  }
+
   private RubroDTO toResponse(Rubro rubro) {
+    if (rubro == null) return null;
     return new RubroDTO(rubro.getNombre(), rubro.getDescripcion());
   }
 
   private List<RepresentanteDTO> toResponseRepresentantes(List<Representante> representantes) {
+    if (representantes == null || representantes.isEmpty()) {
+      return new ArrayList<>();
+    }
     return representantes.stream()
         .map(representante -> new RepresentanteDTO(
             representante.getNombre(),
@@ -93,23 +141,29 @@ public class PersonaJuridicaMapper {
   }
 
   public ReferenciaExternaRequest toDTO(PersonaJuridica persona) {
+    if (persona == null) return null;
+    MedioContacto primerContacto = persona.obtenerMediosContacto() != null && !persona.obtenerMediosContacto().isEmpty()
+        ? persona.obtenerMediosContacto().getFirst()
+        : null;
     return new ReferenciaExternaRequest(
       persona.getId(),
       "JURIDICA",
       persona.getRazonSocial(),
-      this.toResponse(persona.obtenerMediosContacto().getFirst())
+      this.toResponse(primerContacto)
       );
   }
 
   private MedioContactoDTO toResponse(MedioContacto medioContacto) {
+    if (medioContacto == null) return null;
     return new MedioContactoDTO(
-      medioContacto.getTipo().toString(),
+      medioContacto.getTipo() != null ? medioContacto.getTipo().toString() : null,
       medioContacto.getValor()
     );
   }
 
   private Documento toEntity(DocumentoDTO dto) {
-    return new Documento(TipoDocumento.valueOf(dto.tipo()), dto.numero());
+    if (dto == null) return null;
+    return new Documento(dto.tipo() != null ? TipoDocumento.valueOf(dto.tipo()) : null, dto.numero());
   }
 
   public List<MedioContacto> toEntityContactos(List<MedioContactoDTO> contactos) {
@@ -123,6 +177,7 @@ public class PersonaJuridicaMapper {
   }
 
   public Direccion toEntity(DireccionDTO direccion, UbicacionDTO ubicacion){
+    if (direccion == null) return null;
     return new Direccion(
       toEntity(ubicacion),
       direccion.calle(),
@@ -134,6 +189,7 @@ public class PersonaJuridicaMapper {
   }
 
   public Ubicacion toEntity(UbicacionDTO ubicacion){
+    if (ubicacion == null) return null;
     return new Ubicacion(
       ubicacion.latitud(),
       ubicacion.longitud()
@@ -141,12 +197,20 @@ public class PersonaJuridicaMapper {
   }
 
   private DocumentoDTO toResponse(Documento documento) {
-    return new DocumentoDTO(documento.getTipo().name(), documento.getValor());
+    if (documento == null) return null;
+    return new DocumentoDTO(
+      documento.getTipo() != null ? documento.getTipo().name() : null,
+      documento.getValor()
+    );
   }
 
   private List<MedioContactoDTO> toResponse(List<MedioContacto> contactos) {
+    if (contactos == null) return List.of();
     return contactos.stream()
-            .map(c -> new MedioContactoDTO(c.getTipo().name(), c.getValor()))
+            .map(c -> new MedioContactoDTO(
+              c.getTipo() != null ? c.getTipo().name() : null,
+              c.getValor()
+            ))
             .toList();
   }
 
@@ -170,10 +234,13 @@ public class PersonaJuridicaMapper {
   }
 
   public PersonaJuridica toEntityImportada(PersonaJuridicaResponse juridicaDTO) {
-    return new PersonaJuridica(
+    if (juridicaDTO == null) return null;
+    PersonaJuridica persona = new PersonaJuridica(
       juridicaDTO.razonSocial(),
       this.toEntity(juridicaDTO.documento()),
       this.toEntityContactos(juridicaDTO.contactos())
     );
+    persona.setId(juridicaDTO.id());
+    return persona;
   }
 }

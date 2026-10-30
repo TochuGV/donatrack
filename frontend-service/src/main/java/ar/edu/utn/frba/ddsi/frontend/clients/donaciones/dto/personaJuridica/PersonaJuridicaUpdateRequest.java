@@ -6,7 +6,6 @@ import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaDonante.Medio
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-
 import java.util.List;
 
 public record PersonaJuridicaUpdateRequest(
@@ -21,5 +20,7 @@ public record PersonaJuridicaUpdateRequest(
     List<MedioContactoDTO> contactos,
     @NotNull(message = "Se debe especificar la lista de representantes")
     @Valid
-    List<RepresentanteDTO> representantes
-) {}
+    List<RepresentanteDTO> representantes,
+    String tipoOrganizacion
+) {
+}
