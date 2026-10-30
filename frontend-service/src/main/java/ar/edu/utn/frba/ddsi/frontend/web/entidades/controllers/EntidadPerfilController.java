@@ -1,30 +1,24 @@
 package ar.edu.utn.frba.ddsi.frontend.web.entidades.controllers;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaDonante.MedioContactoDTO;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaHumana.PersonaHumanaResponse;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.EntidadBeneficiariaService;
-import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.enums.TipoDonante;
 import jakarta.validation.Valid;
 import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequiredArgsConstructor
@@ -53,24 +47,63 @@ public class EntidadPerfilController {
     return "entidades-beneficiarias/perfil";
   }
 
-  @PutMapping({"/entidades-beneficiarias/perfil", "/views/entidades-beneficiarias/perfil.html"})
-  @ResponseBody
-  public ResponseEntity<Map<String, String>> actualizarPerfil(
+  @PostMapping({"/entidades-beneficiarias/perfil", "/views/entidades-beneficiarias/perfil.html"})
+  public String actualizarPerfil(
       @SessionAttribute("userId") Long userId,
-      @Valid @RequestBody EntidadBeneficiariaUpdateRequest request) {
+      @Valid @ModelAttribute EntidadBeneficiariaUpdateRequest request,
+      BindingResult bindingResult,
+      Model model,
+      RedirectAttributes redirectAttributes) {
+
     try {
       EntidadBeneficiariaResponse entidad = entidadBeneficiariaService.findByUserId(userId);
+
+      // Si hay errores de los @Valid (ej. campos vacíos)
+      if (bindingResult.hasErrors()) {
+        model.addAttribute("entidad", entidad);
+        List<String> errores = bindingResult.getAllErrors().stream()
+            .map(org.springframework.context.support.DefaultMessageSourceResolvable::getDefaultMessage)
+            .toList();
+        model.addAttribute("erroresValidacion", errores);
+        return "entidades-beneficiarias/perfil";
+      }
+
       entidadBeneficiariaService.update(entidad.id(), request);
-      return ResponseEntity.ok(Map.of("mensaje", "El perfil se actualizó correctamente."));
+
+      // Éxito: Guardamos el mensaje temporalmente y redirigimos
+      redirectAttributes.addFlashAttribute("mensajeExito", "El perfil se actualizó correctamente.");
+      return "redirect:/entidades-beneficiarias/perfil";
+
     } catch (WebClientResponseException ex) {
-      return ResponseEntity.status(ex.getStatusCode()).body(Map.of(
-          "mensaje", "No se pudo actualizar el perfil. Revise los datos ingresados."));
-    } catch (WebClientRequestException ex) {
-      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
-          "mensaje", "No se pudo conectar con el servicio de donaciones."));
+      recargarModelo(userId, model);
+      model.addAttribute("mensajeError", extraerMensajeError(ex));
+      return "entidades-beneficiarias/perfil";
+
     } catch (Exception ex) {
-      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
-          "mensaje", "Error interno al procesar la solicitud de actualización."));
+      recargarModelo(userId, model);
+      model.addAttribute("mensajeError", extraerMensajeError(ex));
+      return "entidades-beneficiarias/perfil";
     }
+  }
+
+  private void recargarModelo(Long userId, Model model) {
+    try {
+      model.addAttribute("entidad", entidadBeneficiariaService.findByUserId(userId));
+    } catch (Exception ignored) {}
+  }
+
+  private String extraerMensajeError(Exception e) {
+    if (e instanceof WebClientResponseException wcre) {
+      try {
+        ErrorResponse err = wcre.getResponseBodyAs(ErrorResponse.class);
+        if (err != null && err.message() != null && !err.message().isBlank()) {
+          return err.message();
+        }
+      } catch (Exception ex) {
+        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ex.getMessage());
+      }
+      return "Error de comunicación con el servicio de donaciones (" + wcre.getStatusCode().value() + ").";
+    }
+    return e.getMessage() != null ? e.getMessage() : "Ocurrió un error inesperado al procesar la solicitud.";
   }
 }
