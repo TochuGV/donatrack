@@ -1,7 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DonacionRecibidaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.EntidadBeneficiariaDTO;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Categoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.RegistroEstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.EstadoDeUso;
@@ -16,6 +19,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Unidad;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.Objects;
 import java.util.Set;
 
 @Component
@@ -42,6 +46,43 @@ public class DonacionMapper {
         donacion.getHistorialEstadosDonacion().getFirst().getFechaDeRegistro(),
         this.obtenerEntidadAsignada(donacion)
     );
+  }
+
+  public DonacionRecibidaResponse toDonacionRecibidaResponse(DonacionSegmentada donacion) {
+    Subcategoria subcategoria = donacion.getSubCategoria();
+    Categoria categoria = subcategoria != null ? subcategoria.getCategoria() : null;
+    Unidad unidad = donacion.obtenerUnidadDePeso();
+
+    return new DonacionRecibidaResponse(
+        donacion.getId(),
+        categoria != null ? categoria.getNombre() : null,
+        categoria != null && categoria.getTipoDeProducto() != null
+            ? categoria.getTipoDeProducto().name()
+            : null,
+        subcategoria != null ? subcategoria.getNombre() : null,
+        donacion.obtenerCantidadTotal(),
+        unidad != null ? unidad.name() : null,
+        obtenerFechaEntrega(donacion),
+        this.toDTO(donacion.obtenerFoto())
+    );
+  }
+
+  private LocalDate obtenerFechaEntrega(DonacionSegmentada donacion) {
+    if (donacion.getHistorialEstadosDonacion() == null || donacion.getHistorialEstadosDonacion().isEmpty()) {
+      return null;
+    }
+    return donacion.getHistorialEstadosDonacion().stream()
+        .filter(h -> h != null && h.getEstadoDonacion() == EstadoDonacion.ENTREGADA && h.getFechaDeFinalizacion() == null)
+        .map(RegistroEstadoDonacion::getFechaDeRegistro)
+        .filter(Objects::nonNull)
+        .map(java.time.LocalDateTime::toLocalDate)
+        .findFirst()
+        .orElseGet(() -> {
+          RegistroEstadoDonacion actual = donacion.estadoActual();
+          return actual != null && actual.getFechaDeRegistro() != null
+              ? actual.getFechaDeRegistro().toLocalDate()
+              : null;
+        });
   }
 
   private EntidadBeneficiariaDTO obtenerEntidadAsignada(DonacionSegmentada donacion) {
