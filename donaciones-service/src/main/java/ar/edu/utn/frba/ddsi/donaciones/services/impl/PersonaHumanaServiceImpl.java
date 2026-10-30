@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.common.exceptions.ConflictException;
+import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
@@ -10,14 +13,13 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaHumanaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,21 +27,14 @@ import java.util.Optional;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@lombok.extern.slf4j.Slf4j
+@RequiredArgsConstructor
+@Slf4j
 public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   private final PersonaHumanaRepository repository;
   private final PersonaHumanaMapper mapper;
   private final IncentivosRestClient client;
   private final GeoCodingClient clienteUbicacion;
   private final DonacionesEventPublisher eventPublisher;
-
-  public PersonaHumanaServiceImpl(PersonaHumanaRepository repository, PersonaHumanaMapper mapper, IncentivosRestClient client, GeoCodingClient clienteUbicacion, DonacionesEventPublisher eventPublisher) {
-    this.repository = repository;
-    this.mapper = mapper;
-    this.client = client;
-    this.clienteUbicacion = clienteUbicacion;
-    this.eventPublisher = eventPublisher;
-  }
 
   @Override
   @Transactional(readOnly = true)

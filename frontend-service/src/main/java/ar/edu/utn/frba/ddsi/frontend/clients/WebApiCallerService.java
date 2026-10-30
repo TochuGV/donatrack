@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.frontend.clients;
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.auth.AuthResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.auth.RefreshRequest;
 import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.SliceResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -17,6 +18,8 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+
+import java.util.List;
 
 @Service
 public class WebApiCallerService {
@@ -90,6 +93,45 @@ public class WebApiCallerService {
       throw new RuntimeException("Hubo un error de conexión con el servicio: " + e.getMessage(), e);
     }
   }
+
+  /**
+   * Ejecuta una llamada HTTP GET pública que retorna una lista (sin requerir token de sesión)
+   */
+  public <T> List<T> getListPublic(String url, Class<T> responseType) {
+    try {
+      return webClient
+          .get()
+          .uri(url)
+          .retrieve()
+          .bodyToFlux(responseType)
+          .collectList()
+          .block();
+    } catch (WebClientResponseException e) {
+      throw new RuntimeException("Hubo un error en la llamada a la API: " + e.getMessage(), e);
+    } catch (Exception e) {
+      throw new RuntimeException("Hubo un error de conexión con el servicio: " + e.getMessage(), e);
+    }
+  }
+
+  /**
+   * Ejecuta una llamada HTTP GET pública que retorna un SliceResponse (sin requerir token de sesión)
+   */
+  public <T> SliceResponse<T> getSlicePublic(
+      String url, ParameterizedTypeReference<SliceResponse<T>> typeReference) {
+    try {
+      return webClient
+          .get()
+          .uri(url)
+          .retrieve()
+          .bodyToMono(typeReference)
+          .block();
+    } catch (WebClientResponseException e) {
+      throw new RuntimeException("Hubo un error en la llamada a la API: " + e.getMessage(), e);
+    } catch (Exception e) {
+      throw new RuntimeException("Hubo un error de conexión con el servicio: " + e.getMessage(), e);
+    }
+  }
+
 //Esto es para paginas, de forma que se puede explicitar el tipo de DTO
   //que envuelven
   public <T> PageResponse<T> getPage(
@@ -100,7 +142,7 @@ public class WebApiCallerService {
             .uri(url)
             .header("Authorization", "Bearer " + accessToken)
             .retrieve()
-            .<PageResponse<T>>bodyToMono(typeReference)
+            .bodyToMono(typeReference)
             .block()
     );
   }
@@ -244,7 +286,9 @@ public class WebApiCallerService {
       .retrieve()
       .bodyToMono(AuthResponse.class)
       .block();
-    updateTokensInSession(response.accessToken(), response.refreshToken());
+    if (response != null && response.accessToken() != null) {
+      updateTokensInSession(response.accessToken(), response.refreshToken());
+    }
     return response;
   }
 

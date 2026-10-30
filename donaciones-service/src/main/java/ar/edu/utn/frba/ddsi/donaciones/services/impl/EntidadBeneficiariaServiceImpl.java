@@ -2,26 +2,33 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.conEntidad;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
-import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventMapper;
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.EntidadBeneficiariaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,10 +40,11 @@ import java.util.List;
 public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaService {
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final NecesidadRepository necesidadRepository;
+  private final DonacionRepository donacionRepository;
   private final EntidadBeneficiariaMapper mapper;
+  private final DonacionMapper donacionMapper;
   private final GeoCodingClient clienteUbicacion;
   private final DonacionesEventPublisher eventPublisher;
-  private final DonacionesEventMapper eventMapper;
 
   @Override
   public Page<EntidadBeneficiariaResponse> findAll(Pageable pageable) {
@@ -47,6 +55,32 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   public Page<EntidadBeneficiariaResponse>  findAllByRazonSocial(String razonSocial, Pageable pageable) {
     return entidadBeneficiariaRepository.findByRazonSocialContainingIgnoreCase(razonSocial, pageable)
         .map(this.mapper::toResponse);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<EntidadBeneficiariaResumenResponse> findAllResumen() {
+    return this.entidadBeneficiariaRepository.findAll(Sort.by(Sort.Direction.ASC, "razonSocial"))
+        .stream()
+        .map(this.mapper::toResumenResponse)
+        .toList();
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public Slice<DonacionRecibidaResponse> findDonacionesRecibidasById(Long id, Pageable pageable) {
+    if (!this.entidadBeneficiariaRepository.existsById(id)) {
+      throw new ResourceNotFoundException("No se encontró a ninguna entidad beneficiaria con el ID: " + id);
+    }
+
+    int pageNumber = pageable != null ? Math.max(0, pageable.getPageNumber()) : 0;
+    int pageSize = pageable != null ? Math.clamp(pageable.getPageSize(), 1, 20) : 5;
+
+    return this.donacionRepository.findByEntidadBeneficiariaIdAndEstadoActual(
+        id,
+        EstadoDonacion.ENTREGADA,
+        PageRequest.of(pageNumber, pageSize)
+    ).map(this.donacionMapper::toDonacionRecibidaResponse);
   }
 
   @Override

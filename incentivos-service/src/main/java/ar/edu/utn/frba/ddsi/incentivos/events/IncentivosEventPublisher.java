@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.incentivos.events;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.ServiceUnavailableException;
 import ar.edu.utn.frba.ddsi.incentivos.events.dto.CategoriaCambiadaEvent;
 import ar.edu.utn.frba.ddsi.incentivos.events.dto.MisionCumplidaEvent;
-import ar.edu.utn.frba.ddsi.incentivos.exceptions.ServiceUnavailableException;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
@@ -47,7 +47,7 @@ public class IncentivosEventPublisher {
     try {
       this.rabbitTemplate.convertAndSend(exchange, categoriaCambiadaRoutingKey, event);
     } catch (AmqpException e) {
-      throw new ServiceUnavailableException("Hubo un error enviando el evento de cambio de categoría a RabbitMQ: : ", e);
+      throw new ServiceUnavailableException("Hubo un error enviando el evento de cambio de categoría a RabbitMQ: ", e);
     }
   }
 }

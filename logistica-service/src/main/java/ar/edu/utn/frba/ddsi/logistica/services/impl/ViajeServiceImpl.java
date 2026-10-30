@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.dto.viaje.ViajeResponse;
-import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.ViajeMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
@@ -111,7 +111,7 @@ public class ViajeServiceImpl implements ViajeService {
       Viaje viaje = this.repository.findByEntregaId(id).orElseThrow(
           () -> new ResourceNotFoundException("Entrega no encontrada")
       );
-      if(viajes.contains(viaje)){continue;}
+      if (viajes.contains(viaje)) continue;
       viajes.add(viaje);
     }
     return viajes;

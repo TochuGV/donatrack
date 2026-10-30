@@ -6,7 +6,7 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaci
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequest;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.NecesidadMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
@@ -20,31 +20,25 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepositor
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
-import java.time.LocalDate;
-import java.util.Map;
-import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class NecesidadServiceImpl implements NecesidadService {
   private final NecesidadRepository necesidadRepository;
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final DonacionRepository donacionRepository;
   private final NecesidadMapper mapper;
   private final SubcategoriaRepository subcategoriaRepository;
-
-  public NecesidadServiceImpl(NecesidadRepository necesidadRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, DonacionRepository donacionRepository, NecesidadMapper mapper, SubcategoriaRepository subcategoriaRepository) {
-    this.necesidadRepository = necesidadRepository;
-    this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
-    this.donacionRepository = donacionRepository;
-    this.mapper = mapper;
-    this.subcategoriaRepository = subcategoriaRepository;
-  }
 
   @Override
   public Page<NecesidadResponse> findAll(Pageable pageable) {

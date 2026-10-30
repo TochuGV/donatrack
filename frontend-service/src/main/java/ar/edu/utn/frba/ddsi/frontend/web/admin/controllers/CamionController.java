@@ -4,13 +4,18 @@ import ar.edu.utn.frba.ddsi.frontend.web.admin.mappers.CamionViewMapper;
 import ar.edu.utn.frba.ddsi.frontend.web.admin.mappers.RutaViewMapper;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.camion.CamionAltaForm;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.camion.CamionEdicionForm;
+import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.camion.CamionResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.camion.MetricasFlotaDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.ruta.MetricasRutasResponse;
+import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.CamionService;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.RutaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.ViajeService;
 import jakarta.validation.Valid;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -45,18 +50,21 @@ public class CamionController {
   @GetMapping({"/logistica/camiones", "/admin/gestion-camiones"})
   public String dashboardLogistica(Model model) {
     try {
+      model.addAttribute("metricasFlota", this.camionViewMapper.toMetricasFlotaDTO(camionService.obtenerMetricas()));
+      model.addAttribute("metricasRutas", rutaService.obtenerMetricasRutas());
 
       int sizeCamiones = 1;
       var camionesPage = camionService.findAll(0, sizeCamiones);
-      model.addAttribute("camiones", this.camionViewMapper.toViewList(camionesPage.content())); //TODO CAMBIAR
+      Map<String, RutaResponse> rutasPorCamionId = obtenerRutasPorCamionId(camionesPage.content());
+      model.addAttribute("camiones", this.camionViewMapper.toViewList(camionesPage.content(), rutasPorCamionId));
       model.addAttribute("currentCamionesPage", 0);
-      model.addAttribute("totalCamionesPages",camionesPage.totalPages());
+      model.addAttribute("totalCamionesPages", camionesPage.totalPages());
       model.addAttribute("camionesSize", sizeCamiones);
 
       // Cargar Página 0 de Rutas
       int sizeRutas = 1;
       var rutasPage = rutaService.findAll(0, sizeRutas);
-      model.addAttribute("rutas", rutaViewMapper.toViewList(rutasPage.content())); //TODO CAMBIAR MAPPER
+      model.addAttribute("rutas", rutaViewMapper.toViewList(rutasPage.content()));
       model.addAttribute("currentRutasPage", 0);
       model.addAttribute("totalRutasPages", rutasPage.totalPages());
       model.addAttribute("rutasSize", sizeRutas);
@@ -67,7 +75,6 @@ public class CamionController {
       model.addAttribute("currentSolicitudesPage", 0);
       model.addAttribute("totalSolicitudesPages", solicitudesPage.totalPages());
       model.addAttribute("solicitudesSize", sizeSolicitudes);
-
 
     } catch (Exception e) {
       log.error("Error al obtener la información de logística", e);
@@ -120,7 +127,8 @@ public class CamionController {
       @RequestParam(defaultValue = "1") Integer size,
       Model model) {
     var camionesPage = camionService.findAll(page, size);
-    model.addAttribute("camiones", (this.camionViewMapper.toViewList(camionesPage.content()))); //FIXME CAMBIAR CON VIEW
+    Map<String, RutaResponse> rutasPorCamionId = obtenerRutasPorCamionId(camionesPage.content());
+    model.addAttribute("camiones", this.camionViewMapper.toViewList(camionesPage.content(), rutasPorCamionId));
     model.addAttribute("currentCamionesPage", page);
     model.addAttribute("totalCamionesPages", camionesPage.totalPages());
     model.addAttribute("camionesSize", size);
@@ -135,7 +143,7 @@ public class CamionController {
       @RequestParam(defaultValue = "1") Integer size,
       Model model) {
     var rutasPage = rutaService.findAll(page, size);
-    model.addAttribute("rutas", rutaViewMapper.toViewList(rutasPage.content())); //FIXME CAMBIAR CON VIEW
+    model.addAttribute("rutas", rutaViewMapper.toViewList(rutasPage.content()));
     model.addAttribute("currentRutasPage", page);
     model.addAttribute("totalRutasPages", rutasPage.totalPages());
     model.addAttribute("rutasSize", size);
@@ -149,7 +157,7 @@ public class CamionController {
       @RequestParam(defaultValue = "1") Integer size,
       Model model) {
     var solicitudesPage = rutaService.findAllRequestPendientes(page, size);
-    model.addAttribute("solicitudes", rutaViewMapper.toSolicitudViewList(solicitudesPage.content())); //FIXME CAMBIAR CON VIEW
+    model.addAttribute("solicitudes", rutaViewMapper.toSolicitudViewList(solicitudesPage.content()));
     model.addAttribute("currentSolicitudesPage", page);
     model.addAttribute("totalSolicitudesPages", solicitudesPage.totalPages());
     model.addAttribute("solicitudesSize", size);
@@ -163,9 +171,12 @@ public class CamionController {
                             RedirectAttributes redirectAttributes) {
     if (bindingResult.hasErrors()) {
       if (bindingResult.hasFieldErrors("patente")) {
-        redirectAttributes.addFlashAttribute("errorPatente", bindingResult.getFieldError("patente").getDefaultMessage());
+        var errorPatente = bindingResult.getFieldError("patente");
+        if (errorPatente != null) {
+          redirectAttributes.addFlashAttribute("errorPatente", errorPatente.getDefaultMessage());
+        }
       }
-      String primerError = bindingResult.getAllErrors().get(0).getDefaultMessage();
+      String primerError = bindingResult.getAllErrors().getFirst().getDefaultMessage();
       redirectAttributes.addFlashAttribute("mensajeError", "Datos del camión inválidos: " + primerError);
       redirectAttributes.addFlashAttribute("reabrirModalCamion", true);
       redirectAttributes.addFlashAttribute("camionFormPrevio", form);
@@ -199,6 +210,26 @@ public class CamionController {
     model.addAttribute("solicitudes", List.of());
     model.addAttribute("metricasFlota", new MetricasFlotaDTO(0, 0, 0, "0 kg", "0 m³"));
     model.addAttribute("metricasRutas", new MetricasRutasResponse(0, 0, 0, 0));
+  }
+  //TODO: Cambiar esto para pedir desde el backend generando un endpoint nuevo de camiones disponibles con su ruta activa asociada.
+  private Map<String, RutaResponse> obtenerRutasPorCamionId(List<CamionResponse> camiones) {
+    if (camiones == null || camiones.isEmpty()) {
+      return Collections.emptyMap();
+    }
+    Map<String, RutaResponse> resultado = new HashMap<>();
+    for (CamionResponse camion : camiones) {
+      if (camion != null && !camion.disponible() && camion.id() != null) {
+        try {
+          RutaResponse ruta = rutaService.findByCamionId(camion.id());
+          if (ruta != null) {
+            resultado.put(camion.id(), ruta);
+          }
+        } catch (Exception e) {
+          log.debug("No se encontró ruta asignada para el camión ID {}: {}", camion.id(), e.getMessage());
+        }
+      }
+    }
+    return resultado;
   }
 
   @PostMapping({"/logistica/camiones/{id}/editar", "/admin/gestion-camiones/camiones/{id}/editar"})
