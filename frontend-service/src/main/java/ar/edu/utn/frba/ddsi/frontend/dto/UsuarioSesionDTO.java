@@ -12,8 +12,18 @@ public record UsuarioSesionDTO(
     String avatarUrl,
     String categoria,
     Integer cantidadNotificaciones,
-    boolean autenticado
+    boolean autenticado,
+    Long donanteId,
+    String tipoDonante
 ) {
+
+  public Long getDonanteId() {
+    return donanteId;
+  }
+
+  public String getTipoDonante() {
+    return tipoDonante;
+  }
 
   public boolean isAutenticado() {
     return autenticado;
@@ -74,7 +84,9 @@ public record UsuarioSesionDTO(
         "https://i.pravatar.cc/150?img=11",
         "Colaborador",
         3,
-        true
+        true,
+        1L,
+        "HUMANA"
     );
   }
 
@@ -88,7 +100,9 @@ public record UsuarioSesionDTO(
         "https://i.pravatar.cc/150?img=68",
         null,
         1,
-        true
+        true,
+        null,
+        null
     );
   }
 
@@ -102,7 +116,9 @@ public record UsuarioSesionDTO(
         "https://i.pravatar.cc/150?img=47",
         null,
         3,
-        true
+        true,
+        null,
+        null
     );
   }
 
@@ -116,7 +132,9 @@ public record UsuarioSesionDTO(
         null,
         null,
         0,
-        false
+        false,
+        null,
+        null
     );
   }
 }

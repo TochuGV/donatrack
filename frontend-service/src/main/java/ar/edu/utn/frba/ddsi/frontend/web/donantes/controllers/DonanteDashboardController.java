@@ -4,13 +4,9 @@ import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.CategoriaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.FiltrosDonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.SubcategoriaResponse;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaHumana.PersonaHumanaResponse;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.CategoriaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.DonacionService;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaHumanaService;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaJuridicaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.SubcategoriaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.dto.donante.MetricasDonanteResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.dto.donante.MisionEnProgresoDTO;
@@ -20,7 +16,6 @@ import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.dto.NotificacionResp
 import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.services.NotificacionService;
 import jakarta.servlet.http.HttpSession;
 import java.util.List;
-import java.util.Map;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,7 +24,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.SessionAttribute;
 
 @Controller
@@ -42,8 +36,6 @@ public class DonanteDashboardController {
   private final SubcategoriaService subcategoriaService;
   private final DonacionService donacionService;
   private final DonanteService donanteService;
-  private final PersonaHumanaService personaHumanaService;
-  private final PersonaJuridicaService personaJuridicaService;
   private final NotificacionService notificacionService;
 
   // CARGA INICIAL COMPLETA (Dashboard)
@@ -53,6 +45,8 @@ public class DonanteDashboardController {
       @RequestParam(required = false) Long subcategoriaId,
       @RequestParam(required = false) String estadoDonacion,
       @SessionAttribute("userId") Long userId,
+      @SessionAttribute("donanteId") Long donanteId,
+      @SessionAttribute("tipoDonante") String tipoDonante,
       HttpSession session,
       Model model) {
 
@@ -64,7 +58,7 @@ public class DonanteDashboardController {
     int sizeDonaciones = 1;
 
     try {
-      FiltrosDonacionDTO filtros = obtenerFiltros(estadoDonacion, categoriaId, subcategoriaId, userId);
+      FiltrosDonacionDTO filtros = obtenerFiltros(estadoDonacion, categoriaId, subcategoriaId, donanteId, tipoDonante);
 
       var donacionesPage = donacionService.findAllFiltered(filtros, 0, sizeDonaciones);
 
@@ -84,12 +78,6 @@ public class DonanteDashboardController {
     }
 
     try {
-      Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
-      Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
-
-      Long donanteId = entry.getKey();
-      String tipoDonante = entry.getValue();
-
       MetricasDonanteResponse metricas = donanteService.findMetricas(donanteId, TipoDonante.valueOf(tipoDonante));
       MisionEnProgresoDTO misionActual = metricas.misionActual();
       model.addAttribute("misionActual", misionActual);
@@ -102,12 +90,10 @@ public class DonanteDashboardController {
 
     // Verificar notificaciones pendientes para mostrar el indicador en navbar
     try {
-      Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
-      Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
-      String tipoDest = "HUMANA".equals(entry.getValue()) ? "DONANTE_HUMANO" : "DONANTE_JURIDICO";
+      String tipoDest = "HUMANA".equals(tipoDonante) ? "DONANTE_HUMANO" : "DONANTE_JURIDICO";
 
-      PageResponse<NotificacionResponse> notifs= notificacionService
-          .findAllByDestinatario(tipoDest, entry.getKey(), "ENVIADA", 0, 1);
+      PageResponse<NotificacionResponse> notifs = notificacionService
+          .findAllByDestinatario(tipoDest, donanteId, "ENVIADA", 0, 1);
       boolean tieneNoLeidas = notifs.totalElements() >= 1;
 
       if (session != null) {
@@ -120,6 +106,8 @@ public class DonanteDashboardController {
 
     model.addAttribute("categorias", categorias);
     model.addAttribute("subcategorias", subcategorias);
+    model.addAttribute("donanteId", donanteId);
+    model.addAttribute("tipoDonante", tipoDonante);
     return "donantes/dashboard";
   }
 
@@ -131,10 +119,12 @@ public class DonanteDashboardController {
       @RequestParam(defaultValue = "0") Integer page,
       @RequestParam(defaultValue = "1") Integer size,
       @SessionAttribute("userId") Long userId,
+      @SessionAttribute("donanteId") Long donanteId,
+      @SessionAttribute("tipoDonante") String tipoDonante,
       Model model) {
 
     try {
-      FiltrosDonacionDTO filtros = obtenerFiltros(estadoDonacion, categoriaId, subcategoriaId, userId);
+      FiltrosDonacionDTO filtros = obtenerFiltros(estadoDonacion, categoriaId, subcategoriaId, donanteId, tipoDonante);
 
       var donacionesPage = donacionService.findAllFiltered(filtros, page, size);
 
@@ -185,14 +175,9 @@ public class DonanteDashboardController {
   private FiltrosDonacionDTO obtenerFiltros(String estadoDonacion,
                                             Long categoriaId,
                                             Long subcategoriaId,
-                                            Long userId) {
+                                            Long donanteId,
+                                            String tipoDonante) {
     String estadoSeleccionado = estadoValido(estadoDonacion);
-
-    Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
-    Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
-
-    Long donanteId = entry.getKey();
-    String tipoDonante = entry.getValue();
 
     if ("JURIDICA".equals(tipoDonante)) {
       return new FiltrosDonacionDTO(null, donanteId, estadoSeleccionado, categoriaId, subcategoriaId, null, null, null, null);
@@ -200,23 +185,4 @@ public class DonanteDashboardController {
       return new FiltrosDonacionDTO(donanteId, null, estadoSeleccionado, categoriaId, subcategoriaId, null, null, null, null);
     }
   }
-
-  private Map<Long, String> obtenerIdDonante(Long userId) {
-    try {
-      PersonaHumanaResponse personaHumana = this.personaHumanaService.findByUserId(userId);
-      if (personaHumana != null) {
-        return Map.of(personaHumana.id(), "HUMANA");
-      }
-    } catch (Exception ignored) {}
-
-    try {
-      PersonaJuridicaResponse personaJuridica = this.personaJuridicaService.findByUserId(userId);
-      if (personaJuridica != null) {
-        return Map.of(personaJuridica.id(), "JURIDICA");
-      }
-    } catch (Exception ignored) {}
-
-    throw new IllegalStateException("El usuario " + userId + " no tiene un perfil de donante asociado.");
-  }
-
 }
