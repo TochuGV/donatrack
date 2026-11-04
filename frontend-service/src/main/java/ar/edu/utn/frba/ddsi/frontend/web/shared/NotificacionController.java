@@ -2,11 +2,7 @@ package ar.edu.utn.frba.ddsi.frontend.web.shared;
 
 import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaHumana.PersonaHumanaResponse;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.EntidadBeneficiariaService;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaHumanaService;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaJuridicaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.dto.NotificacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.services.NotificacionService;
 import ar.edu.utn.frba.ddsi.frontend.dto.UsuarioSesionDTO;
@@ -18,17 +14,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.Map;
-
 @Controller
 @RequiredArgsConstructor
 @Slf4j
 public class NotificacionController {
 
   private final NotificacionService notificacionService;
-  private final PersonaHumanaService personaHumanaService;
-  private final PersonaJuridicaService personaJuridicaService;
   private final EntidadBeneficiariaService entidadBeneficiariaService;
 
   public record DestinatarioInfo(String tipoDestinatario, Long id) {}
@@ -148,14 +139,16 @@ public class NotificacionController {
     Object rolObj = session != null ? session.getAttribute("rol") : null;
     String rol = rolObj != null ? rolObj.toString() : "";
 
-    if (userId != null) {
-      // 1. Probar perfil de donante
-      try {
-        Map<Long, String> parIdTipo = this.obtenerIdDonante(userId);
-        Map.Entry<Long, String> entry = parIdTipo.entrySet().iterator().next();
-        String tipo = "PERSONA_HUMANA".equals(entry.getValue()) ? "DONANTE_HUMANO" : "DONANTE_JURIDICO";
-        return new DestinatarioInfo(tipo, entry.getKey());
-      } catch (Exception ignored) {}
+    if (userId != null && session != null) {
+      // 1. Probar perfil de donante desde sesión
+      Object donanteIdObj = session.getAttribute("donanteId");
+      Object tipoDonanteObj = session.getAttribute("tipoDonante");
+      if (donanteIdObj instanceof Long donanteId && tipoDonanteObj != null) {
+        String tipo = "JURIDICA".equalsIgnoreCase(tipoDonanteObj.toString())
+            ? "DONANTE_JURIDICO"
+            : "DONANTE_HUMANO";
+        return new DestinatarioInfo(tipo, donanteId);
+      }
 
       // 2. Probar perfil de entidad beneficiaria
       try {
@@ -180,24 +173,6 @@ public class NotificacionController {
     }
 
     return new DestinatarioInfo("DONANTE_HUMANO", userId != null ? userId : 1L);
-  }
-
-  private Map<Long, String> obtenerIdDonante(Long userId) {
-    try {
-      PersonaHumanaResponse personaHumana = this.personaHumanaService.findByUserId(userId);
-      if (personaHumana != null) {
-        return Map.of(personaHumana.id(), "PERSONA_HUMANA");
-      }
-    } catch (Exception ignored) {}
-
-    try {
-      PersonaJuridicaResponse personaJuridica = this.personaJuridicaService.findByUserId(userId);
-      if (personaJuridica != null) {
-        return Map.of(personaJuridica.id(), "PERSONA_JURIDICA");
-      }
-    } catch (Exception ignored) {}
-
-    throw new IllegalStateException("El usuario " + userId + " no tiene un perfil de donante asociado.");
   }
 
   private void ajustarUsuarioParaHeader(Model model, DestinatarioInfo destinatario) {

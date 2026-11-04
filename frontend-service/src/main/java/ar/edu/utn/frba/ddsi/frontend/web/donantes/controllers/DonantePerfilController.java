@@ -15,11 +15,8 @@ import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.enums.TipoDonante;
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.services.DonanteService;
 import jakarta.validation.Valid;
 import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -27,9 +24,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -46,8 +40,11 @@ public class DonantePerfilController {
   private final DonanteService donanteService;
 
   @GetMapping({"/donantes/perfil", "/views/donante/perfil.html"})
-  public String mostrarPerfil(@SessionAttribute("userId") Long userId, Model model) {
-    cargarModeloCompleto(userId, model);
+  public String mostrarPerfil(
+      @SessionAttribute("donanteId") Long donanteId,
+      @SessionAttribute("tipoDonante") String tipoDonante,
+      Model model) {
+    cargarModeloCompleto(donanteId, tipoDonante, model);
     return "donantes/perfil";
   }
 
@@ -77,27 +74,23 @@ public class DonantePerfilController {
     model.addAttribute("errorMetricas", errorMetricas);
   }
 
-  //@PreAuthorize("hasRole('DONANTE') and hasAnyAuthority('VER_DONACION')")
   @PostMapping("/donantes/perfil/humana")
   public String actualizarPerfilHumano(
-      @SessionAttribute("userId") Long userId,
+      @SessionAttribute("donanteId") Long donanteId,
+      @SessionAttribute("tipoDonante") String tipoDonante,
       @Valid @ModelAttribute PersonaHumanaUpdateRequest request,
       BindingResult bindingResult,
       Model model,
       RedirectAttributes redirectAttributes) {
 
     try {
-      Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
-      Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
-      Long donanteId = entry.getKey();
-      TipoDonante tipoDonante = TipoDonante.valueOf(entry.getValue());
-
-      if (tipoDonante != TipoDonante.HUMANA) {
+      TipoDonante tipo = TipoDonante.valueOf(tipoDonante);
+      if (tipo != TipoDonante.HUMANA) {
         throw new IllegalArgumentException("El perfil no corresponde a una persona humana.");
       }
 
       if (bindingResult.hasErrors()) {
-        cargarModeloCompleto(userId, model);
+        cargarModeloCompleto(donanteId, tipoDonante, model);
         List<String> errores = bindingResult.getAllErrors().stream()
             .map(org.springframework.context.support.DefaultMessageSourceResolvable::getDefaultMessage)
             .toList();
@@ -110,7 +103,7 @@ public class DonantePerfilController {
       return "redirect:/donantes/perfil";
 
     } catch (Exception ex) {
-      cargarModeloCompleto(userId, model);
+      cargarModeloCompleto(donanteId, tipoDonante, model);
       model.addAttribute("mensajeError", extraerMensajeError(ex));
       return "donantes/perfil";
     }
@@ -118,24 +111,21 @@ public class DonantePerfilController {
 
   @PostMapping("/donantes/perfil/juridica")
   public String actualizarPerfilJuridico(
-      @SessionAttribute("userId") Long userId,
+      @SessionAttribute("donanteId") Long donanteId,
+      @SessionAttribute("tipoDonante") String tipoDonante,
       @Valid @ModelAttribute PersonaJuridicaUpdateRequest request,
       BindingResult bindingResult,
       Model model,
       RedirectAttributes redirectAttributes) {
 
     try {
-      Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
-      Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
-      Long donanteId = entry.getKey();
-      TipoDonante tipoDonante = TipoDonante.valueOf(entry.getValue());
-
-      if (tipoDonante != TipoDonante.JURIDICA) {
+      TipoDonante tipo = TipoDonante.valueOf(tipoDonante);
+      if (tipo != TipoDonante.JURIDICA) {
         throw new IllegalArgumentException("El perfil no corresponde a una persona jurídica.");
       }
 
       if (bindingResult.hasErrors()) {
-        cargarModeloCompleto(userId, model);
+        cargarModeloCompleto(donanteId, tipoDonante, model);
         List<String> errores = bindingResult.getAllErrors().stream()
             .map(org.springframework.context.support.DefaultMessageSourceResolvable::getDefaultMessage)
             .toList();
@@ -148,19 +138,15 @@ public class DonantePerfilController {
       return "redirect:/donantes/perfil";
 
     } catch (Exception ex) {
-      cargarModeloCompleto(userId, model);
+      cargarModeloCompleto(donanteId, tipoDonante, model);
       model.addAttribute("mensajeError", extraerMensajeError(ex));
       return "donantes/perfil";
     }
   }
 
-  private void cargarModeloCompleto(Long userId, Model model) {
+  private void cargarModeloCompleto(Long donanteId, String tipoDonanteStr, Model model) {
     try {
-      Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
-      Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
-      Long donanteId = entry.getKey();
-      TipoDonante tipoDonante = TipoDonante.valueOf(entry.getValue());
-
+      TipoDonante tipoDonante = TipoDonante.valueOf(tipoDonanteStr);
       model.addAttribute("tipoDonante", tipoDonante.name());
 
       if (tipoDonante == TipoDonante.HUMANA) {
@@ -183,24 +169,6 @@ public class DonantePerfilController {
     } catch (Exception ex) {
       model.addAttribute("errorPerfil", "No se encontró un perfil asociado a su usuario.");
     }
-  }
-
-  private Map<Long, String> obtenerIdDonante(Long userId) {
-    try {
-      PersonaHumanaResponse personaHumana = this.personaHumanaService.findByUserId(userId);
-      if (personaHumana != null) {
-        return Map.of(personaHumana.id(), "HUMANA");
-      }
-    } catch (Exception ignored) {}
-
-    try {
-      PersonaJuridicaResponse personaJuridica = this.personaJuridicaService.findByUserId(userId);
-      if (personaJuridica != null) {
-        return Map.of(personaJuridica.id(), "JURIDICA");
-      }
-    } catch (Exception ignored) {}
-
-    throw new IllegalStateException("El usuario " + userId + " no tiene un perfil de donante asociado.");
   }
 
   private String extraerMensajeError(Exception e) {
