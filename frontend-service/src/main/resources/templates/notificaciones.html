@@ -1,158 +1,14 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
-  <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
-  <title>DonaTrack - Notificaciones</title>
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
-  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-  <style>
-    .skip-link {
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: 1000;
-      padding: 0.75rem 1rem;
-      color: #111;
-      background: #fff;
-      transform: translateY(-150%);
-    }
-
-    .skip-link:focus {
-      transform: translateY(0);
-    }
-
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    .dashboard-error {
-      border: 1px solid var(--color-danger);
-      color: var(--color-danger);
-      background: rgba(255, 44, 106, 0.1);
-    }
-
-    .notifications-section {
-      margin-bottom: var(--space-6);
-    }
-
-    .notification-panel-header {
-      padding: var(--space-4);
-      border-bottom: 1px solid var(--bg-surface);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: var(--space-3);
-    }
-
-    .notification-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
-      padding: var(--space-4);
-      border-bottom: 1px solid var(--bg-surface);
-      transition: background-color 0.2s ease, opacity 0.2s ease;
-    }
-
-    .notification-row:last-child {
-      border-bottom: none;
-    }
-
-    /* No leídas: más llamativas */
-    .notification-row.unread {
-      background: rgba(82, 155, 218, 0.08);
-      border-left: 4px solid var(--brand-blue);
-    }
-
-    .notification-row.unread .notification-details p {
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-
-    /* Leídas: menos llamativas */
-    .notification-row.read {
-      background: transparent;
-      border-left: 4px solid transparent;
-      opacity: 0.75;
-    }
-
-    .notification-row.read:hover {
-      opacity: 1;
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .notification-row.read .notification-details p {
-      color: var(--text-secondary);
-      font-weight: 400;
-    }
-
-    .notification-content {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-3);
-      flex: 1;
-    }
-
-    .notification-details {
-      flex: 1;
-    }
-
-    .notification-details p {
-      font-size: 0.95rem;
-      line-height: 1.4;
-      margin: 0;
-    }
-
-    .notification-details .notification-time {
-      display: block;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      margin-top: 4px;
-    }
-
-    .notification-actions {
-      flex-shrink: 0;
-    }
-
-    a:focus-visible,
-    button:focus-visible,
-    [tabindex]:focus-visible {
-      outline: 3px solid #ffbf47;
-      outline-offset: 3px;
-    }
-  </style>
-  <script th:if="${_csrf != null}">
-    document.addEventListener('htmx:configRequest', function(evt) {
-      const token = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
-      const header = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
-      if (token && header) {
-        evt.detail.headers[header] = token;
-      }
-    });
-  </script>
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Mis Notificaciones', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/donantes/dashboard.css}">
 </head>
 
-<body class="theme-dark">
+<body >
 <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
 <!-- Barra de Navegación Dinámica según el rol de la sesión -->
-<header th:replace="~{layout/fragments/header :: navbar}"></header>
+<header th:replace="~{layout/fragments/header :: navbar('notificaciones')}"></header>
 
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
@@ -286,7 +142,7 @@
       </ul>
 
       <!-- Paginador Genérico HTMX -->
-      <div th:replace="~{components/paginador :: paginador(
+      <div th:replace="~{components/pagination :: paginador(
           currentPage=${currentPage},
           totalPages=${totalPages},
           pageSize=${size},
@@ -300,5 +156,7 @@
 </main>
 
 <div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
+  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
+  <script type="module" th:src="@{/js/pages/shared/notificaciones.js}"></script>
 </body>
 </html>

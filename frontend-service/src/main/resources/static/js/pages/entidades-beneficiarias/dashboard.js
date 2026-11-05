@@ -1,0 +1,155 @@
+// Script intacto, maneja la carga de la foto y el confirm de entrega.
+  /*const categoriaSelect = document.getElementById('filter-categoria');
+  const subcategoriaSelect = document.getElementById('filter-subcategoria');
+  const subcategoriasFeedback = document.getElementById('subcategorias-feedback');
+  let solicitudSubcategorias = 0;
+
+  categoriaSelect?.addEventListener('change', async () => {
+    const categoriaId = categoriaSelect.value;
+    const solicitudActual = ++solicitudSubcategorias;
+    subcategoriaSelect.replaceChildren(new Option(categoriaId ? 'Cargando subcategorías…' : 'Todas', ''));
+    subcategoriaSelect.disabled = true;
+    subcategoriasFeedback.textContent = categoriaId ? 'Cargando subcategorías.' : '';
+    if (!categoriaId) return;
+
+    try {
+      const respuesta = await fetch(`/entidades-beneficiarias/subcategorias?categoriaId=${encodeURIComponent(categoriaId)}`, { headers: { 'Accept': 'application/json' } });
+      if (!respuesta.ok) throw new Error('No se pudieron cargar las subcategorías.');
+      const subcategorias = await respuesta.json();
+      if (solicitudActual !== solicitudSubcategorias) return;
+
+      subcategoriaSelect.replaceChildren(new Option('Todas', ''));
+      subcategorias.forEach(subcategoria => { subcategoriaSelect.add(new Option(subcategoria.nombre, subcategoria.id)); });
+      subcategoriaSelect.disabled = false;
+      subcategoriasFeedback.textContent = `${subcategorias.length} subcategorías disponibles.`;
+    } catch (error) {
+      if (solicitudActual !== solicitudSubcategorias) return;
+      subcategoriaSelect.replaceChildren(new Option('No se pudieron cargar', ''));
+      subcategoriasFeedback.textContent = error.message;
+    }
+  });*/
+
+  let modalOpener = null;
+  function modalActivo() { return document.querySelector('.modal:target'); }
+  function enfocarModal() { const modal = modalActivo(); if (modal) modal.querySelector('.modal-close')?.focus(); }
+
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-photo-trigger]');
+    if (!trigger) return;
+    modalOpener = trigger;
+    document.getElementById('detalle-donacion-foto').textContent = `Donación #${trigger.dataset.donationId}. Seleccione una imagen JPG o PNG de hasta 5 MB.`;
+    document.getElementById('archivo-foto-donacion').value = '';
+    document.getElementById('nombre-archivo-foto').textContent = 'JPG o PNG, máximo 5 MB';
+    document.getElementById('form-cargar-foto').dataset.donationId = trigger.dataset.donationId;
+    document.getElementById('foto-feedback').textContent = '';
+    document.getElementById('foto-feedback').hidden = true;
+    window.setTimeout(enfocarModal, 0);
+  });
+
+  document.getElementById('archivo-foto-donacion').addEventListener('change', event => {
+    const archivo = event.currentTarget.files[0];
+    if (archivo) document.getElementById('nombre-archivo-foto').textContent = archivo.name;
+  });
+
+  document.addEventListener('keydown', event => {
+    const modal = modalActivo();
+    if (!modal) return;
+    if (event.key === 'Escape') {
+      event.preventDefault(); window.location.hash = 'contenido-principal';
+      window.setTimeout(() => modalOpener?.focus(), 0); return;
+    }
+    if (event.key === 'Tab') {
+      const elementos = Array.from(modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'));
+      const primero = elementos[0];
+      const ultimo = elementos[elementos.length - 1];
+      if (event.shiftKey && document.activeElement === primero) {
+        event.preventDefault(); ultimo.focus();
+      } else if (!event.shiftKey && document.activeElement === ultimo) {
+        event.preventDefault(); primero.focus();
+      }
+    }
+  });
+
+  document.querySelectorAll('.modal-close').forEach(cierre => {
+    cierre.addEventListener('click', () => window.setTimeout(() => modalOpener?.focus(), 0));
+  });
+
+  window.addEventListener('hashchange', () => {
+    if (modalActivo()) window.setTimeout(enfocarModal, 0); else window.setTimeout(() => modalOpener?.focus(), 0);
+  });
+
+  document.getElementById('form-cargar-foto').addEventListener('submit', event => {
+    event.preventDefault();
+    const feedback = document.getElementById('foto-feedback');
+    const archivo = document.getElementById('archivo-foto-donacion').files[0];
+    const tipoValido = archivo && (['image/jpeg', 'image/png'].includes(archivo.type) || (archivo.type === '' && /.(jpe?g|png)$/i.test(archivo.name)));
+
+    if (!archivo || !tipoValido || archivo.size > 5 * 1024 * 1024) {
+      feedback.hidden = false;
+      feedback.setAttribute('role', 'alert');
+      feedback.textContent = 'Seleccione una imagen JPG o PNG de hasta 5 MB.';
+      document.getElementById('archivo-foto-donacion').focus();
+      return;
+    }
+    feedback.hidden = false;
+    feedback.setAttribute('role', 'status');
+    feedback.textContent = 'Acción simulada: la foto todavía no se envió ni se guardó.';
+  });
+
+  document.querySelectorAll('[data-delivery-form]').forEach(form => {
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const boton = form.querySelector('button[type="submit"]');
+      const filaEntrega = form.closest('tr');
+      const accionEntrega = filaEntrega.querySelector('[data-delivery-action]');
+      const textoOriginal = boton.textContent.trim();
+      accionEntrega.querySelector('[data-delivery-error]')?.remove();
+      boton.disabled = true;
+      boton.classList.add('btn-confirmando');
+      boton.textContent = 'Confirmando…';
+
+      try {
+        const respuesta = await fetch(form.action, { method: form.method.toUpperCase(), headers: { 'Accept': 'application/json' } });
+        const resultado = await respuesta.json().catch(() => ({}));
+        if (!respuesta.ok) throw new Error(resultado.mensaje || 'No se pudo confirmar la recepción.');
+
+        const estadoEntrega = filaEntrega.querySelector('[data-delivery-state]');
+        if (estadoEntrega) {
+          const badge = document.createElement('span');
+          badge.className = 'badge badge-success';
+          badge.textContent = 'Entregada';
+          estadoEntrega.replaceChildren(badge);
+          estadoEntrega.dataset.state = 'ENTREGADA';
+        }
+        if (accionEntrega) {
+          const confirmada = document.createElement('span');
+          confirmada.className = 'sin-ruta';
+          confirmada.textContent = 'Recepción confirmada';
+          confirmada.setAttribute('role', 'status');
+          accionEntrega.replaceChildren(confirmada);
+        }
+
+        (resultado.donacionIds || []).forEach(id => {
+          const filaDonacion = document.querySelector(`tr[data-donation-id="${id}"]`);
+          if (!filaDonacion) return;
+          const estadoDonacion = filaDonacion.querySelector('[data-donation-state]');
+          if (estadoDonacion) {
+            const badge = document.createElement('span');
+            badge.className = 'badge badge-success';
+            badge.textContent = 'Entregada';
+            estadoDonacion.replaceChildren(badge);
+          }
+        });
+      } catch (error) {
+        boton.disabled = false;
+        boton.classList.remove('btn-confirmando');
+        boton.textContent = textoOriginal;
+        const errorEntrega = document.createElement('span');
+        errorEntrega.className = 'sin-ruta dashboard-error';
+        errorEntrega.setAttribute('role', 'alert');
+        errorEntrega.dataset.deliveryError = '';
+        errorEntrega.textContent = error.message;
+        accionEntrega.append(errorEntrega);
+      }
+    });
+  });

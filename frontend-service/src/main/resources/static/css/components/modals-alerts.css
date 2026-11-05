@@ -1,0 +1,318 @@
+@layer components {
+/* =============================================================================
+   MODALES (Botón cerrar >= 48px)
+   ============================================================================= */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgba(11, 15, 25, 0.72);
+}
+
+.modal:target,
+.modal.is-active {
+  display: flex;
+}
+
+.modal.is-closed {
+  display: none !important;
+}
+
+.modal-card {
+  position: relative;
+  width: min(520px, calc(100vw - 32px));
+  max-height: 90vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 1.5rem;
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid var(--bg-elevated);
+}
+
+.modal-header h2,
+.modal-header h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modal-close,
+.modal-header .modal-close {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--bg-base);
+  border: 1px solid var(--border-control);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.modal-close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 2;
+}
+
+.modal-header .modal-close {
+  position: static;
+}
+
+.modal-close:hover,
+.modal-header .modal-close:hover {
+  color: var(--text-primary);
+  border-color: var(--brand-blue);
+  background: rgba(82, 155, 218, 0.1);
+}
+
+.modal-detail-card {
+  background: var(--bg-base);
+  border: 1px solid var(--bg-elevated);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.modal-detail-card-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.modal-icon-box {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--space-3);
+  color: var(--bg-base);
+}
+
+.modal-icon-box--blue {
+  background: var(--brand-blue);
+}
+
+.modal-icon-box--green {
+  background: var(--brand-green);
+}
+
+.modal-title-center,
+.modal-subtitle-center {
+  text-align: center;
+}
+
+.modal-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-top: var(--space-1);
+}
+
+.modal-media {
+  height: 180px;
+  border-bottom: none;
+}
+
+.modal-body {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.modal-body h2 {
+  font-size: 1.5rem;
+}
+
+.modal-body p,
+.modal-meta {
+  color: var(--text-secondary);
+}
+
+.modal-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.modal-meta span {
+  display: block;
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.modal-hint {
+  text-align: center;
+  margin-top: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+
+/* =========================================================
+   Alertas y Cards Reutilizables
+   ========================================================= */
+.alert-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.alert-feedback--success {
+  background: rgba(95, 182, 92, 0.1);
+  border-color: var(--brand-green);
+}
+.alert-feedback--success .alert-icon {
+  color: var(--brand-green);
+}
+
+.alert-feedback--warning {
+  background: rgba(248, 181, 37, 0.1);
+  border-color: var(--brand-yellow);
+}
+.alert-feedback--warning .alert-icon {
+  color: var(--brand-yellow);
+}
+
+.alert-feedback--danger,
+.alert-feedback--error {
+  background: rgba(255, 44, 106, 0.1);
+  border-color: var(--brand-pink);
+}
+.alert-feedback--danger .alert-icon,
+.alert-feedback--error .alert-icon {
+  color: var(--brand-pink);
+}
+
+.alert-feedback--info {
+  background: rgba(82, 155, 218, 0.1);
+  border-color: var(--brand-blue);
+}
+.alert-feedback--info .alert-icon {
+  color: var(--brand-blue);
+}
+
+.alert-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.alert-content {
+  flex: 1;
+}
+
+.alert-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 2px;
+}
+
+.alert-message {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.alert-dismiss-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  min-width: 48px;
+  min-height: 48px;
+  margin-left: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s ease, background 0.15s ease;
+  flex-shrink: 0;
+}
+
+.alert-dismiss-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Toast Container Flotante para notificaciones Flash */
+.toast-container {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 1000;
+  max-width: 440px;
+  width: calc(100vw - 48px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .toast-container {
+    top: 16px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+  }
+}
+
+.toast-container .alert-feedback {
+  pointer-events: auto;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  margin-bottom: 0;
+  animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+}

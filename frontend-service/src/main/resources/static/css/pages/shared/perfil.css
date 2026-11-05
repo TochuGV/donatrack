@@ -1,0 +1,225 @@
+@layer pages {
+/*==================================
+   DONANTE - PERFIL
+===================================*/
+
+/* Resumen superior del perfil */
+.profile-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+  padding: var(--space-5);
+  margin-bottom: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .profile-summary {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+  }
+}
+
+.profile-summary-info {
+  flex: 1;
+}
+
+.profile-summary-info h2 {
+  font-size: 1.5rem;
+}
+
+.profile-summary-sub {
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.profile-summary-stats {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-5);
+}
+
+.profile-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+}
+
+.profile-stat--category {
+  justify-content: center;
+  border-color: rgba(82, 155, 218, 0.2);
+  background: rgba(82, 155, 218, 0.06);
+}
+
+.profile-stat-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.profile-stat-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+
+/* Grilla de datos informativos (solo lectura) */
+.profile-info-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .profile-info-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.profile-info-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--space-1);
+}
+
+.profile-info-grid p {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.profile-contact-details li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.profile-contact-details li > strong {
+  color: var(--brand-blue);
+  font-size: 0.8rem;
+}
+
+/* Footer de la card con acciones */
+.form-card-footer {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--bg-elevated);
+}
+
+@media (min-width: 600px) {
+  .form-card-footer {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+
+/* Extraído de <style> inline en donantes/perfil.html y entidades-beneficiarias/perfil.html */
+.perfil-error {
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+  background: rgba(255, 44, 106, 0.1);
+}
+
+.perfil-form > fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.perfil-form > fieldset.profile-fieldset--separated {
+  margin-top: var(--space-4);
+}
+
+.perfil-form legend {
+  margin-bottom: var(--space-5);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.perfil-form .direccion-row {
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.perfil-form .direccion-row .form-group {
+  margin-bottom: 0;
+}
+
+.perfil-form .contacto-row,
+.perfil-form .rep-block {
+  margin-bottom: var(--space-4);
+}
+
+.perfil-form [data-remove-contact],
+.perfil-form [data-remove-representante] {
+  min-height: 34px;
+  padding: 0 var(--space-2);
+  font-size: 0.8rem;
+}
+
+.perfil-form .preferido-control {
+  gap: 0.35rem;
+  font-size: 0.82rem;
+}
+
+.perfil-form .preferido-control input {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.profile-contact-details details {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+}
+
+.profile-contact-details summary {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.profile-contact-details ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.profile-stat-value--text {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.profile-avatar {
+  color: var(--color-on-primary) !important;
+}
+}

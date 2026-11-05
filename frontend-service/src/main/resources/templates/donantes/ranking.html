@@ -1,49 +1,14 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack - Rankings y Reportes</title>
-
-  <!-- Estilos mapeados con rutas de Spring Boot -->
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
-  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-  <link rel="stylesheet" th:href="@{/css/ranking.css}">
-
-  <style>
-    /* Accesibilidad: Skip link */
-    .skip-link {
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: 1000;
-      padding: 0.75rem 1rem;
-      color: #111;
-      background: #fff;
-      transform: translateY(-150%);
-    }
-
-    .skip-link:focus {
-      transform: translateY(0);
-    }
-
-    /* Estilo para iluminar la pestaña activa */
-    .nav-links a[href="/views/admin/rankings-reportes.html"],
-    .nav-links a[href="/donante/ranking"] {
-      color: var(--text-primary);
-      border-bottom: 2px solid var(--text-primary);
-    }
-  </style>
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Ranking Global de Donantes', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/shared/ranking.css}">
 </head>
-<body class="theme-dark">
+<body >
 
 <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
 <!-- Fragmento del Navbar -->
-<div th:replace="~{layout/fragments/nav-donante :: header}"></div>
+<div th:replace="~{layout/fragments/nav-donante :: nav-content('ranking')}"></div>
 
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">

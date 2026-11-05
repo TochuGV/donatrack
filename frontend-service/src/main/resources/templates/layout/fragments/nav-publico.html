@@ -35,6 +35,8 @@
 
     <!-- Iniciar sesión + Hamburguesa en mobile -->
     <div class="nav-header-controls">
+      <!-- Selector accesible de tema visual (claro / oscuro) -->
+      <button th:replace="~{layout/fragments/header :: themeToggle}"></button>
       <div class="nav-actions">
         <a th:href="@{/login}"
            class="btn btn-primary nav-btn nav-btn--login"
@@ -56,7 +58,7 @@
       </button>
     </div>
   </nav>
-  <script th:src="@{/js/nav-publico.js}" defer></script>
+  <script type="module" th:src="@{/js/core/navigation.js}"></script>
 </header>
 </body>
 </html>

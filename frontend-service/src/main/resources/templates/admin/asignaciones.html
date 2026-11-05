@@ -1,30 +1,13 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="_csrf" th:content="${_csrf.token}">
-  <meta name="_csrf_header" th:content="${_csrf.headerName}">
-  <title>DonaTrack - Asignaciones</title>
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
-  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-  <link rel="stylesheet" th:href="@{/css/asignaciones.css}">
-  <style>
-    /* Ilumina la pestaña activa en el menú de navegación */
-    .nav-links a[href*="asignaciones"] {
-      color: var(--text-primary);
-      border-bottom: 2px solid var(--text-primary);
-    }
-  </style>
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Asignación de Donaciones', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/admin/asignaciones.css}">
 </head>
 
-<body class="theme-dark">
+<body >
 
   <!-- Header / Navbar institucional con Thymeleaf -->
-  <header th:replace="~{layout/fragments/header :: navbar}"></header>
+  <header th:replace="~{layout/fragments/header :: navbar('asignaciones')}"></header>
 
   <main>
     <div class="grid-container">
@@ -56,29 +39,7 @@
              ========================================== -->
         <section class="view-section" id="vista-listado">
 
-          <!-- Métricas del Depósito -->
-          <div class="kpi-strip" role="region" aria-label="Resumen de donaciones en depósito">
-            <div class="kpi-item metric-card-clickable is-active" data-filtro="todos" role="button" tabindex="0" aria-pressed="true" aria-label="Ver todas las donaciones en depósito">
-              <span class="kpi-label">En Depósito (Todas)</span>
-              <span class="kpi-value"
-                    th:text="${donacionesPendientes != null ? donacionesPendientes.size() : 0}">0</span>
-              <span class="kpi-desc">Donaciones registradas pendientes de destino</span>
-            </div>
-            <div class="kpi-item metric-card-clickable" data-filtro="con-algoritmo" role="button" tabindex="0" aria-pressed="false" aria-label="Ver donaciones con recomendaciones del algoritmo">
-              <span class="kpi-label">Con Recomendaciones</span>
-              <span class="kpi-value" style="color: var(--color-success);"
-                    th:text="${candidatosIds != null ? candidatosIds.size() : 0}">0</span>
-              <span class="kpi-desc">Listas para asignación sugerida</span>
-            </div>
-            <div class="kpi-item metric-card-clickable" data-filtro="sin-algoritmo" role="button" tabindex="0" aria-pressed="false" aria-label="Ver donaciones pendientes de asignación manual">
-              <span class="kpi-label">Para Asignación Manual</span>
-              <span class="kpi-value" style="color: var(--color-warning);"
-                    th:text="${donacionesPendientes != null and candidatosIds != null ? (donacionesPendientes.size() - candidatosIds.size() > 0 ? donacionesPendientes.size() - candidatosIds.size() : 0) : 0}">0</span>
-              <span class="kpi-desc">Sin sugerencias automáticas</span>
-            </div>
-          </div>
-
-          <!-- Barra de Herramientas -->
+          <!-- Barra de Herramientas y Filtros Segmentados -->
           <div class="asignaciones-toolbar filter-toolbar">
             <!-- Pestañas Segmentadas (WCAG 2.1 AA Tablist) -->
             <div class="filter-tabs" role="tablist" aria-label="Filtrar donaciones por estado">
@@ -195,23 +156,7 @@
           </div>
 
             <!-- Controles de Paginación Estándar Accesibles -->
-            <nav class="pagination" aria-label="Paginación de donaciones">
-              <div class="pagination-info-group">
-                <label for="tamano-pagina" class="pagination-size-label">Filas por página:</label>
-                <select id="tamano-pagina" class="pagination-size-select" aria-label="Cantidad de filas por página">
-                  <option value="5">5</option>
-                  <option value="10" selected>10</option>
-                  <option value="25">25</option>
-                  <option value="50">50</option>
-                </select>
-                <span id="contador-donaciones-tabla" class="pagination-counter" aria-live="polite">Mostrando 0 donaciones</span>
-              </div>
-              <div class="pagination-controls">
-                <button type="button" class="btn btn-outline btn-pag-nav" id="btn-pag-anterior" aria-label="Página anterior" disabled>‹ Anterior</button>
-                <div id="contenedor-paginas" class="pagination-pages-list"></div>
-                <button type="button" class="btn btn-outline btn-pag-nav" id="btn-pag-siguiente" aria-label="Página siguiente" disabled>Siguiente ›</button>
-              </div>
-            </nav>
+            <div th:replace="~{components/pagination :: clientPagination('donaciones', 'Mostrando 0 donaciones')}"></div>
           </div>
         </section>
 
@@ -398,7 +343,6 @@
     </div>
   </div>
 
-  <script th:src="@{/js/ui-core.js}" defer></script>
-  <script th:src="@{/js/asignaciones.js}" defer></script>
+    <script type="module" th:src="@{/js/pages/admin/asignaciones.js}"></script>
 </body>
 </html>

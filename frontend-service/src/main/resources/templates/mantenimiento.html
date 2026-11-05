@@ -1,20 +1,9 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema en Mantenimiento - DonaTrack</title>
-
-    <!-- Estilos mapeados con rutas de Spring Boot -->
-    <link rel="stylesheet" th:href="@{/css/reset.css}">
-    <link rel="stylesheet" th:href="@{/css/global.css}">
-    <link rel="stylesheet" th:href="@{/css/layout.css}">
-    <link rel="stylesheet" th:href="@{/css/components.css}">
-    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-    <!-- Nueva hoja de estilos -->
-    <link rel="stylesheet" th:href="@{/css/mantenimiento.css}">
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Sitio en Mantenimiento', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/mantenimiento.css}">
 </head>
-<body class="theme-dark">
+<body >
 
 <!-- Header minimalista sin navegación para evitar acciones rotas durante el mantenimiento -->
 <header class="site-header">

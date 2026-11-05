@@ -1,0 +1,452 @@
+@layer pages {
+html, body {
+  min-height: 100dvh;
+}
+
+
+.login-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background-color: var(--bg-base);
+}
+
+
+/* --------------------------------------------------------------------------
+  Cuerpo
+  -------------------------------------------------------------------------- */
+.login-body {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+
+@media (min-width: 960px) {
+  .login-body {
+    grid-template-columns: 1.15fr 1fr;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+  Hero / Panel visual (Fotografía documental limpia a sangre)
+  -------------------------------------------------------------------------- */
+.login-visual {
+  display: none;
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  background-image:
+          linear-gradient(to right, rgba(11, 15, 25, 0.15) 0%, rgba(11, 15, 25, 0.45) 100%),
+          url('/images/cards/comedor-1280.webp'),
+          url('/images/cards/comedor.jpeg');
+  padding: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .login-visual {
+  background-image:
+          linear-gradient(to right, rgba(248, 250, 252, 0.05) 0%, rgba(248, 250, 252, 0.35) 100%),
+          url('/images/cards/comedor-1280.webp'),
+          url('/images/cards/comedor.jpeg');
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+@media (min-width: 960px) {
+  .login-visual {
+    display: flex;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+  Columna Formulario (Fondo 100% plano, CERO degradé radial)
+  -------------------------------------------------------------------------- */
+.login-form-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6) var(--space-4);
+  background-color: var(--bg-base);
+}
+
+
+/* Formulario abierto (SIN CARD: sin fondo elevado, sin bordes de caja, sin sombras) */
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  margin: auto 0;
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+@media (min-width: 600px) {
+  .login-card {
+    padding: 0;
+  }
+}
+
+.login-card h1 {
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+
+
+.login-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin-bottom: var(--space-5);
+  line-height: 1.5;
+}
+
+
+/* --------------------------------------------------------------------------
+  Mensajes y Alertas
+  -------------------------------------------------------------------------- */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  line-height: 1.4;
+  margin-bottom: var(--space-4);
+}
+
+
+.alert-danger {
+  background-color: light-dark(#fee2e2, rgba(220, 38, 38, 0.16));
+  border: 1px solid light-dark(#fca5a5, rgba(220, 38, 38, 0.4));
+  color: light-dark(#991b1b, #fca5a5);
+}
+
+
+.alert-success {
+  background-color: light-dark(#dcfce7, rgba(34, 197, 94, 0.16));
+  border: 1px solid light-dark(#86efac, rgba(34, 197, 94, 0.4));
+  color: light-dark(#166534, #86efac);
+}
+
+
+.alert svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+
+/* --------------------------------------------------------------------------
+  Campos de formulario y controles
+  -------------------------------------------------------------------------- */
+.form-group {
+  margin-bottom: var(--space-4);
+}
+
+
+.form-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+
+.form-group label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--space-2);
+}
+
+
+.form-label-row label {
+  margin-bottom: 0;
+}
+
+
+.link-forgot {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--brand-blue);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+
+.link-forgot:hover,
+.link-forgot:focus-visible {
+  color: #79bbf7;
+  text-decoration: underline;
+}
+
+
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+
+.input-wrapper:focus-within {
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 1px var(--brand-blue);
+}
+
+
+.input-wrapper.has-error {
+  border-color: var(--brand-pink) !important;
+  box-shadow: 0 0 0 1px var(--brand-pink) !important;
+}
+
+
+.input-icon {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+
+.input-wrapper input {
+  flex: 1;
+  min-height: 46px;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+}
+
+
+.field-error-msg {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--brand-pink);
+  margin-top: 6px;
+}
+
+
+/* --------------------------------------------------------------------------
+  Botón Toggle (Mostrar y ocultar contraseña)
+  -------------------------------------------------------------------------- */
+.btn-toggle-password {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: var(--space-1);
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+
+.btn-toggle-password:hover {
+  color: var(--text-primary);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+
+.btn-toggle-password:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 1px;
+}
+
+
+/* --------------------------------------------------------------------------
+  Checkbox 'Recordarme'
+  -------------------------------------------------------------------------- */
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+
+.checkbox-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  accent-color: var(--brand-pink);
+  border: 1px solid var(--bg-elevated);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+
+/* --------------------------------------------------------------------------
+  Botón login + carga
+  -------------------------------------------------------------------------- */
+.btn-block {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+
+.btn-login {
+  background-color: var(--color-cta);
+  color: var(--color-on-cta);
+  font-weight: 700;
+  border: none;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-login:hover:not(:disabled) {
+  background-color: var(--color-cta-hover);
+  box-shadow: none;
+  transform: translateY(-2px);
+}
+
+.btn-login:active:not(:disabled) {
+  background-color: var(--color-cta-active);
+  transform: translateY(0);
+}
+
+.btn-login:focus-visible {
+  outline: 3px solid var(--color-cta-focus-ring);
+  outline-offset: 2px;
+}
+
+.btn-login:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+
+.btn-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 0.8s linear infinite;
+}
+
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+
+/* --------------------------------------------------------------------------
+  Footer del Card de Login
+  -------------------------------------------------------------------------- */
+.login-card-footer {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+
+.login-card-footer .link-action {
+  color: var(--brand-blue);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+
+.login-card-footer .link-action:hover {
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+  Utilidades
+  -------------------------------------------------------------------------- */
+.is-hidden {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+  Botón Activar Cuenta (Donantes Importados)
+  -------------------------------------------------------------------------- */
+.btn-activar-cuenta {
+  background-color: var(--bg-elevated, #1f2937);
+  color: var(--text-secondary, #9ca3af);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  margin-top: var(--space-3);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-activar-cuenta:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary, #ffffff);
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+/* Soporte estándar :autofill y prefijo :-webkit-autofill sin alterar el fondo del wrapper */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-surface) inset !important;
+  box-shadow: 0 0 0 1000px var(--bg-surface) inset !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  caret-color: var(--text-primary) !important;
+  transition: background-color 9999999s ease-in-out 0s !important;
+}
+
+input:autofill,
+input:autofill:hover,
+input:autofill:focus,
+input:autofill:active {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  box-shadow: 0 0 0 1000px var(--bg-surface) inset !important;
+  color: var(--text-primary) !important;
+  caret-color: var(--text-primary) !important;
+  transition: background-color 9999999s ease-in-out 0s !important;
+}
+
+.input-wrapper input::placeholder {
+  color: var(--text-muted);
+}
+}

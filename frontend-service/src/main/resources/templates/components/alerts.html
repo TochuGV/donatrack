@@ -90,12 +90,23 @@
        ========================================================= -->
   <div th:fragment="batchStatusBanner(disponible, titulo, descripcion)"
        class="batch-status-banner"
-       th:classappend="${disponible} ? '' : 'is-pending'"
+       th:classappend="${disponible} ? 'is-available' : 'is-pending'"
        role="status"
        aria-live="polite">
     <div class="batch-status-info">
-      <span class="batch-indicator-dot" aria-hidden="true"></span>
-      <div>
+      <div class="batch-status-icon" aria-hidden="true">
+        <!-- Ícono cuando está disponible (check-circle sobrio) -->
+        <svg th:if="${disponible}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <!-- Ícono cuando está pendiente (clock sobrio) -->
+        <svg th:unless="${disponible}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </div>
+      <div class="batch-status-text">
         <div class="batch-status-title" th:text="${titulo}">Estado del proceso</div>
         <div class="batch-status-desc" th:text="${descripcion}">Detalle informativo del lote diario.</div>
       </div>

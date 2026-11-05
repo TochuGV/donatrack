@@ -1,0 +1,125 @@
+@layer tokens {
+  :root,
+  [data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root {
+    /* =========================================================================
+       NIVEL 1: TOKENS PRIMITIVOS (Paleta Base & Marca Pura Intacta)
+       ========================================================================= */
+    --brand-pink: #ff2c6a;
+    --brand-blue: #529bda;
+    --brand-yellow: #f8b525;
+    --brand-green: #5fb65c;
+
+    --pink-500: #ff2c6a;
+    --pink-700: #be124a;
+    --yellow-400: #f8b525;
+    --yellow-800: #8a5a00;
+    --green-400: #5fb65c;
+    --green-800: #1b6518;
+    --blue-400: #529bda;
+    --blue-700: #155ca0;
+
+    --slate-50: #F8FAFC;
+    --slate-100: #F1F5F9;
+    --slate-200: #E2E8F0;
+    --slate-500: #64748B;
+    --slate-600: #475569;
+    --slate-700: #374151;
+    --slate-800: #1F2937;
+    --slate-900: #151C2C;
+    --slate-950: #0B0F19;
+    --gray-50: #F9FAFB;
+    --gray-400: #9CA3AF;
+    --gray-500: #768396;
+    --white: #FFFFFF;
+
+    /* =========================================================================
+       NIVEL 2: TOKENS SEMÁNTICOS (light-dark() con Modo Oscuro idéntico al baseline)
+       ========================================================================= */
+    --bg-base: light-dark(var(--slate-50), var(--slate-950));
+    --bg-surface: light-dark(var(--white), var(--slate-900));
+    --bg-elevated: light-dark(var(--slate-200), var(--slate-800));
+    --border-control: light-dark(var(--slate-500), var(--gray-500));
+
+    --text-primary: light-dark(var(--slate-950), var(--gray-50));
+    --text-secondary: light-dark(var(--slate-700), var(--gray-400));
+    --text-muted: light-dark(var(--slate-600), var(--gray-400));
+
+    --color-primary: light-dark(var(--blue-700), var(--blue-400));
+    --color-on-primary: light-dark(var(--white), var(--slate-950));
+    --color-success: light-dark(var(--green-800), var(--green-400));
+    --color-on-success: light-dark(var(--white), var(--slate-950));
+    --color-warning: light-dark(var(--yellow-800), var(--yellow-400));
+    --color-on-warning: light-dark(var(--white), var(--slate-950));
+
+    /* CTA Primario: #db1654 sobre blanco en Claro (4.94:1), #ff2c6a sobre #0B0F19 en Oscuro (5.31:1) */
+    --color-cta: light-dark(#db1654, #ff2c6a);
+    --color-on-cta: light-dark(#FFFFFF, #0B0F19);
+    --color-cta-hover: light-dark(#c21147, #ff4d82);
+    --color-cta-active: light-dark(#a80b3c, #ff3377);
+    --color-cta-focus-ring: light-dark(rgba(219, 22, 84, 0.45), rgba(255, 44, 106, 0.45));
+
+    /* Entidad Beneficiaria (Verde vivo de la marca): #5fb65c con texto oscuro #0F172A en Claro (6.55:1 AA), #0B0F19 en Oscuro (7.24:1 AAA) */
+    --color-entity: var(--brand-green);
+    --color-on-entity: light-dark(#0F172A, #0B0F19);
+    --color-entity-focus-ring: light-dark(rgba(95, 182, 92, 0.45), rgba(95, 182, 92, 0.45));
+
+    /* Alertas y Acciones Destructivas: Distintas del CTA (Rojo Carmesí / Rubí puro) */
+    --color-danger: light-dark(#991b1b, #dc2626);
+    --color-on-danger: #FFFFFF;
+    --color-info: light-dark(var(--blue-700), #60A5FA);
+
+    /* Tipografía */
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+    /* Espaciado (Escala de 8px) */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 1rem;
+    --space-4: 1.5rem;
+    --space-5: 2rem;
+    --space-6: 3rem;
+    --space-8: 4rem;
+
+    /* Bordes y Sombras */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --shadow-glow: none;
+
+    /* Alturas de controles y área táctil mínima WCAG / TP */
+    --control-h: 42px;
+    --hit-min: 48px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .btn,
+    .card,
+    .modal-card,
+    .badge,
+    .form-input,
+    .form-select {
+      forced-color-adjust: auto;
+      border: 1px solid ButtonText;
+    }
+  }
+}

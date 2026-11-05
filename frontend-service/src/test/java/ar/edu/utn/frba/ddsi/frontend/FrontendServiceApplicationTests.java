@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontend;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -38,7 +39,9 @@ public class FrontendServiceApplicationTests {
 
   @BeforeEach
   void setup() {
-    this.mockMvc = MockMvcBuilders.webAppContextSetup(this.context).build();
+    this.mockMvc = MockMvcBuilders.webAppContextSetup(this.context)
+        .addFilters(this.context.getBean("springSecurityFilterChain", jakarta.servlet.Filter.class))
+        .build();
   }
 
   @Test
@@ -51,6 +54,31 @@ public class FrontendServiceApplicationTests {
     assertTrue(html.contains("<a href=\"/\"\r\n             aria-current=\"page\" class=\"active\">") ||
                html.contains("<a href=\"/\"\n             aria-current=\"page\" class=\"active\">"),
         "El enlace Inicio debe tener aria-current=\"page\" y clase active en la landing");
+  }
+
+  @Test
+  void testLandingFooterUnicoYNoMinimal() throws Exception {
+    MvcResult result = mockMvc.perform(get("/"))
+        .andExpect(status().isOk())
+        .andReturn();
+
+    String html = result.getResponse().getContentAsString();
+    assertTrue(html.contains("site-footer"), "La landing debe contener site-footer");
+    assertFalse(html.contains("site-footer--minimal"), "La landing no debe contener el footer minimalista");
+  }
+
+  @Test
+  void testLoginFooterMinimalOrden() throws Exception {
+    MvcResult result = mockMvc.perform(get("/login"))
+        .andExpect(status().isOk())
+        .andReturn();
+
+    String html = result.getResponse().getContentAsString();
+    assertTrue(html.contains("site-footer--minimal"), "Login debe contener footer minimalista");
+    int idxCopy = html.indexOf("footer-minimal-copy");
+    int idxNav = html.indexOf("footer-minimal-nav");
+    assertTrue(idxCopy != -1 && idxNav != -1 && idxCopy < idxNav,
+        "En footerMinimal el copyright debe aparecer a la izquierda (antes) del nav con enlaces de ayuda y legales");
   }
 
   @Test
@@ -117,5 +145,39 @@ public class FrontendServiceApplicationTests {
     assertEquals("2026-10-12", detalle.entregas().get(0).fecha());
     assertEquals("6 sillas", detalle.entregas().get(1).descripcion());
     assertEquals("2026-10-05", detalle.entregas().get(1).fecha());
+  }
+
+  @Test
+  void test401EndpointReturnsUnauthorizedStatus() throws Exception {
+    mockMvc.perform(get("/401"))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void testLoginVisualCardRemoved() throws Exception {
+    MvcResult result = mockMvc.perform(get("/login"))
+        .andExpect(status().isOk())
+        .andReturn();
+
+    String html = result.getResponse().getContentAsString();
+    assertFalse(html.contains("login-visual-card"), "Login no debe contener el contenedor login-visual-card");
+    assertFalse(html.contains("Trazabilidad Garantizada"), "Login no debe contener la card flotante de trazabilidad");
+  }
+
+  @Test
+  void testLandingProcessStepsOrderedList() throws Exception {
+    MvcResult result = mockMvc.perform(get("/"))
+        .andExpect(status().isOk())
+        .andReturn();
+
+    String html = result.getResponse().getContentAsString();
+    assertTrue(html.contains("<ol class=\"process-list\">"), "La landing debe usar <ol class=\"process-list\"> para accesibilidad");
+    assertTrue(html.contains("class=\"process-step__num\" aria-hidden=\"true\">01</span>"), "El número de paso debe ser un adorno con aria-hidden");
+  }
+
+  @Test
+  void testUnauthenticatedRequestRedirectsToLogin() throws Exception {
+    mockMvc.perform(get("/donantes/dashboard"))
+        .andExpect(status().is3xxRedirection());
   }
 }

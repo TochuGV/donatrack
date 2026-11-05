@@ -1,0 +1,423 @@
+@layer components {
+/* =========================================================
+   SECCIONES GENERALES
+   ========================================================= */
+
+section {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+}
+
+section[id] {
+  scroll-margin-top: var(--space-8);
+}
+
+.section-header {
+  margin-top: var(--space-5);
+  margin-bottom: var(--space-2);
+}
+
+.profile-menu {
+  position: relative;
+}
+
+.profile-menu-trigger {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.profile-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 200px;
+  background: rgba(31, 41, 55, 0.95);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.2);
+  display: none;
+  flex-direction: column;
+  padding: 8px;
+  z-index: 1000;
+}
+
+.profile-menu-panel.is-open {
+  display: flex;
+}
+
+.profile-menu-panel a,
+.profile-menu-panel button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  background: none;
+  border: none;
+  text-align: left;
+  font: inherit;
+  color: var(--text-primary);
+  text-decoration: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.profile-menu-panel a:hover,
+.profile-menu-panel button:hover {
+  background: rgba(82, 155, 218, 0.22);
+}
+
+.profile-menu-panel svg {
+  flex-shrink: 0;
+  stroke: currentColor;
+}
+
+.profile-menu-panel form {
+  margin: 0;
+}
+
+/* =========================================================
+   MAPA INTERACTIVO (Usado en /mapa-entregas y /mapa-viajes)
+   ========================================================= */
+
+.map-shell {
+  position: relative;
+  min-height: 420px;
+}
+
+.map-canvas {
+  position: relative;
+  min-height: 420px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--bg-elevated);
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(82, 155, 218, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(82, 155, 218, 0.08) 1px, transparent 1px),
+    radial-gradient(circle at 30% 40%, rgba(82, 155, 218, 0.18), transparent 45%),
+    var(--bg-surface);
+  background-size: 40px 40px, 40px 40px, auto, auto;
+}
+
+.map-marker {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  transform: translate(-50%, -100%);
+  z-index: 2;
+}
+
+.map-marker-label {
+  margin-top: var(--space-1);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border-radius: var(--radius-md);
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+
+/*==================================
+        DASHBOARD DONANTE
+===================================*/
+
+/* Estilos específicos del Dashboard Donante */
+.dashboard-header { 
+  margin-top: var(--space-5); 
+  margin-bottom: var(--space-4); 
+}
+
+.dashboard-header h1 { 
+  font-size: 2rem; 
+  font-weight: 800; 
+  margin-bottom: var(--space-1); 
+}
+
+.dashboard-header p { 
+  color: var(--text-secondary); 
+}
+
+/* Variante: título + descripción a la izquierda, acción a la derecha (reutilizable en cualquier dashboard) */
+.dashboard-header--row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .dashboard-header--row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* Filtros - Responsive */
+.filters-bar { 
+  display: flex; 
+  flex-direction: column; /* Apilado en mobile */
+  gap: var(--space-4); 
+  padding: var(--space-4); 
+  margin-bottom: var(--space-4); 
+}
+
+@media (min-width: 768px) {
+  .filters-bar {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+}
+
+.filter-group { 
+  display: flex; 
+  flex-direction: column; 
+  gap: var(--space-1); 
+  flex: 1; 
+}
+
+.filter-group label { 
+  font-size: 0.75rem; 
+  font-weight: 700; 
+  color: var(--text-secondary); 
+  text-transform: uppercase; 
+  letter-spacing: 0.05em; 
+}
+
+.filter-select { 
+  background: var(--bg-elevated); 
+  color: var(--text-primary); 
+  border: 1px solid var(--border-control); 
+  padding: 0 var(--space-3); 
+  min-height: 48px; 
+  border-radius: var(--radius-md); 
+  font-family: inherit; 
+  font-size: 0.9rem; 
+  appearance: none; 
+  outline: none; 
+  width: 100%;
+}
+
+.filter-select:focus { 
+  border-color: var(--brand-blue); 
+}
+
+/* Tabla de Donaciones - Responsive (Scroll horizontal en mobile) */
+.table-container { 
+  overflow-x: auto; 
+  padding: var(--space-4); 
+  margin-bottom: var(--space-4); 
+  -webkit-overflow-scrolling: touch;
+}
+
+.data-table { 
+  width: 100%; 
+  border-collapse: collapse; 
+  text-align: left; 
+  min-width: 800px; /* Fuerza el scroll si la pantalla es menor a 800px */
+}
+
+.data-table th { 
+  font-size: 0.75rem; 
+  font-weight: 700; 
+  color: var(--text-secondary); 
+  text-transform: uppercase; 
+  letter-spacing: 0.05em; 
+  padding: var(--space-3) var(--space-2); 
+  border-bottom: 1px solid var(--bg-elevated); 
+}
+
+.data-table td { 
+  padding: var(--space-3) var(--space-2); 
+  border-bottom: 1px solid var(--bg-elevated); 
+  vertical-align: middle; 
+  font-size: 0.9rem; 
+}
+
+.data-table tr:last-child td { 
+  border-bottom: none; 
+}
+
+.data-table tr:hover td { 
+  background-color: rgba(255,255,255,0.02); 
+}
+
+
+
+/* Badges adicionales para estados específicos de esta vista */
+.badge-warning { 
+  border: 1px solid var(--color-warning); 
+  color: var(--color-warning); 
+  background: rgba(248, 181, 37, 0.1); 
+}
+
+.badge-danger { 
+  border: 1px solid var(--color-danger); 
+  color: var(--color-danger); 
+  background: rgba(255, 44, 106, 0.1); 
+}
+
+
+
+.icon-btn { 
+  position: relative; 
+  background: transparent; 
+  border: none; 
+  color: var(--text-secondary); 
+  cursor: pointer; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+}
+
+.icon-btn:hover { 
+  color: var(--text-primary); 
+}
+
+.notification-dot { 
+  position: absolute; 
+  top: -2px; 
+  right: -2px; 
+  background: var(--color-danger); 
+  color: white; 
+  font-size: 0.6rem; 
+  font-weight: bold; 
+  width: 16px; 
+  height: 16px; 
+  border-radius: 50%; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  border: 2px solid var(--bg-base); 
+}
+
+.notification-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--bg-surface);
+}
+
+.notification-panel-header h2 {
+  font-size: 0.95rem;
+}
+
+.notification-list {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.notification-time {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  margin-top: 4px;
+}
+
+.notification-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+
+/* Navegación de subsecciones accesible (WAI-ARIA Tablist) */
+.tab-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--bg-elevated);
+  margin-bottom: var(--space-4);
+  padding-bottom: 2px;
+}
+
+.tab-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.9rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+@media (max-width: 640px) {
+  .tab-nav {
+    gap: var(--space-1);
+  }
+  .tab-nav-btn {
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.85rem;
+    gap: 6px;
+  }
+  .tab-nav-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.tab-nav-btn:hover {
+  color: var(--text-primary);
+}
+
+.tab-nav-btn.is-active,
+.tab-nav-btn[aria-selected="true"] {
+  color: var(--brand-blue);
+  border-bottom-color: var(--brand-blue);
+}
+
+.tab-nav-btn:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.is-active,
+.tab-panel:not([hidden]) {
+  display: block;
+}
+
+/* Compatibilidad residual con radio inputs */
+.tab-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+}

@@ -1,30 +1,33 @@
 <!DOCTYPE html>
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack</title>
-  <meta name="description" content="Acercá tu donación a la sede de Medrano de UTN Buenos Aires y mirá a qué comedores, escuelas y hogares llega.">
-  <meta name="theme-color" content="#0B0F19">
-
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="es_AR">
-  <meta property="og:site_name" content="DonaTrack - UTN Solidaria">
-  <meta property="og:title" content="Mirá a dónde llegó tu donación - DonaTrack">
-  <meta property="og:description" content="Acercá alimentos, abrigo, útiles o muebles a la sede de Medrano. Te damos tu usuario cuando donás para seguir la entrega hasta un comedor, escuela u hogar.">
-  <meta property="og:image" th:content="@{/images/cards/comedor-960.webp}">
-
-  <link rel="preload" th:href="@{/fonts/inter-latin-var.woff2}" as="font" type="font/woff2" crossorigin>
-
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
-  <link rel="stylesheet" th:href="@{/css/landing.css}">
+<head th:replace="~{layout/fragments/head :: head('DonaTrack — Doná con seguimiento real', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/landing.css(v=2)}">
 </head>
 
-<body class="theme-dark">
+<body >
 <div th:replace="~{layout/fragments/nav-publico :: nav-content('inicio')}"></div>
+
+<!-- Definición de símbolos vectoriales de la identidad de UTN Solidaria -->
+<svg style="display: none;" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <path id="path-brand-person" d="M 196.500 102.712 C 178.793 105.143, 158.405 112.070, 143.824 120.608 C 117.464 136.045, 93.527 160.797, 72.707 194.148 C 61.974 211.342, 46 244.279, 46 249.217 C 46 250.138, 60.496 249.889, 94.719 248.381 L 107.938 247.798 113.902 237.096 C 134.823 199.555, 158.899 172.667, 180.154 163.107 C 201.379 153.560, 217.324 159.003, 242.487 184.383 C 255.586 197.596, 271.386 217.834, 282.978 236.250 L 290.374 248 322.187 248 C 348.663 248, 354 247.767, 354 246.611 C 354 243.928, 334.362 206.361, 326.505 194.015 C 296.366 146.657, 265.072 117.862, 232 107.059 C 220.322 103.244, 205.680 101.451, 196.500 102.712 M 184 191.888 C 174.617 194.925, 167.796 199.016, 161.506 205.379 C 132.849 234.368, 145.801 282.094, 185.429 293.534 C 193.476 295.858, 209.203 295.162, 217 292.139 C 230.137 287.045, 240.724 277.120, 246.852 264.153 C 260.474 235.330, 244.446 200.913, 213.068 191.610 C 205.698 189.425, 191.181 189.564, 184 191.888" fill-rule="evenodd"/>
+  </defs>
+  <symbol id="icon-brand-person" viewBox="40 100 320 200">
+    <use href="#path-brand-person" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-brand-chain" viewBox="46 100 1232 200">
+    <g><use href="#path-brand-person" fill="var(--brand-blue)" /></g>
+    <g transform="translate(308, 0)"><use href="#path-brand-person" fill="var(--brand-yellow)" /></g>
+    <g transform="translate(616, 0)"><use href="#path-brand-person" fill="var(--brand-pink)" /></g>
+    <g transform="translate(924, 0)"><use href="#path-brand-person" fill="var(--brand-green)" /></g>
+  </symbol>
+  <symbol id="icon-brand-emblem" viewBox="0 0 400 400">
+    <g><use href="#path-brand-person" fill="var(--brand-pink)" /></g>
+    <g transform="rotate(90 200 200)"><use href="#path-brand-person" fill="var(--brand-green)" /></g>
+    <g transform="rotate(180 200 200)"><use href="#path-brand-person" fill="var(--brand-blue)" /></g>
+    <g transform="rotate(270 200 200)"><use href="#path-brand-person" fill="var(--brand-yellow)" /></g>
+  </symbol>
+</svg>
 
 <main id="contenido-principal" tabindex="-1">
 
@@ -43,11 +46,14 @@
 
     <div class="container hero-inner">
       <div class="hero-content">
-        <p class="hero-eyebrow">UTN Solidaria - Facultad Regional Buenos Aires</p>
-        <h1 id="hero-title" class="hero-title">Mirá a dónde llegó tu donación.</h1>
+        <p class="hero-eyebrow">
+          <svg class="brand-chain-connected" aria-hidden="true"><use href="#icon-brand-chain"/></svg>
+          UTN Solidaria &middot; FRBA
+        </p>
+        <h1 id="hero-title" class="hero-title">Mirá a dónde llegó <span class="hero-title__accent">tu donación.</span></h1>
         <p class="hero-subtitle">Acercá alimentos, abrigo, útiles o muebles a la sede de Medrano. Te damos tu usuario cuando donás para ver a qué comedor, escuela u hogar llega tu aporte.</p>
         <div class="hero-actions">
-          <a href="#donde-donar" class="btn btn-primary">Cómo donar</a>
+          <a href="#donde-donar" class="btn btn-cta">Cómo donar</a>
           <a th:href="@{/mapa-entidades}" class="btn btn-outline">Ver mapa de entidades</a>
         </div>
       </div>
@@ -63,20 +69,29 @@
 
       <dl class="kpi-strip">
         <div class="stat-item">
-          <dd class="stat-value"
-              th:text="${donacionesUltimoAnio != null ? #numbers.formatInteger(donacionesUltimoAnio, 1, 'POINT') : '—'}">0</dd>
+          <div class="stat-header">
+            <dd class="stat-value"
+                th:text="${donacionesUltimoAnio != null ? #numbers.formatInteger(donacionesUltimoAnio, 1, 'POINT') : '—'}">0</dd>
+            <svg class="stat-person-icon-90 stat-person-icon-90--pink" aria-hidden="true"><use href="#icon-brand-person"/></svg>
+          </div>
           <dt class="stat-label">Donaciones en los últimos 12 meses</dt>
         </div>
 
         <div class="stat-item">
-          <dd class="stat-value"
-              th:text="${donantesRegistrados != null ? #numbers.formatInteger(donantesRegistrados, 1, 'POINT') : '—'}">0</dd>
+          <div class="stat-header">
+            <dd class="stat-value"
+                th:text="${donantesRegistrados != null ? #numbers.formatInteger(donantesRegistrados, 1, 'POINT') : '—'}">0</dd>
+            <svg class="stat-person-icon-90 stat-person-icon-90--blue" aria-hidden="true"><use href="#icon-brand-person"/></svg>
+          </div>
           <dt class="stat-label">Donantes en la red</dt>
         </div>
 
         <div class="stat-item">
-          <dd class="stat-value"
-              th:text="${entidadesAliadas != null ? #numbers.formatInteger(entidadesAliadas, 1, 'POINT') : '—'}">0</dd>
+          <div class="stat-header">
+            <dd class="stat-value"
+                th:text="${entidadesAliadas != null ? #numbers.formatInteger(entidadesAliadas, 1, 'POINT') : '—'}">0</dd>
+            <svg class="stat-person-icon-90 stat-person-icon-90--green" aria-hidden="true"><use href="#icon-brand-person"/></svg>
+          </div>
           <dt class="stat-label">Comedores, escuelas y hogares</dt>
         </div>
       </dl>
@@ -225,11 +240,20 @@
     <div class="container">
       <div class="closing-block">
         <div class="closing-block__content">
+          <div class="closing-badge" aria-hidden="true">
+            <span class="brand-encounter">
+              <svg class="encounter-person encounter-person--left"><use href="#icon-brand-person"/></svg>
+              <span class="encounter-dot encounter-dot--yellow"></span>
+              <span class="encounter-dot encounter-dot--pink"></span>
+              <svg class="encounter-person encounter-person--right"><use href="#icon-brand-person"/></svg>
+            </span>
+            <span>Red de Entidades Beneficiarias</span>
+          </div>
           <h2 id="participar-title">¿Representás un comedor, escuela u hogar?</h2>
           <p>Registrá tu institución para informar qué necesitan y confirmar cuando reciben una donación.</p>
         </div>
         <div class="closing-block__actions">
-          <a th:href="@{/registrarse/entidad-beneficiaria}" class="btn btn-primary">Registrá tu entidad</a>
+          <a th:href="@{/registrarse/entidad-beneficiaria}" class="btn btn-entity">Registrá tu entidad</a>
         </div>
       </div>
     </div>
@@ -237,8 +261,8 @@
 
 </main>
 
-<div th:replace="~{layout/fragments/footer :: footer}"></div>
+<div th:replace="~{layout/fragments/footer :: footerCompleto}"></div>
 
-<script th:src="@{/js/landing.js}" defer></script>
+  <script type="module" th:src="@{/js/pages/public/landing.js}"></script>
 </body>
 </html>

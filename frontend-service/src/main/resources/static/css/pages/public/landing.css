@@ -1,0 +1,794 @@
+@layer pages {
+/* Secciones con alternancia de superficie (sin border-top/bottom redundante) */
+.section {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+  background-color: var(--bg-base);
+}
+
+.section--compact {
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-6);
+}
+
+.section--surface {
+  background-color: var(--bg-surface);
+}
+
+.section-header {
+  margin-top: 0;
+  margin-bottom: var(--space-5);
+}
+
+.section-header h2 {
+  font-size: clamp(1.65rem, 2.8vw, 2.15rem);
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* =============================================================================
+   1. HERO (Fondo base + imagen oscurecida en toda la pantalla del hero)
+   ============================================================================= */
+
+.hero-section {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(500px, calc(100svh - 72px), 840px);
+  display: flex;
+  align-items: center;
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+  background-color: var(--bg-base);
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--bg-base);
+  overflow: hidden;
+}
+
+.hero-bg__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.16;
+  z-index: 0;
+}
+
+[data-theme="light"] .hero-bg__img {
+  opacity: 0.32;
+}
+
+/* Sombreado base de la fotografía para que no compita (z-index: 1) */
+.hero-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 15, 25, 0.60) 0%,
+    rgba(11, 15, 25, 0.82) 70%,
+    var(--bg-base) 100%
+  );
+}
+
+[data-theme="light"] .hero-bg::before {
+  background:
+    linear-gradient(180deg, transparent 65%, var(--bg-base) 100%),
+    linear-gradient(90deg, rgba(248, 250, 252, 0.84) 0%, rgba(248, 250, 252, 0.68) 50%, rgba(248, 250, 252, 0.35) 100%);
+}
+
+/* Orbes de luz ambiental eliminados para diseño sobrio y minimalista */
+.hero-glow {
+  display: none !important;
+}
+
+[data-theme="dark"] .hero-glow {
+  mix-blend-mode: screen;
+}
+
+/* Orbe Rosa / Magenta: calidez flotando a la derecha y sobre el CTA */
+.hero-glow--pink {
+  width: clamp(380px, 40vw, 560px);
+  height: clamp(380px, 40vw, 560px);
+  background: radial-gradient(circle, rgba(255, 44, 106, 0.65) 0%, rgba(255, 44, 106, 0.25) 45%, transparent 70%);
+  top: 5%;
+  right: 5%;
+  opacity: 0.75;
+  animation: heroDrift1 14s ease-in-out infinite alternate;
+}
+
+[data-theme="light"] .hero-glow--pink {
+  background: radial-gradient(circle, rgba(255, 44, 106, 0.35) 0%, rgba(255, 44, 106, 0.12) 50%, transparent 70%);
+  opacity: 0.60;
+}
+
+/* Orbe Azul: base institucional abajo a la izquierda */
+.hero-glow--blue {
+  width: clamp(420px, 44vw, 600px);
+  height: clamp(420px, 44vw, 600px);
+  background: radial-gradient(circle, rgba(82, 155, 218, 0.70) 0%, rgba(82, 155, 218, 0.25) 50%, transparent 72%);
+  bottom: -10%;
+  left: -8%;
+  opacity: 0.70;
+  animation: heroDrift2 16s ease-in-out infinite alternate;
+}
+
+[data-theme="light"] .hero-glow--blue {
+  background: radial-gradient(circle, rgba(82, 155, 218, 0.38) 0%, rgba(82, 155, 218, 0.12) 50%, transparent 72%);
+  opacity: 0.55;
+}
+
+/* Orbe Amarillo Dorado: destello cálido en el cuadrante superior central */
+.hero-glow--yellow {
+  width: clamp(280px, 28vw, 420px);
+  height: clamp(280px, 28vw, 420px);
+  background: radial-gradient(circle, rgba(248, 181, 37, 0.60) 0%, rgba(248, 181, 37, 0.20) 45%, transparent 70%);
+  top: 20%;
+  left: 28%;
+  opacity: 0.60;
+  animation: heroDrift3 15s ease-in-out infinite alternate;
+}
+
+[data-theme="light"] .hero-glow--yellow {
+  background: radial-gradient(circle, rgba(248, 181, 37, 0.35) 0%, rgba(248, 181, 37, 0.10) 45%, transparent 70%);
+  opacity: 0.50;
+}
+
+/* Orbe Verde: toque esperanzador en el cuadrante inferior derecho */
+.hero-glow--green {
+  width: clamp(340px, 35vw, 480px);
+  height: clamp(340px, 35vw, 480px);
+  background: radial-gradient(circle, rgba(95, 182, 92, 0.60) 0%, rgba(95, 182, 92, 0.20) 45%, transparent 70%);
+  bottom: 0%;
+  right: 25%;
+  opacity: 0.65;
+  animation: heroDrift4 18s ease-in-out infinite alternate;
+}
+
+[data-theme="light"] .hero-glow--green {
+  background: radial-gradient(circle, rgba(95, 182, 92, 0.35) 0%, rgba(95, 182, 92, 0.12) 45%, transparent 70%);
+  opacity: 0.50;
+}
+
+@keyframes heroDrift1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-50px, 35px, 0) scale(1.12); }
+  100% { transform: translate3d(30px, -30px, 0) scale(0.92); }
+}
+
+@keyframes heroDrift2 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(55px, -45px, 0) scale(1.10); }
+  100% { transform: translate3d(-35px, 35px, 0) scale(0.90); }
+}
+
+@keyframes heroDrift3 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-40px, -30px, 0) scale(1.15); }
+  100% { transform: translate3d(45px, 25px, 0) scale(0.88); }
+}
+
+@keyframes heroDrift4 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(40px, -35px, 0) scale(1.08); }
+  100% { transform: translate3d(-45px, 30px, 0) scale(0.94); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-glow {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 3;
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  max-width: 640px;
+}
+
+/* Eyebrow con micro-cinta de 4 colores de marca (sin card ni fondo) */
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  padding: 0;
+  background: transparent;
+  border: none;
+  margin-bottom: var(--space-3);
+}
+
+/* Cadena humana solidaria continua reflejada (Patrón E1 recomendado) */
+.brand-chain-connected {
+  width: 58px;
+  height: 11px;
+  transform: scaleY(-1);
+  vertical-align: middle;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.hero-title {
+  font-size: clamp(2.15rem, 4.5vw, 3.5rem);
+  max-width: 18ch;
+  margin: var(--space-2) 0 var(--space-4);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-shadow: none;
+}
+
+[data-theme="light"] .hero-title {
+  text-shadow: none;
+}
+
+.hero-title__accent {
+  color: inherit;
+  display: inline-block;
+  border-bottom: 3px solid var(--brand-blue);
+  padding-bottom: 2px;
+  text-decoration: none;
+}
+
+[data-theme="light"] .hero-title__accent {
+  border-bottom-color: var(--color-primary);
+}
+
+.hero-subtitle {
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 54ch;
+  margin: 0 0 var(--space-5) 0;
+  text-shadow: none;
+}
+
+[data-theme="light"] .hero-subtitle {
+  text-shadow: none;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* =============================================================================
+   2. MÉTRICAS (Fondo surface — 3 columnas sin bordes ni líneas)
+   ============================================================================= */
+
+.section .kpi-strip {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+@media (min-width: 768px) {
+  .section .kpi-strip {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-6);
+  }
+}
+
+.section .stat-item {
+  position: relative;
+  align-items: flex-start;
+  text-align: left;
+  padding: 0;
+  border: none;
+  background: transparent;
+  transition: none;
+}
+
+.section .stat-item::before {
+  display: none;
+}
+
+.stat-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stat-person-icon-90 {
+  width: 44px;
+  height: 28px;
+  transform: rotate(90deg);
+  flex-shrink: 0;
+  display: inline-block;
+  fill: currentColor;
+}
+
+.stat-person-icon-90--pink { color: var(--brand-pink); }
+.stat-person-icon-90--blue { color: var(--brand-blue); }
+.stat-person-icon-90--green { color: var(--brand-green); }
+
+.section .stat-item:hover {
+  background-color: transparent;
+}
+
+.section .stat-value {
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-weight: 700;
+  text-align: left;
+  line-height: 1.1;
+  margin: 0;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.section .stat-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+  text-align: left;
+  color: var(--text-secondary);
+  margin-top: var(--space-1);
+}
+
+.metrics-notice {
+  margin-top: var(--space-3);
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+/* =============================================================================
+   3. ENTREGAS DESTACADAS (Fondo base — máx 3 tiles informativos, no clickeables)
+   ============================================================================= */
+
+.deliveries-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+@media (min-width: 768px) {
+  .deliveries-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.delivery-tile {
+  display: flex;
+  flex-direction: column;
+}
+
+.delivery-tile__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+  margin: 0;
+}
+
+.delivery-tile__media {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--bg-elevated);
+}
+
+.delivery-tile__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.delivery-tile__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.delivery-tile__placeholder svg {
+  width: 40px;
+  height: 40px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.delivery-tile__placeholder-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.delivery-tile__content {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Pie editorial narrativo con contraste focal (Variante A1) */
+.delivery-tile__impact {
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.delivery-tile__highlight {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.section .empty-state {
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+.empty-state__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.empty-state__desc {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+/* =============================================================================
+   4. CÓMO FUNCIONA (Fondo surface — 4 pasos <ol> sin líneas, números grandes en azul)
+   ============================================================================= */
+
+.process-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+@media (min-width: 640px) {
+  .process-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .process-list {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-6);
+  }
+}
+
+.process-step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  border: none;
+}
+
+/* Círculo con relleno sólido del color vivo del logo y número en #0F172A (sin sombra) */
+.process-step__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 1.15rem;
+  line-height: 1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #0F172A;
+  margin-bottom: var(--space-3);
+  box-shadow: none;
+  user-select: none;
+}
+
+.process-step:nth-child(1) .process-step__num {
+  background-color: var(--brand-blue);
+}
+
+.process-step:nth-child(2) .process-step__num {
+  background-color: var(--brand-yellow);
+}
+
+.process-step:nth-child(3) .process-step__num {
+  background-color: var(--brand-pink);
+}
+
+.process-step:nth-child(4) .process-step__num {
+  background-color: var(--brand-green);
+}
+.process-step h3 {
+  color: var(--text-primary);
+  margin-bottom: var(--space-1);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.process-step p {
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* =============================================================================
+   5. DÓNDE Y CUÁNDO DONAR (Fondo base — sección propia, 2 columnas sin card)
+   ============================================================================= */
+
+.donation-info__columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+@media (min-width: 768px) {
+  .donation-info__columns {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-8);
+  }
+}
+
+.donation-info__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.donation-info__col h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.donation-info__col p {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.donation-bullets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  list-style: none;
+  padding-left: 0;
+}
+
+.donation-bullets li {
+  position: relative;
+  padding-left: var(--space-4);
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.donation-bullets li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--text-secondary);
+}
+
+/* =============================================================================
+   6. TEASER DE MAPA (Fondo surface — Facade estática)
+   ============================================================================= */
+
+.map-facade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .map-facade {
+    grid-template-columns: 1fr 1.2fr;
+    gap: var(--space-8);
+  }
+}
+
+.map-facade__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.map-facade__copy h2 {
+  font-size: clamp(1.65rem, 2.8vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.map-facade__copy p {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  margin-bottom: var(--space-2);
+}
+
+.map-facade__media {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: var(--bg-elevated);
+}
+
+.map-facade__img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 674;
+  object-fit: cover;
+}
+
+/* =============================================================================
+   7. CIERRE (Fondo base — Bloque horizontal en desktop con CTA a la derecha)
+   ============================================================================= */
+
+.closing-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  max-width: 100%;
+}
+
+@media (min-width: 768px) {
+  .closing-block {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .closing-block__content {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .closing-block__actions {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.closing-block h2 {
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.closing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-2);
+}
+
+/* Patrón B de marca: El Encuentro / Abrazo Solidario */
+.brand-encounter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.encounter-person {
+  width: 16px;
+  height: 10px;
+  fill: currentColor;
+}
+
+.encounter-person--left {
+  color: var(--brand-blue);
+  transform: rotate(-10deg);
+}
+
+.encounter-person--right {
+  color: var(--brand-green);
+  transform: rotate(10deg) scaleX(-1);
+}
+
+.encounter-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.encounter-dot--yellow {
+  background-color: var(--brand-yellow);
+}
+
+.encounter-dot--pink {
+  background-color: var(--brand-pink);
+}
+
+.closing-block p {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 65ch;
+  margin: 0;
+}
+
+.closing-block__actions .btn {
+  white-space: nowrap;
+}
+
+/* =============================================================================
+   REVEAL (Solo opacity bajo html.js, sin will-change)
+   ============================================================================= */
+
+html.js .reveal-on-scroll {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+html.js .reveal-on-scroll.reveal-visible {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  html.js .reveal-on-scroll,
+  html.js .reveal-on-scroll.reveal-visible {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+}

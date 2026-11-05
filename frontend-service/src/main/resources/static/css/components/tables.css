@@ -1,0 +1,45 @@
+@layer components {
+/* =============================================================================
+   TOOLBAR Y CONTROLES DE FILTRO (Bordes >= 3:1, altura >= 48px, foco 2px)
+   ============================================================================= */
+.filter-toolbar {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  margin-bottom: var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+}
+
+.filter-group--search {
+  flex: 2 1 300px;
+  min-width: min(100%, 260px);
+}
+
+.filter-group--date {
+  flex: 1 1 140px;
+  min-width: 130px;
+}
+
+.filter-group--select {
+  flex: 1 1 150px;
+  min-width: 140px;
+}
+
+.filter-toolbar .filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.filter-toolbar .filter-group label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+}

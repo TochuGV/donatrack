@@ -1,0 +1,35 @@
+@layer pages {
+/*==================================
+   DONANTE - ENTIDADES BENEFICIARIAS
+===================================*/
+
+/* Grupo de input con ícono para la búsqueda */
+.input-icon-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.input-icon-group svg {
+    position: absolute;
+    left: 16px;
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+
+.input-icon-group input {
+    width: 100%;
+    padding-left: 44px; /* Espacio para que el texto no pise el ícono */
+}
+
+/* Descripción general de la entidad en la tarjeta */
+.entidad-desc {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--bg-elevated);
+}
+}

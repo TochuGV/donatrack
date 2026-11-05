@@ -1,0 +1,84 @@
+@layer pages {
+/*==================================
+   ENTIDAD BENEFICIARIA - DONACIONES RECIBIDAS
+===================================*/
+
+/* Botón de acción por fila en la tabla */
+.btn-confirmar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  font-size: 0.85rem;
+  background: rgba(95, 182, 92, 0.12);
+  color: var(--brand-green);
+  border: 1px solid rgba(95, 182, 92, 0.4);
+}
+
+.btn-confirmar:hover {
+  background: rgba(95, 182, 92, 0.2);
+}
+
+.btn-confirmar svg {
+  flex-shrink: 0;
+}
+
+/* Botón principal del modal de confirmación */
+.btn-confirmar-full {
+  width: 100%;
+  gap: var(--space-2);
+  background-color: var(--brand-green);
+  color: #fff;
+  box-shadow: none;
+}
+
+.btn-confirmar-full:hover {
+  box-shadow: none;
+  transform: translateY(-2px);
+}
+
+/* La zona de carga de archivos (.upload-dropzone) es un componente genérico,
+   definido en components.css para ser reutilizado en toda la app. Acá sólo
+   se ajusta el acento de color a verde para el contexto de "confirmar recepción". */
+.upload-dropzone {
+  background: rgba(95, 182, 92, 0.06);
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.upload-dropzone:hover {
+  border-color: var(--brand-green);
+}
+
+.upload-dropzone .upload-icon {
+  background: rgba(95, 182, 92, 0.15);
+  color: var(--brand-green);
+}
+
+/* El banner informativo (.info-banner) es un componente genérico,
+   definido en components.css para ser reutilizado en toda la app. */
+
+/* Estado sin acción disponible (donación aún no en traslado o ya confirmada) */
+.sin-ruta {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+
+
+/* Extraído de <style> inline en entidades-beneficiarias/dashboard.html */
+.upload-dropzone:focus-within {
+  outline: 3px solid #ffbf47;
+  outline-offset: 3px;
+}
+
+.btn-confirmando {
+  background-color: var(--brand-blue) !important;
+  color: var(--bg-base) !important;
+  cursor: progress !important;
+}
+}

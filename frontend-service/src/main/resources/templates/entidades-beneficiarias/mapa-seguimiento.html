@@ -1,27 +1,10 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack - Mapa de Seguimiento</title>
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
-  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-  <link rel="stylesheet" th:href="@{/css/entidad-mapa-seguimiento.css}">
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Seguimiento de Entregas', ~{::link})}">
   <link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}">
-  <link rel="stylesheet" th:href="@{/css/mapa-viajes.css}">
-  <style>
-    .nav-links a[href*="mapa-seguimiento"] {
-      color: var(--text-primary);
-      border-bottom: 2px solid var(--text-primary);
-    }
-  </style>
-  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
 </head>
-<body class="theme-dark">
-<div th:replace="~{layout/fragments/nav-entidad-beneficiaria :: nav-content}"></div>
+<body >
+<div th:replace="~{layout/fragments/nav-entidad-beneficiaria :: nav-content('entidad-mapa')}"></div>
 <main id="contenido-principal">
   <div class="grid-container">
     <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
@@ -103,7 +86,7 @@
 
       <!-- Paginador Genérico HTMX -->
       <div th:unless="${entregasActivas == null || entregasActivas.isEmpty()}"
-           th:replace="~{components/paginador :: paginador(
+           th:replace="~{components/pagination :: paginador(
           currentPage=${currentEnviosPage},
           totalPages=${totalEnviosPages},
           pageSize=${enviosSize},
@@ -113,8 +96,8 @@
     </section>
   </div>
 </main>
-<script th:src="@{/js/ui-core.js}" defer></script>
-<script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
-<script th:src="@{/js/mapa-viajes.js}" defer></script>
+  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
+  <script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
+  <script type="module" th:src="@{/js/components/mapa-viajes.js}"></script>
 </body>
 </html>

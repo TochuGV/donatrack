@@ -19,7 +19,6 @@ public class LoginController {
   public String login(
       @RequestParam(name = "error", required = false) String error,
       @RequestParam(name = "logout", required = false) String logout,
-      @RequestParam(name = "unauthorized", required = false) String unauthorized,
       HttpServletRequest request,
       Model model) {
 
@@ -36,8 +35,6 @@ public class LoginController {
       } else {
         model.addAttribute("mensajeError", "Credenciales inválidas. Por favor verifique su usuario y contraseña.");
       }
-    } else if (unauthorized != null) {
-      model.addAttribute("mensajeError", "Su sesión ha expirado o no cuenta con los permisos necesarios. Inicie sesión nuevamente.");
     } else if (logout != null) {
       model.addAttribute("mensajeExito", "Ha cerrado sesión de forma exitosa.");
     }

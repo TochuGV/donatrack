@@ -1,17 +1,9 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DonaTrack - Mapa de Entidades</title>
-    <link rel="stylesheet" th:href="@{/css/reset.css}">
-    <link rel="stylesheet" th:href="@{/css/global.css}">
-    <link rel="stylesheet" th:href="@{/css/layout.css}">
-    <link rel="stylesheet" th:href="@{/css/components.css}">
-    <link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}">
-    <link rel="stylesheet" th:href="@{/css/mapa-entregas.css}">
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Mapa de Entregas', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}">
 </head>
-<body class="theme-dark">
+<body >
 <div th:replace="~{layout/fragments/nav-publico :: nav-content('mapa')}"></div>
 
 <main id="contenido-principal" tabindex="-1">
@@ -58,7 +50,7 @@
             No hay entidades beneficiarias registradas en este momento.
         </p>
 
-        <article class="card col-span-4 md-col-span-4 lg-col-span-4" th:each="entidad : ${entidades}">
+        <article class="card col-span-4 md-col-span-4 lg-col-span-4" th:each="entidad : ${entidades}" data-entidad-mapa th:attr="data-id=${entidad.id},data-nombre=${entidad.nombre},data-tiene-ubicacion=${entidad.tieneUbicacion},data-latitud=${entidad.latitud},data-longitud=${entidad.longitud}">
             <div class="card-image card-image--entidad">
                 <span class="badge badge-overlay">Aliada</span>
             </div>
@@ -103,67 +95,9 @@
     </div>
 </th:block>
 
-<div th:replace="~{layout/fragments/footer :: footer}"></div>
+<div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
 
-<script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
-<script th:inline="javascript">
-    window.ENTIDADES_MAPA_ENTREGAS = /*[[${entidades}]]*/ [];
-</script>
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const contenedor = document.getElementById('mapa-entregas-leaflet');
-        if (!contenedor || typeof window.L === 'undefined') return;
-
-        const mapa = L.map(contenedor, {
-            center: [-34.6037, -58.3816],
-            zoom: 12,
-            zoomControl: false
-        });
-
-        L.control.zoom({
-            position: 'bottomright',
-            zoomInTitle: 'Acercar mapa',
-            zoomOutTitle: 'Alejar mapa'
-        }).addTo(mapa);
-
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
-        }).addTo(mapa);
-
-        const entidades = (window.ENTIDADES_MAPA_ENTREGAS || []).filter(e =>
-            e && e.tieneUbicacion && Number.isFinite(Number(e.latitud)) && Number.isFinite(Number(e.longitud))
-        );
-
-        const puntos = [];
-        entidades.forEach(entidad => {
-            const lat = Number(entidad.latitud);
-            const lng = Number(entidad.longitud);
-            puntos.push([lat, lng]);
-
-            const nombreSeguro = String(entidad.nombre || 'Entidad beneficiaria')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-
-            const icono = L.divIcon({
-                className: 'mapa-entregas-div-icon',
-                html: `<a href="#entidad-${entidad.id}" class="map-marker map-entidad-marker" aria-label="Ver información de ${nombreSeguro}">
-                         <span class="map-marker-dot" aria-hidden="true"></span>
-                         <span class="map-marker-label">${nombreSeguro}</span>
-                       </a>`,
-                iconSize: [0, 0],
-                iconAnchor: [0, 0]
-            });
-
-            L.marker([lat, lng], { icon: icono, keyboard: false }).addTo(mapa);
-        });
-
-        if (puntos.length > 0) {
-            mapa.fitBounds(L.latLngBounds(puntos), { padding: [40, 40], maxZoom: 15 });
-        }
-    });
-</script>
+  <script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
+  <script type="module" th:src="@{/js/pages/public/mapa-entregas.js}"></script>
 </body>
 </html>

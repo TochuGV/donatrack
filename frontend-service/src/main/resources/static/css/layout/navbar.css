@@ -1,0 +1,336 @@
+@layer components {
+/* =========================================================
+   HEADER Y NAVEGACIÓN
+   ========================================================= */
+
+.site-header {
+  border-bottom: 1px solid var(--bg-elevated);
+  background-color: var(--bg-base);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+.nav-container {
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+  align-items: center;
+  position: relative;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--text-primary);
+}
+
+.logo img {
+  flex-shrink: 0;
+}
+
+.nav-toggle-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  background-color: transparent;
+  cursor: pointer;
+  justify-self: end;
+}
+
+.menu-toggle:hover {
+  border-color: var(--brand-blue);
+  color: var(--brand-blue);
+}
+
+.nav-toggle-input:focus-visible ~ .nav-container .menu-toggle {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+.nav-header-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.nav-header-controls .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.15s ease;
+}
+
+.nav-header-controls .icon-btn:hover {
+  color: var(--brand-blue);
+}
+
+.nav-header-controls .icon-btn:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: nowrap;
+}
+
+.nav-btn {
+  padding: 0 var(--space-3);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .nav-btn {
+    padding: 0 var(--space-4);
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  .nav-bar {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+
+  .nav-header-controls {
+    gap: 4px;
+  }
+
+  .logo {
+    min-height: 44px;
+    font-size: 1.15rem;
+    gap: 6px;
+  }
+
+  .logo img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .nav-header-controls .theme-toggle-btn,
+  .nav-header-controls .icon-btn,
+  .nav-header-controls .menu-toggle {
+    min-width: 40px;
+    min-height: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .nav-actions .nav-btn--login {
+    display: inline-flex;
+    padding: 0 var(--space-2);
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-bar {
+    padding-inline: var(--space-2);
+    gap: 4px;
+  }
+
+  .logo {
+    font-size: 1.05rem;
+    gap: 4px;
+  }
+
+  .nav-header-controls {
+    gap: 2px;
+  }
+
+  .nav-actions .nav-btn--login {
+    padding: 0 8px;
+    font-size: 0.8125rem;
+  }
+}
+
+.nav-menu {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  width: 100%;
+  border-top: 1px solid var(--bg-elevated);
+  grid-column: 1 / -1;
+}
+
+.nav-bar .nav-menu {
+  order: 3;
+}
+
+.nav-menu.is-open,
+.nav-bar:has(.menu-toggle[aria-expanded="true"]) .nav-menu,
+.nav-toggle-input:checked ~ .nav-container .nav-menu {
+  display: flex;
+}
+
+.nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+}
+
+.nav-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--space-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-bottom: 3px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-links a:hover {
+  color: var(--text-primary);
+}
+
+.nav-links a[aria-current="page"],
+.nav-links a.active {
+  color: var(--text-primary);
+  font-weight: 700;
+  border-bottom-color: var(--text-primary);
+}
+
+@media (min-width: 1024px) {
+  .menu-toggle {
+    display: none;
+  }
+
+  .nav-bar {
+    flex-wrap: nowrap;
+  }
+
+  .nav-menu {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+    width: auto;
+    border-top: none;
+    grid-column: span 9;
+  }
+
+  .nav-bar .nav-menu {
+    justify-content: center;
+    order: 0;
+    flex: 1;
+  }
+
+  .nav-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4);
+    flex: 1;
+  }
+
+  .nav-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: var(--space-3);
+  }
+}
+
+
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+}
+
+.theme-toggle-btn .theme-icon {
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.theme-toggle-btn:hover {
+  background-color: transparent;
+}
+
+.theme-toggle-btn:hover .theme-icon {
+  color: var(--brand-blue);
+  transform: scale(1.12);
+}
+
+.theme-toggle-btn:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+[data-theme="dark"] .theme-icon--moon {
+  display: none;
+}
+
+[data-theme="dark"] .theme-icon--sun {
+  display: block;
+}
+
+[data-theme="light"] .theme-icon--sun {
+  display: none;
+}
+
+[data-theme="light"] .theme-icon--moon {
+  display: block;
+}
+
+.theme-toggle-menu-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+}

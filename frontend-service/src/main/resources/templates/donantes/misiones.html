@@ -1,81 +1,13 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack - Misiones y Progreso</title>
-
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
-  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-  <link rel="stylesheet" th:href="@{/css/misiones.css}">
-
-  <style>
-    .skip-link {
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: 1000;
-      padding: 0.75rem 1rem;
-      color: #111;
-      background: #fff;
-      transform: translateY(-150%);
-    }
-
-    .skip-link:focus {
-      transform: translateY(0);
-    }
-
-    .nav-links a[href="/donantes/misiones"] {
-      color: var(--text-primary);
-      border-bottom: 2px solid var(--text-primary);
-    }
-
-    .mission-card.active-mission {
-      transform: scale(1.02);
-      z-index: 10;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 0 2px var(--brand-blue);
-      position: relative;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .mission-card.active-mission:hover {
-      transform: scale(1.02) translateY(-4px);
-    }
-
-    .mission-card.upcoming-mission {
-      filter: grayscale(100%);
-      opacity: 0.6;
-      pointer-events: none;
-      box-shadow: none;
-    }
-
-    .mission-card.completed-mission {
-      border: 1px solid var(--color-success);
-    }
-
-    /* Ampliamos el ancho máximo de los párrafos en las cabeceras para que no se corten tan rápido */
-    .section-header p, .misiones-header-text p {
-      max-width: 800px;
-    }
-
-    @media (max-width: 1024px) {
-      .mission-card.active-mission {
-        transform: none;
-      }
-      .mission-card.active-mission:hover {
-        transform: translateY(-4px);
-      }
-    }
-  </style>
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Misiones e Insignias', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/donantes/misiones.css}">
 </head>
-<body class="theme-dark">
+<body >
 
 <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
-<div th:replace="~{layout/fragments/nav-donante :: header}"></div>
+<div th:replace="~{layout/fragments/nav-donante :: nav-content('misiones')}"></div>
 
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
@@ -198,7 +130,7 @@
       </article>
 
       <!-- Fragmento de Paginador -->
-      <div class="col-span-4 md-col-span-8 lg-col-span-12" th:replace="~{layout/fragments/paginador :: paginador(${pagInsignias}, '/donantes/misiones', '')}"></div>
+      <div class="col-span-4 md-col-span-8 lg-col-span-12" th:replace="~{components/pagination :: serverPagination(${pagInsignias}, '/donantes/misiones', '')}"></div>
 
     </section>
 

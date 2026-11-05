@@ -1,17 +1,10 @@
 <!DOCTYPE html>
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack - Mapa de Entidades</title>
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
+<head th:replace="~{layout/fragments/head :: head('Mapa de organizaciones — DonaTrack', ~{::link})}">
   <link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}">
-  <link rel="stylesheet" th:href="@{/css/mapa-entidades.css}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/mapa-entidades.css}">
 </head>
-<body class="theme-dark">
+<body >
 
 <div th:replace="~{layout/fragments/nav-publico :: nav-content('mapa-entidades')}"></div>
 
@@ -145,10 +138,9 @@
   </section>
 </main>
 
-<footer th:replace="~{layout/fragments/footer :: footer}"></footer>
+<footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
 
-<script th:src="@{/js/nav-publico.js}" defer></script>
-<script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
-<script th:src="@{/js/mapa-entidades.js}" defer></script>
+  <script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
+  <script type="module" th:src="@{/js/pages/public/mapa-entidades.js}"></script>
 </body>
 </html>

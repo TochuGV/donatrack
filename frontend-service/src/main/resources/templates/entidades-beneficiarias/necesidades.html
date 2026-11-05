@@ -1,30 +1,11 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack - Necesidades</title>
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
-  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-  <link rel="stylesheet" th:href="@{/css/entidad-necesidades.css}">
-  <style>
-    /* Estilos previos de accesibilidad */
-    .skip-link { position: absolute; top: 0; left: 0; z-index: 1000; padding: 0.75rem 1rem; color: #111; background: #fff; transform: translateY(-150%); }
-    .skip-link:focus { transform: translateY(0); }
-    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffbf47; outline-offset: 3px; }
-    .nav-links a[href="/views/entidad-beneficiaria/necesidades.html"] { color: var(--text-primary); border-bottom: 2px solid var(--text-primary); }
-
-    /* Flexbox para alinear el header y el botón */
-    .header-con-boton { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-  </style>
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Mis Necesidades', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/entidades-beneficiarias/necesidades.css}">
 </head>
-<body class="theme-dark">
+<body >
 <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
-<div th:replace="~{layout/fragments/nav-entidad-beneficiaria :: header}"></div>
+<div th:replace="~{layout/fragments/nav-entidad-beneficiaria :: nav-content('necesidades')}"></div>
 
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
@@ -129,7 +110,7 @@
 
       <!-- Componente Genérico de Paginación HTMX -->
       <div th:unless="${necesidades == null or necesidades.isEmpty()}"
-           th:replace="~{components/paginador :: paginador(
+           th:replace="~{components/pagination :: paginador(
               currentPage=${currentNecesidadesPage},
               totalPages=${totalNecesidadesPages},
               pageSize=${necesidadesSize},
@@ -222,31 +203,7 @@
 <div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
 
 <!-- Script súper simple para la lógica de visualización -->
-<script>
-  function abrirModalNecesidad() {
-    document.getElementById('modal-nueva-necesidad').style.display = 'flex';
-  }
-
-  function cerrarModalNecesidad() {
-    document.getElementById('modal-nueva-necesidad').style.display = 'none';
-  }
-
-  function togglePeriodo() {
-    const tipo = document.getElementById('nec-tipo').value;
-    const selectPeriodo = document.getElementById('nec-periodo');
-
-    if (tipo === 'PERIODICA') {
-      selectPeriodo.disabled = false;
-      selectPeriodo.required = true;
-      selectPeriodo.style.backgroundColor = 'var(--bg-input)';
-      if(selectPeriodo.value === '') selectPeriodo.value = 'MENSUAL'; // Default por comodidad
-    } else {
-      selectPeriodo.disabled = true;
-      selectPeriodo.required = false;
-      selectPeriodo.value = '';
-      selectPeriodo.style.backgroundColor = 'var(--bg-disabled)'; // Asume que tienes un color disabled, o 'rgba(255,255,255,0.1)'
-    }
-  }
-</script>
+  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
+  <script type="module" th:src="@{/js/pages/entidades-beneficiarias/necesidades.js}"></script>
 </body>
 </html>
