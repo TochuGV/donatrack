@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.ddsi.frontend.web.donantes.controllers;
 
+import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.usuario.UsuarioContraseniaUpdateRequest;
+import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.usuario.UsuarioNombreUpdateRequest;
+import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.services.UsuarioService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaHumana.PersonaHumanaUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
@@ -12,9 +15,8 @@ import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.dto.donante.MetricasDona
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.dto.donante.InsigniaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.enums.TipoDonante;
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.services.DonanteService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
-import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -23,21 +25,28 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+import java.util.Map;
+
 @Controller
 @RequiredArgsConstructor
 @Slf4j
 @PreAuthorize("hasRole('DONANTE')")
 public class DonantePerfilController {
-
   private final PersonaHumanaService personaHumanaService;
   private final PersonaJuridicaService personaJuridicaService;
   private final DonanteService donanteService;
+  private final UsuarioService usuarioService;
 
   @GetMapping({"/donantes/perfil", "/views/donante/perfil.html"})
   public String mostrarPerfil(
@@ -188,5 +197,51 @@ public class DonantePerfilController {
     } catch (Exception ignored) {}
 
     throw new IllegalStateException("El usuario " + userId + " no tiene un perfil de donante asociado.");
+  }
+
+  @PostMapping("/donantes/perfil/usuario/nombre")
+  public String cambiarNombreUsuario(
+    @RequestParam String nombre,
+    @RequestParam String contraseniaActual,
+    HttpSession session,
+    RedirectAttributes redirectAttributes) {
+    try {
+      usuarioService.cambiarNombre(new UsuarioNombreUpdateRequest(nombre, contraseniaActual));
+      session.invalidate();
+      return "redirect:/login?cuentaActualizada";
+    } catch (WebClientResponseException ex) {
+      String mensaje = ex.getStatusCode().value() == 409
+        ? "Ese nombre de usuario ya está en uso."
+        : ex.getStatusCode().value() == 401
+          ? "La contraseña actual es incorrecta."
+          : "No se pudo actualizar el nombre de usuario.";
+      redirectAttributes.addFlashAttribute("errorUsuario", mensaje);
+      return "redirect:/donantes/perfil";
+    } catch (WebClientRequestException ex) {
+      redirectAttributes.addFlashAttribute("errorUsuario", "No se pudo conectar con el servicio de autenticación.");
+      return "redirect:/donantes/perfil";
+    }
+  }
+
+  @PostMapping("/donantes/perfil/usuario/contrasenia")
+  public String cambiarContraseniaUsuario(
+    @RequestParam String contraseniaActual,
+    @RequestParam String contraseniaNueva,
+    HttpSession session,
+    RedirectAttributes redirectAttributes) {
+    try {
+      usuarioService.cambiarContrasenia(new UsuarioContraseniaUpdateRequest(contraseniaActual, contraseniaNueva));
+      session.invalidate();
+      return "redirect:/login?cuentaActualizada";
+    } catch (WebClientResponseException ex) {
+      String mensaje = ex.getStatusCode().value() == 401
+        ? "La contraseña actual es incorrecta."
+        : "No se pudo actualizar la contraseña.";
+      redirectAttributes.addFlashAttribute("errorUsuario", mensaje);
+      return "redirect:/donantes/perfil";
+    } catch (WebClientRequestException ex) {
+      redirectAttributes.addFlashAttribute("errorUsuario", "No se pudo conectar con el servicio de autenticación.");
+      return "redirect:/donantes/perfil";
+    }
   }
 }

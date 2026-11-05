@@ -14,12 +14,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 @RequiredArgsConstructor
 public class LoginController {
-
   @GetMapping("/login")
   public String login(
       @RequestParam(name = "error", required = false) String error,
       @RequestParam(name = "logout", required = false) String logout,
       @RequestParam(name = "unauthorized", required = false) String unauthorized,
+      @RequestParam(name = "cuentaActualizada", required = false) String cuentaActualizada, // TODO: Buscar otro nombre!
       HttpServletRequest request,
       Model model) {
 
@@ -40,6 +40,8 @@ public class LoginController {
       model.addAttribute("mensajeError", "Su sesión ha expirado o no cuenta con los permisos necesarios. Inicie sesión nuevamente.");
     } else if (logout != null) {
       model.addAttribute("mensajeExito", "Ha cerrado sesión de forma exitosa.");
+    } else if (cuentaActualizada != null) {
+      model.addAttribute("mensajeExito", "Se actualizaron tus credenciales de acceso! Iniciá sesión nuevamente.");
     }
 
     return "login";
