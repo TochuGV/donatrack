@@ -4,7 +4,6 @@ import ar.edu.utn.frba.ddsi.autenticacion.dto.usuario.UsuarioContraseniaUpdateRe
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuario.UsuarioCreateRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuario.UsuarioCreateResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuario.UsuarioNombreUpdateRequest;
-import ar.edu.utn.frba.ddsi.autenticacion.dto.usuario.UsuarioNombreUpdateResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.services.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -40,9 +39,10 @@ public class UsuarioController {
 
   @PatchMapping("/me/nombre")
   @PreAuthorize("hasAuthority('EDITAR_PERFIL')")
-  public UsuarioNombreUpdateResponse cambiarNombre(@Valid @RequestBody UsuarioNombreUpdateRequest request, Authentication authentication) {
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void cambiarNombre(@Valid @RequestBody UsuarioNombreUpdateRequest request, Authentication authentication) {
     Long usuarioId = (Long) authentication.getDetails();
-    return this.usuarioService.cambiarNombre(usuarioId, request);
+    this.usuarioService.cambiarNombre(usuarioId, request);
   }
 
   @PatchMapping("/me/contrasenia")

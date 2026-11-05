@@ -4,7 +4,6 @@ import ar.edu.utn.frba.ddsi.autenticacion.dto.usuario.UsuarioContraseniaUpdateRe
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuario.UsuarioCreateRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuario.UsuarioCreateResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuario.UsuarioNombreUpdateRequest;
-import ar.edu.utn.frba.ddsi.autenticacion.dto.usuario.UsuarioNombreUpdateResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.mappers.UsuarioMapper;
 import ar.edu.utn.frba.ddsi.autenticacion.models.entities.Usuario;
 import ar.edu.utn.frba.ddsi.autenticacion.models.repositories.UsuarioRepository;
@@ -45,26 +44,34 @@ public class UsuarioServiceImpl implements UsuarioService {
 
   @Override
   @Transactional
-  public UsuarioNombreUpdateResponse cambiarNombre(Long usuarioId, UsuarioNombreUpdateRequest request) {
+  public void cambiarNombre(Long usuarioId, UsuarioNombreUpdateRequest request) {
     Usuario usuario = this.buscarPorId(usuarioId);
+
+    if (!this.passwordEncoder.matches(request.contraseniaActual(), usuario.getContrasenia())) { // TODO: Crear método privado para reutilizar código.
+      throw new UnauthorizedException("La contraseña actual es incorrecta");
+    }
+
     if (this.usuarioRepository.existsByNombreAndIdNot(request.nombre(), usuarioId)) {
       throw new ConflictException("Ya existe un usuario con el nombre: " + request.nombre());
     }
+
     usuario.setNombre(request.nombre());
-    Usuario actualizado = this.usuarioRepository.save(usuario);
-    return new UsuarioNombreUpdateResponse(actualizado.getId(), actualizado.getNombre());
+    this.usuarioRepository.save(usuario);
   }
 
   @Override
   @Transactional
   public void cambiarContrasenia(Long usuarioId, UsuarioContraseniaUpdateRequest request) {
     Usuario usuario = this.buscarPorId(usuarioId);
+
     if (!this.passwordEncoder.matches(request.contraseniaActual(), usuario.getContrasenia())) {
       throw new UnauthorizedException("La contraseña actual es incorrecta");
     }
+
     usuario.setContrasenia(this.passwordEncoder.encode(request.contraseniaNueva()));
     this.usuarioRepository.save(usuario);
   }
+
   private Usuario buscarPorId(Long usuarioId) {
     return this.usuarioRepository.findById(usuarioId)
       .orElseThrow(() -> new ResourceNotFoundException("No se encontró al usuario con ID: " + usuarioId));
