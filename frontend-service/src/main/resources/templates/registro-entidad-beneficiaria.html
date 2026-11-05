@@ -28,12 +28,7 @@
       </aside>
 
       <!-- Encabezado de la Página -->
-      <div class="dashboard-header dashboard-header--row col-span-4 md-col-span-8 lg-col-span-12">
-        <div>
-          <h1>Sumar mi Entidad Beneficiaria</h1>
-          <p>Registrá tu comedor, merendero u organización comunitaria para recibir donaciones en DonaTrack.</p>
-        </div>
-      </div>
+      <header th:replace="~{components/page-header :: pageHeader(titulo='Sumar mi Entidad Beneficiaria', descripcion='Registrá tu comedor, merendero u organización comunitaria para recibir donaciones en DonaTrack.', acciones=null)}"></header>
 
       <!-- ================================================================= -->
       <!-- Confirmación de Registro  -->

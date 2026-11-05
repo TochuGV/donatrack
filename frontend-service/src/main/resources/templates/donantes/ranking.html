@@ -14,13 +14,9 @@
   <div class="grid-container">
 
     <!-- Título y Selector Mensual Integrado -->
-    <section class="ranking-header-section col-span-4 md-col-span-8 lg-col-span-12">
-      <div class="ranking-title-area">
-        <h1>Rankings Mensuales</h1>
-        <p>Ranking de donantes según la cantidad de misiones completadas en el mes seleccionado.</p>
-      </div>
-
-      <form th:action="@{/donantes/ranking}" method="get" class="ranking-controls">
+    <header th:replace="~{components/page-header :: pageHeader(titulo='Rankings Mensuales', descripcion='Ranking de donantes según la cantidad de misiones completadas en el mes seleccionado.', acciones=~{::rankingControls})}">
+      <th:block th:fragment="rankingControls">
+        <form th:action="@{/donantes/ranking}" method="get" class="ranking-controls">
 
         <!-- Desplegable de Años Dinámico -->
         <div class="control-group">
@@ -51,14 +47,13 @@
         </div>
 
         <button type="submit" class="btn btn-outline" style="padding: 0.5rem 1rem;">Consultar</button>
-      </form>
-    </section>
+        </form>
+      </th:block>
+    </header>
 
     <!-- Estado Vacío -->
     <div th:if="${ranking == null}" class="col-span-4 md-col-span-8 lg-col-span-12">
-      <p class="empty-state" role="status">
-        No hay rankings generados para el período seleccionado.
-      </p>
+      <div th:replace="~{components/tables :: emptyState('No hay rankings generados para el período seleccionado.', null, 'inbox', null)}"></div>
     </div>
 
     <!-- Contenedor Principal (Solo se muestra si hay ranking) -->
@@ -80,7 +75,8 @@
 
       <!-- Tabla de Ranking Estilizada -->
       <section class="ranking-table-container col-span-4 md-col-span-8 lg-col-span-12" aria-label="Tabla de posiciones">
-        <table class="ranking-table">
+        <div th:replace="~{components/tables :: tableContainer(ariaLabel='Tabla de posiciones', tableContent=~{::rankingTable})}">
+          <table th:fragment="rankingTable" class="ranking-table">
           <thead>
           <tr>
             <th style="width: 60px; text-align: center;" scope="col">#</th>
@@ -143,7 +139,8 @@
           </tr>
 
           </tbody>
-        </table>
+          </table>
+        </div>
 
         <!-- Fragmento reutilizable de Paginación -->
         <!-- Navegación del Paginador Nativa -->

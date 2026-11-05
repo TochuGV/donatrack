@@ -140,11 +140,8 @@
         </li>
       </ul>
 
-      <div class="empty-state"
-           th:if="${donacionesDestacadas == null or donacionesDestacadas.isEmpty()}"
-           role="status">
-        <p class="empty-state__title">Aún no hay entregas publicadas en los últimos 30 días.</p>
-        <p class="empty-state__desc">Cuando un comedor, escuela u hogar confirma que recibió una donación, la mostramos acá.</p>
+      <div th:if="${donacionesDestacadas == null or donacionesDestacadas.isEmpty()}">
+        <div th:replace="~{components/tables :: emptyState('Aún no hay entregas publicadas en los últimos 30 días.', null, 'inbox', null)}"></div>
       </div>
     </div>
   </section>

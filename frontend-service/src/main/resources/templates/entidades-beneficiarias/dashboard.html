@@ -9,10 +9,7 @@
 
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
-    <header class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
-      <h1>Donaciones recibidas</h1>
-      <p id="descripcion-dashboard">Consulte donaciones y entregas asignadas a su entidad.</p>
-    </header>
+    <header th:replace="~{components/page-header :: pageHeader(titulo='Donaciones recibidas', descripcion='Consulte donaciones y entregas asignadas a su entidad.', acciones=null)}"></header>
 
     <p th:if="${mensaje != null}" class="info-banner" role="status" aria-live="polite" th:text="${mensaje}">La recepción fue confirmada.</p>
     <p th:if="${error != null}" class="info-banner dashboard-error" role="alert" th:text="${error}">No se pudo confirmar la recepción.</p>
@@ -101,12 +98,13 @@
                  th:fragment="tabla-donaciones"
                  data-hx-include="#form-filtros-donaciones">
 
-          <p id="donaciones-vacio" class="empty-state" th:if="${donaciones == null || donaciones.isEmpty()}" role="status">
-            No hay donaciones disponibles con los filtros actuales.
-          </p>
+          <div id="donaciones-vacio" th:if="${donaciones == null || donaciones.isEmpty()}">
+            <div th:replace="~{components/tables :: emptyState('No hay donaciones disponibles con los filtros actuales.', null, 'inbox', null)}"></div>
+          </div>
 
-          <div th:unless="${donaciones == null || donaciones.isEmpty()}" role="region" aria-label="Tabla de donaciones recibidas" tabindex="0">
-            <table class="data-table">
+          <div th:unless="${donaciones == null || donaciones.isEmpty()}"
+               th:replace="~{components/tables :: tableContainer(ariaLabel='Tabla de donaciones recibidas', tableContent=~{::donacionesTable})}">
+            <table th:fragment="donacionesTable" class="data-table">
               <caption class="visually-hidden">Listado de donaciones</caption>
               <thead>
               <tr>
@@ -173,12 +171,13 @@
           <p th:if="${errorEntregas != null}" class="info-banner dashboard-error" role="alert" th:text="${errorEntregas}">
             No se pudieron cargar las entregas.
           </p>
-          <p id="entregas-vacio" class="empty-state" th:if="${entregas == null || entregas.isEmpty()}" role="status">
-            No hay entregas disponibles.
-          </p>
+          <div id="entregas-vacio" th:if="${entregas == null || entregas.isEmpty()}">
+            <div th:replace="~{components/tables :: emptyState('No hay entregas disponibles.', null, 'inbox', null)}"></div>
+          </div>
 
-          <div th:unless="${entregas == null || entregas.isEmpty()}" role="region" aria-label="Tabla de entregas" tabindex="0">
-            <table class="data-table">
+          <div th:unless="${entregas == null || entregas.isEmpty()}"
+               th:replace="~{components/tables :: tableContainer(ariaLabel='Tabla de entregas', tableContent=~{::entregasTable})}">
+            <table th:fragment="entregasTable" class="data-table">
               <caption class="visually-hidden">Listado de entregas y donaciones asociadas</caption>
               <thead>
               <tr>

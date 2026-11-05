@@ -46,9 +46,9 @@
             <p>Consultá la información de contacto y ubicación de cada organización.</p>
         </div>
 
-        <p th:if="${entidades.isEmpty()}" class="empty-state col-span-4 md-col-span-8 lg-col-span-12" role="status">
-            No hay entidades beneficiarias registradas en este momento.
-        </p>
+        <div th:if="${entidades.isEmpty()}" class="col-span-4 md-col-span-8 lg-col-span-12">
+            <div th:replace="~{components/tables :: emptyState('No hay entidades beneficiarias registradas en este momento.', null, 'inbox', null)}"></div>
+        </div>
 
         <article class="card col-span-4 md-col-span-4 lg-col-span-4" th:each="entidad : ${entidades}" data-entidad-mapa th:attr="data-id=${entidad.id},data-nombre=${entidad.nombre},data-tiene-ubicacion=${entidad.tieneUbicacion},data-latitud=${entidad.latitud},data-longitud=${entidad.longitud}">
             <div class="card-image card-image--entidad">

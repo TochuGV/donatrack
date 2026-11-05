@@ -14,16 +14,7 @@
   <div class="grid-container">
 
     <!-- Encabezado de la página -->
-    <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-4);">
-        <div>
-          <h1 style="display: flex; align-items: center; gap: var(--space-3);">
-            <span>Notificaciones</span>
-          </h1>
-          <p>Centro de avisos y notificaciones sobre tus donaciones y actividad en DonaTrack.</p>
-        </div>
-      </div>
-    </div>
+    <header th:replace="~{components/page-header :: pageHeader(titulo='Notificaciones', descripcion='Centro de avisos y notificaciones sobre tus donaciones y actividad en DonaTrack.', acciones=null)}"></header>
 
     <!-- Banner de Error si ocurre -->
     <p th:if="${errorNotificaciones}" class="info-banner dashboard-error col-span-4 md-col-span-8 lg-col-span-12"
@@ -84,9 +75,9 @@
         </div>
       </div>
 
-      <p class="empty-state" th:if="${notificaciones == null || notificaciones.isEmpty()}" role="status" style="text-align: center; padding: var(--space-6); color: var(--text-secondary);">
-        No se encontraron notificaciones para los filtros seleccionados.
-      </p>
+      <div th:if="${notificaciones == null || notificaciones.isEmpty()}">
+        <div th:replace="~{components/tables :: emptyState('No se encontraron notificaciones para los filtros seleccionados.', null, 'inbox', null)}"></div>
+      </div>
 
       <ul class="notification-list" th:unless="${notificaciones == null || notificaciones.isEmpty()}" style="max-height: none; list-style: none; padding: 0; margin: 0;">
         <li th:each="notif : ${notificaciones}"

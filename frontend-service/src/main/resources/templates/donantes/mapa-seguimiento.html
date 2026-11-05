@@ -8,10 +8,7 @@
 <div th:replace="~{layout/fragments/nav-donante :: nav-content('mapa-seguimiento')}"></div>
 <main id="contenido-principal">
   <div class="grid-container">
-    <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
-      <h1>Mapa de Seguimiento</h1>
-      <p>Seguí en tiempo real los camiones que trasladan tus donaciones.</p>
-    </div>
+    <header th:replace="~{components/page-header :: pageHeader(titulo='Mapa de Seguimiento', descripcion='Seguí en tiempo real los camiones que trasladan tus donaciones.', acciones=null)}"></header>
 
     <p th:if="${errorMapa}" class="info-banner" role="alert" th:text="${errorMapa}">
       No se pudo cargar el seguimiento de viajes.
@@ -52,11 +49,13 @@
         </div>
       </div>
 
-      <p th:if="${enviosActivos == null || enviosActivos.isEmpty()}" class="empty-state" role="status">
-        No hay donaciones en viajes activos.
-      </p>
+      <div th:if="${enviosActivos == null || enviosActivos.isEmpty()}">
+        <div th:replace="~{components/tables :: emptyState('No hay donaciones en viajes activos.', null, 'inbox', null)}"></div>
+      </div>
 
-      <table class="data-table" th:unless="${enviosActivos == null || enviosActivos.isEmpty()}">
+      <div th:unless="${enviosActivos == null || enviosActivos.isEmpty()}"
+           th:replace="~{components/tables :: tableContainer(ariaLabel='Mis envíos activos', tableContent=~{::enviosTable})}">
+        <table th:fragment="enviosTable" class="data-table">
         <thead>
         <tr>
           <th scope="col">Donación</th>
@@ -87,7 +86,8 @@
           <td data-actualizacion-viaje th:text="${envio.fechaUltimaActualizacion}">Última actualización</td>
         </tr>
         </tbody>
-      </table>
+        </table>
+      </div>
 
       <!-- Paginador Genérico HTMX -->
       <div th:unless="${enviosActivos == null || enviosActivos.isEmpty()}"

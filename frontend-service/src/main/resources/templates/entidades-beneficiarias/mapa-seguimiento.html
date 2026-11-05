@@ -7,10 +7,7 @@
 <div th:replace="~{layout/fragments/nav-entidad-beneficiaria :: nav-content('entidad-mapa')}"></div>
 <main id="contenido-principal">
   <div class="grid-container">
-    <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
-      <h1>Mapa de Seguimiento</h1>
-      <p>Seguí en tiempo real los camiones que trasladan donaciones asignadas a tu entidad.</p>
-    </div>
+    <header th:replace="~{components/page-header :: pageHeader(titulo='Mapa de Seguimiento', descripcion='Seguí en tiempo real los camiones que trasladan donaciones asignadas a tu entidad.', acciones=null)}"></header>
     <p th:if="${errorMapa}" class="info-banner col-span-4 md-col-span-8 lg-col-span-12"
        role="alert" th:text="${errorMapa}">No se pudo cargar el seguimiento de viajes.</p>
 
@@ -45,11 +42,13 @@
         </div>
       </div>
 
-      <p th:if="${entregasActivas == null || entregasActivas.isEmpty()}" class="empty-state" role="status">
-        No hay entregas en tránsito hacia su entidad en este momento.
-      </p>
+      <div th:if="${entregasActivas == null || entregasActivas.isEmpty()}">
+        <div th:replace="~{components/tables :: emptyState('No hay entregas en tránsito hacia su entidad en este momento.', null, 'inbox', null)}"></div>
+      </div>
 
-      <table class="data-table" th:unless="${entregasActivas == null || entregasActivas.isEmpty()}">
+      <div th:unless="${entregasActivas == null || entregasActivas.isEmpty()}"
+           th:replace="~{components/tables :: tableContainer(ariaLabel='Entregas en camino', tableContent=~{::entregasTable})}">
+        <table th:fragment="entregasTable" class="data-table">
         <thead>
         <tr>
           <th scope="col">Entrega</th>
@@ -82,7 +81,8 @@
 
         </tr>
         </tbody>
-      </table>
+        </table>
+      </div>
 
       <!-- Paginador Genérico HTMX -->
       <div th:unless="${entregasActivas == null || entregasActivas.isEmpty()}"

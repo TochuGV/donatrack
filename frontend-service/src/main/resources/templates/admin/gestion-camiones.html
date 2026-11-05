@@ -20,10 +20,7 @@
     </aside>
 
     <!-- Título -->
-    <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
-      <h1>Logística</h1>
-      <p>Administre la flota, las rutas generadas y el monitoreo en tiempo real de las entregas.</p>
-    </div>
+    <header th:replace="~{components/page-header :: pageHeader(titulo='Logística', descripcion='Administre la flota, las rutas generadas y el monitoreo en tiempo real de las entregas.', acciones=null)}"></header>
 
     <!-- Navegación de subsecciones (Camiones / Rutas / Monitoreo) -->
     <div class="col-span-4 md-col-span-8 lg-col-span-12">
@@ -93,8 +90,8 @@
 
         <!-- Tabla de la Flota (FRAGMENTO HTMX AÑADIDO) -->
         <section class="data-workspace table-container" th:fragment="tabla-camiones">
-          <div class="table-responsive">
-            <table class="data-table" id="tabla-camiones-data">
+          <div th:replace="~{components/tables :: tableContainer(ariaLabel='Flota de camiones', tableContent=~{::camionesTable})}">
+            <table th:fragment="camionesTable" class="data-table" id="tabla-camiones-data">
               <thead>
               <tr>
                 <th>Patente</th>
@@ -205,8 +202,8 @@
             </button>
           </div>
           <form id="form-solicitudes-rutas" th:action="@{/admin/gestion-camiones/rutas/generar}" method="post">
-            <div class="table-responsive">
-              <table class="data-table">
+            <div th:replace="~{components/tables :: tableContainer(ariaLabel='Solicitudes de generación pendientes', tableContent=~{::solicitudesTable})}">
+              <table th:fragment="solicitudesTable" class="data-table">
                 <thead>
                 <tr>
                   <th>
@@ -254,8 +251,8 @@
               <p>Detalle de las rutas ya calculadas para las entregas de hoy.</p>
             </div>
           </div>
-          <div class="table-responsive">
-            <table class="data-table">
+          <div th:replace="~{components/tables :: tableContainer(ariaLabel='Rutas generadas hoy', tableContent=~{::rutasTable})}">
+            <table th:fragment="rutasTable" class="data-table">
               <thead>
               <tr>
                 <th>Ruta</th>
@@ -333,12 +330,12 @@
             </div>
           </div>
 
-          <p th:if="${viajes == null || viajes.isEmpty()}" class="empty-state" role="status" style="text-align: center; padding: var(--space-4); color: var(--text-secondary);">
-            No hay viajes activos para mostrar.
-          </p>
+          <div th:if="${viajes == null || viajes.isEmpty()}">
+            <div th:replace="~{components/tables :: emptyState('No hay viajes activos para mostrar.', null, 'inbox', null)}"></div>
+          </div>
 
-          <div class="table-responsive" th:unless="${viajes == null || viajes.isEmpty()}">
-            <table class="data-table">
+          <div th:unless="${viajes == null || viajes.isEmpty()}" th:replace="~{components/tables :: tableContainer(ariaLabel='Detalle de viajes activos', tableContent=~{::viajesTable})}">
+            <table th:fragment="viajesTable" class="data-table">
               <thead>
               <tr>
                 <th>Camión</th>

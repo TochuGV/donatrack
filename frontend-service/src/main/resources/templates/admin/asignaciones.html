@@ -13,9 +13,8 @@
     <div class="grid-container">
 
       <!-- Encabezado Principal -->
-      <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
-        <h1>Asignaciones</h1>
-        <p>Gestione el destino final de las donaciones en depósito mediante los resultados del algoritmo automático o por selección manual.</p>
+      <div class="col-span-4 md-col-span-8 lg-col-span-12">
+        <header th:replace="~{components/page-header :: pageHeader('Asignaciones', 'Gestione el destino final de las donaciones en depósito mediante los resultados del algoritmo automático o por selección manual.', null)}"></header>
       </div>
 
       <!-- Banner de Disponibilidad de Rankings Diarios (Consultado dinámicamente al backend, sin horas fijas) -->
@@ -75,8 +74,8 @@
           </div>
 
           <!-- Tabla de Donaciones en Depósito -->
-          <div class="data-workspace table-container" role="region" aria-label="Tabla de donaciones en depósito" tabindex="0">
-            <div class="table-responsive">
+          <div class="data-workspace table-container">
+            <div th:replace="~{components/tables :: tableContainer('Tabla de donaciones en depósito', ~{::#tabla-donaciones-deposito})}">
               <table class="data-table" id="tabla-donaciones-deposito">
               <thead>
                 <tr>
@@ -125,16 +124,8 @@
 
                 <!-- Mensaje cuando la base de datos no tiene donaciones en depósito -->
                 <tr th:if="${donacionesPendientes == null or donacionesPendientes.isEmpty()}" id="fila-deposito-vacio">
-                  <td colspan="6" style="text-align: center; padding: var(--space-6); color: var(--text-secondary);">
-                    <div style="display: flex; flex-direction: column; align-items: center; gap: var(--space-2);">
-                      <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" style="color: var(--text-secondary);" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="8" x2="12" y2="12"></line>
-                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                      </svg>
-                      <strong style="color: var(--text-primary); font-size: 1.05rem;">No hay donaciones en depósito</strong>
-                      <span style="font-size: 0.88rem;">Actualmente no se registran donaciones pendientes de asignación.</span>
-                    </div>
+                  <td colspan="6" style="text-align: center; padding: var(--space-4);">
+                    <div th:replace="~{components/tables :: emptyState('No hay donaciones en depósito', 'Actualmente no se registran donaciones pendientes de asignación.', 'inbox', null)}"></div>
                   </td>
                 </tr>
 
@@ -288,39 +279,29 @@
     </div>
   </main>
 
-  <!-- Modal de Confirmación -->
-  <div class="modal" id="modal-confirmacion" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-confirmacion">
-    <div class="modal-card" style="width: min(520px, 94%);">
-      <button type="button" class="modal-close" id="btn-cerrar-modal" aria-label="Cerrar modal de confirmación">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
+  <!-- Modal de Confirmación nativo -->
+  <dialog th:replace="~{components/modals :: dialog('modal-confirmacion', 'Confirmar Destino de Donación', '', ~{::#modal-confirm-body-content}, null)}">
+    <div id="modal-confirm-body-content" class="modal-confirm-body">
+      <div class="modal-confirm-icon">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"></polyline>
         </svg>
-      </button>
+      </div>
 
-      <div class="modal-confirm-body">
-        <div class="modal-confirm-icon">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </div>
+      <p style="margin: var(--space-2) 0 var(--space-4) 0;">Al confirmar, la donación pasará a estado <strong>ASIGNACION_REALIZADA</strong> y se notificará a la entidad beneficiaria.</p>
 
-        <h2 id="titulo-modal-confirmacion">Confirmar Destino de Donación</h2>
-        <p>Al confirmar, la donación pasará a estado <strong>ASIGNACION_REALIZADA</strong> y se notificará a la entidad beneficiaria.</p>
+      <div class="modal-confirm-details" style="display: flex; flex-direction: column; gap: var(--space-2); background: var(--bg-base); padding: var(--space-3); border-radius: var(--radius-md); margin-bottom: var(--space-4);">
+        <div><strong style="color: var(--text-secondary);">Donación:</strong> <span id="modal-conf-donacion">#DS-1</span></div>
+        <div><strong style="color: var(--text-secondary);">Entidad Destino:</strong> <span id="modal-conf-entidad" style="font-weight: 700; color: var(--brand-blue);">-</span></div>
+        <div><strong style="color: var(--text-secondary);">Criterio:</strong> <span id="modal-conf-metodo">Recomendación Principal</span></div>
+      </div>
 
-        <div class="modal-confirm-details">
-          <div><strong style="color: var(--text-secondary);">Donación:</strong> <span id="modal-conf-donacion">#DS-1</span></div>
-          <div><strong style="color: var(--text-secondary);">Entidad Destino:</strong> <span id="modal-conf-entidad" style="font-weight: 700; color: var(--brand-blue);">-</span></div>
-          <div><strong style="color: var(--text-secondary);">Criterio:</strong> <span id="modal-conf-metodo">Recomendación Principal</span></div>
-        </div>
-
-        <div class="modal-confirm-actions">
-          <button type="button" class="btn btn-outline" id="btn-cancelar-modal" data-dismiss="modal" style="min-height: 42px;">Cancelar</button>
-          <button type="button" class="btn btn-primary" id="btn-aceptar-asignacion" style="min-height: 42px;">Confirmar Asignación</button>
-        </div>
+      <div class="modal-confirm-actions" style="display: flex; justify-content: flex-end; gap: var(--space-3);">
+        <button type="button" class="btn btn-outline" id="btn-cancelar-modal" data-dialog-close style="min-height: 42px;">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-aceptar-asignacion" style="min-height: 42px;">Confirmar Asignación</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- Footer -->
   <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>

@@ -10,10 +10,7 @@
 
 <main id="contenido-principal" tabindex="-1">
     <div class="grid-container">
-        <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
-            <h1>Mi Perfil Institucional</h1>
-            <p>Consultá y actualizá los datos de contacto y ubicación de tu entidad.</p>
-        </div>
+        <header th:replace="~{components/page-header :: pageHeader(titulo='Mi Perfil Institucional', descripcion='Consultá y actualizá los datos de contacto y ubicación de tu entidad.', acciones=null)}"></header>
 
         <p th:if="${errorPerfil}" class="info-banner perfil-error col-span-4 md-col-span-8 lg-col-span-12"
            role="alert" th:text="${errorPerfil}">No se pudo cargar el perfil.</p>

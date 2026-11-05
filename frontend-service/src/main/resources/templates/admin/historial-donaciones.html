@@ -17,35 +17,31 @@
   <main>
     <div class="grid-container">
       <!-- Encabezado con Live Stat Chips a la derecha -->
-      <header class="dashboard-header-flex col-span-4 md-col-span-8 lg-col-span-12">
-        <div class="dashboard-header-titles">
-          <h1>Donaciones</h1>
-          <p>Consulte el estado de cada donación registrada, con filtros de búsqueda avanzada.</p>
-        </div>
-
-        <!-- Live Stat Chips (Stock Vivo) -->
-        <div class="header-stat-cluster" aria-label="Estado operativo del depósito">
-          <div class="stat-chip" title="Stock actual disponible en depósito">
-            <div class="stat-chip-icon">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+      <div class="col-span-4 md-col-span-8 lg-col-span-12">
+        <header th:replace="~{components/page-header :: pageHeader('Donaciones', 'Consulte el estado de cada donación registrada, con filtros de búsqueda avanzada.', ~{::.header-stat-cluster})}">
+          <div class="header-stat-cluster" aria-label="Estado operativo del depósito">
+            <div class="stat-chip" title="Stock actual disponible en depósito">
+              <div class="stat-chip-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              </div>
+              <div class="stat-chip-data">
+                <span class="stat-chip-label">En Depósito</span>
+                <span class="stat-chip-value skeleton-text" id="kpi-deposito">0</span>
+              </div>
             </div>
-            <div class="stat-chip-data">
-              <span class="stat-chip-label">En Depósito</span>
-              <span class="stat-chip-value skeleton-text" id="kpi-deposito">0</span>
+
+            <div class="stat-chip stat-chip--danger" title="Donaciones vencidas que requieren revisión">
+              <div class="stat-chip-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              </div>
+              <div class="stat-chip-data">
+                <span class="stat-chip-label" style="color: var(--color-danger);">Vencidas</span>
+                <span class="stat-chip-value skeleton-text" id="kpi-vencidas">0</span>
+              </div>
             </div>
           </div>
-
-          <div class="stat-chip stat-chip--danger" title="Donaciones vencidas que requieren revisión">
-            <div class="stat-chip-icon">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            </div>
-            <div class="stat-chip-data">
-              <span class="stat-chip-label" style="color: var(--color-danger);">Vencidas</span>
-              <span class="stat-chip-value skeleton-text" id="kpi-vencidas">0</span>
-            </div>
-          </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
       <!-- Área de Trabajo de Datos (Data Workspace Unificado) -->
       <section class="data-workspace col-span-4 md-col-span-8 lg-col-span-12" aria-label="Historial de donaciones registradas">
@@ -130,8 +126,8 @@
 
         <!-- Fragmento de Tabla y Paginación -->
         <div id="workspace-table-container" th:fragment="workspaceTableFragment">
-          <div class="table-responsive">
-          <table class="data-table">
+          <div th:replace="~{components/tables :: tableContainer('Historial de donaciones registradas', ~{::#tabla-historial-donaciones})}">
+          <table id="tabla-historial-donaciones" class="data-table">
             <thead>
               <tr>
                 <th>Descripción</th>
@@ -179,8 +175,8 @@
                 </td>
               </tr>
               <tr th:if="${#lists.isEmpty(donaciones)}">
-                <td colspan="8" class="text-center" style="padding: var(--space-4); color: var(--text-muted);">
-                  No se encontraron donaciones con los criterios de búsqueda aplicados.
+                <td colspan="8" class="text-center" style="padding: var(--space-4);">
+                  <div th:replace="~{components/tables :: emptyState('No se encontraron donaciones', 'No hay registros que coincidan con los filtros aplicados.', 'inbox', null)}"></div>
                 </td>
               </tr>
             </tbody>
@@ -258,43 +254,35 @@
     </div>
   </main>
 
-  <!-- Modal para Cambio de Estado -->
-  <div class="modal is-closed" id="modal-editar-donacion" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 id="modal-titulo">Editar Donación <span id="modal-donacion-codigo">#DS-0000</span></h2>
-        <button type="button" class="modal-close" aria-label="Cerrar modal" data-action="cerrar-modal">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
+  <!-- Modal nativo para Cambio de Estado -->
+  <dialog th:replace="~{components/modals :: dialog('modal-editar-donacion', 'Editar Donación', '', ~{::#modal-body-donacion}, null)}">
+    <div id="modal-body-donacion">
+      <div class="modal-detail-card" style="margin-bottom: var(--space-4);">
+        <span class="modal-detail-card-label">Código: <span id="modal-donacion-codigo">#DS-0000</span></span>
+        <p class="modal-subtitle" id="modal-donacion-subtitulo">Detalle de la donación</p>
       </div>
-      <div class="modal-body">
-        <div class="modal-detail-card">
-          <span class="modal-detail-card-label">Descripción de la donación</span>
-          <p class="modal-subtitle" id="modal-donacion-subtitulo">Detalle de la donación</p>
+      
+      <form th:action="@{/admin/historial-donaciones/cambiar-estado}" method="post" id="form-editar-estado">
+        <input type="hidden" name="donacionId" id="input-donacion-id" required>
+        <input type="hidden" name="returnUrl" id="input-return-url">
+        <div class="form-group" style="margin-bottom: var(--space-3);">
+          <label for="modal-select-estado" style="display: block; margin-bottom: var(--space-1); font-weight: 600;">Nuevo Estado</label>
+          <select id="modal-select-estado" name="nuevoEstado" class="form-select" required style="width: 100%; padding: 8px 12px; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-control); border-radius: var(--radius-md);">
+            <option value="" disabled selected>Seleccione un estado...</option>
+            <option th:each="est : ${estadosDonacion}" th:value="${est.valor}" th:text="${est.label}"></option>
+          </select>
         </div>
-        
-        <form th:action="@{/admin/historial-donaciones/cambiar-estado}" method="post" id="form-editar-estado">
-          <input type="hidden" name="donacionId" id="input-donacion-id" required>
-          <input type="hidden" name="returnUrl" id="input-return-url">
-          <div class="form-group">
-            <label for="modal-select-estado">Nuevo Estado</label>
-            <select id="modal-select-estado" name="nuevoEstado" class="form-select" required>
-              <option value="" disabled selected>Seleccione un estado...</option>
-              <option th:each="est : ${estadosDonacion}" th:value="${est.valor}" th:text="${est.label}"></option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="modal-input-motivo">Motivo</label>
-            <textarea id="modal-input-motivo" name="motivo" class="form-textarea" placeholder="Describa el motivo del cambio de estado..."></textarea>
-          </div>
-          <div class="form-card-footer">
-            <button type="button" class="btn btn-outline" data-action="cerrar-modal">Cancelar</button>
-            <button type="submit" class="btn btn-primary btn-glow">Guardar Cambios</button>
-          </div>
-        </form>
-      </div>
+        <div class="form-group" style="margin-bottom: var(--space-4);">
+          <label for="modal-input-motivo" style="display: block; margin-bottom: var(--space-1); font-weight: 600;">Motivo</label>
+          <textarea id="modal-input-motivo" name="motivo" class="form-textarea" placeholder="Describa el motivo del cambio de estado..." style="width: 100%; min-height: 80px; padding: 8px 12px; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-control); border-radius: var(--radius-md);"></textarea>
+        </div>
+        <div class="form-card-footer" style="display: flex; justify-content: flex-end; gap: var(--space-3);">
+          <button type="button" class="btn btn-outline" data-action="cerrar-modal" data-dialog-close>Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+        </div>
+      </form>
     </div>
-  </div>
+  </dialog>
 
   <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
 

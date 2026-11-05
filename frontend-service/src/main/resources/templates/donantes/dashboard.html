@@ -12,10 +12,7 @@
   <div class="grid-container">
 
     <!-- Título de la página -->
-    <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
-      <h1>Donaciones</h1>
-      <p>Información general de donaciones, impacto y entidades asistidas.</p>
-    </div>
+    <header th:replace="~{components/page-header :: pageHeader(titulo='Donaciones', descripcion='Información general de donaciones, impacto y entidades asistidas.', acciones=null)}"></header>
     <p th:if="${errorDonaciones}" class="info-banner dashboard-error col-span-4 md-col-span-8 lg-col-span-12"
        role="alert" th:text="${errorDonaciones}">No se pudieron cargar las donaciones.</p>
     <p th:if="${errorMetricas}" class="info-banner dashboard-error col-span-4 md-col-span-8 lg-col-span-12"
@@ -95,11 +92,13 @@
              th:fragment="tabla-donaciones"
              data-hx-include="#form-filtros-donaciones">
 
-      <p th:if="${donaciones == null || donaciones.isEmpty()}" class="empty-state" role="status" style="text-align: center; padding: var(--space-6); color: var(--text-secondary);">
-        No se encontraron donaciones.
-      </p>
+      <div th:if="${donaciones == null || donaciones.isEmpty()}">
+        <div th:replace="~{components/tables :: emptyState('No se encontraron donaciones.', null, 'inbox', null)}"></div>
+      </div>
 
-      <table class="data-table" th:unless="${donaciones == null || donaciones.isEmpty()}">
+      <div th:unless="${donaciones == null || donaciones.isEmpty()}"
+           th:replace="~{components/tables :: tableContainer(ariaLabel='Donaciones del donante', tableContent=~{::donacionesTable})}">
+        <table th:fragment="donacionesTable" class="data-table">
         <caption class="visually-hidden">Donaciones del donante</caption>
         <thead>
         <tr>
@@ -143,7 +142,8 @@
           </td>
         </tr>
         </tbody>
-      </table>
+        </table>
+      </div>
 
       <!-- Paginador Genérico referenciando las variables exactas del modelo -->
       <div th:replace="~{components/pagination :: paginador(

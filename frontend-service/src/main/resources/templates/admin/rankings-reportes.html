@@ -14,13 +14,9 @@
     <div class="grid-container">
 
       <!-- Título y Selector Mensual Integrado -->
-      <section class="ranking-header-section col-span-4 md-col-span-8 lg-col-span-12">
-        <div class="ranking-title-area">
-          <h1>Rankings Mensuales</h1>
-          <p>Ranking de donantes según la cantidad de misiones completadas en el mes seleccionado.</p>
-        </div>
-
-        <form th:action="@{/admin/rankings-reportes}" method="get" class="ranking-controls" id="form-ranking-filtros">
+      <header th:replace="~{components/page-header :: pageHeader(titulo='Rankings Mensuales', descripcion='Ranking de donantes según la cantidad de misiones completadas en el mes seleccionado.', acciones=~{::rankingControls})}">
+        <th:block th:fragment="rankingControls">
+          <form th:action="@{/admin/rankings-reportes}" method="get" class="ranking-controls" id="form-ranking-filtros">
 
           <!-- Desplegable de Años Dinámico -->
           <div class="control-group">
@@ -51,8 +47,9 @@
           </div>
 
           <button type="submit" class="btn btn-outline" style="padding: 0.5rem 1rem;">Consultar</button>
-        </form>
-      </section>
+          </form>
+        </th:block>
+      </header>
 
       <!-- Fragmento Dinámico: KPIs, Tabla y Paginación (o Mensaje de Estado) -->
       <div id="ranking-content-fragment"
@@ -62,9 +59,7 @@
 
         <!-- Mensaje de Error o Estado Vacío -->
         <div th:if="${errorMensaje != null or ranking == null}" class="col-span-4 md-col-span-8 lg-col-span-12">
-          <p class="empty-state" role="status" th:text="${errorMensaje != null ? errorMensaje : 'No hay rankings generados para el período seleccionado.'}">
-            No hay rankings generados para el período seleccionado.
-          </p>
+          <div th:replace="~{components/tables :: emptyState(${errorMensaje != null ? errorMensaje : 'No hay rankings generados para el período seleccionado.'}, null, 'inbox', null)}"></div>
         </div>
 
       <!-- Contenedor Principal (Solo si hay ranking disponible) -->
@@ -88,8 +83,8 @@
         <section th:if="${ranking.posiciones != null and !ranking.posiciones.content.isEmpty()}"
                  class="ranking-table-container data-workspace col-span-4 md-col-span-8 lg-col-span-12"
                  aria-label="Tabla de posiciones de donantes">
-          <div class="table-responsive">
-            <table class="ranking-table">
+          <div th:replace="~{components/tables :: tableContainer(ariaLabel='Tabla de posiciones de donantes', tableContent=~{::rankingTable})}">
+            <table th:fragment="rankingTable" class="ranking-table">
               <thead>
                 <tr>
                   <th style="width: 70px; text-align: center;" scope="col">#</th>

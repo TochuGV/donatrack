@@ -28,10 +28,7 @@
       </aside>
 
       <!-- Encabezado del Dashboard -->
-      <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
-        <h1>Registrar Donación</h1>
-        <p>Cargue una donación física recién llegada al depósito. Cada bien se segmentará automáticamente por subcategoría.</p>
-      </div>
+      <header th:replace="~{components/page-header :: pageHeader(titulo='Registrar Donación', descripcion='Cargue una donación física recién llegada al depósito. Cada bien se segmentará automáticamente por subcategoría.', acciones=null)}"></header>
 
       <!-- Formulario de Registro -->
       <section class="form-workspace col-span-4 md-col-span-8 lg-col-span-12 form-workspace--padded">

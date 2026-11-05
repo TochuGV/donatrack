@@ -13,16 +13,14 @@
   <div class="grid-container">
 
     <!-- Cabecera -->
-    <div class="misiones-header col-span-4 md-col-span-8 lg-col-span-12" style="align-items: center; display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4);">
-      <div class="misiones-header-text">
-        <h1 th:text="|Hola, ${metricas.nombre}!|">Misiones Disponibles</h1>
-        <p>Completá objetivos en orden para subir de categoría, desbloquear insignias y aumentar tu impacto solidario.</p>
-      </div>
-      <div class="donor-category-badge" style="padding: 12px 24px; font-size: 1.1rem; border: 1px solid var(--brand-blue); background: rgba(82, 155, 218, 0.1); border-radius: 8px;">
-        <span style="color: var(--text-secondary); font-weight: normal; margin-right: 8px;">Categoría actual:</span>
-        <strong th:text="${metricas.categoria}">Colaborador</strong>
-      </div>
-    </div>
+    <header th:replace="~{components/page-header :: pageHeader(titulo=|Hola, ${metricas.nombre}!|, descripcion='Completá objetivos en orden para subir de categoría, desbloquear insignias y aumentar tu impacto solidario.', acciones=~{::categoriaBadge})}">
+      <th:block th:fragment="categoriaBadge">
+        <div class="donor-category-badge" style="padding: 12px 24px; font-size: 1.1rem; border: 1px solid var(--brand-blue); background: rgba(82, 155, 218, 0.1); border-radius: 8px;">
+          <span style="color: var(--text-secondary); font-weight: normal; margin-right: 8px;">Categoría actual:</span>
+          <strong th:text="${metricas.categoria}">Colaborador</strong>
+        </div>
+      </th:block>
+    </header>
 
     <section class="missions-grid subgrid col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-4); justify-content: center;">
 
