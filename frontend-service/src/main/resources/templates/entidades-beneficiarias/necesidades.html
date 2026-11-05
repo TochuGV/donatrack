@@ -41,7 +41,7 @@
       </div>
 
       <div th:unless="${necesidades == null or necesidades.isEmpty()}"
-           th:replace="~{components/tables :: tableContainer(ariaLabel='Tabla de necesidades registradas', tableContent=~{::necesidadesTable})}">
+           th:replace="~{components/tables :: tableContainer('Tabla de necesidades registradas', ~{::necesidadesTable})}">
         <table th:fragment="necesidadesTable" class="data-table">
           <caption>Necesidades registradas y su avance de donaciones</caption>
           <thead>

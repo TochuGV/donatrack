@@ -75,7 +75,7 @@
 
       <!-- Tabla de Ranking Estilizada -->
       <section class="ranking-table-container col-span-4 md-col-span-8 lg-col-span-12" aria-label="Tabla de posiciones">
-        <div th:replace="~{components/tables :: tableContainer(ariaLabel='Tabla de posiciones', tableContent=~{::rankingTable})}">
+        <div th:replace="~{components/tables :: tableContainer('Tabla de posiciones', ~{::rankingTable})}">
           <table th:fragment="rankingTable" class="ranking-table">
           <thead>
           <tr>

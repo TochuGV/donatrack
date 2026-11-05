@@ -1,390 +1,392 @@
-<!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/fragments/head :: head('DonaTrack - Registrar Nuevo Donante', ~{::link})}">
-  <link rel="stylesheet" th:href="@{/css/pages/admin/registrar-donante.css}">
-</head>
-<body >
-
-  <header th:replace="~{layout/fragments/header :: navbar('registrar-donante')}"></header>
-
-  <main>
-    <div class="grid-container">
-
-      <!-- Notificaciones Toast -->
-      <aside class="toast-container" aria-live="polite" th:if="${mensajeExito != null or mensajeError != null or mensajeAdvertencia != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
-
-        <!-- Notificación de Éxito -->
-        <th:block th:if="${mensajeExito != null}">
-          <div th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
-        </th:block>
-
-        <!-- Notificación de Advertencia -->
-        <th:block th:if="${mensajeAdvertencia != null}">
-          <div th:replace="~{components/alerts :: alertFeedback('warning', ${mensajeAdvertencia}, 'Resultado de Importación')}"></div>
-        </th:block>
-
-        <!-- Notificación de Error de Validación -->
-        <div th:replace="~{components/alerts :: validationSummary(${erroresValidacion})}"></div>
-
-        <!-- Notificación de Error de Backend -->
-        <th:block th:if="${(erroresValidacion == null or erroresValidacion.isEmpty()) and mensajeError != null}">
-          <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error en el Registro')}"></div>
-        </th:block>
-      </aside>
-
-      <!-- Banner-->
-      <div th:if="${donanteForm.returnUrl != null and !donanteForm.returnUrl.isEmpty()}" class="col-span-4 md-col-span-8 lg-col-span-12">
-        <div th:replace="~{components/forms :: infoBanner('Registrando donante para asociarlo directamente a la donación en curso. Al completar el alta, retornará al formulario de donación con el donante seleccionado.')}"></div>
-      </div>
-
-      <!-- Encabezado del Dashboard -->
-      <header th:replace="~{components/page-header :: pageHeader(titulo='Registrar Donante', descripcion='Alta de un donante nuevo para asociarlo a las donaciones que ingresan al sistema.', acciones=~{::headerAcciones})}">
-        <th:block th:fragment="headerAcciones">
-          <a href="#importar-csv" class="btn btn-outline">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-            Importar en Lote
-          </a>
-          <a href="#modal-importaciones" id="btn-ver-importaciones-header" class="btn btn-secondary">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-            Ver Importaciones
-          </a>
-        </th:block>
-      </header>
-
-      <!-- Formulario de Registro -->
-      <section class="form-workspace col-span-4 md-col-span-8 lg-col-span-12 form-workspace--padded">
-        <form id="form-donante" th:action="@{/admin/registrar-donante}" th:object="${donanteForm}" method="post" novalidate>
-          <input type="hidden" th:field="*{returnUrl}">
-
-          <!-- Selector de Tipo de Donante -->
-          <fieldset class="form-group form-fieldset-clean">
-            <legend class="sr-only">Tipo de Donante</legend>
-            <label id="tipo-donante-label">Tipo de Donante</label>
-            <div class="type-selector-grid" role="radiogroup" aria-labelledby="tipo-donante-label">
-
-              <input type="radio" th:field="*{tipoDonante}" value="HUMANA" id="tipo-humana" class="type-selector-input">
-              <label for="tipo-humana" class="type-selector-card" tabindex="0">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"></path></svg>
-                <span class="type-selector-info">
-                  <strong>Persona Humana</strong>
-                  <span>Donante particular o individual</span>
-                </span>
-              </label>
-
-              <input type="radio" th:field="*{tipoDonante}" value="JURIDICA" id="tipo-juridica" class="type-selector-input">
-              <label for="tipo-juridica" class="type-selector-card" tabindex="0">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path>
-                  <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path>
-                  <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path>
-                  <path d="M10 6h4"></path>
-                  <path d="M10 10h4"></path>
-                  <path d="M10 14h4"></path>
-                  <path d="M10 18h4"></path>
-                </svg>
-                <span class="type-selector-info">
-                  <strong>Organización / Empresa</strong>
-                  <span>Empresa, ONG o institución benéfica</span>
-                </span>
-              </label>
-            </div>
-          </fieldset>
-
-          <!-- SECCIÓN 1A: Campos Persona Humana -->
-          <div class="campos-humana" id="seccion-humana">
-            <div class="form-row">
-              <div class="form-group flex-1">
-                <label for="humana-nombre">Nombre <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="humana-nombre" th:field="*{nombre}" class="form-input" placeholder="Ej: María" autocomplete="given-name" aria-required="true">
-              </div>
-              <div class="form-group flex-1">
-                <label for="humana-apellido">Apellido <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="humana-apellido" th:field="*{apellido}" class="form-input" placeholder="Ej: González" autocomplete="family-name" aria-required="true">
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group flex-1">
-                <label for="humana-tipo-doc">Documento <span class="required" aria-hidden="true">*</span></label>
-                <div class="input-composite-group">
-                  <select id="humana-tipo-doc" th:field="*{tipoDocumento}" class="filter-select" aria-required="true">
-                    <option value="DNI">DNI</option>
-                    <option value="CUIT">CUIL/CUIT</option>
-                    <option value="OTRO">Otro</option>
-                  </select>
-                  <input type="text" id="humana-num-doc" th:field="*{numeroDocumento}" class="form-input" placeholder="30111222" aria-required="true" aria-label="Número de documento">
-                </div>
-              </div>
-              <div class="form-group flex-1">
-                <label for="humana-genero">Género <span class="required" aria-hidden="true">*</span></label>
-                <select id="humana-genero" th:field="*{genero}" class="filter-select" aria-required="true">
-                  <option value="FEMENINO">Femenino</option>
-                  <option value="MASCULINO">Masculino</option>
-                  <option value="OTRO">Otro / Prefiero no decir</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group flex-1">
-                <label for="humana-nacimiento">Fecha de nacimiento</label>
-                <input type="date" id="humana-nacimiento" th:field="*{fechaNacimiento}" class="form-input" autocomplete="bday">
-              </div>
-            </div>
-          </div>
-
-          <!-- Campos Persona Jurídica -->
-          <div class="campos-juridica" id="seccion-juridica">
-            <div class="form-group">
-              <label for="juridica-razon-social">Razón Social <span class="required" aria-hidden="true">*</span></label>
-              <input type="text" id="juridica-razon-social" th:field="*{razonSocial}" class="form-input" placeholder="Ej: Molinos del Sur S.A." autocomplete="organization" aria-required="true">
-            </div>
-
-            <div class="form-row">
-              <div class="form-group flex-1">
-                <label for="juridica-num-doc">CUIT / Identificación Tributaria <span class="required" aria-hidden="true">*</span></label>
-                <div class="input-composite-group">
-                  <select id="juridica-tipo-doc" th:field="*{tipoDocumentoJuridica}" class="filter-select" aria-required="true" aria-label="Tipo de documento tributario">
-                    <option value="CUIT">CUIT</option>
-                    <option value="OTRO">Otro</option>
-                  </select>
-                  <input type="text" id="juridica-num-doc" th:field="*{numeroDocumentoJuridica}" class="form-input" placeholder="30-71234567-8" aria-required="true">
-                </div>
-              </div>
-
-              <div class="form-group flex-1">
-                <label for="juridica-tipo">Tipo de Organización <span class="required" aria-hidden="true">*</span></label>
-                <select id="juridica-tipo" th:field="*{tipoOrganizacion}" class="filter-select" aria-required="true">
-                  <option value="EMPRESA">Empresa</option>
-                  <option value="ONG">ONG</option>
-                  <option value="GUBERNAMENTAL">Gubernamental</option>
-                  <option value="INSTITUCION">Institución</option>
-                  <option value="OTRO">Otro</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group flex-1">
-                <label for="juridica-rubro">Rubro Principal <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="juridica-rubro" th:field="*{rubroNombre}" class="form-input" placeholder="Ej: Alimentos y Bebidas / Retail" aria-required="true">
-              </div>
-              <div class="form-group flex-1">
-                <label for="juridica-rubro-desc">Descripción del Rubro</label>
-                <input type="text" id="juridica-rubro-desc" th:field="*{rubroDescripcion}" class="form-input" placeholder="Distribución mayorista de alimentos">
-              </div>
-            </div>
-
-            <!-- Representantes de la Organización -->
-            <div class="form-section">
-              <div th:replace="~{components/forms :: sectionHeader(null, 'Representantes de la Organización <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Indique al menos un referente o representante legal de la entidad.')}"></div>
-
-              <div id="representantes-container" aria-live="polite">
-                <div class="card rep-block" th:each="rep, stat : *{representantes}">
-                  <div class="rep-header">
-                    <h3>Representante #<span class="rep-number" th:text="${stat.count}">1</span></h3>
-                    <button type="button" class="btn btn-outline btn-quitar-rep" aria-label="Quitar este representante">Quitar</button>
-                  </div>
-                  <div class="form-row">
-                    <div class="form-group flex-1">
-                      <label th:for="|rep-nombre-${stat.index}|">Nombre <span class="required" aria-hidden="true">*</span></label>
-                      <input type="text" th:id="|rep-nombre-${stat.index}|" class="form-input rep-nombre" th:name="|representantes[${stat.index}].nombre|" th:value="${rep.nombre}" placeholder="Nombre completo" required aria-required="true" aria-label="Nombre del representante">
-                    </div>
-                    <div class="form-group flex-1">
-                      <label th:for="|rep-apellido-${stat.index}|">Apellido <span class="required" aria-hidden="true">*</span></label>
-                      <input type="text" th:id="|rep-apellido-${stat.index}|" class="form-input rep-apellido" th:name="|representantes[${stat.index}].apellido|" th:value="${rep.apellido}" placeholder="Apellido" required aria-required="true" aria-label="Apellido del representante">
-                    </div>
-                  </div>
-                  <div class="form-row">
-                    <div class="form-group flex-1">
-                      <label>Medio de Contacto del Representante <span class="required" aria-hidden="true">*</span></label>
-                      <div class="contacto-inline">
-                        <select class="filter-select rep-tipo-contacto" th:name="|representantes[${stat.index}].tipoContacto|" aria-label="Tipo de medio de contacto">
-                          <option value="CORREO" th:selected="${rep.tipoContacto == 'CORREO'}">Correo</option>
-                          <option value="WHATSAPP" th:selected="${rep.tipoContacto == 'WHATSAPP'}">WhatsApp</option>
-                          <option value="SMS" th:selected="${rep.tipoContacto == 'SMS'}">Teléfono / SMS</option>
-                        </select>
-                        <input type="text" class="form-input rep-valor-contacto" th:name="|representantes[${stat.index}].valorContacto|" th:value="${rep.valorContacto}" placeholder="contacto@empresa.com" required aria-required="true" aria-label="Valor del medio de contacto">
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <button type="button" id="btn-agregar-rep" class="btn btn-outline btn-agregar-rep">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                + Agregar otro representante
-              </button>
-            </div>
-          </div>
-
-          <!-- Dirección Física -->
-          <div class="form-section">
-            <div th:replace="~{components/forms :: sectionHeader(null, 'Dirección Física <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Indique la dirección para calcular la cercanía logística a los depósitos y comedores asociados.')}"></div>
-
-            <div class="form-row">
-              <div class="form-group flex-3">
-                <label for="dir-calle">Calle <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="dir-calle" th:field="*{calle}" class="form-input" placeholder="Ej: Av. Medrano" autocomplete="street-address" required aria-required="true">
-              </div>
-              <div class="form-group flex-1">
-                <label for="dir-altura">Altura <span class="required" aria-hidden="true">*</span></label>
-                <input type="number" id="dir-altura" th:field="*{altura}" class="form-input" placeholder="951" min="1" required aria-required="true">
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group flex-1">
-                <label for="dir-ciudad">Ciudad / Localidad <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="dir-ciudad" th:field="*{ciudad}" class="form-input" placeholder="Ej: Almagro / CABA" autocomplete="address-level2" required aria-required="true">
-              </div>
-              <div class="form-group flex-1">
-                <label for="dir-provincia">Provincia <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="dir-provincia" th:field="*{provincia}" class="form-input" placeholder="Ej: Buenos Aires" autocomplete="address-level1" required aria-required="true">
-              </div>
-              <div class="form-group flex-1">
-                <label for="dir-pais">País <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="dir-pais" th:field="*{pais}" class="form-input" placeholder="Argentina" autocomplete="country-name" required aria-required="true">
-              </div>
-            </div>
-          </div>
-
-          <!-- Medios de Contacto -->
-          <div class="form-section">
-            <div th:replace="~{components/forms :: sectionHeader(null, 'Medios de Contacto <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Registre al menos un correo electrónico o teléfono válido.')}"></div>
-
-            <div id="contactos-container" aria-live="polite">
-              <div class="contacto-row" th:each="contacto, stat : *{contactos}">
-                <select class="filter-select contacto-tipo" th:name="|contactos[${stat.index}].tipo|" aria-label="Tipo de medio de contacto">
-                  <option value="CORREO" th:selected="${contacto.tipo == 'CORREO'}">Correo Electrónico</option>
-                  <option value="WHATSAPP" th:selected="${contacto.tipo == 'WHATSAPP'}">WhatsApp</option>
-                  <option value="SMS" th:selected="${contacto.tipo == 'SMS'}">SMS / Teléfono</option>
-                </select>
-                <input type="text" class="form-input contacto-valor" th:name="|contactos[${stat.index}].valor|" th:value="${contacto.valor}" placeholder="contacto@ejemplo.com o +54 9 11..." required aria-required="true" aria-label="Valor del medio de contacto">
-
-                <label class="contacto-preferido-label" title="Marcar como medio de contacto preferido (único)">
-                  <input type="radio" name="contactoPreferidoRadio" class="contacto-preferido-radio" th:checked="${contacto.esPreferido}">
-                  <input type="hidden" class="contacto-preferido-hidden" th:name="|contactos[${stat.index}].esPreferido|" th:value="${contacto.esPreferido}">
-                  <span>Preferido</span>
-                </label>
-
-                <button type="button" class="btn btn-outline btn-quitar-contacto" aria-label="Quitar este medio de contacto">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                </button>
-              </div>
-            </div>
-
-            <button type="button" id="btn-agregar-contacto" class="btn btn-outline btn-agregar-fila">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              + Agregar otro medio de contacto
-            </button>
-          </div>
-
-          <!-- Términos y Condiciones -->
-          <label class="checkbox-inline checkbox-inline--terms">
-            <input type="checkbox" th:field="*{aceptoTerminos}" required aria-required="true">
-            <span>El donante aceptó los términos y condiciones de participación y tratamiento de datos para la trazabilidad de donaciones (Ley 25.326). <span class="required" aria-hidden="true">*</span></span>
-          </label>
-
-          <div class="info-banner info-banner--neutral">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-            <span>Al guardar, se registrará el perfil del donante y su usuario, enviándole las instrucciones a su medio de contacto.</span>
-          </div>
-
-          <!-- Botones de Acción -->
-          <div th:replace="~{components/forms :: formFooter(${donanteForm.returnUrl != null and !donanteForm.returnUrl.isEmpty() ? donanteForm.returnUrl : '/admin/registrar-donante'}, 'Registrar Donante')}"></div>
-
-        </form>
-      </section>
-    </div>
-  </main>
-
-  <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
-
-  <!-- Importar Donantes en Lote Modal -->
-  <div class="modal" id="importar-csv" role="dialog" aria-modal="true" aria-labelledby="modal-importar-titulo">
-    <div class="modal-card">
-      <a href="#" class="modal-close" aria-label="Cerrar modal de importación">&times;</a>
-      <div class="modal-body">
-        <h2 id="modal-importar-titulo">Importar Donantes en Lote</h2>
-        <p class="modal-subtitle">Suba un archivo CSV con las columnas requeridas: tipo_persona, nombre, documento, contacto.</p>
-
-        <form id="form-importar-csv" th:action="@{/admin/donantes/importar}" method="post" enctype="multipart/form-data">
-          <label class="upload-dropzone upload-dropzone--spaced" for="csv-file">
-          <span class="upload-icon">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-          </span>
-            <strong id="dropzone-text">Arrastre su archivo aquí o haga clic para seleccionarlo</strong>
-            <span id="dropzone-hint">Formato CSV - Máximo 20.000 filas por archivo</span>
-            <input type="file" id="csv-file" name="csv" accept=".csv" required>
-        </label>
-
-        <p class="form-hint modal-hint">
-          Para importar, asegúrese de contar con encabezados compatibles con el servicio de donaciones.
-        </p>
-
-          <div class="form-card-footer" style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
-            <a href="#" class="btn btn-outline">Cancelar</a>
-            <button type="submit" id="btn-submit-importar" class="btn btn-primary" disabled>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right: 0.35rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-              Importar Donantes
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Historial de Importaciones -->
-  <div class="modal" id="modal-importaciones" role="dialog" aria-modal="true" aria-labelledby="modal-importaciones-titulo">
-    <div class="modal-card modal-card--importaciones" style="width: min(760px, calc(100vw - 40px)) !important; max-width: 760px !important;">
-      <a href="#" class="modal-close" id="btn-cerrar-importaciones" aria-label="Cerrar modal de importaciones">&times;</a>
-      <div class="modal-body" style="padding-top: 0.5rem;">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem; padding-right: 3.5rem;">
-          <div>
-            <h2 id="modal-importaciones-titulo" style="font-size: 1.35rem; margin-bottom: 0.25rem;">Historial de Importaciones</h2>
-            <p class="modal-subtitle" style="margin-bottom: 0;">Supervisión del estado, fallos y avance en tiempo real</p>
-          </div>
-          <button type="button" id="btn-refrescar-importaciones" class="btn btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.85rem;" title="Actualizar ahora">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-            Refrescar
-          </button>
-        </div>
-
-        <div class="importaciones-scroll-container">
-          <div id="importaciones-loading" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
-            <p>Cargando importaciones...</p>
-          </div>
-
-          <div id="importaciones-empty" style="display: none; text-align: center; padding: 3.5rem 1rem; color: var(--text-muted);">
-            <p style="margin: 0; font-size: 0.95rem;">No se registran importaciones en el sistema.</p>
-          </div>
-
-          <div id="importaciones-table-wrapper" class="table-responsive" style="display: none;">
-            <table class="data-table" style="width: 100%; border-collapse: collapse; min-width: 100% !important;">
-              <thead>
-                <tr>
-                  <th style="width: 55px;">ID</th>
-                  <th style="width: 105px; white-space: nowrap;">Fecha</th>
-                  <th style="width: 130px; white-space: nowrap;">Estado</th>
-                  <th style="text-align: right; width: 85px; white-space: nowrap;">Éxitos</th>
-                  <th style="text-align: right; width: 85px; white-space: nowrap;">Fallos</th>
-                  <th style="white-space: nowrap;">Progreso</th>
-                </tr>
-              </thead>
-              <tbody id="importaciones-tbody">
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem;">
-          <a href="#" class="btn btn-secondary">Cerrar</a>
-        </div>
-      </div>
-    </div>
-  </div>
-
-<script type="module" th:src="@{/js/pages/admin/registrar-donante.js}"></script>
-</body>
-</html>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Registrar Nuevo Donante', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/admin/registrar-donante.css}">
+</head>
+<body >
+
+  <header th:replace="~{layout/fragments/header :: navbar('registrar-donante')}"></header>
+
+  <main>
+    <div class="grid-container">
+
+      <!-- Notificaciones Toast -->
+      <aside class="toast-container" aria-live="polite" th:if="${mensajeExito != null or mensajeError != null or mensajeAdvertencia != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
+
+        <!-- Notificación de Éxito -->
+        <th:block th:if="${mensajeExito != null}">
+          <div th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
+        </th:block>
+
+        <!-- Notificación de Advertencia -->
+        <th:block th:if="${mensajeAdvertencia != null}">
+          <div th:replace="~{components/alerts :: alertFeedback('warning', ${mensajeAdvertencia}, 'Resultado de Importación')}"></div>
+        </th:block>
+
+        <!-- Notificación de Error de Validación -->
+        <div th:replace="~{components/alerts :: validationSummary(${erroresValidacion})}"></div>
+
+        <!-- Notificación de Error de Backend -->
+        <th:block th:if="${(erroresValidacion == null or erroresValidacion.isEmpty()) and mensajeError != null}">
+          <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error en el Registro')}"></div>
+        </th:block>
+      </aside>
+
+      <!-- Banner-->
+      <div th:if="${donanteForm.returnUrl != null and !donanteForm.returnUrl.isEmpty()}" class="col-span-4 md-col-span-8 lg-col-span-12">
+        <div th:replace="~{components/forms :: infoBanner('Registrando donante para asociarlo directamente a la donación en curso. Al completar el alta, retornará al formulario de donación con el donante seleccionado.')}"></div>
+      </div>
+
+      <!-- Encabezado del Dashboard -->
+      <div class="col-span-4 md-col-span-8 lg-col-span-12">
+        <header th:replace="~{components/page-header :: pageHeader(titulo='Registrar Donante', descripcion='Alta de un donante nuevo para asociarlo a las donaciones que ingresan al sistema.', acciones=~{::headerAcciones})}">
+        <th:block th:fragment="headerAcciones">
+          <a href="#importar-csv" class="btn btn-outline">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            Importar en Lote
+          </a>
+          <a href="#modal-importaciones" id="btn-ver-importaciones-header" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            Ver Importaciones
+          </a>
+        </th:block>
+        </header>
+      </div>
+
+      <!-- Formulario de Registro -->
+      <section class="form-workspace col-span-4 md-col-span-8 lg-col-span-12 form-workspace--padded">
+        <form id="form-donante" th:action="@{/admin/registrar-donante}" th:object="${donanteForm}" method="post" novalidate>
+          <input type="hidden" th:field="*{returnUrl}">
+
+          <!-- Selector de Tipo de Donante -->
+          <fieldset class="form-group form-fieldset-clean">
+            <legend class="sr-only">Tipo de Donante</legend>
+            <label id="tipo-donante-label">Tipo de Donante</label>
+            <div class="type-selector-grid" role="radiogroup" aria-labelledby="tipo-donante-label">
+
+              <input type="radio" th:field="*{tipoDonante}" value="HUMANA" id="tipo-humana" class="type-selector-input">
+              <label for="tipo-humana" class="type-selector-card" tabindex="0">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"></path></svg>
+                <span class="type-selector-info">
+                  <strong>Persona Humana</strong>
+                  <span>Donante particular o individual</span>
+                </span>
+              </label>
+
+              <input type="radio" th:field="*{tipoDonante}" value="JURIDICA" id="tipo-juridica" class="type-selector-input">
+              <label for="tipo-juridica" class="type-selector-card" tabindex="0">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path>
+                  <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path>
+                  <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path>
+                  <path d="M10 6h4"></path>
+                  <path d="M10 10h4"></path>
+                  <path d="M10 14h4"></path>
+                  <path d="M10 18h4"></path>
+                </svg>
+                <span class="type-selector-info">
+                  <strong>Organización / Empresa</strong>
+                  <span>Empresa, ONG o institución benéfica</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- SECCIÓN 1A: Campos Persona Humana -->
+          <div class="campos-humana" id="seccion-humana">
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="humana-nombre">Nombre <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="humana-nombre" th:field="*{nombre}" class="form-input" placeholder="Ej: María" autocomplete="given-name" aria-required="true">
+              </div>
+              <div class="form-group flex-1">
+                <label for="humana-apellido">Apellido <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="humana-apellido" th:field="*{apellido}" class="form-input" placeholder="Ej: González" autocomplete="family-name" aria-required="true">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="humana-tipo-doc">Documento <span class="required" aria-hidden="true">*</span></label>
+                <div class="input-composite-group">
+                  <select id="humana-tipo-doc" th:field="*{tipoDocumento}" class="filter-select" aria-required="true">
+                    <option value="DNI">DNI</option>
+                    <option value="CUIT">CUIL/CUIT</option>
+                    <option value="OTRO">Otro</option>
+                  </select>
+                  <input type="text" id="humana-num-doc" th:field="*{numeroDocumento}" class="form-input" placeholder="30111222" aria-required="true" aria-label="Número de documento">
+                </div>
+              </div>
+              <div class="form-group flex-1">
+                <label for="humana-genero">Género <span class="required" aria-hidden="true">*</span></label>
+                <select id="humana-genero" th:field="*{genero}" class="filter-select" aria-required="true">
+                  <option value="FEMENINO">Femenino</option>
+                  <option value="MASCULINO">Masculino</option>
+                  <option value="OTRO">Otro / Prefiero no decir</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="humana-nacimiento">Fecha de nacimiento</label>
+                <input type="date" id="humana-nacimiento" th:field="*{fechaNacimiento}" class="form-input" autocomplete="bday">
+              </div>
+            </div>
+          </div>
+
+          <!-- Campos Persona Jurídica -->
+          <div class="campos-juridica" id="seccion-juridica">
+            <div class="form-group">
+              <label for="juridica-razon-social">Razón Social <span class="required" aria-hidden="true">*</span></label>
+              <input type="text" id="juridica-razon-social" th:field="*{razonSocial}" class="form-input" placeholder="Ej: Molinos del Sur S.A." autocomplete="organization" aria-required="true">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="juridica-num-doc">CUIT / Identificación Tributaria <span class="required" aria-hidden="true">*</span></label>
+                <div class="input-composite-group">
+                  <select id="juridica-tipo-doc" th:field="*{tipoDocumentoJuridica}" class="filter-select" aria-required="true" aria-label="Tipo de documento tributario">
+                    <option value="CUIT">CUIT</option>
+                    <option value="OTRO">Otro</option>
+                  </select>
+                  <input type="text" id="juridica-num-doc" th:field="*{numeroDocumentoJuridica}" class="form-input" placeholder="30-71234567-8" aria-required="true">
+                </div>
+              </div>
+
+              <div class="form-group flex-1">
+                <label for="juridica-tipo">Tipo de Organización <span class="required" aria-hidden="true">*</span></label>
+                <select id="juridica-tipo" th:field="*{tipoOrganizacion}" class="filter-select" aria-required="true">
+                  <option value="EMPRESA">Empresa</option>
+                  <option value="ONG">ONG</option>
+                  <option value="GUBERNAMENTAL">Gubernamental</option>
+                  <option value="INSTITUCION">Institución</option>
+                  <option value="OTRO">Otro</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="juridica-rubro">Rubro Principal <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="juridica-rubro" th:field="*{rubroNombre}" class="form-input" placeholder="Ej: Alimentos y Bebidas / Retail" aria-required="true">
+              </div>
+              <div class="form-group flex-1">
+                <label for="juridica-rubro-desc">Descripción del Rubro</label>
+                <input type="text" id="juridica-rubro-desc" th:field="*{rubroDescripcion}" class="form-input" placeholder="Distribución mayorista de alimentos">
+              </div>
+            </div>
+
+            <!-- Representantes de la Organización -->
+            <div class="form-section">
+              <div th:replace="~{components/forms :: sectionHeader(null, 'Representantes de la Organización <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Indique al menos un referente o representante legal de la entidad.')}"></div>
+
+              <div id="representantes-container" aria-live="polite">
+                <div class="card rep-block" th:each="rep, stat : *{representantes}">
+                  <div class="rep-header">
+                    <h3>Representante #<span class="rep-number" th:text="${stat.count}">1</span></h3>
+                    <button type="button" class="btn btn-outline btn-quitar-rep" aria-label="Quitar este representante">Quitar</button>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group flex-1">
+                      <label th:for="|rep-nombre-${stat.index}|">Nombre <span class="required" aria-hidden="true">*</span></label>
+                      <input type="text" th:id="|rep-nombre-${stat.index}|" class="form-input rep-nombre" th:name="|representantes[${stat.index}].nombre|" th:value="${rep.nombre}" placeholder="Nombre completo" required aria-required="true" aria-label="Nombre del representante">
+                    </div>
+                    <div class="form-group flex-1">
+                      <label th:for="|rep-apellido-${stat.index}|">Apellido <span class="required" aria-hidden="true">*</span></label>
+                      <input type="text" th:id="|rep-apellido-${stat.index}|" class="form-input rep-apellido" th:name="|representantes[${stat.index}].apellido|" th:value="${rep.apellido}" placeholder="Apellido" required aria-required="true" aria-label="Apellido del representante">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group flex-1">
+                      <label>Medio de Contacto del Representante <span class="required" aria-hidden="true">*</span></label>
+                      <div class="contacto-inline">
+                        <select class="filter-select rep-tipo-contacto" th:name="|representantes[${stat.index}].tipoContacto|" aria-label="Tipo de medio de contacto">
+                          <option value="CORREO" th:selected="${rep.tipoContacto == 'CORREO'}">Correo</option>
+                          <option value="WHATSAPP" th:selected="${rep.tipoContacto == 'WHATSAPP'}">WhatsApp</option>
+                          <option value="SMS" th:selected="${rep.tipoContacto == 'SMS'}">Teléfono / SMS</option>
+                        </select>
+                        <input type="text" class="form-input rep-valor-contacto" th:name="|representantes[${stat.index}].valorContacto|" th:value="${rep.valorContacto}" placeholder="contacto@empresa.com" required aria-required="true" aria-label="Valor del medio de contacto">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" id="btn-agregar-rep" class="btn btn-outline btn-agregar-rep">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                + Agregar otro representante
+              </button>
+            </div>
+          </div>
+
+          <!-- Dirección Física -->
+          <div class="form-section">
+            <div th:replace="~{components/forms :: sectionHeader(null, 'Dirección Física <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Indique la dirección para calcular la cercanía logística a los depósitos y comedores asociados.')}"></div>
+
+            <div class="form-row">
+              <div class="form-group flex-3">
+                <label for="dir-calle">Calle <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="dir-calle" th:field="*{calle}" class="form-input" placeholder="Ej: Av. Medrano" autocomplete="street-address" required aria-required="true">
+              </div>
+              <div class="form-group flex-1">
+                <label for="dir-altura">Altura <span class="required" aria-hidden="true">*</span></label>
+                <input type="number" id="dir-altura" th:field="*{altura}" class="form-input" placeholder="951" min="1" required aria-required="true">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="dir-ciudad">Ciudad / Localidad <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="dir-ciudad" th:field="*{ciudad}" class="form-input" placeholder="Ej: Almagro / CABA" autocomplete="address-level2" required aria-required="true">
+              </div>
+              <div class="form-group flex-1">
+                <label for="dir-provincia">Provincia <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="dir-provincia" th:field="*{provincia}" class="form-input" placeholder="Ej: Buenos Aires" autocomplete="address-level1" required aria-required="true">
+              </div>
+              <div class="form-group flex-1">
+                <label for="dir-pais">País <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="dir-pais" th:field="*{pais}" class="form-input" placeholder="Argentina" autocomplete="country-name" required aria-required="true">
+              </div>
+            </div>
+          </div>
+
+          <!-- Medios de Contacto -->
+          <div class="form-section">
+            <div th:replace="~{components/forms :: sectionHeader(null, 'Medios de Contacto <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Registre al menos un correo electrónico o teléfono válido.')}"></div>
+
+            <div id="contactos-container" aria-live="polite">
+              <div class="contacto-row" th:each="contacto, stat : *{contactos}">
+                <select class="filter-select contacto-tipo" th:name="|contactos[${stat.index}].tipo|" aria-label="Tipo de medio de contacto">
+                  <option value="CORREO" th:selected="${contacto.tipo == 'CORREO'}">Correo Electrónico</option>
+                  <option value="WHATSAPP" th:selected="${contacto.tipo == 'WHATSAPP'}">WhatsApp</option>
+                  <option value="SMS" th:selected="${contacto.tipo == 'SMS'}">SMS / Teléfono</option>
+                </select>
+                <input type="text" class="form-input contacto-valor" th:name="|contactos[${stat.index}].valor|" th:value="${contacto.valor}" placeholder="contacto@ejemplo.com o +54 9 11..." required aria-required="true" aria-label="Valor del medio de contacto">
+
+                <label class="contacto-preferido-label" title="Marcar como medio de contacto preferido (único)">
+                  <input type="radio" name="contactoPreferidoRadio" class="contacto-preferido-radio" th:checked="${contacto.esPreferido}">
+                  <input type="hidden" class="contacto-preferido-hidden" th:name="|contactos[${stat.index}].esPreferido|" th:value="${contacto.esPreferido}">
+                  <span>Preferido</span>
+                </label>
+
+                <button type="button" class="btn btn-outline btn-quitar-contacto" aria-label="Quitar este medio de contacto">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" id="btn-agregar-contacto" class="btn btn-outline btn-agregar-fila">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              + Agregar otro medio de contacto
+            </button>
+          </div>
+
+          <!-- Términos y Condiciones -->
+          <label class="checkbox-inline checkbox-inline--terms">
+            <input type="checkbox" th:field="*{aceptoTerminos}" required aria-required="true">
+            <span>El donante aceptó los términos y condiciones de participación y tratamiento de datos para la trazabilidad de donaciones (Ley 25.326). <span class="required" aria-hidden="true">*</span></span>
+          </label>
+
+          <div class="info-banner info-banner--neutral">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            <span>Al guardar, se registrará el perfil del donante y su usuario, enviándole las instrucciones a su medio de contacto.</span>
+          </div>
+
+          <!-- Botones de Acción -->
+          <div th:replace="~{components/forms :: formFooter(${donanteForm.returnUrl != null and !donanteForm.returnUrl.isEmpty() ? donanteForm.returnUrl : '/admin/registrar-donante'}, 'Registrar Donante')}"></div>
+
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
+
+  <!-- Importar Donantes en Lote Modal -->
+  <div class="modal" id="importar-csv" role="dialog" aria-modal="true" aria-labelledby="modal-importar-titulo">
+    <div class="modal-card">
+      <a href="#" class="modal-close" aria-label="Cerrar modal de importación">&times;</a>
+      <div class="modal-body">
+        <h2 id="modal-importar-titulo">Importar Donantes en Lote</h2>
+        <p class="modal-subtitle">Suba un archivo CSV con las columnas requeridas: tipo_persona, nombre, documento, contacto.</p>
+
+        <form id="form-importar-csv" th:action="@{/admin/donantes/importar}" method="post" enctype="multipart/form-data">
+          <label class="upload-dropzone upload-dropzone--spaced" for="csv-file">
+          <span class="upload-icon">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          </span>
+            <strong id="dropzone-text">Arrastre su archivo aquí o haga clic para seleccionarlo</strong>
+            <span id="dropzone-hint">Formato CSV - Máximo 20.000 filas por archivo</span>
+            <input type="file" id="csv-file" name="csv" accept=".csv" required>
+        </label>
+
+        <p class="form-hint modal-hint">
+          Para importar, asegúrese de contar con encabezados compatibles con el servicio de donaciones.
+        </p>
+
+          <div class="form-card-footer" style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+            <a href="#" class="btn btn-outline">Cancelar</a>
+            <button type="submit" id="btn-submit-importar" class="btn btn-primary" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right: 0.35rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              Importar Donantes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Historial de Importaciones -->
+  <div class="modal" id="modal-importaciones" role="dialog" aria-modal="true" aria-labelledby="modal-importaciones-titulo">
+    <div class="modal-card modal-card--importaciones" style="width: min(760px, calc(100vw - 40px)) !important; max-width: 760px !important;">
+      <a href="#" class="modal-close" id="btn-cerrar-importaciones" aria-label="Cerrar modal de importaciones">&times;</a>
+      <div class="modal-body" style="padding-top: 0.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem; padding-right: 3.5rem;">
+          <div>
+            <h2 id="modal-importaciones-titulo" style="font-size: 1.35rem; margin-bottom: 0.25rem;">Historial de Importaciones</h2>
+            <p class="modal-subtitle" style="margin-bottom: 0;">Supervisión del estado, fallos y avance en tiempo real</p>
+          </div>
+          <button type="button" id="btn-refrescar-importaciones" class="btn btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.85rem;" title="Actualizar ahora">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            Refrescar
+          </button>
+        </div>
+
+        <div class="importaciones-scroll-container">
+          <div id="importaciones-loading" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+            <p>Cargando importaciones...</p>
+          </div>
+
+          <div id="importaciones-empty" style="display: none; text-align: center; padding: 3.5rem 1rem; color: var(--text-muted);">
+            <p style="margin: 0; font-size: 0.95rem;">No se registran importaciones en el sistema.</p>
+          </div>
+
+          <div id="importaciones-table-wrapper" class="table-responsive" style="display: none;">
+            <table class="data-table" style="width: 100%; border-collapse: collapse; min-width: 100% !important;">
+              <thead>
+                <tr>
+                  <th style="width: 55px;">ID</th>
+                  <th style="width: 105px; white-space: nowrap;">Fecha</th>
+                  <th style="width: 130px; white-space: nowrap;">Estado</th>
+                  <th style="text-align: right; width: 85px; white-space: nowrap;">Éxitos</th>
+                  <th style="text-align: right; width: 85px; white-space: nowrap;">Fallos</th>
+                  <th style="white-space: nowrap;">Progreso</th>
+                </tr>
+              </thead>
+              <tbody id="importaciones-tbody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem;">
+          <a href="#" class="btn btn-secondary">Cerrar</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script type="module" th:src="@{/js/pages/admin/registrar-donante.js}"></script>
+</body>
+</html>

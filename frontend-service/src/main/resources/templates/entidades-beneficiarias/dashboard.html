@@ -103,7 +103,7 @@
           </div>
 
           <div th:unless="${donaciones == null || donaciones.isEmpty()}"
-               th:replace="~{components/tables :: tableContainer(ariaLabel='Tabla de donaciones recibidas', tableContent=~{::donacionesTable})}">
+               th:replace="~{components/tables :: tableContainer('Tabla de donaciones recibidas', ~{::donacionesTable})}">
             <table th:fragment="donacionesTable" class="data-table">
               <caption class="visually-hidden">Listado de donaciones</caption>
               <thead>
@@ -176,7 +176,7 @@
           </div>
 
           <div th:unless="${entregas == null || entregas.isEmpty()}"
-               th:replace="~{components/tables :: tableContainer(ariaLabel='Tabla de entregas', tableContent=~{::entregasTable})}">
+               th:replace="~{components/tables :: tableContainer('Tabla de entregas', ~{::entregasTable})}">
             <table th:fragment="entregasTable" class="data-table">
               <caption class="visually-hidden">Listado de entregas y donaciones asociadas</caption>
               <thead>

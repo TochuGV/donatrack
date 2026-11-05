@@ -1,150 +1,155 @@
-@layer components {
-/* =============================================================================
-   BOTONES (Targets >= 48px, foco visible 2px con offset)
-   ============================================================================= */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: 0 var(--space-4);
-  min-height: 48px;
-  min-width: 48px;
-  border-radius: var(--radius-md);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.btn:focus-visible {
-  outline: 2px solid var(--brand-blue);
-  outline-offset: 2px;
-}
-
-.btn-primary {
-  background-color: var(--brand-blue);
-  color: var(--bg-base); /* Contraste 6.72:1 sobre #529bda */
-  border: none;
-}
-
-.btn-primary:hover {
-  filter: brightness(1.08);
-}
-
-.btn-outline {
-  background: transparent;
-  border: 1px solid var(--border-control);
-  color: var(--text-primary);
-}
-
-.btn-outline:hover {
-  border-color: var(--brand-blue);
-  color: var(--brand-blue);
-}
-
-.btn-quitar-rep {
-  min-height: 48px;
-  min-width: 48px;
-  padding: 0 var(--space-3);
-  font-size: 0.875rem;
-}
-
-.btn-disabled,
-.btn-disabled:hover {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-  border-color: var(--bg-elevated);
-  color: var(--text-secondary);
-}
-
-
-/* Botón CTA Primario */
-.btn-cta {
-  background-color: var(--color-cta);
-  color: var(--color-on-cta);
-  font-weight: 700;
-  border: none;
-  box-shadow: none;
-  cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease;
-}
-
-.btn-cta:hover:not(:disabled) {
-  background-color: var(--color-cta-hover);
-  box-shadow: none;
-  transform: translateY(-1px);
-}
-
-.btn-cta:active:not(:disabled) {
-  background-color: var(--color-cta-active);
-  transform: translateY(0);
-}
-
-.btn-cta:focus-visible {
-  outline: 3px solid var(--color-cta-focus-ring);
-  outline-offset: 2px;
-}
-
-.btn-cta:disabled,
-.btn-cta.btn-disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-/* Botón de Entidad Beneficiaria (Verde de la marca, plano y minimalista) */
-.btn-entity {
-  background-color: var(--color-entity);
-  color: var(--color-on-entity);
-  font-weight: 700;
-  border: none;
-  box-shadow: none;
-  cursor: pointer;
-  transition: filter 0.15s ease, background-color 0.15s ease;
-}
-
-.btn-entity:hover:not(:disabled) {
-  filter: brightness(1.08);
-  box-shadow: none;
-  transform: none;
-}
-
-.btn-entity:active:not(:disabled) {
-  filter: brightness(0.96);
-  transform: none;
-}
-
-.btn-entity:focus-visible {
-  outline: 2px solid var(--brand-green);
-  outline-offset: 2px;
-}
-
-.btn-entity:disabled,
-.btn-entity.btn-disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-/* Botón Destructivo (Eliminar / Cancelar definitivo) */
-.btn-danger {
-  background-color: var(--color-danger);
-  color: var(--color-on-danger);
-  font-weight: 700;
-  border: none;
-}
-
-.btn-danger:hover:not(:disabled) {
-  filter: brightness(0.92);
-}
-
-.btn-danger:focus-visible {
-  outline: 2px solid var(--color-danger);
-  outline-offset: 2px;
-}
-}
+@layer components {
+/* =============================================================================
+   BOTONES (Targets >= 48px, foco visible 2px con offset)
+   ============================================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  min-height: 48px;
+  min-width: 48px;
+  border-radius: var(--radius-md);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  border: none;
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border-control);
+  color: var(--text-primary);
+}
+
+.btn-outline:hover {
+  border-color: var(--brand-blue);
+  color: var(--brand-blue);
+}
+
+.btn-quitar-rep {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 var(--space-3);
+  font-size: 0.875rem;
+}
+
+.btn-disabled,
+.btn-disabled:hover {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  border-color: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+
+/* Botón CTA Primario */
+.btn-cta {
+  background-color: var(--color-cta);
+  color: var(--color-on-cta);
+  font-weight: 700;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-cta:hover:not(:disabled) {
+  background-color: var(--color-cta-hover);
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+.btn-cta:active:not(:disabled) {
+  background-color: var(--color-cta-active);
+  transform: translateY(0);
+}
+
+.btn-cta:focus-visible {
+  outline: 3px solid var(--color-cta-focus-ring);
+  outline-offset: 2px;
+}
+
+.btn-cta:disabled,
+.btn-cta.btn-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Botón de Entidad Beneficiaria (Verde de la marca, plano y minimalista) */
+.btn-entity {
+  background-color: var(--color-entity);
+  color: var(--color-on-entity);
+  font-weight: 700;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: filter 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-entity:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-entity:active:not(:disabled) {
+  filter: brightness(0.96);
+  transform: none;
+}
+
+.btn-entity:focus-visible {
+  outline: 2px solid var(--brand-green);
+  outline-offset: 2px;
+}
+
+.btn-entity:disabled,
+.btn-entity.btn-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Botón Destructivo (Eliminar / Cancelar definitivo) */
+.btn-danger {
+  background-color: var(--color-danger);
+  color: var(--color-on-danger);
+  font-weight: 700;
+  border: none;
+}
+
+.btn-danger:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.btn-danger:focus-visible {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 2px;
+}
+}

@@ -54,7 +54,7 @@
       </div>
 
       <div th:unless="${enviosActivos == null || enviosActivos.isEmpty()}"
-           th:replace="~{components/tables :: tableContainer(ariaLabel='Mis envíos activos', tableContent=~{::enviosTable})}">
+           th:replace="~{components/tables :: tableContainer('Mis envíos activos', ~{::enviosTable})}">
         <table th:fragment="enviosTable" class="data-table">
         <thead>
         <tr>

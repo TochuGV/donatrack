@@ -83,7 +83,7 @@
         <section th:if="${ranking.posiciones != null and !ranking.posiciones.content.isEmpty()}"
                  class="ranking-table-container data-workspace col-span-4 md-col-span-8 lg-col-span-12"
                  aria-label="Tabla de posiciones de donantes">
-          <div th:replace="~{components/tables :: tableContainer(ariaLabel='Tabla de posiciones de donantes', tableContent=~{::rankingTable})}">
+          <div th:replace="~{components/tables :: tableContainer('Tabla de posiciones de donantes', ~{::rankingTable})}">
             <table th:fragment="rankingTable" class="ranking-table">
               <thead>
                 <tr>
