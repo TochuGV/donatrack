@@ -42,4 +42,135 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
+
+/* =========================================================================
+   SEARCH BAR
+   ========================================================================= */
+.search-bar {
+  display: block;
+  width: 100%;
+}
+
+.search-bar__form {
+  position: relative;
+  width: 100%;
+}
+
+.search-bar__input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.search-bar__icon {
+  position: absolute;
+  left: 14px;
+  color: var(--text-secondary);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-bar__input {
+  width: 100%;
+  padding: 10px 38px 10px 42px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  font-family: inherit;
+  transition: border-color 0.15s ease;
+  outline: none;
+}
+
+.search-bar__input:focus-visible {
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+.search-bar__input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.8;
+}
+
+.search-bar__clear-btn {
+  position: absolute;
+  right: 8px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-bar__clear-btn:hover {
+  color: var(--text-primary);
+}
+
+.search-bar__clear-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+}
+
+/* =========================================================================
+   TABLE RESPONSIVE SCROLLBAR & FOCUS
+   ========================================================================= */
+.table-responsive[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* =========================================================================
+   EMPTY STATE
+   ========================================================================= */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-lg);
+  margin: var(--space-4) 0;
+  gap: var(--space-2);
+}
+
+.empty-state__icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-primary, #3b82f6) 10%, transparent);
+  color: var(--color-primary, #3b82f6);
+  margin-bottom: var(--space-2);
+}
+
+.empty-state__title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.empty-state__subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin: 0;
+  max-width: 420px;
+}
+
+.empty-state__cta {
+  margin-top: var(--space-3);
+}
+
 }

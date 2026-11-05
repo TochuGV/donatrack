@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galería de Componentes Estandarizados</title>
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <style>
+    .dev-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-6) var(--space-4);
+    }
+    .dev-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-control);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      margin-bottom: var(--space-6);
+    }
+    .dev-section h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: var(--space-4);
+      border-bottom: 1px solid var(--border-control);
+      padding-bottom: var(--space-2);
+    }
+    .demo-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    .demo-table th, .demo-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-control);
+    }
+    .demo-table th {
+      background: var(--bg-base);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <main class="dev-container">
+    <!-- Componente 1: Page Header -->
+    <section class="dev-section" aria-labelledby="section-header-title">
+      <h2 id="section-header-title">1. Encabezado de Página (pageHeader)</h2>
+      <div th:replace="~{components/page-header :: pageHeader(${demoTitulo}, ${demoDescripcion}, ~{::#header-acciones})}"></div>
+      <div id="header-acciones">
+        <button type="button" class="btn btn-primary">Nuevo Registro</button>
+        <button type="button" class="btn btn-secondary">Exportar</button>
+      </div>
+    </section>
+
+    <!-- Componente 2: Buscador Accesible -->
+    <section class="dev-section" aria-labelledby="section-search-title">
+      <h2 id="section-search-title">2. Buscador Accesible (searchBar)</h2>
+      <div th:replace="~{components/search :: searchBar('galeria-search', 'Buscar por nombre, código o categoría...', 'Buscar componentes', 'Buscar componentes en catálogo')}"></div>
+    </section>
+
+    <!-- Componente 3: Tablas y Wrapper Responsive -->
+    <section class="dev-section" aria-labelledby="section-table-title">
+      <h2 id="section-table-title">3. Tabla Responsive Accesible (tableContainer)</h2>
+      <div th:replace="~{components/tables :: tableContainer('Tabla de ejemplo de inventario', ~{::#tabla-ejemplo})}"></div>
+      <table id="tabla-ejemplo" class="demo-table">
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Elemento</th>
+            <th scope="col">Categoría</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>#101</td>
+            <td>Leche Larga Vida</td>
+            <td>Alimentos</td>
+            <td>En Depósito</td>
+          </tr>
+          <tr>
+            <td>#102</td>
+            <td>Camperas Térmicas</td>
+            <td>Ropa</td>
+            <td>Asignado</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Componente 4: Estados Vacíos -->
+    <section class="dev-section" aria-labelledby="section-empty-title">
+      <h2 id="section-empty-title">4. Estados Vacíos (emptyState)</h2>
+      <!-- Default -->
+      <div th:replace="~{components/tables :: emptyState('No se encontraron registros', 'Intente ajustar los filtros para encontrar lo que busca.', 'inbox', null)}"></div>
+      
+      <!-- Con CTA -->
+      <div th:replace="~{components/tables :: emptyState('Bandeja al día', 'Todas las entregas han sido procesadas exitosamente.', 'check', ~{::#cta-limpia})}"></div>
+      <div id="cta-limpia">
+        <button type="button" class="btn btn-primary">Actualizar lista</button>
+      </div>
+    </section>
+
+    <!-- Componente 5: Diálogo Nativo -->
+    <section class="dev-section" aria-labelledby="section-dialog-title">
+      <h2 id="section-dialog-title">5. Diálogo Nativo Accesible (dialog)</h2>
+      <button type="button" class="btn btn-primary" onclick="document.getElementById('dialog-demo').showModal()">
+        Abrir Diálogo de Demostración
+      </button>
+
+      <dialog th:replace="~{components/modals :: dialog('dialog-demo', 'Confirmar Operación', '', ~{::#dialog-body-demo}, ~{::#dialog-footer-demo})}">
+        <div id="dialog-body-demo">
+          <p>Esta es una demostración del componente de diálogo nativo accesible con gestión automática de foco, teclado Escape y clic en fondo.</p>
+        </div>
+        <div id="dialog-footer-demo">
+          <button type="button" class="btn btn-secondary" data-dialog-close>Cancelar</button>
+          <button type="button" class="btn btn-primary" data-dialog-close>Aceptar</button>
+        </div>
+      </dialog>
+    </section>
+  </main>
+
+  <script th:src="@{/js/ui-core.js}"></script>
+</body>
+</html>

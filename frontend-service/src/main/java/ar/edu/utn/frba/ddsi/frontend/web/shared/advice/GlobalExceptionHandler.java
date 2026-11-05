@@ -59,6 +59,11 @@ public class GlobalExceptionHandler {
     }
   }
 
+  @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+  public void handleNoResourceFound(org.springframework.web.servlet.resource.NoResourceFoundException ex) throws org.springframework.web.servlet.resource.NoResourceFoundException {
+    throw ex;
+  }
+
   // Errores propios del front
   @ExceptionHandler(Exception.class)
   public String handleUnexpected(Exception ex, RedirectAttributes ra) {

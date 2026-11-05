@@ -109,6 +109,14 @@
     if (trigger) {
       triggerModalActivo = trigger;
     }
+    if (modal.tagName === 'DIALOG') {
+      if (typeof modal.showModal === 'function') {
+        if (!modal.open) modal.showModal();
+      } else {
+        modal.setAttribute('open', '');
+      }
+      return;
+    }
     modal.classList.remove('is-closed');
     modal.classList.add('is-active');
 
@@ -125,6 +133,18 @@
 
   function cerrarModal(modal) {
     if (!modal) return;
+    if (modal.tagName === 'DIALOG') {
+      if (typeof modal.close === 'function') {
+        if (modal.open) modal.close();
+      } else {
+        modal.removeAttribute('open');
+      }
+      if (triggerModalActivo) {
+        triggerModalActivo.focus();
+        triggerModalActivo = null;
+      }
+      return;
+    }
     modal.classList.remove('is-active');
     modal.classList.add('is-closed');
 
@@ -269,6 +289,77 @@
   }
 
   // Exponer API global limpia para interoperabilidad
+  
+  // =========================================================================
+  // NATIVE DIALOGS, RESPONSIVE TABLES & SEARCH
+  // =========================================================================
+  function inicializarDialogsNativos() {
+    document.addEventListener('click', (e) => {
+      if (e.target.tagName === 'DIALOG' && e.target.classList.contains('app-dialog')) {
+        const rect = e.target.getBoundingClientRect();
+        const isInDialog = (
+          rect.top <= e.clientY && e.clientY <= rect.top + rect.height &&
+          rect.left <= e.clientX && e.clientX <= rect.left + rect.width
+        );
+        if (!isInDialog) {
+          cerrarModal(e.target);
+        }
+      }
+      const closeBtn = e.target.closest('[data-dialog-close]');
+      if (closeBtn) {
+        const dialog = closeBtn.closest('dialog');
+        if (dialog) {
+          cerrarModal(dialog);
+        }
+      }
+    });
+  }
+
+  function inicializarTablasResponsive() {
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        const el = entry.target;
+        if (el.scrollWidth > el.clientWidth) {
+          el.setAttribute('tabindex', '0');
+          el.setAttribute('role', 'region');
+          const label = el.getAttribute('data-table-scroll-label') || 'Tabla de datos con desplazamiento';
+          el.setAttribute('aria-label', label);
+        } else {
+          el.removeAttribute('tabindex');
+          el.removeAttribute('role');
+          el.removeAttribute('aria-label');
+        }
+      }
+    });
+    document.querySelectorAll('.table-responsive').forEach(el => ro.observe(el));
+  }
+
+  function inicializarBuscadores() {
+    document.querySelectorAll('.search-bar').forEach(searchBar => {
+      const input = searchBar.querySelector('.search-bar__input');
+      const clearBtn = searchBar.querySelector('.search-bar__clear-btn');
+      if (!input || !clearBtn) return;
+
+      function syncClear() {
+        if (input.value && input.value.trim().length > 0) {
+          clearBtn.removeAttribute('hidden');
+        } else {
+          clearBtn.setAttribute('hidden', '');
+        }
+      }
+
+      input.addEventListener('input', syncClear);
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        syncClear();
+        input.focus();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      syncClear();
+    });
+  }
+
   export const UICore = { abrirModal, cerrarModal, obtenerModalActivo };
 export { abrirModal, cerrarModal, obtenerModalActivo, inicializarTabs, inicializarModales, inicializarToasts };
 
@@ -283,4 +374,10 @@ export { abrirModal, cerrarModal, obtenerModalActivo, inicializarTabs, inicializ
     inicializarTabs();
     inicializarModales();
     inicializarToasts();
+    inicializarDialogsNativos();
+    inicializarTablasResponsive();
+    inicializarBuscadores();
+    inicializarDialogsNativos();
+    inicializarTablasResponsive();
+    inicializarBuscadores();
   }

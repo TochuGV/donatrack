@@ -20,10 +20,10 @@ public class SecurityConfig {
   };
 
   private static final String[] RUTAS_PUBLICAS = {
-    "/", "/login", "/activar-cuenta", "/activar-cuenta/**", "/registrarse/**", "/registro-entidad/**",
+    "/", "/login", "/error", "/activar-cuenta", "/activar-cuenta/**", "/registrarse/**", "/registro-entidad/**",
     "/mapa-entidades", "/mapa-entidades/**", "/mapa-entregas",
     "/landing", "/legales", "/privacidad", "/terminos",
-    "/401", "/403", "/404", "/mantenimiento"
+    "/401", "/403", "/404", "/mantenimiento", "/dev/**"
   };
 
   private final RoleBasedAuthenticationSuccessHandler successHandler;

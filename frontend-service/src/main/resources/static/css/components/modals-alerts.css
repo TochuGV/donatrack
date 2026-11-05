@@ -315,4 +315,87 @@
     transform: translateY(0) scale(1);
   }
 }
+
+/* =========================================================================
+   NATIVE DIALOG (.app-dialog)
+   ========================================================================= */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+dialog.app-dialog {
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  max-width: 580px;
+  width: 90vw;
+  box-shadow: none;
+}
+
+dialog.app-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.app-dialog__content {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5);
+  gap: var(--space-4);
+}
+
+.app-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--border-control);
+  padding-bottom: var(--space-3);
+}
+
+.app-dialog__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.app-dialog__close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+.app-dialog__close-btn:hover {
+  color: var(--text-primary);
+}
+
+.app-dialog__close-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+}
+
+.app-dialog__body {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.app-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  border-top: 1px solid var(--border-control);
+  padding-top: var(--space-3);
+}
+
 }

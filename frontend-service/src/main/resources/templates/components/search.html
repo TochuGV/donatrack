@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- Buscador estandarizado accesible -->
+  <search class="search-bar" th:fragment="searchBar(id, placeholder, label, inputAriaLabel)">
+    <form class="search-bar__form" role="none" onsubmit="return false;">
+      <label th:for="${id}" class="visually-hidden" th:text="${label} ?: 'Buscar'">Buscar</label>
+      <div class="search-bar__input-wrapper">
+        <svg class="search-bar__icon" aria-hidden="true" focusable="false" width="20" height="20">
+          <use th:href="@{/images/icons/sprite.svg#search}"></use>
+        </svg>
+        <input type="search"
+               th:id="${id}"
+               name="q"
+               class="search-bar__input"
+               th:placeholder="${placeholder} ?: 'Buscar...'"
+               th:aria-label="${inputAriaLabel} ?: (${label} ?: 'Buscar')"
+               autocomplete="off"
+               spellcheck="false">
+        <button type="button" class="search-bar__clear-btn" aria-label="Limpiar búsqueda" hidden>
+          <svg aria-hidden="true" focusable="false" width="16" height="16">
+            <use th:href="@{/images/icons/sprite.svg#close}"></use>
+          </svg>
+        </button>
+      </div>
+    </form>
+    <!-- Región live separada en el DOM desde la carga -->
+    <div th:id="${id} + '-status'" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+  </search>
+</body>
+</html>

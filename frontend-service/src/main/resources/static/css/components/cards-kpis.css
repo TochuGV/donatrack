@@ -381,4 +381,43 @@
   animation: skeleton-shimmer 1.5s infinite linear;
   color: transparent !important;
 }
+
+/* =========================================================================
+   PAGE HEADER
+   ========================================================================= */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+}
+
+.page-header__content {
+  flex: 1 1 300px;
+}
+
+.page-header__title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.25;
+  margin: 0 0 var(--space-2) 0;
+}
+
+.page-header__description {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.page-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
 }
