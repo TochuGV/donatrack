@@ -242,4 +242,19 @@
 .profile-avatar {
   color: var(--color-on-primary) !important;
 }
+
+.profile-card {
+  padding: var(--space-5);
+  margin-bottom: var(--space-4);
+}
+
+.profile-card-title {
+  margin-bottom: var(--space-4);
+}
+
+.profile-form--bordered {
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--bg-elevated);
+}
 }

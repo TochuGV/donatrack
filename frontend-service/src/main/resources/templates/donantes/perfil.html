@@ -60,9 +60,8 @@
       </section>
 
       <section th:if="${tipoDonante == 'HUMANA' and personaHumana != null}"
-               class="card col-span-4 md-col-span-8 lg-col-span-12"
-               style="padding: var(--space-5); margin-bottom: var(--space-4);">
-        <h2 style="margin-bottom: var(--space-4);">Información general</h2>
+               class="card profile-card col-span-4 md-col-span-8 lg-col-span-12">
+        <h2 class="profile-card-title">Información general</h2>
         <div class="profile-info-grid">
           <div><span class="profile-info-label">Nombre completo</span><p th:text="${personaHumana.nombre + ' ' + personaHumana.apellido}">Nombre Apellido</p></div>
           <div><span class="profile-info-label">Documento</span><p th:text="${personaHumana.documento.tipo + ' ' + personaHumana.documento.numero}">Documento</p></div>
@@ -86,9 +85,8 @@
       </section>
 
       <section th:if="${tipoDonante == 'JURIDICA' and personaJuridica != null}"
-               class="card col-span-4 md-col-span-8 lg-col-span-12"
-               style="padding: var(--space-5); margin-bottom: var(--space-4);">
-        <h2 style="margin-bottom: var(--space-4);">Información general</h2>
+               class="card profile-card col-span-4 md-col-span-8 lg-col-span-12">
+        <h2 class="profile-card-title">Información general</h2>
         <div class="profile-info-grid">
           <div><span class="profile-info-label">Razón social</span><p th:text="${personaJuridica.razonSocial}">Razón social</p></div>
           <div><span class="profile-info-label">Tipo</span><p th:text="${personaJuridica.tipo}">Tipo</p></div>
@@ -111,8 +109,8 @@
       </section>
 
       <!-- EDICIÓN PERFIL HUMANO -->
-      <section th:if="${tipoDonante == 'HUMANA' and personaHumana != null}" class="card col-span-4 md-col-span-8 lg-col-span-12" style="padding: var(--space-5); margin-bottom: var(--space-8);">
-        <h2 style="margin-bottom: var(--space-4);">Editar perfil</h2>
+      <section th:if="${tipoDonante == 'HUMANA' and personaHumana != null}" class="card profile-card col-span-4 md-col-span-8 lg-col-span-12">
+        <h2 class="profile-card-title">Editar perfil</h2>
         <form id="form-perfil-humana" class="perfil-form" th:action="@{/donantes/perfil/humana}" method="post">
           <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 
@@ -158,7 +156,7 @@
             <button type="button" id="agregar-contacto-humano" class="btn btn-outline btn-add-contact">+ Agregar otro medio de contacto</button>
           </fieldset>
 
-          <div class="form-card-footer" style="margin-top: var(--space-5);">
+          <div class="form-card-footer">
             <a th:href="@{/donantes/dashboard}" class="btn btn-outline">Cancelar</a>
             <button type="submit" class="btn btn-primary btn-glow">Guardar cambios</button>
           </div>
@@ -166,8 +164,8 @@
       </section>
 
       <!-- EDICIÓN PERFIL JURÍDICO -->
-      <section th:if="${tipoDonante == 'JURIDICA' and personaJuridica != null}" class="card col-span-4 md-col-span-8 lg-col-span-12" style="padding: var(--space-5); margin-bottom: var(--space-4);">
-        <h2 style="margin-bottom: var(--space-4);">Editar perfil</h2>
+      <section th:if="${tipoDonante == 'JURIDICA' and personaJuridica != null}" class="card profile-card col-span-4 md-col-span-8 lg-col-span-12">
+        <h2 class="profile-card-title">Editar perfil</h2>
         <form id="form-perfil-juridica" class="perfil-form" th:action="@{/donantes/perfil/juridica}" method="post">
           <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 
@@ -243,42 +241,61 @@
             <button type="button" id="agregar-representante" class="btn btn-outline" style="width: 100%; min-height: 48px; justify-content: center;">+ Agregar representante</button>
           </fieldset>
 
-          <div class="form-card-footer" style="margin-top: var(--space-5);">
+          <div class="form-card-footer">
             <a th:href="@{/donantes/dashboard}" class="btn btn-outline">Cancelar</a>
             <button type="submit" class="btn btn-primary btn-glow">Guardar cambios</button>
           </div>
         </form>
       </section>
-      <p th:if="${errorUsuario}" class="info-banner perfil-error col-span-4 md-col-span-8 lg-col-span-12"
-         role="alert" th:text="${errorUsuario}">No se pudo actualizar.</p> // TODO: No anda bien esto. (Te lleva a Landing Page)
-      <section class="card col-span-4 md-col-span-8 lg-col-span-12"
-               style="padding: var(--space-5); margin-bottom: var(--space-4);">
-        <h2 style="margin-bottom: var(--space-4);">Información de usuario</h2>
-        <form th:action="@{/donantes/perfil/usuario/nombre}" method="post" class="perfil-form" style="margin-bottom: var(--space-5);">
-          <div class="form-group">
-            <label for="usuario-nombre">Nombre de usuario</label>
-            <input id="usuario-nombre" name="nombre" class="form-input" th:value="${usuario.username}" required>
-          </div>
-          <div class="form-group">
-            <label for="usuario-nombre-contrasenia">Contraseña actual</label>
-            <input id="usuario-nombre-contrasenia" name="contraseniaActual" class="form-input" type="password" autocomplete="current-password" required>
-          </div>
-          <div class="form-card-footer">
-            <button type="submit" class="btn btn-primary btn-glow">Guardar nombre de usuario</button>
-          </div>
+
+      <div th:if="${errorUsuario}" class="col-span-4 md-col-span-8 lg-col-span-12"
+           th:replace="~{components/alerts :: alertFeedback('danger', ${errorUsuario}, 'Error de credenciales')}"></div>
+
+      <!-- CREDENCIALES DE ACCESO -->
+      <section class="card profile-card col-span-4 md-col-span-8 lg-col-span-12" aria-labelledby="titulo-credenciales">
+        <h2 id="titulo-credenciales" class="profile-card-title">Información de usuario</h2>
+
+        <!-- Cambio de nombre de usuario -->
+        <form th:action="@{/donantes/perfil/usuario/nombre}" method="post" class="perfil-form profile-form--bordered">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <fieldset class="profile-fieldset">
+            <legend>Cambiar nombre de usuario</legend>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="usuario-nombre">Nuevo nombre de usuario</label>
+                <input id="usuario-nombre" name="nombre" class="form-input" th:value="${usuario != null ? usuario.username : ''}" required autocomplete="username">
+              </div>
+              <div class="form-group">
+                <label for="usuario-nombre-contrasenia">Contraseña actual</label>
+                <input id="usuario-nombre-contrasenia" name="contraseniaActual" class="form-input" type="password" autocomplete="current-password" required>
+              </div>
+            </div>
+            <div class="form-card-footer">
+              <button type="submit" class="btn btn-primary btn-glow">Guardar nombre de usuario</button>
+            </div>
+          </fieldset>
         </form>
+
+        <!-- Cambio de contraseña -->
         <form th:action="@{/donantes/perfil/usuario/contrasenia}" method="post" class="perfil-form">
-          <div class="form-group">
-            <label for="contrasenia-actual">Contraseña actual</label>
-            <input id="contrasenia-actual" name="contraseniaActual" class="form-input" type="password" autocomplete="current-password" required>
-          </div>
-          <div class="form-group">
-            <label for="contrasenia-nueva">Contraseña nueva</label>
-            <input id="contrasenia-nueva" name="contraseniaNueva" class="form-input" type="password" autocomplete="new-password" minlength="8" required>
-          </div>
-          <div class="form-card-footer">
-            <button type="submit" class="btn btn-primary btn-glow">Guardar contraseña</button>
-          </div>
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <fieldset class="profile-fieldset">
+            <legend>Cambiar contraseña</legend>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contrasenia-actual">Contraseña actual</label>
+                <input id="contrasenia-actual" name="contraseniaActual" class="form-input" type="password" autocomplete="current-password" required>
+              </div>
+              <div class="form-group">
+                <label for="contrasenia-nueva">Contraseña nueva</label>
+                <input id="contrasenia-nueva" name="contraseniaNueva" class="form-input" type="password" autocomplete="new-password" minlength="8" required aria-describedby="hint-contrasenia-nueva">
+                <span id="hint-contrasenia-nueva" class="form-hint">Mínimo 8 caracteres.</span>
+              </div>
+            </div>
+            <div class="form-card-footer">
+              <button type="submit" class="btn btn-primary btn-glow">Guardar contraseña</button>
+            </div>
+          </fieldset>
         </form>
       </section>
     </div>

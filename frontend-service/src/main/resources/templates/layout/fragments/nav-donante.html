@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
 <header class="site-header" th:fragment="nav-content(activeTab)">
   <!--suppress HtmlUnknownAnchorTarget -->
@@ -16,10 +16,6 @@
     <!-- Menú -->
     <div class="nav-menu" id="donante-nav-menu">
       <div class="nav-links" id="donante-nav-links">
-        <a th:href="@{/donantes/dashboard}">Donaciones</a>
-        <a th:href="@{/donantes/mapa-seguimiento}">Mapa Seguimiento</a>
-        <a th:href="@{/donantes/misiones}">Misiones</a>
-        <a th:href="@{/donantes/entidades}">Entidades Beneficiarias</a>
         <a th:href="@{/donantes/dashboard}"
            th:classappend="${activeTab == 'donaciones'} ? 'active' : ''"
            th:attr="aria-current=${activeTab == 'donaciones' ? 'page' : null}">Donaciones</a>
@@ -29,9 +25,6 @@
         <a th:href="@{/donantes/misiones}"
            th:classappend="${activeTab == 'misiones'} ? 'active' : ''"
            th:attr="aria-current=${activeTab == 'misiones' ? 'page' : null}">Misiones</a>
-        <a th:href="@{/donantes/ranking}"
-           th:classappend="${activeTab == 'ranking'} ? 'active' : ''"
-           th:attr="aria-current=${activeTab == 'ranking' ? 'page' : null}">Ranking Global</a>
         <a th:href="@{/donantes/entidades}"
            th:classappend="${activeTab == 'entidades'} ? 'active' : ''"
            th:attr="aria-current=${activeTab == 'entidades' ? 'page' : null}">Entidades Beneficiarias</a>
