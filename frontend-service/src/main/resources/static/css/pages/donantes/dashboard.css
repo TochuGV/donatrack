@@ -1,0 +1,35 @@
+@layer pages {
+/* Estilos específicos adicionales de la vista Mis Donaciones */
+.btn-action-map {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border: none;
+  color: var(--brand-blue);
+  background: transparent;
+  font-size: 0.85rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-action-map:hover {
+  background: light-dark(rgba(82, 155, 218, 0.12), rgba(82, 155, 218, 0.22));
+  color: var(--color-primary);
+}
+
+.btn-action-map:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+.data-table__ref {
+  color: var(--text-secondary);
+}
+
+.data-table__quantity {
+  font-weight: 700;
+}
+}

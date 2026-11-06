@@ -60,6 +60,7 @@ public class CamionController {
       model.addAttribute("currentCamionesPage", 0);
       model.addAttribute("totalCamionesPages", camionesPage.totalPages());
       model.addAttribute("camionesSize", sizeCamiones);
+      model.addAttribute("totalCamionesElements", camionesPage.totalElements());
 
       // Cargar Página 0 de Rutas
       int sizeRutas = 1;
@@ -68,6 +69,7 @@ public class CamionController {
       model.addAttribute("currentRutasPage", 0);
       model.addAttribute("totalRutasPages", rutasPage.totalPages());
       model.addAttribute("rutasSize", sizeRutas);
+      model.addAttribute("totalRutasElements", rutasPage.totalElements());
 
       int sizeSolicitudes = 1;
       var solicitudesPage = rutaService.findAllRequestPendientes(0, sizeSolicitudes);
@@ -75,6 +77,7 @@ public class CamionController {
       model.addAttribute("currentSolicitudesPage", 0);
       model.addAttribute("totalSolicitudesPages", solicitudesPage.totalPages());
       model.addAttribute("solicitudesSize", sizeSolicitudes);
+      model.addAttribute("totalSolicitudesElements", solicitudesPage.totalElements());
 
     } catch (Exception e) {
       log.error("Error al obtener la información de logística", e);
@@ -92,11 +95,13 @@ public class CamionController {
       model.addAttribute("currentViajesPage", 0);
       model.addAttribute("totalViajesPages", viajesPage.totalPages());
       model.addAttribute("viajesSize", sizeViajes);
+      model.addAttribute("totalViajesElements", viajesPage.totalElements());
     } catch (WebClientResponseException | WebClientRequestException e) {
       log.warn("No se pudieron cargar los viajes activos para el mapa del admin", e);
       model.addAttribute("viajes", List.of());
       model.addAttribute("currentViajesPage", 0);
       model.addAttribute("totalViajesPages", 1);
+      model.addAttribute("totalViajesElements", 0L);
       model.addAttribute("errorMapa", "No se pudieron cargar los viajes activos para el mapa.");
     }
 
@@ -117,6 +122,7 @@ public class CamionController {
     model.addAttribute("currentViajesPage", page);
     model.addAttribute("totalViajesPages", viajesPage.totalPages());
     model.addAttribute("viajesSize", size);
+    model.addAttribute("totalViajesElements", viajesPage.totalElements());
 
     return "admin/gestion-camiones :: tabla-viajes";
   }
@@ -132,6 +138,7 @@ public class CamionController {
     model.addAttribute("currentCamionesPage", page);
     model.addAttribute("totalCamionesPages", camionesPage.totalPages());
     model.addAttribute("camionesSize", size);
+    model.addAttribute("totalCamionesElements", camionesPage.totalElements());
 
     // Devuelve solo el trozo de HTML marcado con th:fragment="tabla-camiones"
     return "admin/gestion-camiones :: tabla-camiones";
@@ -147,6 +154,7 @@ public class CamionController {
     model.addAttribute("currentRutasPage", page);
     model.addAttribute("totalRutasPages", rutasPage.totalPages());
     model.addAttribute("rutasSize", size);
+    model.addAttribute("totalRutasElements", rutasPage.totalElements());
 
     return "admin/gestion-camiones :: tabla-rutas";
   }
@@ -161,6 +169,7 @@ public class CamionController {
     model.addAttribute("currentSolicitudesPage", page);
     model.addAttribute("totalSolicitudesPages", solicitudesPage.totalPages());
     model.addAttribute("solicitudesSize", size);
+    model.addAttribute("totalSolicitudesElements", solicitudesPage.totalElements());
 
     return "admin/gestion-camiones :: tabla-solicitudes";
   }
@@ -208,6 +217,18 @@ public class CamionController {
     model.addAttribute("camiones", List.of());
     model.addAttribute("rutas", List.of());
     model.addAttribute("solicitudes", List.of());
+    model.addAttribute("currentCamionesPage", 0);
+    model.addAttribute("totalCamionesPages", 0);
+    model.addAttribute("camionesSize", 1);
+    model.addAttribute("currentRutasPage", 0);
+    model.addAttribute("totalRutasPages", 0);
+    model.addAttribute("rutasSize", 1);
+    model.addAttribute("currentSolicitudesPage", 0);
+    model.addAttribute("totalSolicitudesPages", 0);
+    model.addAttribute("solicitudesSize", 1);
+    model.addAttribute("totalCamionesElements", 0L);
+    model.addAttribute("totalRutasElements", 0L);
+    model.addAttribute("totalSolicitudesElements", 0L);
     model.addAttribute("metricasFlota", new MetricasFlotaDTO(0, 0, 0, "0 kg", "0 m³"));
     model.addAttribute("metricasRutas", new MetricasRutasResponse(0, 0, 0, 0));
   }

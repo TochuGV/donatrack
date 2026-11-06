@@ -14,15 +14,15 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 @RequiredArgsConstructor
 public class LoginController {
+
   @GetMapping("/login")
   public String login(
-      @RequestParam(name = "error", required = false) String error,
-      @RequestParam(name = "logout", required = false) String logout,
-      @RequestParam(name = "unauthorized", required = false) String unauthorized,
-      @RequestParam(name = "cuentaActualizada", required = false) String cuentaActualizada, // TODO: Buscar otro nombre!
-      HttpServletRequest request,
-      Model model) {
-
+          @RequestParam(name = "error", required = false) String error,
+          @RequestParam(name = "logout", required = false) String logout,
+          @RequestParam(name = "unauthorized", required = false) String unauthorized,
+          @RequestParam(name = "cuentaActualizada", required = false) String cuentaActualizada,
+          HttpServletRequest request,
+          Model model) {
     // Según el tipo de error, se muestra un mensaje de error o éxito en la vista de login
     if (error != null) {
       HttpSession session = request.getSession(false);
@@ -43,7 +43,6 @@ public class LoginController {
     } else if (cuentaActualizada != null) {
       model.addAttribute("mensajeExito", "Se actualizaron tus credenciales de acceso! Iniciá sesión nuevamente.");
     }
-
     return "login";
   }
 }

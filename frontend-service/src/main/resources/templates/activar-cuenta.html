@@ -1,17 +1,9 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack - Activar mi Cuenta</title>
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
-  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-  <link rel="stylesheet" th:href="@{/css/activar-cuenta.css}">
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Activar mi Cuenta', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/activar-cuenta.css}">
 </head>
-<body class="theme-dark">
+<body>
 
   <div th:replace="~{layout/fragments/nav-publico :: nav-content('activar-cuenta')}"></div>
 
@@ -39,16 +31,14 @@
         </div>
 
         <!-- Alerta de Error (Caso 1 o Validación) -->
-        <div th:if="${mensajeError != null}" class="activar-alert activar-alert-danger" role="alert">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-          <span th:text="${mensajeError}">Mensaje de error</span>
-        </div>
+        <th:block th:if="${mensajeError != null}">
+          <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error de Validación')}"></div>
+        </th:block>
 
         <!-- Alerta de Aviso (Caso 2: Ya posee usuario) -->
-        <div th:if="${mensajeAviso != null}" class="activar-alert activar-alert-warning" role="alert">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-          <span th:text="${mensajeAviso}">Aviso de usuario existente</span>
-        </div>
+        <th:block th:if="${mensajeAviso != null}">
+          <div th:replace="~{components/alerts :: alertFeedback('warning', ${mensajeAviso}, 'Aviso Importante')}"></div>
+        </th:block>
 
         <form th:action="@{/activar-cuenta/buscar}" method="post" id="form-paso-uno" novalidate>
           <fieldset class="form-group form-fieldset-clean" style="border: none; padding: 0; margin-bottom: var(--space-4);">
@@ -119,29 +109,15 @@
         </div>
 
         <!-- Banner informativo de datos encontrados -->
-        <div class="activar-alert activar-alert-info" role="status">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-          <div>
-            <strong>¡Registro encontrado!</strong>
-            <div>Tus datos identificatorios ya registrados se muestran bloqueados para asegurar la trazabilidad. Completá tu perfil y dirección para acceder al sistema.</div>
-          </div>
+        <div th:replace="~{components/forms :: infoBanner('info', '¡Registro encontrado! Tus datos identificatorios ya registrados se muestran bloqueados para asegurar la trazabilidad. Completá tu perfil y dirección para acceder al sistema.', false, 'banner-encontrado')}">
         </div>
 
         <!-- Errores de Validación -->
-        <div th:if="${erroresValidacion != null and !erroresValidacion.isEmpty()}" class="activar-alert activar-alert-danger" role="alert">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-          <div>
-            <strong>Por favor corregí los siguientes errores:</strong>
-            <ul style="margin: 0.5rem 0 0 1.25rem; padding: 0;">
-              <li th:each="err : ${erroresValidacion}" th:text="${err}">Error</li>
-            </ul>
-          </div>
-        </div>
+        <div th:replace="~{components/alerts :: validationSummary(${erroresValidacion})}"></div>
 
-        <div th:if="${mensajeError != null and (erroresValidacion == null or erroresValidacion.isEmpty())}" class="activar-alert activar-alert-danger" role="alert">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-          <span th:text="${mensajeError}">Error general</span>
-        </div>
+        <th:block th:if="${mensajeError != null and (erroresValidacion == null or erroresValidacion.isEmpty())}">
+          <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error')}"></div>
+        </th:block>
 
         <form th:action="@{/activar-cuenta/completar}" th:object="${donanteForm}" method="post" id="form-completar" novalidate>
           <!-- Identificador y tipo bloqueado -->

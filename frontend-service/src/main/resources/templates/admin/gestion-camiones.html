@@ -1,31 +1,12 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack - Logística</title>
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
-  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-  <link rel="stylesheet" th:href="@{/css/gestion-camiones.css}">
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Gestión de Camiones y Logística', ~{::link})}">
   <link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}">
-  <link rel="stylesheet" th:href="@{/css/mapa-viajes.css}">
-  <style>
-    .nav-links a[href*="gestion-camiones"],
-    .nav-links a[href*="camiones"],
-    .nav-links a[href*="logistica"] {
-      color: var(--text-primary);
-      border-bottom: 2px solid var(--text-primary);
-    }
-  </style>
-  <!-- Script de HTMX para paginación asíncrona de tu rama -->
-  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
+  <link rel="stylesheet" th:href="@{/css/pages/admin/gestion-camiones.css}">
 </head>
-<body class="theme-dark">
+<body >
 
-<header th:replace="~{layout/fragments/header :: navbar}"></header>
+<header th:replace="~{layout/fragments/header :: navbar('gestion-camiones')}"></header>
 
 <main>
   <div class="grid-container">
@@ -39,9 +20,8 @@
     </aside>
 
     <!-- Título -->
-    <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
-      <h1>Logística</h1>
-      <p>Administre la flota, las rutas generadas y el monitoreo en tiempo real de las entregas.</p>
+    <div class="col-span-4 md-col-span-8 lg-col-span-12">
+      <header th:replace="~{components/page-header :: pageHeader(titulo='Logística', descripcion='Administre la flota, las rutas generadas y el monitoreo en tiempo real de las entregas.', acciones=null)}"></header>
     </div>
 
     <!-- Navegación de subsecciones (Camiones / Rutas / Monitoreo) -->
@@ -112,8 +92,8 @@
 
         <!-- Tabla de la Flota (FRAGMENTO HTMX AÑADIDO) -->
         <section class="data-workspace table-container" th:fragment="tabla-camiones">
-          <div class="table-responsive">
-            <table class="data-table" id="tabla-camiones-data">
+          <div th:replace="~{components/tables :: tableContainer('Flota de camiones', ~{::camionesTable})}">
+            <table th:fragment="camionesTable" class="data-table" id="tabla-camiones-data">
               <thead>
               <tr>
                 <th>Patente</th>
@@ -145,8 +125,7 @@
                   </ul>
                 </td>
                 <td>
-                  <span th:if="${camion.disponible}" class="badge badge-success" th:text="${camion.estadoTexto}">Disponible</span>
-                  <span th:unless="${camion.disponible}" class="badge badge-warning" th:text="${camion.estadoTexto}">En Ruta</span>
+                  <span th:replace="~{components/badges :: badge(${camion.disponible ? 'success' : 'warning'}, ${camion.estadoTexto})}"></span>
                 </td>
                 <td>
                   <div th:if="${camion.rutaAsignadaId != null}">
@@ -166,11 +145,13 @@
           </div>
 
           <!-- Controles HTMX para Camiones -->
-          <div th:replace="~{components/paginador :: paginador(
+          <div th:replace="~{components/pagination :: paginador(
         currentPage=${currentCamionesPage},
         totalPages=${totalCamionesPages},
         pageSize=${camionesSize},
-        baseUrl='/admin/gestion-camiones/fragmento-camiones'
+        baseUrl='/admin/gestion-camiones/fragmento-camiones',
+        totalElements=${totalCamionesElements},
+        itemLabel='camiones'
           )}">
           </div>
         </section>
@@ -224,8 +205,8 @@
             </button>
           </div>
           <form id="form-solicitudes-rutas" th:action="@{/admin/gestion-camiones/rutas/generar}" method="post">
-            <div class="table-responsive">
-              <table class="data-table">
+            <div th:replace="~{components/tables :: tableContainer('Solicitudes de generación pendientes', ~{::solicitudesTable})}">
+              <table th:fragment="solicitudesTable" class="data-table">
                 <thead>
                 <tr>
                   <th>
@@ -256,11 +237,13 @@
           </form>
 
           <!-- Controles HTMX para Solicitudes -->
-          <div th:replace="~{components/paginador :: paginador(
+          <div th:replace="~{components/pagination :: paginador(
             currentPage=${currentSolicitudesPage},
             totalPages=${totalSolicitudesPages},
             pageSize=${solicitudesSize},
-            baseUrl='/admin/gestion-camiones/fragmento-solicitudes'
+            baseUrl='/admin/gestion-camiones/fragmento-solicitudes',
+            totalElements=${totalSolicitudesElements},
+            itemLabel='solicitudes'
           )}">
           </div>
         </section>
@@ -273,8 +256,8 @@
               <p>Detalle de las rutas ya calculadas para las entregas de hoy.</p>
             </div>
           </div>
-          <div class="table-responsive">
-            <table class="data-table">
+          <div th:replace="~{components/tables :: tableContainer('Rutas generadas hoy', ~{::rutasTable})}">
+            <table th:fragment="rutasTable" class="data-table">
               <thead>
               <tr>
                 <th>Ruta</th>
@@ -307,7 +290,7 @@
                   </ul>
                 </td>
                 <td th:text="${ruta.horarioEstimado}">09:00 - 10:35 hs</td>
-                <td><span class="badge" th:classappend="${'EN_PROCESO'.equalsIgnoreCase(ruta.estado) ? 'badge-warning' : ('FINALIZADA'.equalsIgnoreCase(ruta.estado) ? 'badge-success' : 'badge-info')}" th:text="${ruta.estadoTexto}">En Proceso</span></td>
+                <td><span th:replace="~{components/badges :: statusBadge(${ruta.estado})}"></span></td>
                 <td>
                   <a th:href="${'#camion-' + ruta.id}" class="icon-btn" th:aria-label="|Ver seguimiento de la ruta ${ruta.id}|">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
@@ -322,11 +305,13 @@
               </tbody>
             </table>
           </div>
-          <div th:replace="~{components/paginador :: paginador(
+          <div th:replace="~{components/pagination :: paginador(
             currentPage=${currentRutasPage},
             totalPages=${totalRutasPages},
             pageSize=${rutasSize},
-            baseUrl='/admin/gestion-camiones/fragmento-rutas'
+            baseUrl='/admin/gestion-camiones/fragmento-rutas',
+            totalElements=${totalRutasElements},
+            itemLabel='rutas'
           )}">
           </div>
         </section>
@@ -352,12 +337,13 @@
             </div>
           </div>
 
-          <p th:if="${viajes == null || viajes.isEmpty()}" class="empty-state" role="status" style="text-align: center; padding: var(--space-4); color: var(--text-secondary);">
-            No hay viajes activos para mostrar.
-          </p>
+          <div th:if="${viajes == null || viajes.isEmpty()}">
+            <div th:replace="~{components/tables :: emptyState('No hay viajes activos para mostrar.', null, 'inbox', null)}"></div>
+          </div>
 
-          <div class="table-responsive" th:unless="${viajes == null || viajes.isEmpty()}">
-            <table class="data-table">
+          <th:block th:unless="${viajes == null || viajes.isEmpty()}">
+            <div th:replace="~{components/tables :: tableContainer('Detalle de viajes activos', ~{::viajesTable})}">
+              <table th:fragment="viajesTable" class="data-table">
               <thead>
               <tr>
                 <th>Camión</th>
@@ -388,13 +374,16 @@
           </div>
 
           <!-- Controles HTMX para Viajes/Monitoreo -->
-          <div th:replace="~{components/paginador :: paginador(
+          <div th:replace="~{components/pagination :: paginador(
             currentPage=${currentViajesPage},
             totalPages=${totalViajesPages},
             pageSize=${viajesSize},
-            baseUrl='/admin/gestion-camiones/fragmento-viajes'
+            baseUrl='/admin/gestion-camiones/fragmento-viajes',
+            totalElements=${totalViajesElements},
+            itemLabel='viajes'
           )}">
           </div>
+          </th:block>
         </section>
 
       </div>
@@ -404,29 +393,20 @@
 </main>
 
 <!-- Modal de Nuevo Camión (Idéntico a Rama 2) -->
-<div class="modal" id="nuevo-camion" role="dialog" aria-modal="true" aria-labelledby="titulo-nuevo-camion" th:attr="data-reabrir=${#bools.isTrue(reabrirModalCamion)}">
-  <div class="modal-card">
-    <button type="button" class="modal-close" aria-label="Cerrar modal de registrar camión">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-    </button>
-    <div class="modal-body">
-      <div class="modal-icon-box modal-icon-box--blue">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-      </div>
-      <h2 class="modal-title-center" id="titulo-nuevo-camion">Registrar Nuevo Camión</h2>
-      <p class="modal-subtitle modal-subtitle-center">Complete los datos técnicos del vehículo y su chofer asignado.</p>
-
+<dialog class="app-dialog" id="nuevo-camion" aria-labelledby="titulo-nuevo-camion" th:attr="data-reabrir=${#bools.isTrue(reabrirModalCamion)}">
+  <div class="app-dialog__content">
+    <header class="app-dialog__header">
+      <h2 class="app-dialog__title" id="titulo-nuevo-camion">Registrar Nuevo Camión</h2>
+      <button type="button" class="app-dialog__close-btn" data-dialog-close aria-label="Cerrar modal de registrar camión">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </header>
+    <div class="app-dialog__body">
+      <p class="modal-subtitle" style="margin-bottom: var(--space-3);">Complete los datos técnicos del vehículo y su chofer asignado.</p>
       <!-- Alerta -->
-      <div th:if="${#bools.isTrue(reabrirModalCamion) and mensajeError != null and errorPatente == null}" class="alert-feedback alert-feedback--danger" role="alert" style="margin-bottom: var(--space-3);">
-        <div class="alert-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
-        </div>
-        <div class="alert-content">
-          <div class="alert-title">Datos del Camión Inválidos</div>
-          <p class="alert-message" th:text="${mensajeError}">Mensaje de error</p>
-        </div>
-      </div>
-
+      <th:block th:if="${#bools.isTrue(reabrirModalCamion) and mensajeError != null and errorPatente == null}">
+        <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Datos del Camión Inválidos')}"></div>
+      </th:block>
       <form th:action="@{/admin/gestion-camiones/camiones}" method="post">
         <div class="form-group">
           <label for="camion-patente">Patente</label>
@@ -487,38 +467,35 @@
       </form>
     </div>
   </div>
-</div>
-
-<!-- Popups para detalle de viaje según rutas-->
+</dialog>
+<!-- Popups para detalle de viaje según rutas -->
 <th:block th:each="r : ${rutas}">
-  <div class="modal" th:id="|camion-${r.id}|" role="dialog" aria-modal="true" th:aria-labelledby="|titulo-camion-${r.id}|">
-    <div class="modal-card">
-      <button type="button" class="modal-close" aria-label="Cerrar detalle del viaje">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </button>
-      <div class="modal-body">
-        <div class="modal-icon-box modal-icon-box--blue">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-        </div>
-        <h2 class="modal-title-center" th:id="|titulo-camion-${r.id}|" th:text="|Camión ${r.camionPatente}|">Camión</h2>
-        <p class="modal-subtitle modal-subtitle-center" th:text="|Chofer: ${r.choferNombreCompleto} - Ruta ${r.id}|">Chofer y Ruta</p>
-
-        <div class="modal-meta">
-          <div><span>Estado</span> <span class="badge" th:classappend="${'EN_PROCESO'.equalsIgnoreCase(r.estado) ? 'badge-warning' : ('FINALIZADA'.equalsIgnoreCase(r.estado) ? 'badge-success' : 'badge-info')}" th:text="${r.estadoTexto}">En Traslado</span></div>
+  <dialog class="app-dialog" th:id="|camion-${r.id}|" th:aria-labelledby="|titulo-camion-${r.id}|">
+    <div class="app-dialog__content">
+      <header class="app-dialog__header">
+        <h2 class="app-dialog__title" th:id="|titulo-camion-${r.id}|" th:text="|Camión ${r.camionPatente}|">Camión</h2>
+        <button type="button" class="app-dialog__close-btn" data-dialog-close aria-label="Cerrar detalle del viaje">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </header>
+      <div class="app-dialog__body">
+        <p class="modal-subtitle" th:text="|Chofer: ${r.choferNombreCompleto} - Ruta ${r.id}|">Chofer y Ruta</p>
+        <div class="modal-meta" style="margin-top: var(--space-3);">
+          <div><span>Estado</span> <span th:replace="~{components/badges :: statusBadge(${r.estado})}"></span></div>
           <div><span>Destino / Ubicación</span> <span th:text="${r.primerDestino}">-34.3428, -58.7923</span></div>
           <div><span>Horario / Actualización</span> <span th:text="${r.horarioEstimado}">06/09/2026 - 09:47 hs</span></div>
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 </th:block>
 
 <!-- Footer -->
 <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
 
-<script th:src="@{/js/ui-core.js}" defer></script>
-<script th:src="@{/js/gestion-camiones.js}" defer></script>
-<script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
-<script th:src="@{/js/mapa-viajes.js}" defer></script>
+  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
+  <script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
+  <script type="module" th:src="@{/js/pages/admin/gestion-camiones.js}"></script>
+  <script type="module" th:src="@{/js/components/mapa-viajes.js}"></script>
 </body>
 </html>

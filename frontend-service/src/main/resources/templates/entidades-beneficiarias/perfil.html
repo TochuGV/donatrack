@@ -1,44 +1,16 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="_csrf" th:content="${_csrf.token}">
-    <meta name="_csrf_header" th:content="${_csrf.headerName}">
-    <title>DonaTrack - Perfil Entidad Beneficiaria</title>
-    <link rel="stylesheet" th:href="@{/css/reset.css}">
-    <link rel="stylesheet" th:href="@{/css/global.css}">
-    <link rel="stylesheet" th:href="@{/css/layout.css}">
-    <link rel="stylesheet" th:href="@{/css/components.css}">
-    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-    <link rel="stylesheet" th:href="@{/css/perfil.css}">
-    <style>
-        .skip-link { position: absolute; top: 0; left: 0; z-index: 1000; padding: 0.75rem 1rem; color: #111; background: #fff; transform: translateY(-150%); }
-        .skip-link:focus { transform: translateY(0); }
-        .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-        .perfil-error { border: 1px solid var(--color-danger); color: var(--color-danger); background: rgba(255, 44, 106, 0.1); }
-        .nav-links a[href*="perfil"] { color: var(--text-primary); border-bottom: 2px solid var(--text-primary); }
-        .perfil-form > fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-        .perfil-form > fieldset.profile-fieldset--separated { margin-top: var(--space-4); }
-        .perfil-form legend { margin-bottom: var(--space-5); font-size: 1.1rem; font-weight: 700; color: var(--text-primary); }
-        .perfil-form .direccion-row { gap: var(--space-4); margin-bottom: var(--space-4); }
-        .perfil-form .direccion-row .form-group { margin-bottom: 0; }
-        .perfil-form .rep-block { margin-bottom: var(--space-4); }
-        .perfil-form [data-remove-representante] { min-height: 34px; padding: 0 var(--space-2); font-size: 0.8rem; }
-        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffbf47; outline-offset: 3px; }
-    </style>
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Perfil de Entidad Beneficiaria', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/shared/perfil.css}">
 </head>
-<body class="theme-dark">
+<body >
 
 <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
-<div th:replace="~{layout/fragments/nav-entidad-beneficiaria :: nav-content}"></div>
+<div th:replace="~{layout/fragments/nav-entidad-beneficiaria :: nav-content('perfil')}"></div>
 
 <main id="contenido-principal" tabindex="-1">
     <div class="grid-container">
-        <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
-            <h1>Mi Perfil Institucional</h1>
-            <p>Consultá y actualizá los datos de contacto y ubicación de tu entidad.</p>
-        </div>
+        <header th:replace="~{components/page-header :: pageHeader(titulo='Mi Perfil Institucional', descripcion='Consultá y actualizá los datos de contacto y ubicación de tu entidad.', acciones=null)}"></header>
 
         <p th:if="${errorPerfil}" class="info-banner perfil-error col-span-4 md-col-span-8 lg-col-span-12"
            role="alert" th:text="${errorPerfil}">No se pudo cargar el perfil.</p>
@@ -166,106 +138,8 @@
     </div>
 </main>
 
-<div th:replace="~{layout/fragments/footer :: footer}"></div>
+<div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
 
-<script th:src="@{/js/ui-core.js}" defer></script>
-<script>
-    // 1. Manejo del botón "Quitar"
-    document.addEventListener('click', event => {
-        const removeRepresentative = event.target.closest('[data-remove-representante]');
-        if (removeRepresentative) {
-            removeRepresentative.closest('[data-representante]').remove();
-            reindexarRepresentantes(); // Reindexar los inputs tras borrar
-        }
-    });
-
-    // 2. Función crucial: Reindexa los atributos 'name' para que Spring reciba la Lista sin saltos
-    function reindexarRepresentantes() {
-        const sinRepresentantes = document.getElementById('sin-representantes');
-        const bloques = document.querySelectorAll('[data-representante]');
-
-        if (sinRepresentantes) {
-            sinRepresentantes.hidden = bloques.length !== 0;
-        }
-
-        bloques.forEach((bloque, index) => {
-            // Actualizar número visual (Representante #1, #2...)
-            const numero = bloque.querySelector('[data-rep-number]');
-            if (numero) numero.textContent = String(index + 1);
-
-            // Actualizar los "name" para el binding automático de @ModelAttribute en el Backend
-            const idInput = bloque.querySelector('[data-rep-id-input]');
-            if (idInput) idInput.name = `representantes[${index}].id`;
-
-            const nombreInput = bloque.querySelector('[data-rep-nombre]');
-            if (nombreInput) nombreInput.name = `representantes[${index}].nombre`;
-
-            const apellidoInput = bloque.querySelector('[data-rep-apellido]');
-            if (apellidoInput) apellidoInput.name = `representantes[${index}].apellido`;
-
-            const tipoInput = bloque.querySelector('[data-rep-contact-type]');
-            if (tipoInput) tipoInput.name = `representantes[${index}].medioDeContacto.tipo`;
-
-            const valorInput = bloque.querySelector('[data-rep-contact-value]');
-            if (valorInput) valorInput.name = `representantes[${index}].medioDeContacto.valor`;
-        });
-    }
-
-    // 3. Manejo del botón "+ Agregar representante"
-    let contadorRepresentantesNuevos = 0;
-    document.getElementById('agregar-representante')?.addEventListener('click', () => {
-        const container = document.getElementById('representantes-container');
-        const bloque = document.createElement('div');
-        const nuevoId = `nuevo-${++contadorRepresentantesNuevos}`;
-        bloque.className = 'card rep-block';
-        bloque.dataset.representante = '';
-        bloque.style.cssText = 'padding:16px;margin-bottom:16px;background:var(--bg-base)';
-
-        // Inyectamos el HTML limpio, los 'name' se agregarán automáticamente en la función reindexar
-        bloque.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-          <h3 style="margin:0;font-size:1rem">Representante #<span data-rep-number></span></h3>
-          <button type="button" class="btn btn-outline" data-remove-representante>Quitar</button>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label for="rep-nombre-${nuevoId}">Nombre</label><input id="rep-nombre-${nuevoId}" class="form-input" data-rep-nombre required></div>
-          <div class="form-group"><label for="rep-apellido-${nuevoId}">Apellido</label><input id="rep-apellido-${nuevoId}" class="form-input" data-rep-apellido required></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label for="rep-contacto-tipo-${nuevoId}">Tipo de contacto</label>
-            <select id="rep-contacto-tipo-${nuevoId}" class="filter-select" data-rep-contact-type aria-label="Tipo de contacto del representante">
-              <option value="CORREO">Email</option><option value="WHATSAPP">WhatsApp</option><option value="SMS">SMS</option>
-            </select>
-          </div>
-          <div class="form-group"><label for="rep-contacto-valor-${nuevoId}">Valor del contacto</label><input id="rep-contacto-valor-${nuevoId}" class="form-input" data-rep-contact-value required></div>
-        </div>`;
-
-        container.appendChild(bloque);
-
-        // Llamamos a la función para que asigne los 'name' correspondientes (ej. representantes[2].nombre)
-        reindexarRepresentantes();
-        bloque.querySelector('[data-rep-nombre]').focus();
-    });
-
-    // 4. Intercepción del Submit Nativo
-    const formEntidad = document.getElementById('form-perfil-entidad');
-    if (formEntidad) {
-        formEntidad.addEventListener('submit', event => {
-            // Verificamos si los campos requeridos HTML5 están completos
-            if (!formEntidad.reportValidity()) {
-                event.preventDefault();
-                return;
-            }
-
-            // Bloqueamos el botón para evitar doble envío accidental mientras la página recarga
-            const boton = formEntidad.querySelector('button[type="submit"]');
-            boton.disabled = true;
-            boton.textContent = 'Guardando...';
-
-            // IMPORTANTE: NO usamos event.preventDefault() aquí.
-            // El navegador se encargará de hacer el POST nativo al servidor enviando todos los 'name'.
-        });
-    }
-</script>
+<script type="module" th:src="@{/js/pages/entidades-beneficiarias/perfil.js}"></script>
 </body>
 </html>

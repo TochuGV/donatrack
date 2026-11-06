@@ -1,0 +1,380 @@
+@layer components {
+.filter-toolbar .filter-select {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-control);
+  padding: 0 2.25rem 0 12px;
+  min-height: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: normal;
+  width: 100%;
+  color-scheme: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 14px 14px;
+  transition: border-color 0.2s ease;
+}
+
+.filter-toolbar .filter-select option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 8px 12px;
+}
+
+.filter-toolbar .filter-select:hover:not(:disabled) {
+  border-color: var(--brand-blue);
+}
+
+.filter-toolbar .filter-select:focus-visible {
+  border-color: var(--brand-blue);
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+.filter-toolbar .filter-select:disabled,
+.filter-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background-color: rgba(255, 255, 255, 0.02);
+  border-color: var(--bg-elevated);
+  color: var(--text-muted);
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+  margin: var(--space-3) 0;
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand-blue);
+}
+
+.map-marker-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: var(--brand-blue);
+  box-shadow: none;
+}
+
+
+/* ========================================================
+   COMPONENTE GENÉRICO: Paginación para Grillas/Tarjetas (Targets >= 48px)
+   ======================================================== */
+.pagination-complex {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: var(--space-4) 0;
+  margin-top: var(--space-4);
+}
+
+.pagination-controls-complex {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-page-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  min-width: 48px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 0 12px;
+  transition: color 0.2s ease;
+}
+
+.btn-page-nav:hover:not(.disabled) {
+  color: var(--text-primary);
+}
+
+.btn-page-nav.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-page-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  height: 48px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-page-number:hover:not(.current-page) {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.btn-page-number.current-page {
+  border-color: var(--brand-blue);
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: default;
+}
+
+.page-ellipsis {
+  color: var(--text-secondary);
+  padding: 0 4px;
+  user-select: none;
+}
+
+/* ========================================================
+   PAGINACIÓN DE TABLAS (Server + Client + HTMX)
+   Diseño unificado: Filas: [5 10 25 50] Página X de Y (Z registros)
+   Botones: [‹ Anterior] [1] [2] ... [Siguiente ›]
+   ======================================================== */
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-control);
+}
+
+.pagination-info-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+}
+
+.pagination-size-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin: 0;
+  font-weight: 500;
+}
+
+.pagination-size-select {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 1.75rem 0 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: normal;
+  width: auto;
+  background: var(--bg-base);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  cursor: pointer;
+  color-scheme: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+  background-size: 12px 12px;
+  transition: border-color 0.2s ease;
+}
+
+.pagination-size-select option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 6px 10px;
+}
+
+.pagination-size-select:hover:not(:disabled) {
+  border-color: var(--brand-blue);
+}
+
+.pagination-size-select:focus-visible {
+  outline: 3px solid var(--brand-blue);
+  outline-offset: 2px;
+  border-color: var(--brand-blue);
+}
+
+.pagination-counter {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-left: var(--space-2);
+}
+
+.pagination-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+.pagination-pages-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pagination-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.pagination-page-btn:hover:not(:disabled):not(.is-active) {
+  background: var(--bg-elevated);
+  border-color: var(--border-control);
+}
+
+.pagination-page-btn.is-active,
+.pagination-page-btn[aria-current="page"] {
+  background: light-dark(var(--blue-700), var(--brand-blue));
+  border-color: transparent;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.pagination-page-btn.is-active:hover {
+  color: #ffffff;
+}
+
+.pagination-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pagination-page-btn:focus-visible {
+  outline: 3px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+.btn-pag-nav {
+  min-width: 32px;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-control);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-pag-nav svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.btn-pag-nav:hover:not(:disabled):not(.btn-disabled) {
+  background: var(--bg-elevated);
+  border-color: var(--brand-blue);
+  color: var(--brand-blue);
+}
+
+.btn-pag-nav.btn-disabled,
+.btn-pag-nav:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+  cursor: not-allowed;
+  border-color: var(--border-control);
+}
+
+.btn-pag-nav:focus-visible {
+  outline: 3px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+.pagination-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  user-select: none;
+}
+
+@media (max-width: 840px) {
+  .pagination {
+    flex-direction: column;
+    gap: var(--space-3);
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .pagination-info-group {
+    justify-content: center;
+  }
+
+  .pagination-controls {
+    justify-content: center;
+  }
+
+  .pagination-page-btn,
+  .btn-pag-nav {
+    min-height: 36px;
+    min-width: 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .btn-pag-nav svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+}

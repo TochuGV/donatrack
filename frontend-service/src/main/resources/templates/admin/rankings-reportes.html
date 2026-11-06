@@ -1,72 +1,22 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack - Rankings y Reportes</title>
-
-  <!-- Estilos base y diseño -->
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
-  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-  <link rel="stylesheet" th:href="@{/css/ranking.css}">
-  <link rel="stylesheet" th:href="@{/css/rankings-reportes.css}">
-
-  <style>
-    /* Accesibilidad: Skip link */
-    .skip-link {
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: 1000;
-      padding: 0.75rem 1rem;
-      color: #111;
-      background: #fff;
-      transform: translateY(-150%);
-    }
-
-    .skip-link:focus {
-      transform: translateY(0);
-    }
-
-    /* Iluminar pestaña activa en Navbar */
-    .nav-links a[href*="rankings-reportes"],
-    .nav-links a[href*="rankings"] {
-      color: var(--text-primary);
-      border-bottom: 2px solid var(--text-primary);
-    }
-
-    /* Transición y feedback visual para carga AJAX */
-    #ranking-content-fragment {
-      transition: opacity 0.2s ease;
-    }
-
-    #ranking-content-fragment.is-loading {
-      opacity: 0.5;
-      pointer-events: none;
-    }
-  </style>
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Rankings y Reportes', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/shared/ranking.css}">
 </head>
-<body class="theme-dark">
+<body >
 
   <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
   <!-- Navbar Administrativo -->
-  <header th:replace="~{layout/fragments/header :: navbar}"></header>
+  <header th:replace="~{layout/fragments/header :: navbar('rankings-reportes')}"></header>
 
   <main id="contenido-principal" tabindex="-1">
     <div class="grid-container">
 
       <!-- Título y Selector Mensual Integrado -->
-      <section class="ranking-header-section col-span-4 md-col-span-8 lg-col-span-12">
-        <div class="ranking-title-area">
-          <h1>Rankings Mensuales</h1>
-          <p>Ranking de donantes según la cantidad de misiones completadas en el mes seleccionado.</p>
-        </div>
-
-        <form th:action="@{/admin/rankings-reportes}" method="get" class="ranking-controls" id="form-ranking-filtros">
+      <header th:replace="~{components/page-header :: pageHeader(titulo='Rankings Mensuales', descripcion='Ranking de donantes según la cantidad de misiones completadas en el mes seleccionado.', acciones=~{::rankingControls})}">
+        <th:block th:fragment="rankingControls">
+          <form th:action="@{/admin/rankings-reportes}" method="get" class="ranking-controls" id="form-ranking-filtros">
 
           <!-- Desplegable de Años Dinámico -->
           <div class="control-group">
@@ -79,7 +29,7 @@
             <select class="control-select" name="anio" id="select-anio" aria-label="Seleccionar año">
               <option th:each="reg : ${registros}"
                       th:value="${reg.anio()}"
-                      th:text="'Año ' + ${reg.anio()}"
+                      th:text="${reg.anio()}"
                       th:selected="${reg.anio() == anioSeleccionado}">
               </option>
             </select>
@@ -97,10 +47,11 @@
           </div>
 
           <button type="submit" class="btn btn-outline" style="padding: 0.5rem 1rem;">Consultar</button>
-        </form>
-      </section>
+          </form>
+        </th:block>
+      </header>
 
-      <!-- Fragmento Dinámico: KPIs, Tabla y Paginación (o Mensaje de Estado) -->
+      <!-- KPIs, tabla y paginación -->
       <div id="ranking-content-fragment"
            th:fragment="rankingContentFragment"
            class="col-span-4 md-col-span-8 lg-col-span-12 subgrid"
@@ -108,9 +59,7 @@
 
         <!-- Mensaje de Error o Estado Vacío -->
         <div th:if="${errorMensaje != null or ranking == null}" class="col-span-4 md-col-span-8 lg-col-span-12">
-          <p class="empty-state" role="status" th:text="${errorMensaje != null ? errorMensaje : 'No hay rankings generados para el período seleccionado.'}">
-            No hay rankings generados para el período seleccionado.
-          </p>
+          <div th:replace="~{components/tables :: emptyState(${errorMensaje != null ? errorMensaje : 'No hay rankings generados para el período seleccionado.'}, null, 'inbox', null)}"></div>
         </div>
 
       <!-- Contenedor Principal (Solo si hay ranking disponible) -->
@@ -134,8 +83,8 @@
         <section th:if="${ranking.posiciones != null and !ranking.posiciones.content.isEmpty()}"
                  class="ranking-table-container data-workspace col-span-4 md-col-span-8 lg-col-span-12"
                  aria-label="Tabla de posiciones de donantes">
-          <div class="table-responsive">
-            <table class="ranking-table">
+          <div th:replace="~{components/tables :: tableContainer('Tabla de posiciones de donantes', ~{::rankingTable})}">
+            <table th:fragment="rankingTable" class="ranking-table">
               <thead>
                 <tr>
                   <th style="width: 70px; text-align: center;" scope="col">#</th>
@@ -175,10 +124,9 @@
                       <div class="avatar-initials" th:unless="${pos.nombre != null and !pos.nombre.isEmpty()}">D</div>
                       <div class="user-info-text">
                         <span class="user-name" th:text="${pos.nombre}">Nombre del Donante</span>
-                        <span class="user-id">
-                          <span th:text="|ID: ${pos.idDonante}|">ID: 0</span>
-                          <span th:if="${pos.categoria != null and !pos.categoria.isEmpty()}" th:text="|  ${pos.categoria}|">  Categoría</span>
-                        </span>
+                        <span class="user-id"
+                              th:if="${pos.categoria != null and !pos.categoria.isEmpty()}"
+                              th:text="${pos.categoria}">Categoría</span>
                       </div>
                     </div>
                   </td>
@@ -202,40 +150,8 @@
             </table>
           </div>
 
-          <!-- Paginación de Servidor -->
-          <nav th:if="${ranking.posiciones != null and ranking.posiciones.totalPages > 1}"
-               aria-label="Paginación de ranking"
-               style="display: flex; justify-content: center; align-items: center; gap: 8px; margin: var(--space-5) 0 var(--space-4) 0;">
-
-            <!-- Botón Anterior -->
-            <a th:if="${!ranking.posiciones.first}"
-               th:href="@{/admin/rankings-reportes(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${ranking.posiciones.number - 1})}"
-               class="btn btn-outline"
-               aria-label="Página anterior">
-              &laquo; Anterior
-            </a>
-
-            <!-- Números de Página -->
-            <div style="display: flex; gap: 4px;">
-              <a th:each="i : ${#numbers.sequence(0, ranking.posiciones.totalPages - 1)}"
-                 th:href="@{/admin/rankings-reportes(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${i})}"
-                 th:text="${i + 1}"
-                 th:classappend="${i == ranking.posiciones.number} ? 'btn-primary' : 'btn-outline'"
-                 class="btn"
-                 style="padding: 0.5rem 0.85rem;"
-                 th:aria-current="${i == ranking.posiciones.number} ? 'page' : null">
-                1
-              </a>
-            </div>
-
-            <!-- Botón Siguiente -->
-            <a th:if="${!ranking.posiciones.last}"
-               th:href="@{/admin/rankings-reportes(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${ranking.posiciones.number + 1})}"
-               class="btn btn-outline"
-               aria-label="Página siguiente">
-              Siguiente &raquo;
-            </a>
-          </nav>
+          <!-- Paginación -->
+          <div th:replace="~{components/pagination :: rankingPagination(${ranking.posiciones}, '/admin/rankings-reportes', ${anioSeleccionado}, ${mesSeleccionado})}"></div>
         </section>
 
       </th:block>
@@ -246,168 +162,9 @@
 
   <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
 
-  <!-- Datos serializados para dinamizar meses según año seleccionado en cliente -->
+  <!-- Datos de meses por año -->
   <script id="registros-data" type="application/json" th:text="${registrosJson}">[]</script>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      const selectAnio = document.getElementById('select-anio');
-      const selectMes = document.getElementById('select-mes');
-      const formFiltros = document.getElementById('form-ranking-filtros');
-      const scriptData = document.getElementById('registros-data');
-
-      const nombresMeses = {
-        1: 'Enero', 2: 'Febrero', 3: 'Marzo', 4: 'Abril',
-        5: 'Mayo', 6: 'Junio', 7: 'Julio', 8: 'Agosto',
-        9: 'Septiembre', 10: 'Octubre', 11: 'Noviembre', 12: 'Diciembre'
-      };
-
-      let registros = [];
-      if (scriptData) {
-        try {
-          registros = JSON.parse(scriptData.textContent || '[]');
-        } catch (e) {
-          console.warn('No se pudo parsear registros-data:', e);
-        }
-      }
-
-      if (selectAnio && selectMes) {
-        selectAnio.addEventListener('change', function () {
-          const anioElegido = parseInt(this.value, 10);
-          const reg = registros.find(r => r.anio === anioElegido);
-
-          if (reg && Array.isArray(reg.meses)) {
-            selectMes.innerHTML = '';
-            reg.meses.forEach(m => {
-              const opt = document.createElement('option');
-              opt.value = m;
-              opt.textContent = nombresMeses[m] || ('Mes ' + m);
-              if (m === reg.meses[0]) {
-                opt.selected = true;
-              }
-              selectMes.appendChild(opt);
-            });
-          }
-        });
-      }
-
-      // -------------------------------------------------------------
-      // Navegación Parcial AJAX (Fragment Replacement) & Scroll Contextual
-      // -------------------------------------------------------------
-      let abortController = null;
-
-      async function cargarRankingAjax(url, { push = true, scroll = false } = {}) {
-        if (abortController) {
-          abortController.abort();
-        }
-        abortController = new AbortController();
-
-        const fragmentContainer = document.getElementById('ranking-content-fragment');
-        if (fragmentContainer) {
-          fragmentContainer.classList.add('is-loading');
-        }
-
-        try {
-          const resp = await fetch(url, {
-            headers: {
-              'X-Requested-With': 'XMLHttpRequest'
-            },
-            signal: abortController.signal
-          });
-
-          if (!resp.ok) {
-            console.warn('Fallback a recarga tradicional tras error HTTP status:', resp.status);
-            window.location.href = url;
-            return;
-          }
-
-          const htmlFragment = await resp.text();
-          const currentContainer = document.getElementById('ranking-content-fragment');
-          if (currentContainer) {
-            currentContainer.outerHTML = htmlFragment;
-          }
-
-          if (push) {
-            window.history.pushState(null, '', url);
-          }
-
-          if (scroll) {
-            const tableTarget = document.querySelector('.ranking-table-container') || document.getElementById('ranking-content-fragment');
-            if (tableTarget) {
-              tableTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-          }
-        } catch (err) {
-          if (err.name !== 'AbortError') {
-            console.error('Error al cargar ranking vía AJAX:', err);
-            window.location.href = url;
-          }
-        } finally {
-          const finalContainer = document.getElementById('ranking-content-fragment');
-          if (finalContainer) {
-            finalContainer.classList.remove('is-loading');
-          }
-        }
-      }
-
-      // 1. Filtrado/Búsqueda por formulario (sin scroll para mantener foco en selectores)
-      if (formFiltros) {
-        formFiltros.addEventListener('submit', function (e) {
-          e.preventDefault();
-          const targetUrl = new URL(formFiltros.action || window.location.href, window.location.origin);
-          const formData = new FormData(formFiltros);
-          for (const [key, value] of formData.entries()) {
-            if (value) {
-              targetUrl.searchParams.set(key, value);
-            }
-          }
-          targetUrl.searchParams.set('page', '0');
-          cargarRankingAjax(targetUrl.toString(), { push: true, scroll: false });
-        });
-      }
-
-      // 2. Paginación: delegación de eventos en clics (scroll suave contextual al inicio de la tabla)
-      document.addEventListener('click', function (e) {
-        const enlace = e.target.closest('#ranking-content-fragment nav[aria-label="Paginación de ranking"] a');
-        if (enlace && enlace.href) {
-          e.preventDefault();
-          cargarRankingAjax(enlace.href, { push: true, scroll: true });
-        }
-      });
-
-      // 3. Sincronización del historial del navegador (Atrás / Adelante)
-      window.addEventListener('popstate', function () {
-        try {
-          const currentUrl = new URL(window.location.href);
-          const anioVal = currentUrl.searchParams.get('anio');
-          const mesVal = currentUrl.searchParams.get('mes');
-
-          if (anioVal && selectAnio) {
-            selectAnio.value = anioVal;
-            const anioNum = parseInt(anioVal, 10);
-            const reg = registros.find(r => r.anio === anioNum);
-            if (reg && Array.isArray(reg.meses) && selectMes) {
-              selectMes.innerHTML = '';
-              reg.meses.forEach(m => {
-                const opt = document.createElement('option');
-                opt.value = m;
-                opt.textContent = nombresMeses[m] || ('Mes ' + m);
-                if (mesVal && parseInt(mesVal, 10) === m) {
-                  opt.selected = true;
-                }
-                selectMes.appendChild(opt);
-              });
-            }
-          } else if (mesVal && selectMes) {
-            selectMes.value = mesVal;
-          }
-        } catch (e) {
-          console.warn('Error al sincronizar controles desde popstate:', e);
-        }
-
-        cargarRankingAjax(window.location.href, { push: false, scroll: false });
-      });
-    });
-  </script>
+    <script type="module" th:src="@{/js/pages/admin/rankings-reportes.js}"></script>
 </body>
 </html>

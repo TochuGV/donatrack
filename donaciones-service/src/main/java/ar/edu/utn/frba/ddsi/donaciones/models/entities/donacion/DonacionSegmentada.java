@@ -29,7 +29,9 @@ import java.util.Optional;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
-@Table(name = "DonacionSegmentada")
+@Table(name = "DonacionSegmentada", indexes = {
+    @Index(name = "idx_donacion_lote", columnList = "loteDeDonacionId")
+})
 public class DonacionSegmentada {
   @Setter
   @Id
@@ -94,22 +96,37 @@ public class DonacionSegmentada {
 
 
   public LocalDate obtenerFechaVencimiento() {
+    if (this.bienesAsociados == null || this.bienesAsociados.isEmpty() || this.bienesAsociados.getFirst().getBien() == null) {
+      return null;
+    }
     return this.bienesAsociados.getFirst().getBien().getFechaDeVencimiento();
   }
 
   public EstadoDeUso obtenerEstadoDeUso() {
+    if (this.bienesAsociados == null || this.bienesAsociados.isEmpty() || this.bienesAsociados.getFirst().getBien() == null) {
+      return null;
+    }
     return this.bienesAsociados.getFirst().getBien().getEstadoDeUso();
   }
 
   public Integer obtenerCantidadTotal() {
+    if (this.bienesAsociados == null || this.bienesAsociados.isEmpty()) {
+      return 0;
+    }
     return this.bienesAsociados.stream()
+        .filter(Objects::nonNull)
         .mapToInt(ItemBien::getCantidad)
         .sum();
   }
 
   public Medida obtenerVolumen() {
+    if (this.bienesAsociados == null || this.bienesAsociados.isEmpty()) {
+      return new Medida(0.0, Unidad.CENTIMETRO_CUB);
+    }
     Double volumenTotal = this.bienesAsociados.stream()
+        .filter(Objects::nonNull)
         .map(ItemBien::obtenerVolumenTotal)
+        .filter(Objects::nonNull)
         .mapToDouble(Medida::getValor)
         .sum();
 
@@ -117,8 +134,13 @@ public class DonacionSegmentada {
   }
 
   public Medida obtenerPeso() {
+    if (this.bienesAsociados == null || this.bienesAsociados.isEmpty()) {
+      return new Medida(0.0, this.obtenerUnidadDePeso());
+    }
     Double pesoTotal = this.bienesAsociados.stream()
+        .filter(Objects::nonNull)
         .map(ItemBien::obtenerPesoTotal)
+        .filter(Objects::nonNull)
         .mapToDouble(Medida::getValor)
         .sum();
 
@@ -126,7 +148,7 @@ public class DonacionSegmentada {
   }
 
   public LocalDateTime fechaRegistro() {
-    return this.loteDonacion.getFechaRegistro();
+    return this.loteDonacion != null ? this.loteDonacion.getFechaRegistro() : null;
   }
 
   public RegistroEstadoDonacion estadoActual() {
@@ -141,15 +163,15 @@ public class DonacionSegmentada {
   }
 
   public Unidad obtenerUnidadDePeso() {
-    return subCategoria.getUnidadDePeso();
+    return subCategoria != null ? subCategoria.getUnidadDePeso() : Unidad.KILOGRAMOS;
   }
 
   public Long obtenerIdDonante() {
-    return loteDonacion.obtenerIdDonante();
+    return loteDonacion != null ? loteDonacion.obtenerIdDonante() : null;
   }
 
   public ReferenciaDonante obtenerReferenciaDonante() {
-    return this.loteDonacion.obtenerReferenciaDonante();
+    return this.loteDonacion != null ? this.loteDonacion.obtenerReferenciaDonante() : null;
   }
 
   public void asignarA(Necesidad necesidad) {
@@ -162,8 +184,14 @@ public class DonacionSegmentada {
         "Asignación confirmada por el administrador para la necesidad ID: " + necesidad.getId());
   }
 
-  //FIXME: Se muestra mal la medida
   public String generarDescripcion() {
-    return this.obtenerCantidadTotal() + " unidades de " + this.obtenerPeso().getValor() + " " + this.obtenerUnidadDePeso() + " de " + this.getSubCategoria().getNombre();
+    int cant = this.obtenerCantidadTotal() != null ? this.obtenerCantidadTotal() : 0;
+    String textoCant = cant == 1 ? "1 unidad" : cant + " unidades";
+    Medida peso = this.obtenerPeso();
+    String textoPeso = (peso != null && peso.getValor() != null && peso.getValor() > 0)
+        ? " (" + peso.getValor() + " " + this.obtenerUnidadDePeso() + ")"
+        : "";
+    String subcat = this.getSubCategoria() != null ? this.getSubCategoria().getNombre() : "Bienes";
+    return textoCant + textoPeso + " de " + subcat;
   }
 }

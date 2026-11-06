@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title, extraCss)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DonaTrack — Plataforma de gestión transparente y trazabilidad de donaciones.">
+  <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}">
+  <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}">
+  <title th:text="${title != null ? title : 'DonaTrack'}">DonaTrack</title>
+
+  <script th:src="@{/js/core/theme-init.js}"></script>
+  <script type="module" th:src="@{/js/core/ui-core.js}"></script>
+
+  <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+  <link rel="preload" th:href="@{/fonts/inter-latin-var.woff2}" as="font" type="font/woff2" crossorigin>
+
+  <!-- Estilos base y componentes -->
+  <link rel="stylesheet" th:href="@{/css/main.css}">
+  <link rel="stylesheet" th:href="@{/css/base/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/base/tokens.css}">
+  <link rel="stylesheet" th:href="@{/css/base/utilities.css}">
+  <link rel="stylesheet" th:href="@{/css/layout/grid.css}">
+  <link rel="stylesheet" th:href="@{/css/layout/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/layout/footer.css}">
+  <link rel="stylesheet" th:href="@{/css/components/buttons.css}">
+  <link rel="stylesheet" th:href="@{/css/components/badges-medals.css}">
+  <link rel="stylesheet" th:href="@{/css/components/cards-kpis.css}">
+  <link rel="stylesheet" th:href="@{/css/components/tables.css}">
+  <link rel="stylesheet" th:href="@{/css/components/pagination.css}">
+  <link rel="stylesheet" th:href="@{/css/components/modals-alerts.css}">
+  <link rel="stylesheet" th:href="@{/css/components/forms.css}">
+  <link rel="stylesheet" th:href="@{/css/components/maps.css}">
+  <link rel="stylesheet" th:href="@{/css/layout/workspace.css}">
+
+  <th:block th:if="${extraCss != null}">
+    <th:block th:replace="${extraCss}"></th:block>
+  </th:block>
+</head>
+</html>

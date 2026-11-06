@@ -66,6 +66,7 @@ public class DonanteDashboardController {
       model.addAttribute("currentDonacionesPage", 0);
       model.addAttribute("totalDonacionesPages", donacionesPage.totalPages());
       model.addAttribute("donacionesSize", sizeDonaciones);
+      model.addAttribute("totalDonacionesElements", donacionesPage.totalElements());
 
       long entidadesAsistidas = 0;
 
@@ -73,6 +74,8 @@ public class DonanteDashboardController {
       model.addAttribute("donaciones", List.of());
       model.addAttribute("currentDonacionesPage", 0);
       model.addAttribute("totalDonacionesPages", 1);
+      model.addAttribute("donacionesSize", sizeDonaciones);
+      model.addAttribute("totalDonacionesElements", 0L);
       model.addAttribute("errorDonaciones", "No se pudieron cargar las donaciones.");
       model.addAttribute("entidadesAsistidas", 0);
     }
@@ -132,12 +135,14 @@ public class DonanteDashboardController {
       model.addAttribute("currentDonacionesPage", page);
       model.addAttribute("totalDonacionesPages", donacionesPage.totalPages());
       model.addAttribute("donacionesSize", size);
+      model.addAttribute("totalDonacionesElements", donacionesPage.totalElements());
 
     } catch (Exception e) {
       model.addAttribute("donaciones", List.of());
       model.addAttribute("currentDonacionesPage", page);
       model.addAttribute("totalDonacionesPages", 1);
       model.addAttribute("donacionesSize", size);
+      model.addAttribute("totalDonacionesElements", 0L);
       model.addAttribute("errorDonaciones", "Error al cargar donaciones.");
     }
 

@@ -66,6 +66,7 @@ public class DonanteMapaSeguimientoController {
       model.addAttribute("currentEnviosPage", page);
       model.addAttribute("totalEnviosPages", 1);
       model.addAttribute("enviosSize", size);
+      model.addAttribute("totalEnviosElements", 0L);
       model.addAttribute("viajesMapa",List.of());
       return;
     }
@@ -101,6 +102,7 @@ public class DonanteMapaSeguimientoController {
     model.addAttribute("currentEnviosPage", page);
     model.addAttribute("totalEnviosPages", pagina.totalPages());
     model.addAttribute("enviosSize", size);
+    model.addAttribute("totalEnviosElements", pagina.totalElements());
     model.addAttribute("viajesMapa", viajes != null ? viajes : List.of());
   }
 

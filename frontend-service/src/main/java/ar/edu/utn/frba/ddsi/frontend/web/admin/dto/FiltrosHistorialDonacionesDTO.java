@@ -8,9 +8,18 @@ public record FiltrosHistorialDonacionesDTO(
     LocalDate hasta,
     String estado,
     Long idCategoria,
-    Long idSubcategoria
+    Long idSubcategoria,
+    String preset,
+    boolean esPeriodoPersonalizado
 ) {
-  public boolean esPeriodoPersonalizado() {
-    return desde != null || hasta != null;
+  public FiltrosHistorialDonacionesDTO(
+      String q,
+      LocalDate desde,
+      LocalDate hasta,
+      String estado,
+      Long idCategoria,
+      Long idSubcategoria
+  ) {
+    this(q, desde, hasta, estado, idCategoria, idSubcategoria, "30d", false);
   }
 }

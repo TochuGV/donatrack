@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+  <dialog th:id="${id}"
+          th:class="'app-dialog ' + (${extraClasses} ?: '')"
+          th:fragment="dialog(id, titulo, extraClasses, contenido, footerActions)"
+          th:aria-labelledby="${id} + '-title'"
+          closedby="any">
+    <div class="app-dialog__content">
+      <header class="app-dialog__header">
+        <h2 th:id="${id} + '-title'" class="app-dialog__title" th:text="${titulo}">Título del Diálogo</h2>
+        <button type="button"
+                class="app-dialog__close-btn"
+                data-dialog-close
+                aria-label="Cerrar diálogo">
+          <svg aria-hidden="true" focusable="false" width="20" height="20">
+            <use th:href="@{/images/icons/sprite.svg#close}"></use>
+          </svg>
+        </button>
+      </header>
+      <div class="app-dialog__body" th:insert="${contenido} ?: ~{}"></div>
+      <th:block th:if="${footerActions != null}">
+        <footer class="app-dialog__footer" th:insert="${footerActions}"></footer>
+      </th:block>
+    </div>
+  </dialog>
+</body>
+</html>

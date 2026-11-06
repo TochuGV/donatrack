@@ -1,67 +1,157 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
 <body>
 
   <!-- =========================================================
-       PAGINACIÓN SERVER-SIDE REUTILIZABLE
-       Firma: pagination(paginaActual, totalPaginas, totalElementos, baseUrl)
-       Uso: th:replace="~{components/pagination :: pagination(${paginaActual}, ${totalPaginas}, ${totalElementos}, '/donaciones/historial')}"
+       1. PAGINACIÓN SERVER-SIDE UNIFICADA (Recibe Page<?> / PageResponse<?>)
+       Usado para listados de tarjetas o ítems
+       Firma: serverPagination(pagina, urlBase, filtro)
        ========================================================= -->
-  <nav th:fragment="pagination(paginaActual, totalPaginas, totalElementos, baseUrl)"
+  <nav th:fragment="serverPagination(pagina, urlBase, filtro)"
+       th:if="${pagina != null and pagina.totalPages > 1}"
+       aria-label="Paginación de resultados"
+       class="pagination-complex col-span-4 md-col-span-8 lg-col-span-12">
+
+    <div class="pagination-controls-complex">
+      <a th:if="${!pagina.first}"
+         th:href="${filtro != null and !#strings.isEmpty(filtro)} ? @{${urlBase}(razonSocial=${filtro}, page=${pagina.number - 1})} : @{${urlBase}(page=${pagina.number - 1})}"
+         class="btn btn-outline"
+         aria-label="Página anterior">
+        &laquo; Anterior
+      </a>
+
+      <a th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
+         th:href="${filtro != null and !#strings.isEmpty(filtro)} ? @{${urlBase}(razonSocial=${filtro}, page=${i})} : @{${urlBase}(page=${i})}"
+         th:text="${i + 1}"
+         th:classappend="${i == pagina.number} ? 'btn-primary' : 'btn-outline'"
+         class="btn"
+         th:aria-current="${i == pagina.number} ? 'page' : null">
+        1
+      </a>
+
+      <a th:if="${!pagina.last}"
+         th:href="${filtro != null and !#strings.isEmpty(filtro)} ? @{${urlBase}(razonSocial=${filtro}, page=${pagina.number + 1})} : @{${urlBase}(page=${pagina.number + 1})}"
+         class="btn btn-outline"
+         aria-label="Página siguiente">
+        Siguiente &raquo;
+      </a>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       2. PAGINACIÓN HTMX ASÍNCRONA PARA TABLAS (Con @paginationUtil)
+       Firma: paginador(currentPage, totalPages, pageSize, baseUrl, totalElements, itemLabel)
+       ========================================================= -->
+  <nav th:fragment="paginador(currentPage, totalPages, pageSize, baseUrl, totalElements, itemLabel)"
+       th:if="${totalPages != null and totalPages > 0}"
        class="pagination"
        aria-label="Paginación de resultados">
 
     <div class="pagination-info-group">
+      <label class="pagination-size-label">Filas:</label>
+      <select class="pagination-size-select"
+              th:attr="hx-get=@{${baseUrl}(page=0)}"
+              hx-trigger="change"
+              hx-target="closest section"
+              hx-swap="outerHTML"
+              name="size"
+              aria-label="Cantidad de filas por página">
+        <option th:if="${pageSize != null and pageSize != 5 and pageSize != 10 and pageSize != 25 and pageSize != 50}"
+                th:value="${pageSize}" th:text="${pageSize}" selected></option>
+        <option value="5" th:selected="${pageSize == 5}">5</option>
+        <option value="10" th:selected="${pageSize == 10 or (pageSize != 5 and pageSize != 25 and pageSize != 50 and pageSize == null)}">10</option>
+        <option value="25" th:selected="${pageSize == 25}">25</option>
+        <option value="50" th:selected="${pageSize == 50}">50</option>
+      </select>
       <span class="pagination-counter" aria-live="polite"
-            th:text="${totalPaginas != null && totalPaginas > 0} ? |Página ${paginaActual} de ${totalPaginas}${totalElementos != null ? ' (' + totalElementos + ' registros)' : ''}| : 'Sin páginas'">
+            th:if="${totalElements != null}"
+            th:text="|Página ${currentPage != null ? (currentPage + 1) : 1} de ${totalPages != null ? totalPages : 1} (${totalElements} ${itemLabel != null ? itemLabel : 'resultados'})|">
+        Página 1 de 1 (0 resultados)
+      </span>
+      <span class="pagination-counter" aria-live="polite"
+            th:unless="${totalElements != null}"
+            th:text="|Página ${currentPage != null ? (currentPage + 1) : 1} de ${totalPages != null ? totalPages : 1}|">
         Página 1 de 1
       </span>
     </div>
 
-    <div class="pagination-controls" th:if="${totalPaginas != null && totalPaginas > 1}">
+    <div class="pagination-controls" th:if="${totalPages > 1}">
       <!-- Botón Anterior -->
-      <a th:if="${paginaActual > 1}"
-         th:href="@{|${baseUrl}?pagina=${paginaActual - 1}|}"
-         class="btn btn-outline btn-pag-nav"
-         aria-label="Página anterior">‹ Anterior</a>
-      <span th:unless="${paginaActual > 1}"
-            class="btn btn-outline btn-pag-nav btn-disabled"
-            aria-disabled="true">‹ Anterior</span>
+      <button type="button"
+              th:if="${currentPage != null and currentPage > 0}"
+              th:attr="hx-get=@{${baseUrl}(page=${currentPage - 1}, size=${pageSize})}"
+              hx-target="closest section" hx-swap="outerHTML"
+              class="btn btn-outline btn-pag-nav"
+              aria-label="Página anterior"
+              title="Página anterior">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span class="visually-hidden">Página anterior</span>
+      </button>
+      <button type="button"
+              th:unless="${currentPage != null and currentPage > 0}"
+              class="btn btn-outline btn-pag-nav btn-disabled"
+              disabled
+              aria-disabled="true"
+              aria-label="Página anterior"
+              title="Página anterior">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span class="visually-hidden">Página anterior</span>
+      </button>
 
-      <!-- Páginas numeradas -->
+      <!-- Lista de Páginas con Ventana Deslizante -->
       <div class="pagination-pages-list">
-        <a th:each="p : ${#numbers.sequence(1, totalPaginas)}"
-           th:href="@{|${baseUrl}?pagina=${p}|}"
-           class="pagination-page-btn"
-           th:classappend="${p == paginaActual} ? 'is-active' : ''"
-           th:attr="aria-current=${p == paginaActual ? 'page' : null}"
-           th:aria-label="|Página ${p}|"
-           th:text="${p}">1</a>
+        <th:block th:each="item : ${@paginationUtil.build(currentPage, totalPages, 5)}">
+          <span th:if="${item.isEllipsis}" class="pagination-ellipsis" aria-hidden="true">…</span>
+          <button type="button"
+                  th:if="${!item.isEllipsis and item.isCurrent}"
+                  class="pagination-page-btn is-active"
+                  th:text="${item.pageNumber + 1}"
+                  aria-current="page"
+                  th:aria-label="|Página ${item.pageNumber + 1}|">1</button>
+          <button type="button"
+                  th:if="${!item.isEllipsis and !item.isCurrent}"
+                  th:attr="hx-get=@{${baseUrl}(page=${item.pageNumber}, size=${pageSize})}"
+                  hx-target="closest section" hx-swap="outerHTML"
+                  class="pagination-page-btn"
+                  th:text="${item.pageNumber + 1}"
+                  th:aria-label="|Página ${item.pageNumber + 1}|">2</button>
+        </th:block>
       </div>
 
       <!-- Botón Siguiente -->
-      <a th:if="${paginaActual < totalPaginas}"
-         th:href="@{|${baseUrl}?pagina=${paginaActual + 1}|}"
-         class="btn btn-outline btn-pag-nav"
-         aria-label="Página siguiente">Siguiente ›</a>
-      <span th:unless="${paginaActual < totalPaginas}"
-            class="btn btn-outline btn-pag-nav btn-disabled"
-            aria-disabled="true">Siguiente ›</span>
+      <button type="button"
+              th:if="${currentPage != null and totalPages != null and currentPage + 1 < totalPages}"
+              th:attr="hx-get=@{${baseUrl}(page=${currentPage + 1}, size=${pageSize})}"
+              hx-target="closest section" hx-swap="outerHTML"
+              class="btn btn-outline btn-pag-nav"
+              aria-label="Página siguiente"
+              title="Página siguiente">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <span class="visually-hidden">Página siguiente</span>
+      </button>
+      <button type="button"
+              th:unless="${currentPage != null and totalPages != null and currentPage + 1 < totalPages}"
+              class="btn btn-outline btn-pag-nav btn-disabled"
+              disabled
+              aria-disabled="true"
+              aria-label="Página siguiente"
+              title="Página siguiente">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <span class="visually-hidden">Página siguiente</span>
+      </button>
     </div>
   </nav>
 
-
   <!-- =========================================================
-       PAGINACIÓN CLIENT-SIDE INTERACTIVA (JS-DRIVEN)
-       Firma: paginationClient(idPrefijo, contadorTexto)
-       Uso: th:replace="~{components/pagination :: paginationClient('donaciones', 'Mostrando donaciones')}"
+       3. PAGINACIÓN CLIENT-SIDE INTERACTIVA (JS-DRIVEN)
+       Firma: clientPagination(idPrefijo, contadorTexto)
        ========================================================= -->
-  <nav th:fragment="paginationClient(idPrefijo, contadorTexto)"
+  <nav th:fragment="clientPagination(idPrefijo, contadorTexto)"
        class="pagination"
-       aria-label="Paginación de tabla">
+       th:aria-label="${'Paginación de ' + (idPrefijo != null ? idPrefijo : 'resultados')}">
 
     <div class="pagination-info-group">
-      <label for="tamano-pagina" class="pagination-size-label">Filas por página:</label>
+      <label for="tamano-pagina" class="pagination-size-label">Filas:</label>
       <select id="tamano-pagina" class="pagination-size-select" aria-label="Cantidad de filas por página">
         <option value="5">5</option>
         <option value="10" selected>10</option>
@@ -69,15 +159,180 @@
         <option value="50">50</option>
       </select>
       <span id="contador-donaciones-tabla" class="pagination-counter" aria-live="polite"
-            th:text="${contadorTexto != null ? contadorTexto : 'Cargando registros...'}">
-        Mostrando registros
+            th:text="${contadorTexto != null ? contadorTexto : 'Página 1 de 1 (0 donaciones)'}">
+        Página 1 de 1 (0 donaciones)
       </span>
     </div>
 
     <div class="pagination-controls">
-      <button type="button" class="btn btn-outline btn-pag-nav" id="btn-pag-anterior" aria-label="Página anterior" disabled>‹ Anterior</button>
+      <button type="button" class="btn btn-outline btn-pag-nav btn-disabled" id="btn-pag-anterior" aria-label="Página anterior" title="Página anterior" disabled>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span class="visually-hidden">Página anterior</span>
+      </button>
       <div id="contenedor-paginas" class="pagination-pages-list"></div>
-      <button type="button" class="btn btn-outline btn-pag-nav" id="btn-pag-siguiente" aria-label="Página siguiente" disabled>Siguiente ›</button>
+      <button type="button" class="btn btn-outline btn-pag-nav btn-disabled" id="btn-pag-siguiente" aria-label="Página siguiente" title="Página siguiente" disabled>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <span class="visually-hidden">Página siguiente</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       4. PAGINACIÓN DE RANKING (Filtrado por anio y mes)
+       Firma: rankingPagination(pagina, urlBase, anio, mes)
+       Uso: th:replace="~{components/pagination :: rankingPagination(${ranking.posiciones}, '/donantes/ranking', ${anioSeleccionado}, ${mesSeleccionado})}"
+       ========================================================= -->
+  <nav th:fragment="rankingPagination(pagina, urlBase, anio, mes)"
+       th:if="${pagina != null and (pagina.totalPages > 0 or pagina.totalElements > 0)}"
+       aria-label="Paginación de ranking"
+       class="pagination">
+    <div class="pagination-info-group">
+      <label for="tamano-pagina-ranking" class="pagination-size-label">Filas:</label>
+      <select id="tamano-pagina-ranking" class="pagination-size-select" aria-label="Cantidad de filas por página">
+        <option value="5" th:selected="${pagina.size == 5}">5</option>
+        <option value="10" th:selected="${pagina.size == 10 or (pagina.size != 5 and pagina.size != 25 and pagina.size != 50)}">10</option>
+        <option value="25" th:selected="${pagina.size == 25}">25</option>
+        <option value="50" th:selected="${pagina.size == 50}">50</option>
+      </select>
+      <span class="pagination-counter" aria-live="polite"
+            th:text="|Página ${pagina.totalPages > 0 ? (pagina.number + 1) : 1} de ${pagina.totalPages > 0 ? pagina.totalPages : 1} (${pagina.totalElements} posiciones)|">
+        Página 1 de 1 (0 posiciones)
+      </span>
+    </div>
+
+    <div class="pagination-controls" th:if="${pagina.totalPages > 1}">
+      <!-- Botón Anterior -->
+      <a th:if="${!pagina.first}"
+         th:href="@{${urlBase}(anio=${anio}, mes=${mes}, page=${pagina.number - 1}, size=${pagina.size})}"
+         class="btn btn-outline btn-pag-nav"
+         aria-label="Página anterior"
+         title="Página anterior">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span class="visually-hidden">Página anterior</span>
+      </a>
+      <span th:if="${pagina.first}"
+            class="btn btn-outline btn-pag-nav btn-disabled"
+            aria-disabled="true"
+            aria-label="Página anterior"
+            title="Página anterior">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span class="visually-hidden">Página anterior</span>
+      </span>
+
+      <!-- Números de Página con Ventana Deslizante -->
+      <div class="pagination-pages-list">
+        <th:block th:each="item : ${@paginationUtil.build(pagina.number, pagina.totalPages, 5)}">
+          <span th:if="${item.isEllipsis}" class="pagination-ellipsis" aria-hidden="true">…</span>
+          <a th:if="${!item.isEllipsis and item.isCurrent}"
+             th:href="@{${urlBase}(anio=${anio}, mes=${mes}, page=${item.pageNumber}, size=${pagina.size})}"
+             class="pagination-page-btn is-active"
+             th:text="${item.pageNumber + 1}"
+             aria-current="page"
+             th:aria-label="|Página ${item.pageNumber + 1}|">1</a>
+          <a th:if="${!item.isEllipsis and !item.isCurrent}"
+             th:href="@{${urlBase}(anio=${anio}, mes=${mes}, page=${item.pageNumber}, size=${pagina.size})}"
+             class="pagination-page-btn"
+             th:text="${item.pageNumber + 1}"
+             th:aria-label="|Página ${item.pageNumber + 1}|">2</a>
+        </th:block>
+      </div>
+
+      <!-- Botón Siguiente -->
+      <a th:if="${!pagina.last}"
+         th:href="@{${urlBase}(anio=${anio}, mes=${mes}, page=${pagina.number + 1}, size=${pagina.size})}"
+         class="btn btn-outline btn-pag-nav"
+         aria-label="Página siguiente"
+         title="Página siguiente">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <span class="visually-hidden">Página siguiente</span>
+      </a>
+      <span th:if="${pagina.last}"
+            class="btn btn-outline btn-pag-nav btn-disabled"
+            aria-disabled="true"
+            aria-label="Página siguiente"
+            title="Página siguiente">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <span class="visually-hidden">Página siguiente</span>
+      </span>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       5. PAGINACIÓN DE HISTORIAL DE DONACIONES (Server-side con filtros de búsqueda y fechas)
+       Firma: historialPagination(paginaActual, totalPaginas, tamanoPagina, totalElementos, filtros)
+       ========================================================= -->
+  <nav th:fragment="historialPagination(paginaActual, totalPaginas, tamanoPagina, totalElementos, filtros)"
+       th:if="${totalPaginas != null and totalPaginas > 0}"
+       class="pagination"
+       aria-label="Paginación de donaciones">
+    <div class="pagination-info-group">
+      <label for="tamano-pagina" class="pagination-size-label">Filas:</label>
+      <select id="tamano-pagina" class="pagination-size-select" aria-label="Cantidad de filas por página">
+        <option value="5" th:selected="${tamanoPagina == 5}">5</option>
+        <option value="10" th:selected="${tamanoPagina == 10}">10</option>
+        <option value="25" th:selected="${tamanoPagina == 25}">25</option>
+        <option value="50" th:selected="${tamanoPagina == 50}">50</option>
+      </select>
+      <span class="pagination-counter" aria-live="polite"
+            th:text="|Página ${paginaActual} de ${totalPaginas} (${totalElementos} donaciones)|">
+        Página 1 de 1 (0 donaciones)
+      </span>
+    </div>
+
+    <div class="pagination-controls" th:if="${totalPaginas > 1}">
+      <!-- Botón Anterior -->
+      <a th:if="${paginaActual > 1}"
+         th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${paginaActual - 2}, size=${tamanoPagina})}"
+         class="btn btn-outline btn-pag-nav"
+         aria-label="Página anterior"
+         title="Página anterior">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span class="visually-hidden">Página anterior</span>
+      </a>
+      <span th:unless="${paginaActual > 1}"
+            class="btn btn-outline btn-pag-nav btn-disabled"
+            aria-disabled="true"
+            aria-label="Página anterior"
+            title="Página anterior">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span class="visually-hidden">Página anterior</span>
+      </span>
+
+      <!-- Lista de Páginas con Ventana Deslizante (PaginationUtil) -->
+      <div class="pagination-pages-list">
+        <th:block th:each="item : ${@paginationUtil.build(paginaActual - 1, totalPaginas, 5)}">
+          <span th:if="${item.isEllipsis}" class="pagination-ellipsis" aria-hidden="true">…</span>
+          <a th:if="${!item.isEllipsis and item.isCurrent}"
+             th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${item.pageNumber}, size=${tamanoPagina})}"
+             class="pagination-page-btn is-active"
+             th:text="${item.pageNumber + 1}"
+             aria-current="page"
+             th:aria-label="|Página ${item.pageNumber + 1}|">1</a>
+          <a th:if="${!item.isEllipsis and !item.isCurrent}"
+             th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${item.pageNumber}, size=${tamanoPagina})}"
+             class="pagination-page-btn"
+             th:text="${item.pageNumber + 1}"
+             th:aria-label="|Página ${item.pageNumber + 1}|">2</a>
+        </th:block>
+      </div>
+
+      <!-- Botón Siguiente -->
+      <a th:if="${paginaActual < totalPaginas}"
+         th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${paginaActual}, size=${tamanoPagina})}"
+         class="btn btn-outline btn-pag-nav"
+         aria-label="Página siguiente"
+         title="Página siguiente">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <span class="visually-hidden">Página siguiente</span>
+      </a>
+      <span th:unless="${paginaActual < totalPaginas}"
+            class="btn btn-outline btn-pag-nav btn-disabled"
+            aria-disabled="true"
+            aria-label="Página siguiente"
+            title="Página siguiente">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <span class="visually-hidden">Página siguiente</span>
+      </span>
     </div>
   </nav>
 

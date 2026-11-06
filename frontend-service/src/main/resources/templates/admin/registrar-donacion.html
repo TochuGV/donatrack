@@ -1,19 +1,11 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack - Registrar Donación</title>
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
-  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-  <link rel="stylesheet" th:href="@{/css/registrar-donacion.css}">
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Registrar Donación', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/admin/registrar-donacion.css}">
 </head>
-<body class="theme-dark">
+<body >
 
-  <header th:replace="~{layout/fragments/header :: navbar}"></header>
+  <header th:replace="~{layout/fragments/header :: navbar('registrar-donacion')}"></header>
 
   <main>
     <div class="grid-container">
@@ -29,16 +21,15 @@
         <!-- Notificación de Error de Validación -->
         <div th:replace="~{components/alerts :: validationSummary(${erroresValidacion})}"></div>
 
-        <!-- Notificación de Error de Backend / Sistema (Sólo si NO hay errores de validación) -->
+        <!-- Error de servidor -->
         <th:block th:if="${(erroresValidacion == null or erroresValidacion.isEmpty()) and mensajeError != null}">
           <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error en el Registro')}"></div>
         </th:block>
       </aside>
 
       <!-- Encabezado del Dashboard -->
-      <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
-        <h1>Registrar Donación</h1>
-        <p>Cargue una donación física recién llegada al depósito. Cada bien se segmentará automáticamente por subcategoría.</p>
+      <div class="col-span-4 md-col-span-8 lg-col-span-12">
+        <header th:replace="~{components/page-header :: pageHeader(titulo='Registrar Donación', descripcion='Cargue una donación física recién llegada al depósito. Cada bien se segmentará automáticamente por subcategoría.', acciones=null)}"></header>
       </div>
 
       <!-- Formulario de Registro -->
@@ -81,7 +72,7 @@
                     <span class="search-trigger-icon" aria-hidden="true">
                       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     </span>
-                    <span class="search-trigger-spinner" aria-hidden="true" style="display: none;"></span>
+                    <span class="search-trigger-spinner" aria-hidden="true"></span>
                     <span class="search-trigger-text">Buscar</span>
                   </button>
                 </div>
@@ -104,7 +95,7 @@
                 </div>
               </div>
 
-              <!-- Empty state interactivo si no hay resultados -->
+              <!-- Estado vacío -->
               <div id="empty-state-donantes" class="search-empty-state is-hidden" role="status">
                 <p id="empty-state-donantes-msg">No se encontraron donantes coincidentes.</p>
                 <a th:href="@{/admin/registrar-donante(returnUrl='/admin/registrar-donacion')}" class="btn btn-outline btn-nuevo-donante">
@@ -176,7 +167,6 @@
   <!-- Datos de subcategorías -->
   <script id="subcategorias-data" type="application/json" th:text="${subcategoriasJson}">[]</script>
 
-  <script th:src="@{/js/ui-core.js}"></script>
-  <script th:src="@{/js/registrar-donacion.js}"></script>
+    <script type="module" th:src="@{/js/pages/admin/registrar-donacion.js}"></script>
 </body>
 </html>
