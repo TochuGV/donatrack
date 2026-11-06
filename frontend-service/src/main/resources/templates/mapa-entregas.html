@@ -29,13 +29,32 @@
         <div class="map-shell col-span-4 md-col-span-8 lg-col-span-12">
             <div class="map-canvas" role="region" aria-label="Mapa interactivo de entidades beneficiarias">
                 <div id="mapa-entregas-leaflet" class="mapa-entregas-leaflet"></div>
-                <p th:if="${entidades.isEmpty()}" class="map-entidades-vacio" role="status">
-                    No hay entidades registradas para mostrar.
-                </p>
-                <p th:if="${cantidadEntidades > 0 and cantidadEntidadesConUbicacion == 0}"
-                   class="map-entidades-vacio" role="status">
-                    Las entidades registradas todavía no tienen coordenadas disponibles.
-                </p>
+                <div th:if="${entidades.isEmpty()}" class="map-empty-overlay map-entidades-vacio" role="status">
+                    <div class="map-empty-card">
+                        <div class="map-empty-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                        </div>
+                        <p class="map-empty-title">No hay entidades registradas</p>
+                        <p class="map-empty-subtitle">Actualmente no hay organizaciones beneficiarias para mostrar en el mapa.</p>
+                    </div>
+                </div>
+                <div th:if="${cantidadEntidades > 0 and cantidadEntidadesConUbicacion == 0}"
+                     class="map-empty-overlay map-entidades-vacio" role="status">
+                    <div class="map-empty-card">
+                        <div class="map-empty-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                        </div>
+                        <p class="map-empty-title">Sin coordenadas disponibles</p>
+                        <p class="map-empty-subtitle">Las entidades registradas todavía no tienen coordenadas geográficas configuradas.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -78,7 +97,7 @@
     <div class="modal mapa-entidad-modal" th:id="|entidad-${entidad.id}|" role="dialog" aria-modal="true"
          th:aria-labelledby="|titulo-entidad-${entidad.id}|">
         <div class="modal-card">
-            <a href="#" class="modal-close" aria-label="Cerrar detalle de la entidad">
+            <a href="#" class="modal-close" data-modal-close aria-label="Cerrar detalle de la entidad">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </a>
             <div class="modal-media card-image card-image--entidad"></div>

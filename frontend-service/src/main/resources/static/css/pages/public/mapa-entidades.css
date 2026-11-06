@@ -1,4 +1,4 @@
-@layer pages {
+﻿@layer pages {
 .mapa-entidades-main {
   flex: 1;
   display: flex;
@@ -53,7 +53,7 @@
 }
 
 /* Adaptación oscura de tiles OpenStreetMap */
-/* Controles de zoom Leaflet accesibles (48x48px) */
+/* Controles de zoom Leaflet */
 .mapa-canvas-leaflet .leaflet-control-zoom {
   border: none;
   box-shadow: none;
@@ -616,3 +616,4 @@
   }
 }
 }
+

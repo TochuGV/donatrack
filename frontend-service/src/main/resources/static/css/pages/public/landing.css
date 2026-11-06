@@ -1,4 +1,8 @@
 @layer pages {
+main {
+  padding: 0;
+}
+
 /* Secciones con alternancia de superficie (sin border-top/bottom redundante) */
 .section {
   padding-top: var(--space-8);
@@ -88,9 +92,14 @@
     linear-gradient(90deg, rgba(248, 250, 252, 0.84) 0%, rgba(248, 250, 252, 0.68) 50%, rgba(248, 250, 252, 0.35) 100%);
 }
 
-/* Orbes de luz ambiental eliminados para diseño sobrio y minimalista */
+/* Orbes de luz ambiental con los 4 colores del isotipo de la marca */
 .hero-glow {
-  display: none !important;
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  filter: blur(40px);
+  will-change: transform;
 }
 
 [data-theme="dark"] .hero-glow {

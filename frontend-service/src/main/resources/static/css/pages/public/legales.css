@@ -1,4 +1,8 @@
-@layer pages {
+﻿@layer pages {
+main {
+  padding-top: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -75,7 +79,7 @@
   }
 }
 
-/* En mobile y tablet, summary actúa como botón accesible de control */
+/* En mobile y tablet summary actúa como botón */
 @media (max-width: 1023px) {
   .legales-container {
     display: block;
@@ -498,3 +502,4 @@
   }
 }
 }
+

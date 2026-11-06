@@ -70,7 +70,6 @@
           <span>Listado de notificaciones</span>
         </h2>
         <div style="display: flex; gap: var(--space-2); align-items: center;">
-          <span class="badge badge-info" th:text="${(totalNotificaciones != null ? totalNotificaciones : 0) + ' en total'}">0 en total</span>
           <span class="badge badge-warning" th:if="${cantidadNoLeidas != null && cantidadNoLeidas > 0}" th:text="${cantidadNoLeidas + ' sin leer'}">0 sin leer</span>
         </div>
       </div>
@@ -137,7 +136,9 @@
           currentPage=${currentPage},
           totalPages=${totalPages},
           pageSize=${size},
-          baseUrl='/notificaciones/fragmento-tabla'
+          baseUrl='/notificaciones/fragmento-tabla',
+          totalElements=${totalNotificaciones},
+          itemLabel='notificaciones'
        )}">
       </div>
 

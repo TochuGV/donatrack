@@ -116,6 +116,10 @@ document.addEventListener('click', event => {
           container.querySelectorAll('[data-hidden-preferred]')[0].value = "true";
         }
       }
+    } else {
+      if (window.UICore) {
+        window.UICore.mostrarToast('Atención', 'Debe conservar al menos un medio de contacto.', 'warning');
+      }
     }
     return;
   }

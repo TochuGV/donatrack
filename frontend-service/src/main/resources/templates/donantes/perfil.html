@@ -133,13 +133,13 @@
             <legend>Medios de contacto</legend>
             <p class="form-hint">Debe conservarse al menos un correo electrónico. Marcá un contacto como preferido.</p>
             <div id="contactos-humana-container">
-              <div class="contacto-row" data-contact-row th:each="contacto, stat : ${personaHumana.contactos}" style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
+              <div class="contacto-row" data-contact-row th:each="contacto, stat : ${personaHumana.contactos}">
                 <select class="filter-select" data-contact-type th:name="|contactos[${stat.index}].tipo|">
                   <option value="CORREO" th:selected="${contacto.tipo == 'CORREO'}">Email</option>
                   <option value="WHATSAPP" th:selected="${contacto.tipo == 'WHATSAPP'}">WhatsApp</option>
                   <option value="SMS" th:selected="${contacto.tipo == 'SMS'}">SMS</option>
                 </select>
-                <input class="form-input" data-contact-value type="text" th:name="|contactos[${stat.index}].valor|" th:value="${contacto.valor}" required style="flex-grow: 1;">
+                <input class="form-input" data-contact-value type="text" th:name="|contactos[${stat.index}].valor|" th:value="${contacto.valor}" required>
 
                 <!-- Radio visual y hidden input para binding seguro -->
                 <input type="hidden" data-hidden-preferred th:name="|contactos[${stat.index}].esPreferido|" th:value="${contacto.esPreferido}">
@@ -147,10 +147,15 @@
                   <input type="radio" data-contact-preferred name="contactoPreferidoRadio" th:checked="${contacto.esPreferido}"> Preferido
                 </label>
 
-                <button type="button" class="btn btn-outline" data-remove-contact>Quitar</button>
+                <button type="button" class="btn-action-delete" data-remove-contact aria-label="Quitar medio de contacto">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
               </div>
             </div>
-            <button type="button" id="agregar-contacto-humano" class="btn btn-outline" style="width: 100%; min-height: 40px; justify-content: center;">+ Agregar otro medio de contacto</button>
+            <button type="button" id="agregar-contacto-humano" class="btn btn-outline btn-add-contact">+ Agregar otro medio de contacto</button>
           </fieldset>
 
           <div class="form-card-footer" style="margin-top: var(--space-5);">
@@ -190,17 +195,22 @@
           <fieldset class="profile-fieldset profile-fieldset--separated">
             <legend>Medios de contacto de la organización</legend>
             <div id="contactos-juridica-container">
-              <div class="contacto-row" data-contact-row th:each="contacto, stat : ${personaJuridica.contactos}" style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
+              <div class="contacto-row" data-contact-row th:each="contacto, stat : ${personaJuridica.contactos}">
                 <select class="filter-select" data-contact-type th:name="|contactos[${stat.index}].tipo|">
                   <option value="CORREO" th:selected="${contacto.tipo == 'CORREO'}">Email</option>
                   <option value="WHATSAPP" th:selected="${contacto.tipo == 'WHATSAPP'}">WhatsApp</option>
                   <option value="SMS" th:selected="${contacto.tipo == 'SMS'}">SMS</option>
                 </select>
-                <input class="form-input" data-contact-value type="text" th:name="|contactos[${stat.index}].valor|" th:value="${contacto.valor}" required style="flex-grow: 1;">
-                <button type="button" class="btn btn-outline" data-remove-contact>Quitar</button>
+                <input class="form-input" data-contact-value type="text" th:name="|contactos[${stat.index}].valor|" th:value="${contacto.valor}" required>
+                <button type="button" class="btn-action-delete" data-remove-contact aria-label="Quitar medio de contacto">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
               </div>
             </div>
-            <button type="button" id="agregar-contacto-juridico" class="btn btn-outline" style="width: 100%; min-height: 40px; justify-content: center;">+ Agregar otro medio de contacto</button>
+            <button type="button" id="agregar-contacto-juridico" class="btn btn-outline btn-add-contact">+ Agregar otro medio de contacto</button>
           </fieldset>
 
           <fieldset class="profile-fieldset profile-fieldset--separated">

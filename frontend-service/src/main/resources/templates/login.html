@@ -81,7 +81,7 @@
                        required
                        aria-required="true"
                        aria-describedby="password-error">
-                <!-- Botón accesible para desenmascarar contraseña -->
+                <!-- Mostrar/ocultar contraseña -->
                 <button type="button"
                         id="toggle-password"
                         class="btn-toggle-password"
@@ -113,13 +113,13 @@
             <button type="submit" id="btn-submit-login" class="btn btn-login btn-block">
               <span class="btn-text">Ingresar a la plataforma</span>
               <span class="btn-spinner is-hidden" aria-hidden="true"></span>
-              <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="btn-submit-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="5" y1="12" x2="19" y2="12"></line>
                 <polyline points="12 5 19 12 12 19"></polyline>
               </svg>
             </button>
 
-            <!-- Botón de Activación de Cuenta para donantes importados -->
+            <!-- Activación de cuenta -->
             <a th:href="@{/activar-cuenta}" id="btn-activar-cuenta" class="btn btn-activar-cuenta btn-block">
               Activar mi cuenta
             </a>
@@ -135,12 +135,12 @@
     </main>
 
 
-    <!-- Footer común adaptado con fragmento -->
+    <!-- Footer -->
     <div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
   </div>
 
 
-  <!-- Script específico para lógica y accesibilidad del Login -->
+  <!-- Script del login -->
     <script type="module" th:src="@{/js/pages/public/login.js}"></script>
 </body>
 </html>

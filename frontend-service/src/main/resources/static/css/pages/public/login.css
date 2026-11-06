@@ -16,6 +16,7 @@ html, body {
   Cuerpo
   -------------------------------------------------------------------------- */
 .login-body {
+  padding: 0;
   flex: 1 0 auto;
   display: grid;
   grid-template-columns: 1fr;

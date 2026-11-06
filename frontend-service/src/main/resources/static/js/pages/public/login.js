@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 submitBtn.classList.add('btn-loading');
                 const textSpan = submitBtn.querySelector('.btn-text');
                 const spinner = submitBtn.querySelector('.btn-spinner');
-                const icon = submitBtn.querySelector('.btn-icon');
+                const icon = submitBtn.querySelector('.btn-submit-icon, .btn-icon');
 
 
                 if (textSpan) textSpan.textContent = 'Ingresando...';

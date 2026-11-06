@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/fragments/head :: head('DonaTrack — Doná con seguimiento real', ~{::link})}">
+<head th:replace="~{layout/fragments/head :: head('DonaTrack', ~{::link})}">
   <link rel="stylesheet" th:href="@{/css/pages/public/landing.css(v=2)}">
 </head>
 
 <body >
 <div th:replace="~{layout/fragments/nav-publico :: nav-content('inicio')}"></div>
 
-<!-- Definición de símbolos vectoriales de la identidad de UTN Solidaria -->
+<!-- Íconos vectoriales -->
 <svg style="display: none;" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <path id="path-brand-person" d="M 196.500 102.712 C 178.793 105.143, 158.405 112.070, 143.824 120.608 C 117.464 136.045, 93.527 160.797, 72.707 194.148 C 61.974 211.342, 46 244.279, 46 249.217 C 46 250.138, 60.496 249.889, 94.719 248.381 L 107.938 247.798 113.902 237.096 C 134.823 199.555, 158.899 172.667, 180.154 163.107 C 201.379 153.560, 217.324 159.003, 242.487 184.383 C 255.586 197.596, 271.386 217.834, 282.978 236.250 L 290.374 248 322.187 248 C 348.663 248, 354 247.767, 354 246.611 C 354 243.928, 334.362 206.361, 326.505 194.015 C 296.366 146.657, 265.072 117.862, 232 107.059 C 220.322 103.244, 205.680 101.451, 196.500 102.712 M 184 191.888 C 174.617 194.925, 167.796 199.016, 161.506 205.379 C 132.849 234.368, 145.801 282.094, 185.429 293.534 C 193.476 295.858, 209.203 295.162, 217 292.139 C 230.137 287.045, 240.724 277.120, 246.852 264.153 C 260.474 235.330, 244.446 200.913, 213.068 191.610 C 205.698 189.425, 191.181 189.564, 184 191.888" fill-rule="evenodd"/>
@@ -42,6 +42,10 @@
            fetchpriority="high"
            alt=""
            class="hero-bg__img">
+      <div class="hero-glow hero-glow--pink"></div>
+      <div class="hero-glow hero-glow--blue"></div>
+      <div class="hero-glow hero-glow--yellow"></div>
+      <div class="hero-glow hero-glow--green"></div>
     </div>
 
     <div class="container hero-inner">
@@ -114,7 +118,7 @@
         <li class="delivery-tile" th:each="donacion, iter : ${donacionesDestacadas}" th:if="${iter.index < 3}">
           <figure class="delivery-tile__body">
             <div class="delivery-tile__media">
-              <!-- Foto de la entrega (alt vacío porque el figcaption inmediato ya describe la entrega, evitando doble lectura en lectores de pantalla) -->
+              <!-- Foto de la entrega -->
               <img th:if="${donacion.tieneFoto()}"
                    class="delivery-tile__img"
                    th:src="${donacion.urlFoto}"
