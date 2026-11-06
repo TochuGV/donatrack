@@ -17,11 +17,12 @@ public class LoginController {
 
   @GetMapping("/login")
   public String login(
-      @RequestParam(name = "error", required = false) String error,
-      @RequestParam(name = "logout", required = false) String logout,
-      HttpServletRequest request,
-      Model model) {
-
+          @RequestParam(name = "error", required = false) String error,
+          @RequestParam(name = "logout", required = false) String logout,
+          @RequestParam(name = "unauthorized", required = false) String unauthorized,
+          @RequestParam(name = "cuentaActualizada", required = false) String cuentaActualizada,
+          HttpServletRequest request,
+          Model model) {
     // Según el tipo de error, se muestra un mensaje de error o éxito en la vista de login
     if (error != null) {
       HttpSession session = request.getSession(false);
@@ -35,10 +36,13 @@ public class LoginController {
       } else {
         model.addAttribute("mensajeError", "Credenciales inválidas. Por favor verifique su usuario y contraseña.");
       }
+    } else if (unauthorized != null) {
+      model.addAttribute("mensajeError", "Su sesión ha expirado o no cuenta con los permisos necesarios. Inicie sesión nuevamente.");
     } else if (logout != null) {
       model.addAttribute("mensajeExito", "Ha cerrado sesión de forma exitosa.");
+    } else if (cuentaActualizada != null) {
+      model.addAttribute("mensajeExito", "Se actualizaron tus credenciales de acceso! Iniciá sesión nuevamente.");
     }
-
     return "login";
   }
 }

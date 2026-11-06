@@ -1,22 +1,61 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/fragments/head :: head('DonaTrack - Ranking Global de Donantes', ~{::link})}">
-  <link rel="stylesheet" th:href="@{/css/pages/shared/ranking.css}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DonaTrack - Rankings y Reportes</title>
+
+  <!-- Estilos mapeados con rutas de Spring Boot -->
+  <link rel="stylesheet" th:href="@{/css/reset.css}">
+  <link rel="stylesheet" th:href="@{/css/global.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/ranking.css}">
+
+  <style>
+    /* Accesibilidad: Skip link */
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      padding: 0.75rem 1rem;
+      color: #111;
+      background: #fff;
+      transform: translateY(-150%);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    /* Estilo para iluminar la pestaña activa */
+    .nav-links a[href="/views/admin/rankings-reportes.html"],
+    .nav-links a[href="/donante/ranking"] {
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--text-primary);
+    }
+  </style>
 </head>
-<body >
+<body class="theme-dark">
 
 <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
 <!-- Fragmento del Navbar -->
-<div th:replace="~{layout/fragments/nav-donante :: nav-content('ranking')}"></div>
+<div th:replace="~{layout/fragments/nav-donante :: header}"></div>
 
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
 
     <!-- Título y Selector Mensual Integrado -->
-    <header th:replace="~{components/page-header :: pageHeader(titulo='Rankings Mensuales', descripcion='Ranking de donantes según la cantidad de misiones completadas en el mes seleccionado.', acciones=~{::rankingControls})}">
-      <th:block th:fragment="rankingControls">
-        <form th:action="@{/donantes/ranking}" method="get" class="ranking-controls">
+    <section class="ranking-header-section col-span-4 md-col-span-8 lg-col-span-12">
+      <div class="ranking-title-area">
+        <h1>Rankings Mensuales</h1>
+        <p>Ranking de donantes según la cantidad de misiones completadas en el mes seleccionado.</p>
+      </div>
+
+      <form th:action="@{/donantes/ranking}" method="get" class="ranking-controls">
 
         <!-- Desplegable de Años Dinámico -->
         <div class="control-group">
@@ -29,13 +68,13 @@
           <select class="control-select" name="anio" aria-label="Seleccionar año">
             <option th:each="reg : ${registros}"
                     th:value="${reg.anio()}"
-                    th:text="${reg.anio()}"
+                    th:text="'Año ' + ${reg.anio()}"
                     th:selected="${reg.anio() == anioSeleccionado}">
             </option>
           </select>
         </div>
 
-        <!-- Desplegable de meses -->
+        <!-- Desplegable de Meses Dinámico (Basado en los meses válidos del año seleccionado) -->
         <div class="control-group">
           <select class="control-select" name="mes" aria-label="Seleccionar mes">
             <option th:each="m : ${mesesValidos}"
@@ -47,13 +86,14 @@
         </div>
 
         <button type="submit" class="btn btn-outline" style="padding: 0.5rem 1rem;">Consultar</button>
-        </form>
-      </th:block>
-    </header>
+      </form>
+    </section>
 
     <!-- Estado Vacío -->
     <div th:if="${ranking == null}" class="col-span-4 md-col-span-8 lg-col-span-12">
-      <div th:replace="~{components/tables :: emptyState('No hay rankings generados para el período seleccionado.', null, 'inbox', null)}"></div>
+      <p class="empty-state" role="status">
+        No hay rankings generados para el período seleccionado.
+      </p>
     </div>
 
     <!-- Contenedor Principal (Solo se muestra si hay ranking) -->
@@ -75,8 +115,7 @@
 
       <!-- Tabla de Ranking Estilizada -->
       <section class="ranking-table-container col-span-4 md-col-span-8 lg-col-span-12" aria-label="Tabla de posiciones">
-        <div th:replace="~{components/tables :: tableContainer('Tabla de posiciones', ~{::rankingTable})}">
-          <table th:fragment="rankingTable" class="ranking-table">
+        <table class="ranking-table">
           <thead>
           <tr>
             <th style="width: 60px; text-align: center;" scope="col">#</th>
@@ -87,10 +126,10 @@
           </thead>
           <tbody>
 
-          <!-- Posiciones del ranking -->
+          <!-- Iteración de cada posición en el ranking (extraída de .content de PageResponse) -->
           <tr th:each="pos : ${ranking.posiciones.content}">
 
-            <!-- Posición y medalla -->
+            <!-- Columna de Posición / Medalla (Uso de Switch) -->
             <td>
               <div class="rank-position" th:switch="${pos.posicion}">
                 <div th:case="1" class="rank-medal medal-gold" aria-label="Primer puesto">
@@ -109,7 +148,7 @@
             <!-- Columna Info del Usuario -->
             <td>
               <div class="user-info-cell">
-                <!-- Iniciales del donante -->
+                <!-- Obtiene las iniciales directamente del nombre -->
                 <div class="avatar-initials"
                      th:if="${pos.nombre != null and !pos.nombre.isEmpty()}"
                      th:with="partes=${#strings.arraySplit(pos.nombre, ' ')}"
@@ -117,9 +156,8 @@
                 <div class="avatar-initials" th:unless="${pos.nombre != null and !pos.nombre.isEmpty()}">D</div>
                 <div class="user-info-text">
                   <span class="user-name" th:text="${pos.nombre}">Nombre del Donante</span>
-                  <span class="user-id"
-                        th:if="${pos.categoria != null and !pos.categoria.isEmpty()}"
-                        th:text="${pos.categoria}">Categoría</span>
+                  <!-- Mostramos el ID y la Categoría nueva -->
+                  <span class="user-id" th:text="|ID: ${pos.idDonante}  ${pos.categoria}|">ID: 0 • Categoría</span>
                 </div>
               </div>
             </td>
@@ -140,11 +178,65 @@
           </tr>
 
           </tbody>
-          </table>
-        </div>
+        </table>
 
-        <!-- Paginación -->
-        <div th:replace="~{components/pagination :: rankingPagination(${ranking.posiciones}, '/donantes/ranking', ${anioSeleccionado}, ${mesSeleccionado})}"></div>
+        <!-- Fragmento reutilizable de Paginación -->
+        <!-- Navegación del Paginador Nativa -->
+        <nav th:if="${ranking.posiciones != null and ranking.posiciones.totalPages > 1}"
+             aria-label="Paginación de ranking"
+             style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: var(--space-6);">
+
+          <!-- Botón Anterior -->
+          <a th:if="${!ranking.posiciones.first}"
+             th:href="@{/donantes/ranking(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${ranking.posiciones.number - 1})}"
+             class="btn btn-outline"
+             aria-label="Página anterior">
+            &laquo; Anterior
+          </a>
+          <span th:if="${ranking.posiciones.first}" class="btn btn-outline" style="opacity: 0.5; pointer-events: none;" aria-hidden="true">
+        &laquo; Anterior
+      </span>
+
+          <!-- Números de Página con 3 puntitos -->
+          <div style="display: flex; gap: 4px;">
+            <th:block th:each="item : ${@paginationUtil.build(ranking.posiciones.number, ranking.posiciones.totalPages, 5)}">
+
+              <!-- Es Elipsis (...) -->
+              <span th:if="${item.isEllipsis}"
+                    class="btn"
+                    style="padding: 0.5rem 0.85rem; pointer-events: none; border-color: transparent; background: transparent;">
+              ...
+            </span>
+
+              <!-- Es Página Actual -->
+              <span th:if="${!item.isEllipsis and item.isCurrent}"
+                    class="btn btn-primary"
+                    style="padding: 0.5rem 0.85rem;"
+                    th:text="${item.pageNumber + 1}"
+                    aria-current="page">1</span>
+
+              <!-- Es Otra Página (Enlace clickeable) -->
+              <a th:if="${!item.isEllipsis and !item.isCurrent}"
+                 th:href="@{/donantes/ranking(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${item.pageNumber})}"
+                 class="btn btn-outline"
+                 style="padding: 0.5rem 0.85rem;"
+                 th:text="${item.pageNumber + 1}">2</a>
+
+            </th:block>
+          </div>
+
+          <!-- Botón Siguiente -->
+          <a th:if="${!ranking.posiciones.last}"
+             th:href="@{/donantes/ranking(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${ranking.posiciones.number + 1})}"
+             class="btn btn-outline"
+             aria-label="Página siguiente">
+            Siguiente &raquo;
+          </a>
+          <span th:if="${ranking.posiciones.last}" class="btn btn-outline" style="opacity: 0.5; pointer-events: none;" aria-hidden="true">
+        Siguiente &raquo;
+      </span>
+
+        </nav>
       </section>
     </th:block>
 

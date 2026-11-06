@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <body>
 <header class="site-header" th:fragment="nav-content(activeTab)">
   <!--suppress HtmlUnknownAnchorTarget -->
@@ -13,9 +13,13 @@
       <span>DonaTrack</span>
     </a>
 
-    <!-- Menú Colapsable (Enlaces) -->
+    <!-- Menú -->
     <div class="nav-menu" id="donante-nav-menu">
       <div class="nav-links" id="donante-nav-links">
+        <a th:href="@{/donantes/dashboard}">Donaciones</a>
+        <a th:href="@{/donantes/mapa-seguimiento}">Mapa Seguimiento</a>
+        <a th:href="@{/donantes/misiones}">Misiones</a>
+        <a th:href="@{/donantes/entidades}">Entidades Beneficiarias</a>
         <a th:href="@{/donantes/dashboard}"
            th:classappend="${activeTab == 'donaciones'} ? 'active' : ''"
            th:attr="aria-current=${activeTab == 'donaciones' ? 'page' : null}">Donaciones</a>
