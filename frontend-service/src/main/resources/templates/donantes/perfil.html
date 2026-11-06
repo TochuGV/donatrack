@@ -376,7 +376,7 @@
     </div>
   </main>
 
-  <div th:replace="~{layout/fragments/footer :: footer}"></div>
+  <div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
 
   <!-- TOASTS DE THYMELEAF -->
   <aside class="toast-container" aria-live="polite" style="position: fixed; top: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 12px;" th:if="${mensajeExito != null or mensajeError != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">

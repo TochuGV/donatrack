@@ -11,6 +11,8 @@ import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.camion.ChoferDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.camion.MetricasCamionesResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.camion.MetricasFlotaDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.medida.MedidaDTO;
+import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.ruta.ParadaDTO;
+import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.ruta.RutaResponse;
 import org.springframework.stereotype.Component;
 
 import java.text.DecimalFormat;
@@ -18,6 +20,7 @@ import java.text.DecimalFormatSymbols;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 @Component
 public class CamionViewMapper {
@@ -49,16 +52,26 @@ public class CamionViewMapper {
 
   // 2. Mapeo de listas directo
   public List<CamionDTO> toViewList(List<CamionResponse> camiones) {
+    return toViewList(camiones, Collections.emptyMap());
+  }
+
+  public List<CamionDTO> toViewList(List<CamionResponse> camiones, Map<String, RutaResponse> rutasPorCamionId) {
     if (camiones == null) {
       return Collections.emptyList();
     }
+    Map<String, RutaResponse> rutasMap = rutasPorCamionId != null ? rutasPorCamionId : Collections.emptyMap();
     return camiones.stream()
-        .map(this::toView)
+        .map(c -> toView(c, c.id() != null ? rutasMap.get(c.id()) : null))
         .toList();
   }
 
   // 3. Mapeo individual simplificado (Sin rutas)
   public CamionDTO toView(CamionResponse r) {
+    return toView(r, null);
+  }
+
+  // 4. Mapeo individual con ruta asignada
+  public CamionDTO toView(CamionResponse r, RutaResponse rutaAsignada) {
     String choferNombre = r.chofer() != null && r.chofer().nombre() != null ? r.chofer().nombre() : "";
     String choferApellido = r.chofer() != null && r.chofer().apellido() != null ? r.chofer().apellido() : "";
     String choferCompleto = (choferNombre + " " + choferApellido).trim();
@@ -77,9 +90,21 @@ public class CamionViewMapper {
     boolean disponible = r.disponible();
     String estadoTexto = disponible ? "Disponible" : "En ruta";
 
-    // Al aislar las rutas de este mapper, delegamos en el HTML la muestra de "Sin ruta asignada"
     String rutaId = null;
     String rutaDestino = null;
+
+    if (!disponible && rutaAsignada != null) {
+      rutaId = rutaAsignada.id();
+      if (rutaAsignada.paradas() != null && !rutaAsignada.paradas().isEmpty()) {
+        ParadaDTO primeraParada = rutaAsignada.paradas().getFirst();
+        if (primeraParada.entregaAsociada() != null && primeraParada.entregaAsociada().direccion() != null) {
+          rutaDestino = "→ " + primeraParada.entregaAsociada().direccion().calle() + " " +
+              primeraParada.entregaAsociada().direccion().altura();
+        } else {
+          rutaDestino = "→ Parada #" + primeraParada.numero();
+        }
+      }
+    }
 
     return new CamionDTO(
         r.id(),

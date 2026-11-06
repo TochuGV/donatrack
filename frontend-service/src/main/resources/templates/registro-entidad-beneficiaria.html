@@ -213,6 +213,7 @@
               <span>Acepto los términos y condiciones de participación y tratamiento de datos para la trazabilidad y recepción de donaciones (Ley 25.326). <span class="required" aria-hidden="true">*</span></span>
             </label>
             <span class="invalid-feedback" th:if="${#fields.hasErrors('aceptoTerminos')}" th:errors="*{aceptoTerminos}" role="alert"></span>
+            <p class="form-legal-note">Tus datos serán tratados de conformidad con la <a th:href="@{/legales#privacidad}" class="link-action" target="_blank" rel="noopener noreferrer">Política de Privacidad (Ley 25.326)</a> y los <a th:href="@{/legales#terminos}" class="link-action" target="_blank" rel="noopener noreferrer">Términos de Uso</a>.</p>
           </div>
 
           <!-- Botones de Acción -->
@@ -235,7 +236,7 @@
     </div>
   </main>
 
-  <footer th:replace="~{layout/fragments/footer :: footer}"></footer>
+  <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
 
   <script th:src="@{/js/registro-entidad-beneficiaria.js}"></script>
 </body>

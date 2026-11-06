@@ -10,6 +10,7 @@
   <link rel="stylesheet" th:href="@{/css/components.css}">
   <link rel="stylesheet" th:href="@{/css/dashboard.css}">
   <link rel="stylesheet" th:href="@{/css/mapa-seguimiento.css}">
+  <link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}">
   <link rel="stylesheet" th:href="@{/css/mapa-viajes.css}">
   <!-- Agregado el script de HTMX -->
   <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
@@ -112,8 +113,8 @@
   </div>
 </main>
 
-<div th:replace="~{layout/fragments/footer :: footer}"></div>
 <script th:src="@{/js/ui-core.js}" defer></script>
+<script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
 <script th:src="@{/js/mapa-viajes.js}" defer></script>
 </body>
 </html>
