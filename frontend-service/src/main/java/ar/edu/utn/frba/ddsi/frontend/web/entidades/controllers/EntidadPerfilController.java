@@ -110,38 +110,12 @@ public class EntidadPerfilController {
   }
 
   private void validarFormulario(EntidadBeneficiariaUpdateRequest form, BindingResult bindingResult) {
-    // Se agrega el prefijo "direccion." al primer parámetro
-    if (form.direccion().calle() == null || form.direccion().calle().isBlank()) {
-      bindingResult.rejectValue("direccion.calle", "error.calle", "La calle de la dirección es obligatoria.");
-    }
-    if (form.direccion().altura() == null || form.direccion().altura() <= 0) {
-      bindingResult.rejectValue("direccion.altura", "error.altura", "La altura debe ser un número positivo.");
-    }
-    if (form.direccion().ciudad() == null || form.direccion().ciudad().isBlank()) {
-      bindingResult.rejectValue("direccion.ciudad", "error.ciudad", "La ciudad o localidad es obligatoria.");
-    }
-    if (form.direccion().provincia() == null || form.direccion().provincia().isBlank()) {
-      bindingResult.rejectValue("direccion.provincia", "error.provincia", "La provincia es obligatoria.");
-    }
-
-    // razonSocial sí está en la raíz, por lo que queda igual
-    if (form.razonSocial() == null || form.razonSocial().isBlank()) {
-      bindingResult.rejectValue("razonSocial", "error.razonSocial", "La razón social de la organización es obligatoria.");
-    }
-
-    boolean hasRepValido = form.representantes() != null && form.representantes().stream()
-        .anyMatch(r -> r.nombre() != null && !r.nombre().isBlank()
-            && r.apellido() != null && !r.apellido().isBlank()
-            && r.medioDeContacto().valor() != null && !r.medioDeContacto().valor().isBlank());
-
-    // representantes también está en la raíz y valida la lista completa
-    if (!hasRepValido) {
-      bindingResult.rejectValue("representantes", "error.representantes", "Debe registrar al menos un representante con nombre, apellido y medio de contacto.");
-    } else {
+    if (form.representantes() != null && !form.representantes().isEmpty()) {
       boolean repIncompleto = form.representantes().stream()
           .anyMatch(r -> (r.nombre() != null && !r.nombre().isBlank()) &&
               (r.apellido() == null || r.apellido().isBlank() ||
-                  r.medioDeContacto().valor() == null || r.medioDeContacto().valor().isBlank()));
+                  r.medioDeContacto() == null || r.medioDeContacto().valor() == null || r.medioDeContacto().valor().isBlank()));
+
       if (repIncompleto) {
         bindingResult.rejectValue("representantes", "error.representantes.incompleto", "Todos los representantes registrados deben incluir nombre, apellido y medio de contacto.");
       }

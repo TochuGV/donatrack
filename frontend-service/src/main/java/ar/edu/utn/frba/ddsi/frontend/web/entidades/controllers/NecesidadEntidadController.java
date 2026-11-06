@@ -129,7 +129,7 @@ public class NecesidadEntidadController {
       @RequestParam(required = false) String descripcion,
       @RequestParam(required = false) String periodo,
       @SessionAttribute("userId") Long userId,
-      RedirectAttributes redirectAttributes) { // <-- Quitamos Model, solo usamos RedirectAttributes
+      RedirectAttributes redirectAttributes) {
 
     try {
       EntidadBeneficiariaResponse entidad = entidadBeneficiariaService.findByUserId(userId);
@@ -141,7 +141,7 @@ public class NecesidadEntidadController {
       if (descripcion == null || descripcion.isBlank()) errores.add("Se debe especificar una descripción.");
 
       if (!errores.isEmpty()) {
-        // Usamos flash attributes para que sobrevivan al redirect
+
         redirectAttributes.addFlashAttribute("erroresValidacion", errores);
         redirectAttributes.addFlashAttribute("abrirModalError", true); // Bandera para que el JS reabra el modal
         return "redirect:/entidades-beneficiarias/necesidades";

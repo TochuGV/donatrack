@@ -95,7 +95,7 @@ public class DonantePerfilController {
       if (tipoDonante != TipoDonante.HUMANA) {
         throw new IllegalArgumentException("El perfil no corresponde a una persona humana.");
       }
-
+      validarFormularioHumano(request, bindingResult);
       if (bindingResult.hasErrors()) {
         cargarModeloCompleto(userId, model);
         List<String> errores = bindingResult.getAllErrors().stream()
@@ -133,7 +133,7 @@ public class DonantePerfilController {
       if (tipoDonante != TipoDonante.JURIDICA) {
         throw new IllegalArgumentException("El perfil no corresponde a una persona jurídica.");
       }
-
+      validarFormularioJuridico(request, bindingResult);
       if (bindingResult.hasErrors()) {
         cargarModeloCompleto(userId, model);
         List<String> errores = bindingResult.getAllErrors().stream()
@@ -216,5 +216,30 @@ public class DonantePerfilController {
       return "Error de comunicación con el servicio de donaciones (" + wcre.getStatusCode().value() + ").";
     }
     return e.getMessage() != null ? e.getMessage() : "Ocurrió un error inesperado al procesar la solicitud.";
+  }
+
+  private void validarFormularioHumano(PersonaHumanaUpdateRequest form, BindingResult bindingResult) {
+    // La dirección y sus campos (calle, altura, etc.) ya son validados por los @NotNull y @NotBlank del DTO.
+    // Los campos obligatorios del contacto también son validados por el DTO.
+    if (form.contactos() != null && !form.contactos().isEmpty()) {
+      boolean tieneCorreo = form.contactos().stream().anyMatch(c -> "CORREO".equalsIgnoreCase(c.tipo()));
+      if (!tieneCorreo) {
+        bindingResult.rejectValue("contactos", "error.contactos.correo", "Debe conservar al menos un correo electrónico registrado.");
+      }
+    }
+  }
+
+  private void validarFormularioJuridico(PersonaJuridicaUpdateRequest form, BindingResult bindingResult) {
+
+    if (form.representantes() != null && !form.representantes().isEmpty()) {
+      boolean repIncompleto = form.representantes().stream()
+          .anyMatch(r -> (r.nombre() != null && !r.nombre().isBlank()) &&
+              (r.apellido() == null || r.apellido().isBlank() ||
+                  r.medioDeContacto() == null || r.medioDeContacto().valor() == null || r.medioDeContacto().valor().isBlank()));
+
+      if (repIncompleto) {
+        bindingResult.rejectValue("representantes", "error.representantes.incompleto", "Todos los representantes registrados deben incluir nombre, apellido y medio de contacto.");
+      }
+    }
   }
 }
