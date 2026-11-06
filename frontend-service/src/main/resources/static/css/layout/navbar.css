@@ -54,25 +54,36 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  min-width: 48px;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border-control);
+  width: var(--hit-min, 44px);
+  height: var(--hit-min, 44px);
+  min-height: var(--hit-min, 44px);
+  min-width: var(--hit-min, 44px);
+  padding: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
   color: var(--text-primary);
   background-color: transparent;
   cursor: pointer;
-  justify-self: end;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast, 0.15s ease), color var(--transition-fast, 0.15s ease);
 }
 
 .menu-toggle:hover {
-  border-color: var(--brand-blue);
+  background-color: var(--bg-elevated);
   color: var(--brand-blue);
 }
 
+.menu-toggle:focus-visible,
 .nav-toggle-input:focus-visible ~ .nav-container .menu-toggle {
   outline: 2px solid var(--brand-blue);
   outline-offset: 2px;
+}
+
+.menu-toggle svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: block;
 }
 
 .nav-header-controls {
@@ -83,28 +94,82 @@
   flex-shrink: 0;
 }
 
+.nav-header-controls > * {
+  flex-shrink: 0;
+}
+
 .nav-header-controls .icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
+  width: var(--hit-min, 44px);
+  height: var(--hit-min, 44px);
+  min-width: var(--hit-min, 44px);
+  min-height: var(--hit-min, 44px);
+  padding: 0;
   border-radius: var(--radius-md);
   color: var(--text-primary);
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   cursor: pointer;
   position: relative;
-  transition: color 0.15s ease;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast, 0.15s ease), color var(--transition-fast, 0.15s ease);
 }
 
 .nav-header-controls .icon-btn:hover {
+  background-color: var(--bg-elevated);
   color: var(--brand-blue);
 }
 
 .nav-header-controls .icon-btn:focus-visible {
   outline: 2px solid var(--brand-blue);
   outline-offset: 2px;
+}
+
+.nav-header-controls .icon-btn svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.nav-header-controls .profile-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.nav-header-controls .profile-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-min, 44px);
+  height: var(--hit-min, 44px);
+  min-width: var(--hit-min, 44px);
+  min-height: var(--hit-min, 44px);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: outline-offset 0.15s ease;
+}
+
+.nav-header-controls .profile-menu-trigger:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+.nav-header-controls .avatar-initials {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  font-size: var(--text-sm, 0.875rem);
 }
 
 .nav-actions {
@@ -134,7 +199,7 @@
   }
 
   .nav-header-controls {
-    gap: 4px;
+    gap: var(--space-2);
   }
 
   .logo {
@@ -150,11 +215,20 @@
 
   .nav-header-controls .theme-toggle-btn,
   .nav-header-controls .icon-btn,
+  .nav-header-controls .profile-menu-trigger,
   .nav-header-controls .menu-toggle {
     min-width: 40px;
     min-height: 40px;
     width: 40px;
     height: 40px;
+  }
+
+  .nav-header-controls .avatar-initials {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    font-size: 0.8125rem;
   }
 
   .nav-actions .nav-btn--login {
@@ -167,7 +241,7 @@
 @media (max-width: 480px) {
   .nav-bar {
     padding-inline: var(--space-2);
-    gap: 4px;
+    gap: var(--space-1);
   }
 
   .logo {
@@ -176,7 +250,7 @@
   }
 
   .nav-header-controls {
-    gap: 2px;
+    gap: var(--space-1);
   }
 
   .nav-actions .nav-btn--login {
@@ -221,6 +295,7 @@
   font-weight: 600;
   color: var(--text-secondary);
   border-bottom: 3px solid transparent;
+  white-space: nowrap;
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -242,6 +317,7 @@
 
   .nav-bar {
     flex-wrap: nowrap;
+    gap: var(--space-2);
   }
 
   .nav-menu {
@@ -258,15 +334,21 @@
   .nav-bar .nav-menu {
     justify-content: center;
     order: 0;
+    min-width: 0;
     flex: 1;
   }
 
   .nav-links {
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: center;
-    gap: var(--space-4);
+    gap: var(--space-2);
     flex: 1;
+  }
+
+  .nav-links a {
+    padding: 0 var(--space-1);
+    font-size: var(--text-sm, 0.875rem);
   }
 
   .nav-actions {
@@ -277,31 +359,50 @@
 }
 
 
+@media (min-width: 1280px) {
+  .nav-links {
+    gap: var(--space-3);
+  }
+
+  .nav-links a {
+    padding: 0 var(--space-2);
+    font-size: 0.9375rem;
+  }
+}
+
 .theme-toggle-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 48px;
-  min-height: 48px;
+  width: var(--hit-min, 44px);
+  height: var(--hit-min, 44px);
+  min-width: var(--hit-min, 44px);
+  min-height: var(--hit-min, 44px);
   padding: 0;
-  border: none;
+  border: 1px solid transparent;
   background-color: transparent;
   color: var(--text-primary);
   cursor: pointer;
   border-radius: var(--radius-md);
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast, 0.15s ease), color var(--transition-fast, 0.15s ease);
 }
 
 .theme-toggle-btn .theme-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: block;
   transition: color 0.15s ease, transform 0.15s ease;
 }
 
 .theme-toggle-btn:hover {
-  background-color: transparent;
+  background-color: var(--bg-elevated);
 }
 
 .theme-toggle-btn:hover .theme-icon {
   color: var(--brand-blue);
-  transform: scale(1.12);
+  transform: scale(1.08);
 }
 
 .theme-toggle-btn:focus-visible {

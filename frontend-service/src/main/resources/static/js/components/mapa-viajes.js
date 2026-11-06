@@ -5,7 +5,8 @@ import { UICore } from '../core/ui-core.js';
   const DEPOSITO_COORDENADAS = { latitud: -34.5986, longitud: -58.42015 };
   const CENTRO_INICIAL = [-34.6037, -58.3816];
   const ZOOM_INICIAL = 12;
-  const COLORES_RUTA = ['#f8b525', '#5fb65c', '#ff2c6a', '#529bda'];
+  // Paleta de colores de rutas
+  const COLORES_RUTA = ['#2563EB', '#7C3AED', '#059669', '#EA580C'];
   const DURACION_ANIMACION_MS = 5400;
 
   function escaparHtml(str) {

@@ -10,7 +10,7 @@
 
   :root {
     /* =========================================================================
-       NIVEL 1: TOKENS PRIMITIVOS (Paleta Base & Marca Pura Intacta)
+       NIVEL 1: TOKENS PRIMITIVOS
        ========================================================================= */
     --brand-pink: #ff2c6a;
     --brand-blue: #529bda;
@@ -41,7 +41,7 @@
     --white: #FFFFFF;
 
     /* =========================================================================
-       NIVEL 2: TOKENS SEMÁNTICOS (light-dark() con Modo Oscuro idéntico al baseline)
+       NIVEL 2: TOKENS SEMÁNTICOS
        ========================================================================= */
     --bg-base: light-dark(var(--slate-50), var(--slate-950));
     --bg-surface: light-dark(var(--white), var(--slate-900));
@@ -59,22 +59,37 @@
     --color-warning: light-dark(var(--yellow-800), var(--yellow-400));
     --color-on-warning: light-dark(var(--white), var(--slate-950));
 
-    /* CTA Primario: #db1654 sobre blanco en Claro (4.94:1), #ff2c6a sobre #0B0F19 en Oscuro (5.31:1) */
+    /* CTA Primario */
     --color-cta: light-dark(#db1654, #ff2c6a);
     --color-on-cta: light-dark(#FFFFFF, #0B0F19);
     --color-cta-hover: light-dark(#c21147, #ff4d82);
     --color-cta-active: light-dark(#a80b3c, #ff3377);
     --color-cta-focus-ring: light-dark(rgba(219, 22, 84, 0.45), rgba(255, 44, 106, 0.45));
 
-    /* Entidad Beneficiaria (Verde vivo de la marca): #5fb65c con texto oscuro #0F172A en Claro (6.55:1 AA), #0B0F19 en Oscuro (7.24:1 AAA) */
+    /* Entidad Beneficiaria */
     --color-entity: var(--brand-green);
     --color-on-entity: light-dark(#0F172A, #0B0F19);
     --color-entity-focus-ring: light-dark(rgba(95, 182, 92, 0.45), rgba(95, 182, 92, 0.45));
 
-    /* Alertas y Acciones Destructivas: Distintas del CTA (Rojo Carmesí / Rubí puro) */
+    /* Alertas y Acciones Destructivas */
     --color-danger: light-dark(#991b1b, #dc2626);
     --color-on-danger: #FFFFFF;
     --color-info: light-dark(var(--blue-700), #60A5FA);
+
+    /* Zona de carga de archivos (Dropzone tokens) */
+    --dropzone-bg: light-dark(rgba(82, 155, 218, 0.04), rgba(82, 155, 218, 0.06));
+    --dropzone-bg-hover: light-dark(rgba(82, 155, 218, 0.08), rgba(82, 155, 218, 0.12));
+    --dropzone-border: light-dark(rgba(21, 92, 160, 0.32), rgba(82, 155, 218, 0.35));
+    --dropzone-border-hover: var(--color-primary);
+    --dropzone-icon-bg: light-dark(rgba(21, 92, 160, 0.1), rgba(82, 155, 218, 0.16));
+    --dropzone-icon-color: var(--color-primary);
+
+    --dropzone-entity-bg: light-dark(rgba(95, 182, 92, 0.05), rgba(95, 182, 92, 0.08));
+    --dropzone-entity-bg-hover: light-dark(rgba(95, 182, 92, 0.1), rgba(95, 182, 92, 0.14));
+    --dropzone-entity-border: light-dark(rgba(27, 101, 24, 0.32), rgba(95, 182, 92, 0.35));
+    --dropzone-entity-border-hover: var(--color-success);
+    --dropzone-entity-icon-bg: light-dark(rgba(27, 101, 24, 0.1), rgba(95, 182, 92, 0.18));
+    --dropzone-entity-icon-color: var(--color-success);
 
     /* Tipografía */
     --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
@@ -95,7 +110,7 @@
     --radius-xl: 24px;
     --shadow-glow: none;
 
-    /* Alturas de controles y área táctil mínima WCAG / TP */
+    /* Alturas de controles y área táctil */
     --control-h: 42px;
     --hit-min: 48px;
   }

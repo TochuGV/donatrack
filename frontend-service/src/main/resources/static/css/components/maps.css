@@ -61,11 +61,22 @@
   flex-shrink: 0;
 }
 
+.map-legend-dot--camion {
+  background-color: var(--color-warning);
+}
+
+.map-legend-dot--deposito {
+  background-color: var(--brand-green);
+}
+
+.map-legend-dot--parada {
+  background-color: var(--brand-pink);
+}
+
 /* Vista ampliada del mapa dentro del modal */
 .map-canvas--expanded {
   min-height: 60vh;
 }
-
 
 .map-panel {
   padding: var(--space-5);
@@ -114,7 +125,7 @@
 }
 
 .mapa-viajes-leaflet .leaflet-control-attribution {
-  background: rgba(11, 15, 25, 0.82) !important;
+  background: light-dark(rgba(248, 250, 252, 0.85), rgba(11, 15, 25, 0.85)) !important;
   color: var(--text-secondary) !important;
   font-size: 0.6875rem !important;
   padding: 2px 6px !important;
@@ -172,7 +183,7 @@
   padding: 3px 8px;
   border: 1px solid rgba(248, 181, 37, 0.55);
   border-radius: 999px;
-  background: rgba(11, 15, 25, 0.92);
+  background: var(--bg-surface);
   color: var(--text-primary);
   font-size: 0.75rem;
   font-weight: 700;
@@ -209,9 +220,9 @@
 .mapa-viajes-etiqueta-parada {
   max-width: 180px;
   padding: 2px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 44, 106, 0.45);
   border-radius: 999px;
-  background: rgba(11, 15, 25, 0.92);
+  background: var(--bg-surface);
   color: var(--text-primary);
   font-size: 0.7rem;
   font-weight: 700;
@@ -246,7 +257,7 @@
   padding: 2px 7px;
   border: 1px solid rgba(95, 182, 92, 0.45);
   border-radius: 999px;
-  background: rgba(11, 15, 25, 0.92);
+  background: var(--bg-surface);
   color: var(--text-primary);
   font-size: 0.68rem;
   font-weight: 700;
@@ -268,7 +279,13 @@
   text-decoration: underline;
 }
 
-[data-mapa-vacio] {
+/* =========================================================================
+   ESTADO VACÍO EN MAPAS (Alto contraste y unificación de marca DonaTrack)
+   ========================================================================= */
+
+[data-mapa-vacio],
+.map-entidades-vacio,
+.map-empty-overlay {
   position: absolute;
   z-index: 500;
   inset: 0;
@@ -282,19 +299,95 @@
   margin: 0;
   padding: var(--space-4);
   color: var(--text-primary);
-  font-weight: 500;
   text-align: center;
-  background: rgba(11, 15, 25, 0.68);
-  backdrop-filter: blur(2px);
+  background-color: light-dark(rgba(241, 245, 249, 0.85), rgba(11, 15, 25, 0.85));
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: none;
+  border-radius: inherit;
 }
 
-[data-mapa-vacio][hidden] {
-  display: none;
+[data-mapa-vacio][hidden],
+.map-entidades-vacio[hidden],
+.map-empty-overlay[hidden] {
+  display: none !important;
+}
+
+/* Tarjeta central del estado vacío */
+.map-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 440px;
+  width: min(92%, 440px);
+  padding: var(--space-6) var(--space-5);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-control);
+  border-top: 4px solid var(--brand-blue);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+}
+
+/* Ícono de marca */
+.map-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: light-dark(rgba(21, 92, 160, 0.1), rgba(82, 155, 218, 0.16));
+  color: var(--color-primary);
+  border: 1px solid light-dark(rgba(21, 92, 160, 0.22), rgba(82, 155, 218, 0.3));
+  margin-bottom: var(--space-3);
+  flex-shrink: 0;
+}
+
+.map-empty-icon svg {
+  display: block;
+}
+
+/* Título de estado vacío */
+.map-empty-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 var(--space-2) 0;
+  line-height: 1.3;
+}
+
+/* Subtítulo */
+.map-empty-subtitle {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 0;
+  max-width: 360px;
+}
+
+/* Fallback vacío */
+p[data-mapa-vacio],
+p.map-entidades-vacio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-control);
+  border-top: 4px solid var(--brand-blue);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5) var(--space-6);
+  max-width: 420px;
+  max-height: fit-content;
+  margin: auto;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12);
+  font-weight: 600;
 }
 
 .mapa-viajes-leyenda-ruta {
   width: 24px;
-  border-top: 2px dashed var(--brand-yellow);
+  border-top: 2px dashed var(--color-primary);
 }
 
 .modal-meta strong {
@@ -314,8 +407,6 @@
 /*==================================
    PÚBLICO - MAPA DE ENTREGAS
 ===================================*/
-
-
 
 .map-section {
   margin-bottom: var(--space-8);
@@ -361,7 +452,7 @@
 }
 
 .mapa-entregas-leaflet .leaflet-control-attribution {
-  background: rgba(11, 15, 25, 0.82) !important;
+  background: light-dark(rgba(248, 250, 252, 0.85), rgba(11, 15, 25, 0.85)) !important;
   color: var(--text-secondary) !important;
   font-size: 0.6875rem !important;
   padding: 2px 6px !important;
@@ -408,27 +499,13 @@
   max-width: min(220px, 32vw);
   overflow: hidden;
   text-overflow: ellipsis;
-  background: rgba(11, 15, 25, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-control);
 }
 
 .map-entidad-marker:focus-visible {
   outline: 3px solid #ffbf47;
   outline-offset: 5px;
-}
-
-.map-entidades-vacio {
-  position: absolute;
-  z-index: 500;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  padding: var(--space-4);
-  color: var(--text-primary);
-  text-align: center;
-  background: rgba(11, 15, 25, 0.65);
-  backdrop-filter: blur(2px);
 }
 
 .map-entidad-metricas {
@@ -455,8 +532,6 @@
   font-weight: 400;
   text-transform: none;
 }
-
-
 
 /* Adaptación de tema para tiles OpenStreetMap sin depender de servicios pagos con API key */
 [data-theme="dark"] .leaflet-tile-pane {

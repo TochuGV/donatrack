@@ -66,7 +66,6 @@
 }
 
 .form-input,
-.form-select,
 .quantity-input-group input {
   min-height: var(--control-h, 48px);
   height: var(--control-h, 48px);
@@ -74,20 +73,42 @@
 }
 
 .form-select {
-  
   cursor: pointer;
+  color-scheme: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: normal;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 2.25rem 0 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 14px 14px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .form-select option {
-  background-color: var(--bg-base);
+  background-color: var(--bg-surface);
   color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
   padding: 8px 12px;
 }
 
 .form-textarea {
-  padding: var(--space-3);
+  padding: 0.75rem var(--space-3);
   resize: vertical;
   min-height: 85px;
+  line-height: 1.5;
 }
 
 .form-input:hover:not(:disabled),
@@ -116,10 +137,12 @@
   color: var(--text-muted);
 }
 
-.form-input:disabled {
+.form-input:disabled,
+.form-select:disabled,
+.form-textarea:disabled {
   opacity: 0.55;
   cursor: not-allowed;
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: var(--bg-base);
 }
 
 .form-input--error,
@@ -301,7 +324,7 @@
 
 /* Checkboxes y Switches elevados a >= 48px */
 
-/* Radio buttons accesibles, perfectamente circulares con dot blanco nítido */
+/* Radio buttons */
 input[type="radio"] {
   appearance: none;
   -webkit-appearance: none;
@@ -403,19 +426,21 @@ input[type="radio"]:focus-visible {
   flex-wrap: wrap;
 }
 
-/* Zona de carga de archivos */
+/* Zona de carga de archivos (Dropzone) */
 .upload-dropzone {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   text-align: center;
-  padding: var(--space-5) var(--space-4);
-  border: 1px dashed var(--border-control);
-  background: var(--bg-elevated);
+  padding: var(--space-6) var(--space-4);
+  border: 2px dashed var(--dropzone-border);
+  background: var(--dropzone-bg);
   border-radius: var(--radius-lg);
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  position: relative;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .upload-dropzone--spaced {
@@ -423,34 +448,51 @@ input[type="radio"]:focus-visible {
 }
 
 .upload-dropzone:hover,
-.upload-dropzone:focus-within {
-  border-color: var(--brand-blue);
-  background: rgba(82, 155, 218, 0.06);
+.upload-dropzone.is-dragover {
+  border-color: var(--dropzone-border-hover);
+  background: var(--dropzone-bg-hover);
 }
 
 .upload-dropzone:focus-within {
-  outline: 2px solid var(--brand-blue);
-  outline-offset: 2px;
+  border-color: var(--dropzone-border-hover);
+  background: var(--dropzone-bg-hover);
+  outline: 3px solid var(--dropzone-border-hover);
+  outline-offset: 3px;
 }
 
 .upload-dropzone .upload-icon {
   width: 48px;
   height: 48px;
+  min-width: 48px;
+  min-height: 48px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(82, 155, 218, 0.14);
-  color: var(--brand-blue);
+  background: var(--dropzone-icon-bg);
+  color: var(--dropzone-icon-color);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.upload-dropzone:hover .upload-icon,
+.upload-dropzone.is-dragover .upload-icon {
+  transform: translateY(-2px);
 }
 
 .upload-dropzone strong {
   color: var(--text-primary);
   font-size: 0.95rem;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.upload-dropzone:hover strong,
+.upload-dropzone.is-dragover strong {
+  color: var(--dropzone-border-hover);
 }
 
 .upload-dropzone span {
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   color: var(--text-secondary);
 }
 
@@ -460,6 +502,52 @@ input[type="radio"]:focus-visible {
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Modificador Compacto (horizontal para formularios densos) */
+.upload-dropzone--compact {
+  padding: var(--space-3) var(--space-4);
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: left;
+  border-radius: var(--radius-md);
+  margin-bottom: 0;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.upload-dropzone--compact .upload-icon {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.upload-dropzone--compact .upload-dropzone-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.upload-dropzone--compact .upload-dropzone-text strong {
+  font-size: 0.88rem;
+}
+
+.upload-dropzone--compact .upload-dropzone-text span {
+  font-size: 0.75rem;
+}
+
+/* Modificador Éxito / Entidades Beneficiarias */
+.upload-dropzone--success,
+.upload-dropzone--entity {
+  --dropzone-bg: var(--dropzone-entity-bg);
+  --dropzone-bg-hover: var(--dropzone-entity-bg-hover);
+  --dropzone-border: var(--dropzone-entity-border);
+  --dropzone-border-hover: var(--dropzone-entity-border-hover);
+  --dropzone-icon-bg: var(--dropzone-entity-icon-bg);
+  --dropzone-icon-color: var(--dropzone-entity-icon-color);
 }
 
 /* Selector de tipo (cards con radio oculto) */
@@ -545,7 +633,7 @@ input[type="radio"]:focus-visible {
   box-shadow: 0 0 0 1px var(--brand-blue);
 }
 
-.input-icon-group svg {
+.input-icon-group > svg {
   flex-shrink: 0;
   color: var(--text-secondary);
 }

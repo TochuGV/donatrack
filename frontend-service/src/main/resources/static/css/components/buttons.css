@@ -1,155 +1,217 @@
-@layer components {
-/* =============================================================================
-   BOTONES (Targets >= 48px, foco visible 2px con offset)
-   ============================================================================= */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: 0 var(--space-4);
-  min-height: 48px;
-  min-width: 48px;
-  border-radius: var(--radius-md);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.btn:focus-visible {
-  outline: 2px solid var(--brand-blue);
-  outline-offset: 2px;
-}
-
-.btn-primary {
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  border: none;
-}
-
-.btn-primary:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.btn-primary:hover {
-  filter: brightness(1.08);
-}
-
-.btn-outline {
-  background: transparent;
-  border: 1px solid var(--border-control);
-  color: var(--text-primary);
-}
-
-.btn-outline:hover {
-  border-color: var(--brand-blue);
-  color: var(--brand-blue);
-}
-
-.btn-quitar-rep {
-  min-height: 48px;
-  min-width: 48px;
-  padding: 0 var(--space-3);
-  font-size: 0.875rem;
-}
-
-.btn-disabled,
-.btn-disabled:hover {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-  border-color: var(--bg-elevated);
-  color: var(--text-secondary);
-}
-
-
-/* Botón CTA Primario */
-.btn-cta {
-  background-color: var(--color-cta);
-  color: var(--color-on-cta);
-  font-weight: 700;
-  border: none;
-  box-shadow: none;
-  cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease;
-}
-
-.btn-cta:hover:not(:disabled) {
-  background-color: var(--color-cta-hover);
-  box-shadow: none;
-  transform: translateY(-1px);
-}
-
-.btn-cta:active:not(:disabled) {
-  background-color: var(--color-cta-active);
-  transform: translateY(0);
-}
-
-.btn-cta:focus-visible {
-  outline: 3px solid var(--color-cta-focus-ring);
-  outline-offset: 2px;
-}
-
-.btn-cta:disabled,
-.btn-cta.btn-disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-/* Botón de Entidad Beneficiaria (Verde de la marca, plano y minimalista) */
-.btn-entity {
-  background-color: var(--color-entity);
-  color: var(--color-on-entity);
-  font-weight: 700;
-  border: none;
-  box-shadow: none;
-  cursor: pointer;
-  transition: filter 0.15s ease, background-color 0.15s ease;
-}
-
-.btn-entity:hover:not(:disabled) {
-  filter: brightness(1.08);
-  box-shadow: none;
-  transform: none;
-}
-
-.btn-entity:active:not(:disabled) {
-  filter: brightness(0.96);
-  transform: none;
-}
-
-.btn-entity:focus-visible {
-  outline: 2px solid var(--brand-green);
-  outline-offset: 2px;
-}
-
-.btn-entity:disabled,
-.btn-entity.btn-disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-/* Botón Destructivo (Eliminar / Cancelar definitivo) */
-.btn-danger {
-  background-color: var(--color-danger);
-  color: var(--color-on-danger);
-  font-weight: 700;
-  border: none;
-}
-
-.btn-danger:hover:not(:disabled) {
-  filter: brightness(0.92);
-}
-
-.btn-danger:focus-visible {
-  outline: 2px solid var(--color-danger);
-  outline-offset: 2px;
-}
-}
+@layer components {
+/* =============================================================================
+   BOTONES (Targets >= 48px, foco visible 2px con offset)
+   ============================================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  min-height: 48px;
+  min-width: 48px;
+  border-radius: var(--radius-md);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+/* Íconos inline que acompañan texto dentro de botones (.btn) */
+.btn > svg:not(.btn-icon),
+.btn-inline-icon,
+.btn-submit-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  pointer-events: none;
+  color: inherit;
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  border: none;
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border-control);
+  color: var(--text-primary);
+}
+
+.btn-outline:hover {
+  border-color: var(--brand-blue);
+  color: var(--brand-blue);
+}
+
+.btn-quitar-rep {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 var(--space-3);
+  font-size: 0.875rem;
+}
+
+.btn-disabled,
+.btn-disabled:hover {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  border-color: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+
+/* Botón CTA Primario */
+.btn-cta {
+  background-color: var(--color-cta);
+  color: var(--color-on-cta);
+  font-weight: 700;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-cta:hover:not(:disabled) {
+  background-color: var(--color-cta-hover);
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+.btn-cta:active:not(:disabled) {
+  background-color: var(--color-cta-active);
+  transform: translateY(0);
+}
+
+.btn-cta:focus-visible {
+  outline: 3px solid var(--color-cta-focus-ring);
+  outline-offset: 2px;
+}
+
+.btn-cta:disabled,
+.btn-cta.btn-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Botón de Entidad Beneficiaria (Verde de la marca, plano y minimalista) */
+.btn-entity {
+  background-color: var(--color-entity);
+  color: var(--color-on-entity);
+  font-weight: 700;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: filter 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-entity:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-entity:active:not(:disabled) {
+  filter: brightness(0.96);
+  transform: none;
+}
+
+.btn-entity:focus-visible {
+  outline: 2px solid var(--brand-green);
+  outline-offset: 2px;
+}
+
+.btn-entity:disabled,
+.btn-entity.btn-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Botón Destructivo (Eliminar / Cancelar definitivo) */
+.btn-danger {
+  background-color: var(--color-danger);
+  color: var(--color-on-danger);
+  font-weight: 700;
+  border: none;
+}
+
+.btn-danger:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.btn-danger:focus-visible {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 2px;
+}
+
+/* Botón de acción destructiva con icono (tacho de basura, eliminar fila/elemento) */
+.btn-action-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-danger);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-action-delete:hover:not(:disabled) {
+  background-color: light-dark(rgba(153, 27, 27, 0.1), rgba(220, 38, 38, 0.18));
+}
+
+.btn-action-delete:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.btn-action-delete:focus-visible {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 2px;
+}
+
+.btn-action-delete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Realce sutil para CTAs clave (.btn-glow) */
+.btn-glow {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.btn-glow:hover:not(:disabled) {
+  box-shadow: 0 4px 14px light-dark(rgba(82, 155, 218, 0.25), rgba(82, 155, 218, 0.35));
+}
+
+.btn-block,
+.btn-full {
+  width: 100%;
+}
+}

@@ -1,20 +1,35 @@
-@layer components {
+﻿@layer components {
 /* =========================================================
    SECCIONES GENERALES
    ========================================================= */
 
-section {
-  padding-top: var(--space-8);
-  padding-bottom: var(--space-8);
-}
+/* Secciones con anclaje */
 
 section[id] {
   scroll-margin-top: var(--space-8);
 }
 
 .section-header {
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
   margin-bottom: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.section-desc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.4;
 }
 
 .profile-menu {
@@ -33,10 +48,10 @@ section[id] {
   top: calc(100% + 8px);
   right: 0;
   min-width: 200px;
-  background: rgba(31, 41, 55, 0.95);
+  background: var(--bg-surface);
   border: 1px solid var(--border-control);
   border-radius: var(--radius-lg);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 12px 32px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.45)), 0 2px 6px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.2));
   display: none;
   flex-direction: column;
   padding: 8px;
@@ -66,7 +81,7 @@ section[id] {
 
 .profile-menu-panel a:hover,
 .profile-menu-panel button:hover {
-  background: rgba(82, 155, 218, 0.22);
+  background: light-dark(rgba(82, 155, 218, 0.12), rgba(82, 155, 218, 0.22));
 }
 
 .profile-menu-panel svg {
@@ -128,7 +143,7 @@ section[id] {
         DASHBOARD DONANTE
 ===================================*/
 
-/* Estilos específicos del Dashboard Donante */
+/* Estilos especÃ­ficos del Dashboard Donante */
 .dashboard-header { 
   margin-top: var(--space-5); 
   margin-bottom: var(--space-4); 
@@ -144,7 +159,7 @@ section[id] {
   color: var(--text-secondary); 
 }
 
-/* Variante: título + descripción a la izquierda, acción a la derecha (reutilizable en cualquier dashboard) */
+/* Variante: tÃ­tulo + descripciÃ³n a la izquierda, acciÃ³n a la derecha (reutilizable en cualquier dashboard) */
 .dashboard-header--row {
   display: flex;
   flex-direction: column;
@@ -192,77 +207,51 @@ section[id] {
 }
 
 .filter-select { 
-  background: var(--bg-elevated); 
+  background-color: var(--bg-surface); 
   color: var(--text-primary); 
   border: 1px solid var(--border-control); 
-  padding: 0 var(--space-3); 
-  min-height: 48px; 
+  padding: 0 2.25rem 0 12px; 
+  height: 40px;
+  min-height: 40px; 
   border-radius: var(--radius-md); 
   font-family: inherit; 
-  font-size: 0.9rem; 
+  font-size: 0.875rem; 
+  font-weight: 500;
+  line-height: normal;
+  cursor: pointer;
+  color-scheme: inherit;
   appearance: none; 
-  outline: none; 
+  -webkit-appearance: none; 
+  -moz-appearance: none; 
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat; 
+  background-position: right 0.75rem center; 
+  background-size: 14px 14px; 
   width: 100%;
+  transition: border-color 0.2s ease;
 }
 
-.filter-select:focus { 
-  border-color: var(--brand-blue); 
+.filter-select:hover:not(:disabled) {
+  border-color: var(--brand-blue);
 }
 
-/* Tabla de Donaciones - Responsive (Scroll horizontal en mobile) */
-.table-container { 
-  overflow-x: auto; 
-  padding: var(--space-4); 
-  margin-bottom: var(--space-4); 
-  -webkit-overflow-scrolling: touch;
+.filter-select:focus,
+.filter-select:focus-visible { 
+  border-color: var(--color-primary); 
+  outline: var(--focus-outline-width, 3px) solid var(--focus-outline-color, var(--brand-blue));
+  outline-offset: var(--focus-outline-offset, 2px);
 }
 
-.data-table { 
-  width: 100%; 
-  border-collapse: collapse; 
-  text-align: left; 
-  min-width: 800px; /* Fuerza el scroll si la pantalla es menor a 800px */
+.filter-select option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 8px 12px;
 }
 
-.data-table th { 
-  font-size: 0.75rem; 
-  font-weight: 700; 
-  color: var(--text-secondary); 
-  text-transform: uppercase; 
-  letter-spacing: 0.05em; 
-  padding: var(--space-3) var(--space-2); 
-  border-bottom: 1px solid var(--bg-elevated); 
-}
-
-.data-table td { 
-  padding: var(--space-3) var(--space-2); 
-  border-bottom: 1px solid var(--bg-elevated); 
-  vertical-align: middle; 
-  font-size: 0.9rem; 
-}
-
-.data-table tr:last-child td { 
-  border-bottom: none; 
-}
-
-.data-table tr:hover td { 
-  background-color: rgba(255,255,255,0.02); 
-}
-
-
-
-/* Badges adicionales para estados específicos de esta vista */
-.badge-warning { 
-  border: 1px solid var(--color-warning); 
-  color: var(--color-warning); 
-  background: rgba(248, 181, 37, 0.1); 
-}
-
-.badge-danger { 
-  border: 1px solid var(--color-danger); 
-  color: var(--color-danger); 
-  background: rgba(255, 44, 106, 0.1); 
-}
+/* Nota: .table-container y .data-table se encuentran en css/components/tables.css */
+/* Badges en css/components/badges-medals.css */
 
 
 
@@ -272,30 +261,49 @@ section[id] {
   border: none; 
   color: var(--text-secondary); 
   cursor: pointer; 
-  display: flex; 
+  display: inline-flex; 
   align-items: center; 
   justify-content: center; 
+  min-width: 36px;
+  min-height: 36px;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .icon-btn:hover { 
   color: var(--text-primary); 
+  background-color: var(--bg-elevated);
+}
+
+.icon-btn:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
 }
 
 .notification-dot { 
   position: absolute; 
-  top: -2px; 
-  right: -2px; 
-  background: var(--color-danger); 
+  top: 4px; 
+  right: 4px; 
+  background-color: var(--color-danger, #ef4444); 
   color: white; 
   font-size: 0.6rem; 
   font-weight: bold; 
-  width: 16px; 
-  height: 16px; 
-  border-radius: 50%; 
+  width: 10px; 
+  height: 10px; 
+  min-width: 10px; 
+  border-radius: var(--radius-full, 50%); 
   display: flex; 
   align-items: center; 
   justify-content: center; 
   border: 2px solid var(--bg-base); 
+  padding: 0;
+}
+
+.notification-dot[hidden] {
+  display: none !important;
 }
 
 .notification-panel-header {
@@ -334,7 +342,7 @@ section[id] {
 
 
 
-/* Navegación de subsecciones accesible (WAI-ARIA Tablist) */
+/* Navegación de pestañas */
 .tab-nav {
   display: flex;
   flex-wrap: nowrap;
@@ -421,3 +429,4 @@ section[id] {
   clip: rect(0 0 0 0);
 }
 }
+

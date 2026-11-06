@@ -45,6 +45,23 @@ input, button, textarea, select {
   color: inherit;
   border: none;
   background: transparent;
+  color-scheme: inherit;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+select option,
+select optgroup {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 8px 12px;
 }
 
 ul, ol {
@@ -59,6 +76,7 @@ a {
 dialog {
   border: 0;
   padding: 0;
+  margin: auto;
   background: transparent;
   color: inherit;
 }

@@ -34,7 +34,7 @@ function initNavigation() {
     });
   });
 
-  // 2. Menús móviles accesibles (público y dashboards)
+  // 2. Menús móviles
   const menuButtons = document.querySelectorAll('.menu-toggle[aria-controls]');
   menuButtons.forEach((menuBtn) => {
     if (menuBtn.dataset.menuInitialized === 'true') return;
