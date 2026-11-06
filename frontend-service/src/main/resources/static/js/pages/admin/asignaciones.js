@@ -7,7 +7,7 @@ import { UICore } from '../../core/ui-core.js';
  *  2. Renderizado dinámico de tarjetas de recomendación del algoritmo (#1 Principal, Alternativas).
  *  3. Consulta a la API para búsqueda y selección de entidades compatibles manuales.
  *  4. Flujo de confirmación de asignación con integración a window.UICore y llamada al BFF.
- *  5. Paginación, filtrado y priorización accesible (WCAG 2.1 AA) de la tabla de donaciones en depósito.
+ *  5. Paginación y filtrado de la tabla de donaciones en depósito.
  */
 
 (function () {
@@ -112,8 +112,8 @@ import { UICore } from '../../core/ui-core.js';
         if (avisoSinCorrida) avisoSinCorrida.style.display = 'flex';
         if (tagAlgoritmoEstado) tagAlgoritmoEstado.textContent = 'Sin coincidencias';
         if (heroBadgeCorrida) {
-          heroBadgeCorrida.className = 'badge badge-warning';
-          heroBadgeCorrida.textContent = 'Sin recomendaciones automáticas';
+          heroBadgeCorrida.className = 'badge badge-info';
+          heroBadgeCorrida.textContent = 'Asignación manual';
         }
         return;
       }
@@ -147,8 +147,8 @@ import { UICore } from '../../core/ui-core.js';
         if (avisoSinCorrida) avisoSinCorrida.style.display = 'flex';
         if (tagAlgoritmoEstado) tagAlgoritmoEstado.textContent = 'Sin coincidencias';
         if (heroBadgeCorrida) {
-          heroBadgeCorrida.className = 'badge badge-warning';
-          heroBadgeCorrida.textContent = 'Sin recomendaciones automáticas';
+          heroBadgeCorrida.className = 'badge badge-info';
+          heroBadgeCorrida.textContent = 'Asignación manual';
         }
         return;
       }
@@ -601,16 +601,20 @@ import { UICore } from '../../core/ui-core.js';
 
       if (contadorDonacionesTabla) {
         if (totalElementos === 0) {
-          contadorDonacionesTabla.textContent = '0 donaciones encontradas';
+          contadorDonacionesTabla.textContent = 'Página 1 de 1 (0 donaciones)';
         } else {
-          const desde = inicioIndex + 1;
-          const hasta = Math.min(finIndex, totalElementos);
-          contadorDonacionesTabla.textContent = `Mostrando ${desde}-${hasta} de ${totalElementos} donación(es)`;
+          contadorDonacionesTabla.textContent = `Página ${paginaActual} de ${totalPaginas} (${totalElementos} donaciones)`;
         }
       }
 
-      if (btnPagAnterior) btnPagAnterior.disabled = (paginaActual <= 1 || totalElementos === 0);
-      if (btnPagSiguiente) btnPagSiguiente.disabled = (paginaActual >= totalPaginas || totalElementos === 0);
+      if (btnPagAnterior) {
+        btnPagAnterior.disabled = (paginaActual <= 1 || totalElementos === 0);
+        btnPagAnterior.classList.toggle('btn-disabled', btnPagAnterior.disabled);
+      }
+      if (btnPagSiguiente) {
+        btnPagSiguiente.disabled = (paginaActual >= totalPaginas || totalElementos === 0);
+        btnPagSiguiente.classList.toggle('btn-disabled', btnPagSiguiente.disabled);
+      }
 
       if (contenedorPaginas) {
         contenedorPaginas.innerHTML = '';

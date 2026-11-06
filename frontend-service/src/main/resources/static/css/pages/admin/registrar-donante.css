@@ -1,8 +1,4 @@
 @layer pages {
-main {
-  padding-top: var(--space-6);
-  padding-bottom: var(--space-6);
-}
 
 /*==================================
    ADMIN - REGISTRAR DONANTE
@@ -195,116 +191,109 @@ main {
   background: rgba(82, 155, 218, 0.05);
 }
 
-/* =============================================================================
-   MODAL CSV
-   ============================================================================= */
-
-.modal {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
-  z-index: 1000;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-4);
-}
-
-.modal:target {
-  display: flex;
-}
-
-.modal-card {
-  background: var(--bg-elevated);
-  border-radius: var(--radius-lg);
-  padding: var(--space-6);
-  max-width: 540px;
-  width: 100%;
-  position: relative;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
-  border: 1px solid var(--bg-elevated);
-}
-
-.modal-close {
-  position: absolute;
-  top: var(--space-4);
-  right: var(--space-4);
-  color: var(--text-secondary);
-  text-decoration: none;
-  font-size: 1.25rem;
-  line-height: 1;
-}
-
-.modal-close:hover {
-  color: var(--text-primary);
-}
-
-.upload-dropzone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-6);
-  border: 2px dashed rgba(255, 255, 255, 0.2);
-  border-radius: var(--radius-md);
-  background: rgba(0, 0, 0, 0.35);
-  cursor: pointer;
-  text-align: center;
-  gap: var(--space-2);
-  transition: all 0.2s ease;
-}
-
-.upload-dropzone:hover {
-  background: rgba(0, 0, 0, 0.55);
-  border-color: var(--brand-blue);
-}
-
-.upload-dropzone input[type="file"] {
-  display: none;
-}
-
 /* Ilumina la pestaña activa en el menú de navegación */
 .nav-links a[href*="registrar-donante"] {
   color: var(--text-primary);
   border-bottom: 2px solid var(--text-primary);
 }
-/* Modal Historial de Importaciones */
-#modal-importaciones .modal-card,
-.modal-card.modal-card--importaciones {
-  max-width: 760px !important;
-  width: min(760px, calc(100vw - 40px)) !important;
+
+/* =============================================================================
+   MODALES EN REGISTRAR DONANTE
+   ============================================================================= */
+
+/* Modal Importar en Lote (#importar-csv) */
+.btn-submit-icon {
+  margin-right: 0.35rem;
 }
 
-#modal-importaciones .modal-card--importaciones .badge {
+/* Modal Historial de Importaciones (#modal-importaciones) */
+#modal-importaciones .modal-card,
+.modal-card.modal-card--importaciones {
+  max-width: 760px;
+  width: min(760px, calc(100vw - 32px));
+}
+
+.modal-header-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--space-3);
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.modal-header-titles {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.modal-header-actions h2,
+.modal-header-titles h2 {
+  font-size: 1.35rem;
+  margin-bottom: var(--space-1);
+}
+
+.modal-header-actions .modal-subtitle,
+.modal-header-titles .modal-subtitle {
+  margin-bottom: 0;
+}
+
+.modal-header-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+#modal-importaciones .modal-close {
+  position: static;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+}
+
+.btn-refrescar-importaciones {
+  height: 40px;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 0 0.85rem;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#modal-importaciones .badge {
   white-space: nowrap;
   font-size: 0.72rem;
   padding: 3px 9px;
 }
 
 #modal-importaciones .data-table {
-  min-width: 100% !important;
-  width: 100% !important;
+  min-width: 100%;
+  width: 100%;
   table-layout: auto;
+  border-collapse: collapse;
 }
 
 #modal-importaciones .data-table th {
   padding: 0.65rem 0.75rem;
   border-bottom: 1px solid var(--bg-elevated);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--bg-surface);
   color: var(--text-secondary);
 }
 
 #modal-importaciones .data-table td {
   padding: 0.65rem 0.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--bg-elevated);
   vertical-align: middle;
 }
 
 #modal-importaciones .data-table tr:hover td {
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: light-dark(rgba(82, 155, 218, 0.05), rgba(255, 255, 255, 0.04));
 }
 
 .importaciones-scroll-container {
@@ -313,19 +302,48 @@ main {
   overflow-x: auto;
   border: 1px solid var(--bg-elevated);
   border-radius: var(--radius-md);
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--bg-base);
 }
+
+.importaciones-loading {
+  text-align: center;
+  padding: var(--space-5);
+  color: var(--text-muted);
+}
+
+.importaciones-empty {
+  display: none;
+  text-align: center;
+  padding: var(--space-6) var(--space-3);
+  color: var(--text-muted);
+}
+
+.importaciones-empty p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.importaciones-col-id { width: 55px; }
+.importaciones-col-fecha { width: 105px; white-space: nowrap; }
+.importaciones-col-estado { width: 130px; white-space: nowrap; }
+.importaciones-col-num { text-align: right; width: 85px; white-space: nowrap; }
+.importaciones-col-progreso { white-space: nowrap; }
 
 .importaciones-scroll-container::-webkit-scrollbar {
   width: 8px;
 }
 
 .importaciones-scroll-container::-webkit-scrollbar-track {
-  background: var(--bg-surface);
+  background: var(--bg-base);
   border-radius: 4px;
 }
 
 .importaciones-scroll-container::-webkit-scrollbar-thumb {
-  background: var(--brand-blue);
+  background: var(--border-control);
   border-radius: 4px;
+}
+
+.importaciones-scroll-container::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}
 }

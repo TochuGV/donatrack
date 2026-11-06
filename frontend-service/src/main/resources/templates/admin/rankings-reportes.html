@@ -29,7 +29,7 @@
             <select class="control-select" name="anio" id="select-anio" aria-label="Seleccionar año">
               <option th:each="reg : ${registros}"
                       th:value="${reg.anio()}"
-                      th:text="'Año ' + ${reg.anio()}"
+                      th:text="${reg.anio()}"
                       th:selected="${reg.anio() == anioSeleccionado}">
               </option>
             </select>
@@ -51,7 +51,7 @@
         </th:block>
       </header>
 
-      <!-- Fragmento Dinámico: KPIs, Tabla y Paginación (o Mensaje de Estado) -->
+      <!-- KPIs, tabla y paginación -->
       <div id="ranking-content-fragment"
            th:fragment="rankingContentFragment"
            class="col-span-4 md-col-span-8 lg-col-span-12 subgrid"
@@ -124,10 +124,9 @@
                       <div class="avatar-initials" th:unless="${pos.nombre != null and !pos.nombre.isEmpty()}">D</div>
                       <div class="user-info-text">
                         <span class="user-name" th:text="${pos.nombre}">Nombre del Donante</span>
-                        <span class="user-id">
-                          <span th:text="|ID: ${pos.idDonante}|">ID: 0</span>
-                          <span th:if="${pos.categoria != null and !pos.categoria.isEmpty()}" th:text="|  ${pos.categoria}|">  Categoría</span>
-                        </span>
+                        <span class="user-id"
+                              th:if="${pos.categoria != null and !pos.categoria.isEmpty()}"
+                              th:text="${pos.categoria}">Categoría</span>
                       </div>
                     </div>
                   </td>
@@ -151,40 +150,8 @@
             </table>
           </div>
 
-          <!-- Paginación de Servidor -->
-          <nav th:if="${ranking.posiciones != null and ranking.posiciones.totalPages > 1}"
-               aria-label="Paginación de ranking"
-               style="display: flex; justify-content: center; align-items: center; gap: 8px; margin: var(--space-5) 0 var(--space-4) 0;">
-
-            <!-- Botón Anterior -->
-            <a th:if="${!ranking.posiciones.first}"
-               th:href="@{/admin/rankings-reportes(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${ranking.posiciones.number - 1})}"
-               class="btn btn-outline"
-               aria-label="Página anterior">
-              &laquo; Anterior
-            </a>
-
-            <!-- Números de Página -->
-            <div style="display: flex; gap: 4px;">
-              <a th:each="i : ${#numbers.sequence(0, ranking.posiciones.totalPages - 1)}"
-                 th:href="@{/admin/rankings-reportes(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${i})}"
-                 th:text="${i + 1}"
-                 th:classappend="${i == ranking.posiciones.number} ? 'btn-primary' : 'btn-outline'"
-                 class="btn"
-                 style="padding: 0.5rem 0.85rem;"
-                 th:aria-current="${i == ranking.posiciones.number} ? 'page' : null">
-                1
-              </a>
-            </div>
-
-            <!-- Botón Siguiente -->
-            <a th:if="${!ranking.posiciones.last}"
-               th:href="@{/admin/rankings-reportes(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${ranking.posiciones.number + 1})}"
-               class="btn btn-outline"
-               aria-label="Página siguiente">
-              Siguiente &raquo;
-            </a>
-          </nav>
+          <!-- Paginación -->
+          <div th:replace="~{components/pagination :: rankingPagination(${ranking.posiciones}, '/admin/rankings-reportes', ${anioSeleccionado}, ${mesSeleccionado})}"></div>
         </section>
 
       </th:block>
@@ -195,7 +162,7 @@
 
   <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
 
-  <!-- Datos serializados para dinamizar meses según año seleccionado en cliente -->
+  <!-- Datos de meses por año -->
   <script id="registros-data" type="application/json" th:text="${registrosJson}">[]</script>
 
     <script type="module" th:src="@{/js/pages/admin/rankings-reportes.js}"></script>

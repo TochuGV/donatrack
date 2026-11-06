@@ -1,4 +1,5 @@
 @layer pages {
+
 /*==================================
    ADMIN - ASIGNACIONES Y MATCHMAKING
 ===================================*/
@@ -321,7 +322,7 @@
 
 .empty-algorithm-notice {
   background: var(--bg-surface);
-  border: 1px dashed rgba(248, 181, 37, 0.4);
+  border: 1px dashed light-dark(rgba(138, 90, 0, 0.35), rgba(248, 181, 37, 0.4));
   border-radius: var(--radius-lg);
   padding: var(--space-6) var(--space-4);
   text-align: center;
@@ -335,8 +336,8 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(248, 181, 37, 0.12);
-  color: var(--brand-yellow);
+  background: light-dark(rgba(138, 90, 0, 0.1), rgba(248, 181, 37, 0.15));
+  color: var(--color-warning);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -427,8 +428,8 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: rgba(82, 155, 218, 0.15);
-  color: var(--brand-blue);
+  background: light-dark(rgba(21, 92, 160, 0.1), rgba(82, 155, 218, 0.16));
+  color: var(--color-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -447,9 +448,13 @@
   max-width: 440px;
 }
 
+.modal-confirm-desc {
+  margin: var(--space-2) 0 var(--space-4) 0;
+}
+
 .modal-confirm-details {
   background: var(--bg-base);
-  border: 1px solid var(--bg-surface);
+  border: 1px solid var(--bg-elevated);
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
   width: 100%;
@@ -457,15 +462,29 @@
   font-size: 0.88rem;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.modal-confirm-details strong {
+  color: var(--text-secondary);
+}
+
+.modal-conf-entidad-highlight {
+  font-weight: 700;
+  color: var(--color-primary);
 }
 
 .modal-confirm-actions {
   display: flex;
   gap: var(--space-3);
   width: 100%;
-  justify-content: center;
+  justify-content: flex-end;
   margin-top: var(--space-2);
+}
+
+.modal-confirm-actions .btn {
+  min-height: 42px;
 }
 
 .fila-donacion {
@@ -698,15 +717,15 @@
   }
 }
 
-
-
-
-
-
 .filter-tab-badge--success {
   background: light-dark(#DCFCE7, rgba(95, 182, 92, 0.2)) !important;
   color: light-dark(var(--green-800), #86EFAC) !important;
   border: 1px solid light-dark(#86EFAC, rgba(95, 182, 92, 0.4)) !important;
+}
+.filter-tab-badge--info {
+  background: light-dark(#DBEAFE, rgba(82, 155, 218, 0.2)) !important;
+  color: light-dark(var(--blue-700), #93C5FD) !important;
+  border: 1px solid light-dark(#93C5FD, rgba(82, 155, 218, 0.4)) !important;
 }
 .filter-tab-badge--warning {
   background: light-dark(#FEF3C7, rgba(248, 181, 37, 0.2)) !important;

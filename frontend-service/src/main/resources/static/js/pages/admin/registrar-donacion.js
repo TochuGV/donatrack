@@ -172,7 +172,7 @@
       const query = inputBuscar.value.trim();
 
       if (query.length < 3) {
-        // Alerta interactiva accesible: prevención de llamada innecesaria al servidor
+        // Alerta: longitud mínima requerida
         if (inputGroupBuscar) {
           inputGroupBuscar.classList.remove('has-warning');
           void inputGroupBuscar.offsetWidth; // Forzar re-trigger del keyframe shake

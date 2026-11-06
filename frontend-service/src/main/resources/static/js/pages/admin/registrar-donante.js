@@ -316,7 +316,12 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       function checkModalImportacionesActivo() {
-        if (window.location.hash === '#modal-importaciones') {
+        const modalVisible = modalImportaciones && (
+          modalImportaciones.classList.contains('is-active') ||
+          window.location.hash === '#modal-importaciones'
+        ) && !modalImportaciones.classList.contains('is-closed');
+
+        if (modalVisible) {
           iniciarPolling();
         } else {
           detenerPolling();
@@ -326,6 +331,11 @@ document.addEventListener('DOMContentLoaded', function () {
       window.addEventListener('hashchange', checkModalImportacionesActivo);
       checkModalImportacionesActivo();
 
+      if (modalImportaciones) {
+        const observer = new MutationObserver(checkModalImportacionesActivo);
+        observer.observe(modalImportaciones, { attributes: true, attributeFilter: ['class'] });
+      }
+
       if (btnRefrescarImportaciones) {
         btnRefrescarImportaciones.addEventListener('click', function () {
           fetchImportaciones();
@@ -334,7 +344,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       document.querySelectorAll('a[href="#modal-importaciones"]').forEach(btn => {
         btn.addEventListener('click', function () {
-          iniciarPolling();
+          setTimeout(iniciarPolling, 50);
         });
       });
 
@@ -343,5 +353,73 @@ document.addEventListener('DOMContentLoaded', function () {
           detenerPolling();
         });
       });
+
+      // 6. Carga de archivo CSV para Importación en Lote (Drag & Drop + Selección)
+      const csvInput = document.getElementById('csv-file');
+      const dropzone = document.querySelector('label[for="csv-file"]');
+      const dropzoneText = document.getElementById('dropzone-text');
+      const dropzoneHint = document.getElementById('dropzone-hint');
+      const btnSubmitImportar = document.getElementById('btn-submit-importar');
+      const formImportar = document.getElementById('form-importar-csv');
+
+      function actualizarDropzoneConArchivo(file) {
+        if (!file) return;
+        if (dropzoneText) dropzoneText.textContent = file.name;
+        if (dropzoneHint) {
+          const sizeKB = (file.size / 1024).toFixed(1);
+          dropzoneHint.textContent = `Archivo seleccionado (${sizeKB} KB). Listo para importar.`;
+        }
+        if (btnSubmitImportar) btnSubmitImportar.removeAttribute('disabled');
+      }
+
+      function resetearDropzone() {
+        if (dropzoneText) dropzoneText.textContent = 'Arrastre su archivo aquí o haga clic para seleccionarlo';
+        if (dropzoneHint) dropzoneHint.textContent = 'Formato CSV - Máximo 20.000 filas por archivo';
+        if (btnSubmitImportar) btnSubmitImportar.setAttribute('disabled', 'true');
+      }
+
+      if (csvInput && btnSubmitImportar) {
+        csvInput.addEventListener('change', function () {
+          if (this.files && this.files.length > 0) {
+            actualizarDropzoneConArchivo(this.files[0]);
+          } else {
+            resetearDropzone();
+          }
+        });
+
+        if (dropzone) {
+          ['dragenter', 'dragover'].forEach(eventName => {
+            dropzone.addEventListener(eventName, e => {
+              e.preventDefault();
+              e.stopPropagation();
+              dropzone.classList.add('is-dragover');
+            });
+          });
+
+          ['dragleave', 'drop'].forEach(eventName => {
+            dropzone.addEventListener(eventName, e => {
+              e.preventDefault();
+              e.stopPropagation();
+              dropzone.classList.remove('is-dragover');
+            });
+          });
+
+          dropzone.addEventListener('drop', e => {
+            const dt = e.dataTransfer;
+            const files = dt && dt.files;
+            if (files && files.length > 0) {
+              csvInput.files = files;
+              actualizarDropzoneConArchivo(files[0]);
+            }
+          });
+        }
+
+        if (formImportar) {
+          formImportar.addEventListener('submit', function () {
+            btnSubmitImportar.setAttribute('disabled', 'true');
+            btnSubmitImportar.textContent = 'Procesando importación...';
+          });
+        }
+      }
 
     });

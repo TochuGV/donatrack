@@ -123,6 +123,17 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       });
 
+      // 2b. Paginación: cambio en selector de tamaño de página
+      document.addEventListener('change', function (e) {
+        if (e.target && e.target.id === 'tamano-pagina-ranking') {
+          const nuevoTamano = e.target.value;
+          const currentUrl = new URL(window.location.href);
+          currentUrl.searchParams.set('size', nuevoTamano);
+          currentUrl.searchParams.set('page', '0');
+          cargarRankingAjax(currentUrl.toString(), { push: true, scroll: false });
+        }
+      });
+
       // 3. Sincronización del historial del navegador (Atrás / Adelante)
       window.addEventListener('popstate', function () {
         try {

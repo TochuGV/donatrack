@@ -3,11 +3,11 @@
 <head th:replace="~{layout/fragments/head :: head('DonaTrack - Historial Maestro de Donaciones', ~{::link})}">
   <link rel="stylesheet" th:href="@{/css/pages/admin/historial-donaciones.css}">
 </head>
-<body >
+<body>
 
   <header th:replace="~{layout/fragments/header :: navbar('historial-donaciones')}"></header>
 
-  <!-- Toast Container Flotante para Notificaciones Flash (Auto-dismiss accesible) -->
+  <!-- Notificaciones toast -->
   <div class="toast-container" aria-live="polite" aria-atomic="true" th:if="${mensajeExito != null or mensajeError != null or errorCarga != null}">
     <div th:if="${mensajeExito != null}" th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
     <div th:if="${mensajeError != null}" th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error en la Operación')}"></div>
@@ -16,13 +16,13 @@
 
   <main>
     <div class="grid-container">
-      <!-- Encabezado con Live Stat Chips a la derecha -->
+      <!-- Encabezado de página -->
       <div class="col-span-4 md-col-span-8 lg-col-span-12">
-        <header th:replace="~{components/page-header :: pageHeader('Donaciones', 'Consulte el estado de cada donación registrada, con filtros de búsqueda avanzada.', ~{::.header-stat-cluster})}">
+        <header th:replace="~{components/page-header :: pageHeader('Donaciones', 'Consulte el estado de cada donación registrada, con filtros de búsqueda y clasificación.', ~{::.header-stat-cluster})}">
           <div class="header-stat-cluster" aria-label="Estado operativo del depósito">
             <div class="stat-chip stat-chip--deposito" title="Stock actual disponible en depósito">
               <div class="stat-chip-icon">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
               </div>
               <div class="stat-chip-data">
                 <span class="stat-chip-label">En Depósito</span>
@@ -32,10 +32,10 @@
 
             <div class="stat-chip stat-chip--danger" title="Donaciones vencidas que requieren revisión">
               <div class="stat-chip-icon">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
               </div>
               <div class="stat-chip-data">
-                <span class="stat-chip-label" style="color: var(--color-danger);">Vencidas</span>
+                <span class="stat-chip-label">Vencidas</span>
                 <span class="stat-chip-value skeleton-text" id="kpi-vencidas">0</span>
               </div>
             </div>
@@ -43,218 +43,269 @@
         </header>
       </div>
 
-      <!-- Área de Trabajo de Datos (Data Workspace Unificado) -->
+      <!-- Área de datos -->
       <section class="data-workspace col-span-4 md-col-span-8 lg-col-span-12" aria-label="Historial de donaciones registradas">
-        <!-- Nivel 1: Barra de herramientas integrada (Filtros & Búsqueda) -->
+
+        <!-- Filtro de estados -->
+        <div class="status-filter-nav" role="group" aria-label="Filtrar por estado de donación">
+          <button type="button"
+                  class="status-pill"
+                  data-estado=""
+                  th:classappend="${filtros.estado == null or filtros.estado == '' or filtros.estado == 'TODOS'} ? 'is-active' : ''"
+                  th:attr="aria-pressed=${(filtros.estado == null or filtros.estado == '' or filtros.estado == 'TODOS') ? 'true' : 'false'}">
+            <span class="status-pill__label">Todas</span>
+          </button>
+
+          <button type="button"
+                  class="status-pill"
+                  data-estado="EN_DEPOSITO"
+                  th:classappend="${filtros.estado == 'EN_DEPOSITO'} ? 'is-active' : ''"
+                  th:attr="aria-pressed=${filtros.estado == 'EN_DEPOSITO' ? 'true' : 'false'}">
+            <span class="status-pill__dot status-pill__dot--info" aria-hidden="true"></span>
+            <span class="status-pill__label">En Depósito</span>
+          </button>
+
+          <button type="button"
+                  class="status-pill"
+                  data-estado="ASIGNACION_REALIZADA"
+                  th:classappend="${filtros.estado == 'ASIGNACION_REALIZADA'} ? 'is-active' : ''"
+                  th:attr="aria-pressed=${filtros.estado == 'ASIGNACION_REALIZADA' ? 'true' : 'false'}">
+            <span class="status-pill__dot status-pill__dot--info" aria-hidden="true"></span>
+            <span class="status-pill__label">Asignación Realizada</span>
+          </button>
+
+          <button type="button"
+                  class="status-pill"
+                  data-estado="LISTA_PARA_ENTREGAR"
+                  th:classappend="${filtros.estado == 'LISTA_PARA_ENTREGAR'} ? 'is-active' : ''"
+                  th:attr="aria-pressed=${filtros.estado == 'LISTA_PARA_ENTREGAR' ? 'true' : 'false'}">
+            <span class="status-pill__dot status-pill__dot--success" aria-hidden="true"></span>
+            <span class="status-pill__label">Lista p/ Entregar</span>
+          </button>
+
+          <button type="button"
+                  class="status-pill"
+                  data-estado="EN_TRASLADO"
+                  th:classappend="${filtros.estado == 'EN_TRASLADO'} ? 'is-active' : ''"
+                  th:attr="aria-pressed=${filtros.estado == 'EN_TRASLADO' ? 'true' : 'false'}">
+            <span class="status-pill__dot status-pill__dot--warning" aria-hidden="true"></span>
+            <span class="status-pill__label">En Traslado</span>
+          </button>
+
+          <button type="button"
+                  class="status-pill"
+                  data-estado="ENTREGADA"
+                  th:classappend="${filtros.estado == 'ENTREGADA'} ? 'is-active' : ''"
+                  th:attr="aria-pressed=${filtros.estado == 'ENTREGADA' ? 'true' : 'false'}">
+            <span class="status-pill__dot status-pill__dot--success" aria-hidden="true"></span>
+            <span class="status-pill__label">Entregada</span>
+          </button>
+
+          <button type="button"
+                  class="status-pill"
+                  data-estado="ENTREGA_FALLIDA"
+                  th:classappend="${filtros.estado == 'ENTREGA_FALLIDA'} ? 'is-active' : ''"
+                  th:attr="aria-pressed=${filtros.estado == 'ENTREGA_FALLIDA' ? 'true' : 'false'}">
+            <span class="status-pill__dot status-pill__dot--danger" aria-hidden="true"></span>
+            <span class="status-pill__label">Entrega Fallida</span>
+          </button>
+
+          <button type="button"
+                  class="status-pill status-pill--danger"
+                  data-estado="VENCIDA"
+                  th:classappend="${filtros.estado == 'VENCIDA'} ? 'is-active' : ''"
+                  th:attr="aria-pressed=${filtros.estado == 'VENCIDA' ? 'true' : 'false'}">
+            <span class="status-pill__dot status-pill__dot--danger" aria-hidden="true"></span>
+            <span class="status-pill__label">Vencida</span>
+          </button>
+        </div>
+
+        <!-- Selector de estado (Mobile) -->
+        <div class="status-filter-mobile" aria-label="Filtrar por estado en móvil">
+          <label for="select-estado-mobile" class="visually-hidden">Filtrar por estado de donación</label>
+          <div class="input-icon-group--select status-mobile-group">
+            <span class="status-mobile-dot" id="status-mobile-dot" aria-hidden="true"></span>
+            <select id="select-estado-mobile" class="filter-select select-preset">
+              <option value="" th:selected="${filtros.estado == null or filtros.estado == '' or filtros.estado == 'TODOS'}">Estado: Todas las donaciones</option>
+              <option value="EN_DEPOSITO" th:selected="${filtros.estado == 'EN_DEPOSITO'}">Estado: En Depósito</option>
+              <option value="ASIGNACION_REALIZADA" th:selected="${filtros.estado == 'ASIGNACION_REALIZADA'}">Estado: Asignación Realizada</option>
+              <option value="LISTA_PARA_ENTREGAR" th:selected="${filtros.estado == 'LISTA_PARA_ENTREGAR'}">Estado: Lista para Entregar</option>
+              <option value="EN_TRASLADO" th:selected="${filtros.estado == 'EN_TRASLADO'}">Estado: En Traslado</option>
+              <option value="ENTREGADA" th:selected="${filtros.estado == 'ENTREGADA'}">Estado: Entregada</option>
+              <option value="ENTREGA_FALLIDA" th:selected="${filtros.estado == 'ENTREGA_FALLIDA'}">Estado: Entrega Fallida</option>
+              <option value="VENCIDA" th:selected="${filtros.estado == 'VENCIDA'}">Estado: Vencida</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Barra de herramientas -->
         <form th:action="@{/admin/historial-donaciones}" method="get" class="table-toolbar" id="form-filtros-donaciones">
-          <!-- Fila 1: Buscador Principal Destacado (Ancho completo) -->
-          <div class="toolbar-search-row">
+          <input type="hidden" id="filter-estado" name="estado" th:value="${filtros.estado}">
+
+          <!-- Buscador y filtros de fecha -->
+          <div class="toolbar-primary-row">
+            <!-- Buscador -->
             <div class="input-icon-group input-icon-group--search">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              <input type="search" id="buscar-donacion" name="q" th:value="${filtros.q}" placeholder="Buscar por descripción, donante o código..." autocomplete="off" aria-label="Buscar donaciones">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" id="buscar-donacion" name="q" th:value="${filtros.q}" placeholder="Buscar por descripción, donante o código (#DS-...)..." autocomplete="off" aria-label="Buscar donaciones">
+              <button type="button" id="btn-limpiar-busqueda" class="btn-clear-search" th:classappend="${filtros.q == null or filtros.q.isEmpty()} ? 'is-hidden' : ''" aria-label="Limpiar texto de búsqueda">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+
+            <!-- Selector de período de fecha -->
+            <div class="date-preset-control">
+              <label for="select-preset-fechas" class="visually-hidden">Período de fechas</label>
+              <div class="input-icon-group input-icon-group--select">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <select id="select-preset-fechas" name="preset" class="filter-select select-preset">
+                  <option value="30d" th:selected="${filtros.preset() == '30d'}">Últimos 30 días</option>
+                  <option value="hoy" th:selected="${filtros.preset() == 'hoy'}">Hoy</option>
+                  <option value="7d" th:selected="${filtros.preset() == '7d'}">Últimos 7 días</option>
+                  <option value="mes" th:selected="${filtros.preset() == 'mes'}">Este mes</option>
+                  <option value="custom" th:selected="${filtros.esPeriodoPersonalizado()}">Personalizado...</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Botón de categorías -->
+            <button type="button"
+                    class="btn btn-outline btn-filter-drawer"
+                    id="btn-toggle-drawer-cat"
+                    aria-expanded="false"
+                    aria-controls="drawer-filtros-categorias"
+                    title="Desplegar filtros de categoría y subcategoría">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+              <span>Categorías</span>
+              <span class="badge-filter-count" id="badge-count-filtros"
+                    th:text="${(filtros.idCategoria != null ? 1 : 0) + (filtros.idSubcategoria != null ? 1 : 0)}"
+                    th:classappend="${filtros.idCategoria == null and filtros.idSubcategoria == null} ? 'is-hidden' : ''">0</span>
+            </button>
+          </div>
+
+          <!-- Desplegable de categorías y subcategorías -->
+          <div id="drawer-filtros-categorias"
+               class="toolbar-inline-drawer is-hidden"
+               role="region"
+               aria-label="Filtro de categorías y subcategorías">
+            <div class="drawer-inputs-group">
+              <div class="filter-group">
+                <label for="filter-categoria">Categoría</label>
+                <select id="filter-categoria" name="idCategoria" class="filter-select">
+                  <option value="" th:selected="${filtros.idCategoria == null}">Todas las categorías</option>
+                  <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nombre}" th:selected="${filtros.idCategoria == cat.id}"></option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label for="filter-subcategoria">Subcategoría</label>
+                <select id="filter-subcategoria" name="idSubcategoria" class="filter-select" th:disabled="${filtros.idCategoria == null}">
+                  <option value="" th:text="${filtros.idCategoria == null ? 'Elija categoría' : 'Todas las subcategorías'}">Todas</option>
+                  <option th:each="sub : ${subcategorias}"
+                          th:value="${sub.id}"
+                          th:text="${sub.nombre}"
+                          th:data-categoria-id="${sub.categoria != null ? sub.categoria.id : ''}"
+                          th:selected="${filtros.idSubcategoria == sub.id}"
+                          th:hidden="${filtros.idCategoria != null and sub.categoria != null and sub.categoria.id != filtros.idCategoria}"></option>
+                </select>
+              </div>
+            </div>
+
+            <div class="drawer-actions-group">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-limpiar-drawer-cat">Limpiar</button>
+              <button type="submit" class="btn btn-primary btn-sm" id="btn-aplicar-drawer-cat">Aplicar</button>
             </div>
           </div>
 
-          <!-- Fila 2: Filtros Específicos y Acciones -->
-          <div class="toolbar-filters-row">
+          <!-- Rango de fechas personalizadas -->
+          <div class="toolbar-custom-dates" id="container-fechas-personalizadas" th:classappend="${!filtros.esPeriodoPersonalizado()} ? 'is-hidden' : ''">
             <div class="filter-group filter-group--date">
-              <label for="filter-fecha-desde">Desde</label>
-              <input type="date" id="filter-fecha-desde" name="desde" th:value="${filtros.desde}" class="filter-select">
+              <label for="filter-fecha-desde">Fecha Desde</label>
+              <input type="date" id="filter-fecha-desde" name="desde" th:value="${filtros.desde()}" class="filter-select">
             </div>
-
             <div class="filter-group filter-group--date">
-              <label for="filter-fecha-hasta">Hasta</label>
-              <input type="date" id="filter-fecha-hasta" name="hasta" th:value="${filtros.hasta}" class="filter-select">
+              <label for="filter-fecha-hasta">Fecha Hasta</label>
+              <input type="date" id="filter-fecha-hasta" name="hasta" th:value="${filtros.hasta()}" class="filter-select">
             </div>
+            <button type="submit" class="btn btn-primary btn-sm" id="btn-aplicar-fechas">Aplicar Fechas</button>
+          </div>
 
-            <div class="filter-group filter-group--select">
-              <label for="filter-estado">Estado</label>
-              <select id="filter-estado" name="estado" class="filter-select">
-                <option value="" th:selected="${filtros.estado == null or filtros.estado == '' or filtros.estado == 'TODOS'}">Todos</option>
-                <option th:each="est : ${estadosDonacion}" th:value="${est.valor}" th:text="${est.label}" th:selected="${filtros.estado == est.valor}"></option>
-              </select>
-            </div>
-
-            <div class="filter-group filter-group--select">
-              <label for="filter-categoria">Categoría</label>
-              <select id="filter-categoria" name="idCategoria" class="filter-select">
-                <option value="" th:selected="${filtros.idCategoria == null}">Todas</option>
-                <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nombre}" th:selected="${filtros.idCategoria == cat.id}"></option>
-              </select>
-            </div>
-
-            <div class="filter-group filter-group--select filter-group--subcategoria">
-              <label for="filter-subcategoria">Subcategoría</label>
-              <select id="filter-subcategoria" name="idSubcategoria" class="filter-select" th:disabled="${filtros.idCategoria == null}" title="Seleccione una subcategoría">
-                <option value="" th:text="${filtros.idCategoria == null ? 'Elija categoría' : 'Todas'}">Todas</option>
-                <option th:each="sub : ${subcategorias}" 
-                        th:value="${sub.id}" 
-                        th:text="${sub.nombre}" 
-                        th:data-categoria-id="${sub.categoria != null ? sub.categoria.id : ''}"
-                        th:selected="${filtros.idSubcategoria == sub.id}" 
-                        th:hidden="${filtros.idCategoria != null and sub.categoria != null and sub.categoria.id != filtros.idCategoria}"></option>
-              </select>
-            </div>
-
-            <div class="filter-actions">
-              <button type="submit" class="btn btn-primary btn-glow">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
-                Filtrar
-              </button>
-              <a th:href="@{/admin/historial-donaciones}" class="btn btn-outline" id="btn-limpiar-filtros" aria-label="Limpiar filtros" title="Limpiar filtros">Limpiar</a>
-            </div>
+          <!-- Filtros activos -->
+          <div class="active-filters-bar" id="active-filters-bar" aria-label="Filtros aplicados" aria-live="polite">
           </div>
         </form>
 
-        <!-- Resumen Métricas del Período -->
-        <div class="data-workspace-header">
-          <div class="summary-metric-group">
-            <svg class="summary-metric-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-            <span id="periodo-label" class="summary-periodo-label" th:text="${(filtros != null and filtros.esPeriodoPersonalizado()) ? 'Total del Período:' : 'Total (Últimos 30 días):'}">Total (Últimos 30 días):</span>
-            <span class="summary-counter-wrapper">
-              <strong id="kpi-total" class="skeleton-text">0</strong>
-              <span class="summary-counter-unit">donaciones</span>
-            </span>
-          </div>
-
-          <div class="summary-metric-badge">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            <span><span id="kpi-entregadas" class="skeleton-text">0</span> Entregadas</span>
-            <span class="summary-badge-pct">(<span id="kpi-porcentaje" class="skeleton-text">0%</span>)</span>
-          </div>
-        </div>
-
-        <!-- Fragmento de Tabla y Paginación -->
+        <!-- Tabla de donaciones -->
         <div id="workspace-table-container" th:fragment="workspaceTableFragment">
           <div th:replace="~{components/tables :: tableContainer('Historial de donaciones registradas', ~{::#tabla-historial-donaciones})}">
-          <table id="tabla-historial-donaciones" class="data-table">
-            <thead>
-              <tr>
-                <th>Descripción</th>
-                <th>Categoría</th>
-                <th>Subcategoría</th>
-                <th>Cantidad</th>
-                <th>Donante</th>
-                <th>Estado</th>
-                <th>Fecha</th>
-                <th class="table-actions-cell">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr th:each="d : ${donaciones}">
-                <td>
-                  <div class="donacion-desc-title" th:text="${d.descripcion}">Descripción</div>
-                  <div class="donacion-desc-sub" th:text="${d.codigo}">#DS-0000</div>
-                </td>
-                <td th:text="${d.categoria}">Categoría</td>
-                <td th:text="${d.subcategoria}">Subcategoría</td>
-                <td>
-                  <span class="cantidad-valor" th:text="${d.cantidad}">0</span>
-                  <span class="cantidad-unidad" th:text="${d.unidadMedida}">Unidades</span>
-                </td>
-                <td th:text="${d.donante}">Donante</td>
-                <td>
-                  <span th:class="'badge ' + ${d.estadoBadgeClass}" th:text="${d.estadoLabel}">Estado</span>
-                </td>
-                <td th:text="${d.fechaRegistro}">01/01/2026</td>
-                <td class="table-actions-cell">
-                  <div class="table-actions">
-                    <button th:if="${d.puedeEditar}"
-                            type="button" 
-                            class="icon-btn btn-abrir-editar" 
-                            data-action="editar-estado"
-                            th:data-id="${d.id}"
-                            th:data-codigo="${d.codigo}"
-                            th:data-descripcion="${d.descripcion}"
-                            th:data-estado="${d.estadoRaw}"
-                            th:aria-label="${'Editar donación ' + d.codigo}"
-                            title="Cambiar estado de donación">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"></path></svg>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              <tr th:if="${#lists.isEmpty(donaciones)}">
-                <td colspan="8" class="text-center" style="padding: var(--space-4);">
-                  <div th:replace="~{components/tables :: emptyState('No se encontraron donaciones', 'No hay registros que coincidan con los filtros aplicados.', 'inbox', null)}"></div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+            <table id="tabla-historial-donaciones" class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Donación</th>
+                  <th scope="col">Categoría y Clasificación</th>
+                  <th scope="col">Cantidad / Peso</th>
+                  <th scope="col">Donante</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col" class="table-actions-cell">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="d : ${donaciones}">
+                  <td>
+                    <div class="donacion-desc-title" th:text="${d.descripcion}">Descripción</div>
+                    <div class="donacion-desc-sub" th:text="${d.codigo}">#DS-0000</div>
+                  </td>
+                  <td>
+                    <div class="donacion-cat-title" th:text="${d.categoria}">Categoría</div>
+                    <div class="donacion-cat-sub" th:text="|› ${d.subcategoria}|">› Subcategoría</div>
+                  </td>
+                  <td>
+                    <div class="cantidad-cell">
+                      <span class="cantidad-valor" th:text="${d.cantidad != null ? (d.cantidad == 1 ? '1 unidad' : d.cantidad + ' unidades') : '0 unidades'}">0 unidades</span>
+                      <span class="cantidad-sub" th:if="${d.pesoConUnidad != null and !d.pesoConUnidad.isBlank()}" th:text="|(${d.pesoConUnidad})|">(0 kg)</span>
+                    </div>
+                  </td>
+                  <td class="donacion-donante-cell" th:text="${d.donante}">Donante</td>
+                  <td>
+                    <span th:class="'badge ' + ${d.estadoBadgeClass}" th:text="${d.estadoLabel}">Estado</span>
+                  </td>
+                  <td th:text="${d.fechaRegistro}">01/01/2026</td>
+                  <td class="table-actions-cell">
+                    <div class="table-actions">
+                      <button th:if="${d.puedeEditar}"
+                              type="button"
+                              class="icon-btn btn-abrir-editar"
+                              data-action="editar-estado"
+                              th:data-id="${d.id}"
+                              th:data-codigo="${d.codigo}"
+                              th:data-descripcion="${d.descripcion}"
+                              th:data-estado="${d.estadoRaw}"
+                              th:aria-label="${'Editar donación ' + d.codigo}"
+                              title="Cambiar estado de donación">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"></path></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(donaciones)}">
+                  <td colspan="7" class="text-center" style="padding: var(--space-4);">
+                    <div th:replace="~{components/tables :: emptyState('No se encontraron donaciones', 'No hay registros que coincidan con los filtros aplicados.', 'inbox', null)}"></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Paginación -->
+          <div th:replace="~{components/pagination :: historialPagination(${paginaActual}, ${totalPaginas}, ${tamanoPagina}, ${totalElementos}, ${filtros})}"></div>
         </div>
 
-        <!-- Barra de Paginación -->
-        <nav th:if="${totalPaginas != null and totalPaginas > 0}"
-             class="pagination"
-             aria-label="Paginación de donaciones">
-          <div class="pagination-info-group">
-            <label for="tamano-pagina" class="pagination-size-label">Filas:</label>
-            <select id="tamano-pagina" class="pagination-size-select" aria-label="Cantidad de filas por página">
-              <option value="5" th:selected="${tamanoPagina == 5}">5</option>
-              <option value="10" th:selected="${tamanoPagina == 10}">10</option>
-              <option value="25" th:selected="${tamanoPagina == 25}">25</option>
-              <option value="50" th:selected="${tamanoPagina == 50}">50</option>
-            </select>
-            <span class="pagination-counter" aria-live="polite"
-                  th:text="|Página ${paginaActual} de ${totalPaginas} (${totalElementos} donaciones)|">
-              Página 1 de 1 (0 donaciones)
-            </span>
-          </div>
-
-          <div class="pagination-controls" th:if="${totalPaginas > 1}">
-            <!-- Botón Anterior -->
-            <a th:if="${paginaActual > 1}"
-               th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${paginaActual - 2}, size=${tamanoPagina})}"
-               class="btn btn-outline btn-pag-nav"
-               aria-label="Página anterior">‹ Anterior</a>
-            <span th:unless="${paginaActual > 1}"
-                  class="btn btn-outline btn-pag-nav btn-disabled"
-                  aria-disabled="true">‹ Anterior</span>
-
-            <!-- Lista de Páginas con ventana deslizante -->
-            <div class="pagination-pages-list">
-              <!-- Primera página si está fuera de la ventana -->
-              <a th:if="${inicioPagina > 1}"
-                 th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=0, size=${tamanoPagina})}"
-                 class="pagination-page-btn"
-                 aria-label="Página 1">1</a>
-              <span th:if="${inicioPagina > 2}" class="pagination-ellipsis" aria-hidden="true">…</span>
-
-              <!-- Secuencia de la ventana -->
-              <a th:each="p : ${#numbers.sequence(inicioPagina, finPagina)}"
-                 th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${p - 1}, size=${tamanoPagina})}"
-                 class="pagination-page-btn"
-                 th:classappend="${p == paginaActual} ? 'is-active' : ''"
-                 th:attr="aria-current=${p == paginaActual ? 'page' : null}"
-                 th:aria-label="|Página ${p}|"
-                 th:text="${p}">1</a>
-
-              <!-- Última página si está fuera de la ventana -->
-              <span th:if="${finPagina < totalPaginas - 1}" class="pagination-ellipsis" aria-hidden="true">…</span>
-              <a th:if="${finPagina < totalPaginas}"
-                 th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${totalPaginas - 1}, size=${tamanoPagina})}"
-                 class="pagination-page-btn"
-                 th:aria-label="|Página ${totalPaginas}|"
-                 th:text="${totalPaginas}">10</a>
-            </div>
-
-            <!-- Botón Siguiente -->
-            <a th:if="${paginaActual < totalPaginas}"
-               th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${paginaActual}, size=${tamanoPagina})}"
-               class="btn btn-outline btn-pag-nav"
-               aria-label="Página siguiente">Siguiente ›</a>
-            <span th:unless="${paginaActual < totalPaginas}"
-                  class="btn btn-outline btn-pag-nav btn-disabled"
-                  aria-disabled="true">Siguiente ›</span>
-          </div>
-        </nav>
-      </div>
-    </section>
-
+      </section>
     </div>
   </main>
 
-  <!-- Modal nativo para Cambio de Estado -->
+  <!-- Modal de cambio de estado -->
   <dialog th:replace="~{components/modals :: dialog('modal-editar-donacion', 'Editar Donación', '', ~{::#modal-body-donacion}, null)}">
     <div id="modal-body-donacion">
       <div class="modal-detail-card" style="margin-bottom: var(--space-4);">
@@ -286,6 +337,6 @@
 
   <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
 
-    <script type="module" th:src="@{/js/pages/admin/historial-donaciones.js}"></script>
+  <script type="module" th:src="@{/js/pages/admin/historial-donaciones.js}"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 @layer pages {
+
 /* Checkbox de selección de filas (solicitudes de generación de rutas) */
 .table-select-checkbox {
   width: 18px;
@@ -28,43 +29,17 @@
 /* =========================================================
    MODAL: REGISTRAR NUEVO CAMIÓN (#nuevo-camion)
    ========================================================= */
-#nuevo-camion .modal-card {
-  width: min(460px, calc(100vw - 32px));
-  max-height: min(92vh, 620px);
-  overflow-x: hidden;
-  overflow-y: auto;
+#nuevo-camion .modal-card,
+dialog#nuevo-camion.app-dialog {
+  max-width: min(520px, calc(100vw - 32px));
 }
 
-#nuevo-camion .modal-close {
-  width: 40px;
-  height: 40px;
-  top: var(--space-3);
-  right: var(--space-3);
-}
-
-#nuevo-camion .modal-body {
-  padding: 1.25rem 1.5rem;
-  gap: 0;
-}
-
-#nuevo-camion .modal-icon-box {
-  width: 44px;
-  height: 44px;
-  margin: 0 auto 0.5rem;
-}
-
-#nuevo-camion .modal-icon-box svg {
-  width: 22px;
-  height: 22px;
-}
-
-#nuevo-camion .modal-title-center {
-  font-size: 1.25rem;
-  margin-bottom: 0.25rem;
+#nuevo-camion .app-dialog__body {
+  padding-top: var(--space-1);
 }
 
 #nuevo-camion .modal-subtitle {
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   margin-bottom: 1rem;
 }
 
@@ -73,11 +48,14 @@
 }
 
 #nuevo-camion .form-group label {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   margin-bottom: 0.3rem;
+  font-weight: 600;
+  display: block;
 }
 
 #nuevo-camion .form-row {
+  display: flex;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
 }
@@ -101,7 +79,8 @@
 
 #nuevo-camion button[type="submit"] {
   min-height: 44px;
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
+  width: 100%;
 }
 
 /* Accesibilidad y foco visible para elementos interactivos */

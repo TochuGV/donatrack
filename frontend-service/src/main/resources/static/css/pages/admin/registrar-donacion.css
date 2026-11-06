@@ -1,8 +1,4 @@
-@layer pages {
-main {
-  padding-top: var(--space-6);
-  padding-bottom: var(--space-6);
-}
+﻿@layer pages {
 
 /*==================================
    ADMIN - REGISTRAR DONACIÓN
@@ -147,7 +143,7 @@ main {
   display: none;
 }
 
-/* Botón de limpieza accesible y táctil (WCAG 2.5.5 touch target con dead zone de seguridad) */
+/* Botón de limpieza */
 .search-clear-btn {
   display: inline-flex;
   align-items: center;
@@ -209,8 +205,8 @@ main {
 .search-trigger-spinner {
   width: 14px;
   height: 14px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: #fff;
+  border: 2px solid light-dark(rgba(255, 255, 255, 0.3), rgba(2, 6, 23, 0.3));
+  border-top-color: currentColor;
   border-radius: 50%;
   animation: spinDonante 0.8s linear infinite;
   display: none;
@@ -576,59 +572,7 @@ main {
   margin-top: var(--space-4);
 }
 
-.form-workspace .form-group label.upload-dropzone--compact,
-.form-workspace label.upload-dropzone--compact,
-.form-group label.upload-dropzone--compact,
-.upload-dropzone--compact {
-  padding: var(--space-3) var(--space-4);
-  background: rgba(82, 155, 218, 0.04);
-  border: 1.5px dashed var(--bg-elevated);
-  border-radius: var(--radius-md);
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-3);
-  text-align: left;
-  text-transform: none;
-  letter-spacing: normal;
-  margin-bottom: 0;
-  cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.form-workspace .form-group label.upload-dropzone--compact:hover,
-.upload-dropzone--compact:hover {
-  border-color: var(--brand-blue);
-  background: rgba(82, 155, 218, 0.08);
-}
-
-.upload-dropzone--compact .upload-icon {
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
-  border-radius: 50%;
-  background: rgba(82, 155, 218, 0.12);
-  color: var(--brand-blue);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.upload-dropzone--compact .upload-dropzone-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.upload-dropzone--compact .upload-dropzone-text strong {
-  font-size: 0.88rem;
-  color: var(--text-primary);
-}
-
-.upload-dropzone--compact .upload-dropzone-text span {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-}
+/* .upload-dropzone--compact en components/forms.css */
 
 /* Tarjeta de previsualización interactiva */
 .foto-preview-card {
@@ -834,6 +778,19 @@ main {
   flex-shrink: 0;
 }
 
+.btn-search-trigger .search-trigger-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.btn-search-trigger .search-trigger-icon svg,
+.btn-search-trigger svg {
+  color: inherit !important;
+  stroke: currentColor;
+}
+
 .btn-search-trigger .search-trigger-text {
   color: inherit;
 }
@@ -842,3 +799,4 @@ main {
   color: var(--color-danger) !important;
 }
 }
+
