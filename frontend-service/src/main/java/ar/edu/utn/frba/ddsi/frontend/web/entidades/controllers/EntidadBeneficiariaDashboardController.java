@@ -162,11 +162,13 @@ public class EntidadBeneficiariaDashboardController {
       model.addAttribute("currentDonacionesPage", page);
       model.addAttribute("totalDonacionesPages", donacionesPage.totalPages());
       model.addAttribute("donacionesSize", size);
+      model.addAttribute("totalDonacionesElements", donacionesPage.totalElements());
     } catch (Exception ex) {
       model.addAttribute("donaciones", List.of());
       model.addAttribute("currentDonacionesPage", page);
       model.addAttribute("totalDonacionesPages", 1);
       model.addAttribute("donacionesSize", size);
+      model.addAttribute("totalDonacionesElements", 0L);
       model.addAttribute("errorDonaciones", "No se pudieron cargar las donaciones.");
     }
   }
@@ -180,11 +182,13 @@ public class EntidadBeneficiariaDashboardController {
       model.addAttribute("currentEntregasPage", page);
       model.addAttribute("totalEntregasPages", entregasPage.totalPages());
       model.addAttribute("entregasSize", size);
+      model.addAttribute("totalEntregasElements", entregasPage.totalElements());
     } catch (WebClientResponseException | WebClientRequestException ex) {
       model.addAttribute("entregas", List.of());
       model.addAttribute("currentEntregasPage", page);
       model.addAttribute("totalEntregasPages", 1);
       model.addAttribute("entregasSize", size);
+      model.addAttribute("totalEntregasElements", 0L);
       model.addAttribute("errorEntregas", "No se pudieron cargar las entregas. Intente nuevamente más tarde.");
     }
   }

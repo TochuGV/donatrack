@@ -52,7 +52,7 @@ public class HomeController {
   @ResponseStatus(HttpStatus.UNAUTHORIZED)
   public String unauthorized(Model model) {
     model.addAttribute("titulo", "No autorizado!");
-    return "401";
+    return "error/401";
   }
 
   @GetMapping("/403")
@@ -60,13 +60,13 @@ public class HomeController {
   public String accessDenied(Model model) {
     model.addAttribute("titulo", "Acceso denegado!");
     model.addAttribute("mensaje", "No tiene permiso para acceder a este recurso.");
-    return "403";
+    return "error/403";
   }
 
   @GetMapping("/404")
   @ResponseStatus(HttpStatus.NOT_FOUND)
   public String notFound(Model model) {
     model.addAttribute("titulo", "No encontrado!");
-    return "404";
+    return "error/404";
   }
 }
