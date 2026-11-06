@@ -1,18 +1,15 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.importador;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
-@NoArgsConstructor(access  = AccessLevel.PUBLIC)
+@NoArgsConstructor(access = AccessLevel.PUBLIC)
 @Getter
+@Setter
 @Entity
 @Table(name = "Importacion")
 public class Importacion {
@@ -21,7 +18,7 @@ public class Importacion {
   private Long id;
 
   @Column(name = "fecha", columnDefinition = "DATE", nullable = false)
-  private final LocalDate fecha = LocalDate.now();
+  private LocalDate fecha = LocalDate.now();
 
   @Column(name = "exitos", columnDefinition = "INTEGER", nullable = false)
   private Integer exitos = 0;
@@ -29,30 +26,56 @@ public class Importacion {
   @Column(name = "fallos", columnDefinition = "INTEGER", nullable = false)
   private Integer fallos = 0;
 
-  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-  @JoinColumn(name="importacionId")
-  private List<PersonaHumana> personasHumanas = new ArrayList<>();
+  @Column(name = "total_registros")
+  private Integer totalRegistros = 0;
 
-  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-  @JoinColumn(name="importacionId")
-  private List<PersonaJuridica> personasJuridicas = new ArrayList<>();
+  @Column(name = "porcentaje")
+  private Integer porcentaje = 0;
 
-  public void registrarExito() { this.exitos++; }
-  public void registrarFallo() { this.fallos++; }
+  @Enumerated(EnumType.STRING)
+  @Column(name = "estado", length = 20)
+  private EstadoImportacion estado = EstadoImportacion.EN_PROCESO;
 
-  public void agregarHumana(PersonaHumana humana) {
-    this.personasHumanas.add(humana);
+  public void incrementarExitos(int cantidad) {
+    this.exitos = (this.exitos != null ? this.exitos : 0) + cantidad;
   }
 
-  public void agregarJuridica(PersonaJuridica juridica) {
-    this.personasJuridicas.add(juridica);
+  public void incrementarFallos(int cantidad) {
+    this.fallos = (this.fallos != null ? this.fallos : 0) + cantidad;
   }
 
-  public List<PersonaHumana> obtenerHumanos() {
-    return Collections.unmodifiableList(this.personasHumanas);
+  public void calcularPorcentaje() {
+    if (this.estado == EstadoImportacion.FINALIZADA) {
+      this.porcentaje = 100;
+      return;
+    }
+    if (this.totalRegistros != null && this.totalRegistros > 0) {
+      int procesados = (this.exitos != null ? this.exitos : 0) + (this.fallos != null ? this.fallos : 0);
+      int calc = (int) Math.round(((double) procesados / this.totalRegistros) * 100);
+      this.porcentaje = Math.min(99, Math.max(0, calc));
+    }
   }
 
-  public List<PersonaJuridica> obtenerJuridicas() {
-    return Collections.unmodifiableList(this.personasJuridicas);
+  public Integer getPorcentaje() {
+    if (this.estado == EstadoImportacion.FINALIZADA) {
+      return 100;
+    }
+    if (this.porcentaje != null && this.porcentaje > 0) {
+      return this.porcentaje;
+    }
+    if (this.totalRegistros != null && this.totalRegistros > 0) {
+      int procesados = (this.exitos != null ? this.exitos : 0) + (this.fallos != null ? this.fallos : 0);
+      return Math.min(99, (int) Math.round(((double) procesados / this.totalRegistros) * 100));
+    }
+    return this.porcentaje != null ? this.porcentaje : 0;
+  }
+
+  public void finalizar() {
+    this.estado = EstadoImportacion.FINALIZADA;
+    this.porcentaje = 100;
+  }
+
+  public void marcarError() {
+    this.estado = EstadoImportacion.ERROR;
   }
 }

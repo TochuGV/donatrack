@@ -16,6 +16,7 @@ import java.util.List;
 @AllArgsConstructor
 public class DonanteRegistroForm {
 
+  private Long donanteId;
   private String tipoDonante = "HUMANA"; // "HUMANA" o "JURIDICA"
 
   // Persona Humana

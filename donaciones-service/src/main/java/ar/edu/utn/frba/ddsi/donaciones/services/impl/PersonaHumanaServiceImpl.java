@@ -5,9 +5,11 @@ import ar.edu.utn.frba.ddsi.common.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.DonanteActivacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.MedioContactoHumanoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaImportadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
@@ -18,6 +20,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHuma
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,12 +29,29 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   private final PersonaHumanaRepository repository;
   private final PersonaHumanaMapper mapper;
   private final IncentivosRestClient client;
   private final GeoCodingClient clienteUbicacion;
   private final DonacionesEventPublisher eventPublisher;
+
+  @Override
+  @Transactional(readOnly = true)
+  public DonanteActivacionResponse buscarParaActivacion(String contacto) {
+    if (contacto == null || contacto.isBlank()) {
+      return this.mapper.toActivacionResponse(null);
+    }
+
+    String contactoLimpio = contacto.trim();
+    PersonaHumana persona = this.buscarPorContacto(contactoLimpio).orElse(null);
+    if (persona == null) {
+      log.info("No se encontró donante humano para el contacto: {}", contactoLimpio);
+    }
+
+    return this.mapper.toActivacionResponse(persona);
+  }
 
   @Override
   @Transactional(readOnly = true)
@@ -72,9 +92,12 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   @Override
   @Transactional //implica escritura e integracion con servicio externo
   public PersonaHumanaResponse create(PersonaHumanaCreateRequest request) {
-    UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
-    if (ubicacionDTO == null) {
-      throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+    UbicacionDTO ubicacionDTO = null;
+    if (request.direccion() != null && request.direccion().calle() != null && !request.direccion().calle().isBlank()) {
+      ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
+      if (ubicacionDTO == null) {
+        throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+      }
     }
     PersonaHumana persona = this.mapper.toEntity(request, ubicacionDTO);
     this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
@@ -87,18 +110,28 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   @Transactional
   public PersonaHumanaResponse update(Long id, PersonaHumanaUpdateRequest request) {
     PersonaHumana persona = this.buscarPorId(id);
-    UbicacionDTO ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
-    if (ubicacionDTO == null) {
-      throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+    UbicacionDTO ubicacionDTO = null;
+    if (request.direccion() != null && request.direccion().calle() != null && !request.direccion().calle().isBlank()) {
+      ubicacionDTO = clienteUbicacion.obtenerCoordenadas(request.direccion());
+      if (ubicacionDTO == null) {
+        throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
+      }
     }
     persona.setDireccion(this.mapper.toEntity(request.direccion(), ubicacionDTO));
+    if (request.genero() != null && !request.genero().isBlank()) {
+      persona.setGenero(ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.Genero.valueOf(request.genero().trim().toUpperCase()));
+    }
+    if (request.fechaNacimiento() != null) {
+      persona.setFechaNacimiento(request.fechaNacimiento());
+    }
     this.actualizarContactos(persona, request.contactos(), id);
     this.repository.save(persona);
     return this.mapper.toResponse(persona);
   }
 
   @Override
-  public PersonaHumanaResponse procesarDonanteImportado(PersonaHumanaCreateRequest request) { // FIXME: Revisar si es mejor crear un DTO separado o utilizar el de creación.
+  @Transactional
+  public PersonaHumanaResponse procesarDonanteImportado(PersonaHumanaImportadaRequest request, Long importacionId) {
     String email = request.contactos().stream()
             .filter(c -> c.tipo().equalsIgnoreCase("CORREO"))
             .map(MedioContactoHumanoDTO::valor)
@@ -114,11 +147,21 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
 
       if (request.nombre() != null) persona.setNombre(request.nombre());
       if (request.apellido() != null) persona.setApellido(request.apellido());
+      if (importacionId != null) persona.setImportacionId(importacionId);
 
       this.actualizarContactos(persona, request.contactos(), persona.getId());
       return this.mapper.toResponse(this.repository.save(persona));
     } else {
-      return this.create(request);
+      PersonaHumana nuevaPersona = this.mapper.toEntity(request);
+      if (importacionId != null) nuevaPersona.setImportacionId(importacionId);
+      this.validarContactosUnicos(nuevaPersona.obtenerMediosContacto(), null);
+      PersonaHumanaResponse response = this.mapper.toResponse(this.repository.save(nuevaPersona));
+      try {
+        client.enviarDonante(this.mapper.toDTO(nuevaPersona));
+      } catch (Exception e) {
+        log.warn("No se pudo notificar al servicio de incentivos para el nuevo donante ID {}: {}", nuevaPersona.getId(), e.getMessage());
+      }
+      return response;
     }
   }
 
@@ -136,6 +179,25 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   public void delete(Long id){
     PersonaHumana persona = this.buscarPorId(id);
     this.repository.delete(persona);
+  }
+
+  private Optional<PersonaHumana> buscarPorContacto(String contacto) {
+    Optional<PersonaHumana> encontrado = this.repository.findByMedioContacto(contacto);
+    if (encontrado.isPresent()) {
+      return encontrado;
+    }
+    String digitos = contacto.replaceAll("[^0-9]", "");
+    return this.repository.findAll().stream()
+        .filter(ph -> ph.obtenerMediosContacto().stream().anyMatch(m ->
+            (m.getValor() != null && m.getValor().trim().equalsIgnoreCase(contacto))
+            || (digitos.length() >= 6 && coincideTelefono(m, digitos))
+        ))
+        .findFirst();
+  }
+
+  private boolean coincideTelefono(MedioContacto medio, String digitosBuscados) {
+    String mDigitos = medio.getValor() != null ? medio.getValor().replaceAll("[^0-9]", "") : "";
+    return !mDigitos.isBlank() && (mDigitos.endsWith(digitosBuscados) || digitosBuscados.endsWith(mDigitos));
   }
 
   private PersonaHumana buscarPorId(Long id) {

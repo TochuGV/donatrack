@@ -213,7 +213,7 @@
       <!-- Badge Out-Of-Band para actualizar la campana del Navbar instantáneamente -->
       <span id="notification-badge"
             th:fragment="notification-badge"
-            hx-swap-oob="true"
+            data-hx-swap-oob="true"
             class="notification-dot"
             th:style="${(tieneNotificacionesNoLeidas != null && tieneNotificacionesNoLeidas == true) || (session != null && session.tieneNotificacionesNoLeidas == true) ? 'width: 10px; height: 10px; min-width: 10px; padding: 0;' : 'display: none;'}"></span>
 
@@ -299,6 +299,6 @@
   </div>
 </main>
 
-<div th:replace="~{layout/fragments/footer :: footer}"></div>
+<div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
 </body>
 </html>

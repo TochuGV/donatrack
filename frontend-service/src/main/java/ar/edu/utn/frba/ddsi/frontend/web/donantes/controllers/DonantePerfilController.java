@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.web.donantes.controllers;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.usuario.UsuarioContraseniaUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.usuario.UsuarioNombreUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.services.UsuarioService;
@@ -19,17 +20,17 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -50,47 +51,10 @@ public class DonantePerfilController {
 
   @GetMapping({"/donantes/perfil", "/views/donante/perfil.html"})
   public String mostrarPerfil(
-      @SessionAttribute("userId") Long userId,
+      @SessionAttribute("donanteId") Long donanteId,
+      @SessionAttribute("tipoDonante") String tipoDonante,
       Model model) {
-
-    try {
-      Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
-      Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
-      Long donanteId = entry.getKey();
-      TipoDonante tipoDonante = TipoDonante.valueOf(entry.getValue());
-
-      model.addAttribute("tipoDonante", tipoDonante.name());
-
-      if (tipoDonante == TipoDonante.HUMANA) {
-        PersonaHumanaResponse persona = personaHumanaService.findById(donanteId);
-        model.addAttribute("personaHumana", persona);
-        List<MedioContactoHumanoDTO> contactos = persona.contactos() == null
-            ? List.of()
-            : persona.contactos();
-        model.addAttribute("contactosPerfil", contactos);
-        model.addAttribute("contactoPrincipal", contactos.stream()
-            .filter(MedioContactoHumanoDTO::esPreferido)
-            .findFirst().orElse(contactos.isEmpty() ? null : contactos.getFirst()));
-      } else {
-        PersonaJuridicaResponse persona = personaJuridicaService.findById(donanteId);
-        model.addAttribute("personaJuridica", persona);
-        List<MedioContactoDTO> contactos = persona.contactos() == null
-            ? List.of()
-            : persona.contactos();
-        model.addAttribute("contactosPerfil", contactos);
-        model.addAttribute("contactoPrincipal", contactos.isEmpty() ? null : contactos.getFirst());
-      }
-
-      cargarMetricas(donanteId, tipoDonante, model);
-
-    } catch (WebClientResponseException | WebClientRequestException ex) {
-      log.error("Error al obtener datos del perfil para el usuario {}: {}", userId, ex.getMessage());
-      model.addAttribute("errorPerfil", "No se pudo cargar el perfil. Intente nuevamente más tarde.");
-    } catch (Exception ex) {
-      log.error("Error inesperado en perfil para usuario {}: {}", userId, ex.getMessage());
-      model.addAttribute("errorPerfil", "No se encontró un perfil asociado a su usuario.");
-    }
-
+    cargarModeloCompleto(donanteId, tipoDonante, model);
     return "donantes/perfil";
   }
 
@@ -120,83 +84,116 @@ public class DonantePerfilController {
     model.addAttribute("errorMetricas", errorMetricas);
   }
 
-  //@PreAuthorize("hasRole('DONANTE') and hasAnyAuthority('VER_DONACION')")
-  @PutMapping("/donantes/perfil/humana")
-  @ResponseBody
-  public ResponseEntity<Map<String, String>> actualizarPerfilHumano(
-      @SessionAttribute("userId") Long userId,
-      @Valid @RequestBody PersonaHumanaUpdateRequest request) {
+  @PostMapping("/donantes/perfil/humana")
+  public String actualizarPerfilHumano(
+      @SessionAttribute("donanteId") Long donanteId,
+      @SessionAttribute("tipoDonante") String tipoDonante,
+      @Valid @ModelAttribute PersonaHumanaUpdateRequest request,
+      BindingResult bindingResult,
+      Model model,
+      RedirectAttributes redirectAttributes) {
 
     try {
-      Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
-      Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
-      Long donanteId = entry.getKey();
-      TipoDonante tipoDonante = TipoDonante.valueOf(entry.getValue());
+      TipoDonante tipo = TipoDonante.valueOf(tipoDonante);
+      if (tipo != TipoDonante.HUMANA) {
+        throw new IllegalArgumentException("El perfil no corresponde a una persona humana.");
+      }
 
-      if (tipoDonante != TipoDonante.HUMANA) {
-        return ResponseEntity.badRequest().body(Map.of("mensaje", "El perfil no corresponde a una persona humana."));
+      if (bindingResult.hasErrors()) {
+        cargarModeloCompleto(donanteId, tipoDonante, model);
+        List<String> errores = bindingResult.getAllErrors().stream()
+            .map(org.springframework.context.support.DefaultMessageSourceResolvable::getDefaultMessage)
+            .toList();
+        model.addAttribute("erroresValidacion", errores);
+        return "donantes/perfil";
       }
 
       personaHumanaService.update(donanteId, request);
-      return ResponseEntity.ok(Map.of("mensaje", "El perfil se actualizó correctamente."));
-    } catch (WebClientResponseException ex) {
-      return ResponseEntity.status(ex.getStatusCode()).body(Map.of(
-          "mensaje", "No se pudo actualizar el perfil. Revise los datos ingresados."));
-    } catch (WebClientRequestException ex) {
-      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
-          "mensaje", "No se pudo conectar con el servicio de donaciones."));
+      redirectAttributes.addFlashAttribute("mensajeExito", "El perfil se actualizó correctamente.");
+      return "redirect:/donantes/perfil";
+
     } catch (Exception ex) {
-      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
-          "mensaje", "Error interno al procesar la solicitud de actualización."));
+      cargarModeloCompleto(donanteId, tipoDonante, model);
+      model.addAttribute("mensajeError", extraerMensajeError(ex));
+      return "donantes/perfil";
     }
   }
 
-  @PutMapping("/donantes/perfil/juridica")
-  @ResponseBody
-  public ResponseEntity<Map<String, String>> actualizarPerfilJuridico(
-      @SessionAttribute("userId") Long userId,
-      @Valid @RequestBody PersonaJuridicaUpdateRequest request) {
+  @PostMapping("/donantes/perfil/juridica")
+  public String actualizarPerfilJuridico(
+      @SessionAttribute("donanteId") Long donanteId,
+      @SessionAttribute("tipoDonante") String tipoDonante,
+      @Valid @ModelAttribute PersonaJuridicaUpdateRequest request,
+      BindingResult bindingResult,
+      Model model,
+      RedirectAttributes redirectAttributes) {
 
     try {
-      Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
-      Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
-      Long donanteId = entry.getKey();
-      TipoDonante tipoDonante = TipoDonante.valueOf(entry.getValue());
-
-      if (tipoDonante != TipoDonante.JURIDICA) {
-        return ResponseEntity.badRequest().body(Map.of("mensaje", "El perfil no corresponde a una persona jurídica."));
+      TipoDonante tipo = TipoDonante.valueOf(tipoDonante);
+      if (tipo != TipoDonante.JURIDICA) {
+        throw new IllegalArgumentException("El perfil no corresponde a una persona jurídica.");
       }
+
+      if (bindingResult.hasErrors()) {
+        cargarModeloCompleto(donanteId, tipoDonante, model);
+        List<String> errores = bindingResult.getAllErrors().stream()
+            .map(org.springframework.context.support.DefaultMessageSourceResolvable::getDefaultMessage)
+            .toList();
+        model.addAttribute("erroresValidacion", errores);
+        return "donantes/perfil";
+      }
+
       personaJuridicaService.update(donanteId, request);
-      return ResponseEntity.ok(Map.of("mensaje", "El perfil se actualizó correctamente."));
+      redirectAttributes.addFlashAttribute("mensajeExito", "El perfil se actualizó correctamente.");
+      return "redirect:/donantes/perfil";
 
-    } catch (WebClientResponseException ex) {
-      return ResponseEntity.status(ex.getStatusCode()).body(Map.of(
-          "mensaje", "No se pudo actualizar el perfil. Revise los datos ingresados."));
-    } catch (WebClientRequestException ex) {
-      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
-          "mensaje", "No se pudo conectar con el servicio de donaciones."));
     } catch (Exception ex) {
-      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
-          "mensaje", "Error interno al procesar la solicitud de actualización."));
+      cargarModeloCompleto(donanteId, tipoDonante, model);
+      model.addAttribute("mensajeError", extraerMensajeError(ex));
+      return "donantes/perfil";
     }
   }
 
-  private Map<Long, String> obtenerIdDonante(Long userId) {
+  private void cargarModeloCompleto(Long donanteId, String tipoDonanteStr, Model model) {
     try {
-      PersonaHumanaResponse personaHumana = this.personaHumanaService.findByUserId(userId);
-      if (personaHumana != null) {
-        return Map.of(personaHumana.id(), "HUMANA");
-      }
-    } catch (Exception ignored) {}
+      TipoDonante tipoDonante = TipoDonante.valueOf(tipoDonanteStr);
+      model.addAttribute("tipoDonante", tipoDonante.name());
 
-    try {
-      PersonaJuridicaResponse personaJuridica = this.personaJuridicaService.findByUserId(userId);
-      if (personaJuridica != null) {
-        return Map.of(personaJuridica.id(), "JURIDICA");
+      if (tipoDonante == TipoDonante.HUMANA) {
+        PersonaHumanaResponse persona = personaHumanaService.findById(donanteId);
+        model.addAttribute("personaHumana", persona);
+        List<MedioContactoHumanoDTO> contactos = persona.contactos() == null ? List.of() : persona.contactos();
+        model.addAttribute("contactosPerfil", contactos);
+        model.addAttribute("contactoPrincipal", contactos.stream().filter(MedioContactoHumanoDTO::esPreferido).findFirst().orElse(contactos.isEmpty() ? null : contactos.getFirst()));
+      } else {
+        PersonaJuridicaResponse persona = personaJuridicaService.findById(donanteId);
+        model.addAttribute("personaJuridica", persona);
+        List<MedioContactoDTO> contactos = persona.contactos() == null ? List.of() : persona.contactos();
+        model.addAttribute("contactosPerfil", contactos);
+        model.addAttribute("contactoPrincipal", contactos.isEmpty() ? null : contactos.getFirst());
       }
-    } catch (Exception ignored) {}
+      cargarMetricas(donanteId, tipoDonante, model);
 
-    throw new IllegalStateException("El usuario " + userId + " no tiene un perfil de donante asociado.");
+    } catch (WebClientResponseException | WebClientRequestException ex) {
+      model.addAttribute("errorPerfil", "No se pudo cargar el perfil. Intente nuevamente más tarde.");
+    } catch (Exception ex) {
+      model.addAttribute("errorPerfil", "No se encontró un perfil asociado a su usuario.");
+    }
+  }
+
+  private String extraerMensajeError(Exception e) {
+    if (e instanceof WebClientResponseException wcre) {
+      try {
+        ErrorResponse err = wcre.getResponseBodyAs(ErrorResponse.class);
+        if (err != null && err.message() != null && !err.message().isBlank()) {
+          return err.message();
+        }
+      } catch (Exception ex) {
+        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ex.getMessage());
+      }
+      return "Error de comunicación con el servicio de donaciones (" + wcre.getStatusCode().value() + ").";
+    }
+    return e.getMessage() != null ? e.getMessage() : "Ocurrió un error inesperado al procesar la solicitud.";
   }
 
   @PostMapping("/donantes/perfil/usuario/nombre")

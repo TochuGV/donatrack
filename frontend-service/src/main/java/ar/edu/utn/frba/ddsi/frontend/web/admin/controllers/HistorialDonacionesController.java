@@ -133,8 +133,10 @@ public class HistorialDonacionesController {
     // Verificar notificaciones pendientes para mostrar el indicador en navbar
     try {
       Long adminId = userId != null ? userId : 2L;
-      List<NotificacionResponse> notifs = notificacionService.findAllByDestinatario("ADMINISTRADOR", adminId);
-      boolean tieneNoLeidas = notifs != null && notifs.stream().anyMatch(NotificacionResponse::isEnviada);
+
+      PageResponse<NotificacionResponse> notifs = notificacionService.findAllByDestinatario("ADMINISTRADOR", adminId, "ENVIADA", 0, 1);
+      boolean tieneNoLeidas = notifs.totalElements() >= 1;
+
       if (session != null) {
         session.setAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
       }

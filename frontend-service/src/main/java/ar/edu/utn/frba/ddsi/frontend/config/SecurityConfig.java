@@ -27,7 +27,7 @@ public class SecurityConfig {
   public SecurityFilterChain securityFilterChain(HttpSecurity http) {
     http
       .authorizeHttpRequests(auth -> auth
-        .requestMatchers("/", "/login", "/registrarse/**", "/registro-entidad/**", "/mapa-entidades", "/mapa-entregas", "/landing", "/legales", "/privacidad", "/terminos", "/401", "/403", "/404", "/mantenimiento", "/css/**", "/js/**", "/images/**", "/fonts/**", "/uploads/**").permitAll()
+        .requestMatchers("/", "/login", "/activar-cuenta", "/activar-cuenta/**", "/registrarse/**", "/registro-entidad/**", "/mapa-entidades", "/mapa-entidades/**", "/mapa-entregas", "/landing", "/legales", "/privacidad", "/terminos", "/401", "/403", "/404", "/mantenimiento", "/css/**", "/js/**", "/vendor/**", "/images/**", "/fonts/**", "/uploads/**").permitAll()
         .anyRequest().authenticated()
       )
       .formLogin(form -> form

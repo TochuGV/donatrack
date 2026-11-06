@@ -54,6 +54,17 @@ public class EntidadBeneficiariaMapper {
     );
   }
 
+  public EntidadBeneficiariaResumenResponse toResumenResponse(EntidadBeneficiaria entidad) {
+    Direccion dir = entidad.getDireccion();
+    Ubicacion ubi = dir != null ? dir.getUbicacion() : null;
+    return new EntidadBeneficiariaResumenResponse(
+        entidad.getId(),
+        entidad.getRazonSocial(),
+        dir != null ? this.toResponse(dir) : null,
+        ubi != null ? this.toResponse(ubi) : null
+    );
+  }
+
   public Representante toEntity(RepresentanteDTO request) {
     MedioContacto medioContacto = this.toEntity(request.medioDeContacto());
     return new Representante(
@@ -67,27 +78,19 @@ public class EntidadBeneficiariaMapper {
     return new Direccion(new Ubicacion(ubicacionDTO.latitud(), ubicacionDTO.longitud()), direccionDTO.calle(),  direccionDTO.altura(),  direccionDTO.ciudad(),  direccionDTO.provincia(),  direccionDTO.pais());
   }
 
-/*  public NecesidadEntidadResponse toResponse(Necesidad necesidad) {
+  public NecesidadResponse toResponse(Necesidad necesidad) {
     String periodo = necesidad.getPeriodo() != null ? necesidad.getPeriodo().toString() :  null;
-    return new NecesidadEntidadResponse(
+    return new NecesidadResponse(
+        necesidad.getId(),
         necesidad.getCantidadObjetivo(),
+        necesidad.getProgresoObjetivo(),
         toResponse(necesidad.getSubcategoria()),
         necesidad.getDescripcion(),
-        periodo
+        periodo,
+        null
     );
-  }*/
-public NecesidadResponse toResponse(Necesidad necesidad) {
-  String periodo = necesidad.getPeriodo() != null ? necesidad.getPeriodo().toString() :  null;
-  return new NecesidadResponse(
-      necesidad.getId(),
-      necesidad.getCantidadObjetivo(),
-      necesidad.getProgresoObjetivo(),
-      toResponse(necesidad.getSubcategoria()),
-      necesidad.getDescripcion(),
-      periodo,
-      null
-  );
-}
+  }
+
   public FotoDTO toDTO(Foto foto) { // No se puede renombrar a 'toResponse'.
     return  foto != null ? new FotoDTO(
         foto.getUrlFoto(),
@@ -112,7 +115,6 @@ public NecesidadResponse toResponse(Necesidad necesidad) {
         TipoMedioContacto.valueOf(request.tipo().toUpperCase())
     );
   }
-
 
   private SubcategoriaDTO toResponse(Subcategoria subcategoria) {
     return new SubcategoriaDTO(

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.DonanteActivacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personaHumana.PersonaHumanaUpdateRequest;
@@ -28,6 +29,11 @@ import java.util.List;
 @RequestMapping("/personas-humanas")
 public class PersonaHumanaController {
   private final PersonaHumanaService personaHumanaService;
+
+  @GetMapping("/activacion")
+  public DonanteActivacionResponse buscarParaActivacion(@RequestParam String contacto) {
+    return this.personaHumanaService.buscarParaActivacion(contacto);
+  }
 
   @GetMapping
   @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_DONANTES')")

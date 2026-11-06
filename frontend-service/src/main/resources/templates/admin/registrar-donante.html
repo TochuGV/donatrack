@@ -19,11 +19,16 @@
     <div class="grid-container">
 
       <!-- Notificaciones Toast -->
-      <aside class="toast-container" aria-live="polite" th:if="${mensajeExito != null or mensajeError != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
+      <aside class="toast-container" aria-live="polite" th:if="${mensajeExito != null or mensajeError != null or mensajeAdvertencia != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
 
         <!-- Notificación de Éxito -->
         <th:block th:if="${mensajeExito != null}">
           <div th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
+        </th:block>
+
+        <!-- Notificación de Advertencia -->
+        <th:block th:if="${mensajeAdvertencia != null}">
+          <div th:replace="~{components/alerts :: alertFeedback('warning', ${mensajeAdvertencia}, 'Resultado de Importación')}"></div>
         </th:block>
 
         <!-- Notificación de Error de Validación -->
@@ -46,10 +51,16 @@
           <h1>Registrar Donante</h1>
           <p>Alta de un donante nuevo para asociarlo a las donaciones que ingresan al sistema.</p>
         </div>
-        <a href="#importar-csv" class="btn btn-outline">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-          Importar en Lote
-        </a>
+        <div style="display: flex; gap: var(--space-3); flex-wrap: wrap;">
+          <a href="#importar-csv" class="btn btn-outline">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            Importar en Lote
+          </a>
+          <a href="#modal-importaciones" id="btn-ver-importaciones-header" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            Ver Importaciones
+          </a>
+        </div>
       </div>
 
       <!-- Formulario de Registro -->
@@ -66,10 +77,10 @@
               <input type="radio" th:field="*{tipoDonante}" value="HUMANA" id="tipo-humana" class="type-selector-input">
               <label for="tipo-humana" class="type-selector-card" tabindex="0">
                 <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"></path></svg>
-                <div>
+                <span class="type-selector-info">
                   <strong>Persona Humana</strong>
                   <span>Donante particular o individual</span>
-                </div>
+                </span>
               </label>
 
               <input type="radio" th:field="*{tipoDonante}" value="JURIDICA" id="tipo-juridica" class="type-selector-input">
@@ -83,10 +94,10 @@
                   <path d="M10 14h4"></path>
                   <path d="M10 18h4"></path>
                 </svg>
-                <div>
+                <span class="type-selector-info">
                   <strong>Organización / Empresa</strong>
                   <span>Empresa, ONG o institución benéfica</span>
-                </div>
+                </span>
               </label>
             </div>
           </fieldset>
@@ -113,7 +124,7 @@
                     <option value="CUIT">CUIL/CUIT</option>
                     <option value="OTRO">Otro</option>
                   </select>
-                  <input type="text" id="humana-num-doc" th:field="*{numeroDocumento}" class="form-input" placeholder="30111222" aria-required="true">
+                  <input type="text" id="humana-num-doc" th:field="*{numeroDocumento}" class="form-input" placeholder="30111222" aria-required="true" aria-label="Número de documento">
                 </div>
               </div>
               <div class="form-group flex-1">
@@ -145,7 +156,7 @@
               <div class="form-group flex-1">
                 <label for="juridica-num-doc">CUIT / Identificación Tributaria <span class="required" aria-hidden="true">*</span></label>
                 <div class="input-composite-group">
-                  <select id="juridica-tipo-doc" th:field="*{tipoDocumentoJuridica}" class="filter-select" aria-required="true">
+                  <select id="juridica-tipo-doc" th:field="*{tipoDocumentoJuridica}" class="filter-select" aria-required="true" aria-label="Tipo de documento tributario">
                     <option value="CUIT">CUIT</option>
                     <option value="OTRO">Otro</option>
                   </select>
@@ -189,23 +200,23 @@
                   <div class="form-row">
                     <div class="form-group flex-1">
                       <label th:for="|rep-nombre-${stat.index}|">Nombre <span class="required" aria-hidden="true">*</span></label>
-                      <input type="text" th:id="|rep-nombre-${stat.index}|" class="form-input rep-nombre" th:name="|representantes[${stat.index}].nombre|" th:value="${rep.nombre}" placeholder="Nombre completo" required aria-required="true">
+                      <input type="text" th:id="|rep-nombre-${stat.index}|" class="form-input rep-nombre" th:name="|representantes[${stat.index}].nombre|" th:value="${rep.nombre}" placeholder="Nombre completo" required aria-required="true" aria-label="Nombre del representante">
                     </div>
                     <div class="form-group flex-1">
                       <label th:for="|rep-apellido-${stat.index}|">Apellido <span class="required" aria-hidden="true">*</span></label>
-                      <input type="text" th:id="|rep-apellido-${stat.index}|" class="form-input rep-apellido" th:name="|representantes[${stat.index}].apellido|" th:value="${rep.apellido}" placeholder="Apellido" required aria-required="true">
+                      <input type="text" th:id="|rep-apellido-${stat.index}|" class="form-input rep-apellido" th:name="|representantes[${stat.index}].apellido|" th:value="${rep.apellido}" placeholder="Apellido" required aria-required="true" aria-label="Apellido del representante">
                     </div>
                   </div>
                   <div class="form-row">
                     <div class="form-group flex-1">
                       <label>Medio de Contacto del Representante <span class="required" aria-hidden="true">*</span></label>
                       <div class="contacto-inline">
-                        <select class="filter-select rep-tipo-contacto" th:name="|representantes[${stat.index}].tipoContacto|">
+                        <select class="filter-select rep-tipo-contacto" th:name="|representantes[${stat.index}].tipoContacto|" aria-label="Tipo de medio de contacto">
                           <option value="CORREO" th:selected="${rep.tipoContacto == 'CORREO'}">Correo</option>
                           <option value="WHATSAPP" th:selected="${rep.tipoContacto == 'WHATSAPP'}">WhatsApp</option>
                           <option value="SMS" th:selected="${rep.tipoContacto == 'SMS'}">Teléfono / SMS</option>
                         </select>
-                        <input type="text" class="form-input rep-valor-contacto" th:name="|representantes[${stat.index}].valorContacto|" th:value="${rep.valorContacto}" placeholder="contacto@empresa.com" required aria-required="true">
+                        <input type="text" class="form-input rep-valor-contacto" th:name="|representantes[${stat.index}].valorContacto|" th:value="${rep.valorContacto}" placeholder="contacto@empresa.com" required aria-required="true" aria-label="Valor del medio de contacto">
                       </div>
                     </div>
                   </div>
@@ -261,7 +272,7 @@
                   <option value="WHATSAPP" th:selected="${contacto.tipo == 'WHATSAPP'}">WhatsApp</option>
                   <option value="SMS" th:selected="${contacto.tipo == 'SMS'}">SMS / Teléfono</option>
                 </select>
-                <input type="text" class="form-input contacto-valor" th:name="|contactos[${stat.index}].valor|" th:value="${contacto.valor}" placeholder="contacto@ejemplo.com o +54 9 11..." required aria-required="true">
+                <input type="text" class="form-input contacto-valor" th:name="|contactos[${stat.index}].valor|" th:value="${contacto.valor}" placeholder="contacto@ejemplo.com o +54 9 11..." required aria-required="true" aria-label="Valor del medio de contacto">
 
                 <label class="contacto-preferido-label" title="Marcar como medio de contacto preferido (único)">
                   <input type="radio" name="contactoPreferidoRadio" class="contacto-preferido-radio" th:checked="${contacto.esPreferido}">
@@ -300,6 +311,8 @@
     </div>
   </main>
 
+  <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
+
   <!-- Importar Donantes en Lote Modal -->
   <div class="modal" id="importar-csv" role="dialog" aria-modal="true" aria-labelledby="modal-importar-titulo">
     <div class="modal-card">
@@ -308,21 +321,77 @@
         <h2 id="modal-importar-titulo">Importar Donantes en Lote</h2>
         <p class="modal-subtitle">Suba un archivo CSV con las columnas requeridas: tipo_persona, nombre, documento, contacto.</p>
 
-        <label class="upload-dropzone upload-dropzone--spaced" for="csv-file">
+        <form id="form-importar-csv" th:action="@{/admin/donantes/importar}" method="post" enctype="multipart/form-data">
+          <label class="upload-dropzone upload-dropzone--spaced" for="csv-file">
           <span class="upload-icon">
             <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
           </span>
-          <strong>Arrastre su archivo aquí o haga clic para seleccionarlo</strong>
-          <span>Formato CSV - Máximo 20.000 filas por archivo</span>
-          <input type="file" id="csv-file" name="csv" accept=".csv">
+            <strong id="dropzone-text">Arrastre su archivo aquí o haga clic para seleccionarlo</strong>
+            <span id="dropzone-hint">Formato CSV - Máximo 20.000 filas por archivo</span>
+            <input type="file" id="csv-file" name="csv" accept=".csv" required>
         </label>
 
         <p class="form-hint modal-hint">
           Para importar, asegúrese de contar con encabezados compatibles con el servicio de donaciones.
         </p>
 
-        <div class="form-card-footer">
-          <a href="#" class="btn btn-outline">Cerrar</a>
+          <div class="form-card-footer" style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+            <a href="#" class="btn btn-outline">Cancelar</a>
+            <button type="submit" id="btn-submit-importar" class="btn btn-primary" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right: 0.35rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              Importar Donantes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Historial de Importaciones -->
+  <div class="modal" id="modal-importaciones" role="dialog" aria-modal="true" aria-labelledby="modal-importaciones-titulo">
+    <div class="modal-card modal-card--importaciones" style="width: min(760px, calc(100vw - 40px)) !important; max-width: 760px !important;">
+      <a href="#" class="modal-close" id="btn-cerrar-importaciones" aria-label="Cerrar modal de importaciones">&times;</a>
+      <div class="modal-body" style="padding-top: 0.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem; padding-right: 3.5rem;">
+          <div>
+            <h2 id="modal-importaciones-titulo" style="font-size: 1.35rem; margin-bottom: 0.25rem;">Historial de Importaciones</h2>
+            <p class="modal-subtitle" style="margin-bottom: 0;">Supervisión del estado, fallos y avance en tiempo real</p>
+          </div>
+          <button type="button" id="btn-refrescar-importaciones" class="btn btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.85rem;" title="Actualizar ahora">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            Refrescar
+          </button>
+        </div>
+
+        <div class="importaciones-scroll-container">
+          <div id="importaciones-loading" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+            <p>Cargando importaciones...</p>
+          </div>
+
+          <div id="importaciones-empty" style="display: none; text-align: center; padding: 3.5rem 1rem; color: var(--text-muted);">
+            <p style="margin: 0; font-size: 0.95rem;">No se registran importaciones en el sistema.</p>
+          </div>
+
+          <div id="importaciones-table-wrapper" class="table-responsive" style="display: none;">
+            <table class="data-table" style="width: 100%; border-collapse: collapse; min-width: 100% !important;">
+              <thead>
+                <tr>
+                  <th style="width: 55px;">ID</th>
+                  <th style="width: 105px; white-space: nowrap;">Fecha</th>
+                  <th style="width: 130px; white-space: nowrap;">Estado</th>
+                  <th style="text-align: right; width: 85px; white-space: nowrap;">Éxitos</th>
+                  <th style="text-align: right; width: 85px; white-space: nowrap;">Fallos</th>
+                  <th style="white-space: nowrap;">Progreso</th>
+                </tr>
+              </thead>
+              <tbody id="importaciones-tbody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem;">
+          <a href="#" class="btn btn-secondary">Cerrar</a>
         </div>
       </div>
     </div>
@@ -530,11 +599,180 @@
         });
       }
 
-      // 4. Alert Feedback dismiss
+      // 4. Modal Importación CSV - Feedback de archivo seleccionado
+      const csvInput = document.getElementById('csv-file');
+      const dropzoneText = document.getElementById('dropzone-text');
+      const dropzoneHint = document.getElementById('dropzone-hint');
+      const btnSubmitImportar = document.getElementById('btn-submit-importar');
+      const formImportar = document.getElementById('form-importar-csv');
+
+      if (csvInput && btnSubmitImportar) {
+        csvInput.addEventListener('change', function () {
+          if (this.files && this.files.length > 0) {
+            const file = this.files[0];
+            if (dropzoneText) dropzoneText.textContent = file.name;
+            if (dropzoneHint) {
+              const sizeKB = (file.size / 1024).toFixed(1);
+              dropzoneHint.textContent = `Archivo seleccionado (${sizeKB} KB). Listo para importar.`;
+            }
+            btnSubmitImportar.removeAttribute('disabled');
+          } else {
+            if (dropzoneText) dropzoneText.textContent = 'Arrastre su archivo aquí o haga clic para seleccionarlo';
+            if (dropzoneHint) dropzoneHint.textContent = 'Formato CSV - Máximo 20.000 filas por archivo';
+            btnSubmitImportar.setAttribute('disabled', 'true');
+          }
+        });
+
+        if (formImportar) {
+          formImportar.addEventListener('submit', function () {
+            btnSubmitImportar.setAttribute('disabled', 'true');
+            btnSubmitImportar.textContent = 'Procesando importación...';
+          });
+        }
+      }
+
+      // 5. Alert Feedback dismiss
       document.querySelectorAll('.alert-dismiss-btn').forEach(btn => {
         btn.addEventListener('click', function () {
           const alert = this.closest('.alert-feedback');
           if (alert) alert.remove();
+        });
+      });
+
+      // 6. Historial de Importaciones - Polling cada 4 segundos
+      const modalImportaciones = document.getElementById('modal-importaciones');
+      const importacionesTbody = document.getElementById('importaciones-tbody');
+      const importacionesLoading = document.getElementById('importaciones-loading');
+      const importacionesEmpty = document.getElementById('importaciones-empty');
+      const importacionesTableWrapper = document.getElementById('importaciones-table-wrapper');
+      const btnRefrescarImportaciones = document.getElementById('btn-refrescar-importaciones');
+
+      let pollingImportacionesInterval = null;
+
+      async function fetchImportaciones() {
+        try {
+          const response = await fetch('/admin/donantes/importaciones', {
+            headers: { 'Accept': 'application/json' }
+          });
+          if (!response.ok) {
+            console.error('Error al consultar importaciones:', response.status);
+            return;
+          }
+          const importaciones = await response.json();
+          renderImportaciones(importaciones);
+        } catch (err) {
+          console.error('Error de red al consultar importaciones:', err);
+        }
+      }
+
+      function renderImportaciones(lista) {
+        if (!importacionesLoading || !importacionesEmpty || !importacionesTableWrapper || !importacionesTbody) return;
+
+        importacionesLoading.style.display = 'none';
+
+        if (!lista || lista.length === 0) {
+          importacionesEmpty.style.display = 'block';
+          importacionesTableWrapper.style.display = 'none';
+          return;
+        }
+
+        importacionesEmpty.style.display = 'none';
+        importacionesTableWrapper.style.display = 'block';
+
+        let html = '';
+        lista.forEach(imp => {
+          const estado = imp.estado || 'EN_PROCESO';
+          let badgeEstado = '';
+          let progresoHtml = '';
+
+          if (estado === 'FINALIZADA') {
+            badgeEstado = '<span class="badge badge-success">FINALIZADA</span>';
+            progresoHtml = `
+              <div style="width: 100%; min-width: 130px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; margin-bottom: 3px;">
+                  <span style="color: var(--color-success); font-weight: 600;">Completado</span>
+                  <strong style="color: var(--color-success);">100%</strong>
+                </div>
+                <div class="progress-track" style="margin: 0; height: 6px;">
+                  <div class="progress-bar" style="width: 100%; background: var(--color-success);"></div>
+                </div>
+              </div>
+            `;
+          } else if (estado === 'ERROR') {
+            badgeEstado = '<span class="badge badge-danger">ERROR</span>';
+            progresoHtml = '<span style="color: var(--color-danger); font-size: 0.8rem; font-weight: 600; white-space: nowrap;">Interrumpido</span>';
+          } else {
+            // EN_PROCESO
+            const pct = (imp.porcentaje !== null && imp.porcentaje !== undefined) ? imp.porcentaje : 0;
+            badgeEstado = '<span class="badge badge-info">EN PROCESO</span>';
+            progresoHtml = `
+              <div style="width: 100%; min-width: 130px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; margin-bottom: 3px;">
+                  <span style="color: var(--color-info); font-weight: 600;">Procesando...</span>
+                  <strong style="font-size: 0.8rem; color: var(--text-primary);">${pct}%</strong>
+                </div>
+                <div class="progress-track" style="margin: 0; height: 6px;">
+                  <div class="progress-bar" style="width: ${pct}%; background: var(--color-info);"></div>
+                </div>
+              </div>
+            `;
+          }
+
+          html += `
+            <tr>
+              <td style="font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums;">#${imp.id}</td>
+              <td style="color: var(--text-secondary); font-size: 0.85rem; white-space: nowrap;">${imp.fecha || '-'}</td>
+              <td style="white-space: nowrap;">${badgeEstado}</td>
+              <td style="text-align: right; color: ${(imp.exitos > 0) ? 'var(--color-success)' : 'var(--text-muted)'}; font-weight: ${(imp.exitos > 0) ? '600' : 'normal'}; font-variant-numeric: tabular-nums; white-space: nowrap;">${(imp.exitos || 0).toLocaleString()}</td>
+              <td style="text-align: right; color: ${(imp.fallos > 0) ? 'var(--color-danger)' : 'var(--text-muted)'}; font-weight: ${(imp.fallos > 0) ? '600' : 'normal'}; font-variant-numeric: tabular-nums; white-space: nowrap;">${(imp.fallos || 0).toLocaleString()}</td>
+              <td>${progresoHtml}</td>
+            </tr>
+          `;
+        });
+
+        importacionesTbody.innerHTML = html;
+      }
+
+      function iniciarPolling() {
+        if (!pollingImportacionesInterval) {
+          fetchImportaciones();
+          pollingImportacionesInterval = setInterval(fetchImportaciones, 4000);
+        }
+      }
+
+      function detenerPolling() {
+        if (pollingImportacionesInterval) {
+          clearInterval(pollingImportacionesInterval);
+          pollingImportacionesInterval = null;
+        }
+      }
+
+      function checkModalImportacionesActivo() {
+        if (window.location.hash === '#modal-importaciones') {
+          iniciarPolling();
+        } else {
+          detenerPolling();
+        }
+      }
+
+      window.addEventListener('hashchange', checkModalImportacionesActivo);
+      checkModalImportacionesActivo();
+
+      if (btnRefrescarImportaciones) {
+        btnRefrescarImportaciones.addEventListener('click', function () {
+          fetchImportaciones();
+        });
+      }
+
+      document.querySelectorAll('a[href="#modal-importaciones"]').forEach(btn => {
+        btn.addEventListener('click', function () {
+          iniciarPolling();
+        });
+      });
+
+      document.querySelectorAll('#modal-importaciones a[href="#"], #modal-importaciones .modal-close').forEach(btn => {
+        btn.addEventListener('click', function () {
+          detenerPolling();
         });
       });
     });

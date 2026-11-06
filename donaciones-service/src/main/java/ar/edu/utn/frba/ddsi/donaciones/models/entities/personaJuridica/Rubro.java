@@ -12,8 +12,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor //Lo necesito para un metodo en bien para instanciar uno
 public class Rubro {
-  @Column(name="nombreRubro",  columnDefinition = "VARCHAR(50)", nullable = false)
+  @Column(name="nombreRubro", columnDefinition = "VARCHAR(50)")
   private String nombre;
-  @Column(name="descripcionRubro",  columnDefinition = "TEXT", nullable = false)
+  @Column(name="descripcionRubro", columnDefinition = "TEXT")
   private String descripcion;
 }
