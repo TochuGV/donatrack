@@ -31,71 +31,21 @@
       </div>
 
       <!-- Tarjeta de Misión Anterior (Completada) -->
-      <article th:if="${metricas.misionAnterior != null}"
-               class="mission-card completed-mission col-span-4 md-col-span-4 lg-col-span-4">
-        <div class="mission-img" style="background-image: url('https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=600');">
-          <span class="mission-tag reward" style="background: var(--color-success);">✔ Completada</span>
-        </div>
-        <div class="mission-content">
-          <h2 class="mission-title" th:text="${metricas.misionAnterior.tipo}">Misión Anterior</h2>
-          <p class="mission-desc" th:text="${metricas.misionAnterior.descripcion}">Descripción de la misión completada.</p>
-
-          <div class="mission-progress-info" style="margin-top: auto;">
-            <span th:text="|Objetivo: ${metricas.misionAnterior.cantidadObjetivo}|">Objetivo: 0</span>
-            <span class="progress-percent" style="color: var(--color-success);" th:text="${#numbers.formatDecimal(metricas.misionAnterior.progreso, 1, 0)} + '%'">100%</span>
-          </div>
-
-          <div class="progress-track mission-progress-track">
-            <div class="progress-bar mission-progress-fill" style="background-color: var(--color-success);"
-                 th:style="'width: ' + ${metricas.misionAnterior.progreso} + '%; background-color: var(--color-success);'"></div>
-          </div>
-        </div>
-      </article>
+      <div th:if="${metricas.misionAnterior != null}"
+           th:replace="~{components/cards :: cardMision(${metricas.misionAnterior}, 'COMPLETADA')}">
+      </div>
 
       <!-- Tarjeta de Misión Activa -->
-      <article th:if="${metricas.misionActual != null}"
-               class="mission-card active-mission col-span-4 md-col-span-4 lg-col-span-4">
-        <div class="mission-img" style="background-image: url('https://images.unsplash.com/photo-1532629345422-7515f3d16bb0?auto=format&fit=crop&q=80&w=600');">
-          <span class="mission-tag reward">Misión en Progreso</span>
-        </div>
-        <div class="mission-content">
-          <h2 class="mission-title" th:text="${metricas.misionActual.tipo}">Nombre de Misión</h2>
-          <p class="mission-desc" th:text="${metricas.misionActual.descripcion}">Descripción de la misión en curso.</p>
-
-          <div class="mission-progress-info" style="margin-top: auto;">
-            <span th:text="|Objetivo: ${metricas.misionActual.cantidadObjetivo}|">Objetivo: 0</span>
-            <span class="progress-percent" th:text="${#numbers.formatDecimal(metricas.misionActual.progreso, 1, 0)} + '%'">0%</span>
-          </div>
-
-          <div class="progress-track mission-progress-track">
-            <div class="progress-bar mission-progress-fill"
-                 th:style="'width: ' + ${metricas.misionActual.progreso} + '%;'"></div>
-          </div>
-        </div>
-      </article>
+      <div th:if="${metricas.misionActual != null}"
+           th:replace="~{components/cards :: cardMision(${metricas.misionActual}, 'ACTIVA')}">
+      </div>
 
       <!-- Tarjetas de Misiones Siguientes (Iteración) -->
-      <article th:if="${metricas.misionesSiguientes != null and !metricas.misionesSiguientes.isEmpty()}"
-               th:each="misionSig : ${metricas.misionesSiguientes}"
-               class="mission-card upcoming-mission col-span-4 md-col-span-4 lg-col-span-4">
-        <div class="mission-img" style="background-image: url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&q=80&w=600');">
-          <span class="mission-tag" style="background: var(--bg-elevated); color: var(--text-primary);">Próximo Desafío</span>
+      <th:block th:if="${metricas.misionesSiguientes != null and !metricas.misionesSiguientes.isEmpty()}">
+        <div th:each="misionSig : ${metricas.misionesSiguientes}"
+             th:replace="~{components/cards :: cardMision(${misionSig}, 'PROXIMA')}">
         </div>
-        <div class="mission-content">
-          <h2 class="mission-title" th:text="${misionSig.tipo}">Próxima Misión</h2>
-          <p class="mission-desc" th:text="${misionSig.descripcion}">Descripción de la próxima misión a desbloquear.</p>
-
-          <div class="mission-progress-info" style="margin-top: auto;">
-            <span th:text="|Objetivo: ${misionSig.cantidadObjetivo}|">Objetivo: 0</span>
-            <span class="progress-percent">0%</span>
-          </div>
-
-          <div class="progress-track mission-progress-track">
-            <!-- Progreso estático en 0% -->
-            <div class="progress-bar mission-progress-fill" style="width: 0;"></div>
-          </div>
-        </div>
-      </article>
+      </th:block>
 
     </section>
 
@@ -107,25 +57,16 @@
 
     <div th:if="${insignias == null or insignias.isEmpty()}"
          class="col-span-4 md-col-span-8 lg-col-span-12">
-      <p class="empty-state" style="padding: var(--space-4); text-align: center; color: var(--text-secondary);">
-        Aún no has desbloqueado ninguna insignia. ¡Completá tu primera misión para obtenerla!
-      </p>
+      <div th:replace="~{components/tables :: emptyState('Aún no has desbloqueado ninguna insignia.', '¡Completá tu primera misión para obtenerla!', 'award', null)}"></div>
     </div>
 
     <!-- Grilla iterando misiones completadas paginadas -->
     <section th:if="${insignias != null and !insignias.isEmpty()}"
              class="badges-grid subgrid col-span-4 md-col-span-8 lg-col-span-12" style="justify-content: flex-start;">
 
-      <article class="badge-card col-span-2 md-col-span-4 lg-col-span-4"
-               th:each="mision : ${insignias}">
-        <div class="badge-card-image" style="background-image: url('https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=400');"></div>
-        <h3 th:text="${mision.tipo}">Tipo de Misión</h3>
-        <p th:text="|Objetivo cumplido: ${mision.cantidadObjetivo}|">Objetivo cumplido.</p>
-        <span class="badge badge-success"
-              th:text="'Obtenida el ' + ${#temporals.format(mision.fechaCompletada, 'dd/MM/yyyy')}">
-           Obtenida el 00/00/0000
-       </span>
-      </article>
+      <div th:each="mision : ${insignias}"
+           th:replace="~{components/cards :: cardInsignia(${mision})}">
+      </div>
 
       <!-- Fragmento de Paginador -->
       <div class="col-span-4 md-col-span-8 lg-col-span-12" th:replace="~{components/pagination :: serverPagination(${pagInsignias}, '/donantes/misiones', '')}"></div>
@@ -146,11 +87,9 @@
       </p>
     </div>
 
-    <!-- Estado Vacío / Mensaje de Error (Se muestra abajo del título si rankingMes es null) -->
-    <div th:if="${rankingMes == null}" class="col-span-4 md-col-span-8 lg-col-span-12 text-center" style="padding: var(--space-6); background: var(--bg-elevated); border-radius: var(--radius-lg); margin-top: var(--space-4);">
-      <p style="color: var(--text-secondary); margin: 0;" th:text="${error != null ? error : 'No hay registros de ranking disponibles para el período anterior.'}">
-        No hay registros de ranking disponibles.
-      </p>
+    <!-- Estado Vacío / Mensaje de Error -->
+    <div th:if="${rankingMes == null}" class="col-span-4 md-col-span-8 lg-col-span-12">
+      <div th:replace="~{components/tables :: emptyState('No hay registros de ranking disponibles.', ${error != null ? error : 'Resumen de la actividad del mes anterior no disponible.'}, 'inbox', null)}"></div>
     </div>
 
     <!-- Contenedor del Ranking (Solo se muestra si rankingMes NO es null) -->
@@ -176,7 +115,7 @@
              th:unless="${donanteTop.nombre != null and !#strings.isEmpty(donanteTop.nombre)}">D</div>
 
         <h3 class="ranking-name" th:text="${donanteTop.nombre}">TechCorp S.A.</h3>
-        <span class="badge badge-info" style="margin-top: 8px;" th:text="${donanteTop.categoria}">Sostenedor</span>
+        <span style="margin-top: 8px;" th:replace="~{components/badges :: badge('info', ${donanteTop.categoria})}"></span>
         <p class="ranking-score" th:text="|${donanteTop.cantidadMisionesCompletadas} Misiones|">12 Misiones</p>
       </article>
 
@@ -195,7 +134,7 @@
 
         <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
           <h3 class="ranking-name" style="margin: 0;" th:text="|Tú (${rankingMes.posicionPropia.nombre})|">Tú (Juan Pérez)</h3>
-          <span class="badge badge-info" th:text="${rankingMes.posicionPropia.categoria}">Colaborador</span>
+          <span th:replace="~{components/badges :: badge('info', ${rankingMes.posicionPropia.categoria})}"></span>
         </div>
 
         <p class="ranking-score" style="margin: 0; font-size: 1.2rem;" th:text="|${rankingMes.posicionPropia.cantidadMisionesCompletadas} Misiones Completadas|">2 Misiones Completadas</p>

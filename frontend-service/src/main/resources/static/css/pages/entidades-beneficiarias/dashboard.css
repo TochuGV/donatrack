@@ -1,4 +1,4 @@
-@layer pages {
+﻿@layer pages {
 /*==================================
    ENTIDAD BENEFICIARIA - DONACIONES RECIBIDAS
 ===================================*/
@@ -38,26 +38,7 @@
   transform: translateY(-2px);
 }
 
-/* La zona de carga de archivos (.upload-dropzone) es un componente genérico,
-   definido en components.css para ser reutilizado en toda la app. Acá sólo
-   se ajusta el acento de color a verde para el contexto de "confirmar recepción". */
-.upload-dropzone {
-  background: rgba(95, 182, 92, 0.06);
-  display: flex !important;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-.upload-dropzone:hover {
-  border-color: var(--brand-green);
-}
-
-.upload-dropzone .upload-icon {
-  background: rgba(95, 182, 92, 0.15);
-  color: var(--brand-green);
-}
+/* .upload-dropzone--entity en components/forms.css */
 
 /* El banner informativo (.info-banner) es un componente genérico,
    definido en components.css para ser reutilizado en toda la app. */
@@ -71,10 +52,7 @@
 
 
 /* Extraído de <style> inline en entidades-beneficiarias/dashboard.html */
-.upload-dropzone:focus-within {
-  outline: 3px solid #ffbf47;
-  outline-offset: 3px;
-}
+
 
 .btn-confirmando {
   background-color: var(--brand-blue) !important;
@@ -82,3 +60,4 @@
   cursor: progress !important;
 }
 }
+

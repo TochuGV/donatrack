@@ -29,13 +29,13 @@
           <select class="control-select" name="anio" aria-label="Seleccionar año">
             <option th:each="reg : ${registros}"
                     th:value="${reg.anio()}"
-                    th:text="'Año ' + ${reg.anio()}"
+                    th:text="${reg.anio()}"
                     th:selected="${reg.anio() == anioSeleccionado}">
             </option>
           </select>
         </div>
 
-        <!-- Desplegable de Meses Dinámico (Basado en los meses válidos del año seleccionado) -->
+        <!-- Desplegable de meses -->
         <div class="control-group">
           <select class="control-select" name="mes" aria-label="Seleccionar mes">
             <option th:each="m : ${mesesValidos}"
@@ -87,10 +87,10 @@
           </thead>
           <tbody>
 
-          <!-- Iteración de cada posición en el ranking (extraída de .content de PageResponse) -->
+          <!-- Posiciones del ranking -->
           <tr th:each="pos : ${ranking.posiciones.content}">
 
-            <!-- Columna de Posición / Medalla (Uso de Switch) -->
+            <!-- Posición y medalla -->
             <td>
               <div class="rank-position" th:switch="${pos.posicion}">
                 <div th:case="1" class="rank-medal medal-gold" aria-label="Primer puesto">
@@ -109,7 +109,7 @@
             <!-- Columna Info del Usuario -->
             <td>
               <div class="user-info-cell">
-                <!-- Obtiene las iniciales directamente del nombre -->
+                <!-- Iniciales del donante -->
                 <div class="avatar-initials"
                      th:if="${pos.nombre != null and !pos.nombre.isEmpty()}"
                      th:with="partes=${#strings.arraySplit(pos.nombre, ' ')}"
@@ -117,8 +117,9 @@
                 <div class="avatar-initials" th:unless="${pos.nombre != null and !pos.nombre.isEmpty()}">D</div>
                 <div class="user-info-text">
                   <span class="user-name" th:text="${pos.nombre}">Nombre del Donante</span>
-                  <!-- Mostramos el ID y la Categoría nueva -->
-                  <span class="user-id" th:text="|ID: ${pos.idDonante}  ${pos.categoria}|">ID: 0 • Categoría</span>
+                  <span class="user-id"
+                        th:if="${pos.categoria != null and !pos.categoria.isEmpty()}"
+                        th:text="${pos.categoria}">Categoría</span>
                 </div>
               </div>
             </td>
@@ -142,63 +143,8 @@
           </table>
         </div>
 
-        <!-- Fragmento reutilizable de Paginación -->
-        <!-- Navegación del Paginador Nativa -->
-        <nav th:if="${ranking.posiciones != null and ranking.posiciones.totalPages > 1}"
-             aria-label="Paginación de ranking"
-             style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: var(--space-6);">
-
-          <!-- Botón Anterior -->
-          <a th:if="${!ranking.posiciones.first}"
-             th:href="@{/donantes/ranking(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${ranking.posiciones.number - 1})}"
-             class="btn btn-outline"
-             aria-label="Página anterior">
-            &laquo; Anterior
-          </a>
-          <span th:if="${ranking.posiciones.first}" class="btn btn-outline" style="opacity: 0.5; pointer-events: none;" aria-hidden="true">
-        &laquo; Anterior
-      </span>
-
-          <!-- Números de Página con 3 puntitos -->
-          <div style="display: flex; gap: 4px;">
-            <th:block th:each="item : ${@paginationUtil.build(ranking.posiciones.number, ranking.posiciones.totalPages, 5)}">
-
-              <!-- Es Elipsis (...) -->
-              <span th:if="${item.isEllipsis}"
-                    class="btn"
-                    style="padding: 0.5rem 0.85rem; pointer-events: none; border-color: transparent; background: transparent;">
-              ...
-            </span>
-
-              <!-- Es Página Actual -->
-              <span th:if="${!item.isEllipsis and item.isCurrent}"
-                    class="btn btn-primary"
-                    style="padding: 0.5rem 0.85rem;"
-                    th:text="${item.pageNumber + 1}"
-                    aria-current="page">1</span>
-
-              <!-- Es Otra Página (Enlace clickeable) -->
-              <a th:if="${!item.isEllipsis and !item.isCurrent}"
-                 th:href="@{/donantes/ranking(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${item.pageNumber})}"
-                 class="btn btn-outline"
-                 style="padding: 0.5rem 0.85rem;"
-                 th:text="${item.pageNumber + 1}">2</a>
-
-            </th:block>
-          </div>
-
-          <!-- Botón Siguiente -->
-          <a th:if="${!ranking.posiciones.last}"
-             th:href="@{/donantes/ranking(anio=${anioSeleccionado}, mes=${mesSeleccionado}, page=${ranking.posiciones.number + 1})}"
-             class="btn btn-outline"
-             aria-label="Página siguiente">
-            Siguiente &raquo;
-          </a>
-          <span th:if="${ranking.posiciones.last}" class="btn btn-outline" style="opacity: 0.5; pointer-events: none;" aria-hidden="true">
-        Siguiente &raquo;
-      </span>
-
-        </nav>
+        <!-- Paginación -->
+        <div th:replace="~{components/pagination :: rankingPagination(${ranking.posiciones}, '/donantes/ranking', ${anioSeleccionado}, ${mesSeleccionado})}"></div>
       </section>
     </th:block>
 

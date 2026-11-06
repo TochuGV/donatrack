@@ -3,10 +3,9 @@
 <head th:replace="~{layout/fragments/head :: head('DonaTrack - Entidades Beneficiarias', ~{::link})}">
   <link rel="stylesheet" th:href="@{/css/pages/donantes/entidades.css}">
 </head>
-<body >
+<body>
 
 <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
-
 
 <div th:replace="~{layout/fragments/nav-donante :: nav-content('entidades')}"></div>
 
@@ -17,48 +16,28 @@
         <header th:replace="~{components/page-header :: pageHeader(titulo='Entidades Beneficiarias', descripcion='Conocé a las organizaciones que reciben donaciones a través de la red logística de UTN Solidaria.', acciones=null)}"></header>
 
         <!-- Barra de Búsqueda Dinámica -->
-        <section class="col-span-4 md-col-span-8 lg-col-span-12" style="margin-bottom: var(--space-4);">
-            <form th:action="@{/donantes/entidades}" method="get">
-                <div th:replace="~{components/search :: searchBar(id='buscar-entidad', placeholder='Buscar por nombre o ubicación...', ariaLabel='Buscar entidad por nombre o ubicación', liveStatusId='search-status', valor=${param.razonSocial})}"></div>
-                <button type="submit" style="display: none;">Buscar</button>
-            </form>
-        </section>
+        <div class="search-section col-span-4 md-col-span-8 lg-col-span-12">
+            <div th:replace="~{components/search :: searchBar(id='buscar-entidad', placeholder='Buscar por nombre o ubicación...', label='Buscar entidades', inputAriaLabel='Buscar entidad por nombre o ubicación', valor=${razonSocial}, ariaLabel='Buscar entidad por nombre o ubicación', liveStatusId='search-status', actionUrl=@{/donantes/entidades}, inputName='razonSocial')}"></div>
+        </div>
 
         <!-- Estado Vacío -->
-        <div th:if="${entidades == null or entidades.isEmpty()}" class="col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-6); margin-bottom: var(--space-8);">
-            <div th:replace="~{components/tables :: emptyState('No se encontraron resultados para la búsqueda.', null, 'search', null)}"></div>
+        <div th:if="${entidades == null or entidades.isEmpty()}" class="col-span-4 md-col-span-8 lg-col-span-12">
+            <div th:replace="~{components/tables :: emptyState('No se encontraron resultados para la búsqueda.', 'Intente usando otros términos o limpie el buscador para ver el listado completo.', 'search', null)}"></div>
         </div>
 
         <!-- Grilla de Entidades -->
-        <section class="subgrid col-span-4 md-col-span-8 lg-col-span-12" style="margin-bottom: var(--space-8);"
+        <section class="subgrid col-span-4 md-col-span-8 lg-col-span-12"
                  th:if="${entidades != null and !entidades.isEmpty()}" aria-label="Lista de entidades beneficiarias">
 
-            <article class="card card--interactive col-span-4 md-col-span-4 lg-col-span-4" th:each="entidad : ${entidades}">
-
-
-                <div class="card-image card-image--comedor"></div>
-
-                <div class="card-content">
-                    <h3 th:text="${entidad.razonSocial}">Nombre de Entidad</h3>
-
-                    <ul class="contact-list">
-
-                        <li class="contact-item">
-                            <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            <span th:text="|${entidad.direccion.calle} ${entidad.direccion.altura}|">Dirección de prueba</span>
-                        </li>
-
-                        <li class="contact-item">
-                            <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                            <span th:text="${entidad.telefono}">+54 00 0000-0000</span>
-                        </li>
-                    </ul>
-
-
-                </div>
-            </article>
-            <div th:replace="~{components/pagination :: serverPagination(${pagina}, '/donantes/entidades', ${razonSocial})}"></div>
+            <th:block th:each="entidad : ${entidades}">
+                <div th:replace="~{components/cards :: cardEntidad(${entidad})}"></div>
+            </th:block>
         </section>
+
+        <!-- Paginador Fuera de la Grilla Subgrid -->
+        <div th:if="${pagina != null and pagina.totalPages > 1}" class="col-span-4 md-col-span-8 lg-col-span-12">
+            <div th:replace="~{components/pagination :: serverPagination(${pagina}, '/donantes/entidades', ${razonSocial})}"></div>
+        </div>
 
     </div>
 </main>

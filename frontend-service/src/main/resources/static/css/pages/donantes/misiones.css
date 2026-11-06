@@ -1,30 +1,4 @@
 @layer pages {
-.misiones-header {
-    margin-top: var(--space-5);
-    margin-bottom: var(--space-4);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-}
-
-@media (min-width: 768px) {
-    .misiones-header {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: flex-end;
-    }
-}
-
-.misiones-header-text h1 {
-    font-size: 2rem;
-    font-weight: 800;
-    margin-bottom: var(--space-1);
-}
-
-.misiones-header-text p {
-    color: var(--text-secondary);
-    max-width: 600px;
-}
 
 /* Identificador de Categoría de Donante */
 .donor-category-badge {
@@ -330,8 +304,7 @@
   border: 1px solid var(--color-success);
 }
 
-.section-header p,
-.misiones-header-text p {
+.section-header p {
   max-width: 800px;
 }
 

@@ -1,4 +1,5 @@
 @layer pages {
+
 /*==================================
    DONANTE - PERFIL
 ===================================*/
@@ -170,12 +171,31 @@
   margin-bottom: 0;
 }
 
-.perfil-form .contacto-row,
 .perfil-form .rep-block {
   margin-bottom: var(--space-4);
 }
 
-.perfil-form [data-remove-contact],
+.perfil-form .contacto-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-2);
+}
+
+.perfil-form .contacto-row .form-input {
+  flex-grow: 1;
+}
+
+.perfil-form .contacto-row .btn-action-delete {
+  flex-shrink: 0;
+}
+
+.perfil-form .btn-add-contact {
+  width: 100%;
+  min-height: 40px;
+  justify-content: center;
+}
+
 .perfil-form [data-remove-representante] {
   min-height: 34px;
   padding: 0 var(--space-2);

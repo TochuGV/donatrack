@@ -13,10 +13,10 @@
 
     <!-- Título de la página -->
     <header th:replace="~{components/page-header :: pageHeader(titulo='Donaciones', descripcion='Información general de donaciones, impacto y entidades asistidas.', acciones=null)}"></header>
-    <p th:if="${errorDonaciones}" class="info-banner dashboard-error col-span-4 md-col-span-8 lg-col-span-12"
-       role="alert" th:text="${errorDonaciones}">No se pudieron cargar las donaciones.</p>
-    <p th:if="${errorMetricas}" class="info-banner dashboard-error col-span-4 md-col-span-8 lg-col-span-12"
-       role="alert" th:text="${errorMetricas}">No se pudieron cargar las métricas del donante.</p>
+    <div th:if="${errorDonaciones}" class="col-span-4 md-col-span-8 lg-col-span-12"
+         th:replace="~{components/alerts :: alertFeedback('danger', ${errorDonaciones}, 'Error en Donaciones')}"></div>
+    <div th:if="${errorMetricas}" class="col-span-4 md-col-span-8 lg-col-span-12"
+         th:replace="~{components/alerts :: alertFeedback('danger', ${errorMetricas}, 'Error en Métricas')}"></div>
 
     <!-- Barra de Filtros HTMX -->
     <form id="form-filtros-donaciones"
@@ -76,17 +76,13 @@
         </select>
       </div>
 
-      <button type="submit" class="btn btn-primary btn-glow" style="min-height: 48px;">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false" style="margin-right: 8px;"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+      <button type="submit" class="btn btn-primary btn-glow">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
         Filtrar
       </button>
     </form>
 
     <!-- Tabla de Datos -->
-    <p class="empty-state col-span-4 md-col-span-8 lg-col-span-12" th:if="${donaciones.isEmpty()}" role="status">
-      No hay donaciones para los filtros seleccionados.
-    </p>
-
     <section id="contenedor-tabla-donaciones"
              class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
              th:fragment="tabla-donaciones"
@@ -96,9 +92,9 @@
         <div th:replace="~{components/tables :: emptyState('No se encontraron donaciones.', null, 'inbox', null)}"></div>
       </div>
 
-      <div th:unless="${donaciones == null || donaciones.isEmpty()}"
-           th:replace="~{components/tables :: tableContainer('Donaciones del donante', ~{::donacionesTable})}">
-        <table th:fragment="donacionesTable" class="data-table">
+      <th:block th:unless="${donaciones == null || donaciones.isEmpty()}">
+        <div th:replace="~{components/tables :: tableContainer('Donaciones del donante', ~{::donacionesTable})}">
+          <table th:fragment="donacionesTable" class="data-table">
         <caption class="visually-hidden">Donaciones del donante</caption>
         <thead>
         <tr>
@@ -107,35 +103,28 @@
           <th scope="col">Estado</th>
           <th scope="col">Cat.</th>
           <th scope="col">Subcat.</th>
-          <th scope="col">Cantidad</th>
+          <th scope="col">Cantidad / Peso</th>
           <th scope="col">Acción</th>
         </tr>
         </thead>
         <tbody>
         <tr th:each="donacion : ${donaciones}">
-          <th scope="row" style="color: var(--text-secondary);" th:text="${'#' + donacion.id}">#100</th>
+          <th scope="row" class="data-table__ref" th:text="${'#' + donacion.id}">#100</th>
           <td th:text="${donacion.entidadBeneficiaria != null ? donacion.entidadBeneficiaria.razonSocial : 'Sin entidad asignada'}">
             Entidad beneficiaria
           </td>
-          <td th:switch="${donacion.estadoDonacion}">
-            <span th:case="'EN_DEPOSITO'" class="badge badge-info">En depósito</span>
-            <span th:case="'ASIGNACION_REALIZADA'" class="badge badge-info">Asignación realizada</span>
-            <span th:case="'LISTA_PARA_ENTREGAR'" class="badge badge-info">Lista para entregar</span>
-            <span th:case="'EN_TRASLADO'" class="badge badge-warning">En traslado</span>
-            <span th:case="'ENTREGADA'" class="badge badge-success">Entregada</span>
-            <span th:case="'ENTREGA_FALLIDA'" class="badge badge-danger">Entrega fallida</span>
-            <span th:case="'VENCIDA'" class="badge badge-danger">Vencida</span>
-            <span th:case="*" class="badge badge-info" th:text="${donacion.estadoDonacion}">Estado</span>
+          <td>
+            <span th:replace="~{components/badges :: statusBadge(${donacion.estadoDonacion})}"></span>
           </td>
           <td th:text="${donacion.categoria}">Categoría</td>
           <td th:text="${donacion.subcategoria}">Subcategoría</td>
-          <td style="font-weight: 700;" th:text="${donacion.cantidad}">0</td>
+          <td class="data-table__quantity" th:text="${(donacion.cantidad != null ? (donacion.cantidad == 1 ? '1 u.' : donacion.cantidad + ' u.') : '') + (donacion.pesoTotal != null and donacion.pesoTotal > 0 ? ' (' + donacion.pesoTotal + ' ' + (donacion.unidadDeMedida != null ? donacion.unidadDeMedida : '') + ')' : '')}">0</td>
           <td>
             <a th:if="${donacion.estadoDonacion == 'EN_TRASLADO'}"
                th:href="@{/donantes/mapa-seguimiento(donacionId=${donacion.id})}"
-               class="btn btn-outline" style="min-height: 36px; font-size: 0.85rem; border: none; color: var(--brand-blue);"
+               class="btn-action-map"
                th:attr="aria-label=|Seguir donación ${donacion.id} en el mapa|">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false" style="margin-right: 6px;"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
               Seguir Donación
             </a>
             <span th:unless="${donacion.estadoDonacion == 'EN_TRASLADO'}" aria-hidden="true">—</span>
@@ -145,19 +134,22 @@
         </table>
       </div>
 
-      <!-- Paginador Genérico referenciando las variables exactas del modelo -->
-      <div th:replace="~{components/pagination :: paginador(
-          currentPage=${currentDonacionesPage},
-          totalPages=${totalDonacionesPages},
-          pageSize=${donacionesSize},
-          baseUrl='/donantes/dashboard/fragmento-donaciones'
-       )}">
-      </div>
+        <!-- Paginador Genérico referenciando las variables exactas del modelo -->
+        <div th:replace="~{components/pagination :: paginador(
+            currentPage=${currentDonacionesPage},
+            totalPages=${totalDonacionesPages},
+            pageSize=${donacionesSize},
+            baseUrl='/donantes/dashboard/fragmento-donaciones',
+            totalElements=${totalDonacionesElements},
+            itemLabel='donaciones'
+         )}">
+        </div>
+      </th:block>
 
     </section>
 
     <!-- KPIs Bottom -->
-    <div class="subgrid col-span-4 md-col-span-8 lg-col-span-12" style="margin-bottom: var(--space-8);">
+    <div class="subgrid col-span-4 md-col-span-8 lg-col-span-12">
 
       <article class="objective-card col-span-4 md-col-span-4 lg-col-span-4" style="position: relative; overflow: hidden;">
         <h3 style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">Impacto Total</h3>

@@ -1,4 +1,5 @@
 @layer pages {
+
 /* Contenedor principal del mapa */
 .map-panel {
     padding: var(--space-5); /* Mayor separación de los bordes del contenedor */
