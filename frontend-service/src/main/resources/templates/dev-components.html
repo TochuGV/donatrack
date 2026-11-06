@@ -1,12 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Galería de Componentes Estandarizados</title>
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
+<head th:replace="~{layout/fragments/head :: head('Galería de Componentes Estandarizados', ~{::style})}">
   <style>
     .dev-container {
       max-width: 1200px;
@@ -27,6 +21,17 @@
       margin-bottom: var(--space-4);
       border-bottom: 1px solid var(--border-control);
       padding-bottom: var(--space-2);
+    }
+    .dev-badges-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      align-items: center;
+    }
+    .dev-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--space-4);
     }
     .demo-table {
       width: 100%;
@@ -51,22 +56,83 @@
     <!-- Componente 1: Page Header -->
     <section class="dev-section" aria-labelledby="section-header-title">
       <h2 id="section-header-title">1. Encabezado de Página (pageHeader)</h2>
-      <div th:replace="~{components/page-header :: pageHeader(${demoTitulo}, ${demoDescripcion}, ~{::#header-acciones})}"></div>
+      <div th:replace="~{layout/fragments/page-header :: pageHeader(${demoTitulo ?: 'Inventario de Donaciones'}, ${demoDescripcion ?: 'Consulte y administre los insumos recibidos y en tránsito.'}, ~{::#header-acciones})}"></div>
       <div id="header-acciones">
         <button type="button" class="btn btn-primary">Nuevo Registro</button>
-        <button type="button" class="btn btn-secondary">Exportar</button>
+        <button type="button" class="btn btn-outline">Exportar</button>
       </div>
     </section>
 
-    <!-- Componente 2: Buscador Accesible -->
-    <section class="dev-section" aria-labelledby="section-search-title">
-      <h2 id="section-search-title">2. Buscador Accesible (searchBar)</h2>
-      <div th:replace="~{components/search :: searchBar('galeria-search', 'Buscar por nombre, código o categoría...', 'Buscar componentes', 'Buscar componentes en catálogo')}"></div>
+    <!-- Componente 2: Sistema de Badges & Status -->
+    <section class="dev-section" aria-labelledby="section-badges-title">
+      <h2 id="section-badges-title">2. Sistema de Badges &amp; Status (statusBadge &amp; badge)</h2>
+      <p style="color: var(--text-secondary); margin-bottom: var(--space-3);">Mapeo semántico unificado de estados de logística, donación y variantes genéricas:</p>
+      <div class="dev-badges-grid">
+        <span th:replace="~{components/badges :: statusBadge('EN_DEPOSITO')}"></span>
+        <span th:replace="~{components/badges :: statusBadge('ASIGNACION_REALIZADA')}"></span>
+        <span th:replace="~{components/badges :: statusBadge('ASIGNADA')}"></span>
+        <span th:replace="~{components/badges :: statusBadge('LISTA_PARA_ENTREGAR')}"></span>
+        <span th:replace="~{components/badges :: statusBadge('EN_TRASLADO')}"></span>
+        <span th:replace="~{components/badges :: statusBadge('EN_PROCESO')}"></span>
+        <span th:replace="~{components/badges :: statusBadge('ENTREGADA')}"></span>
+        <span th:replace="~{components/badges :: statusBadge('FINALIZADA')}"></span>
+        <span th:replace="~{components/badges :: statusBadge('ENTREGA_FALLIDA')}"></span>
+        <span th:replace="~{components/badges :: statusBadge('NO_RECIBIDA')}"></span>
+        <span th:replace="~{components/badges :: statusBadge('VENCIDA')}"></span>
+        <span th:replace="~{components/badges :: badge('success', 'Éxito')}"></span>
+        <span th:replace="~{components/badges :: badge('warning', 'Alerta')}"></span>
+        <span th:replace="~{components/badges :: badge('danger', 'Error')}"></span>
+        <span th:replace="~{components/badges :: badge('info', 'Informativo')}"></span>
+      </div>
     </section>
 
-    <!-- Componente 3: Tablas y Wrapper Responsive -->
+    <!-- Componente 3: Tarjetas de Ludificación y Misiones -->
+    <section class="dev-section" aria-labelledby="section-cards-title">
+      <h2 id="section-cards-title">3. Cards de Misiones y Ludificación (cardMision &amp; cardInsignia)</h2>
+      <div class="dev-cards-grid">
+        <div th:replace="~{components/cards :: cardMision(
+          mision=${demoMisionActiva ?: null},
+          estadoMision='ACTIVA'
+        )}"></div>
+        <div th:replace="~{components/cards :: cardMision(
+          mision=${demoMisionCompletada ?: null},
+          estadoMision='COMPLETADA'
+        )}"></div>
+        <div th:replace="~{components/cards :: cardMision(
+          mision=${demoMisionProxima ?: null},
+          estadoMision='PROXIMA'
+        )}"></div>
+      </div>
+    </section>
+
+    <!-- Componente 4: Buscador -->
+    <section class="dev-section" aria-labelledby="section-search-title">
+      <h2 id="section-search-title">4. Buscador Accesible (searchBar)</h2>
+      <div th:replace="~{components/search :: searchBar(id='galeria-search', placeholder='Buscar por nombre, código o categoría...', label='Buscar componentes', inputAriaLabel='Buscar componentes en catálogo', valor=null)}"></div>
+    </section>
+
+    <!-- Componente 5: Pestañas -->
+    <section class="dev-section" aria-labelledby="section-tabs-title">
+      <h2 id="section-tabs-title">5. Pestañas Accesibles WAI-ARIA (tab-nav)</h2>
+      <nav class="tab-nav" role="tablist" aria-label="Demostración de pestañas">
+        <button type="button" role="tab" class="tab-nav-btn is-active" id="demo-tab-1" aria-controls="demo-panel-1" aria-selected="true" tabindex="0">
+          General
+        </button>
+        <button type="button" role="tab" class="tab-nav-btn" id="demo-tab-2" aria-controls="demo-panel-2" aria-selected="false" tabindex="-1">
+          Configuración
+        </button>
+      </nav>
+      <div class="tab-panel is-active" id="demo-panel-1" role="tabpanel" aria-labelledby="demo-tab-1">
+        <p style="color: var(--text-secondary);">Contenido del panel General con navegación nativa por flechas y sincronización de foco.</p>
+      </div>
+      <div class="tab-panel" id="demo-panel-2" role="tabpanel" aria-labelledby="demo-tab-2" hidden>
+        <p style="color: var(--text-secondary);">Contenido del panel Configuración activable con teclado (Enter, Flechas) o clic.</p>
+      </div>
+    </section>
+
+    <!-- Componente 6: Tablas y Wrapper Responsive -->
     <section class="dev-section" aria-labelledby="section-table-title">
-      <h2 id="section-table-title">3. Tabla Responsive Accesible (tableContainer)</h2>
+      <h2 id="section-table-title">6. Tabla Responsive Accesible (tableContainer)</h2>
       <div th:replace="~{components/tables :: tableContainer('Tabla de ejemplo de inventario', ~{::#tabla-ejemplo})}"></div>
       <table id="tabla-ejemplo" class="demo-table">
         <thead>
@@ -82,34 +148,47 @@
             <td>#101</td>
             <td>Leche Larga Vida</td>
             <td>Alimentos</td>
-            <td>En Depósito</td>
+            <td><span th:replace="~{components/badges :: statusBadge('EN_DEPOSITO')}"></span></td>
           </tr>
           <tr>
             <td>#102</td>
             <td>Camperas Térmicas</td>
             <td>Ropa</td>
-            <td>Asignado</td>
+            <td><span th:replace="~{components/badges :: statusBadge('ENTREGADA')}"></span></td>
           </tr>
         </tbody>
       </table>
     </section>
 
-    <!-- Componente 4: Estados Vacíos -->
+    <!-- Componente 7: Estados Vacíos -->
     <section class="dev-section" aria-labelledby="section-empty-title">
-      <h2 id="section-empty-title">4. Estados Vacíos (emptyState)</h2>
-      <!-- Default -->
+      <h2 id="section-empty-title">7. Estados Vacíos (emptyState)</h2>
       <div th:replace="~{components/tables :: emptyState('No se encontraron registros', 'Intente ajustar los filtros para encontrar lo que busca.', 'inbox', null)}"></div>
-      
-      <!-- Con CTA -->
-      <div th:replace="~{components/tables :: emptyState('Bandeja al día', 'Todas las entregas han sido procesadas exitosamente.', 'check', ~{::#cta-limpia})}"></div>
+      <div style="margin-top: var(--space-4);" th:replace="~{components/tables :: emptyState('Bandeja al día', 'Todas las entregas han sido procesadas exitosamente.', 'check', ~{::#cta-limpia})}"></div>
       <div id="cta-limpia">
         <button type="button" class="btn btn-primary">Actualizar lista</button>
       </div>
     </section>
 
-    <!-- Componente 5: Diálogo Nativo -->
+    <!-- Componente 8: Sistema de Alertas y Feedback -->
+    <section class="dev-section" aria-labelledby="section-alerts-title">
+      <h2 id="section-alerts-title">8. Sistema de Alertas y Feedback (alertFeedback &amp; infoBanner)</h2>
+      <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+        <div th:replace="~{components/alerts :: alertFeedback('success', 'Operación Completada', 'Los datos fueron guardados correctamente.')}"></div>
+        <div th:replace="~{components/alerts :: alertFeedback('danger', 'Error de Validación', 'No se pudo procesar la solicitud debido a campos inválidos.')}"></div>
+        <div th:replace="~{components/forms :: infoBanner('info', 'Recordatorio: Los envíos se sincronizan cada 15 minutos.', false, 'banner-demo')}"></div>
+      </div>
+    </section>
+
+    <!-- Componente 9: Paginación -->
+    <section class="dev-section" aria-labelledby="section-pagination-title">
+      <h2 id="section-pagination-title">9. Paginación Estandarizada (clientPagination)</h2>
+      <div th:replace="~{components/pagination :: clientPagination('galeria', 'Página 1 de 5 (45 registros)')}"></div>
+    </section>
+
+    <!-- Componente 10: Diálogo -->
     <section class="dev-section" aria-labelledby="section-dialog-title">
-      <h2 id="section-dialog-title">5. Diálogo Nativo Accesible (dialog)</h2>
+      <h2 id="section-dialog-title">10. Diálogo Nativo Accesible (dialog)</h2>
       <button type="button" class="btn btn-primary" onclick="document.getElementById('dialog-demo').showModal()">
         Abrir Diálogo de Demostración
       </button>
@@ -119,13 +198,28 @@
           <p>Esta es una demostración del componente de diálogo nativo accesible con gestión automática de foco, teclado Escape y clic en fondo.</p>
         </div>
         <div id="dialog-footer-demo">
-          <button type="button" class="btn btn-secondary" data-dialog-close>Cancelar</button>
+          <button type="button" class="btn btn-outline" data-dialog-close>Cancelar</button>
           <button type="button" class="btn btn-primary" data-dialog-close>Aceptar</button>
         </div>
       </dialog>
     </section>
+
+    <!-- Componente 11: Tarjeta de Estado y Error -->
+    <section class="dev-section" aria-labelledby="section-error-title">
+      <h2 id="section-error-title">11. Tarjeta de Estado y Error (errorCard)</h2>
+      <div th:replace="~{components/error-state :: errorCard(
+        codigo='404',
+        titulo='Página No Encontrada',
+        mensaje='La vista solicitada no existe o ha sido reubicada dentro del sistema.',
+        ctaUrl='/',
+        ctaTexto='Volver al Inicio',
+        iconSvg=null
+      )}"></div>
+    </section>
   </main>
 
-  <script th:src="@{/js/ui-core.js}"></script>
+  <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
+
+  <script type="module" th:src="@{/js/core/ui-core.js}"></script>
 </body>
 </html>

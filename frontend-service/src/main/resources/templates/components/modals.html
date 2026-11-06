@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-  <!-- Diálogo nativo accesible -->
   <dialog th:id="${id}"
           th:class="'app-dialog ' + (${extraClasses} ?: '')"
           th:fragment="dialog(id, titulo, extraClasses, contenido, footerActions)"

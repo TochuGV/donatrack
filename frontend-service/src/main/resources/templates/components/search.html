@@ -1,9 +1,15 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-  <!-- Buscador estandarizado accesible -->
-  <search class="search-bar" th:fragment="searchBar(id, placeholder, label, inputAriaLabel)">
-    <form class="search-bar__form" role="none" onsubmit="return false;">
+  <!-- Buscador -->
+  <search class="search-bar"
+          th:fragment="searchBar(id, placeholder, label, inputAriaLabel, valor, ariaLabel, liveStatusId, actionUrl, inputName)"
+          th:with="resolvedAria=${ariaLabel ?: (inputAriaLabel ?: (label ?: 'Buscar'))}, resolvedStatusId=${liveStatusId ?: (id + '-status')}, resolvedInputName=${inputName ?: 'q'}">
+    <form class="search-bar__form"
+          th:action="${actionUrl}"
+          th:method="${actionUrl != null ? 'get' : null}"
+          th:role="${actionUrl == null ? 'none' : null}"
+          th:onsubmit="${actionUrl == null ? 'return false;' : null}">
       <label th:for="${id}" class="visually-hidden" th:text="${label} ?: 'Buscar'">Buscar</label>
       <div class="search-bar__input-wrapper">
         <svg class="search-bar__icon" aria-hidden="true" focusable="false" width="20" height="20">
@@ -11,21 +17,23 @@
         </svg>
         <input type="search"
                th:id="${id}"
+               th:name="${resolvedInputName}"
                name="q"
                class="search-bar__input"
+               th:value="${valor}"
                th:placeholder="${placeholder} ?: 'Buscar...'"
-               th:aria-label="${inputAriaLabel} ?: (${label} ?: 'Buscar')"
+               th:aria-label="${resolvedAria}"
                autocomplete="off"
                spellcheck="false">
-        <button type="button" class="search-bar__clear-btn" aria-label="Limpiar búsqueda" hidden>
+        <button type="button" class="search-bar__clear-btn" aria-label="Limpiar búsqueda" th:hidden="${valor == null or #strings.isEmpty(valor)}">
           <svg aria-hidden="true" focusable="false" width="16" height="16">
             <use th:href="@{/images/icons/sprite.svg#close}"></use>
           </svg>
         </button>
       </div>
     </form>
-    <!-- Región live separada en el DOM desde la carga -->
-    <div th:id="${id} + '-status'" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+    <!-- Región live de estado -->
+    <div th:id="${resolvedStatusId}" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
   </search>
 </body>
 </html>

@@ -24,10 +24,10 @@
 </div>
 
 <!-- =========================================================================
-     FRAGMENTOS REUTILIZABLES DE NAVEGACIÓN (DRY & ACCESIBILIDAD WCAG 2.1)
+     FRAGMENTOS DE NAVEGACIÓN
      ========================================================================= -->
 
-<!-- Toggle Canónico de Tema Visual (Claro / Oscuro) -->
+<!-- Toggle de tema (Claro / Oscuro) -->
 <button th:fragment="themeToggle"
         type="button"
         class="theme-toggle-btn js-theme-toggle"
@@ -38,11 +38,12 @@
   <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
 </button>
 
-<!-- Controles Unificados de Usuario para Dashboards (Theme, Notificaciones, Perfil, Hamburguesa) -->
+<!-- Controles de usuario (Dashboards) -->
 <div th:fragment="dashboardUserControls(notifUrl, profileUrl, activeTab, menuId, profileRoleLabel)"
-     class="nav-header-controls">
+     class="nav-header-controls"
+     th:with="targetDashboardUrl=${dashboardUrl != null ? dashboardUrl : (usuario != null ? usuario.dashboardUrl : null)}">
 
-  <!-- Selector accesible de tema visual (claro / oscuro) -->
+  <!-- Selector de tema -->
   <button th:replace="~{layout/fragments/header :: themeToggle}"></button>
 
   <!-- Enlace a la vista de notificaciones -->
@@ -51,7 +52,8 @@
     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
     <span class="notification-dot"
           id="notification-badge"
-          th:style="${(session != null && session.tieneNotificacionesNoLeidas == true) || (tieneNotificacionesNoLeidas != null && tieneNotificacionesNoLeidas == true) ? 'width: 10px; height: 10px; min-width: 10px; padding: 0;' : 'display: none;'}"></span>
+          th:attr="hidden=${(session == null || session.tieneNotificacionesNoLeidas != true) && (tieneNotificacionesNoLeidas == null || tieneNotificacionesNoLeidas != true) ? 'hidden' : null}"
+          aria-hidden="true"></span>
   </a>
 
   <!-- Perfil Arriba a la Derecha -->
@@ -71,9 +73,13 @@
       </div>
     </button>
     <div class="profile-menu-panel" th:id="${'profile-menu-panel-' + menuId}" role="menu">
-      <a th:href="@{${profileUrl}}" role="menuitem" th:attr="aria-current=${activeTab == 'perfil' ? 'page' : null}">
+      <a th:if="${targetDashboardUrl != null}" th:href="@{${targetDashboardUrl}}" role="menuitem">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        Ir al panel
+      </a>
+      <a th:if="${profileUrl != null}" th:href="@{${profileUrl}}" role="menuitem" th:attr="aria-current=${activeTab == 'perfil' ? 'page' : null}">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-        Ver perfil
+        Mi perfil
       </a>
       <form th:action="@{/logout}" method="post" role="none">
         <button type="submit" role="menuitem">

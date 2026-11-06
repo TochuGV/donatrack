@@ -11,12 +11,15 @@
     <div class="donation-card-header">
       <span class="donation-card-id" th:text="${'#DS-' + donacion.id}">#DS-1</span>
 
-      <!-- Badges accesibles según norma DonaTrack (fondo translúcido, borde sólido y alto contraste) -->
+      <!-- Badges de estado -->
       <span th:if="${donacion.estado == 'ENTREGADA' || donacion.estado == 'ASIGNACION_REALIZADA' || donacion.estado == 'LISTA_PARA_ENTREGAR'}"
             class="badge badge-success" th:text="${donacion.estado}">Entregada</span>
 
-      <span th:if="${donacion.estado == 'EN_CAMINO' || donacion.estado == 'EN_TRASLADO' || donacion.estado == 'EN_DEPOSITO' || donacion.estado == 'PENDIENTE'}"
-            class="badge badge-warning" th:text="${donacion.estado}">En Depósito</span>
+      <span th:if="${donacion.estado == 'EN_CAMINO' || donacion.estado == 'EN_TRASLADO' || donacion.estado == 'PENDIENTE'}"
+            class="badge badge-warning" th:text="${donacion.estado}">En Traslado</span>
+
+      <span th:if="${donacion.estado == 'EN_DEPOSITO'}"
+            class="badge badge-info" th:text="${donacion.estado}">En Depósito</span>
 
       <span th:if="${donacion.estado == 'VENCIDA' || donacion.estado == 'ENTREGA_FALLIDA'}"
             class="badge badge-danger" th:text="${donacion.estado}">Vencida</span>
@@ -49,38 +52,43 @@
 
   <!-- =========================================================
        CARD MISIÓN PARAMETRIZADA (LUDIFICACIÓN / INCENTIVOS)
-       Firma: cardMision(mision, esActiva)
-       Uso: th:replace="~{components/cards :: cardMision(${metricas.misionActual}, true)}"
+       Firma: cardMision(mision, estadoMision)
+       Soporta: 'COMPLETADA', 'ACTIVA', 'PROXIMA' (y booleanos true/false para compatibilidad)
+       Uso: th:replace="~{components/cards :: cardMision(${mision}, 'ACTIVA')}"
        ========================================================= -->
-  <article th:fragment="cardMision(mision, esActiva)"
-           class="mission-card"
-           th:classappend="${esActiva} ? 'active-mission col-span-4 md-col-span-4 lg-col-span-6' : 'upcoming-mission col-span-4 md-col-span-4 lg-col-span-6'">
+  <article th:fragment="cardMision(mision, estadoMision)"
+           th:with="normEstado=${estadoMision == true or estadoMision == 'ACTIVA' ? 'ACTIVA' : (estadoMision == 'COMPLETADA' ? 'COMPLETADA' : 'PROXIMA')}"
+           class="mission-card col-span-4 md-col-span-4 lg-col-span-4"
+           th:classappend="${normEstado == 'COMPLETADA' ? 'completed-mission' : (normEstado == 'ACTIVA' ? 'active-mission' : 'upcoming-mission')}">
 
     <div class="mission-img"
-         th:style="${esActiva} ? 'background-image: url(\'https://images.unsplash.com/photo-1532629345422-7515f3d16bb0?auto=format&fit=crop&q=80&w=600\');' : 'background-image: url(\'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&q=80&w=600\');'">
-      <span th:if="${esActiva}" class="mission-tag reward">Misión en Progreso</span>
-      <span th:unless="${esActiva}" class="mission-tag" style="background: var(--bg-elevated); color: var(--text-primary);">Misión Bloqueada</span>
+         th:style="${normEstado == 'COMPLETADA'} ? 'background-image: url(\'https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=600\');' : (${normEstado == 'ACTIVA'} ? 'background-image: url(\'https://images.unsplash.com/photo-1532629345422-7515f3d16bb0?auto=format&fit=crop&q=80&w=600\');' : 'background-image: url(\'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&q=80&w=600\');')">
+      <span th:if="${normEstado == 'COMPLETADA'}" class="mission-tag reward" style="background: var(--color-success);">✔ Completada</span>
+      <span th:if="${normEstado == 'ACTIVA'}" class="mission-tag reward">Misión en Progreso</span>
+      <span th:if="${normEstado == 'PROXIMA'}" class="mission-tag" style="background: var(--bg-elevated); color: var(--text-primary);">Próximo Desafío</span>
     </div>
 
     <div class="mission-content">
-      <h2 class="mission-title" th:text="${mision.tipo}">Nombre de Misión</h2>
-      <p class="mission-desc" th:if="${esActiva}">Continuá realizando aportes solidarios para completar esta misión y acercarte al siguiente nivel.</p>
-      <p class="mission-desc" th:unless="${esActiva}">Completá tu misión actual para desbloquear este próximo desafío en tu camino solidario.</p>
+      <h2 class="mission-title" th:text="${mision != null ? mision.tipo : 'Nombre de Misión'}">Nombre de Misión</h2>
+      <p class="mission-desc" th:if="${normEstado == 'COMPLETADA'}" th:text="${mision != null and mision.descripcion != null ? mision.descripcion : '¡Misión completada con éxito!'}">Misión completada.</p>
+      <p class="mission-desc" th:if="${normEstado == 'ACTIVA'}" th:text="${mision != null and mision.descripcion != null ? mision.descripcion : 'Continuá realizando aportes solidarios para completar esta misión y acercarte al siguiente nivel.'}">Misión en curso.</p>
+      <p class="mission-desc" th:if="${normEstado == 'PROXIMA'}" th:text="${mision != null and mision.descripcion != null ? mision.descripcion : 'Completá tu misión actual para desbloquear este próximo desafío en tu camino solidario.'}">Próxima misión.</p>
 
       <div class="mission-progress-info" style="margin-top: auto;">
-        <span th:text="|Objetivo: ${mision.cantidadObjetivo}|">Objetivo: 0</span>
+        <span th:text="|Objetivo: ${mision != null ? mision.cantidadObjetivo : 0}|">Objetivo: 0</span>
         <span class="progress-percent"
-              th:text="${esActiva && mision.progreso != null ? #numbers.formatDecimal(mision.progreso, 1, 0) + '%' : '0%'}">
+              th:style="${normEstado == 'COMPLETADA' ? 'color: var(--color-success);' : ''}"
+              th:text="${normEstado == 'COMPLETADA' ? '100%' : (normEstado == 'ACTIVA' and mision != null and mision.progreso != null ? #numbers.formatDecimal(mision.progreso, 1, 0) + '%' : '0%')}">
           0%
         </span>
       </div>
 
       <div class="progress-track mission-progress-track" role="progressbar"
-           th:aria-valuenow="${esActiva && mision.progreso != null ? #numbers.formatDecimal(mision.progreso, 1, 0) : 0}"
+           th:aria-valuenow="${normEstado == 'COMPLETADA' ? 100 : (normEstado == 'ACTIVA' and mision != null and mision.progreso != null ? #numbers.formatDecimal(mision.progreso, 1, 0) : 0)}"
            aria-valuemin="0" aria-valuemax="100"
-           th:aria-label="|Progreso de misión ${mision.tipo}|">
+           th:aria-label="|Progreso de misión ${mision != null ? mision.tipo : ''}|">
         <div class="progress-bar mission-progress-fill"
-             th:style="${esActiva && mision.progreso != null ? 'width: ' + mision.progreso + '%;' : 'width: 0%;'}"></div>
+             th:style="${normEstado == 'COMPLETADA'} ? 'width: 100%; background-color: var(--color-success);' : (${normEstado == 'ACTIVA' and mision != null and mision.progreso != null} ? 'width: ' + mision.progreso + '%;' : 'width: 0%;')"></div>
       </div>
     </div>
   </article>
@@ -107,7 +115,7 @@
         <strong class="camion-patente" th:text="${camion.patente}">ABC-123</strong>
       </div>
 
-      <!-- Badges accesibles según norma DonaTrack (fondo translúcido, borde sólido y alto contraste) -->
+      <!-- Badges -->
       <span th:if="${camion.disponible}"
             class="badge badge-success"
             th:text="${camion.estadoTexto != null ? camion.estadoTexto : 'Disponible'}">Disponible</span>
@@ -125,7 +133,7 @@
         </strong>
       </div>
 
-      <!-- Capacidades técnicas con unidades formateadas en backend (desacopladas de enums) -->
+      <!-- Capacidades técnicas -->
       <ul class="camion-capacidades" aria-label="Capacidades técnicas del vehículo">
         <li class="camion-capacidad-item">
           <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -154,7 +162,7 @@
         </li>
       </ul>
 
-      <!-- Acciones de vehículo (Touch targets >= 48px y foco visible accesible) -->
+      <!-- Acciones de vehículo -->
       <div class="camion-card-actions">
         <button type="button"
                 class="btn btn-outline btn-editar-camion"
@@ -199,6 +207,29 @@
           th:text="${mision.fechaCompletada != null ? 'Obtenida el ' + #temporals.format(mision.fechaCompletada, 'dd/MM/yyyy') : 'Insignia obtenida'}">
       Obtenida el 00/00/0000
     </span>
+  </article>
+
+
+  <!-- =========================================================
+       CARD ENTIDAD BENEFICIARIA PARAMETRIZADA
+       Firma: cardEntidad(entidad)
+       Uso: th:replace="~{components/cards :: cardEntidad(${entidad})}"
+       ========================================================= -->
+  <article th:fragment="cardEntidad(entidad)" class="card card--interactive col-span-4 md-col-span-4 lg-col-span-4">
+    <div class="card-image card-image--comedor"></div>
+    <div class="card-content">
+      <h3 th:text="${entidad.razonSocial}">Nombre de Entidad</h3>
+      <ul class="contact-list">
+        <li class="contact-item" th:if="${entidad.direccion != null}">
+          <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          <span th:text="|${entidad.direccion.calle != null ? entidad.direccion.calle : ''} ${entidad.direccion.altura != null ? entidad.direccion.altura : ''}|">Dirección</span>
+        </li>
+        <li class="contact-item" th:if="${entidad.telefono != null}">
+          <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+          <span th:text="${entidad.telefono}">+54 00 0000-0000</span>
+        </li>
+      </ul>
+    </div>
   </article>
 
 </body>

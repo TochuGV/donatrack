@@ -33,11 +33,18 @@
       </ul>
     </div>
 
-    <!-- Iniciar sesión + Hamburguesa en mobile -->
-    <div class="nav-header-controls">
-      <!-- Selector accesible de tema visual (claro / oscuro) -->
+    <!-- Controles de Usuario: Autenticado vs Público -->
+    <th:block th:if="${usuario != null && usuario.autenticado && usuario.rol != 'PUBLICO'}">
+      <div th:replace="~{layout/fragments/header :: dashboardUserControls(${usuario.notificacionesUrl}, ${usuario.perfilUrl}, ${activeTab}, 'public-nav-menu', 'Mi Perfil')}"></div>
+    </th:block>
+
+    <div th:unless="${usuario != null && usuario.autenticado && usuario.rol != 'PUBLICO'}"
+         class="nav-header-controls">
+      <!-- Selector de tema -->
       <button th:replace="~{layout/fragments/header :: themeToggle}"></button>
-      <div class="nav-actions">
+
+      <!-- Botón Iniciar Sesión (oculto en la propia vista de login) -->
+      <div th:if="${activeTab != 'login'}" class="nav-actions">
         <a th:href="@{/login}"
            class="btn btn-primary nav-btn nav-btn--login"
            th:attr="aria-current=${activeTab == 'login' ? 'page' : null}">

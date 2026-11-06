@@ -38,7 +38,7 @@
     </div>
 
     <!-- Controles de Usuario Dashboard Reutilizables (Theme, Notificaciones, Perfil, Hamburguesa) -->
-    <div th:replace="~{layout/fragments/header :: dashboardUserControls('/admin/notificaciones', '/donantes/perfil', ${activeTab}, 'admin-nav-menu', 'Perfil Administrador')}"></div>
+    <div th:replace="~{layout/fragments/header :: dashboardUserControls('/admin/notificaciones', null, ${activeTab}, 'admin-nav-menu', 'Perfil Administrador')}"></div>
 
   </nav>
   <script type="module" th:src="@{/js/core/navigation.js}"></script>

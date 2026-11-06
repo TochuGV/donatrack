@@ -65,7 +65,7 @@
   </nav>
 </div>
 
-<!-- Fragmento Público 1: Footer Completo (landing, legales) -->
+<!-- Fragmento Público 1: Footer Completo (exclusivo para landing) -->
 <footer class="site-footer" th:fragment="footerCompleto">
   <div class="footer-grid">
     <th:block th:replace="~{layout/fragments/footer :: brand}"></th:block>
@@ -75,7 +75,7 @@
   <th:block th:replace="~{layout/fragments/footer :: copyright}"></th:block>
 </footer>
 
-<!-- Fragmento Público 2: Footer Minimalista (login, registro entidad, vistas autenticadas con scroll) -->
+<!-- Footer minimalista -->
 <footer class="site-footer site-footer--minimal" th:fragment="footerMinimal">
   <div class="footer-minimal-container">
     <small class="footer-minimal-copy">© 2026 DonaTrack</small>

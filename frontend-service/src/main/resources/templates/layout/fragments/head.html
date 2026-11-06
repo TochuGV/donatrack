@@ -9,11 +9,12 @@
   <title th:text="${title != null ? title : 'DonaTrack'}">DonaTrack</title>
 
   <script th:src="@{/js/core/theme-init.js}"></script>
+  <script type="module" th:src="@{/js/core/ui-core.js}"></script>
 
   <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
   <link rel="preload" th:href="@{/fonts/inter-latin-var.woff2}" as="font" type="font/woff2" crossorigin>
 
-  <!-- Arquitectura CSS modular cargada en paralelo con @layer (sin @import) -->
+  <!-- Estilos base y componentes -->
   <link rel="stylesheet" th:href="@{/css/main.css}">
   <link rel="stylesheet" th:href="@{/css/base/reset.css}">
   <link rel="stylesheet" th:href="@{/css/base/tokens.css}">
