@@ -32,6 +32,10 @@ public class DonacionMapper {
       EstadoDonacion.ENTREGA_FALLIDA);
 
   public DonacionResponse toResponse(DonacionSegmentada donacion) {
+    Medida peso = donacion.obtenerPeso();
+    Double valorPeso = peso != null ? peso.getValor() : null;
+    Unidad unidadPeso = donacion.obtenerUnidadDePeso();
+
     return new DonacionResponse(
         donacion.getId(),
         this.toDTO(donacion.getLoteDonacion()),
@@ -41,7 +45,8 @@ public class DonacionMapper {
         donacion.obtenerFechaVencimiento(),
         donacion.obtenerEstadoDeUso() != null ? donacion.obtenerEstadoDeUso().toString() : null,
         donacion.obtenerCantidadTotal(),
-        donacion.obtenerUnidadDePeso().toString(),
+        valorPeso,
+        unidadPeso != null ? unidadPeso.toString() : null,
         donacion.getHistorialEstadosDonacion().getLast().getEstadoDonacion().toString(),
         donacion.getHistorialEstadosDonacion().getFirst().getFechaDeRegistro(),
         this.obtenerEntidadAsignada(donacion)
@@ -159,6 +164,10 @@ public class DonacionMapper {
   }
 
   private DonacionResponse toResponseDonacionLote (DonacionSegmentada donacion){
+    Medida peso = donacion.obtenerPeso();
+    Double valorPeso = peso != null ? peso.getValor() : null;
+    Unidad unidadPeso = donacion.obtenerUnidadDePeso();
+
     return new DonacionResponse(
         donacion.getId(),
         null,
@@ -168,7 +177,8 @@ public class DonacionMapper {
         donacion.obtenerFechaVencimiento(),
         donacion.obtenerEstadoDeUso() != null ? donacion.obtenerEstadoDeUso().toString() : null,
         donacion.obtenerCantidadTotal(),
-        donacion.obtenerUnidadDePeso().toString(),
+        valorPeso,
+        unidadPeso != null ? unidadPeso.toString() : null,
         donacion.getHistorialEstadosDonacion().getLast().getEstadoDonacion().toString(),
         donacion.getHistorialEstadosDonacion().getFirst().getFechaDeRegistro(),
         this.obtenerEntidadAsignada(donacion)
