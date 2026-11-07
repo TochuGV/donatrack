@@ -21,7 +21,7 @@
 }
 
 .modal.is-closed {
-  display: none !important;
+  display: none;
 }
 
 .modal-card {

@@ -66,7 +66,7 @@ public class RegistroEntidadBeneficiariaService {
       borrarEntidadInconsistente(entidadId, systemToken);
 
       // Lanzamos una excepción para que el Controller muestre el error al usuario
-      throw new IllegalStateException("Ocurrió un error al generar las credenciales. Por favor, intente nuevamente.");
+      throw new IllegalStateException("Ocurrió un error al generar las credenciales. Por favor, probá de nuevo.");
     }
 
     return new RegistroResultado(

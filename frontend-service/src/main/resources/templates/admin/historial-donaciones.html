@@ -125,7 +125,7 @@
           <label for="select-estado-mobile" class="visually-hidden">Filtrar por estado de donación</label>
           <div class="input-icon-group--select status-mobile-group">
             <span class="status-mobile-dot" id="status-mobile-dot" aria-hidden="true"></span>
-            <select id="select-estado-mobile" class="filter-select select-preset">
+            <select id="select-estado-mobile" class="select-preset">
               <option value="" th:selected="${filtros.estado == null or filtros.estado == '' or filtros.estado == 'TODOS'}">Estado: Todas las donaciones</option>
               <option value="EN_DEPOSITO" th:selected="${filtros.estado == 'EN_DEPOSITO'}">Estado: En Depósito</option>
               <option value="ASIGNACION_REALIZADA" th:selected="${filtros.estado == 'ASIGNACION_REALIZADA'}">Estado: Asignación Realizada</option>
@@ -158,7 +158,7 @@
               <label for="select-preset-fechas" class="visually-hidden">Período de fechas</label>
               <div class="input-icon-group input-icon-group--select">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                <select id="select-preset-fechas" name="preset" class="filter-select select-preset">
+                <select id="select-preset-fechas" name="preset" class="select-preset">
                   <option value="30d" th:selected="${filtros.preset() == '30d'}">Últimos 30 días</option>
                   <option value="hoy" th:selected="${filtros.preset() == 'hoy'}">Hoy</option>
                   <option value="7d" th:selected="${filtros.preset() == '7d'}">Últimos 7 días</option>
@@ -243,7 +243,7 @@
                 <tr>
                   <th scope="col">Donación</th>
                   <th scope="col">Categoría y Clasificación</th>
-                  <th scope="col">Cantidad / Peso</th>
+                  <th scope="col">Cantidad (Peso)</th>
                   <th scope="col">Donante</th>
                   <th scope="col">Estado</th>
                   <th scope="col">Fecha</th>
@@ -319,13 +319,13 @@
         <div class="form-group" style="margin-bottom: var(--space-3);">
           <label for="modal-select-estado" style="display: block; margin-bottom: var(--space-1); font-weight: 600;">Nuevo Estado</label>
           <select id="modal-select-estado" name="nuevoEstado" class="form-select" required style="width: 100%; padding: 8px 12px; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-control); border-radius: var(--radius-md);">
-            <option value="" disabled selected>Seleccione un estado...</option>
+            <option value="" disabled selected>Seleccioná un estado...</option>
             <option th:each="est : ${estadosDonacion}" th:value="${est.valor}" th:text="${est.label}"></option>
           </select>
         </div>
         <div class="form-group" style="margin-bottom: var(--space-4);">
           <label for="modal-input-motivo" style="display: block; margin-bottom: var(--space-1); font-weight: 600;">Motivo</label>
-          <textarea id="modal-input-motivo" name="motivo" class="form-textarea" placeholder="Describa el motivo del cambio de estado..." style="width: 100%; min-height: 80px; padding: 8px 12px; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-control); border-radius: var(--radius-md);"></textarea>
+          <textarea id="modal-input-motivo" name="motivo" class="form-textarea" placeholder="Describí el motivo del cambio de estado..." style="width: 100%; min-height: 80px; padding: 8px 12px; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-control); border-radius: var(--radius-md);"></textarea>
         </div>
         <div class="form-card-footer" style="display: flex; justify-content: flex-end; gap: var(--space-3);">
           <button type="button" class="btn btn-outline" data-action="cerrar-modal" data-dialog-close>Cancelar</button>

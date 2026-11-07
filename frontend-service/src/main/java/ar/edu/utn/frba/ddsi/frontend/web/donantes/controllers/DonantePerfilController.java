@@ -175,9 +175,9 @@ public class DonantePerfilController {
       cargarMetricas(donanteId, tipoDonante, model);
 
     } catch (WebClientResponseException | WebClientRequestException ex) {
-      model.addAttribute("errorPerfil", "No se pudo cargar el perfil. Intente nuevamente más tarde.");
+      model.addAttribute("errorPerfil", "No se pudo cargar el perfil. Por favor, probá de nuevo más tarde.");
     } catch (Exception ex) {
-      model.addAttribute("errorPerfil", "No se encontró un perfil asociado a su usuario.");
+      model.addAttribute("errorPerfil", "No se encontró un perfil asociado a tu usuario.");
     }
   }
 

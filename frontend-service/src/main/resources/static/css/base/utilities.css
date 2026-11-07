@@ -73,6 +73,6 @@
 
 .is-hidden,
 .u-hidden {
-  display: none !important;
+  display: none;
 }
 }

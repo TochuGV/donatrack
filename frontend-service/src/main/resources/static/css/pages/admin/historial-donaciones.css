@@ -1,4 +1,4 @@
-﻿@layer pages {
+@layer pages {
 
 /* -------------------------------------------------------------------------
    HEADER STAT CLUSTER & LIVE STAT CHIPS (En Depósito y Vencidas)
@@ -280,7 +280,8 @@
 
 .input-icon-group--search:focus-within {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 1px var(--color-primary);
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 1px;
 }
 
 .input-icon-group--search svg {
@@ -325,7 +326,7 @@
 }
 
 .btn-clear-search.is-hidden {
-  display: none !important;
+  display: none;
 }
 
 /* Selector de Presets de Fecha */
@@ -358,7 +359,8 @@
 
 .input-icon-group--select:focus-within {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 1px var(--color-primary);
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 1px;
 }
 
 .input-icon-group--select svg,
@@ -374,37 +376,49 @@
   z-index: 1;
 }
 
+.input-icon-group--select .select-preset,
+.filter-select.select-preset,
 .select-preset {
-  background: transparent !important;
+  background: transparent;
   color: var(--text-primary);
-  border: none !important;
-  box-shadow: none !important;
+  border: none;
+  box-shadow: none;
   font-family: inherit;
-  font-size: 0.875rem !important;
-  font-weight: 500 !important;
+  font-size: 0.875rem;
+  font-weight: 500;
   line-height: normal;
   outline: none;
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 40px !important;
-  box-sizing: border-box !important;
+  width: 100%;
+  height: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  padding: 0 2rem 0 38px !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
-  background-repeat: no-repeat !important;
-  background-position: right 14px center !important;
-  background-size: 14px 14px !important;
+  padding: 0 2rem 0 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px 14px;
 }
 
-.select-preset option {
+.select-preset option,
+.input-icon-group--select .select-preset option {
   background-color: var(--bg-surface);
   color: var(--text-primary);
   font-size: 0.875rem;
   font-weight: 500;
   padding: 8px 12px;
+}
+
+.input-icon-group--select .select-preset:focus,
+.input-icon-group--select .select-preset:focus-visible,
+.filter-select.select-preset:focus,
+.filter-select.select-preset:focus-visible {
+  outline: none;
+  border: none;
+  box-shadow: none;
 }
 
 /* Botón Desplegable de Categorías (Opción 1B) */
@@ -451,7 +465,7 @@
 }
 
 .badge-filter-count.is-hidden {
-  display: none !important;
+  display: none;
 }
 
 /* -------------------------------------------------------------------------
@@ -472,7 +486,7 @@
 }
 
 .toolbar-inline-drawer.is-hidden {
-  display: none !important;
+  display: none;
 }
 
 @keyframes drawerFadeIn {
@@ -591,7 +605,7 @@
 }
 
 .toolbar-custom-dates.is-hidden {
-  display: none !important;
+  display: none;
 }
 
 .toolbar-custom-dates .filter-group--date {
@@ -995,7 +1009,7 @@
   }
 
   .status-filter-nav {
-    display: none !important;
+    display: none;
   }
 
   .status-filter-mobile {

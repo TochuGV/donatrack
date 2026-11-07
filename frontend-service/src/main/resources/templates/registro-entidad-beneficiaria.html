@@ -70,7 +70,7 @@
           </div>
         </div>
 
-        <div th:replace="~{components/forms :: infoBanner('Se ha enviado una copia de respaldo con las credenciales de acceso al medio de contacto registrado. Ya podés ingresar a tu panel institucional para publicar necesidades y recibir donaciones.')}"></div>
+        <div th:replace="~{components/forms :: infoBanner('Te enviamos una copia de respaldo con las credenciales de acceso al medio de contacto registrado. Ya podés ingresar a tu panel institucional para publicar necesidades y recibir donaciones.')}"></div>
 
         <div class="form-card-footer" style="margin-top: var(--space-5);">
           <a th:href="@{/login}" class="btn btn-primary btn-glow">
@@ -105,7 +105,7 @@
 
           <!-- Ubicación de Entrega -->
           <div class="form-section">
-            <div th:replace="~{components/forms :: sectionHeader(2, 'Ubicación de Entrega <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Indique la dirección física donde se recibirán las donaciones para el cálculo logístico.')}"></div>
+            <div th:replace="~{components/forms :: sectionHeader(2, 'Ubicación de Entrega <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Indicá la dirección física donde se van a recibir las donaciones para el cálculo logístico.')}"></div>
 
             <div class="form-row">
               <div class="form-group flex-3">
@@ -190,7 +190,7 @@
               <span>Usar el teléfono institucional como nombre de usuario</span>
             </label>
 
-            <div th:replace="~{components/forms :: infoBanner('El sistema generará una contraseña provisoria segura que se mostrará al finalizar el registro y se despachará al medio de contacto.')}"></div>
+            <div th:replace="~{components/forms :: infoBanner('El sistema va a generar una contraseña provisoria segura que se va a mostrar al finalizar el registro y se va a enviar al medio de contacto.')}"></div>
           </div>
 
           <!-- Términos y Condiciones -->

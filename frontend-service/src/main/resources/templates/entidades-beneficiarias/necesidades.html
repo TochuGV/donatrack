@@ -131,7 +131,7 @@
                       data-hx-get="/entidades-beneficiarias/dashboard/opciones-subcategoria"
                       data-hx-target="#nec-subcategoria"
                       data-hx-swap="innerHTML"> <!-- Usamos innerHTML -->
-                <option value="">Seleccione...</option>
+                <option value="">Seleccionar...</option>
                 <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nombre}">Categoría</option>
               </select>
             </div>
@@ -140,7 +140,7 @@
               <label for="nec-subcategoria">Subcategoría</label>
               <!-- Un select común y corriente, sin fragmentos extraños -->
               <select id="nec-subcategoria" name="subcategoriaId" class="form-select" required disabled>
-                <option value="">Seleccione una categoría primero</option>
+                <option value="">Seleccioná una categoría primero</option>
               </select>
             </div>
           </div>

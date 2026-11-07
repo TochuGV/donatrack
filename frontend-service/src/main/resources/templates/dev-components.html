@@ -163,8 +163,8 @@
     <!-- Componente 7: Estados Vacíos -->
     <section class="dev-section" aria-labelledby="section-empty-title">
       <h2 id="section-empty-title">7. Estados Vacíos (emptyState)</h2>
-      <div th:replace="~{components/tables :: emptyState('No se encontraron registros', 'Intente ajustar los filtros para encontrar lo que busca.', 'inbox', null)}"></div>
-      <div style="margin-top: var(--space-4);" th:replace="~{components/tables :: emptyState('Bandeja al día', 'Todas las entregas han sido procesadas exitosamente.', 'check', ~{::#cta-limpia})}"></div>
+      <div th:replace="~{components/tables :: emptyState('No se encontraron registros', 'Probá ajustar los filtros para encontrar lo que buscás.', 'inbox', null)}"></div>
+      <div style="margin-top: var(--space-4);" th:replace="~{components/tables :: emptyState('Bandeja al día', 'Todas las entregas se procesaron exitosamente.', 'check', ~{::#cta-limpia})}"></div>
       <div id="cta-limpia">
         <button type="button" class="btn btn-primary">Actualizar lista</button>
       </div>

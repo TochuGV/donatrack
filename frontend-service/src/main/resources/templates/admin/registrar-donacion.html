@@ -29,7 +29,7 @@
 
       <!-- Encabezado del Dashboard -->
       <div class="col-span-4 md-col-span-8 lg-col-span-12">
-        <header th:replace="~{components/page-header :: pageHeader(titulo='Registrar Donación', descripcion='Cargue una donación física recién llegada al depósito. Cada bien se segmentará automáticamente por subcategoría.', acciones=null)}"></header>
+        <header th:replace="~{components/page-header :: pageHeader(titulo='Registrar Donación', descripcion='Cargá una donación física recién llegada al depósito. Cada bien se va a segmentar automáticamente por subcategoría.', acciones=null)}"></header>
       </div>
 
       <!-- Formulario de Registro -->
@@ -45,16 +45,17 @@
 
             <!-- Error inline si no se seleccionó donante -->
             <div class="form-group-error-inline" th:if="${#fields.hasErrors('idDonante')}">
-              <span class="invalid-feedback" th:errors="*{idDonante}">Debe seleccionar un donante</span>
+              <span class="invalid-feedback" th:errors="*{idDonante}">Tenés que seleccionar un donante</span>
             </div>
 
             <!-- Buscador de Donante -->
-            <div id="buscador-donante-wrapper" th:style="${donantePreseleccionado != null ? 'display: none;' : null}">
+            <div id="buscador-donante-wrapper" th:classappend="${donantePreseleccionado != null ? 'is-hidden' : ''}">
               <div class="form-group">
                 <label for="buscar-donante">Buscar donante registrado <span class="required" aria-hidden="true">*</span></label>
                 <div class="input-icon-group input-icon-group--search-action" id="buscar-donante-input-group">
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                   <input type="search" id="buscar-donante"
+                         spellcheck="false"
                          role="combobox"
                          aria-autocomplete="list"
                          aria-expanded="false"
@@ -72,7 +73,7 @@
                     <span class="search-trigger-icon" aria-hidden="true">
                       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     </span>
-                    <span class="search-trigger-spinner" aria-hidden="true"></span>
+                    <span class="search-trigger-spinner is-hidden" aria-hidden="true"></span>
                     <span class="search-trigger-text">Buscar</span>
                   </button>
                 </div>
@@ -105,7 +106,7 @@
             </div>
 
             <!-- Card de Donante -->
-            <div class="donante-confirm-card" th:classappend="${donantePreseleccionado == null ? 'is-hidden' : ''}" id="donante-confirmacion" role="region" aria-label="Donante seleccionado" th:style="${donantePreseleccionado != null ? 'display: flex;' : null}">
+            <div class="donante-confirm-card" th:classappend="${donantePreseleccionado == null ? 'is-hidden' : ''}" id="donante-confirmacion" role="region" aria-label="Donante seleccionado">
               <div class="modal-icon-box modal-icon-box--blue modal-icon-box--compact" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
               </div>
@@ -150,7 +151,7 @@
             <!-- Banner informativo -->
             <div class="info-banner info-banner--spaced">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-              <span>Al guardar, cada bien cargado se segmentará automáticamente en donaciones independientes según su subcategoría en el depósito.</span>
+              <span>Al guardar, cada bien cargado se va a segmentar automáticamente en donaciones independientes según su subcategoría en el depósito.</span>
             </div>
 
           </div>

@@ -1,4 +1,3 @@
-@layer reset {
 /* required styles */
 
 .leaflet-pane,
@@ -63,7 +62,7 @@
 
 .leaflet-container img.leaflet-tile {
 	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
-	mix-blend-mode: plus-lighter;
+	mix-blend-mode: normal;
 }
 
 .leaflet-container.leaflet-touch-zoom {
@@ -660,4 +659,3 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		print-color-adjust: exact;
 		}
 	}
-}

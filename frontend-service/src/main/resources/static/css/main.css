@@ -16,13 +16,13 @@
  *
  * 3. Cascade Layers (@layer):
  *    Orden explícito de prioridad (de menor a mayor):
- *    @layer reset, tokens, base, components, pages, utilities;
+ *    @layer vendor, reset, tokens, base, components, pages, utilities;
  *
  * 4. Carga sin @import:
  *    Las hojas se cargan en paralelo mediante etiquetas <link> en layout/fragments/head.html.
  * =============================================================================
  */
-@layer reset, tokens, base, components, pages, utilities;
+@layer vendor, reset, tokens, base, components, pages, utilities;
 
 @font-face {
   font-family: 'Inter';

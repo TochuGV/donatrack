@@ -196,8 +196,8 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-glow {
-    animation: none !important;
-    transform: none !important;
+    animation: none;
+    transform: none;
   }
 }
 
@@ -794,10 +794,10 @@ html.js .reveal-on-scroll.reveal-visible {
 
   html.js .reveal-on-scroll,
   html.js .reveal-on-scroll.reveal-visible {
-    transition: none !important;
-    animation: none !important;
-    transform: none !important;
-    opacity: 1 !important;
+    transition: none;
+    animation: none;
+    transform: none;
+    opacity: 1;
   }
 }
 }

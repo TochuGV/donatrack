@@ -259,7 +259,7 @@ public class RegistrarDonanteController {
   public String importarDonantes(@RequestParam("csv") MultipartFile archivo,
                                  RedirectAttributes redirectAttributes) {
     if (archivo == null || archivo.isEmpty()) {
-      redirectAttributes.addFlashAttribute("mensajeError", "Debe seleccionar un archivo CSV para importar.");
+      redirectAttributes.addFlashAttribute("mensajeError", "Tenés que seleccionar un archivo CSV para importar.");
       return "redirect:/admin/registrar-donante#importar-csv";
     }
 

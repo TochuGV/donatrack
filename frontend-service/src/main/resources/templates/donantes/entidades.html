@@ -22,7 +22,7 @@
 
         <!-- Estado Vacío -->
         <div th:if="${entidades == null or entidades.isEmpty()}" class="col-span-4 md-col-span-8 lg-col-span-12">
-            <div th:replace="~{components/tables :: emptyState('No se encontraron resultados para la búsqueda.', 'Intente usando otros términos o limpie el buscador para ver el listado completo.', 'search', null)}"></div>
+            <div th:replace="~{components/tables :: emptyState('No se encontraron resultados para la búsqueda.', 'Probá usando otros términos o limpiá el buscador para ver el listado completo.', 'search', null)}"></div>
         </div>
 
         <!-- Grilla de Entidades -->

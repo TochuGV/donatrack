@@ -1,4 +1,4 @@
-﻿@layer pages {
+@layer pages {
 .mapa-entidades-main {
   flex: 1;
   display: flex;
@@ -345,7 +345,7 @@
 
 @media (min-width: 768px) {
   .mapa-detalle-backdrop {
-    display: none !important;
+    display: none;
   }
 
   .mapa-detalle-handle {
@@ -611,8 +611,8 @@
   .mapa-detalle-panel,
   .mapa-pin-core,
   .mapa-cluster-btn {
-    animation: none !important;
-    transition: none !important;
+    animation: none;
+    transition: none;
   }
 }
 }

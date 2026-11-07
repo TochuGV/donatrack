@@ -140,7 +140,7 @@ public class NecesidadEntidadController {
       redirectAttributes.addFlashAttribute("mensajeExito", "La necesidad fue registrada exitosamente.");
 
     } catch (Exception e) {
-      redirectAttributes.addFlashAttribute("mensajeError", "Ocurrió un error al registrar la necesidad. Verifique los datos e intente nuevamente.");
+      redirectAttributes.addFlashAttribute("mensajeError", "Ocurrió un error al registrar la necesidad. Verificá los datos y probá de nuevo.");
     }
 
     return "redirect:/entidades-beneficiarias/necesidades";

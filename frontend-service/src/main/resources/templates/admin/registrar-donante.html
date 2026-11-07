@@ -34,7 +34,7 @@
 
       <!-- Banner-->
       <div th:if="${donanteForm.returnUrl != null and !donanteForm.returnUrl.isEmpty()}" class="col-span-4 md-col-span-8 lg-col-span-12">
-        <div th:replace="~{components/forms :: infoBanner('Registrando donante para asociarlo directamente a la donación en curso. Al completar el alta, retornará al formulario de donación con el donante seleccionado.')}"></div>
+        <div th:replace="~{components/forms :: infoBanner('Registrando donante para asociarlo directamente a la donación en curso. Al completar el alta, volvés al formulario de donación con el donante seleccionado.')}"></div>
       </div>
 
       <!-- Encabezado del Dashboard -->
@@ -179,7 +179,7 @@
 
             <!-- Representantes de la Organización -->
             <div class="form-section">
-              <div th:replace="~{components/forms :: sectionHeader(null, 'Representantes de la Organización <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Indique al menos un referente o representante legal de la entidad.')}"></div>
+              <div th:replace="~{components/forms :: sectionHeader(null, 'Representantes de la Organización <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Indicá al menos un referente o representante legal de la entidad.')}"></div>
 
               <div id="representantes-container" aria-live="polite">
                 <div class="card rep-block" th:each="rep, stat : *{representantes}">
@@ -222,7 +222,7 @@
 
           <!-- Dirección Física -->
           <div class="form-section">
-            <div th:replace="~{components/forms :: sectionHeader(null, 'Dirección Física <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Indique la dirección para calcular la cercanía logística a los depósitos y comedores asociados.')}"></div>
+            <div th:replace="~{components/forms :: sectionHeader(null, 'Dirección Física <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Indicá la dirección para calcular la cercanía logística a los depósitos y comedores asociados.')}"></div>
 
             <div class="form-row">
               <div class="form-group flex-3">
@@ -290,7 +290,7 @@
 
           <div class="info-banner info-banner--neutral">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-            <span>Al guardar, se registrará el perfil del donante y su usuario, enviándole las instrucciones a su medio de contacto.</span>
+            <span>Al guardar, se va a registrar el perfil del donante y su usuario, enviándole las instrucciones a su medio de contacto.</span>
           </div>
 
           <!-- Botones de Acción -->
@@ -311,18 +311,18 @@
       </a>
       <div class="modal-body">
         <h2 id="modal-importar-titulo">Importar Donantes en Lote</h2>
-        <p class="modal-subtitle">Suba un archivo CSV con las columnas requeridas: tipo_persona, nombre, documento, contacto.</p>
+        <p class="modal-subtitle">Subí un archivo CSV con las columnas requeridas: tipo_persona, nombre, documento, contacto.</p>
         <form id="form-importar-csv" th:action="@{/admin/donantes/importar}" method="post" enctype="multipart/form-data">
           <label class="upload-dropzone upload-dropzone--spaced" for="csv-file">
             <span class="upload-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
             </span>
-            <strong id="dropzone-text">Arrastre su archivo aquí o haga clic para seleccionarlo</strong>
+            <strong id="dropzone-text">Arrastrá tu archivo acá o hacé clic para seleccionarlo</strong>
             <span id="dropzone-hint">Formato CSV - Máximo 20.000 filas por archivo</span>
             <input type="file" id="csv-file" name="csv" accept=".csv" required>
           </label>
           <p class="form-hint modal-hint">
-            Para importar, asegúrese de contar con encabezados compatibles con el servicio de donaciones.
+            Para importar, asegurate de contar con encabezados compatibles con el servicio de donaciones.
           </p>
           <div class="modal-footer">
             <a href="#" class="btn btn-outline" data-modal-close>Cancelar</a>

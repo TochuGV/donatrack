@@ -30,7 +30,7 @@ public class MapaEntregasController {
       entidades = entidadBeneficiariaService.findAll();
     } catch (Exception ex) {
       LOGGER.warn("No se pudieron cargar las entidades para el mapa: {}", ex.getMessage());
-      errorMapa = "No se pudieron cargar las entidades. Intente nuevamente más tarde.";
+      errorMapa = "No se pudieron cargar las entidades. Por favor, probá de nuevo más tarde.";
     }
 
     List<EntidadEnMapa> entidadesEnMapa = posicionarEntidades(entidades);

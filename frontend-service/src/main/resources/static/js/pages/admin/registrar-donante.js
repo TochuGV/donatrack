@@ -373,7 +373,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       function resetearDropzone() {
-        if (dropzoneText) dropzoneText.textContent = 'Arrastre su archivo aquí o haga clic para seleccionarlo';
+        if (dropzoneText) dropzoneText.textContent = 'Arrastrá tu archivo acá o hacé clic para seleccionarlo';
         if (dropzoneHint) dropzoneHint.textContent = 'Formato CSV - Máximo 20.000 filas por archivo';
         if (btnSubmitImportar) btnSubmitImportar.setAttribute('disabled', 'true');
       }

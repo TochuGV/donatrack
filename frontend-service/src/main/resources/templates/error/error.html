@@ -17,7 +17,7 @@
     <div th:replace="~{components/error-state :: errorCard(
       codigo=${status != null ? status : 'Error'},
       titulo=${error != null ? error : 'Ocurrió un error inesperado'},
-      mensaje=${message != null ? message : 'El sistema no pudo completar la operación solicitada. Por favor, reintente en unos momentos.'},
+      mensaje=${message != null ? message : 'El sistema no pudo completar la operación solicitada. Por favor, probá de nuevo en unos momentos.'},
       ctaUrl='/',
       ctaTexto='Volver al inicio',
       iconSvg=~{::#icono-error}

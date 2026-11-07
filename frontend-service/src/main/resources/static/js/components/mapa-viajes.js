@@ -19,10 +19,30 @@ import { UICore } from '../core/ui-core.js';
       .replace(/'/g, '&#39;');
   }
 
+  function esperarL() {
+    if (typeof window.L !== 'undefined') {
+      return Promise.resolve(window.L);
+    }
+    return new Promise(resolve => {
+      const check = setInterval(() => {
+        if (typeof window.L !== 'undefined') {
+          clearInterval(check);
+          resolve(window.L);
+        }
+      }, 50);
+      setTimeout(() => {
+        clearInterval(check);
+        resolve(window.L);
+      }, 4000);
+    });
+  }
+
   document.querySelectorAll('[data-mapa-viajes]').forEach(contenedorMapa => {
     let url = contenedorMapa.dataset.url;
 
+    const header = contenedorMapa.querySelector('[data-mapa-header]');
     const canvas = contenedorMapa.querySelector('[data-mapa-canvas]');
+    const leyenda = contenedorMapa.querySelector('[data-mapa-leyenda]');
     const contenedorLeaflet = contenedorMapa.querySelector('[data-mapa-leaflet]') || canvas;
     const resumen = contenedorMapa.querySelector('[data-mapa-resumen]');
     const vacio = contenedorMapa.querySelector('[data-mapa-vacio]');
@@ -95,8 +115,10 @@ import { UICore } from '../core/ui-core.js';
         : valor.toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
     }
 
-    function inicializarLeaflet() {
-      if (mapaLeaflet || typeof window.L === 'undefined' || !contenedorLeaflet) return;
+    async function inicializarLeaflet() {
+      if (mapaLeaflet || !contenedorLeaflet) return;
+      await esperarL();
+      if (typeof window.L === 'undefined' || mapaLeaflet) return;
 
       mapaLeaflet = L.map(contenedorLeaflet, {
         center: CENTRO_INICIAL,
@@ -121,7 +143,7 @@ import { UICore } from '../core/ui-core.js';
       capaParadas = L.layerGroup().addTo(mapaLeaflet);
       capaCamiones = L.layerGroup().addTo(mapaLeaflet);
 
-      // Observar cambios de tamaño del contenedor (ej. al abrir la pestaña oculta #panel-monitoreo en Admin)
+      // Observar cambios de tamaño del contenedor (ej. al estabilizar CSS Grid o al abrir la pestaña oculta #panel-monitoreo en Admin)
       if (typeof ResizeObserver !== 'undefined' && canvas) {
         let anchoPrevio = canvas.offsetWidth;
         const observer = new ResizeObserver(() => {

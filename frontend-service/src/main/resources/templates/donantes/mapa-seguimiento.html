@@ -16,20 +16,15 @@
 
     <!-- Información específica del dashboard del donante (Desvinculada del fragmento paginado) -->
     <div class="subgrid col-span-4 md-col-span-8 lg-col-span-12">
-      <div class="metric-card col-span-4 md-col-span-4 lg-col-span-4">
+      <div class="metric-card col-span-4 md-col-span-4 lg-col-span-6">
         <span class="metric-label">Donaciones en Tránsito</span>
-        <p class="metric-value metric-value-sm" th:text="${enviosActivos.size()}">0</p>
-        <p>Sobre <span th:text="${totalDonaciones}">0</span> donaciones históricas</p>
+        <p class="metric-value metric-value-sm" th:text="${totalEnviosElements}">0</p>
+        <p>En camino a sus destinos</p>
       </div>
-      <div class="metric-card col-span-4 md-col-span-4 lg-col-span-4">
+      <div class="metric-card col-span-4 md-col-span-4 lg-col-span-6">
         <span class="metric-label">Camiones Asociados</span>
         <p class="metric-value metric-value-sm" th:text="${cantidadCamiones}">0</p>
         <p>Transmitiendo señal GPS activa</p>
-      </div>
-      <div class="metric-card col-span-4 md-col-span-8 lg-col-span-4">
-        <span class="metric-label">Entidad Destino</span>
-        <p class="metric-value metric-value-sm" th:text="${cantidadEntidades}">0</p>
-        <p th:text="${destinoPrincipal}">Sin destinos activos</p>
       </div>
     </div>
 
@@ -46,7 +41,7 @@
              id="contenedor-tabla-envios"
              th:fragment="tabla-envios"
              aria-label="Mis Envíos Activos"
-             th:attr="data-mapa-api-url=|/api/mapa-viajes?${tipoDonante == 'JURIDICA' ? 'juridicoId' : 'humanoId'}=${donanteId}&page=${currentEnviosPage ?: 0}&size=${enviosSize ?: 1}|">
+             th:attr="data-mapa-api-url=|/api/mapa-viajes?${tipoDonante == 'JURIDICA' ? 'juridicaId' : 'humanoId'}=${donanteId}&page=${currentEnviosPage ?: 0}&size=${enviosSize ?: 1}|">
 
       <div th:if="${enviosActivos == null || enviosActivos.isEmpty()}">
         <div th:replace="~{components/tables :: emptyState('No hay donaciones en viajes activos.', null, 'inbox', null)}"></div>

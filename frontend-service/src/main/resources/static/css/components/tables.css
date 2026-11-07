@@ -364,6 +364,16 @@
   padding: var(--space-6) var(--space-4);
 }
 
+.table-cell--empty {
+  text-align: center;
+  padding: var(--space-4);
+}
+
+.table-row--empty:hover td,
+.data-table tbody tr:has(.empty-state):hover td {
+  background-color: transparent !important;
+}
+
 /* =========================================================================
    TABLE CARD HEADER (Encabezado interno dentro de tarjetas de tabla)
    ========================================================================= */
