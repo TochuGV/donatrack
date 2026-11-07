@@ -387,15 +387,16 @@ import { UICore } from '../core/ui-core.js';
       modal.querySelector('[data-detalle-actualizacion]').textContent = textoFecha(viaje.fechaUltimaActualizacion);
     }
 
-    function renderizar(viajes) {
-      inicializarLeaflet();
+    async function renderizar(viajes) {
+      const viajesActivos = (viajes || []).filter(viaje => viaje.activo && (viaje.ruta?.camionAsociado || viaje.ubicacionActual));
+      const hayViajes = viajesActivos.length > 0;
 
-      const viajesActivos = (viajes || []).filter(viaje => viaje.activo && viaje.ruta?.camionAsociado);
       canvas.classList.remove('map-canvas--cargando');
-      if (vacio) {
-        vacio.hidden = viajesActivos.length !== 0;
-      }
-      canvas.classList.toggle('map-canvas--vacio', viajesActivos.length === 0);
+      canvas.hidden = !hayViajes;
+      if (vacio) vacio.hidden = hayViajes;
+      if (header) header.hidden = !hayViajes;
+      if (leyenda) leyenda.hidden = !hayViajes;
+
       if (resumen) {
         resumen.textContent = viajesActivos.length === 1
           ? '1 camión transmitiendo ubicación.'
@@ -405,6 +406,29 @@ import { UICore } from '../core/ui-core.js';
       if (intervaloPolling === null) {
         intervaloPolling = window.setInterval(actualizarViajes, 6000);
       }
+
+      if (!hayViajes) {
+        marcadoresCamiones.forEach((registro) => {
+          if (registro.animFrameId) {
+            window.cancelAnimationFrame(registro.animFrameId);
+          }
+        });
+        marcadoresCamiones.clear();
+        capaCamiones?.clearLayers();
+        capaRutas?.clearLayers();
+        capaParadas?.clearLayers();
+        capaDeposito?.clearLayers();
+        return;
+      }
+
+      await inicializarLeaflet();
+      if (!mapaLeaflet) return;
+
+      window.requestAnimationFrame(() => {
+        if (mapaLeaflet && canvas && canvas.offsetWidth > 0) {
+          mapaLeaflet.invalidateSize({ animate: false });
+        }
+      });
 
       if (marcadoresCamiones.size === 0 && viajesActivos.length > 0) {
         requiereEncuadre = true;
@@ -544,7 +568,20 @@ import { UICore } from '../core/ui-core.js';
       }
     });
 
-    inicializarLeaflet();
+    // Invalidar tamaño si cambia de pestaña (ej. al abrir Monitoreo en Admin)
+    document.querySelectorAll('.tab-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.requestAnimationFrame(() => {
+          if (canvas && !canvas.hidden && canvas.offsetWidth > 0 && mapaLeaflet) {
+            mapaLeaflet.invalidateSize({ animate: false });
+            if (ultimosPuntosEncuadre.length > 0) {
+              encuadrarMapa(ultimosPuntosEncuadre);
+            }
+          }
+        });
+      });
+    });
+
     enlazarBotonesTabla();
     actualizarViajes();
   });
