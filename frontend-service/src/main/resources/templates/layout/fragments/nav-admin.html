@@ -1,77 +1,47 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
 <body>
-<header class="site-header" th:fragment="nav-content">
-  <input type="checkbox" id="mobile-menu-toggle" class="nav-toggle-input">
-  <nav class="nav-container grid-container">
+<header class="site-header" th:fragment="nav-content(activeTab)">
+  <!--suppress HtmlUnknownAnchorTarget -->
+  <a href="#contenido-principal" class="skip-link">Saltar al contenido principal</a>
+
+  <nav class="container nav-bar" aria-label="Navegación principal de administración">
 
     <!-- Logo -->
-    <a th:href="@{/admin/historial-donaciones}" class="logo col-span-3 md-col-span-7 lg-col-span-3">
+    <a th:href="@{/admin/historial-donaciones}" class="logo">
       <img th:src="@{/images/logo.svg}" alt="DonaTrack Logo" width="32" height="32">
       <span>DonaTrack</span>
     </a>
 
-    <!-- Botón Hamburguesa -->
-    <label for="mobile-menu-toggle" class="menu-toggle col-span-1 md-col-span-1">
-      <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    </label>
-
-    <div class="nav-menu col-span-4 md-col-span-4 lg-col-span-9">
-
-      <!-- Enlaces -->
+    <!-- Menú (Enlaces) -->
+    <div class="nav-menu" id="admin-nav-menu">
       <div class="nav-links" id="admin-nav-links">
-        <a th:href="@{/admin/registrar-donacion}">Alta Donación</a>
-        <a th:href="@{/admin/registrar-donante}">Alta Donante</a>
-        <a th:href="@{/admin/historial-donaciones}">Donaciones</a>
-        <a th:href="@{/admin/asignaciones}">Asignaciones</a>
-        <a th:href="@{/admin/gestion-camiones}">Logística</a>
-        <a th:href="@{/admin/rankings-reportes}">Rankings</a>
-      </div>
-
-      <div class="nav-actions-dashboard">
-
-        <!-- Enlace a la vista de notificaciones -->
-        <a th:href="@{/admin/notificaciones}" class="icon-btn" aria-label="Notificaciones" id="nav-notification-btn">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-          <span class="notification-dot"
-                id="notification-badge"
-                th:style="${(session != null && session.tieneNotificacionesNoLeidas == true) || (tieneNotificacionesNoLeidas != null && tieneNotificacionesNoLeidas == true) ? 'width: 10px; height: 10px; min-width: 10px; padding: 0;' : 'display: none;'}"></span>
-        </a>
-
-        <!-- Perfil Arriba a la Derecha -->
-        <div class="profile-menu">
-          <button type="button"
-                  class="user-avatar-wrapper avatar-link profile-menu-trigger"
-                  aria-haspopup="true"
-                  aria-expanded="false"
-                  aria-controls="profile-menu-panel-admin"
-                  th:attr="aria-label='Perfil Administrador',title=${usuario != null and usuario.nombreCompleto != null ? usuario.nombreCompleto : 'Administrador'}">
-            <div class="avatar-initials"
-                 th:if="${usuario != null and usuario.nombreCompleto != null and !#strings.isEmpty(usuario.nombreCompleto)}"
-                 th:with="partes=${#strings.arraySplit(usuario.nombreCompleto, ' ')}"
-                 th:text="${#arrays.length(partes) > 1 ? (#strings.substring(partes[0],0,1) + #strings.substring(partes[1],0,1)).toUpperCase() : (#strings.length(partes[0]) > 1 ? #strings.substring(partes[0],0,2).toUpperCase() : #strings.substring(partes[0],0,1).toUpperCase())}">
-            </div>
-            <div class="avatar-initials" th:unless="${usuario != null and usuario.nombreCompleto != null and !#strings.isEmpty(usuario.nombreCompleto)}">
-              --
-            </div>
-          </button>
-          <div class="profile-menu-panel" id="profile-menu-panel-admin" role="menu">
-            <a th:href="@{/donantes/perfil}" role="menuitem">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-              Ver perfil
-            </a>
-            <form th:action="@{/logout}" method="post" role="none">
-              <button type="submit" role="menuitem">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                Cerrar sesión
-              </button>
-            </form>
-          </div>
-        </div>
+        <a th:href="@{/admin/registrar-donacion}"
+           th:classappend="${activeTab == 'registrar-donacion'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'registrar-donacion' ? 'page' : null}">Alta Donación</a>
+        <a th:href="@{/admin/registrar-donante}"
+           th:classappend="${activeTab == 'registrar-donante'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'registrar-donante' ? 'page' : null}">Alta Donante</a>
+        <a th:href="@{/admin/historial-donaciones}"
+           th:classappend="${activeTab == 'historial-donaciones'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'historial-donaciones' ? 'page' : null}">Donaciones</a>
+        <a th:href="@{/admin/asignaciones}"
+           th:classappend="${activeTab == 'asignaciones'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'asignaciones' ? 'page' : null}">Asignaciones</a>
+        <a th:href="@{/admin/gestion-camiones}"
+           th:classappend="${activeTab == 'gestion-camiones'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'gestion-camiones' ? 'page' : null}">Logística</a>
+        <a th:href="@{/admin/rankings-reportes}"
+           th:classappend="${activeTab == 'rankings-reportes'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'rankings-reportes' ? 'page' : null}">Rankings</a>
       </div>
     </div>
+
+    <!-- Controles de Usuario Dashboard Reutilizables (Theme, Notificaciones, Perfil, Hamburguesa) -->
+    <div th:replace="~{layout/fragments/header :: dashboardUserControls('/admin/notificaciones', null, ${activeTab}, 'admin-nav-menu', 'Perfil Administrador')}"></div>
+
   </nav>
-  <script th:src="@{/js/menu-perfil.js}" defer></script>
+  <script type="module" th:src="@{/js/core/navigation.js}"></script>
 </header>
 </body>
 </html>

@@ -47,7 +47,9 @@ public class SecurityConfig {
           "/entidades-beneficiarias/resumen",
           "/entidades-beneficiarias/*/donaciones-recibidas",
           "/categorias/**",
-          "/subcategorias/**"
+          "/subcategorias/**",
+          "/personas-humanas/activacion",
+          "/personas-juridicas/activacion"
         ).permitAll();
         // Todo lo demás requiere autenticación
         auth.anyRequest().authenticated();

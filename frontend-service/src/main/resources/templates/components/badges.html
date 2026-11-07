@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+  <!-- =========================================================
+       BADGE DE ESTADO DE DONACIÓN / LOGÍSTICA
+       Firma: statusBadge(estado)
+       Uso: th:replace="~{components/badges :: statusBadge(${donacion.estadoDonacion})}"
+       ========================================================= -->
+  <span th:fragment="statusBadge(estado)"
+        th:with="normEstado=${estado != null ? #strings.toUpperCase(#strings.trim(estado)) : ''}"
+        th:switch="${normEstado}"
+        class="badge"
+        th:classappend="${normEstado == 'ENTREGADA' || normEstado == 'FINALIZADA' || normEstado == 'DISPONIBLE' ? 'badge-success' : (normEstado == 'EN_TRASLADO' || normEstado == 'EN_CAMINO' || normEstado == 'EN_PROCESO' || normEstado == 'NO_RECIBIDA' ? 'badge-warning' : (normEstado == 'ENTREGA_FALLIDA' || normEstado == 'VENCIDA' || normEstado == 'BAJA' ? 'badge-danger' : 'badge-info'))}">
+
+    <th:block th:case="'EN_DEPOSITO'">En depósito</th:block>
+    <th:block th:case="'ASIGNACION_REALIZADA'">Asignación realizada</th:block>
+    <th:block th:case="'ASIGNADA'">Asignada</th:block>
+    <th:block th:case="'LISTA_PARA_ENTREGAR'">Lista para entregar</th:block>
+    <th:block th:case="'EN_TRASLADO'">En traslado</th:block>
+    <th:block th:case="'EN_CAMINO'">En camino</th:block>
+    <th:block th:case="'EN_PROCESO'">En proceso</th:block>
+    <th:block th:case="'ENTREGADA'">Entregada</th:block>
+    <th:block th:case="'FINALIZADA'">Finalizada</th:block>
+    <th:block th:case="'ENTREGA_FALLIDA'">Entrega fallida</th:block>
+    <th:block th:case="'NO_RECIBIDA'">No recibida</th:block>
+    <th:block th:case="'VENCIDA'">Vencida</th:block>
+    <th:block th:case="'DISPONIBLE'">Disponible</th:block>
+    <th:block th:case="'PENDIENTE'">Pendiente</th:block>
+    <th:block th:case="*" th:text="${estado != null and !estado.isEmpty() ? estado : 'Sin Estado'}">Estado</th:block>
+  </span>
+
+  <!-- =========================================================
+       BADGE GENÉRICO
+       Firma: badge(tipo, texto)
+       Uso: th:replace="~{components/badges :: badge('success', 'Completado')}"
+       ========================================================= -->
+  <span th:fragment="badge(tipo, texto)"
+        class="badge"
+        th:classappend="|badge-${tipo != null ? tipo : 'info'}|"
+        th:text="${texto}">Badge</span>
+
+</body>
+</html>

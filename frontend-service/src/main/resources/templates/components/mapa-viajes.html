@@ -13,24 +13,36 @@
   </div>
 
   <div class="map-canvas" data-mapa-canvas role="group" tabindex="-1"
-       aria-label="Ubicación actual de los camiones en viajes activos">
+       aria-label="Ubicación actual de los camiones en viajes activos"
+       th:classappend="${viajes == null || viajes.isEmpty()} ? 'map-canvas--vacio' : ''">
     <div class="mapa-viajes-leaflet" data-mapa-leaflet></div>
-    <p class="empty-state" data-mapa-vacio th:hidden="${!viajes.isEmpty()}">
-      No hay viajes activos para mostrar.
-    </p>
+    <div class="map-empty-overlay" data-mapa-vacio th:hidden="${viajes != null && !viajes.isEmpty()}" role="status" aria-live="polite">
+      <div class="map-empty-card">
+        <div class="map-empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="3" width="15" height="13"></rect>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+          </svg>
+        </div>
+        <p class="map-empty-title">No hay viajes activos para mostrar</p>
+        <p class="map-empty-subtitle">En cuanto un camión inicie el traslado de una donación, podrás seguir su recorrido y paradas en tiempo real en este mapa.</p>
+      </div>
+    </div>
   </div>
 
   <div class="map-legend">
     <span class="map-legend-item">
-      <span class="map-legend-dot" style="background: var(--color-warning);"></span>
+      <span class="map-legend-dot map-legend-dot--camion"></span>
       Camión en traslado
     </span>
     <span class="map-legend-item">
-      <span class="map-legend-dot" style="background: var(--brand-green);"></span>
+      <span class="map-legend-dot map-legend-dot--deposito"></span>
       Depósito central
     </span>
     <span class="map-legend-item">
-      <span class="map-legend-dot" style="background: var(--brand-pink);"></span>
+      <span class="map-legend-dot map-legend-dot--parada"></span>
       Paradas de entrega
     </span>
     <span class="map-legend-item">

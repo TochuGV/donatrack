@@ -55,31 +55,35 @@
   </ul>
 </nav>
 
-<!-- Sub-fragmento: Pie de derechos y créditos -->
+<!-- Sub-fragmento: Pie de derechos y enlaces legales -->
 <div class="footer-bottom" th:fragment="copyright">
-  <p>© 2026 DonaTrack - UTN Solidaria - Facultad Regional Buenos Aires</p>
+  <p class="footer-bottom-copy">© 2026 DonaTrack - UTN Solidaria - Facultad Regional Buenos Aires</p>
+  <nav class="footer-bottom-nav" aria-label="Enlaces legales y ayuda">
+    <a th:href="@{/legales#terminos}">Términos de uso</a>
+    <a th:href="@{/legales#privacidad}">Política de privacidad (Ley 25.326)</a>
+    <a href="mailto:contacto@donatrack.org.ar">Ayuda</a>
+  </nav>
 </div>
 
-<!-- Fragmento Público 1: Footer Completo (landing, legales, mapa público) -->
-<footer class="site-footer" th:fragment="footer">
+<!-- Fragmento Público 1: Footer Completo (exclusivo para landing) -->
+<footer class="site-footer" th:fragment="footerCompleto">
   <div class="footer-grid">
     <th:block th:replace="~{layout/fragments/footer :: brand}"></th:block>
-    <th:block th:replace="~{layout/fragments/footer :: contactInfo}"></th:block>
-    <th:block th:replace="~{layout/fragments/footer :: legalLinks}"></th:block>
     <th:block th:replace="~{layout/fragments/footer :: siteNav}"></th:block>
+    <th:block th:replace="~{layout/fragments/footer :: contactInfo}"></th:block>
   </div>
   <th:block th:replace="~{layout/fragments/footer :: copyright}"></th:block>
 </footer>
 
-<!-- Fragmento Público 2: Footer Minimalista (login, registro entidad, vistas autenticadas con scroll) -->
+<!-- Footer minimalista -->
 <footer class="site-footer site-footer--minimal" th:fragment="footerMinimal">
   <div class="footer-minimal-container">
+    <small class="footer-minimal-copy">© 2026 DonaTrack</small>
     <nav class="footer-minimal-nav" aria-label="Legal y contacto">
       <a th:href="@{/legales#terminos}">Términos de uso</a>
       <a th:href="@{/legales#privacidad}">Política de privacidad (Ley 25.326)</a>
       <a href="mailto:contacto@donatrack.org.ar">Ayuda</a>
     </nav>
-    <small class="footer-minimal-copy">© 2026 DonaTrack</small>
   </div>
 </footer>
 

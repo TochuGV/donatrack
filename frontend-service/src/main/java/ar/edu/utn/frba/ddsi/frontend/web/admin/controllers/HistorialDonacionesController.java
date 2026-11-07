@@ -42,6 +42,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 
 @Slf4j
 @Controller
@@ -59,6 +60,7 @@ public class HistorialDonacionesController {
   @GetMapping({"/admin/historial-donaciones", "/views/admin/historial-donaciones.html"})
   public String historialDonaciones(
       @RequestParam(required = false) String q,
+      @RequestParam(required = false) String preset,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
       @RequestParam(required = false) String estado,
@@ -77,11 +79,11 @@ public class HistorialDonacionesController {
     }
 
     int paginaEfectiva = Math.max(0, page);
-
     int tamanoEfectivo = (size > 0 && size <= 100) ? size : 10;
 
-    LocalDate fechaDesdeEfectiva = resolverFechaDesde(desde);
-    LocalDate fechaHastaEfectiva = resolverFechaHasta(hasta);
+    RangoFechasResult rango = resolverRangoFechas(preset, desde, hasta);
+    LocalDate fechaDesdeEfectiva = rango.desde();
+    LocalDate fechaHastaEfectiva = rango.hasta();
 
     // Obtención de Donaciones Filtradas
     List<DonacionHistorialViewDTO> donacionesView;
@@ -165,9 +167,17 @@ public class HistorialDonacionesController {
     model.addAttribute("subcategorias", subcategorias);
     model.addAttribute("estadosDonacion", mapper.obtenerOpcionesEstado());
     FiltrosHistorialDonacionesDTO filtrosDTO = new FiltrosHistorialDonacionesDTO(
-        q, fechaDesdeEfectiva, fechaHastaEfectiva, estado, idCategoria, idSubcategoria);
+        q,
+        rango.esPersonalizado() ? fechaDesdeEfectiva : null,
+        rango.esPersonalizado() ? fechaHastaEfectiva : null,
+        estado,
+        idCategoria,
+        idSubcategoria,
+        rango.preset(),
+        rango.esPersonalizado()
+    );
     model.addAttribute("filtros", filtrosDTO);
-    model.addAttribute("esPeriodoPersonalizado", filtrosDTO.esPeriodoPersonalizado());
+    model.addAttribute("esPeriodoPersonalizado", rango.esPersonalizado());
     model.addAttribute("formCambioEstado", new DonacionCambioEstadoForm(null, null, null, null));
 
     if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
@@ -181,12 +191,12 @@ public class HistorialDonacionesController {
   @GetMapping("/admin/historial-donaciones/api/metricas")
   @ResponseBody
   public ResponseEntity<MetricasDonacionesViewDTO> obtenerMetricasAjax(
+      @RequestParam(required = false) String preset,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
-    LocalDate fechaDesdeEfectiva = resolverFechaDesde(desde);
-    LocalDate fechaHastaEfectiva = resolverFechaHasta(hasta);
+    RangoFechasResult rango = resolverRangoFechas(preset, desde, hasta);
     try {
-      MetricasDonacionesResponse metricasBackend = donacionService.obtenerMetricas(fechaDesdeEfectiva, fechaHastaEfectiva);
+      MetricasDonacionesResponse metricasBackend = donacionService.obtenerMetricas(rango.desde(), rango.hasta());
       MetricasDonacionesViewDTO metricasView = mapper.toMetricasViewDTO(metricasBackend);
       return ResponseEntity.ok(metricasView);
     } catch (Exception e) {
@@ -239,12 +249,32 @@ public class HistorialDonacionesController {
     return redirectDestino;
   }
 
-  private LocalDate resolverFechaDesde(LocalDate desde) {
-    return desde != null ? desde : LocalDate.now().minusDays(30);
-  }
+  private record RangoFechasResult(LocalDate desde, LocalDate hasta, String preset, boolean esPersonalizado) {}
 
-  private LocalDate resolverFechaHasta(LocalDate hasta) {
-    return hasta != null ? hasta : LocalDate.now();
+  private RangoFechasResult resolverRangoFechas(String preset, LocalDate desde, LocalDate hasta) {
+    LocalDate hoy = LocalDate.now();
+
+    if (preset != null && !preset.isBlank()) {
+      return switch (preset.trim().toLowerCase(Locale.ROOT)) {
+        case "hoy" -> new RangoFechasResult(hoy, hoy, "hoy", false);
+        case "7d" -> new RangoFechasResult(hoy.minusDays(7), hoy, "7d", false);
+        case "mes" -> new RangoFechasResult(hoy.withDayOfMonth(1), hoy, "mes", false);
+        case "custom" -> {
+          LocalDate d = desde != null ? desde : hoy.minusDays(30);
+          LocalDate h = hasta != null ? hasta : hoy;
+          yield new RangoFechasResult(d, h, "custom", true);
+        }
+        default -> new RangoFechasResult(hoy.minusDays(30), hoy, "30d", false);
+      };
+    }
+
+    if (desde != null || hasta != null) {
+      LocalDate d = desde != null ? desde : hoy.minusDays(30);
+      LocalDate h = hasta != null ? hasta : hoy;
+      return new RangoFechasResult(d, h, "custom", true);
+    }
+
+    return new RangoFechasResult(hoy.minusDays(30), hoy, "30d", false);
   }
 
   private String resolverRedirect(String returnUrl) {

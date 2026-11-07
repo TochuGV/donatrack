@@ -48,11 +48,21 @@ public class GlobalUserAdvice {
         ? id
         : null;
 
+    Long donanteId = session != null && session.getAttribute("donanteId") instanceof Long dId
+        ? dId
+        : null;
+
+    String tipoDonante = session != null && session.getAttribute("tipoDonante") instanceof String tDonante
+        ? tDonante
+        : null;
+
     UsuarioSesionDTO usuarioFallback = UsuarioSesionDTO.builder()
         .id(userId)
         .username(auth.getName())
         .nombreCompleto(auth.getName())
         .rol(rol)
+        .donanteId(donanteId)
+        .tipoDonante(tipoDonante)
         .cantidadNotificaciones(0)
         .autenticado(true)
         .build();

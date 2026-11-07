@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- Contenedor de tabla -->
+  <div class="table-responsive"
+       th:fragment="tableContainer(label, contenido)"
+       th:attr="data-table-scroll-label=${label} ?: 'Tabla de datos'">
+    <th:block th:replace="${contenido} ?: ~{}"></th:block>
+  </div>
+
+  <!-- Estado vacío -->
+  <div class="empty-state" th:fragment="emptyState(mensaje, subtitulo, iconId, ctaFragment)">
+    <div class="empty-state__icon-wrapper" aria-hidden="true">
+      <svg class="empty-state__icon" width="48" height="48" focusable="false">
+        <use th:href="@{|/images/icons/sprite.svg#${iconId ?: 'inbox'}|}"></use>
+      </svg>
+    </div>
+    <p class="empty-state__title" th:text="${mensaje}">No hay elementos para mostrar</p>
+    <p class="empty-state__subtitle"
+       th:if="${subtitulo != null and !subtitulo.isEmpty()}"
+       th:text="${subtitulo}"></p>
+    <th:block th:if="${ctaFragment != null}">
+      <div class="empty-state__cta" th:insert="${ctaFragment}"></div>
+    </th:block>
+  </div>
+
+  <!-- Tarjeta de tabla con estado vacío y paginador -->
+  <div th:fragment="tableCard(label, items, emptyMensaje, emptySubtitulo, emptyIcon, emptyCta, tableFragment, paginadorFragment)"
+       class="card table-container">
+    <div th:if="${items == null || #lists.isEmpty(items)}">
+      <div th:replace="~{components/tables :: emptyState(${emptyMensaje}, ${emptySubtitulo}, ${emptyIcon}, ${emptyCta})}"></div>
+    </div>
+    <th:block th:unless="${items == null || #lists.isEmpty(items)}">
+      <div class="table-responsive"
+           th:attr="data-table-scroll-label=${label} ?: 'Tabla de datos'">
+        <th:block th:replace="${tableFragment} ?: ~{}"></th:block>
+      </div>
+      <th:block th:if="${paginadorFragment != null}">
+        <div th:replace="${paginadorFragment}"></div>
+      </th:block>
+    </th:block>
+  </div>
+</body>
+</html>

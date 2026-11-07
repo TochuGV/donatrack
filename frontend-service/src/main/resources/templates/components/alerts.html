@@ -14,7 +14,7 @@
        th:role="${tipo == 'danger' || tipo == 'error' || tipo == 'warning'} ? 'alert' : 'status'"
        aria-live="polite">
 
-    <!-- Ícono accesible según severidad -->
+    <!-- Ícono según severidad -->
     <div class="alert-icon" aria-hidden="true">
       <!-- Success Icon -->
       <svg th:if="${tipo == 'success'}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
@@ -41,13 +41,13 @@
       </svg>
     </div>
 
-    <!-- Contenido Textual -->
+    <!-- Contenido -->
     <div class="alert-content">
       <div class="alert-title" th:if="${titulo != null}" th:text="${titulo}">Aviso del sistema</div>
       <p class="alert-message" th:text="${mensaje}">Mensaje descriptivo del resultado.</p>
     </div>
 
-    <!-- Botón de Cierre Accesible -->
+    <!-- Botón de Cierre -->
     <button type="button" class="alert-dismiss-btn" aria-label="Cerrar notificación" onclick="this.closest('.alert-feedback').remove()">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
     </button>
@@ -90,12 +90,23 @@
        ========================================================= -->
   <div th:fragment="batchStatusBanner(disponible, titulo, descripcion)"
        class="batch-status-banner"
-       th:classappend="${disponible} ? '' : 'is-pending'"
+       th:classappend="${disponible} ? 'is-available' : 'is-pending'"
        role="status"
        aria-live="polite">
     <div class="batch-status-info">
-      <span class="batch-indicator-dot" aria-hidden="true"></span>
-      <div>
+      <div class="batch-status-icon" aria-hidden="true">
+        <!-- Ícono cuando está disponible -->
+        <svg th:if="${disponible}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <!-- Ícono cuando está pendiente -->
+        <svg th:unless="${disponible}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </div>
+      <div class="batch-status-text">
         <div class="batch-status-title" th:text="${titulo}">Estado del proceso</div>
         <div class="batch-status-desc" th:text="${descripcion}">Detalle informativo del lote diario.</div>
       </div>

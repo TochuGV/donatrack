@@ -1,29 +1,26 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack - Registrar Donante</title>
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
-  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-  <link rel="stylesheet" th:href="@{/css/registrar-donante.css}">
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Registrar Nuevo Donante', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/admin/registrar-donante.css}">
 </head>
-<body class="theme-dark">
+<body >
 
-  <header th:replace="~{layout/fragments/header :: navbar}"></header>
+  <header th:replace="~{layout/fragments/header :: navbar('registrar-donante')}"></header>
 
   <main>
     <div class="grid-container">
 
       <!-- Notificaciones Toast -->
-      <aside class="toast-container" aria-live="polite" th:if="${mensajeExito != null or mensajeError != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
+      <aside class="toast-container" aria-live="polite" th:if="${mensajeExito != null or mensajeError != null or mensajeAdvertencia != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
 
         <!-- Notificación de Éxito -->
         <th:block th:if="${mensajeExito != null}">
           <div th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
+        </th:block>
+
+        <!-- Notificación de Advertencia -->
+        <th:block th:if="${mensajeAdvertencia != null}">
+          <div th:replace="~{components/alerts :: alertFeedback('warning', ${mensajeAdvertencia}, 'Resultado de Importación')}"></div>
         </th:block>
 
         <!-- Notificación de Error de Validación -->
@@ -41,15 +38,19 @@
       </div>
 
       <!-- Encabezado del Dashboard -->
-      <div class="dashboard-header dashboard-header--row col-span-4 md-col-span-8 lg-col-span-12">
-        <div>
-          <h1>Registrar Donante</h1>
-          <p>Alta de un donante nuevo para asociarlo a las donaciones que ingresan al sistema.</p>
-        </div>
-        <a href="#importar-csv" class="btn btn-outline">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-          Importar en Lote
-        </a>
+      <div class="col-span-4 md-col-span-8 lg-col-span-12">
+        <header th:replace="~{components/page-header :: pageHeader(titulo='Registrar Donante', descripcion='Alta de un donante nuevo para asociarlo a las donaciones que ingresan al sistema.', acciones=~{::headerAcciones})}">
+        <th:block th:fragment="headerAcciones">
+          <a href="#importar-csv" class="btn btn-outline">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            Importar en Lote
+          </a>
+          <a href="#modal-importaciones" id="btn-ver-importaciones-header" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            Ver Importaciones
+          </a>
+        </th:block>
+        </header>
       </div>
 
       <!-- Formulario de Registro -->
@@ -305,241 +306,84 @@
   <!-- Importar Donantes en Lote Modal -->
   <div class="modal" id="importar-csv" role="dialog" aria-modal="true" aria-labelledby="modal-importar-titulo">
     <div class="modal-card">
-      <a href="#" class="modal-close" aria-label="Cerrar modal de importación">&times;</a>
+      <a href="#" class="modal-close" data-modal-close aria-label="Cerrar modal de importación">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </a>
       <div class="modal-body">
         <h2 id="modal-importar-titulo">Importar Donantes en Lote</h2>
         <p class="modal-subtitle">Suba un archivo CSV con las columnas requeridas: tipo_persona, nombre, documento, contacto.</p>
-
-        <label class="upload-dropzone upload-dropzone--spaced" for="csv-file">
-          <span class="upload-icon">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-          </span>
-          <strong>Arrastre su archivo aquí o haga clic para seleccionarlo</strong>
-          <span>Formato CSV - Máximo 20.000 filas por archivo</span>
-          <input type="file" id="csv-file" name="csv" accept=".csv">
-        </label>
-
-        <p class="form-hint modal-hint">
-          Para importar, asegúrese de contar con encabezados compatibles con el servicio de donaciones.
-        </p>
-
-        <div class="form-card-footer">
-          <a href="#" class="btn btn-outline">Cerrar</a>
+        <form id="form-importar-csv" th:action="@{/admin/donantes/importar}" method="post" enctype="multipart/form-data">
+          <label class="upload-dropzone upload-dropzone--spaced" for="csv-file">
+            <span class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            </span>
+            <strong id="dropzone-text">Arrastre su archivo aquí o haga clic para seleccionarlo</strong>
+            <span id="dropzone-hint">Formato CSV - Máximo 20.000 filas por archivo</span>
+            <input type="file" id="csv-file" name="csv" accept=".csv" required>
+          </label>
+          <p class="form-hint modal-hint">
+            Para importar, asegúrese de contar con encabezados compatibles con el servicio de donaciones.
+          </p>
+          <div class="modal-footer">
+            <a href="#" class="btn btn-outline" data-modal-close>Cancelar</a>
+            <button type="submit" id="btn-submit-importar" class="btn btn-primary" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false" class="btn-submit-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              <span>Importar Donantes</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- Modal Historial de Importaciones -->
+  <div class="modal" id="modal-importaciones" role="dialog" aria-modal="true" aria-labelledby="modal-importaciones-titulo">
+    <div class="modal-card modal-card--importaciones">
+      <div class="modal-body">
+        <div class="modal-header-actions">
+          <div class="modal-header-titles">
+            <h2 id="modal-importaciones-titulo">Historial de Importaciones</h2>
+            <p class="modal-subtitle">Supervisión del estado, fallos y avance en tiempo real</p>
+          </div>
+          <div class="modal-header-controls">
+            <button type="button" id="btn-refrescar-importaciones" class="btn btn-outline btn-refrescar-importaciones" title="Actualizar ahora">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+              <span>Refrescar</span>
+            </button>
+            <a href="#" class="modal-close" id="btn-cerrar-importaciones" data-modal-close role="button" aria-label="Cerrar modal de importaciones">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </a>
+          </div>
+        </div>
+        <div class="importaciones-scroll-container">
+          <div id="importaciones-loading" class="importaciones-loading">
+            <p>Cargando importaciones...</p>
+          </div>
+          <div id="importaciones-empty" class="importaciones-empty">
+            <p>No se registran importaciones en el sistema.</p>
+          </div>
+          <div id="importaciones-table-wrapper" class="table-responsive" style="display: none;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="importaciones-col-id">ID</th>
+                  <th class="importaciones-col-fecha">Fecha</th>
+                  <th class="importaciones-col-estado">Estado</th>
+                  <th class="importaciones-col-num">Éxitos</th>
+                  <th class="importaciones-col-num">Fallos</th>
+                  <th class="importaciones-col-progreso">Progreso</th>
+                </tr>
+              </thead>
+              <tbody id="importaciones-tbody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <a href="#" class="btn btn-secondary" data-modal-close>Cerrar</a>
         </div>
       </div>
     </div>
   </div>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      // 1. Selector de tipo de donante con teclado (Accesibilidad)
-      const radioCards = document.querySelectorAll('.type-selector-card');
-      radioCards.forEach(card => {
-        card.addEventListener('keydown', function (e) {
-          if (e.key === ' ' || e.key === 'Enter') {
-            e.preventDefault();
-            const forId = card.getAttribute('for');
-            if (forId) {
-              const radio = document.getElementById(forId);
-              if (radio) {
-                radio.checked = true;
-                radio.dispatchEvent(new Event('change', { bubbles: true }));
-              }
-            }
-          }
-        });
-      });
-
-      // 2. Medios de Contacto Dinámicos y sincronización de Preferido único
-      const contactosContainer = document.getElementById('contactos-container');
-      const btnAgregarContacto = document.getElementById('btn-agregar-contacto');
-
-      function sincronizarPreferido() {
-        const rows = contactosContainer.querySelectorAll('.contacto-row');
-        let algunoMarcado = false;
-        rows.forEach(row => {
-          const radio = row.querySelector('.contacto-preferido-radio');
-          if (radio && radio.checked) algunoMarcado = true;
-        });
-
-        // Si ninguno está marcado y hay filas, marcamos el primero por defecto
-        if (!algunoMarcado && rows.length > 0) {
-          const primerRadio = rows[0].querySelector('.contacto-preferido-radio');
-          if (primerRadio) primerRadio.checked = true;
-        }
-
-        // Actualizar los inputs hidden asociados
-        rows.forEach(row => {
-          const radio = row.querySelector('.contacto-preferido-radio');
-          const hidden = row.querySelector('.contacto-preferido-hidden');
-          if (radio && hidden) {
-            hidden.value = radio.checked ? "true" : "false";
-          }
-        });
-      }
-
-      function reindexarContactos() {
-        const rows = contactosContainer.querySelectorAll('.contacto-row');
-        rows.forEach((row, index) => {
-          const selectTipo = row.querySelector('.contacto-tipo');
-          const inputValor = row.querySelector('.contacto-valor');
-          const inputHidden = row.querySelector('.contacto-preferido-hidden');
-          if (selectTipo) selectTipo.name = `contactos[${index}].tipo`;
-          if (inputValor) inputValor.name = `contactos[${index}].valor`;
-          if (inputHidden) inputHidden.name = `contactos[${index}].esPreferido`;
-        });
-        sincronizarPreferido();
-      }
-
-      if (contactosContainer) {
-        sincronizarPreferido();
-
-        contactosContainer.addEventListener('change', function (e) {
-          if (e.target.classList.contains('contacto-preferido-radio')) {
-            sincronizarPreferido();
-          }
-        });
-
-        if (btnAgregarContacto) {
-          btnAgregarContacto.addEventListener('click', function () {
-            const rows = contactosContainer.querySelectorAll('.contacto-row');
-            const newIndex = rows.length;
-
-            const newRow = document.createElement('div');
-            newRow.className = 'contacto-row';
-            newRow.innerHTML = `
-              <select class="filter-select contacto-tipo" name="contactos[${newIndex}].tipo" aria-label="Tipo de medio de contacto">
-                <option value="CORREO" selected>Correo Electrónico</option>
-                <option value="WHATSAPP">WhatsApp</option>
-                <option value="SMS">SMS / Teléfono</option>
-              </select>
-              <input type="text" class="form-input contacto-valor" name="contactos[${newIndex}].valor" placeholder="contacto@ejemplo.com o +54 9 11..." required>
-              <label class="contacto-preferido-label" title="Marcar como medio de contacto preferido (único)">
-                <input type="radio" name="contactoPreferidoRadio" class="contacto-preferido-radio">
-                <input type="hidden" class="contacto-preferido-hidden" name="contactos[${newIndex}].esPreferido" value="false">
-                <span>Preferido</span>
-              </label>
-              <button type="button" class="btn btn-outline btn-quitar-contacto" aria-label="Quitar este medio de contacto">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-              </button>
-            `;
-            contactosContainer.appendChild(newRow);
-            reindexarContactos();
-            newRow.querySelector('.contacto-valor').focus();
-          });
-
-          contactosContainer.addEventListener('click', function (e) {
-            const btnQuitar = e.target.closest('.btn-quitar-contacto');
-            if (btnQuitar) {
-              const rows = contactosContainer.querySelectorAll('.contacto-row');
-              if (rows.length > 1) {
-                const wasChecked = btnQuitar.closest('.contacto-row').querySelector('.contacto-preferido-radio')?.checked;
-                btnQuitar.closest('.contacto-row').remove();
-                if (wasChecked) {
-                  const firstRadio = contactosContainer.querySelector('.contacto-preferido-radio');
-                  if (firstRadio) firstRadio.checked = true;
-                }
-                reindexarContactos();
-              } else {
-                const input = rows[0].querySelector('.contacto-valor');
-                if (input) input.value = '';
-              }
-            }
-          });
-        }
-      }
-
-      // 3. Representantes Dinámicos para Persona Jurídica
-      const repsContainer = document.getElementById('representantes-container');
-      const btnAgregarRep = document.getElementById('btn-agregar-rep');
-
-      function reindexarRepresentantes() {
-        const blocks = repsContainer.querySelectorAll('.rep-block');
-        blocks.forEach((block, index) => {
-          const numberSpan = block.querySelector('.rep-number');
-          if (numberSpan) numberSpan.textContent = (index + 1);
-
-          const inputNombre = block.querySelector('.rep-nombre');
-          const inputApellido = block.querySelector('.rep-apellido');
-          const selectTipo = block.querySelector('.rep-tipo-contacto');
-          const inputValor = block.querySelector('.rep-valor-contacto');
-
-          if (inputNombre) {
-            inputNombre.name = `representantes[${index}].nombre`;
-            inputNombre.id = `rep-nombre-${index}`;
-          }
-          if (inputApellido) {
-            inputApellido.name = `representantes[${index}].apellido`;
-            inputApellido.id = `rep-apellido-${index}`;
-          }
-          if (selectTipo) selectTipo.name = `representantes[${index}].tipoContacto`;
-          if (inputValor) inputValor.name = `representantes[${index}].valorContacto`;
-        });
-      }
-
-      if (btnAgregarRep && repsContainer) {
-        btnAgregarRep.addEventListener('click', function () {
-          const blocks = repsContainer.querySelectorAll('.rep-block');
-          const newIndex = blocks.length;
-
-          const newBlock = document.createElement('div');
-          newBlock.className = 'card rep-block';
-          newBlock.innerHTML = `
-            <div class="rep-header">
-              <h3>Representante #<span class="rep-number">${newIndex + 1}</span></h3>
-              <button type="button" class="btn btn-outline btn-quitar-rep" aria-label="Quitar este representante">Quitar</button>
-            </div>
-            <div class="form-row">
-              <div class="form-group flex-1">
-                <label for="rep-nombre-${newIndex}">Nombre <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="rep-nombre-${newIndex}" class="form-input rep-nombre" name="representantes[${newIndex}].nombre" placeholder="Nombre completo" required aria-required="true">
-              </div>
-              <div class="form-group flex-1">
-                <label for="rep-apellido-${newIndex}">Apellido <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="rep-apellido-${newIndex}" class="form-input rep-apellido" name="representantes[${newIndex}].apellido" placeholder="Apellido" required aria-required="true">
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-group flex-1">
-                <label>Medio de Contacto del Representante <span class="required" aria-hidden="true">*</span></label>
-                <div class="contacto-inline">
-                  <select class="filter-select rep-tipo-contacto" name="representantes[${newIndex}].tipoContacto">
-                    <option value="CORREO" selected>Correo</option>
-                    <option value="WHATSAPP">WhatsApp</option>
-                    <option value="SMS">Teléfono / SMS</option>
-                  </select>
-                  <input type="text" class="form-input rep-valor-contacto" name="representantes[${newIndex}].valorContacto" placeholder="contacto@empresa.com" required aria-required="true">
-                </div>
-              </div>
-            </div>
-          `;
-          repsContainer.appendChild(newBlock);
-          newBlock.querySelector('.rep-nombre').focus();
-        });
-
-        repsContainer.addEventListener('click', function (e) {
-          const btnQuitar = e.target.closest('.btn-quitar-rep');
-          if (btnQuitar) {
-            const blocks = repsContainer.querySelectorAll('.rep-block');
-            if (blocks.length > 1) {
-              btnQuitar.closest('.rep-block').remove();
-              reindexarRepresentantes();
-            } else {
-              const inputs = blocks[0].querySelectorAll('input');
-              inputs.forEach(input => input.value = '');
-            }
-          }
-        });
-      }
-
-      // 4. Alert Feedback dismiss
-      document.querySelectorAll('.alert-dismiss-btn').forEach(btn => {
-        btn.addEventListener('click', function () {
-          const alert = this.closest('.alert-feedback');
-          if (alert) alert.remove();
-        });
-      });
-    });
-  </script>
+<script type="module" th:src="@{/js/pages/admin/registrar-donante.js}"></script>
 </body>
 </html>

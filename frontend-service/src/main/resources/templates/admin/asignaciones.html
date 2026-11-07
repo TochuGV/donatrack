@@ -1,44 +1,26 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="_csrf" th:content="${_csrf.token}">
-  <meta name="_csrf_header" th:content="${_csrf.headerName}">
-  <title>DonaTrack - Asignaciones</title>
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
-  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-  <link rel="stylesheet" th:href="@{/css/asignaciones.css}">
-  <style>
-    /* Ilumina la pestaña activa en el menú de navegación */
-    .nav-links a[href*="asignaciones"] {
-      color: var(--text-primary);
-      border-bottom: 2px solid var(--text-primary);
-    }
-  </style>
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Asignación de Donaciones', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/admin/asignaciones.css}">
 </head>
 
-<body class="theme-dark">
+<body >
 
-  <!-- Header / Navbar institucional con Thymeleaf -->
-  <header th:replace="~{layout/fragments/header :: navbar}"></header>
+  <!-- Header -->
+  <header th:replace="~{layout/fragments/header :: navbar('asignaciones')}"></header>
 
   <main>
     <div class="grid-container">
 
       <!-- Encabezado Principal -->
-      <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
-        <h1>Asignaciones</h1>
-        <p>Gestione el destino final de las donaciones en depósito mediante los resultados del algoritmo automático o por selección manual.</p>
+      <div class="col-span-4 md-col-span-8 lg-col-span-12">
+        <header th:replace="~{components/page-header :: pageHeader('Asignaciones', 'Gestione el destino final de las donaciones en depósito mediante los resultados del algoritmo automático o por selección manual.', null)}"></header>
       </div>
 
-      <!-- Banner de Disponibilidad de Rankings Diarios (Consultado dinámicamente al backend, sin horas fijas) -->
+      <!-- Banner de rankings diarios -->
       <div class="col-span-4 md-col-span-8 lg-col-span-12">
 
-        <!-- Componente Reutilizable: Banner de Estado del Proceso Diario -->
+        <!-- Banner de estado del proceso -->
         <div th:replace="~{components/alerts :: batchStatusBanner(
                ${rankingsDisponibles},
                ${rankingsDisponibles ? 'Rankings del día disponibles' : 'Rankings del día aún no generados'},
@@ -48,7 +30,7 @@
 
       </div>
 
-      <!-- Contenedor del Flujo de Asignación (2 Vistas Amplias) -->
+      <!-- Flujo de asignación -->
       <div class="asignacion-flow-container col-span-4 md-col-span-8 lg-col-span-12">
 
         <!-- ==========================================
@@ -56,31 +38,9 @@
              ========================================== -->
         <section class="view-section" id="vista-listado">
 
-          <!-- Métricas del Depósito -->
-          <div class="kpi-strip" role="region" aria-label="Resumen de donaciones en depósito">
-            <div class="kpi-item metric-card-clickable is-active" data-filtro="todos" role="button" tabindex="0" aria-pressed="true" aria-label="Ver todas las donaciones en depósito">
-              <span class="kpi-label">En Depósito (Todas)</span>
-              <span class="kpi-value"
-                    th:text="${donacionesPendientes != null ? donacionesPendientes.size() : 0}">0</span>
-              <span class="kpi-desc">Donaciones registradas pendientes de destino</span>
-            </div>
-            <div class="kpi-item metric-card-clickable" data-filtro="con-algoritmo" role="button" tabindex="0" aria-pressed="false" aria-label="Ver donaciones con recomendaciones del algoritmo">
-              <span class="kpi-label">Con Recomendaciones</span>
-              <span class="kpi-value" style="color: var(--color-success);"
-                    th:text="${candidatosIds != null ? candidatosIds.size() : 0}">0</span>
-              <span class="kpi-desc">Listas para asignación sugerida</span>
-            </div>
-            <div class="kpi-item metric-card-clickable" data-filtro="sin-algoritmo" role="button" tabindex="0" aria-pressed="false" aria-label="Ver donaciones pendientes de asignación manual">
-              <span class="kpi-label">Para Asignación Manual</span>
-              <span class="kpi-value" style="color: var(--color-warning);"
-                    th:text="${donacionesPendientes != null and candidatosIds != null ? (donacionesPendientes.size() - candidatosIds.size() > 0 ? donacionesPendientes.size() - candidatosIds.size() : 0) : 0}">0</span>
-              <span class="kpi-desc">Sin sugerencias automáticas</span>
-            </div>
-          </div>
-
-          <!-- Barra de Herramientas -->
+          <!-- Barra de herramientas -->
           <div class="asignaciones-toolbar filter-toolbar">
-            <!-- Pestañas Segmentadas (WCAG 2.1 AA Tablist) -->
+            <!-- Pestañas -->
             <div class="filter-tabs" role="tablist" aria-label="Filtrar donaciones por estado">
               <button type="button" role="tab" class="filter-tab is-active" data-filtro="todos" aria-selected="true" id="tab-todos" aria-controls="tabla-donaciones-deposito">
                 <span>Todas</span>
@@ -94,7 +54,7 @@
               </button>
               <button type="button" role="tab" class="filter-tab" data-filtro="sin-algoritmo" aria-selected="false" id="tab-sin-algoritmo" aria-controls="tabla-donaciones-deposito">
                 <span>Asignación Manual</span>
-                <span class="filter-tab-badge filter-tab-badge--warning" id="badge-count-sin-rec"
+                <span class="filter-tab-badge filter-tab-badge--info" id="badge-count-sin-rec"
                       th:text="${donacionesPendientes != null and candidatosIds != null ? (donacionesPendientes.size() - candidatosIds.size() > 0 ? donacionesPendientes.size() - candidatosIds.size() : 0) : 0}">0</span>
               </button>
             </div>
@@ -114,14 +74,14 @@
           </div>
 
           <!-- Tabla de Donaciones en Depósito -->
-          <div class="data-workspace table-container" role="region" aria-label="Tabla de donaciones en depósito" tabindex="0">
-            <div class="table-responsive">
+          <div class="data-workspace table-container">
+            <div th:replace="~{components/tables :: tableContainer('Tabla de donaciones en depósito', ~{::#tabla-donaciones-deposito})}">
               <table class="data-table" id="tabla-donaciones-deposito">
               <thead>
                 <tr>
                   <th scope="col">Donación</th>
                   <th scope="col">Categoría / Subcategoría</th>
-                  <th scope="col">Cantidad</th>
+                  <th scope="col">Cantidad / Carga</th>
                   <th scope="col">Fecha de Registro</th>
                   <th scope="col">Estado del Algoritmo</th>
                   <th scope="col">Acción</th>
@@ -137,13 +97,13 @@
                       th:text="${'#DS-' + donacion.id}">#DS-1</td>
                   <td th:text="${(donacion.categoria != null ? donacion.categoria : '') + (donacion.subcategoria != null ? ' · ' + donacion.subcategoria : '')}">Lácteos · Leche larga vida</td>
                   <td style="font-weight: 700;"
-                      th:text="${(donacion.cantidad != null ? donacion.cantidad : '') + (donacion.unidadDeMedida != null ? ' ' + donacion.unidadDeMedida : '')}">1 LITROS</td>
+                      th:text="${(donacion.cantidad != null ? (donacion.cantidad == 1 ? '1 u.' : donacion.cantidad + ' u.') : '') + (donacion.pesoTotal != null and donacion.pesoTotal > 0 ? ' (' + donacion.pesoTotal + ' ' + (donacion.unidadDeMedida != null ? donacion.unidadDeMedida : '') + ')' : '')}">1 u. (1 LITROS)</td>
                   <td th:text="${donacion.fechaRegistro != null ? #temporals.format(donacion.fechaRegistro, 'dd/MM/yyyy') : 'Reciente'}">07/10/2026</td>
                   <td>
                     <span class="badge badge-success"
                           th:if="${candidatosIds != null and candidatosIds.contains(donacion.id)}">Recomendaciones Listas</span>
-                    <span class="badge badge-warning"
-                          th:unless="${candidatosIds != null and candidatosIds.contains(donacion.id)}">Sin recomendaciones automáticas</span>
+                    <span class="badge badge-info"
+                          th:unless="${candidatosIds != null and candidatosIds.contains(donacion.id)}">Asignación Manual</span>
                   </td>
                   <td>
                     <!-- Botón de asignación -->
@@ -153,7 +113,7 @@
                             th:data-titulo="${(donacion.cantidad != null ? donacion.cantidad + ' ' : '') + (donacion.categoria != null ? donacion.categoria : '')}"
                             th:data-categoria="${(donacion.categoria != null ? donacion.categoria : '') + (donacion.subcategoria != null ? ' · ' + donacion.subcategoria : '')}"
                             th:data-subcategoria="${donacion.subcategoria != null ? donacion.subcategoria : ''}"
-                            th:data-cantidad="${(donacion.cantidad != null ? donacion.cantidad : '') + (donacion.unidadDeMedida != null ? ' ' + donacion.unidadDeMedida : '')}"
+                            th:data-cantidad="${(donacion.cantidad != null ? (donacion.cantidad == 1 ? '1 unidad' : donacion.cantidad + ' unidades') : '') + (donacion.pesoTotal != null and donacion.pesoTotal > 0 ? ' (' + donacion.pesoTotal + ' ' + (donacion.unidadDeMedida != null ? donacion.unidadDeMedida : '') + ')' : '')}"
                             th:data-fecha="${donacion.fechaRegistro != null ? #temporals.format(donacion.fechaRegistro, 'dd/MM/yyyy') : 'Reciente'}"
                             th:data-tiene-corrida="${candidatosIds != null and candidatosIds.contains(donacion.id)}"
                             th:aria-label="${'Asignar donación #DS-' + donacion.id}">
@@ -162,22 +122,14 @@
                   </td>
                 </tr>
 
-                <!-- Mensaje cuando la base de datos no tiene donaciones en depósito -->
+                <!-- Sin donaciones en depósito -->
                 <tr th:if="${donacionesPendientes == null or donacionesPendientes.isEmpty()}" id="fila-deposito-vacio">
-                  <td colspan="6" style="text-align: center; padding: var(--space-6); color: var(--text-secondary);">
-                    <div style="display: flex; flex-direction: column; align-items: center; gap: var(--space-2);">
-                      <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" style="color: var(--text-secondary);" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="8" x2="12" y2="12"></line>
-                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                      </svg>
-                      <strong style="color: var(--text-primary); font-size: 1.05rem;">No hay donaciones en depósito</strong>
-                      <span style="font-size: 0.88rem;">Actualmente no se registran donaciones pendientes de asignación.</span>
-                    </div>
+                  <td colspan="6" style="text-align: center; padding: var(--space-4);">
+                    <div th:replace="~{components/tables :: emptyState('No hay donaciones en depósito', 'Actualmente no se registran donaciones pendientes de asignación.', 'inbox', null)}"></div>
                   </td>
                 </tr>
 
-                <!-- Fila de sin resultados al filtrar o buscar -->
+                <!-- Sin resultados -->
                 <tr id="fila-sin-resultados" style="display: none;">
                   <td colspan="6" style="text-align: center; padding: var(--space-6); color: var(--text-secondary);">
                     <div style="display: flex; flex-direction: column; align-items: center; gap: var(--space-2);">
@@ -194,24 +146,8 @@
             </table>
           </div>
 
-            <!-- Controles de Paginación Estándar Accesibles -->
-            <nav class="pagination" aria-label="Paginación de donaciones">
-              <div class="pagination-info-group">
-                <label for="tamano-pagina" class="pagination-size-label">Filas por página:</label>
-                <select id="tamano-pagina" class="pagination-size-select" aria-label="Cantidad de filas por página">
-                  <option value="5">5</option>
-                  <option value="10" selected>10</option>
-                  <option value="25">25</option>
-                  <option value="50">50</option>
-                </select>
-                <span id="contador-donaciones-tabla" class="pagination-counter" aria-live="polite">Mostrando 0 donaciones</span>
-              </div>
-              <div class="pagination-controls">
-                <button type="button" class="btn btn-outline btn-pag-nav" id="btn-pag-anterior" aria-label="Página anterior" disabled>‹ Anterior</button>
-                <div id="contenedor-paginas" class="pagination-pages-list"></div>
-                <button type="button" class="btn btn-outline btn-pag-nav" id="btn-pag-siguiente" aria-label="Página siguiente" disabled>Siguiente ›</button>
-              </div>
-            </nav>
+            <!-- Paginación -->
+            <div th:replace="~{components/pagination :: clientPagination('donaciones', 'Página 1 de 1 (0 donaciones)')}"></div>
           </div>
         </section>
 
@@ -220,7 +156,7 @@
              ========================================== -->
         <section class="view-section" id="vista-asignar">
 
-          <!-- Hero de la Donación Activa -->
+          <!-- Donación activa -->
           <div class="asignacion-hero">
             <div class="asignacion-hero-top">
               <a href="#vista-listado" class="btn-back-flow" id="btn-volver-listado">
@@ -245,14 +181,14 @@
 
               <div class="hero-metrics">
                 <div class="hero-metric-item">
-                  <span class="hero-metric-label">Cantidad a Asignar</span>
-                  <span class="hero-metric-value" id="hero-val-cantidad">1 LITROS</span>
+                  <span class="hero-metric-label">Cantidad / Carga a Asignar</span>
+                  <span class="hero-metric-value" id="hero-val-cantidad">1 u. (1 LITROS)</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Layout a Dos Columnas -->
+          <!-- Columnas de asignación -->
           <div class="asignacion-layout-grid">
 
             <!-- Sugerencias del Algoritmo -->
@@ -262,12 +198,12 @@
                 <span class="column-header-tag" id="tag-algoritmo-estado">Ordenadas por prioridad</span>
               </div>
 
-              <!-- Contenedor de Sugerencias del Algoritmo -->
+              <!-- Sugerencias del algoritmo -->
               <div class="suggestion-list" id="contenedor-sugerencias">
-                <!-- Se puebla dinámicamente desde JavaScript con los datos de candidatosDelDia -->
+                <!-- Candidatos del día -->
               </div>
 
-              <!-- Aviso cuando la donación no tiene coincidencias en la corrida de hoy -->
+              <!-- Sin coincidencias hoy -->
               <div class="empty-algorithm-notice" id="aviso-sin-corrida" style="display: none;">
                 <div class="empty-notice-icon">
                   <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
@@ -307,17 +243,17 @@
                 </div>
 
                 <ul class="entidad-search-results" id="lista-entidades-manual">
-                  <!-- Indicador de carga mientras consulta al backend -->
+                  <!-- Indicador de carga -->
                   <li class="entidad-search-item" id="item-cargando-candidatos" style="display: none; padding: var(--space-4); color: var(--text-secondary); justify-content: center; text-align: center; border-bottom: none;">
                     <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
                       <span style="font-size: 0.88rem; color: var(--text-secondary);">Buscando entidades beneficiarias con necesidades activas...</span>
                     </div>
                   </li>
 
-                  <!-- Estado vacío si ninguna entidad registrada tiene necesidades compatibles con la donación -->
+                  <!-- Sin entidades compatibles -->
                   <li class="entidad-search-item" id="item-sin-entidades-compatibles" style="display: none; padding: var(--space-4); color: var(--text-secondary); justify-content: center; text-align: center; border-bottom: none;">
                     <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
-                      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--brand-yellow); margin-bottom: 2px;" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-warning); margin-bottom: 2px;" aria-hidden="true">
                         <circle cx="12" cy="12" r="10"></circle>
                         <line x1="12" y1="8" x2="12" y2="12"></line>
                         <line x1="12" y1="16" x2="12.01" y2="16"></line>
@@ -327,7 +263,7 @@
                     </div>
                   </li>
 
-                  <!-- Estado vacío si el filtro de búsqueda no arroja resultados entre las compatibles -->
+                  <!-- Sin resultados de búsqueda -->
                   <li class="entidad-search-item" id="item-sin-coincidencias-filtro" style="display: none; padding: var(--space-4); color: var(--text-secondary); justify-content: center; text-align: center; border-bottom: none;">
                     <span style="font-size: 0.85rem;">No se encontraron entidades coincidentes con la búsqueda.</span>
                   </li>
@@ -343,39 +279,29 @@
     </div>
   </main>
 
-  <!-- Modal de Confirmación -->
-  <div class="modal" id="modal-confirmacion" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-confirmacion">
-    <div class="modal-card" style="width: min(520px, 94%);">
-      <button type="button" class="modal-close" id="btn-cerrar-modal" aria-label="Cerrar modal de confirmación">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
+  <!-- Modal de confirmación -->
+  <dialog th:replace="~{components/modals :: dialog('modal-confirmacion', 'Confirmar Destino de Donación', '', ~{::#modal-confirm-body-content}, null)}">
+    <div id="modal-confirm-body-content" class="modal-confirm-body">
+      <div class="modal-confirm-icon">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false">
+          <polyline points="20 6 9 17 4 12"></polyline>
         </svg>
-      </button>
+      </div>
 
-      <div class="modal-confirm-body">
-        <div class="modal-confirm-icon">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </div>
+      <p class="modal-confirm-desc">Al confirmar, la donación pasará a estado <strong>ASIGNACION_REALIZADA</strong> y se notificará a la entidad beneficiaria.</p>
 
-        <h2 id="titulo-modal-confirmacion">Confirmar Destino de Donación</h2>
-        <p>Al confirmar, la donación pasará a estado <strong>ASIGNACION_REALIZADA</strong> y se notificará a la entidad beneficiaria.</p>
+      <div class="modal-confirm-details">
+        <div><strong>Donación:</strong> <span id="modal-conf-donacion">#DS-1</span></div>
+        <div><strong>Entidad Destino:</strong> <span id="modal-conf-entidad" class="modal-conf-entidad-highlight">-</span></div>
+        <div><strong>Criterio:</strong> <span id="modal-conf-metodo">Recomendación Principal</span></div>
+      </div>
 
-        <div class="modal-confirm-details">
-          <div><strong style="color: var(--text-secondary);">Donación:</strong> <span id="modal-conf-donacion">#DS-1</span></div>
-          <div><strong style="color: var(--text-secondary);">Entidad Destino:</strong> <span id="modal-conf-entidad" style="font-weight: 700; color: var(--brand-blue);">-</span></div>
-          <div><strong style="color: var(--text-secondary);">Criterio:</strong> <span id="modal-conf-metodo">Recomendación Principal</span></div>
-        </div>
-
-        <div class="modal-confirm-actions">
-          <button type="button" class="btn btn-outline" id="btn-cancelar-modal" data-dismiss="modal" style="min-height: 42px;">Cancelar</button>
-          <button type="button" class="btn btn-primary" id="btn-aceptar-asignacion" style="min-height: 42px;">Confirmar Asignación</button>
-        </div>
+      <div class="modal-confirm-actions">
+        <button type="button" class="btn btn-outline" id="btn-cancelar-modal" data-dialog-close>Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-aceptar-asignacion">Confirmar Asignación</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- Footer -->
   <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
@@ -398,7 +324,6 @@
     </div>
   </div>
 
-  <script th:src="@{/js/ui-core.js}" defer></script>
-  <script th:src="@{/js/asignaciones.js}" defer></script>
+    <script type="module" th:src="@{/js/pages/admin/asignaciones.js}"></script>
 </body>
 </html>

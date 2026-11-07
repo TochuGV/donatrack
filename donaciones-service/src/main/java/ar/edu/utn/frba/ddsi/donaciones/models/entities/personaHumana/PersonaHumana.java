@@ -53,7 +53,7 @@ public class PersonaHumana {
   private Documento documento;
 
   @Enumerated(EnumType.STRING)
-  @Column(name = "genero", columnDefinition = "VARCHAR(9)", nullable = false)
+  @Column(name = "genero", columnDefinition = "VARCHAR(9)")
   private Genero genero;
 
   @Embedded
@@ -68,6 +68,9 @@ public class PersonaHumana {
   @Setter(AccessLevel.NONE)
   @Column(name = "usuarioId", unique = true)
   private Long usuarioId;
+
+  @Column(name = "importacionId")
+  private Long importacionId;
 
   public PersonaHumana(String nombre, String apellido, LocalDate fechaNacimiento, Documento documento, Genero genero, Direccion direccion, List<MedioContacto> mediosContacto) {
     if (nombre == null || nombre.isBlank()) throw new IllegalArgumentException("El nombre es obligatorio.");

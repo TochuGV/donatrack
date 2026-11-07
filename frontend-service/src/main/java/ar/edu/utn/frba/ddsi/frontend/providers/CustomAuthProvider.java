@@ -80,6 +80,10 @@ public class CustomAuthProvider implements AuthenticationProvider {
 
       UsuarioSesionDTO usuarioDTO = resolverUsuarioSesion(usuarioId, username, rol);
       request.getSession().setAttribute("usuario", usuarioDTO);
+      if (usuarioDTO.donanteId() != null) {
+        request.getSession().setAttribute("donanteId", usuarioDTO.donanteId());
+        request.getSession().setAttribute("tipoDonante", usuarioDTO.tipoDonante());
+      }
 
       List<GrantedAuthority> authorities = new ArrayList<>();
       permisos.forEach(permiso -> authorities.add(new SimpleGrantedAuthority(permiso.name())));
@@ -94,12 +98,16 @@ public class CustomAuthProvider implements AuthenticationProvider {
   private UsuarioSesionDTO resolverUsuarioSesion(Long usuarioId, String username, RolDTO rol) {
     String nombreCompleto = username;
     String email = null;
+    Long donanteId = null;
+    String tipoDonante = null;
 
     try {
       if (rol == RolDTO.DONANTE) {
         try {
           PersonaHumanaResponse humana = personaHumanaService.findByUserId(usuarioId);
           if (humana != null) {
+            donanteId = humana.id();
+            tipoDonante = "HUMANA";
             String nom = humana.nombre() != null ? humana.nombre().trim() : "";
             String ape = humana.apellido() != null ? humana.apellido().trim() : "";
             String res = (nom + " " + ape).trim();
@@ -119,6 +127,8 @@ public class CustomAuthProvider implements AuthenticationProvider {
           try {
             PersonaJuridicaResponse juridica = personaJuridicaService.findByUserId(usuarioId);
             if (juridica != null) {
+              donanteId = juridica.id();
+              tipoDonante = "JURIDICA";
               if (juridica.razonSocial() != null && !juridica.razonSocial().isBlank()) {
                 nombreCompleto = juridica.razonSocial().trim();
               }
@@ -156,6 +166,8 @@ public class CustomAuthProvider implements AuthenticationProvider {
         .nombreCompleto(nombreCompleto)
         .email(email)
         .rol(rol.name())
+        .donanteId(donanteId)
+        .tipoDonante(tipoDonante)
         .cantidadNotificaciones(0)
         .autenticado(true)
         .build();

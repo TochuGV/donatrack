@@ -12,8 +12,18 @@ public record UsuarioSesionDTO(
     String avatarUrl,
     String categoria,
     Integer cantidadNotificaciones,
-    boolean autenticado
+    boolean autenticado,
+    Long donanteId,
+    String tipoDonante
 ) {
+
+  public Long getDonanteId() {
+    return donanteId;
+  }
+
+  public String getTipoDonante() {
+    return tipoDonante;
+  }
 
   public boolean isAutenticado() {
     return autenticado;
@@ -64,6 +74,41 @@ public record UsuarioSesionDTO(
         : partes[0].substring(0, 1).toUpperCase();
   }
 
+  public String getDashboardUrl() {
+    if (rol == null) {
+      return "/";
+    }
+    return switch (rol) {
+      case "DONANTE" -> "/donantes/dashboard";
+      case "ADMIN" -> "/admin/historial-donaciones";
+      case "ENTIDAD_BENEFICIARIA", "ENTIDAD" -> "/entidades-beneficiarias/dashboard";
+      default -> "/";
+    };
+  }
+
+  public String getNotificacionesUrl() {
+    if (rol == null) {
+      return "/notificaciones";
+    }
+    return switch (rol) {
+      case "DONANTE" -> "/donantes/notificaciones";
+      case "ADMIN" -> "/admin/notificaciones";
+      case "ENTIDAD_BENEFICIARIA", "ENTIDAD" -> "/entidades-beneficiarias/notificaciones";
+      default -> "/notificaciones";
+    };
+  }
+
+  public String getPerfilUrl() {
+    if (rol == null) {
+      return null;
+    }
+    return switch (rol) {
+      case "DONANTE" -> "/donantes/perfil";
+      case "ENTIDAD_BENEFICIARIA", "ENTIDAD" -> "/entidades-beneficiarias/perfil";
+      default -> null;
+    };
+  }
+
   public static UsuarioSesionDTO mockDonante() {
     return new UsuarioSesionDTO(
         1L,
@@ -74,7 +119,9 @@ public record UsuarioSesionDTO(
         "https://i.pravatar.cc/150?img=11",
         "Colaborador",
         3,
-        true
+        true,
+        1L,
+        "HUMANA"
     );
   }
 
@@ -88,7 +135,9 @@ public record UsuarioSesionDTO(
         "https://i.pravatar.cc/150?img=68",
         null,
         1,
-        true
+        true,
+        null,
+        null
     );
   }
 
@@ -102,7 +151,9 @@ public record UsuarioSesionDTO(
         "https://i.pravatar.cc/150?img=47",
         null,
         3,
-        true
+        true,
+        null,
+        null
     );
   }
 
@@ -116,7 +167,9 @@ public record UsuarioSesionDTO(
         null,
         null,
         0,
-        false
+        false,
+        null,
+        null
     );
   }
 }

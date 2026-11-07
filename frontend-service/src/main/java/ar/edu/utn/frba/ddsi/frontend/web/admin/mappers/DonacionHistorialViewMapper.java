@@ -29,7 +29,9 @@ public class DonacionHistorialViewMapper {
     String categoria = response.categoria() != null ? response.categoria() : "-";
     String subcategoria = response.subcategoria() != null ? response.subcategoria() : "-";
     Integer cantidad = response.cantidad() != null ? response.cantidad() : 0;
+    Double pesoTotal = response.pesoTotal();
     String unidadMedida = formatearUnidad(response.unidadDeMedida());
+    String pesoConUnidad = formatearPesoConUnidad(pesoTotal, unidadMedida);
     String donante = resolverDonante(response);
     String estadoRaw = response.estadoDonacion() != null ? response.estadoDonacion() : "DESCONOCIDO";
 
@@ -47,7 +49,9 @@ public class DonacionHistorialViewMapper {
         categoria,
         subcategoria,
         cantidad,
+        pesoTotal,
         unidadMedida,
+        pesoConUnidad,
         donante,
         estadoRaw,
         estadoLabel,
@@ -85,7 +89,13 @@ public class DonacionHistorialViewMapper {
       return response.lote().descripcion();
     }
     String subcat = response.subcategoria() != null ? response.subcategoria() : DEFAULT_SUBCATEGORIA;
-    return (response.cantidad() != null ? response.cantidad() : 1) + " " + formatearUnidad(response.unidadDeMedida()) + " de " + subcat;
+    int cant = response.cantidad() != null ? response.cantidad() : 1;
+    String textoCant = cant == 1 ? "1 unidad" : cant + " unidades";
+    String pesoStr = formatearPesoConUnidad(response.pesoTotal(), formatearUnidad(response.unidadDeMedida()));
+    if (pesoStr != null) {
+      return textoCant + " (" + pesoStr + ") de " + subcat;
+    }
+    return textoCant + " de " + subcat;
   }
 
   private String resolverDonante(DonacionResponse response) {
@@ -98,14 +108,23 @@ public class DonacionHistorialViewMapper {
   private String formatearUnidad(String unidadRaw) {
     if (unidadRaw == null || unidadRaw.isBlank()) return "—";
     return switch (unidadRaw.trim().toUpperCase(Locale.ROOT)) {
-      case "KILOGRAMOS", "KILOGRAMO", "KG" -> "Kilogramos";
-      case "GRAMOS", "GRAMO", "G" -> "Gramos";
-      case "LITROS", "LITRO", "L" -> "Litros";
+      case "KILOGRAMOS", "KILOGRAMO", "KG" -> "kg";
+      case "GRAMOS", "GRAMO", "G" -> "g";
+      case "LITROS", "LITRO", "L" -> "L";
       case "CENTIMETROS_CUB", "CM3" -> "cm³";
       case "M3", "METROS_CUB" -> "m³";
-      case "UNIDADES", "UNIDAD", "U" -> "Unidades";
+      case "UNIDADES", "UNIDAD", "U" -> "u.";
       default -> unidadRaw.trim();
     };
+  }
+
+  private String formatearPesoConUnidad(Double peso, String unidad) {
+    if (peso == null || peso <= 0) return null;
+    String unidadStr = (unidad != null && !unidad.equals("—")) ? unidad : "";
+    if (peso == Math.floor(peso)) {
+      return String.format(Locale.of("es", "AR"), "%.0f %s", peso, unidadStr).trim();
+    }
+    return String.format(Locale.of("es", "AR"), "%.1f %s", peso, unidadStr).trim();
   }
 
   private String formatearFecha(LocalDateTime fecha) {

@@ -1,0 +1,415 @@
+@layer components {
+/* =============================================================================
+   CONTENEDORES Y SUPERFICIES
+   ============================================================================= */
+
+.card {
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--bg-elevated);
+  overflow: hidden;
+}
+
+.card--interactive {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.card--interactive:hover {
+  transform: translateY(-2px);
+  border-color: rgba(82, 155, 218, 0.4);
+  box-shadow: none;
+}
+
+.data-workspace,
+.form-workspace {
+  background: var(--bg-surface);
+  border: 1px solid var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.card-image {
+  position: relative;
+  height: 200px;
+  background-color: var(--bg-elevated);
+  background-size: cover;
+  background-position: center;
+}
+
+.card-image--escuela {
+  background-image: linear-gradient(to bottom, transparent 40%, var(--bg-surface)),
+    url('/images/cards/escuela.jpeg');
+}
+
+.card-image--comedor {
+  background-image: linear-gradient(to bottom, transparent 40%, var(--bg-surface)),
+    url('/images/cards/comedor-640.webp');
+}
+
+.card-image--abrigo {
+  background-image: linear-gradient(to bottom, transparent 40%, var(--bg-surface)),
+    url('/images/cards/abrigos.jpeg');
+}
+
+.card-image--hogar {
+  background-image: linear-gradient(to bottom, transparent 40%, var(--bg-surface)),
+    url('/images/cards/hogar.jpeg');
+}
+
+.card-content {
+  padding: var(--space-4);
+}
+
+.card-content h3 {
+  margin-bottom: var(--space-2);
+}
+
+.card-content p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: var(--space-4);
+}
+
+.card-content .card-meta {
+  margin-bottom: var(--space-2);
+}
+
+.card-footer {
+  margin-top: auto;
+}
+
+/* .empty-state en components/tables.css */
+
+/* Objetivos y tarjetas de métricas */
+.objective-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+}
+
+.objective-card h3 {
+  color: var(--brand-blue);
+  margin-bottom: var(--space-2);
+}
+
+.objective-card p {
+  color: var(--text-secondary);
+}
+
+.metric-card {
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  border: 1px solid var(--bg-elevated);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.metric-card.highlight {
+  text-align: left;
+  align-items: flex-start;
+  background: linear-gradient(145deg, var(--bg-surface) 0%, var(--bg-base) 100%);
+}
+
+.metric-label {
+  color: var(--brand-blue);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.metric-value {
+  font-size: 4rem;
+  font-weight: 700;
+  margin: var(--space-2) 0;
+  line-height: 1;
+}
+
+.metric-value-sm {
+  font-size: 2rem;
+}
+
+.metric-card p,
+.metric-card span {
+  color: var(--text-secondary);
+  max-width: none;
+  text-align: center;
+}
+
+.metric-icon {
+  color: var(--brand-blue);
+}
+
+/* =============================================================================
+   KPI STRIP / STAT STRIP
+   ============================================================================= */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+  background: transparent;
+  border-top: 1px solid var(--bg-elevated);
+  border-bottom: 1px solid var(--bg-elevated);
+  border-left: none;
+  border-right: none;
+  border-radius: 0;
+  margin-bottom: var(--space-6);
+  padding: var(--space-3) 0;
+}
+
+.kpi-item,
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-3) var(--space-4);
+  position: relative;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kpi-item:hover,
+.stat-item:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.kpi-label,
+.stat-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
+  width: 100%;
+  margin-bottom: 2px;
+}
+
+.kpi-value,
+.stat-value {
+  display: block;
+  font-size: 2.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: center;
+  width: 100%;
+  line-height: 1.15;
+  margin: var(--space-1) 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-desc {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  text-align: center;
+  width: 100%;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.kpi-desc--success {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.kpi-desc--warning {
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.kpi-desc--danger {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+/* KPI Item interactivo */
+.kpi-item.metric-card-clickable,
+.stat-item.is-interactive {
+  cursor: pointer;
+  user-select: none;
+}
+
+.kpi-item.metric-card-clickable:hover,
+.stat-item.is-interactive:hover {
+  background-color: rgba(82, 155, 218, 0.06);
+}
+
+.kpi-item.metric-card-clickable:focus-visible,
+.stat-item.is-interactive:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+.kpi-item.metric-card-clickable.is-active,
+.stat-item.is-interactive.is-active {
+  background-color: rgba(82, 155, 218, 0.08);
+  box-shadow: inset 0 -3px 0 var(--brand-blue);
+}
+
+/* Card Donación y Camión Reutilizable (vistas internas) */
+.donation-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.donation-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(82, 155, 218, 0.4);
+}
+
+.donation-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.donation-card-id {
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--brand-blue);
+}
+
+.donation-card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.donation-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--bg-elevated);
+  font-size: 0.875rem;
+}
+
+.donation-card-qty {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.donation-card-date {
+  color: var(--text-secondary);
+}
+
+.camion-card {
+  padding: var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--bg-elevated);
+  border-radius: var(--radius-lg);
+}
+
+.camion-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-3);
+}
+
+.camion-patente {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.camion-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.camion-capacidades {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--bg-elevated);
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: -200px 0; }
+  100% { background-position: calc(200px + 100%) 0; }
+}
+
+.skeleton-text {
+  display: inline-block;
+  min-width: 60px;
+  height: 1.2em;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.05) 20%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0));
+  background-size: 200px 100%;
+  background-repeat: no-repeat;
+  animation: skeleton-shimmer 1.5s infinite linear;
+  color: transparent !important;
+}
+
+/* =========================================================================
+   PAGE HEADER
+   ========================================================================= */
+.page-header {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+}
+
+.page-header__content {
+  flex: 1 1 300px;
+}
+
+.page-header__title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.25;
+  margin: 0 0 var(--space-2) 0;
+}
+
+.page-header__description {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.page-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+}

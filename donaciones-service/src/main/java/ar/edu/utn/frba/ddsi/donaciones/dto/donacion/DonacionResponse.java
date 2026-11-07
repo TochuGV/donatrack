@@ -13,6 +13,7 @@ public record DonacionResponse(
     LocalDate fechaVencimiento,
     String estadoDeUso,
     Integer cantidad,
+    Double pesoTotal,
     String unidadDeMedida,
     String estadoDonacion,
     LocalDateTime fechaRegistro,

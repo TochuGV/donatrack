@@ -1,154 +1,20 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DonaTrack - Mi Perfil</title>
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
-  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-  <link rel="stylesheet" th:href="@{/css/perfil.css}">
-  <style>
-    .skip-link {
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: 1000;
-      padding: 0.75rem 1rem;
-      color: #111;
-      background: #fff;
-      transform: translateY(-150%);
-    }
-
-    .skip-link:focus {
-      transform: translateY(0);
-    }
-
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    .perfil-error {
-      border: 1px solid var(--color-danger);
-      color: var(--color-danger);
-      background: rgba(255, 44, 106, 0.1);
-    }
-
-    .nav-links a[href="/donantes/perfil"] {
-      color: var(--text-primary);
-      border-bottom: 2px solid var(--text-primary);
-    }
-
-    .perfil-form > fieldset {
-      min-width: 0;
-      margin: 0;
-      padding: 0;
-      border: 0;
-    }
-
-    .perfil-form > fieldset.profile-fieldset--separated {
-      margin-top: var(--space-4);
-    }
-
-    .perfil-form legend {
-      margin-bottom: var(--space-5);
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .perfil-form .direccion-row {
-      gap: var(--space-4);
-      margin-bottom: var(--space-4);
-    }
-
-    .perfil-form .direccion-row .form-group {
-      margin-bottom: 0;
-    }
-
-    .perfil-form .contacto-row,
-    .perfil-form .rep-block {
-      margin-bottom: var(--space-4);
-    }
-
-    .perfil-form [data-remove-contact],
-    .perfil-form [data-remove-representante] {
-      min-height: 34px;
-      padding: 0 var(--space-2);
-      font-size: 0.8rem;
-    }
-
-    .perfil-form .preferido-control {
-      gap: 0.35rem;
-      font-size: 0.82rem;
-    }
-
-    .perfil-form .preferido-control input {
-      width: 0.95rem;
-      height: 0.95rem;
-    }
-
-    .profile-contact-details details {
-      margin-top: 8px;
-      padding: 10px;
-      border-radius: 6px;
-      background: var(--bg-elevated);
-    }
-
-    .profile-contact-details summary {
-      display: flex;
-      justify-content: space-between;
-      gap: var(--space-3);
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .profile-contact-details ul {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-2);
-      margin-top: var(--space-3);
-    }
-
-    .profile-stat-value--text {
-      font-size: 1rem;
-      line-height: 1.5;
-    }
-
-    a:focus-visible,
-    button:focus-visible,
-    input:focus-visible,
-    select:focus-visible,
-    [tabindex]:focus-visible { outline: 3px solid #ffbf47; outline-offset: 3px; }
-  </style>
-  <meta name="_csrf" th:content="${_csrf.token}"/>
-  <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Mi Perfil', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/shared/perfil.css}">
 </head>
-<body class="theme-dark">
+<body >
 
   <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
-  <div th:replace="~{layout/fragments/nav-donante :: nav-content}"></div>
+  <div th:replace="~{layout/fragments/nav-donante :: nav-content('perfil')}"></div>
 
   <main id="contenido-principal" tabindex="-1">
     <div class="grid-container">
-      <div class="dashboard-header col-span-4 md-col-span-8 lg-col-span-12">
-        <h1>Mi Perfil</h1>
-        <p>Consultá tu información y actualizá los datos permitidos de tu perfil.</p>
-      </div>
-      <p th:if="${errorPerfil}" class="info-banner perfil-error col-span-4 md-col-span-8 lg-col-span-12"
-         role="alert" th:text="${errorPerfil}">No se pudo cargar el perfil.</p>
-      <p th:if="${errorMetricas}" class="info-banner perfil-error col-span-4 md-col-span-8 lg-col-span-12"
-         role="alert" th:text="${errorMetricas}">No se pudieron cargar las métricas.</p>
+      <header th:replace="~{components/page-header :: pageHeader(titulo='Mi Perfil', descripcion='Consultá tu información y actualizá los datos permitidos de tu perfil.', acciones=null)}"></header>
+      <div th:if="${errorPerfil}" class="col-span-4 md-col-span-8 lg-col-span-12"
+           th:replace="~{components/alerts :: alertFeedback('danger', ${errorPerfil}, 'Error de Perfil')}"></div>
+      <div th:if="${errorMetricas}" class="col-span-4 md-col-span-8 lg-col-span-12"
+           th:replace="~{components/alerts :: alertFeedback('danger', ${errorMetricas}, 'Error de Métricas')}"></div>
 
       <!-- Resumen del perfil -->
       <section th:if="${tipoDonante == 'HUMANA' and personaHumana != null}"
@@ -194,9 +60,8 @@
       </section>
 
       <section th:if="${tipoDonante == 'HUMANA' and personaHumana != null}"
-               class="card col-span-4 md-col-span-8 lg-col-span-12"
-               style="padding: var(--space-5); margin-bottom: var(--space-4);">
-        <h2 style="margin-bottom: var(--space-4);">Información general</h2>
+               class="card profile-card col-span-4 md-col-span-8 lg-col-span-12">
+        <h2 class="profile-card-title">Información general</h2>
         <div class="profile-info-grid">
           <div><span class="profile-info-label">Nombre completo</span><p th:text="${personaHumana.nombre + ' ' + personaHumana.apellido}">Nombre Apellido</p></div>
           <div><span class="profile-info-label">Documento</span><p th:text="${personaHumana.documento.tipo + ' ' + personaHumana.documento.numero}">Documento</p></div>
@@ -220,9 +85,8 @@
       </section>
 
       <section th:if="${tipoDonante == 'JURIDICA' and personaJuridica != null}"
-               class="card col-span-4 md-col-span-8 lg-col-span-12"
-               style="padding: var(--space-5); margin-bottom: var(--space-4);">
-        <h2 style="margin-bottom: var(--space-4);">Información general</h2>
+               class="card profile-card col-span-4 md-col-span-8 lg-col-span-12">
+        <h2 class="profile-card-title">Información general</h2>
         <div class="profile-info-grid">
           <div><span class="profile-info-label">Razón social</span><p th:text="${personaJuridica.razonSocial}">Razón social</p></div>
           <div><span class="profile-info-label">Tipo</span><p th:text="${personaJuridica.tipo}">Tipo</p></div>
@@ -245,8 +109,8 @@
       </section>
 
       <!-- EDICIÓN PERFIL HUMANO -->
-      <section th:if="${tipoDonante == 'HUMANA' and personaHumana != null}" class="card col-span-4 md-col-span-8 lg-col-span-12" style="padding: var(--space-5); margin-bottom: var(--space-8);">
-        <h2 style="margin-bottom: var(--space-4);">Editar perfil</h2>
+      <section th:if="${tipoDonante == 'HUMANA' and personaHumana != null}" class="card profile-card col-span-4 md-col-span-8 lg-col-span-12">
+        <h2 class="profile-card-title">Editar perfil</h2>
         <form id="form-perfil-humana" class="perfil-form" th:action="@{/donantes/perfil/humana}" method="post">
           <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 
@@ -267,13 +131,13 @@
             <legend>Medios de contacto</legend>
             <p class="form-hint">Debe conservarse al menos un correo electrónico. Marcá un contacto como preferido.</p>
             <div id="contactos-humana-container">
-              <div class="contacto-row" data-contact-row th:each="contacto, stat : ${personaHumana.contactos}" style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
+              <div class="contacto-row" data-contact-row th:each="contacto, stat : ${personaHumana.contactos}">
                 <select class="filter-select" data-contact-type th:name="|contactos[${stat.index}].tipo|">
                   <option value="CORREO" th:selected="${contacto.tipo == 'CORREO'}">Email</option>
                   <option value="WHATSAPP" th:selected="${contacto.tipo == 'WHATSAPP'}">WhatsApp</option>
                   <option value="SMS" th:selected="${contacto.tipo == 'SMS'}">SMS</option>
                 </select>
-                <input class="form-input" data-contact-value type="text" th:name="|contactos[${stat.index}].valor|" th:value="${contacto.valor}"  style="flex-grow: 1;">
+                <input class="form-input" data-contact-value type="text" th:name="|contactos[${stat.index}].valor|" th:value="${contacto.valor}" >
 
                 <!-- Radio visual y hidden input para binding seguro -->
                 <input type="hidden" data-hidden-preferred th:name="|contactos[${stat.index}].esPreferido|" th:value="${contacto.esPreferido}">
@@ -281,13 +145,18 @@
                   <input type="radio" data-contact-preferred name="contactoPreferidoRadio" th:checked="${contacto.esPreferido}"> Preferido
                 </label>
 
-                <button type="button" class="btn btn-outline" data-remove-contact>Quitar</button>
+                <button type="button" class="btn-action-delete" data-remove-contact aria-label="Quitar medio de contacto">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
               </div>
             </div>
-            <button type="button" id="agregar-contacto-humano" class="btn btn-outline" style="width: 100%; min-height: 40px; justify-content: center;">+ Agregar otro medio de contacto</button>
+            <button type="button" id="agregar-contacto-humano" class="btn btn-outline btn-add-contact">+ Agregar otro medio de contacto</button>
           </fieldset>
 
-          <div class="form-card-footer" style="margin-top: var(--space-5);">
+          <div class="form-card-footer">
             <a th:href="@{/donantes/dashboard}" class="btn btn-outline">Cancelar</a>
             <button type="submit" class="btn btn-primary btn-glow">Guardar cambios</button>
           </div>
@@ -295,8 +164,8 @@
       </section>
 
       <!-- EDICIÓN PERFIL JURÍDICO -->
-      <section th:if="${tipoDonante == 'JURIDICA' and personaJuridica != null}" class="card col-span-4 md-col-span-8 lg-col-span-12" style="padding: var(--space-5); margin-bottom: var(--space-8);">
-        <h2 style="margin-bottom: var(--space-4);">Editar perfil</h2>
+      <section th:if="${tipoDonante == 'JURIDICA' and personaJuridica != null}" class="card profile-card col-span-4 md-col-span-8 lg-col-span-12">
+        <h2 class="profile-card-title">Editar perfil</h2>
         <form id="form-perfil-juridica" class="perfil-form" th:action="@{/donantes/perfil/juridica}" method="post">
           <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 
@@ -324,17 +193,22 @@
           <fieldset class="profile-fieldset profile-fieldset--separated">
             <legend>Medios de contacto de la organización</legend>
             <div id="contactos-juridica-container">
-              <div class="contacto-row" data-contact-row th:each="contacto, stat : ${personaJuridica.contactos}" style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
+              <div class="contacto-row" data-contact-row th:each="contacto, stat : ${personaJuridica.contactos}">
                 <select class="filter-select" data-contact-type th:name="|contactos[${stat.index}].tipo|">
                   <option value="CORREO" th:selected="${contacto.tipo == 'CORREO'}">Email</option>
                   <option value="WHATSAPP" th:selected="${contacto.tipo == 'WHATSAPP'}">WhatsApp</option>
                   <option value="SMS" th:selected="${contacto.tipo == 'SMS'}">SMS</option>
                 </select>
-                <input class="form-input" data-contact-value type="text" th:name="|contactos[${stat.index}].valor|" th:value="${contacto.valor}" style="flex-grow: 1;">
-                <button type="button" class="btn btn-outline" data-remove-contact>Quitar</button>
+                <input class="form-input" data-contact-value type="text" th:name="|contactos[${stat.index}].valor|" th:value="${contacto.valor}" >
+                <button type="button" class="btn-action-delete" data-remove-contact aria-label="Quitar medio de contacto">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
               </div>
             </div>
-            <button type="button" id="agregar-contacto-juridico" class="btn btn-outline" style="width: 100%; min-height: 40px; justify-content: center;">+ Agregar otro medio de contacto</button>
+            <button type="button" id="agregar-contacto-juridico" class="btn btn-outline btn-add-contact">+ Agregar otro medio de contacto</button>
           </fieldset>
 
           <fieldset class="profile-fieldset profile-fieldset--separated">
@@ -367,10 +241,61 @@
             <button type="button" id="agregar-representante" class="btn btn-outline" style="width: 100%; min-height: 48px; justify-content: center;">+ Agregar representante</button>
           </fieldset>
 
-          <div class="form-card-footer" style="margin-top: var(--space-5);">
+          <div class="form-card-footer">
             <a th:href="@{/donantes/dashboard}" class="btn btn-outline">Cancelar</a>
             <button type="submit" class="btn btn-primary btn-glow">Guardar cambios</button>
           </div>
+        </form>
+      </section>
+
+      <div th:if="${errorUsuario}" class="col-span-4 md-col-span-8 lg-col-span-12"
+           th:replace="~{components/alerts :: alertFeedback('danger', ${errorUsuario}, 'Error de credenciales')}"></div>
+
+      <!-- CREDENCIALES DE ACCESO -->
+      <section class="card profile-card col-span-4 md-col-span-8 lg-col-span-12" aria-labelledby="titulo-credenciales">
+        <h2 id="titulo-credenciales" class="profile-card-title">Información de usuario</h2>
+
+        <!-- Cambio de nombre de usuario -->
+        <form th:action="@{/donantes/perfil/usuario/nombre}" method="post" class="perfil-form profile-form--bordered">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <fieldset class="profile-fieldset">
+            <legend>Cambiar nombre de usuario</legend>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="usuario-nombre">Nuevo nombre de usuario</label>
+                <input id="usuario-nombre" name="nombre" class="form-input" th:value="${usuario != null ? usuario.username : ''}" required autocomplete="username">
+              </div>
+              <div class="form-group">
+                <label for="usuario-nombre-contrasenia">Contraseña actual</label>
+                <input id="usuario-nombre-contrasenia" name="contraseniaActual" class="form-input" type="password" autocomplete="current-password" required>
+              </div>
+            </div>
+            <div class="form-card-footer">
+              <button type="submit" class="btn btn-primary btn-glow">Guardar nombre de usuario</button>
+            </div>
+          </fieldset>
+        </form>
+
+        <!-- Cambio de contraseña -->
+        <form th:action="@{/donantes/perfil/usuario/contrasenia}" method="post" class="perfil-form">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <fieldset class="profile-fieldset">
+            <legend>Cambiar contraseña</legend>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contrasenia-actual">Contraseña actual</label>
+                <input id="contrasenia-actual" name="contraseniaActual" class="form-input" type="password" autocomplete="current-password" required>
+              </div>
+              <div class="form-group">
+                <label for="contrasenia-nueva">Contraseña nueva</label>
+                <input id="contrasenia-nueva" name="contraseniaNueva" class="form-input" type="password" autocomplete="new-password" minlength="8" required aria-describedby="hint-contrasenia-nueva">
+                <span id="hint-contrasenia-nueva" class="form-hint">Mínimo 8 caracteres.</span>
+              </div>
+            </div>
+            <div class="form-card-footer">
+              <button type="submit" class="btn btn-primary btn-glow">Guardar contraseña</button>
+            </div>
+          </fieldset>
         </form>
       </section>
     </div>
@@ -559,5 +484,6 @@
       });
     }
   </script>
+  <script type="module" th:src="@{/js/pages/shared/perfil.js}"></script>
 </body>
 </html>

@@ -1,22 +1,10 @@
 <!DOCTYPE html>
 <html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Legales | DonaTrack</title>
-  <meta name="description" content="Términos de uso y Política de privacidad de DonaTrack (UTN Solidaria). Tratamiento de datos personales conforme a la Ley 25.326 y accesibilidad web Ley 26.653.">
-  <meta name="theme-color" content="#0B0F19">
-
-  <link rel="preload" th:href="@{/fonts/inter-latin-var.woff2}" as="font" type="font/woff2" crossorigin>
-
-  <link rel="stylesheet" th:href="@{/css/reset.css}">
-  <link rel="stylesheet" th:href="@{/css/global.css}">
-  <link rel="stylesheet" th:href="@{/css/layout.css}">
-  <link rel="stylesheet" th:href="@{/css/components.css}">
-  <link rel="stylesheet" th:href="@{/css/legales.css}">
+<head th:replace="~{layout/fragments/head :: head('Información Legal y Privacidad — DonaTrack', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/legales.css}">
 </head>
 
-<body class="theme-dark legales-body">
+<body class="legales-body">
 <div th:replace="~{layout/fragments/nav-publico :: nav-content(null)}"></div>
 
 <main id="contenido-principal" tabindex="-1">
@@ -620,8 +608,8 @@
 
 </main>
 
-<div th:replace="~{layout/fragments/footer :: footer}"></div>
+<footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
 
-<script th:src="@{/js/legales.js}" defer></script>
+  <script type="module" th:src="@{/js/pages/public/legales.js}"></script>
 </body>
 </html>

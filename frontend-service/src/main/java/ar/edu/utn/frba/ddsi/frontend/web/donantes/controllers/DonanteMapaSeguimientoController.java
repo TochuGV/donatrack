@@ -1,16 +1,10 @@
 package ar.edu.utn.frba.ddsi.frontend.web.donantes.controllers;
 
 import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaHumana.PersonaHumanaResponse;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaJuridica.PersonaJuridicaResponse;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaHumanaService;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaJuridicaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.viaje.ViajeResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.ViajeService;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -26,23 +20,16 @@ import org.springframework.web.bind.annotation.SessionAttribute;
 @PreAuthorize("hasRole('DONANTE')")
 public class DonanteMapaSeguimientoController {
   private final ViajeService viajeService;
-  private final PersonaHumanaService personaHumanaService;
-  private final PersonaJuridicaService personaJuridicaService;
 
   @GetMapping({"/donantes/mapa-seguimiento", "/views/donante/mapa-seguimiento.html"})
   public String mostrarMapaSeguimiento(
-      @SessionAttribute("userId") Long userId,
+      @SessionAttribute("donanteId") Long donanteId,
+      @SessionAttribute("tipoDonante") String tipoDonante,
       Model model) {
 
-    Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
-    Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
-    Long donanteId = entry.getKey();
-    String tipoDonante = entry.getValue();
-
-    cargarFragmentoEnvios(donanteId, tipoDonante,0, 1, model);
+    cargarFragmentoEnvios(donanteId, tipoDonante, 0, 1, model);
 
     String paramId = "JURIDICA".equals(tipoDonante) ? "juridicoId" : "humanoId";
-
 
     model.addAttribute("viajesUrl", "/api/mapa-viajes?" + paramId + "=" + donanteId + "&page=0&size=1");
 
@@ -56,13 +43,9 @@ public class DonanteMapaSeguimientoController {
   public String paginarEnvios(
       @RequestParam(defaultValue = "0") Integer page,
       @RequestParam(defaultValue = "1") Integer size,
-      @SessionAttribute("userId") Long userId,
+      @SessionAttribute("donanteId") Long donanteId,
+      @SessionAttribute("tipoDonante") String tipoDonante,
       Model model) {
-    Map<Long, String> parIdTipoDonante = this.obtenerIdDonante(userId);
-    Map.Entry<Long, String> entry = parIdTipoDonante.entrySet().iterator().next();
-    Long donanteId = entry.getKey();
-    String tipoDonante = entry.getValue();
-
     model.addAttribute("donanteId", donanteId);
     model.addAttribute("tipoDonante", tipoDonante);
 
@@ -83,6 +66,7 @@ public class DonanteMapaSeguimientoController {
       model.addAttribute("currentEnviosPage", page);
       model.addAttribute("totalEnviosPages", 1);
       model.addAttribute("enviosSize", size);
+      model.addAttribute("totalEnviosElements", 0L);
       model.addAttribute("viajesMapa",List.of());
       return;
     }
@@ -118,6 +102,7 @@ public class DonanteMapaSeguimientoController {
     model.addAttribute("currentEnviosPage", page);
     model.addAttribute("totalEnviosPages", pagina.totalPages());
     model.addAttribute("enviosSize", size);
+    model.addAttribute("totalEnviosElements", pagina.totalElements());
     model.addAttribute("viajesMapa", viajes != null ? viajes : List.of());
   }
 
@@ -126,22 +111,4 @@ public class DonanteMapaSeguimientoController {
       String viajeId, Integer numeroParada, int cantidadParadas,
       String ubicacionActual, String fechaUltimaActualizacion
   ) {}
-
-  private Map<Long, String> obtenerIdDonante(Long userId) {
-    try {
-      PersonaHumanaResponse personaHumana = this.personaHumanaService.findByUserId(userId);
-      if (personaHumana != null) {
-        return Map.of(personaHumana.id(), "HUMANA");
-      }
-    } catch (Exception ignored) {}
-
-    try {
-      PersonaJuridicaResponse personaJuridica = this.personaJuridicaService.findByUserId(userId);
-      if (personaJuridica != null) {
-        return Map.of(personaJuridica.id(), "JURIDICA");
-      }
-    } catch (Exception ignored) {}
-
-    throw new IllegalStateException("El usuario " + userId + " no tiene un perfil de donante asociado.");
-  }
 }
