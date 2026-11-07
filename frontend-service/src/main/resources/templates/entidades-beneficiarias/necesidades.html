@@ -81,7 +81,7 @@
               <span th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'objetivo no definido'}">0</span>
             </td>
             <td>
-              <form th:action="@{/entidades-beneficiarias/necesidades/eliminar}" method="post" onsubmit="return confirm('¿Está seguro de que desea eliminar esta necesidad?');">
+              <form th:action="@{/entidades-beneficiarias/necesidades/eliminar}" method="post" >
                 <!-- Enviamos el ID de la necesidad oculta -->
                 <input type="hidden" name="necesidadId" th:value="${necesidad.id}" />
                 <button type="submit" class="btn-action-delete" aria-label="Eliminar necesidad">
@@ -92,6 +92,8 @@
                 </button>
               </form>
             </td>
+          </tr>
+          </tbody>
           </tr>
           </tbody>
         </table>
@@ -113,24 +115,41 @@
 
   </div>
 
+  <!-- Modal de Nueva Necesidad -->
   <div class="modal" id="modal-nueva-necesidad" role="dialog" aria-modal="true" aria-labelledby="titulo-nueva-necesidad">
-    <div class="modal-card">
-      <button type="button" class="modal-close" data-modal-close aria-label="Cerrar modal">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    <div class="modal-card" style="width: min(750px, 94%);">
+
+
+      <button type="button" class="modal-close" data-dismiss="modal" aria-label="Cerrar modal">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
       </button>
 
-      <div class="modal-body">
-        <h2 class="modal-title-center" id="titulo-nueva-necesidad">Registrar Nueva Necesidad</h2>
-        <p class="modal-subtitle modal-subtitle-center">Especifique qué insumos necesita su entidad y si es un requerimiento recurrente.</p>
+      <div class="modal-confirm-body" style="padding: 2.5rem;">
 
-        <form th:action="@{/entidades-beneficiarias/necesidades}" method="post">
+        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: var(--space-5);">
+          <div class="modal-confirm-icon" style="color: var(--brand-blue); background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.2);">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </div>
+          <h2 id="titulo-nueva-necesidad" style="margin: var(--space-3) 0 var(--space-2); font-size: 1.25rem;">Registrar Nueva Necesidad</h2>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0; line-height: 1.4;">
+            Especifique qué insumos necesita su entidad y si es un requerimiento recurrente.
+          </p>
+        </div>
+
+        <form th:action="@{/entidades-beneficiarias/necesidades}" method="post" style="text-align: left;">
+
           <div class="form-row">
             <div class="form-group">
               <label for="nec-categoria">Categoría</label>
-              <select id="nec-categoria" name="categoriaId" class="form-select" required
+              <select id="nec-categoria" name="categoriaId" class="form-select"
                       data-hx-get="/entidades-beneficiarias/dashboard/opciones-subcategoria"
                       data-hx-target="#nec-subcategoria"
-                      data-hx-swap="innerHTML"> <!-- Usamos innerHTML -->
+                      data-hx-swap="innerHTML">
                 <option value="">Seleccione...</option>
                 <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nombre}">Categoría</option>
               </select>
@@ -138,8 +157,7 @@
 
             <div class="form-group">
               <label for="nec-subcategoria">Subcategoría</label>
-              <!-- Un select común y corriente, sin fragmentos extraños -->
-              <select id="nec-subcategoria" name="subcategoriaId" class="form-select" required disabled>
+              <select id="nec-subcategoria" name="subcategoriaId" class="form-select">
                 <option value="">Seleccione una categoría primero</option>
               </select>
             </div>
@@ -148,13 +166,14 @@
           <div class="form-group">
             <label for="nec-descripcion">Descripción detallada</label>
 
-            <textarea id="nec-descripcion" name="descripcion" class="form-textarea" rows="2" placeholder="Ej: Arroz, fideos, leche larga vida..." required minlength="5"></textarea>
+            <textarea id="nec-descripcion" name="descripcion" class="form-input" rows="2"
+                      placeholder="Ej: Arroz, fideos, leche larga vida..."
+                      maxlength="255" style="resize: none;"></textarea>
           </div>
 
           <div class="form-group">
             <label for="nec-objetivo">Cantidad Objetivo</label>
-
-            <input type="number" id="nec-objetivo" name="cantidadObjetivo" class="form-input" min="1" placeholder="Ej: 100" required>
+            <input type="number" id="nec-objetivo" name="cantidadObjetivo" class="form-input" placeholder="Introducir una cantidad objetivo" >
           </div>
 
           <div class="form-row">
@@ -168,9 +187,8 @@
 
             <div class="form-group">
               <label for="nec-periodo">Período de recurrencia</label>
-
-              <select id="nec-periodo" name="periodo" class="form-select" disabled>
-                <option value="" id="opt-periodo-no-aplica">No aplica</option>
+              <select id="nec-periodo" name="periodo" class="form-select" disabled style="background-color: var(--bg-base);">
+                <option value="">No aplica</option>
                 <option value="DIARIO">Diario</option>
                 <option value="SEMANAL">Semanal</option>
                 <option value="MENSUAL">Mensual</option>
@@ -182,15 +200,68 @@
           <button type="submit" class="btn btn-primary btn-glow btn-block">Registrar Necesidad</button>
         </form>
 
+          <div class="modal-confirm-actions" style="margin-top: var(--space-6); display: flex; justify-content: flex-end; gap: var(--space-3);">
+            <button type="button" class="btn btn-outline" data-dismiss="modal" style="min-height: 42px;">Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-glow" style="min-height: 42px;">Registrar Necesidad</button>
+          </div>
+
+        </form>
       </div>
     </div>
   </div>
 
 </main>
-
-<div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
+<!-- Bloque de Notificaciones de Thymeleaf -->
+<aside class="toast-container" aria-live="polite" style="position: fixed; top: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 12px;" th:if="${mensajeExito != null or mensajeError != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
+  <th:block th:if="${mensajeExito != null}">
+    <div th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
+  </th:block>
+  <div th:replace="~{components/alerts :: validationSummary(${erroresValidacion})}"></div>
+  <th:block th:if="${(erroresValidacion == null or erroresValidacion.isEmpty()) and mensajeError != null}">
+    <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error en el Registro')}"></div>
+  </th:block>
+</aside>
+<div th:replace="~{layout/fragments/footer :: footer}"></div>
 
 <!-- Script súper simple para la lógica de visualización -->
+<script th:src="@{/js/ui-core.js}" defer></script>
+<script th:inline="javascript">
+  // 1. Función para ABRIR el modal delegando en ui-core
+  function abrirModalNecesidad() {
+    const modal = document.getElementById('modal-nueva-necesidad');
+    if (modal && window.UICore && typeof window.UICore.abrirModal === 'function') {
+      window.UICore.abrirModal(modal);
+    }
+  }
+
+  // Nota: Ya NO necesitas la función "cerrarModalNecesidad()".
+  // ui-core.js se encarga de interceptar los clics en los botones con data-dismiss="modal".
+
+  // 2. Lógica del negocio para los selects
+  function togglePeriodo() {
+    const tipo = document.getElementById('nec-tipo').value;
+    const selectPeriodo = document.getElementById('nec-periodo');
+
+    if (tipo === 'PERIODICA') {
+      selectPeriodo.disabled = false;
+      selectPeriodo.required = true;
+      selectPeriodo.style.backgroundColor = 'var(--bg-input)';
+      if(selectPeriodo.value === '') selectPeriodo.value = 'MENSUAL';
+    } else {
+      selectPeriodo.disabled = true;
+      selectPeriodo.required = false;
+      selectPeriodo.value = '';
+      selectPeriodo.style.backgroundColor = 'var(--bg-disabled)';
+    }
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const debeAbrirModal = /*[[${abrirModalError != null}]]*/ false;
+    if (debeAbrirModal) {
+      abrirModalNecesidad();
+    }
+  });
+
+</script>
   <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
   <script type="module" th:src="@{/js/pages/entidades-beneficiarias/necesidades.js}"></script>
 </body>

@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Positive;
 public record DireccionDTO (
     @NotBlank(message = "Se debe especificar la calle")
     String calle,
-    @NotNull(message = "Se debe especificar una cantidad")
+    @NotNull(message = "Se debe especificar una altura")
     @Positive(message = "La altura debe ser un numero positivo")
     Integer altura,
     @NotBlank(message = "Se debe especificar la ciudad")

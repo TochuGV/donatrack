@@ -1,23 +1,31 @@
 package ar.edu.utn.frba.ddsi.frontend.web.entidades.controllers;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.SubcategoriaResponse;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.necesidad.NecesidadCreateRequest;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.CategoriaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.NecesidadService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.SubcategoriaService;
 
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.SessionAttribute;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
+@Slf4j
 @RequiredArgsConstructor
 public class NecesidadEntidadController {
 
@@ -73,7 +81,7 @@ public class NecesidadEntidadController {
     // Buscamos las subcategorías
     List<SubcategoriaResponse> subcategorias = subcategoriaService.findAllByCategoriaId(categoriaId);
 
-    // Armamos el HTML manualmente (es ultra rápido y seguro)
+
     StringBuilder html = new StringBuilder("<option value=\"\">Seleccione una subcategoría...</option>");
     for (SubcategoriaResponse sub : subcategorias) {
       html.append("<option value=\"").append(sub.id()).append("\">")
@@ -113,52 +121,82 @@ public class NecesidadEntidadController {
     return "entidades-beneficiarias/necesidades :: tabla-necesidades";
   }
 
-  // 3. CREACIÓN DE NUEVA NECESIDAD (POST)
+  // CREACIÓN DE NUEVA NECESIDAD (POST)
   @PostMapping("/entidades-beneficiarias/necesidades")
   public String crearNecesidad(
-    @RequestParam Long subcategoriaId,
-    @RequestParam Integer cantidadObjetivo,
-    @RequestParam String descripcion,
-    @RequestParam(required = false) String periodo,
-    @SessionAttribute("userId") Long userId,
-    RedirectAttributes redirectAttributes) {
+      @RequestParam(required = false) Long subcategoriaId,
+      @RequestParam(required = false) Integer cantidadObjetivo,
+      @RequestParam(required = false) String descripcion,
+      @RequestParam(required = false) String periodo,
+      @SessionAttribute("userId") Long userId,
+      RedirectAttributes redirectAttributes) {
 
-    Long id = entidadBeneficiariaService.findByUserId(userId).id();
     try {
+      EntidadBeneficiariaResponse entidad = entidadBeneficiariaService.findByUserId(userId);
+      Long id = entidad.id();
+      List<String> errores = new ArrayList<>();
+
+      if (subcategoriaId == null) errores.add("Se debe especificar una subcategoría.");
+      if (cantidadObjetivo == null || cantidadObjetivo < 1) errores.add("Se debe especificar una cantidad objetivo mayor a cero.");
+      if (descripcion == null || descripcion.isBlank()) errores.add("Se debe especificar una descripción.");
+
+      if (!errores.isEmpty()) {
+
+        redirectAttributes.addFlashAttribute("erroresValidacion", errores);
+        redirectAttributes.addFlashAttribute("abrirModalError", true); // Bandera para que el JS reabra el modal
+        return "redirect:/entidades-beneficiarias/necesidades";
+      }
+
       String periodoSaneado = (periodo != null && !periodo.isBlank()) ? periodo : null;
 
       NecesidadCreateRequest request = new NecesidadCreateRequest(
-        id,
-        subcategoriaId,
-        cantidadObjetivo,
-        descripcion,
-        periodoSaneado
+          id,
+          subcategoriaId,
+          cantidadObjetivo,
+          descripcion,
+          periodoSaneado
       );
-
       necesidadService.create(request);
-
       redirectAttributes.addFlashAttribute("mensajeExito", "La necesidad fue registrada exitosamente.");
 
-    } catch (Exception e) {
-      redirectAttributes.addFlashAttribute("mensajeError", "Ocurrió un error al registrar la necesidad. Verifique los datos e intente nuevamente.");
+    } catch (WebClientResponseException ex) {
+      redirectAttributes.addFlashAttribute("mensajeError", extraerMensajeError(ex));
+    } catch (Exception ex) {
+      redirectAttributes.addFlashAttribute("mensajeError", extraerMensajeError(ex));
     }
 
     return "redirect:/entidades-beneficiarias/necesidades";
   }
+
   @PostMapping("/entidades-beneficiarias/necesidades/eliminar")
   public String eliminarNecesidad(
-    @RequestParam Long necesidadId,
-    RedirectAttributes redirectAttributes) {
+      @RequestParam(required = false) Long necesidadId,
+      RedirectAttributes redirectAttributes) {
 
     try {
-      // Llamada a tu servicio de frontend para borrar la necesidad
       necesidadService.delete(necesidadId);
-
       redirectAttributes.addFlashAttribute("mensajeExito", "La necesidad fue eliminada correctamente.");
-    } catch (Exception e) {
-      redirectAttributes.addFlashAttribute("mensajeError", "Error al intentar eliminar la necesidad.");
+    } catch (Exception ex) {
+      // Cambiado a addFlashAttribute
+      redirectAttributes.addFlashAttribute("mensajeError", extraerMensajeError(ex));
     }
 
     return "redirect:/entidades-beneficiarias/necesidades";
   }
+
+  private String extraerMensajeError(Exception e) {
+    if (e instanceof WebClientResponseException wcre) {
+      try {
+        ErrorResponse err = wcre.getResponseBodyAs(ErrorResponse.class);
+        if (err != null && err.message() != null && !err.message().isBlank()) {
+          return err.message();
+        }
+      } catch (Exception ex) {
+        //log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ex.getMessage());
+      }
+      return "Error de comunicación con el servicio de donaciones (" + wcre.getStatusCode().value() + ").";
+    }
+    return e.getMessage() != null ? e.getMessage() : "Ocurrió un error inesperado al procesar la solicitud.";
+  }
+
 }

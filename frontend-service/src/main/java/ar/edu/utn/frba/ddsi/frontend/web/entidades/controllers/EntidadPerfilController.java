@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.EntidadBeneficiariaService;
+import ar.edu.utn.frba.ddsi.frontend.web.admin.dto.DonanteRegistroForm;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -58,7 +59,8 @@ public class EntidadPerfilController {
     try {
       EntidadBeneficiariaResponse entidad = entidadBeneficiariaService.findByUserId(userId);
 
-      // Si hay errores de los @Valid (ej. campos vacíos)
+      validarFormulario(request, bindingResult);
+
       if (bindingResult.hasErrors()) {
         model.addAttribute("entidad", entidad);
         List<String> errores = bindingResult.getAllErrors().stream()
@@ -106,4 +108,18 @@ public class EntidadPerfilController {
     }
     return e.getMessage() != null ? e.getMessage() : "Ocurrió un error inesperado al procesar la solicitud.";
   }
+
+  private void validarFormulario(EntidadBeneficiariaUpdateRequest form, BindingResult bindingResult) {
+    if (form.representantes() != null && !form.representantes().isEmpty()) {
+      boolean repIncompleto = form.representantes().stream()
+          .anyMatch(r -> (r.nombre() != null && !r.nombre().isBlank()) &&
+              (r.apellido() == null || r.apellido().isBlank() ||
+                  r.medioDeContacto() == null || r.medioDeContacto().valor() == null || r.medioDeContacto().valor().isBlank()));
+
+      if (repIncompleto) {
+        bindingResult.rejectValue("representantes", "error.representantes.incompleto", "Todos los representantes registrados deben incluir nombre, apellido y medio de contacto.");
+      }
+    }
+  }
+
 }
