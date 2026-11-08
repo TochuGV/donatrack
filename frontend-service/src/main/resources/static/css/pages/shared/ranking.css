@@ -101,7 +101,7 @@
 }
 
 .kpi-value {
-    font-size: 1.5rem !important;
+    font-size: 1.5rem;
     font-weight: 800;
     color: var(--text-primary);
 }
@@ -210,9 +210,9 @@
 }
 
 .medal-silver {
-    background: light-dark(#E2E8F0, rgba(229, 231, 235, 0.15)) !important;
-    color: light-dark(var(--slate-800), #E5E7EB) !important;
-    border: 1px solid light-dark(#CBD5E1, rgba(229, 231, 235, 0.4)) !important;
+    background: light-dark(#E2E8F0, rgba(229, 231, 235, 0.15));
+    color: light-dark(var(--slate-800), #E5E7EB);
+    border: 1px solid light-dark(#CBD5E1, rgba(229, 231, 235, 0.4));
 }
 
 .medal-bronze {
@@ -269,13 +269,13 @@
 }
 
 .badge-humana {
-    background: light-dark(#F3E8FF, rgba(192, 132, 252, 0.1)) !important;
-    color: light-dark(#6B21A8, #E9D5FF) !important;
-    border: 1px solid light-dark(#D8B4FE, rgba(192, 132, 252, 0.3)) !important;
+    background: light-dark(#F3E8FF, rgba(192, 132, 252, 0.1));
+    color: light-dark(#6B21A8, #E9D5FF);
+    border: 1px solid light-dark(#D8B4FE, rgba(192, 132, 252, 0.3));
 }
 
 .user-info-cell .avatar-initials {
-    color: var(--color-on-primary) !important;
+    color: var(--color-on-primary);
 }
 
 .stat-number {
@@ -296,9 +296,9 @@
 
 /* Contenedor general */
 main .grid-container {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: var(--space-3) !important;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
 }
 
 }

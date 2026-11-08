@@ -19,10 +19,30 @@ import { UICore } from '../core/ui-core.js';
       .replace(/'/g, '&#39;');
   }
 
+  function esperarL() {
+    if (typeof window.L !== 'undefined') {
+      return Promise.resolve(window.L);
+    }
+    return new Promise(resolve => {
+      const check = setInterval(() => {
+        if (typeof window.L !== 'undefined') {
+          clearInterval(check);
+          resolve(window.L);
+        }
+      }, 50);
+      setTimeout(() => {
+        clearInterval(check);
+        resolve(window.L);
+      }, 4000);
+    });
+  }
+
   document.querySelectorAll('[data-mapa-viajes]').forEach(contenedorMapa => {
     let url = contenedorMapa.dataset.url;
 
+    const header = contenedorMapa.querySelector('[data-mapa-header]');
     const canvas = contenedorMapa.querySelector('[data-mapa-canvas]');
+    const leyenda = contenedorMapa.querySelector('[data-mapa-leyenda]');
     const contenedorLeaflet = contenedorMapa.querySelector('[data-mapa-leaflet]') || canvas;
     const resumen = contenedorMapa.querySelector('[data-mapa-resumen]');
     const vacio = contenedorMapa.querySelector('[data-mapa-vacio]');
@@ -95,8 +115,10 @@ import { UICore } from '../core/ui-core.js';
         : valor.toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
     }
 
-    function inicializarLeaflet() {
-      if (mapaLeaflet || typeof window.L === 'undefined' || !contenedorLeaflet) return;
+    async function inicializarLeaflet() {
+      if (mapaLeaflet || !contenedorLeaflet) return;
+      await esperarL();
+      if (typeof window.L === 'undefined' || mapaLeaflet) return;
 
       mapaLeaflet = L.map(contenedorLeaflet, {
         center: CENTRO_INICIAL,
@@ -121,7 +143,7 @@ import { UICore } from '../core/ui-core.js';
       capaParadas = L.layerGroup().addTo(mapaLeaflet);
       capaCamiones = L.layerGroup().addTo(mapaLeaflet);
 
-      // Observar cambios de tamaño del contenedor (ej. al abrir la pestaña oculta #panel-monitoreo en Admin)
+      // Observar cambios de tamaño del contenedor (ej. al estabilizar CSS Grid o al abrir la pestaña oculta #panel-monitoreo en Admin)
       if (typeof ResizeObserver !== 'undefined' && canvas) {
         let anchoPrevio = canvas.offsetWidth;
         const observer = new ResizeObserver(() => {
@@ -365,15 +387,16 @@ import { UICore } from '../core/ui-core.js';
       modal.querySelector('[data-detalle-actualizacion]').textContent = textoFecha(viaje.fechaUltimaActualizacion);
     }
 
-    function renderizar(viajes) {
-      inicializarLeaflet();
+    async function renderizar(viajes) {
+      const viajesActivos = (viajes || []).filter(viaje => viaje.activo && (viaje.ruta?.camionAsociado || viaje.ubicacionActual));
+      const hayViajes = viajesActivos.length > 0;
 
-      const viajesActivos = (viajes || []).filter(viaje => viaje.activo && viaje.ruta?.camionAsociado);
       canvas.classList.remove('map-canvas--cargando');
-      if (vacio) {
-        vacio.hidden = viajesActivos.length !== 0;
-      }
-      canvas.classList.toggle('map-canvas--vacio', viajesActivos.length === 0);
+      canvas.hidden = !hayViajes;
+      if (vacio) vacio.hidden = hayViajes;
+      if (header) header.hidden = !hayViajes;
+      if (leyenda) leyenda.hidden = !hayViajes;
+
       if (resumen) {
         resumen.textContent = viajesActivos.length === 1
           ? '1 camión transmitiendo ubicación.'
@@ -383,6 +406,29 @@ import { UICore } from '../core/ui-core.js';
       if (intervaloPolling === null) {
         intervaloPolling = window.setInterval(actualizarViajes, 6000);
       }
+
+      if (!hayViajes) {
+        marcadoresCamiones.forEach((registro) => {
+          if (registro.animFrameId) {
+            window.cancelAnimationFrame(registro.animFrameId);
+          }
+        });
+        marcadoresCamiones.clear();
+        capaCamiones?.clearLayers();
+        capaRutas?.clearLayers();
+        capaParadas?.clearLayers();
+        capaDeposito?.clearLayers();
+        return;
+      }
+
+      await inicializarLeaflet();
+      if (!mapaLeaflet) return;
+
+      window.requestAnimationFrame(() => {
+        if (mapaLeaflet && canvas && canvas.offsetWidth > 0) {
+          mapaLeaflet.invalidateSize({ animate: false });
+        }
+      });
 
       if (marcadoresCamiones.size === 0 && viajesActivos.length > 0) {
         requiereEncuadre = true;
@@ -448,7 +494,13 @@ import { UICore } from '../core/ui-core.js';
         Array.from(activosIds).some(id => !idsFilasDom.has(id));
       const seccionTabla = document.querySelector('[data-mapa-api-url]');
       if (cambioConjuntoViajes && seccionTabla && window.htmx && seccionTabla.dataset.mapaApiUrl) {
-        const urlFragmento = seccionTabla.dataset.mapaApiUrl.replace('/api/mapa-viajes', '/admin/gestion-camiones/fragmento-viajes');
+        let endpointFragmento = '/admin/gestion-camiones/fragmento-viajes';
+        if (window.location.pathname.includes('/donante')) {
+          endpointFragmento = '/donantes/mapa-seguimiento/fragmento-envios';
+        } else if (window.location.pathname.includes('/entidad')) {
+          endpointFragmento = '/entidades-beneficiarias/mapa-seguimiento/fragmento-envios';
+        }
+        const urlFragmento = seccionTabla.dataset.mapaApiUrl.replace('/api/mapa-viajes', endpointFragmento);
         if (urlFragmento !== seccionTabla.dataset.mapaApiUrl) {
           window.htmx.ajax('GET', urlFragmento, { target: seccionTabla, swap: 'outerHTML' });
         }
@@ -522,7 +574,22 @@ import { UICore } from '../core/ui-core.js';
       }
     });
 
-    inicializarLeaflet();
+    // Invalidar tamaño si cambia de pestaña (ej. al abrir Monitoreo en Admin)
+    document.querySelectorAll('.tab-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.requestAnimationFrame(() => {
+          if (canvas && !canvas.hidden && canvas.offsetWidth > 0 && mapaLeaflet) {
+            mapaLeaflet.invalidateSize({ animate: false });
+            if (ultimosPuntosEncuadre.length > 0) {
+              encuadrarMapa(ultimosPuntosEncuadre);
+            }
+          }
+        });
+      });
+    });
+
     enlazarBotonesTabla();
     actualizarViajes();
   });
+
+})();

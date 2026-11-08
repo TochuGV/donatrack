@@ -135,9 +135,9 @@
                   <span th:unless="${camion.rutaAsignadaId != null}" class="sin-ruta">Sin ruta asignada</span>
                 </td>
               </tr>
-              <tr th:if="${camiones == null || camiones.isEmpty()}">
-                <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: var(--space-6);">
-                  No hay camiones registrados en la flota.
+              <tr th:if="${camiones == null || camiones.isEmpty()}" class="table-row--empty">
+                <td colspan="5" class="table-cell--empty">
+                  <div th:replace="~{components/tables :: emptyState('No hay camiones registrados en la flota', 'Agregue nuevos vehículos para comenzar a asignar rutas y entregas.', 'inbox', null)}"></div>
                 </td>
               </tr>
               </tbody>
@@ -197,9 +197,9 @@
           <div class="map-panel-header" style="padding: var(--space-4) var(--space-4) var(--space-2);">
             <div>
               <h2>Solicitudes de Generación Pendientes</h2>
-              <p>Seleccione una, varias o todas las solicitudes para disparar la generación de rutas de forma manual.</p>
+              <p>Seleccioná una, varias o todas las solicitudes para iniciar la generación de rutas de forma manual.</p>
             </div>
-            <button type="submit" form="form-solicitudes-rutas" class="btn btn-primary btn-glow">
+            <button type="submit" form="form-solicitudes-rutas" class="btn btn-primary btn-glow" th:disabled="${solicitudes == null || solicitudes.isEmpty()}">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
               Solicitar Generación
             </button>
@@ -226,9 +226,9 @@
                   <td style="font-weight: 700;" th:text="${'#' + sol.requestId}">#RQ-118</td>
                   <td th:text="${sol.fechaHoraFormateada}">06/09/2026 - 08:15 hs</td>
                 </tr>
-                <tr th:if="${solicitudes == null || solicitudes.isEmpty()}">
-                  <td colspan="3" style="text-align: center; color: var(--text-secondary); padding: var(--space-4);">
-                    No hay solicitudes de generación pendientes.
+                <tr th:if="${solicitudes == null || solicitudes.isEmpty()}" class="table-row--empty">
+                  <td colspan="3" class="table-cell--empty">
+                    <div th:replace="~{components/tables :: emptyState('No hay solicitudes de generación pendientes', 'Cuando se registren necesidades de traslado van a aparecer acá para calcular sus rutas.', 'inbox', null)}"></div>
                   </td>
                 </tr>
                 </tbody>
@@ -297,9 +297,9 @@
                   </a>
                 </td>
               </tr>
-              <tr th:if="${rutas == null || rutas.isEmpty()}">
-                <td colspan="7" style="text-align: center; color: var(--text-secondary); padding: var(--space-4);">
-                  No hay rutas generadas registradas para el día de hoy.
+              <tr th:if="${rutas == null || rutas.isEmpty()}" class="table-row--empty">
+                <td colspan="7" class="table-cell--empty">
+                  <div th:replace="~{components/tables :: emptyState('No hay rutas generadas hoy', 'Las rutas calculadas para las entregas del día se van a mostrar en esta tabla.', 'inbox', null)}"></div>
                 </td>
               </tr>
               </tbody>
@@ -338,7 +338,7 @@
           </div>
 
           <div th:if="${viajes == null || viajes.isEmpty()}">
-            <div th:replace="~{components/tables :: emptyState('No hay viajes activos para mostrar.', null, 'inbox', null)}"></div>
+            <div th:replace="~{components/tables :: emptyState('No hay viajes activos para mostrar.', 'En cuanto un camión inicie el traslado de una donación, vas a poder seguir su recorrido acá.', 'inbox', null)}"></div>
           </div>
 
           <th:block th:unless="${viajes == null || viajes.isEmpty()}">

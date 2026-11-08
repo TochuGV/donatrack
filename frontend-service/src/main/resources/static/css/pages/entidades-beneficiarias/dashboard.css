@@ -1,4 +1,4 @@
-﻿@layer pages {
+@layer pages {
 /*==================================
    ENTIDAD BENEFICIARIA - DONACIONES RECIBIDAS
 ===================================*/
@@ -55,9 +55,9 @@
 
 
 .btn-confirmando {
-  background-color: var(--brand-blue) !important;
-  color: var(--bg-base) !important;
-  cursor: progress !important;
+  background-color: var(--brand-blue);
+  color: var(--bg-base);
+  cursor: progress;
 }
 }
 

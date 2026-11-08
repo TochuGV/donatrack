@@ -70,10 +70,10 @@
     let paginaActualDonantes = 0;
     let totalPaginasDonantes = 0;
     const TAMANO_PAGINA_DONANTES = 10;
+    let searchDebounceTimer = null;
 
     function ocultarPaginacionDonantes() {
       if (paginacionDonantes) {
-        paginacionDonantes.style.display = 'none';
         paginacionDonantes.classList.add('is-hidden');
       }
     }
@@ -127,12 +127,12 @@
 
       if (listaResultados) {
         listaResultados.innerHTML = '';
-        listaResultados.style.display = 'none';
+        listaResultados.classList.add('is-hidden');
       }
       ocultarPaginacionDonantes();
-      if (emptyStateDonantes) emptyStateDonantes.style.display = 'none';
-      if (wrapperBuscador) wrapperBuscador.style.display = 'none';
-      if (cardConfirmacion) cardConfirmacion.style.display = 'flex';
+      if (emptyStateDonantes) emptyStateDonantes.classList.add('is-hidden');
+      if (wrapperBuscador) wrapperBuscador.classList.add('is-hidden');
+      if (cardConfirmacion) cardConfirmacion.classList.remove('is-hidden');
 
       if (statusLive) {
         statusLive.textContent = `Donante seleccionado: ${donante.nombreCompleto}`;
@@ -152,9 +152,13 @@
       totalPaginasDonantes = 0;
       queryActualDonantes = '';
 
-      if (cardConfirmacion) cardConfirmacion.style.display = 'none';
-      if (wrapperBuscador) wrapperBuscador.style.display = 'block';
-      if (emptyStateDonantes) emptyStateDonantes.style.display = 'none';
+      if (cardConfirmacion) cardConfirmacion.classList.add('is-hidden');
+      if (wrapperBuscador) wrapperBuscador.classList.remove('is-hidden');
+      if (emptyStateDonantes) emptyStateDonantes.classList.add('is-hidden');
+      if (listaResultados) {
+        listaResultados.innerHTML = '';
+        listaResultados.classList.add('is-hidden');
+      }
 
       if (inputBuscar) {
         inputBuscar.value = '';
@@ -168,6 +172,7 @@
     }
 
     function ejecutarBusquedaDonantes(pagina = 0) {
+      clearTimeout(searchDebounceTimer);
       if (!inputBuscar) return;
       const query = inputBuscar.value.trim();
 
@@ -194,10 +199,10 @@
         }
         if (listaResultados) {
           listaResultados.innerHTML = '';
-          listaResultados.style.display = 'none';
+          listaResultados.classList.add('is-hidden');
         }
         ocultarPaginacionDonantes();
-        if (emptyStateDonantes) emptyStateDonantes.style.display = 'none';
+        if (emptyStateDonantes) emptyStateDonantes.classList.add('is-hidden');
         inputBuscar.focus();
         return;
       }
@@ -212,14 +217,14 @@
         btnBuscarDonante.setAttribute('aria-busy', 'true');
         const icon = btnBuscarDonante.querySelector('.search-trigger-icon');
         const spinner = btnBuscarDonante.querySelector('.search-trigger-spinner');
-        if (icon) icon.style.display = 'none';
-        if (spinner) spinner.style.display = 'inline-block';
+        if (icon) icon.classList.add('is-hidden');
+        if (spinner) spinner.classList.remove('is-hidden');
       }
 
-      if (emptyStateDonantes) emptyStateDonantes.style.display = 'none';
+      if (emptyStateDonantes) emptyStateDonantes.classList.add('is-hidden');
       if (listaResultados) {
         listaResultados.innerHTML = '<li class="search-result-item" style="cursor: default; color: var(--text-secondary);">Buscando donantes...</li>';
-        listaResultados.style.display = 'block';
+        listaResultados.classList.remove('is-hidden');
       }
       ocultarPaginacionDonantes();
       if (statusLive) statusLive.textContent = 'Buscando donantes...';
@@ -236,20 +241,21 @@
           listaResultados.innerHTML = '';
           const resultados = (data && data.content) ? data.content : [];
 
-          if (resultados.length === 0) {
-            listaResultados.style.display = 'none';
+                    if (resultados.length === 0) {
+            listaResultados.innerHTML = '';
+            listaResultados.classList.add('is-hidden');
             ocultarPaginacionDonantes();
             if (emptyStateDonantes) {
-              emptyStateDonantes.style.display = 'flex';
+              emptyStateDonantes.classList.remove('is-hidden');
               if (emptyStateMsg) {
-                emptyStateMsg.textContent = `No se encontraron donantes para "${query}". ¿Desea registrar uno nuevo?`;
+                emptyStateMsg.textContent = `No se encontraron donantes para "\". ¿Desea registrar uno nuevo?`;
               }
             }
-            if (statusLive) statusLive.textContent = `No se encontraron donantes para "${query}".`;
+            if (statusLive) statusLive.textContent = `No se encontraron donantes para "\".`;
             return;
           }
 
-          if (emptyStateDonantes) emptyStateDonantes.style.display = 'none';
+          if (emptyStateDonantes) emptyStateDonantes.classList.add('is-hidden');
 
           resultados.forEach(d => {
             const li = document.createElement('li');
@@ -292,7 +298,7 @@
             listaResultados.appendChild(li);
           });
 
-          listaResultados.style.display = 'block';
+          listaResultados.classList.remove('is-hidden');
           inputBuscar.setAttribute('aria-expanded', 'true');
 
           totalPaginasDonantes = data.totalPages || 0;
@@ -301,7 +307,6 @@
 
           if (totalPaginasDonantes > 1 && paginacionDonantes) {
             paginacionDonantes.classList.remove('is-hidden');
-            paginacionDonantes.style.display = 'flex';
             if (paginacionDonantesInfo) {
               paginacionDonantesInfo.textContent = `Página ${paginaActualDonantes + 1} de ${totalPaginasDonantes} (${totalElements} donantes)`;
             }
@@ -322,11 +327,11 @@
         .catch(err => {
           if (listaResultados) {
             listaResultados.innerHTML = '';
-            listaResultados.style.display = 'none';
+            listaResultados.classList.add('is-hidden');
           }
           ocultarPaginacionDonantes();
           if (emptyStateDonantes) {
-            emptyStateDonantes.style.display = 'flex';
+            emptyStateDonantes.classList.remove('is-hidden');
             if (emptyStateMsg) {
               emptyStateMsg.textContent = err.message || 'Error al conectar con el servidor.';
             }
@@ -339,8 +344,8 @@
             btnBuscarDonante.removeAttribute('aria-busy');
             const icon = btnBuscarDonante.querySelector('.search-trigger-icon');
             const spinner = btnBuscarDonante.querySelector('.search-trigger-spinner');
-            if (icon) icon.style.display = 'inline-flex';
-            if (spinner) spinner.style.display = 'none';
+            if (icon) icon.classList.remove('is-hidden');
+            if (spinner) spinner.classList.add('is-hidden');
           }
         });
     }
@@ -373,6 +378,7 @@
 
     if (btnLimpiarBusqueda) {
       btnLimpiarBusqueda.addEventListener('click', () => {
+        clearTimeout(searchDebounceTimer);
         if (inputBuscar) {
           inputBuscar.value = '';
           actualizarEstadoIndicadorBusqueda();
@@ -380,25 +386,47 @@
         }
         if (listaResultados) {
           listaResultados.innerHTML = '';
-          listaResultados.style.display = 'none';
+          listaResultados.classList.add('is-hidden');
         }
         ocultarPaginacionDonantes();
         paginaActualDonantes = 0;
         totalPaginasDonantes = 0;
         queryActualDonantes = '';
-        if (emptyStateDonantes) emptyStateDonantes.style.display = 'none';
+        if (emptyStateDonantes) emptyStateDonantes.classList.add('is-hidden');
         if (statusLive) statusLive.textContent = 'Término de búsqueda borrado.';
       });
     }
 
-    if (inputBuscar) {
-      inputBuscar.addEventListener('input', actualizarEstadoIndicadorBusqueda);
+        if (inputBuscar) {
+      const procesarEntradaBuscador = () => {
+        actualizarEstadoIndicadorBusqueda();
+        clearTimeout(searchDebounceTimer);
+        const q = inputBuscar.value.trim();
+        if (q.length >= 3) {
+          searchDebounceTimer = setTimeout(() => {
+            ejecutarBusquedaDonantes(0);
+          }, 350);
+        } else {
+          if (listaResultados) {
+            listaResultados.innerHTML = '';
+            listaResultados.classList.add('is-hidden');
+          }
+          ocultarPaginacionDonantes();
+          if (emptyStateDonantes) emptyStateDonantes.classList.add('is-hidden');
+        }
+      };
+
+      inputBuscar.addEventListener('input', procesarEntradaBuscador);
+      inputBuscar.addEventListener('change', procesarEntradaBuscador);
+
       inputBuscar.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
+          clearTimeout(searchDebounceTimer);
           ejecutarBusquedaDonantes(0);
         } else if (e.key === 'Escape') {
-          if (listaResultados) listaResultados.style.display = 'none';
+          clearTimeout(searchDebounceTimer);
+          if (listaResultados) listaResultados.classList.add('is-hidden');
           ocultarPaginacionDonantes();
           inputBuscar.setAttribute('aria-expanded', 'false');
         }
@@ -408,7 +436,7 @@
     // Cerrar resultados al hacer click fuera
     document.addEventListener('click', (e) => {
       if (wrapperBuscador && !wrapperBuscador.contains(e.target)) {
-        if (listaResultados) listaResultados.style.display = 'none';
+        if (listaResultados) listaResultados.classList.add('is-hidden');
         ocultarPaginacionDonantes();
         if (inputBuscar) inputBuscar.setAttribute('aria-expanded', 'false');
       }
@@ -417,8 +445,8 @@
     // Si la página se cargó con donante ya preseleccionado en campos ocultos
     if (hiddenIdDonante && hiddenIdDonante.value && hiddenTipoDonante && hiddenTipoDonante.value) {
       if (spanNombreDonante && spanNombreDonante.textContent.trim()) {
-        if (cardConfirmacion) cardConfirmacion.style.display = 'flex';
-        if (wrapperBuscador) wrapperBuscador.style.display = 'none';
+        if (cardConfirmacion) cardConfirmacion.classList.remove('is-hidden');
+        if (wrapperBuscador) wrapperBuscador.classList.add('is-hidden');
       }
     }
 
@@ -755,6 +783,7 @@
           // Si el usuario está parado en el input de búsqueda de donantes, ejecutar búsqueda
           if (e.target.id === 'buscar-donante') {
             e.preventDefault();
+            clearTimeout(searchDebounceTimer);
             ejecutarBusquedaDonantes();
             return;
           }

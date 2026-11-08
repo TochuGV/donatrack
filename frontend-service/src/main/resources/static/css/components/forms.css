@@ -770,13 +770,13 @@ select:-webkit-autofill,
 select:-webkit-autofill:hover,
 select:-webkit-autofill:focus,
 select:-webkit-autofill:active {
-  -webkit-appearance: none !important;
-  appearance: none !important;
-  -webkit-box-shadow: 0 0 0 1000px var(--bg-surface) inset !important;
-  box-shadow: 0 0 0 1000px var(--bg-surface) inset !important;
-  -webkit-text-fill-color: var(--text-primary) !important;
-  caret-color: var(--text-primary) !important;
-  transition: background-color 9999999s ease-in-out 0s !important;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-box-shadow: 0 0 0 1000px var(--input-autofill-bg, var(--bg-surface)) inset;
+  box-shadow: 0 0 0 1000px var(--input-autofill-bg, var(--bg-surface)) inset;
+  -webkit-text-fill-color: var(--text-primary);
+  caret-color: var(--text-primary);
+  transition: background-color 9999999s ease-in-out 0s;
 }
 
 input:autofill,
@@ -791,11 +791,12 @@ select:autofill,
 select:autofill:hover,
 select:autofill:focus,
 select:autofill:active {
-  -webkit-appearance: none !important;
-  appearance: none !important;
-  box-shadow: 0 0 0 1000px var(--bg-surface) inset !important;
-  color: var(--text-primary) !important;
-  caret-color: var(--text-primary) !important;
-  transition: background-color 9999999s ease-in-out 0s !important;
+  -webkit-appearance: none;
+  appearance: none;
+  box-shadow: 0 0 0 1000px var(--input-autofill-bg, var(--bg-surface)) inset;
+  color: var(--text-primary);
+  caret-color: var(--text-primary);
+  transition: background-color 9999999s ease-in-out 0s;
 }
+
 }

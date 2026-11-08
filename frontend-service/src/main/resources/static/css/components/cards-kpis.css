@@ -369,7 +369,7 @@
   background-size: 200px 100%;
   background-repeat: no-repeat;
   animation: skeleton-shimmer 1.5s infinite linear;
-  color: transparent !important;
+  color: transparent;
 }
 
 /* =========================================================================

@@ -79,11 +79,11 @@
 }
 
 #vista-asignar.is-active {
-  display: block !important;
+  display: block;
 }
 
 #vista-listado.is-hidden {
-  display: none !important;
+  display: none;
 }
 
 .asignacion-hero {
@@ -579,9 +579,9 @@
 .input-icon-group input,
 .input-icon-group input:focus,
 .input-icon-group input:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
-  border: none !important;
+  outline: none;
+  box-shadow: none;
+  border: none;
 }
 
 .input-icon-group:focus-within {
@@ -717,19 +717,19 @@
   }
 }
 
-.filter-tab-badge--success {
-  background: light-dark(#DCFCE7, rgba(95, 182, 92, 0.2)) !important;
-  color: light-dark(var(--green-800), #86EFAC) !important;
-  border: 1px solid light-dark(#86EFAC, rgba(95, 182, 92, 0.4)) !important;
+.filter-tab-badge.filter-tab-badge--success {
+  background: light-dark(#DCFCE7, rgba(95, 182, 92, 0.2));
+  color: light-dark(var(--green-800), #86EFAC);
+  border: 1px solid light-dark(#86EFAC, rgba(95, 182, 92, 0.4));
 }
-.filter-tab-badge--info {
-  background: light-dark(#DBEAFE, rgba(82, 155, 218, 0.2)) !important;
-  color: light-dark(var(--blue-700), #93C5FD) !important;
-  border: 1px solid light-dark(#93C5FD, rgba(82, 155, 218, 0.4)) !important;
+.filter-tab-badge.filter-tab-badge--info {
+  background: light-dark(#DBEAFE, rgba(82, 155, 218, 0.2));
+  color: light-dark(var(--blue-700), #93C5FD);
+  border: 1px solid light-dark(#93C5FD, rgba(82, 155, 218, 0.4));
 }
-.filter-tab-badge--warning {
-  background: light-dark(#FEF3C7, rgba(248, 181, 37, 0.2)) !important;
-  color: light-dark(var(--yellow-800), #FDE68A) !important;
-  border: 1px solid light-dark(#FCD34D, rgba(248, 181, 37, 0.4)) !important;
+.filter-tab-badge.filter-tab-badge--warning {
+  background: light-dark(#FEF3C7, rgba(248, 181, 37, 0.2));
+  color: light-dark(var(--yellow-800), #FDE68A);
+  border: 1px solid light-dark(#FCD34D, rgba(248, 181, 37, 0.4));
 }
 }

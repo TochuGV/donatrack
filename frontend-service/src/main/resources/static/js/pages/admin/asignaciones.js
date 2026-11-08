@@ -497,13 +497,13 @@ import { UICore } from '../../core/ui-core.js';
             alert('¡Asignación confirmada con éxito!');
             window.location.reload();
           } else {
-            const mensajeError = data.mensaje || 'No se pudo confirmar la asignación. Por favor, intente nuevamente.';
+            const mensajeError = data.mensaje || 'No se pudo confirmar la asignación. Por favor, probá de nuevo.';
             alert(mensajeError);
           }
         })
         .catch(err => {
           console.error('Error de red al confirmar asignación:', err);
-          alert('No se pudo confirmar la asignación en este momento. Por favor, intente nuevamente en unos minutos.');
+          alert('No se pudo confirmar la asignación en este momento. Por favor, probá de nuevo en unos minutos.');
         })
         .finally(() => {
           cerrarConfirmacion();

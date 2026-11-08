@@ -11,7 +11,7 @@
     <div class="grid-container">
 
       <!-- Notificaciones Toast -->
-      <aside class="toast-container" aria-live="polite" th:if="${mensajeExito != null or mensajeError != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
+      <aside id="toast-container" class="toast-container" aria-live="polite" th:if="${mensajeExito != null or mensajeError != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
 
         <!-- Notificación de Éxito -->
         <th:block th:if="${mensajeExito != null}">
@@ -70,9 +70,9 @@
           </div>
         </div>
 
-        <div th:replace="~{components/forms :: infoBanner('Se ha enviado una copia de respaldo con las credenciales de acceso al medio de contacto registrado. Ya podés ingresar a tu panel institucional para publicar necesidades y recibir donaciones.')}"></div>
+        <div th:replace="~{components/forms :: infoBanner('Te enviamos una copia de respaldo con las credenciales de acceso al medio de contacto registrado. Ya podés ingresar a tu panel institucional para publicar necesidades y recibir donaciones.')}"></div>
 
-        <div class="form-card-footer" style="margin-top: var(--space-5);">
+        <div class="form-card-footer">
           <a th:href="@{/login}" class="btn btn-primary btn-glow">
             Iniciar Sesión en DonaTrack
           </a>
@@ -91,50 +91,53 @@
             <div class="form-row">
               <div class="form-group flex-2">
                 <label for="razonSocial">Razón Social o Nombre del Comedor <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="razonSocial" th:field="*{razonSocial}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: Comedor Los Bajitos" required aria-required="true">
-                <span class="invalid-feedback" th:if="${#fields.hasErrors('razonSocial')}" th:errors="*{razonSocial}" role="alert"></span>
+                <input type="text" id="razonSocial" th:field="*{razonSocial}" th:errorclass="is-invalid" th:attr="aria-invalid=${#fields.hasErrors('razonSocial') ? 'true' : null},aria-describedby=${#fields.hasErrors('razonSocial') ? 'error-razonSocial' : null}" class="form-input" placeholder="Ej: Comedor Los Bajitos" maxlength="50" required aria-required="true">
+                <span id="error-razonSocial" class="invalid-feedback" th:if="${#fields.hasErrors('razonSocial')}" th:errors="*{razonSocial}" role="alert"></span>
               </div>
 
               <div class="form-group flex-1">
                 <label for="telefono">Teléfono Institucional <span class="required" aria-hidden="true">*</span></label>
-                <input type="tel" id="telefono" th:field="*{telefono}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: 011 4567-8900" required aria-required="true">
-                <span class="invalid-feedback" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}" role="alert"></span>
+                <div class="phone-prefix-group">
+                  <span class="phone-prefix-badge" aria-label="Código de país Argentina +54">+54</span>
+                  <input type="tel" id="telefono" th:field="*{telefono}" th:errorclass="is-invalid" th:attr="aria-invalid=${#fields.hasErrors('telefono') ? 'true' : null},aria-describedby=${#fields.hasErrors('telefono') ? 'error-telefono' : null}" class="form-input" placeholder="Ej: 11 4567-8900" inputmode="tel" maxlength="16" required aria-required="true">
+                </div>
+                <span id="error-telefono" class="invalid-feedback" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}" role="alert"></span>
               </div>
             </div>
           </div>
 
           <!-- Ubicación de Entrega -->
           <div class="form-section">
-            <div th:replace="~{components/forms :: sectionHeader(2, 'Ubicación de Entrega <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Indique la dirección física donde se recibirán las donaciones para el cálculo logístico.')}"></div>
+            <div th:replace="~{components/forms :: sectionHeader(2, 'Ubicación de Entrega <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Indicá la dirección física donde se van a recibir las donaciones para el cálculo logístico.')}"></div>
 
             <div class="form-row">
               <div class="form-group flex-3">
                 <label for="calle">Calle <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="calle" th:field="*{calle}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: Av. Medrano" autocomplete="street-address" required aria-required="true">
-                <span class="invalid-feedback" th:if="${#fields.hasErrors('calle')}" th:errors="*{calle}" role="alert"></span>
+                <input type="text" id="calle" th:field="*{calle}" th:errorclass="is-invalid" th:attr="aria-invalid=${#fields.hasErrors('calle') ? 'true' : null},aria-describedby=${#fields.hasErrors('calle') ? 'error-calle' : null}" class="form-input" placeholder="Ej: Av. Medrano" autocomplete="street-address" required aria-required="true">
+                <span id="error-calle" class="invalid-feedback" th:if="${#fields.hasErrors('calle')}" th:errors="*{calle}" role="alert"></span>
               </div>
               <div class="form-group flex-1">
                 <label for="altura">Altura <span class="required" aria-hidden="true">*</span></label>
-                <input type="number" id="altura" th:field="*{altura}" th:errorclass="is-invalid" class="form-input" placeholder="951" min="1" required aria-required="true">
-                <span class="invalid-feedback" th:if="${#fields.hasErrors('altura')}" th:errors="*{altura}" role="alert"></span>
+                <input type="number" id="altura" th:field="*{altura}" th:errorclass="is-invalid" th:attr="aria-invalid=${#fields.hasErrors('altura') ? 'true' : null},aria-describedby=${#fields.hasErrors('altura') ? 'error-altura' : null}" class="form-input" placeholder="951" min="1" required aria-required="true">
+                <span id="error-altura" class="invalid-feedback" th:if="${#fields.hasErrors('altura')}" th:errors="*{altura}" role="alert"></span>
               </div>
             </div>
 
             <div class="form-row">
               <div class="form-group flex-1">
                 <label for="ciudad">Ciudad / Localidad <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="ciudad" th:field="*{ciudad}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: Almagro / CABA" autocomplete="address-level2" required aria-required="true">
-                <span class="invalid-feedback" th:if="${#fields.hasErrors('ciudad')}" th:errors="*{ciudad}" role="alert"></span>
+                <input type="text" id="ciudad" th:field="*{ciudad}" th:errorclass="is-invalid" th:attr="aria-invalid=${#fields.hasErrors('ciudad') ? 'true' : null},aria-describedby=${#fields.hasErrors('ciudad') ? 'error-ciudad' : null}" class="form-input" placeholder="Ej: Almagro / CABA" autocomplete="address-level2" required aria-required="true">
+                <span id="error-ciudad" class="invalid-feedback" th:if="${#fields.hasErrors('ciudad')}" th:errors="*{ciudad}" role="alert"></span>
               </div>
               <div class="form-group flex-1">
                 <label for="provincia">Provincia <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="provincia" th:field="*{provincia}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: Buenos Aires" autocomplete="address-level1" required aria-required="true">
-                <span class="invalid-feedback" th:if="${#fields.hasErrors('provincia')}" th:errors="*{provincia}" role="alert"></span>
+                <input type="text" id="provincia" th:field="*{provincia}" th:errorclass="is-invalid" th:attr="aria-invalid=${#fields.hasErrors('provincia') ? 'true' : null},aria-describedby=${#fields.hasErrors('provincia') ? 'error-provincia' : null}" class="form-input" placeholder="Ej: Buenos Aires" autocomplete="address-level1" required aria-required="true">
+                <span id="error-provincia" class="invalid-feedback" th:if="${#fields.hasErrors('provincia')}" th:errors="*{provincia}" role="alert"></span>
               </div>
               <div class="form-group flex-1">
                 <label for="pais">País <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="pais" th:field="*{pais}" th:errorclass="is-invalid" class="form-input" placeholder="Argentina" autocomplete="country-name" required aria-required="true">
-                <span class="invalid-feedback" th:if="${#fields.hasErrors('pais')}" th:errors="*{pais}" role="alert"></span>
+                <input type="text" id="pais" th:field="*{pais}" th:errorclass="is-invalid" th:attr="aria-invalid=${#fields.hasErrors('pais') ? 'true' : null},aria-describedby=${#fields.hasErrors('pais') ? 'error-pais' : null}" class="form-input" placeholder="Argentina" autocomplete="country-name" required aria-required="true">
+                <span id="error-pais" class="invalid-feedback" th:if="${#fields.hasErrors('pais')}" th:errors="*{pais}" role="alert"></span>
               </div>
             </div>
           </div>
@@ -146,13 +149,13 @@
             <div class="form-row">
               <div class="form-group flex-1">
                 <label for="representanteNombre">Nombre del Referente <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="representanteNombre" th:field="*{representanteNombre}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: Juan" autocomplete="given-name" required aria-required="true">
-                <span class="invalid-feedback" th:if="${#fields.hasErrors('representanteNombre')}" th:errors="*{representanteNombre}" role="alert"></span>
+                <input type="text" id="representanteNombre" th:field="*{representanteNombre}" th:errorclass="is-invalid" th:attr="aria-invalid=${#fields.hasErrors('representanteNombre') ? 'true' : null},aria-describedby=${#fields.hasErrors('representanteNombre') ? 'error-representanteNombre' : null}" class="form-input" placeholder="Ej: Juan" autocomplete="given-name" required aria-required="true">
+                <span id="error-representanteNombre" class="invalid-feedback" th:if="${#fields.hasErrors('representanteNombre')}" th:errors="*{representanteNombre}" role="alert"></span>
               </div>
               <div class="form-group flex-1">
                 <label for="representanteApellido">Apellido del Referente <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="representanteApellido" th:field="*{representanteApellido}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: Pérez" autocomplete="family-name" required aria-required="true">
-                <span class="invalid-feedback" th:if="${#fields.hasErrors('representanteApellido')}" th:errors="*{representanteApellido}" role="alert"></span>
+                <input type="text" id="representanteApellido" th:field="*{representanteApellido}" th:errorclass="is-invalid" th:attr="aria-invalid=${#fields.hasErrors('representanteApellido') ? 'true' : null},aria-describedby=${#fields.hasErrors('representanteApellido') ? 'error-representanteApellido' : null}" class="form-input" placeholder="Ej: Pérez" autocomplete="family-name" required aria-required="true">
+                <span id="error-representanteApellido" class="invalid-feedback" th:if="${#fields.hasErrors('representanteApellido')}" th:errors="*{representanteApellido}" role="alert"></span>
               </div>
             </div>
 
@@ -165,42 +168,45 @@
                     <option value="WHATSAPP">WhatsApp</option>
                     <option value="SMS">Teléfono / SMS</option>
                   </select>
-                  <input type="text" id="medio-contacto-valor" th:field="*{medioContactoValor}" th:errorclass="is-invalid" class="form-input" placeholder="contacto@comedor.org o 11 4455-6677" required aria-required="true">
+                  <div class="phone-prefix-group flex-1">
+                    <span id="contacto-phone-prefix" class="phone-prefix-badge" th:classappend="${form.medioContactoTipo == 'CORREO' or form.medioContactoTipo == null ? 'is-hidden' : ''}" aria-label="Código de país Argentina +54">+54</span>
+                    <input th:type="${form.medioContactoTipo == 'CORREO' ? 'email' : 'tel'}" id="medio-contacto-valor" th:field="*{medioContactoValor}" th:errorclass="is-invalid" th:attr="aria-invalid=${#fields.hasErrors('medioContactoValor') ? 'true' : null},aria-describedby=${#fields.hasErrors('medioContactoValor') ? 'error-medioContactoValor' : null},inputmode=${form.medioContactoTipo == 'CORREO' ? 'email' : 'tel'},placeholder=${form.medioContactoTipo == 'CORREO' ? 'Ej: contacto@comedor.org' : 'Ej: 11 4455-6677'}" class="form-input" maxlength="50" required aria-required="true">
+                  </div>
                 </div>
-                <span class="invalid-feedback" th:if="${#fields.hasErrors('medioContactoTipo')}" th:errors="*{medioContactoTipo}" role="alert"></span>
-                <span class="invalid-feedback" th:if="${#fields.hasErrors('medioContactoValor')}" th:errors="*{medioContactoValor}" role="alert"></span>
+                <span id="error-medioContactoTipo" class="invalid-feedback" th:if="${#fields.hasErrors('medioContactoTipo')}" th:errors="*{medioContactoTipo}" role="alert"></span>
+                <span id="error-medioContactoValor" class="invalid-feedback" th:if="${#fields.hasErrors('medioContactoValor')}" th:errors="*{medioContactoValor}" role="alert"></span>
               </div>
             </div>
           </div>
 
           <!-- Acceso -->
           <div class="form-section">
-            <div th:replace="~{components/forms :: sectionHeader(4, 'Acceso Institucional <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Defina el nombre de usuario institucional para gestionar necesidades y pedidos.')}"></div>
+            <div th:replace="~{components/forms :: sectionHeader(4, 'Acceso Institucional <span class=&quot;required&quot; aria-hidden=&quot;true&quot;>*</span>', 'Definí el nombre de usuario institucional para gestionar necesidades y pedidos.')}"></div>
 
             <div class="form-row">
               <div class="form-group flex-1">
                 <label for="nombre-usuario">Nombre de Usuario Institucional <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="nombre-usuario" th:field="*{nombreUsuario}" th:errorclass="is-invalid" class="form-input" placeholder="Ej: 01145678900 o comedor_sol" autocomplete="username" required aria-required="true">
-                <span class="invalid-feedback" th:if="${#fields.hasErrors('nombreUsuario')}" th:errors="*{nombreUsuario}" role="alert"></span>
+                <input type="text" id="nombre-usuario" th:field="*{nombreUsuario}" th:errorclass="is-invalid" th:attr="aria-invalid=${#fields.hasErrors('nombreUsuario') ? 'true' : null},aria-describedby=${#fields.hasErrors('nombreUsuario') ? 'error-nombreUsuario' : null}" class="form-input" placeholder="Ej: 1145678900 o comedor_sol" autocomplete="username" minlength="3" maxlength="50" required aria-required="true">
+                <span id="error-nombreUsuario" class="invalid-feedback" th:if="${#fields.hasErrors('nombreUsuario')}" th:errors="*{nombreUsuario}" role="alert"></span>
               </div>
             </div>
 
-            <label class="checkbox-inline" style="margin-top: var(--space-2); margin-bottom: var(--space-3);">
+            <label class="checkbox-inline">
               <input type="checkbox" id="sync-telefono-username">
               <span>Usar el teléfono institucional como nombre de usuario</span>
             </label>
 
-            <div th:replace="~{components/forms :: infoBanner('El sistema generará una contraseña provisoria segura que se mostrará al finalizar el registro y se despachará al medio de contacto.')}"></div>
+            <div th:replace="~{components/forms :: infoBanner('El sistema va a generar una contraseña provisoria segura que se va a mostrar al finalizar el registro y se va a enviar al medio de contacto.')}"></div>
           </div>
 
           <!-- Términos y Condiciones -->
           <div class="form-group">
             <label class="checkbox-inline checkbox-inline--terms">
-              <input type="checkbox" th:field="*{aceptoTerminos}" th:errorclass="is-invalid" required aria-required="true">
+              <input type="checkbox" id="aceptoTerminos" th:field="*{aceptoTerminos}" th:errorclass="is-invalid" th:attr="aria-invalid=${#fields.hasErrors('aceptoTerminos') ? 'true' : null},aria-describedby=${#fields.hasErrors('aceptoTerminos') ? 'error-aceptoTerminos' : null}" required aria-required="true">
               <span>Acepto los términos y condiciones de participación y tratamiento de datos para la trazabilidad y recepción de donaciones (Ley 25.326). <span class="required" aria-hidden="true">*</span></span>
             </label>
-            <span class="invalid-feedback" th:if="${#fields.hasErrors('aceptoTerminos')}" th:errors="*{aceptoTerminos}" role="alert"></span>
-            <p class="form-legal-note">Tus datos serán tratados de conformidad con la <a th:href="@{/legales#privacidad}" class="link-action" target="_blank" rel="noopener noreferrer">Política de Privacidad (Ley 25.326)</a> y los <a th:href="@{/legales#terminos}" class="link-action" target="_blank" rel="noopener noreferrer">Términos de Uso</a>.</p>
+            <span id="error-aceptoTerminos" class="invalid-feedback" th:if="${#fields.hasErrors('aceptoTerminos')}" th:errors="*{aceptoTerminos}" role="alert"></span>
+            <p class="form-legal-note">Tus datos van a ser tratados de conformidad con la <a th:href="@{/legales#privacidad}" class="link-action" target="_blank" rel="noopener noreferrer">Política de Privacidad (Ley 25.326)</a> y los <a th:href="@{/legales#terminos}" class="link-action" target="_blank" rel="noopener noreferrer">Términos de Uso</a>.</p>
           </div>
 
           <!-- Botones de Acción -->
@@ -225,6 +231,6 @@
 
   <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
 
-    <script type="module" th:src="@{/js/pages/public/registro-entidad.js}"></script>
+  <script type="module" th:src="@{/js/pages/public/registro-entidad.js}"></script>
 </body>
 </html>

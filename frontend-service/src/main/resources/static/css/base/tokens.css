@@ -93,6 +93,7 @@
 
     /* Tipografía */
     --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --text-sm: 0.875rem;
 
     /* Espaciado (Escala de 8px) */
     --space-1: 0.25rem;
@@ -108,11 +109,19 @@
     --radius-md: 8px;
     --radius-lg: 16px;
     --radius-xl: 24px;
+    --radius-full: 9999px;
     --shadow-glow: none;
 
     /* Alturas de controles y área táctil */
     --control-h: 42px;
     --hit-min: 48px;
+
+    /* Foco accesible y Transiciones */
+    --focus-ring: var(--brand-blue);
+    --focus-outline-width: 3px;
+    --focus-outline-color: var(--brand-blue);
+    --focus-outline-offset: 2px;
+    --transition-fast: 0.15s ease;
   }
 
   @media (prefers-reduced-motion: reduce) {

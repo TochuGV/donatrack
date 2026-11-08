@@ -189,7 +189,7 @@ public class EntidadBeneficiariaDashboardController {
       model.addAttribute("totalEntregasPages", 1);
       model.addAttribute("entregasSize", size);
       model.addAttribute("totalEntregasElements", 0L);
-      model.addAttribute("errorEntregas", "No se pudieron cargar las entregas. Intente nuevamente más tarde.");
+      model.addAttribute("errorEntregas", "No se pudieron cargar las entregas. Por favor, probá de nuevo más tarde.");
     }
   }
 
@@ -216,23 +216,23 @@ public class EntidadBeneficiariaDashboardController {
       List<Long> donacionIds = entrega.donaciones() == null ? List.of() : entrega.donaciones().stream().map(DonacionDTO::id).toList();
       return ResponseEntity.ok(Map.of("mensaje", "La recepción de la entrega fue confirmada.", "estado", "ENTREGADA", "donacionIds", donacionIds));
     } catch (WebClientResponseException ex) {
-      return ResponseEntity.status(ex.getStatusCode()).body(Map.<String, Object>of("mensaje", "No se pudo actualizar la entrega. Compruebe su estado antes de reintentar."));
+      return ResponseEntity.status(ex.getStatusCode()).body(Map.<String, Object>of("mensaje", "No se pudo actualizar la entrega. Comprobá el estado antes de reintentar."));
     } catch (WebClientRequestException ex) {
-      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.<String, Object>of("mensaje", "No se pudo conectar con el servicio de logística. Intente nuevamente más tarde."));
+      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.<String, Object>of("mensaje", "No se pudo conectar con el servicio de logística. Por favor, probá de nuevo más tarde."));
     }
   }
 
   @PatchMapping("/entidades-beneficiarias/donaciones/{id}/foto")
   ResponseEntity<Map<String, Object>> cargarFotoDonacion(@PathVariable Long id, @RequestBody UrlFotoRequest request) {
     String urlFoto = request.urlFoto();
-    if (urlFoto == null || urlFoto.isBlank() || urlFoto.length() > 100) return ResponseEntity.badRequest().body(Map.of("mensaje", "Ingrese una URL válida de hasta 100 caracteres."));
+    if (urlFoto == null || urlFoto.isBlank() || urlFoto.length() > 100) return ResponseEntity.badRequest().body(Map.of("mensaje", "Ingresá una URL válida de hasta 100 caracteres."));
     try {
       donacionService.update(id, new DonacionUpdateRequest(null, null, urlFoto));
       return ResponseEntity.ok(Map.of("mensaje", "La URL de la foto fue guardada."));
     } catch (WebClientResponseException ex) {
-      return ResponseEntity.status(ex.getStatusCode()).body(Map.of("mensaje", "No se pudo guardar la foto. Verifique que la donación esté entregada."));
+      return ResponseEntity.status(ex.getStatusCode()).body(Map.of("mensaje", "No se pudo guardar la foto. Verificá que la donación esté entregada."));
     } catch (WebClientRequestException ex) {
-      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("mensaje", "No se pudo conectar. Intente nuevamente más tarde."));
+      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("mensaje", "No se pudo conectar. Por favor, probá de nuevo más tarde."));
     }
   }
 

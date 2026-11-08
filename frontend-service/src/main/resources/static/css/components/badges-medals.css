@@ -51,7 +51,7 @@
 }
 
 .avatar-initials {
-  color: var(--color-on-primary) !important;
+  color: var(--color-on-primary);
   font-weight: 700;
 }
 }

@@ -17,11 +17,11 @@ import java.util.stream.Collectors;
 @Component
 public class GeneradorMensajes {
   public String generar(DonanteInactivoEvent evento) {
-    return "¡No has realizado donaciones en los últimos 20 dias! ¡Te extrañamos!";
+    return "¡No hiciste donaciones en los últimos 20 días! ¡Te extrañamos!";
   }
 
   public String generar(DonacionAsignadaEntidadEvent evento) {
-    return "Se les ha asignado una nueva donación para cubrir la necesidad: " + evento.descripcionNecesidad(); // TODO: No necesitaría la donación en particular?
+    return "Se les asignó una nueva donación para cubrir la necesidad: " + evento.descripcionNecesidad(); // TODO: No necesitaría la donación en particular?
   }
 
   public String generar(DonacionAsignadaDonanteEvent evento) {
@@ -105,7 +105,7 @@ public class GeneradorMensajes {
 
   public String generar(MensajeBienvenidaEvent evento) {
     return String.format(
-      "Bienvenido a la plataforma de DonaTrack!\nEstas son sus credenciales:\nUsuario: %s\nContraseña: %s",
+      "¡Te damos la bienvenida a DonaTrack!\nEstas son tus credenciales:\nUsuario: %s\nContraseña: %s",
       evento.nombre(),
       evento.contrasenia()
     );

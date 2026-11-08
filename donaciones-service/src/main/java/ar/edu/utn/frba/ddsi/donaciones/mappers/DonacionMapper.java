@@ -47,7 +47,7 @@ public class DonacionMapper {
         donacion.obtenerCantidadTotal(),
         valorPeso,
         unidadPeso != null ? unidadPeso.toString() : null,
-        donacion.getHistorialEstadosDonacion().getLast().getEstadoDonacion().toString(),
+        donacion.estadoActual().getEstadoDonacion().toString(),
         donacion.getHistorialEstadosDonacion().getFirst().getFechaDeRegistro(),
         this.obtenerEntidadAsignada(donacion)
     );
@@ -179,7 +179,7 @@ public class DonacionMapper {
         donacion.obtenerCantidadTotal(),
         valorPeso,
         unidadPeso != null ? unidadPeso.toString() : null,
-        donacion.getHistorialEstadosDonacion().getLast().getEstadoDonacion().toString(),
+        donacion.estadoActual().getEstadoDonacion().toString(),
         donacion.getHistorialEstadosDonacion().getFirst().getFechaDeRegistro(),
         this.obtenerEntidadAsignada(donacion)
     );

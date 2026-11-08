@@ -4,7 +4,9 @@ import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.viaje.ViajeResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.ViajeService;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,6 +21,9 @@ import org.springframework.web.bind.annotation.SessionAttribute;
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('DONANTE')")
 public class DonanteMapaSeguimientoController {
+
+  private static final DateTimeFormatter FECHA_ULTIMA_ACTUALIZACION = DateTimeFormatter.ofPattern("dd/MM/yyyy - HH:mm 'hs'");
+
   private final ViajeService viajeService;
 
   @GetMapping({"/donantes/mapa-seguimiento", "/views/donante/mapa-seguimiento.html"})
@@ -29,7 +34,7 @@ public class DonanteMapaSeguimientoController {
 
     cargarFragmentoEnvios(donanteId, tipoDonante, 0, 1, model);
 
-    String paramId = "JURIDICA".equals(tipoDonante) ? "juridicoId" : "humanoId";
+    String paramId = "JURIDICA".equals(tipoDonante) ? "juridicaId" : "humanoId";
 
     model.addAttribute("viajesUrl", "/api/mapa-viajes?" + paramId + "=" + donanteId + "&page=0&size=1");
 
@@ -67,10 +72,10 @@ public class DonanteMapaSeguimientoController {
       model.addAttribute("totalEnviosPages", 1);
       model.addAttribute("enviosSize", size);
       model.addAttribute("totalEnviosElements", 0L);
-      model.addAttribute("viajesMapa",List.of());
+      model.addAttribute("cantidadCamiones", 0);
+      model.addAttribute("viajesMapa", List.of());
       return;
     }
-
 
     List<Long> donacionIds = pagina.content().stream().map(DonacionDTO::id).toList();
     log.info("Buscando viaje para las donaciones: {}", donacionIds);
@@ -80,21 +85,51 @@ public class DonanteMapaSeguimientoController {
 
     List<DonacionEnViaje> enviosActivos = pagina.content().stream().map(donacion -> {
 
-      ViajeResponse viaje = (viajes != null && !viajes.isEmpty()) ? viajes.get(0) : null;
+      ViajeResponse viaje = (viajes == null) ? null : viajes.stream()
+          .filter(v -> v.ruta() != null && v.ruta().paradas() != null && v.ruta().paradas().stream()
+              .anyMatch(p -> p.entregaAsociada() != null && p.entregaAsociada().donaciones() != null &&
+                  p.entregaAsociada().donaciones().stream().anyMatch(d -> donacion.id().equals(d.id()))))
+          .findFirst()
+          .orElse(viajes.isEmpty() ? null : viajes.get(0));
 
       boolean tieneViaje = viaje != null && viaje.ruta() != null;
       var camion = tieneViaje ? viaje.ruta().camionAsociado() : null;
+
+      int numeroParada = 1;
+      int cantidadParadas = (tieneViaje && viaje.ruta().paradas() != null) ? viaje.ruta().paradas().size() : 0;
+      if (tieneViaje && viaje.ruta().paradas() != null) {
+        for (int i = 0; i < viaje.ruta().paradas().size(); i++) {
+          var p = viaje.ruta().paradas().get(i);
+          if (p.entregaAsociada() != null && p.entregaAsociada().donaciones() != null &&
+              p.entregaAsociada().donaciones().stream().anyMatch(d -> donacion.id().equals(d.id()))) {
+            numeroParada = p.numero() != null ? p.numero() : (i + 1);
+            break;
+          }
+        }
+      }
+
+      String ubicacionActual = (tieneViaje && viaje.ubicacionActual() != null && viaje.ubicacionActual().latitud() != null)
+          ? String.format(Locale.ROOT, "%.4f, %.4f", viaje.ubicacionActual().latitud(), viaje.ubicacionActual().longitud())
+          : "Ubicación no disponible";
+
+      String fechaUltimaActualizacion = (tieneViaje && viaje.fechaUltimaActualizacion() != null)
+          ? viaje.fechaUltimaActualizacion().format(FECHA_ULTIMA_ACTUALIZACION)
+          : "Sin actualizar";
+
+      String chofer = (camion != null && camion.chofer() != null)
+          ? (camion.chofer().nombre() + (camion.chofer().apellido() != null ? " " + camion.chofer().apellido() : ""))
+          : "Sin chofer";
 
       return new DonacionEnViaje(
           donacion.id(),
           (donacion.contactoEntidad() != null) ? donacion.contactoEntidad().alias() : "Sin alias",
           (camion != null) ? camion.patente() : "Sin patente",
-          (camion != null && camion.chofer() != null) ? camion.chofer().nombre() : "Sin chofer",
+          chofer,
           (tieneViaje) ? viaje.id() : null,
-          1,
-          (tieneViaje && viaje.ruta().paradas() != null) ? viaje.ruta().paradas().size() : 0,
-          "Ubicación pendiente",
-          "Actualización pendiente"
+          numeroParada,
+          cantidadParadas,
+          ubicacionActual,
+          fechaUltimaActualizacion
       );
     }).toList();
 
@@ -103,6 +138,7 @@ public class DonanteMapaSeguimientoController {
     model.addAttribute("totalEnviosPages", pagina.totalPages());
     model.addAttribute("enviosSize", size);
     model.addAttribute("totalEnviosElements", pagina.totalElements());
+    model.addAttribute("cantidadCamiones", viajes != null ? viajes.size() : 0);
     model.addAttribute("viajesMapa", viajes != null ? viajes : List.of());
   }
 

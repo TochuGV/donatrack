@@ -10,38 +10,77 @@
 label .required,
 .form-group label .required,
 .form-section-title h2 .required {
-  color: var(--brand-pink, #ff2c6a) !important;
+  color: var(--brand-pink, #ff2c6a);
   font-weight: 700;
   margin-left: 2px;
+}
+
+/* Prefijo telefónico visual (+54) integrado al campo */
+.phone-prefix-group {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+.phone-prefix-group.flex-1 {
+  flex: 1 1 0;
+}
+
+.phone-prefix-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-3);
+  min-height: var(--control-h, 48px);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-control);
+  border-right: none;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.phone-prefix-badge.is-hidden {
+  display: none;
+}
+
+.phone-prefix-badge:not(.is-hidden) + .form-input {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
 }
 
 .form-input.is-invalid,
 .filter-select.is-invalid,
 input.is-invalid {
-  border-color: var(--brand-pink, #ff2c6a) !important;
-  box-shadow: 0 0 0 1px rgba(255, 44, 106, 0.3) !important;
+  border-color: var(--brand-pink, #ff2c6a);
+  box-shadow: 0 0 0 1px rgba(255, 44, 106, 0.3);
 }
 
 .form-input.is-invalid:focus,
 .filter-select.is-invalid:focus,
 input.is-invalid:focus {
-  border-color: var(--brand-pink, #ff2c6a) !important;
-  box-shadow: 0 0 0 1px var(--brand-pink, #ff2c6a) !important;
-  outline: none !important;
+  border-color: var(--brand-pink, #ff2c6a);
+  box-shadow: 0 0 0 1px var(--brand-pink, #ff2c6a);
+  outline: none;
 }
 
 .invalid-feedback {
-  display: block !important;
-  font-size: 0.8rem !important;
-  color: var(--brand-pink, #ff2c6a) !important;
-  margin-top: 5px !important;
-  font-weight: 600 !important;
-  line-height: 1.3 !important;
+  display: block;
+  font-size: 0.8rem;
+  color: var(--brand-pink, #ff2c6a);
+  margin-top: 5px;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 /* Checkbox con error */
 .checkbox-inline input.is-invalid {
-  outline: 2px solid var(--brand-pink, #ff2c6a) !important;
+  outline: 2px solid var(--brand-pink, #ff2c6a);
   outline-offset: 2px;
 }
 
@@ -147,7 +186,4 @@ input.is-invalid:focus {
   to { transform: rotate(360deg); }
 }
 
-.is-hidden {
-  display: none !important;
-}
 }

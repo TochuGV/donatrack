@@ -240,7 +240,7 @@
 }
 
 .profile-avatar {
-  color: var(--color-on-primary) !important;
+  color: var(--color-on-primary);
 }
 
 .profile-card {

@@ -29,7 +29,7 @@
               th:name="|bienes[${iterStat.index}].idCategoria|"
               required
               aria-required="true">
-        <option value="">Seleccione categoría...</option>
+        <option value="">Seleccionar categoría...</option>
         <option th:each="cat : ${categorias}"
                 th:value="${cat.id}"
                 th:text="${cat.nombre}"
@@ -49,12 +49,12 @@
               th:disabled="${bien.idCategoria == null}"
               required
               aria-required="true">
-        <option value="">Seleccione subcategoría...</option>
+        <option value="">Seleccionar subcategoría...</option>
       </select>
       <span class="invalid-feedback"
             th:if="${#fields.hasErrors('bienes[' + iterStat.index + '].idSubcategoria')}"
             th:errors="*{bienes[__${iterStat.index}__].idSubcategoria}">
-        Debe seleccionar una subcategoría
+        Tenés que seleccionar una subcategoría
       </span>
     </div>
   </div>
@@ -213,8 +213,8 @@
              th:disabled="${!bien.esPerecedero}"
              aria-describedby="|bienes-${iterStat.index}-vencimiento-hint|">
       <small th:id="|bienes-${iterStat.index}-vencimiento-hint|" class="form-hint-caducidad"
-             th:text="${bien.esPerecedero ? 'Indique la fecha límite de vencimiento' : 'Habilite &quot;¿Es perecedero?&quot; para ingresar la fecha'}">
-        Habilite "¿Es perecedero?" para ingresar la fecha
+             th:text="${bien.esPerecedero ? 'Indicá la fecha límite de vencimiento' : 'Habilitá &quot;¿Es perecedero?&quot; para ingresar la fecha'}">
+        Habilitá "¿Es perecedero?" para ingresar la fecha
       </small>
     </div>
   </div>

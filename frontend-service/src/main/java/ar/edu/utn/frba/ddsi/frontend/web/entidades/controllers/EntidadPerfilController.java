@@ -39,10 +39,10 @@ public class EntidadPerfilController {
 
     } catch (WebClientResponseException | WebClientRequestException ex) {
       log.error("Error al obtener datos del perfil para el usuario {}: {}", userId, ex.getMessage());
-      model.addAttribute("errorPerfil", "No se pudo cargar el perfil. Intente nuevamente más tarde.");
+      model.addAttribute("errorPerfil", "No se pudo cargar el perfil. Por favor, probá de nuevo más tarde.");
     } catch (Exception ex) {
       log.error("Error inesperado en perfil para usuario {}: {}", userId, ex.getMessage());
-      model.addAttribute("errorPerfil", "No se encontró un perfil asociado a su usuario.");
+      model.addAttribute("errorPerfil", "No se encontró un perfil asociado a tu usuario.");
     }
 
     return "entidades-beneficiarias/perfil";

@@ -34,7 +34,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String tipoToken = claims.get("type", String.class);
         //verifica que no sea el token de refresco
         if ("refresh".equals(tipoToken)) {
-          response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token de refresco no permitido aquí");
+          response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token de refresco no permitido acá");
           return;
         }
 

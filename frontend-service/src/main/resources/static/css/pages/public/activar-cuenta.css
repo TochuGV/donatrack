@@ -223,9 +223,9 @@
    -------------------------------------------------------------------------- */
 .form-input.is-locked,
 .filter-select.is-locked {
-  background-color: rgba(255, 255, 255, 0.05) !important;
-  color: var(--text-secondary, #9ca3af) !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary, #9ca3af);
+  border-color: rgba(255, 255, 255, 0.1);
   cursor: not-allowed;
   user-select: all;
   opacity: 0.85;
@@ -256,13 +256,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 90px !important;
-  min-width: 90px !important;
-  max-width: 90px !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  max-height: 44px !important;
-  padding: 0 !important;
+  width: 90px;
+  min-width: 90px;
+  max-width: 90px;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  padding: 0;
   border-radius: var(--radius-md);
   border: 1px solid rgba(255, 255, 255, 0.12);
   background-color: transparent;

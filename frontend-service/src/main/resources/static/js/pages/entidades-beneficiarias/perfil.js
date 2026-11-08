@@ -91,7 +91,7 @@ if (formEntidad) {
         boton.disabled = true;
         boton.textContent = 'Guardando...';
 
-        // IMPORTANTE: NO usamos event.preventDefault() aquí.
+        // IMPORTANTE: NO usamos event.preventDefault() acá.
         // El navegador se encargará de hacer el POST nativo al servidor enviando todos los 'name'.
     });
 }

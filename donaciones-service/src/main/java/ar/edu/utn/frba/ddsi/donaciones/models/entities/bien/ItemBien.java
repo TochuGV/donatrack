@@ -33,11 +33,10 @@ public class ItemBien {
   }
 
   public Medida obtenerPesoTotal() {
-    double pesoUnitario = (bien != null && bien.getPeso() != null && bien.getPeso().getValor() != null)
+    double pesoUnitario = (bien.getPeso() != null && bien.getPeso().getValor() != null)
         ? bien.getPeso().getValor()
         : 0.0;
-    int cant = cantidad != null ? cantidad : 0;
-    return new Medida(pesoUnitario * cant, Unidad.KILOGRAMOS);
+    return new Medida(pesoUnitario * cantidad, Unidad.KILOGRAMOS);
   }
 
   public Subcategoria obtenerSubcategoria() {

@@ -29,17 +29,17 @@ public class LoginController {
       if (session != null) {
         AuthenticationException authEx = (AuthenticationException) session.getAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
         if (authEx instanceof AuthenticationServiceException) {
-          model.addAttribute("mensajeError", "El servicio de autenticación no se encuentra disponible temporalmente. Intente nuevamente en unos minutos.");
+          model.addAttribute("mensajeError", "El servicio de autenticación no se encuentra disponible temporalmente. Por favor, probá de nuevo en unos minutos.");
         } else {
-          model.addAttribute("mensajeError", "Credenciales inválidas. Por favor verifique su usuario y contraseña.");
+          model.addAttribute("mensajeError", "Credenciales inválidas. Por favor, verificá tu usuario y contraseña.");
         }
       } else {
-        model.addAttribute("mensajeError", "Credenciales inválidas. Por favor verifique su usuario y contraseña.");
+        model.addAttribute("mensajeError", "Credenciales inválidas. Por favor, verificá tu usuario y contraseña.");
       }
     } else if (unauthorized != null) {
-      model.addAttribute("mensajeError", "Su sesión ha expirado o no cuenta con los permisos necesarios. Inicie sesión nuevamente.");
+      model.addAttribute("mensajeError", "Tu sesión expiró o no contás con los permisos necesarios. Por favor, iniciá sesión nuevamente.");
     } else if (logout != null) {
-      model.addAttribute("mensajeExito", "Ha cerrado sesión de forma exitosa.");
+      model.addAttribute("mensajeExito", "Cerraste sesión de forma exitosa.");
     } else if (cuentaActualizada != null) {
       model.addAttribute("mensajeExito", "Se actualizaron tus credenciales de acceso! Iniciá sesión nuevamente.");
     }
