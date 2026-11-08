@@ -26,10 +26,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
@@ -37,11 +34,10 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
-import java.util.Map;
 
+@Slf4j
 @Controller
 @RequiredArgsConstructor
-@Slf4j
 @PreAuthorize("hasRole('DONANTE')")
 public class DonantePerfilController {
   private final PersonaHumanaService personaHumanaService;
@@ -51,9 +47,9 @@ public class DonantePerfilController {
 
   @GetMapping({"/donantes/perfil", "/views/donante/perfil.html"})
   public String mostrarPerfil(
-      @SessionAttribute("donanteId") Long donanteId,
-      @SessionAttribute("tipoDonante") String tipoDonante,
-      Model model) {
+          @SessionAttribute("donanteId") Long donanteId,
+          @SessionAttribute("tipoDonante") String tipoDonante,
+          Model model) {
     cargarModeloCompleto(donanteId, tipoDonante, model);
     return "donantes/perfil";
   }
@@ -76,8 +72,8 @@ public class DonantePerfilController {
       cantidadInsignias = insignias == null ? 0 : insignias.size();
     } catch (WebClientResponseException | WebClientRequestException ex) {
       errorMetricas = errorMetricas == null
-          ? "No se pudieron cargar las insignias."
-          : errorMetricas + " No se pudieron cargar las insignias.";
+              ? "No se pudieron cargar las insignias."
+              : errorMetricas + " No se pudieron cargar las insignias.";
     }
     model.addAttribute("categoriaActual", categoriaActual);
     model.addAttribute("cantidadInsignias", cantidadInsignias);
@@ -86,24 +82,24 @@ public class DonantePerfilController {
 
   @PostMapping("/donantes/perfil/humana")
   public String actualizarPerfilHumano(
-      @SessionAttribute("donanteId") Long donanteId,
-      @SessionAttribute("tipoDonante") String tipoDonante,
-      @Valid @ModelAttribute PersonaHumanaUpdateRequest request,
-      BindingResult bindingResult,
-      Model model,
-      RedirectAttributes redirectAttributes) {
+          @SessionAttribute("donanteId") Long donanteId,
+          @SessionAttribute("tipoDonante") String tipoDonante,
+          @Valid @ModelAttribute PersonaHumanaUpdateRequest request,
+          BindingResult bindingResult,
+          Model model,
+          RedirectAttributes redirectAttributes) {
 
     try {
       TipoDonante tipo = TipoDonante.valueOf(tipoDonante);
       if (tipo != TipoDonante.HUMANA) {
         throw new IllegalArgumentException("El perfil no corresponde a una persona humana.");
       }
-
+      validarFormularioHumano(request, bindingResult);
       if (bindingResult.hasErrors()) {
         cargarModeloCompleto(donanteId, tipoDonante, model);
         List<String> errores = bindingResult.getAllErrors().stream()
-            .map(org.springframework.context.support.DefaultMessageSourceResolvable::getDefaultMessage)
-            .toList();
+                .map(org.springframework.context.support.DefaultMessageSourceResolvable::getDefaultMessage)
+                .toList();
         model.addAttribute("erroresValidacion", errores);
         return "donantes/perfil";
       }
@@ -121,24 +117,24 @@ public class DonantePerfilController {
 
   @PostMapping("/donantes/perfil/juridica")
   public String actualizarPerfilJuridico(
-      @SessionAttribute("donanteId") Long donanteId,
-      @SessionAttribute("tipoDonante") String tipoDonante,
-      @Valid @ModelAttribute PersonaJuridicaUpdateRequest request,
-      BindingResult bindingResult,
-      Model model,
-      RedirectAttributes redirectAttributes) {
+          @SessionAttribute("donanteId") Long donanteId,
+          @SessionAttribute("tipoDonante") String tipoDonante,
+          @Valid @ModelAttribute PersonaJuridicaUpdateRequest request,
+          BindingResult bindingResult,
+          Model model,
+          RedirectAttributes redirectAttributes) {
 
     try {
       TipoDonante tipo = TipoDonante.valueOf(tipoDonante);
       if (tipo != TipoDonante.JURIDICA) {
         throw new IllegalArgumentException("El perfil no corresponde a una persona jurídica.");
       }
-
+      validarFormularioJuridico(request, bindingResult);
       if (bindingResult.hasErrors()) {
         cargarModeloCompleto(donanteId, tipoDonante, model);
         List<String> errores = bindingResult.getAllErrors().stream()
-            .map(org.springframework.context.support.DefaultMessageSourceResolvable::getDefaultMessage)
-            .toList();
+                .map(org.springframework.context.support.DefaultMessageSourceResolvable::getDefaultMessage)
+                .toList();
         model.addAttribute("erroresValidacion", errores);
         return "donantes/perfil";
       }
@@ -196,44 +192,69 @@ public class DonantePerfilController {
     return e.getMessage() != null ? e.getMessage() : "Ocurrió un error inesperado al procesar la solicitud.";
   }
 
-  @PostMapping("/donantes/perfil/usuario/nombre")
-  public String cambiarNombreUsuario(
-    @RequestParam String nombre,
-    @RequestParam String contraseniaActual,
-    HttpSession session,
-    RedirectAttributes redirectAttributes) {
-    try {
-      usuarioService.cambiarNombre(new UsuarioNombreUpdateRequest(nombre, contraseniaActual));
-      session.invalidate();
-      return "redirect:/login?cuentaActualizada";
-    } catch (WebClientResponseException ex) {
-      String mensaje = ex.getStatusCode().value() == 409
-        ? "Ese nombre de usuario ya está en uso."
-        : ex.getStatusCode().value() == 401
-          ? "La contraseña actual es incorrecta."
-          : "No se pudo actualizar el nombre de usuario.";
-      redirectAttributes.addFlashAttribute("errorUsuario", mensaje);
-      return "redirect:/donantes/perfil";
-    } catch (WebClientRequestException ex) {
-      redirectAttributes.addFlashAttribute("errorUsuario", "No se pudo conectar con el servicio de autenticación.");
-      return "redirect:/donantes/perfil";
+  private void validarFormularioHumano(PersonaHumanaUpdateRequest form, BindingResult bindingResult) {
+    // La dirección y sus campos (calle, altura, etc.) ya son validados por los @NotNull y @NotBlank del DTO.
+    // Los campos obligatorios del contacto también son validados por el DTO.
+    if (form.contactos() != null && !form.contactos().isEmpty()) {
+      boolean tieneCorreo = form.contactos().stream().anyMatch(c -> "CORREO".equalsIgnoreCase(c.tipo()));
+      if (!tieneCorreo) {
+        bindingResult.rejectValue("contactos", "error.contactos.correo", "Debe conservar al menos un correo electrónico registrado.");
+      }
+    }
+  }
+
+  private void validarFormularioJuridico(PersonaJuridicaUpdateRequest form, BindingResult bindingResult) {
+
+    if (form.representantes() != null && !form.representantes().isEmpty()) {
+      boolean repIncompleto = form.representantes().stream()
+              .anyMatch(r -> (r.nombre() != null && !r.nombre().isBlank()) &&
+                      (r.apellido() == null || r.apellido().isBlank() ||
+                              r.medioDeContacto() == null || r.medioDeContacto().valor() == null || r.medioDeContacto().valor().isBlank()));
+
+      if (repIncompleto) {
+        bindingResult.rejectValue("representantes", "error.representantes.incompleto", "Todos los representantes registrados deben incluir nombre, apellido y medio de contacto.");
+      }
     }
   }
 
   @PostMapping("/donantes/perfil/usuario/contrasenia")
   public String cambiarContraseniaUsuario(
-    @RequestParam String contraseniaActual,
-    @RequestParam String contraseniaNueva,
-    HttpSession session,
-    RedirectAttributes redirectAttributes) {
+          @RequestParam String contraseniaActual,
+          @RequestParam String contraseniaNueva,
+          HttpSession session,
+          RedirectAttributes redirectAttributes) {
     try {
       usuarioService.cambiarContrasenia(new UsuarioContraseniaUpdateRequest(contraseniaActual, contraseniaNueva));
       session.invalidate();
       return "redirect:/login?cuentaActualizada";
     } catch (WebClientResponseException ex) {
       String mensaje = ex.getStatusCode().value() == 401
-        ? "La contraseña actual es incorrecta."
-        : "No se pudo actualizar la contraseña.";
+              ? "La contraseña actual es incorrecta."
+              : "No se pudo actualizar la contraseña.";
+      redirectAttributes.addFlashAttribute("errorUsuario", mensaje);
+      return "redirect:/donantes/perfil";
+    } catch (WebClientRequestException ex) {
+      redirectAttributes.addFlashAttribute("errorUsuario", "No se pudo conectar con el servicio de autenticación.");
+      return "redirect:/donantes/perfil";
+    }
+
+  }
+  @PostMapping("/donantes/perfil/usuario/nombre")
+  public String cambiarNombreUsuario(
+          @RequestParam String nombre,
+          @RequestParam String contraseniaActual,
+          HttpSession session,
+          RedirectAttributes redirectAttributes) {
+    try {
+      usuarioService.cambiarNombre(new UsuarioNombreUpdateRequest(nombre, contraseniaActual));
+      session.invalidate();
+      return "redirect:/login?cuentaActualizada";
+    } catch (WebClientResponseException ex) {
+      String mensaje = ex.getStatusCode().value() == 409
+              ? "Ese nombre de usuario ya está en uso."
+              : ex.getStatusCode().value() == 401
+              ? "La contraseña actual es incorrecta."
+              : "No se pudo actualizar el nombre de usuario.";
       redirectAttributes.addFlashAttribute("errorUsuario", mensaje);
       return "redirect:/donantes/perfil";
     } catch (WebClientRequestException ex) {
@@ -242,3 +263,6 @@ public class DonantePerfilController {
     }
   }
 }
+
+
+
