@@ -494,7 +494,13 @@ import { UICore } from '../core/ui-core.js';
         Array.from(activosIds).some(id => !idsFilasDom.has(id));
       const seccionTabla = document.querySelector('[data-mapa-api-url]');
       if (cambioConjuntoViajes && seccionTabla && window.htmx && seccionTabla.dataset.mapaApiUrl) {
-        const urlFragmento = seccionTabla.dataset.mapaApiUrl.replace('/api/mapa-viajes', '/admin/gestion-camiones/fragmento-viajes');
+        let endpointFragmento = '/admin/gestion-camiones/fragmento-viajes';
+        if (window.location.pathname.includes('/donante')) {
+          endpointFragmento = '/donantes/mapa-seguimiento/fragmento-envios';
+        } else if (window.location.pathname.includes('/entidad')) {
+          endpointFragmento = '/entidades-beneficiarias/mapa-seguimiento/fragmento-envios';
+        }
+        const urlFragmento = seccionTabla.dataset.mapaApiUrl.replace('/api/mapa-viajes', endpointFragmento);
         if (urlFragmento !== seccionTabla.dataset.mapaApiUrl) {
           window.htmx.ajax('GET', urlFragmento, { target: seccionTabla, swap: 'outerHTML' });
         }
@@ -585,3 +591,5 @@ import { UICore } from '../core/ui-core.js';
     enlazarBotonesTabla();
     actualizarViajes();
   });
+
+})();

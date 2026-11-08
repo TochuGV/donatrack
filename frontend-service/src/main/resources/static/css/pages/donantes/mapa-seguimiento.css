@@ -9,14 +9,14 @@
 }
 
 /* Cabecera interna del panel del mapa */
-.map-panel-header {
+.map-panel-header:not([hidden]) {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
 }
 
 @media (min-width: 768px) {
-    .map-panel-header {
+    .map-panel-header:not([hidden]) {
         flex-direction: row;
         justify-content: space-between;
         align-items: flex-start;
@@ -35,7 +35,7 @@
 }
 
 /* Leyenda inferior */
-.map-legend {
+.map-legend:not([hidden]) {
     display: flex;
     gap: var(--space-3);
     font-size: 0.85rem;

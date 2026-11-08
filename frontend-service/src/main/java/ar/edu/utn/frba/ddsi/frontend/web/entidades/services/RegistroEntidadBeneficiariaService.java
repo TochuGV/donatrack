@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.web.entidades.services;
 
+import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.usuario.RolDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.usuario.UsuarioCreateRequest;
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.usuario.UsuarioCreateResponse;
@@ -29,6 +30,8 @@ import java.util.List;
 @Service
 public class RegistroEntidadBeneficiariaService {
 
+  private static final String PREFIJO_PAIS_AR = "+54";
+
   private final WebClient webClient;
   private final String authServiceUrl;
   private final String donacionesServiceUrl;
@@ -51,7 +54,7 @@ public class RegistroEntidadBeneficiariaService {
     // Validar usuario
     validarDisponibilidadUsuario(form.getNombreUsuario(), systemToken);
 
-    // Crear entidad
+    // Crear entidad (con +54 normalizado para los campos telefónicos)
     EntidadBeneficiariaResponse entidadResponse = crearEntidad(form, systemToken);
     Long entidadId = entidadResponse.id();
 
@@ -69,12 +72,16 @@ public class RegistroEntidadBeneficiariaService {
       throw new IllegalStateException("Ocurrió un error al generar las credenciales. Por favor, probá de nuevo.");
     }
 
+    String valorContactoRegistrado = "CORREO".equalsIgnoreCase(form.getMedioContactoTipo())
+            ? form.getMedioContactoValor().trim()
+            : normalizarTelefonoConPrefijo(form.getMedioContactoValor());
+
     return new RegistroResultado(
             entidadResponse,
             usuarioResponse.nombre(),
             usuarioResponse.contrasenia(),
             form.getMedioContactoTipo(),
-            form.getMedioContactoValor()
+            valorContactoRegistrado
     );
   }
 
@@ -98,12 +105,17 @@ public class RegistroEntidadBeneficiariaService {
   }
 
   private EntidadBeneficiariaResponse crearEntidad(RegistroEntidadBeneficiariaForm form, String token) {
+    String telefonoConPrefijo = normalizarTelefonoConPrefijo(form.getTelefono());
+    String valorContacto = "CORREO".equalsIgnoreCase(form.getMedioContactoTipo())
+            ? form.getMedioContactoValor().trim()
+            : normalizarTelefonoConPrefijo(form.getMedioContactoValor());
+
     EntidadBeneficiariaCreateRequest request = new EntidadBeneficiariaCreateRequest(
             form.getRazonSocial(),
             new DireccionDTO(form.getCalle(), form.getAltura(), form.getCiudad(), form.getProvincia(), form.getPais()),
-            form.getTelefono(),
+            telefonoConPrefijo,
             List.of(new RepresentanteDTO(form.getRepresentanteNombre(), form.getRepresentanteApellido(),
-                    new MedioContactoDTO(form.getMedioContactoTipo(), form.getMedioContactoValor()), null))
+                    new MedioContactoDTO(form.getMedioContactoTipo(), valorContacto), null))
     );
 
     try {
@@ -114,9 +126,49 @@ public class RegistroEntidadBeneficiariaService {
               .retrieve()
               .bodyToMono(EntidadBeneficiariaResponse.class)
               .block();
+    } catch (WebClientResponseException e) {
+      String detalle = extraerMensajeErrorBackend(e);
+      if (e.getStatusCode().is4xxClientError()) {
+        throw new IllegalArgumentException(detalle);
+      }
+      throw new IllegalStateException(detalle);
     } catch (Exception e) {
       throw new IllegalStateException("No se pudo registrar la entidad en el sistema principal.");
     }
+  }
+
+  private String normalizarTelefonoConPrefijo(String rawPhone) {
+    if (rawPhone == null || rawPhone.isBlank()) {
+      return "";
+    }
+    String soloDigitos = rawPhone.replaceAll("[^0-9]", "");
+    if (soloDigitos.startsWith("54") && soloDigitos.length() > 10) {
+      soloDigitos = soloDigitos.substring(2);
+    }
+    if (soloDigitos.startsWith("0")) {
+      soloDigitos = soloDigitos.substring(1);
+    }
+    return PREFIJO_PAIS_AR + soloDigitos;
+  }
+
+  private String extraerMensajeErrorBackend(WebClientResponseException e) {
+    try {
+      ErrorResponse err = e.getResponseBodyAs(ErrorResponse.class);
+      if (err != null) {
+        if (err.details() != null && !err.details().isEmpty()) {
+          return err.details().values().stream()
+                  .flatMap(List::stream)
+                  .findFirst()
+                  .orElse(err.message() != null ? err.message() : "Los datos ingresados contienen errores de validación.");
+        }
+        if (err.message() != null && !err.message().isBlank()) {
+          return err.message();
+        }
+      }
+    } catch (Exception ex) {
+      log.debug("No se pudo deserializar ErrorResponse del backend: {}", ex.getMessage());
+    }
+    return "No se pudo registrar la entidad en el sistema principal.";
   }
 
   private UsuarioCreateResponse crearUsuario(String nombreUsuario, String token) {

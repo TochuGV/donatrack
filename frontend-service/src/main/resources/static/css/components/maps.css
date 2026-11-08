@@ -14,7 +14,7 @@
 }
 
 /* Encabezado de sección con acción a la derecha (mismo patrón usado en Logística) */
-.map-panel-header {
+.map-panel-header:not([hidden]) {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -23,7 +23,7 @@
 }
 
 @media (min-width: 600px) {
-  .map-panel-header {
+  .map-panel-header:not([hidden]) {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -39,7 +39,7 @@
   font-size: 0.9rem;
 }
 
-.map-legend {
+.map-legend:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
@@ -154,14 +154,21 @@
 }
 
 /* Marcador de Camión en Traslado */
+.map-marker.mapa-viajes-marcador,
 .mapa-viajes-marcador {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  transform: translate(-50%, -50%);
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  transform: translate(-50%, -9px);
   border: 0;
-  padding: 4px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -191,6 +198,7 @@
 }
 
 .mapa-viajes-marcador .map-marker-label {
+  margin-top: 0;
   padding: 3px 8px;
   border: 1px solid rgba(248, 181, 37, 0.55);
   border-radius: 999px;
@@ -205,11 +213,14 @@
 
 /* Marcador de Parada de Entrega */
 .mapa-viajes-parada {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -10px);
   pointer-events: none;
 }
 
@@ -247,11 +258,14 @@
 
 /* Marcador de Depósito Central */
 .mapa-viajes-deposito {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -8px);
   pointer-events: none;
 }
 
@@ -488,14 +502,20 @@ p.map-entidades-vacio {
   border: none;
 }
 
+.map-marker.map-entidad-marker,
 .map-entidad-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
   min-height: 0;
-  transform: translate(-50%, -50%);
+  padding: 0;
+  margin: 0;
+  transform: translate(-50%, -9px);
   text-decoration: none;
 }
 
@@ -510,6 +530,7 @@ p.map-entidades-vacio {
 }
 
 .map-entidad-marker .map-marker-label {
+  margin-top: 0;
   padding: 3px 8px;
   border-radius: 999px;
   color: var(--text-primary);

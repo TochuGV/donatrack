@@ -121,7 +121,6 @@
 	height: 1px;
 	}
 .lvml {
-	behavior: url(#default#VML);
 	display: inline-block;
 	position: absolute;
 	}
@@ -217,9 +216,7 @@ svg.leaflet-zoom-animated {
 	cursor: pointer;
 	}
 .leaflet-grab {
-	cursor: -webkit-grab;
-	cursor:    -moz-grab;
-	cursor:         grab;
+	cursor: grab;
 	}
 .leaflet-crosshair,
 .leaflet-crosshair .leaflet-interactive {
@@ -233,9 +230,7 @@ svg.leaflet-zoom-animated {
 .leaflet-dragging .leaflet-grab .leaflet-interactive,
 .leaflet-dragging .leaflet-marker-draggable {
 	cursor: move;
-	cursor: -webkit-grabbing;
-	cursor:    -moz-grabbing;
-	cursor:         grabbing;
+	cursor: grabbing;
 	}
 
 /* marker & overlays interactivity */
@@ -551,9 +546,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .leaflet-oldie .leaflet-popup-tip {
 	width: 24px;
 	margin: 0 auto;
-
-	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
-	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
 	}
 
 .leaflet-oldie .leaflet-control-zoom,
