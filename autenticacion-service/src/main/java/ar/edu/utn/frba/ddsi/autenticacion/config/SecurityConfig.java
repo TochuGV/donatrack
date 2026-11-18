@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.autenticacion.filters.JwtAuthenticationFilter;
 import ar.edu.utn.frba.ddsi.autenticacion.utils.JwtUtil;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -25,6 +26,12 @@ public class SecurityConfig {
       .csrf(AbstractHttpConfigurer::disable)
       .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(auth -> {
+        auth.requestMatchers(HttpMethod.GET,
+          "/actuator/health",
+          "/actuator/health/**",
+          "/actuator/info",
+          "/actuator/prometheus"
+        ).permitAll();
         auth.requestMatchers("/health", "/auth", "/auth/refresh").permitAll();
         auth.anyRequest().authenticated();
       })
