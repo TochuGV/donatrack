@@ -33,12 +33,13 @@ public class ActivarCuentaService {
   private final DonanteRegistroViewMapper viewMapper;
 
   public ActivarCuentaService(
+      WebClient.Builder webClientBuilder,
       @Value("${auth.service.url}") String authServiceUrl,
       @Value("${donaciones.service.url}") String donacionesServiceUrl,
       @Value("${jwt.secret}") String jwtSecret,
       DonanteRegistroViewMapper viewMapper
   ) {
-    this.webClient = WebClient.builder().build();
+    this.webClient = webClientBuilder.build();
     this.authServiceUrl = authServiceUrl;
     this.donacionesServiceUrl = donacionesServiceUrl;
     this.jwtSecret = jwtSecret;

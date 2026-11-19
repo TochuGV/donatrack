@@ -5,11 +5,13 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.entities.canales.ResultadoEnvi
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.Destinatario;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.TipoMedioContacto;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class Notificador {
@@ -24,7 +26,7 @@ public class Notificador {
       procesarResultado(notificacion, resultado);
     } catch (Exception error) {
       notificacion.marcarComoFallida("Hubo un error interno inesperado: " + error.getMessage());
-      System.err.println("Hubo un error interno al notificar: " + error.getMessage());
+      log.error("Hubo un error interno al notificar a {}: {}", destinatario.getAlias(), error.getMessage(), error);
     }
 
     return notificacion;
