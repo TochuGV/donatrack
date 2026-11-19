@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.common.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.common.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
+import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosGrpcClient;
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.DonanteActivacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
@@ -39,6 +40,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   private final PersonaJuridicaRepository repository;
   private final PersonaJuridicaMapper mapper;
   private final IncentivosRestClient client;
+  private final IncentivosGrpcClient incentivosGrpcClient;
   private final GeoCodingClient clienteUbicacion;
   private final DonacionesEventPublisher eventPublisher;
 
@@ -107,7 +109,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     PersonaJuridica persona = this.mapper.toEntity(request, ubicacionDTO);
     this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
     PersonaJuridicaResponse responseJuridica = this.mapper.toResponse(this.repository.save(persona));
-    client.enviarDonante(this.mapper.toDTO(persona));
+    incentivosGrpcClient.enviarDonante(this.mapper.toDTO(persona));
     return responseJuridica;
   }
 
@@ -158,7 +160,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
       this.validarContactosUnicos(nuevaPersona.obtenerMediosContacto(), null);
       PersonaJuridicaResponse response = this.mapper.toResponse(this.repository.save(nuevaPersona));
       try {
-        client.enviarDonante(this.mapper.toDTO(nuevaPersona));
+        incentivosGrpcClient.enviarDonante(this.mapper.toDTO(nuevaPersona));
       } catch (Exception e) {
         log.warn("No se pudo notificar al servicio de incentivos para la persona jurídica ID {}: {}", nuevaPersona.getId(), e.getMessage());
       }
