@@ -16,7 +16,9 @@ import ar.edu.utn.frba.ddsi.incentivos.models.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.incentivos.presets.SistemaIncentivos;
 import ar.edu.utn.frba.ddsi.incentivos.events.IncentivosEventPublisher;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -24,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class DonanteServiceImpl implements DonanteService {
@@ -32,6 +35,7 @@ public class DonanteServiceImpl implements DonanteService {
   private final SistemaIncentivos sistemaIncentivos;
   private final N8nRestClient n8nClient;
   private final IncentivosEventPublisher incentivosEventPublisher;
+  private final MeterRegistry meterRegistry;
 
   @Override
   public List<DonanteResponse> findAll() {
@@ -75,11 +79,19 @@ public class DonanteServiceImpl implements DonanteService {
 
     if (cantidadMisionesSiguientes > cantidadMisionesAnteriores) {
       MisionCompletada ultimaMision = misionesSiguientes.get(cantidadMisionesSiguientes - 1);
+      int completadas = cantidadMisionesSiguientes - cantidadMisionesAnteriores;
       this.incentivosEventPublisher.publicarNotificacionMisionCumplida(donante, ultimaMision.getMision());
+      this.meterRegistry.counter("donatrack.incentivos.misiones.completadas", "tipo_donante", tipoDonante.name())
+        .increment(completadas);
+      log.info("Misión completada por donante | donanteId={} tipoDonante={} completadas={} nroMision={}",
+        id, tipoDonante, completadas, ultimaMision.getNroMisionCompletada());
     }
 
     if (categoriaAnterior != null && !categoriaAnterior.equals(categoriaSiguiente)) {
       this.incentivosEventPublisher.publicarNotificacionCambioCategoria(donante, categoriaSiguiente);
+      this.meterRegistry.counter("donatrack.incentivos.categorias.cambiadas", "tipo_donante", tipoDonante.name()).increment();
+      log.info("Donante ascendió de categoría | donanteId={} tipoDonante={} categoriaAnterior={} categoriaNueva={}",
+        id, tipoDonante, categoriaAnterior.getNombre(), categoriaSiguiente != null ? categoriaSiguiente.getNombre() : "N/A");
     }
   }
 
@@ -90,6 +102,8 @@ public class DonanteServiceImpl implements DonanteService {
     }
     Donante donanteNuevo = this.mapper.toEntity(referenciaDTO, this.sistemaIncentivos.getCategoriaInicial());
     this.donanteRepository.save(donanteNuevo);
+    log.info("Nuevo donante registrado en incentivos | donanteId={} tipoDonante={}",
+      donanteNuevo.getId(), donanteNuevo.getTipoDonante());
   }
 
   @Override

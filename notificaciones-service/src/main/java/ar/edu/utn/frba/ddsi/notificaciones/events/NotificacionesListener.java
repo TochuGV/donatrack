@@ -6,17 +6,16 @@ import ar.edu.utn.frba.ddsi.notificaciones.events.dto.incentivos.*;
 import ar.edu.utn.frba.ddsi.notificaciones.events.dto.logistica.*;
 import ar.edu.utn.frba.ddsi.notificaciones.services.NotificadorService;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class NotificacionesListener {
   private final NotificadorService notificadorService;
   private final GeneradorMensajes generador;
-  private static final Logger logger = LoggerFactory.getLogger(NotificacionesListener.class);
 
   @RabbitListener(queues = "${donatrack.events.queues.inactividad}")
   public void onDonanteInactivo(DonanteInactivoEvent evento) {
@@ -77,7 +76,7 @@ public class NotificacionesListener {
   public void onEntregaNoSatisfactoriaAdmin(EntregaNoSatisfactoriaAdminEvent evento) {
     // TODO: Se podrían incluir el listado donaciones que no fueron entregadas.
     // Actualmente no hay destinatario/medio incluido en este evento.
-    System.err.println(generador.generar(evento));
+    log.warn("Evento de entrega no satisfactoria para administrador recibido | detalle={}", generador.generar(evento));
   }
 
   @RabbitListener(queues = "${donatrack.events.queues.mensaje-bienvenida-donante}")
@@ -91,7 +90,9 @@ public class NotificacionesListener {
   }
   
   private void notificar(DestinatarioEvent destinatario, String mensaje) {
-    logger.info("Notificando a un destinatario de tipo {} con id {}: {}", destinatario.tipoDestinatario(), destinatario.id(), mensaje);
+    log.info("Evento de notificación recibido | tipoDestinatario={} destinatarioId={}",
+      destinatario.tipoDestinatario(), destinatario.id());
+    log.debug("Contenido de notificación generada | destinatarioId={} mensaje={}", destinatario.id(), mensaje);
     notificadorService.notificar(destinatario, mensaje);
   }
 }

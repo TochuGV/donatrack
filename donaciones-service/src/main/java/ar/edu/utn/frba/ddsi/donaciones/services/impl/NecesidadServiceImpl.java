@@ -20,7 +20,9 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepositor
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -31,6 +33,7 @@ import java.time.LocalDate;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class NecesidadServiceImpl implements NecesidadService {
@@ -39,6 +42,7 @@ public class NecesidadServiceImpl implements NecesidadService {
   private final DonacionRepository donacionRepository;
   private final NecesidadMapper mapper;
   private final SubcategoriaRepository subcategoriaRepository;
+  private final MeterRegistry meterRegistry;
 
   @Override
   public Page<NecesidadResponse> findAll(Pageable pageable) {
@@ -59,6 +63,10 @@ public class NecesidadServiceImpl implements NecesidadService {
 
     Necesidad necesidad = this.mapper.toEntity(request, entidad, subcategoria);
     this.necesidadRepository.save(necesidad);
+    String periodo = necesidad.getPeriodo() != null ? necesidad.getPeriodo().name() : "UNICA";
+    this.meterRegistry.counter("donatrack.necesidades.creadas", "periodo", periodo).increment();
+    log.info("Necesidad creada | necesidadId={} entidadId={} subcategoriaId={} periodo={} cantidadObjetivo={}",
+        necesidad.getId(), entidad.getId(), subcategoria.getId(), periodo, necesidad.getCantidadObjetivo());
     return this.mapper.toResponse(necesidad);
   }
 

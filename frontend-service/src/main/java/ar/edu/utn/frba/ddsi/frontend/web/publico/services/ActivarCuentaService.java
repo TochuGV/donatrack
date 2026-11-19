@@ -33,12 +33,13 @@ public class ActivarCuentaService {
   private final DonanteRegistroViewMapper viewMapper;
 
   public ActivarCuentaService(
+      WebClient.Builder webClientBuilder,
       @Value("${auth.service.url}") String authServiceUrl,
       @Value("${donaciones.service.url}") String donacionesServiceUrl,
       @Value("${jwt.secret}") String jwtSecret,
       DonanteRegistroViewMapper viewMapper
   ) {
-    this.webClient = WebClient.builder().build();
+    this.webClient = webClientBuilder.build();
     this.authServiceUrl = authServiceUrl;
     this.donacionesServiceUrl = donacionesServiceUrl;
     this.jwtSecret = jwtSecret;
@@ -53,7 +54,7 @@ public class ActivarCuentaService {
           .bodyToMono(DonanteActivacionResponse.class)
           .block();
     } catch (Exception e) {
-      log.error("Error al buscar donante humano para activación: contacto={}, error={}", contacto, e.getMessage());
+      log.error("Error buscando donante para activación | tipo=HUMANA mensaje={}", e.getMessage(), e);
       return new DonanteActivacionResponse(false, "HUMANA", null, false, null, null, null, null, null, List.of());
     }
   }
@@ -66,7 +67,7 @@ public class ActivarCuentaService {
           .bodyToMono(DonanteActivacionResponse.class)
           .block();
     } catch (Exception e) {
-      log.error("Error al buscar donante jurídico para activación: contacto={}, error={}", contacto, e.getMessage());
+      log.error("Error buscando donante para activación | tipo=JURIDICA mensaje={}", e.getMessage(), e);
       return new DonanteActivacionResponse(false, "JURIDICA", null, false, null, null, null, null, null, List.of());
     }
   }
@@ -148,7 +149,7 @@ public class ActivarCuentaService {
           .toBodilessEntity()
           .block();
     } catch (Exception e) {
-      log.error("Error al validar disponibilidad de usuario: {}", e.getMessage());
+      log.error("Error validando disponibilidad de usuario en activación | mensaje={}", e.getMessage(), e);
       throw new IllegalStateException("El nombre de usuario o correo ya se encuentra en uso: " + e.getMessage(), e);
     }
   }
@@ -163,7 +164,7 @@ public class ActivarCuentaService {
           .bodyToMono(UsuarioCreateResponse.class)
           .block();
     } catch (Exception e) {
-      log.error("Error al crear usuario para activación: {}", e.getMessage());
+      log.error("Error creando usuario para activación | mensaje={}", e.getMessage(), e);
       throw new IllegalStateException("No se pudo generar el usuario: " + e.getMessage(), e);
     }
   }
@@ -178,7 +179,7 @@ public class ActivarCuentaService {
           .toBodilessEntity()
           .block();
     } catch (Exception e) {
-      log.error("Error al actualizar datos de persona humana ID {}: {}", id, e.getMessage());
+      log.error("Error actualizando donante en activación | donanteId={} tipo=HUMANA mensaje={}", id, e.getMessage(), e);
       throw new IllegalStateException("No se pudieron actualizar los datos del donante: " + e.getMessage(), e);
     }
   }
@@ -193,7 +194,7 @@ public class ActivarCuentaService {
           .toBodilessEntity()
           .block();
     } catch (Exception e) {
-      log.error("Error al actualizar datos de persona jurídica ID {}: {}", id, e.getMessage());
+      log.error("Error actualizando donante en activación | donanteId={} tipo=JURIDICA mensaje={}", id, e.getMessage(), e);
       throw new IllegalStateException("No se pudieron actualizar los datos de la entidad donante: " + e.getMessage(), e);
     }
   }
@@ -208,7 +209,7 @@ public class ActivarCuentaService {
           .toBodilessEntity()
           .block();
     } catch (Exception e) {
-      log.error("Error al vincular usuario a persona humana ID {}: {}", id, e.getMessage());
+      log.error("Error vinculando usuario en activación | donanteId={} tipo=HUMANA mensaje={}", id, e.getMessage(), e);
       throw new IllegalStateException("No se pudo vincular el usuario al donante: " + e.getMessage(), e);
     }
   }
@@ -223,7 +224,7 @@ public class ActivarCuentaService {
           .toBodilessEntity()
           .block();
     } catch (Exception e) {
-      log.error("Error al vincular usuario a persona jurídica ID {}: {}", id, e.getMessage());
+      log.error("Error vinculando usuario en activación | donanteId={} tipo=JURIDICA mensaje={}", id, e.getMessage(), e);
       throw new IllegalStateException("No se pudo vincular el usuario a la entidad donante: " + e.getMessage(), e);
     }
   }

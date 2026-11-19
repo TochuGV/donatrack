@@ -40,12 +40,13 @@ public class AlmacenamientoService {
       Path rutaDestino = this.rootLocation.resolve(nombreSeguro);
 
       Files.copy(archivo.getInputStream(), rutaDestino, StandardCopyOption.REPLACE_EXISTING);
-      log.info("Imagen guardada con éxito en: {}", rutaDestino);
+      log.info("Imagen almacenada | archivo={} ruta={}", nombreSeguro, rutaDestino);
 
       return nombreSeguro;
 
     } catch (IOException e) {
-      log.error("Fallo al guardar la imagen", e);
+      log.error("Error almacenando imagen | nombreOriginal={} mensaje={}",
+        archivo.getOriginalFilename(), e.getMessage(), e);
       throw new RuntimeException("No se pudo almacenar la imagen de perfil.");
     }
   }

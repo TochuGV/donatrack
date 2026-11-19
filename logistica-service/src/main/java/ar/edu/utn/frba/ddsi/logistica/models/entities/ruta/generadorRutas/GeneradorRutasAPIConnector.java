@@ -10,6 +10,7 @@ import ar.edu.utn.frba.ddsi.logistica.dto.generacionRutasAPI.*;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -19,16 +20,14 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 import java.net.URI;
 import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class GeneradorRutasAPIConnector {
   private final RestTemplate restTemplate;
   private final RestRutasProperties properties;
   private final WareHouseConfig wareHouseConfig;
-  private static final Logger log = LoggerFactory.getLogger(GeneradorRutasAPIConnector.class);
 
   public String generarRutas(List<EntregaDTO> entregas, List<Camion> camiones) {
 
@@ -73,9 +72,12 @@ public class GeneradorRutasAPIConnector {
 
     try {
       restTemplate.postForObject(uri, requestEntity, String.class);
-      log.info("Petición de cálculo enviada con ID {}. Esperando callback...", requestId);
+      log.info("Solicitud de cálculo de rutas enviada | requestId={} entregas={} camiones={}",
+          requestId, entregas.size(), camiones.size());
       return requestId;
     } catch (Exception e) {
+      log.error("Error solicitando cálculo de rutas a API externa | requestId={} mensaje={}",
+          requestId, e.getMessage(), e);
       throw new BadGateWayException("Error al solicitar cálculo de rutas:" + e.getMessage());
     }
   }

@@ -21,6 +21,7 @@ import ar.edu.utn.frba.ddsi.donaciones.services.StockDonacionesProvider;
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionEstadoCambiadoEvent;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -38,6 +39,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class DonacionServiceImpl implements DonacionService {
@@ -100,6 +102,8 @@ public class DonacionServiceImpl implements DonacionService {
     DonacionSegmentada donacionModificada;
     if(request.nuevoEstado() != null) {
       donacionModificada = this.actualizarEstadoDonacion(id, request.nuevoEstado(), request.motivo());
+      log.info("Estado de donación actualizado | donacionId={} nuevoEstado={}",
+        id, donacionModificada.estadoActual().getEstadoDonacion());
       if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA)
         this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(Collections.singletonList(donacionModificada.getId())));
 
@@ -110,6 +114,7 @@ public class DonacionServiceImpl implements DonacionService {
       Foto fotoConfirmada = new Foto(request.urlFoto(), donacionModificada.generarDescripcion());
       donacionModificada.setFoto(fotoConfirmada);
       donacionRepository.save(donacionModificada);
+      log.info("Foto adjuntada a donación entregada | donacionId={}", id);
 
     }
     this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(id, donacionModificada.estadoActual().getEstadoDonacion()));

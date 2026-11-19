@@ -90,7 +90,7 @@ public class NotificacionController {
     try {
       this.notificacionService.marcarComoLeida(id);
     } catch (Exception e) {
-      log.error("No se pudo marcar la notificación con ID {} como leída: {}", id, e.getMessage());
+      log.error("Error marcando notificación como leída | notificacionId={} mensaje={}", id, e.getMessage(), e);
       model.addAttribute("errorNotificaciones", "No se pudo actualizar el estado de la notificación.");
     }
 

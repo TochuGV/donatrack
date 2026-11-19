@@ -46,7 +46,7 @@ public class AdminRankingController {
     try {
       registros = rankingService.findAniosRegistrados();
     } catch (Exception e) {
-      log.error("Error al obtener registros de años de ranking", e);
+      log.error("Error obteniendo registros de años de ranking | mensaje={}", e.getMessage(), e);
     }
 
     if (registros == null || registros.isEmpty()) {
@@ -92,11 +92,11 @@ public class AdminRankingController {
       if (ex.getStatusCode().value() == 404) {
         error = "No hay registros de ranking disponibles para la fecha seleccionada (" + NOMBRES_MESES.getOrDefault(mesFinal, String.valueOf(mesFinal)) + " " + anioFinal + ").";
       } else {
-        log.error("Error al consultar ranking por fecha: anio={}, mes={}", anioFinal, mesFinal, ex);
+        log.error("Error consultando ranking por fecha | anio={} mes={} status={}", anioFinal, mesFinal, ex.getStatusCode().value(), ex);
         error = "Error al comunicarse con el servicio de incentivos (" + ex.getStatusCode().value() + ").";
       }
     } catch (Exception ex) {
-      log.error("Fallo inesperado al consultar ranking por fecha", ex);
+      log.error("Error inesperado consultando ranking por fecha | anio={} mes={} mensaje={}", anioFinal, mesFinal, ex.getMessage(), ex);
       error = "Ocurrió un error inesperado al cargar el ranking: " + ex.getMessage();
     }
 
@@ -104,7 +104,7 @@ public class AdminRankingController {
     try {
       registrosJson = objectMapper.writeValueAsString(registros);
     } catch (Exception e) {
-      log.warn("No se pudo serializar registros de ranking a JSON", e);
+      log.warn("No se pudieron serializar registros de ranking a JSON | mensaje={}", e.getMessage());
     }
 
     model.addAttribute("registros", registros);

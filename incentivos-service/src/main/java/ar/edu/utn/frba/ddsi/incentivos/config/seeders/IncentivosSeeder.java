@@ -11,9 +11,8 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.*;
 
 import ar.edu.utn.frba.ddsi.incentivos.presets.SistemaIncentivos;
-import ch.qos.logback.classic.Logger;
 import java.time.LocalDate;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -23,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Component
 @Order(1)
 public class IncentivosSeeder implements ApplicationRunner {
@@ -34,7 +34,6 @@ public class IncentivosSeeder implements ApplicationRunner {
   private final InsigniaRepository insigniaRepository;
   private final SistemaIncentivos sistemaIncentivos;
   private final RankingRepository rankingRepository;
-  private static final Logger log = (Logger) LoggerFactory.getLogger(IncentivosSeeder.class);
 
   public IncentivosSeeder(DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, MisionRepository misionRepository, ReglaRepository reglaRepository, InsigniaRepository insigniaRepository, SistemaIncentivos sistemaIncentivos, RankingRepository rankingRepository) {
     this.donanteRepository = donanteRepository;
@@ -93,7 +92,7 @@ public class IncentivosSeeder implements ApplicationRunner {
       this.donanteRepository.save(donante);
       donantesPersistidos.add(donante);
     }
-    log.info("Seeder Incentivos: 10 donantes inicializados con éxito.");
+    log.info("Donantes iniciales cargados en incentivos | cantidad={}", donantesPersistidos.size());
 
     int totalMisionesMes = seeds.stream().mapToInt(DonanteSeed::misionesMes).sum();
     int totalMisionesMesAnt = seeds.stream().mapToInt(DonanteSeed::misionesMesAnterior).sum();
@@ -116,6 +115,6 @@ public class IncentivosSeeder implements ApplicationRunner {
 
     this.rankingRepository.save(rankingMensual);
     this.rankingRepository.save(rankingAnterior);
-    log.info("Seeder Incentivos: Rankings mensuales (10 posiciones por mes, habilitando paginación) creados con éxito.");
+    log.info("Rankings mensuales iniciales cargados | rankings=2 posicionesPorMes={}", seeds.size());
   }
 }

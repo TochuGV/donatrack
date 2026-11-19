@@ -38,7 +38,7 @@ public class DonanteAdminController {
       PageDonantesResponse response = donanteService.buscarDonantes(q.trim(), page, size);
       return ResponseEntity.ok(response);
     } catch (Exception e) {
-      log.error("Fallo inesperado al consultar el catálogo de donantes para q='{}'", q, e);
+      log.error("Error inesperado consultando catálogo de donantes | query={} mensaje={}", q, e.getMessage(), e);
       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
               new ErrorResponse("INTERNAL_ERROR", "No se pudo completar la búsqueda de donantes en este momento.")
       );

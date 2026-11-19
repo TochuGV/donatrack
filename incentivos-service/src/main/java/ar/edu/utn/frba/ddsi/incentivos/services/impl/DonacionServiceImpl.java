@@ -29,7 +29,8 @@ public class DonacionServiceImpl implements DonacionService {
     List<Long> ids = request.ids();
 
     List<DonacionResponse> donacionesDTO = client.buscarPorIds(ids);
-    log.info("DONACIONES RECIBIDAS : {}", donacionesDTO);
+    log.info("Novedades de donaciones recibidas para procesar incentivos | solicitadas={} recuperadas={}",
+        ids.size(), donacionesDTO.size());
     for (DonacionResponse donacionResponse : donacionesDTO) {
       try {
         this.procesarUnaDonacion(donacionResponse);

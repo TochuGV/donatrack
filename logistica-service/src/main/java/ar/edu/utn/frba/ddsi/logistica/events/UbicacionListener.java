@@ -21,7 +21,7 @@ public class UbicacionListener {
 	try {
 	  viajeService.actualizarViaje(evento.patente(), viajeMapper.toEntity(evento.ubicacion()));
 	} catch (ResourceNotFoundException e) {
-	  log.debug("Se ignora una ubicación para un viaje que ya no está activo: {}", evento.patente());
+	  log.debug("Ubicación ignorada por viaje inactivo | patente={}", evento.patente());
 	}
   }
 }

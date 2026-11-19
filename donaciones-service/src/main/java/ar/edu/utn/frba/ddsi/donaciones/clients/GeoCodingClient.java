@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.clients;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.DireccionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.NominatimResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -13,6 +14,8 @@ import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 import java.net.URI;
+
+@Slf4j
 @Component
 public class GeoCodingClient {
 
@@ -75,13 +78,19 @@ public class GeoCodingClient {
       }
 
     } catch (HttpClientErrorException e) {
-      throw new  HttpClientErrorException(e.getStatusCode(), e.getResponseBodyAsString());
+      log.warn("Error de cliente consultando Nominatim | status={} ciudad={} provincia={}",
+          e.getStatusCode().value(), ciudad, provincia);
+      throw new HttpClientErrorException(e.getStatusCode(), e.getResponseBodyAsString());
     } catch (HttpServerErrorException e) {
-      throw new  HttpServerErrorException(e.getStatusCode(), e.getResponseBodyAsString());
+      log.error("Error de servidor consultando Nominatim | status={} ciudad={} provincia={}",
+          e.getStatusCode().value(), ciudad, provincia, e);
+      throw new HttpServerErrorException(e.getStatusCode(), e.getResponseBodyAsString());
     } catch (Exception e) {
+      log.error("Error inesperado consultando Nominatim | ciudad={} provincia={}", ciudad, provincia, e);
       throw e;
     }
 
+    log.warn("Sin resultados de geocodificación en Nominatim | ciudad={} provincia={}", ciudad, provincia);
     return null;
   }
 }

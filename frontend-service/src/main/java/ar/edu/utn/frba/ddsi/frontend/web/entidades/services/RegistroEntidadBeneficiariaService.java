@@ -38,10 +38,11 @@ public class RegistroEntidadBeneficiariaService {
   private final String jwtSecret;
 
   public RegistroEntidadBeneficiariaService(
+          WebClient.Builder webClientBuilder,
           @Value("${auth.service.url}") String authServiceUrl,
           @Value("${donaciones.service.url}") String donacionesServiceUrl,
           @Value("${jwt.secret}") String jwtSecret) { // Inyectamos el secreto
-    this.webClient = WebClient.builder().build();
+    this.webClient = webClientBuilder.build();
     this.authServiceUrl = authServiceUrl;
     this.donacionesServiceUrl = donacionesServiceUrl;
     this.jwtSecret = jwtSecret;
@@ -65,7 +66,8 @@ public class RegistroEntidadBeneficiariaService {
       vincularUsuario(entidadId, usuarioResponse, systemToken);
 
     } catch (Exception e) {
-      log.error("Fallo crítico en la creación/vinculación de usuario. Iniciando Rollback...");
+      log.error("Error crítico creando o vinculando usuario de entidad (iniciando rollback) | entidadId={} mensaje={}",
+          entidadId, e.getMessage(), e);
       borrarEntidadInconsistente(entidadId, systemToken);
 
       // Lanzamos una excepción para que el Controller muestre el error al usuario
@@ -166,7 +168,7 @@ public class RegistroEntidadBeneficiariaService {
         }
       }
     } catch (Exception ex) {
-      log.debug("No se pudo deserializar ErrorResponse del backend: {}", ex.getMessage());
+      log.debug("No se pudo deserializar ErrorResponse del backend | mensaje={}", ex.getMessage());
     }
     return "No se pudo registrar la entidad en el sistema principal.";
   }
@@ -199,9 +201,9 @@ public class RegistroEntidadBeneficiariaService {
               .retrieve()
               .toBodilessEntity()
               .block();
-      log.info("Rollback exitoso: Entidad {} eliminada", entidadId);
+      log.info("Rollback de entidad completado | entidadId={}", entidadId);
     } catch (Exception ex) {
-      log.error("Fallo crítico en rollback de entidad {}: {}", entidadId, ex.getMessage());
+      log.error("Error crítico en rollback de entidad | entidadId={} mensaje={}", entidadId, ex.getMessage(), ex);
     }
   }
 

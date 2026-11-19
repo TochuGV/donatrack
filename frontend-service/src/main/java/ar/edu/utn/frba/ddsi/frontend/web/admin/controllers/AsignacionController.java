@@ -18,8 +18,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -33,11 +32,11 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
 public class AsignacionController {
-  private static final Logger LOGGER = LoggerFactory.getLogger(AsignacionController.class);
 
   private static final Pattern PATTERN_MESSAGE = Pattern.compile("\"message\"\\s*:\\s*\"([^\"]+)\"");
   private static final Pattern PATTERN_MENSAJE = Pattern.compile("\"mensaje\"\\s*:\\s*\"([^\"]+)\"");
@@ -83,7 +82,7 @@ public class AsignacionController {
       List<CandidatoEntidadResponse> candidatos = asignacionService.obtenerCandidatosParaDonacion(id);
       return ResponseEntity.ok(candidatos);
     } catch (Exception ex) {
-      LOGGER.error("Error al obtener candidatos para donación {}", id, ex);
+      log.error("Error obteniendo candidatos de asignación | donacionId={}", id, ex);
       return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
     }
   }
@@ -126,11 +125,13 @@ public String confirmarAsignacion(
     redirectAttributes.addFlashAttribute("mensajeExito", "¡Asignación confirmada con éxito!");
 
   } catch (WebClientResponseException ex) {
-    LOGGER.error("Error devuelto por el backend al confirmar asignación", ex);
+    log.error("Error del backend confirmando asignación | donacionId={} necesidadId={} status={}",
+        idDonacion, idNecesidadElegida, ex.getStatusCode().value(), ex);
     redirectAttributes.addFlashAttribute("mensajeError", extraerMensajeError(ex));
 
   } catch (Exception ex) {
-    LOGGER.error("Fallo inesperado al confirmar asignación", ex);
+    log.error("Error inesperado confirmando asignación | donacionId={} necesidadId={}",
+        idDonacion, idNecesidadElegida, ex);
     redirectAttributes.addFlashAttribute("mensajeError", "Ocurrió un error inesperado al procesar la asignación.");
   }
 
@@ -161,7 +162,7 @@ public String confirmarAsignacion(
     try {
       return Optional.ofNullable(consulta.get());
     } catch (RuntimeException ex) {
-      LOGGER.warn("No se pudo obtener datos para la pantalla de asignaciones desde el backend", ex);
+      log.warn("No se pudieron obtener datos de asignaciones desde el backend | mensaje={}", ex.getMessage());
       return Optional.empty();
     }
   }

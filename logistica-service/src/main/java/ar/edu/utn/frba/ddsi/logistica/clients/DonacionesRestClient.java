@@ -79,8 +79,11 @@ public class DonacionesRestClient {
     try {
       HttpEntity<CambioEstadoDonacionesRequest> requestEntity = new HttpEntity<>(requestBody, headers);
       restTemplate.patchForObject(uri, requestEntity, Void.class);
-      log.info("Estado de donación {} actualizado a {}", ids, nuevoEstado);
+      log.info("Estado de donaciones actualizado en donaciones-service | cantidad={} nuevoEstado={}",
+          ids != null ? ids.size() : 0, nuevoEstado);
     } catch (Exception e) {
+      log.error("Error actualizando estado de donaciones en donaciones-service | cantidad={} nuevoEstado={} mensaje={}",
+          ids != null ? ids.size() : 0, nuevoEstado, e.getMessage(), e);
       throw new BadGateWayException("Error al actualizar estado de donación"+ ids + " : " + e.getMessage());
     }
   }
