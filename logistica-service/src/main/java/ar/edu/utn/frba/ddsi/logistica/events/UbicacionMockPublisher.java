@@ -32,7 +32,7 @@ public class UbicacionMockPublisher {
 
   public void iniciar(String patente, Ubicacion ubicacionInicial, List<Ubicacion> ubicacionesParadas) {
     if (patente == null) {
-      log.warn("No se inicia la simulación de ubicación: patente inválida");
+      log.warn("Simulación de ubicación no iniciada | motivo=patente_invalida");
       return;
     }
     detener(patente);
@@ -42,19 +42,19 @@ public class UbicacionMockPublisher {
         .map(ubicacion -> new Ubicacion(ubicacion.getLatitud(), ubicacion.getLongitud()))
         .toList();
     if (ubicacionInicial == null || paradas.isEmpty()) {
-      log.warn("No se inicia la simulación de ubicación: ubicación inicial o paradas inválidas para {}", patente);
+      log.warn("Simulación de ubicación no iniciada | patente={} motivo=ubicacion_o_paradas_invalidas", patente);
       return;
     }
 
     simulaciones.put(patente, new EstadoSimulacion(
         new Ubicacion(ubicacionInicial.getLatitud(), ubicacionInicial.getLongitud()), paradas));
-    log.info("Iniciada simulación de ubicación para el camión {}", patente);
+    log.info("Simulación de ubicación iniciada | patente={} paradas={}", patente, paradas.size());
   }
 
   public void detener(String patente) {
     if (patente == null) return;
     if (simulaciones.remove(patente) != null) {
-      log.info("Detenida simulación de ubicación para el camión {}", patente);
+      log.info("Simulación de ubicación detenida | patente={}", patente);
     }
   }
 
@@ -73,7 +73,7 @@ public class UbicacionMockPublisher {
     try {
       rabbitTemplate.convertAndSend(exchange, routingKey, evento);
     } catch (AmqpException e) {
-      log.error("No se pudo publicar la ubicación del camión {}. Se reintentará.", patente, e);
+      log.error("Error publicando ubicación de camión en RabbitMQ (se reintentará) | patente={}", patente, e);
       return;
     }
 
@@ -83,12 +83,13 @@ public class UbicacionMockPublisher {
     estado.indiceParada++;
     if (estado.indiceParada == estado.paradas.size()) {
       simulaciones.remove(patente, estado);
-      log.info("La simulación del camión {} llegó a la última parada", patente);
+      log.info("Simulación de camión finalizada en última parada | patente={}", patente);
       return;
     }
 
     estado.reanudarEn = System.currentTimeMillis() + ESPERA_EN_PARADA_MILISEGUNDOS;
-    log.info("El camión {} llegó a una parada; se pausa la simulación por un minuto", patente);
+    log.info("Camión arribó a parada (pausa de simulación 60s) | patente={} parada={}/{}",
+        patente, estado.indiceParada, estado.paradas.size());
   }
 
   private static final class EstadoSimulacion {

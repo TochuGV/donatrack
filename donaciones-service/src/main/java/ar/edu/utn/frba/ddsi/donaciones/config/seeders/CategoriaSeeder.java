@@ -28,22 +28,21 @@ public class CategoriaSeeder implements ApplicationRunner {
     long cantCategorias = categoriaRepository.count();
     long cantSubcategorias = subcategoriaRepository.count();
 
-    log.info("Estado inicial BD -> Categorías: {}, Subcategorías: {}", cantCategorias, cantSubcategorias);
+    log.info("Estado inicial de categorías en BD | categorias={} subcategorias={}", cantCategorias, cantSubcategorias);
 
     if (cantCategorias == 0) {
       // Si no hay categorías, pero quedaron subcategorías "fantasmas" de una corrida anterior, las limpiamos primero
-      log.info("HAY 0 CATEGORIAS : " + cantCategorias);
       if (cantSubcategorias > 0) {
-        log.warn("Se detectaron {} subcategorías huérfanas. Limpiando la tabla...", cantSubcategorias);
+        log.warn("Subcategorías huérfanas detectadas en arranque, limpiando tabla | subcategorias={}", cantSubcategorias);
         subcategoriaRepository.deleteAll();
       }
       // Ahora sí, con ambas tablas limpias, insertamos
-      log.info("CARGANDO CATEGORIAS");
       cargarCategorias();
-      log.info("Seeder: Categorías y Subcategorías cargadas con éxito.");
+      log.info("Categorías y subcategorías inicializadas | categorias={} subcategorias={}",
+        categoriaRepository.count(), subcategoriaRepository.count());
 
     } else {
-      log.info("Seeder: Las categorías ya existen. Se omite la carga.");
+      log.info("Carga inicial de categorías omitida | motivo=ya_existen categorias={}", cantCategorias);
     }
   }
 
@@ -168,10 +167,9 @@ public class CategoriaSeeder implements ApplicationRunner {
     // 1. Instanciamos la categoría
 
     Categoria categoria = new Categoria(nombre, tipo);
-    log.info("CREANDO CATEGORIA!!!!!!!: " + categoria);
-    // 2. La guardamos (Hibernate le asignará el ID autoincremental automáticamente en MySQL)
     categoriaRepository.save(categoria);
-    log.info("SE GUARDO " + categoria);
+    log.debug("Categoría inicializada | categoriaId={} nombre={} tipo={} subcategorias={}",
+      categoria.getId(), nombre, tipo, nombreSubcategorias.size());
     // 3. Iteramos y guardamos las subcategorías vinculadas a esa categoría ya persistida
     nombreSubcategorias.forEach(subcategoriaData -> {
       Subcategoria sub = new Subcategoria(subcategoriaData.nombre(), categoria, subcategoriaData.unidadDeMedida());

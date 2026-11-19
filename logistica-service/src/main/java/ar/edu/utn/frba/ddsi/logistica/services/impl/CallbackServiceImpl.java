@@ -26,7 +26,7 @@ public class CallbackServiceImpl implements CallbackService {
 
   @Override
   public RegistroGrupoResponse registrarNombreGrupo() {
-    log.info("Iniciando registro de Webhook en la API de Rutas...");
+    log.info("Registrando webhook en API de rutas | grupo={}", properties.getGroupName());
 
     URI uri = UriComponentsBuilder
         .fromUriString(properties.getBaseUrl())
@@ -38,9 +38,12 @@ public class CallbackServiceImpl implements CallbackService {
     HttpEntity<ConfigPostDTO> requestEntity = new HttpEntity<>(body);
 
     try {
-      log.info("Webhook registrado nativamente con API Key.");
-      return restTemplate.postForObject(uri, requestEntity, RegistroGrupoResponse.class);
+      RegistroGrupoResponse response = restTemplate.postForObject(uri, requestEntity, RegistroGrupoResponse.class);
+      log.info("Webhook registrado en API de rutas | grupo={}", properties.getGroupName());
+      return response;
     } catch (Exception e) {
+      log.error("Error registrando webhook en API de rutas | grupo={} mensaje={}",
+          properties.getGroupName(), e.getMessage(), e);
       throw new BadGatewayException("Error al registrar el Webhook: " + e.getMessage());
     }
   }
@@ -48,7 +51,7 @@ public class CallbackServiceImpl implements CallbackService {
   @Override
   @PostConstruct
   public void actualizarWebhookAlArrancar() {
-    log.info("Iniciando actualizacion de Webhook en la API de Rutas...");
+    log.info("Actualizando webhook en API de rutas al arrancar");
 
     URI uri = UriComponentsBuilder
         .fromUriString(properties.getBaseUrl())
@@ -63,9 +66,10 @@ public class CallbackServiceImpl implements CallbackService {
 
     try {
       restTemplate.patchForObject(uri, requestEntity, Void.class);
-      log.info("Webhook actualizado nativamente con API Key.");
+      log.info("Webhook actualizado en API de rutas");
     } catch (Exception e) {
-      log.error("La API externa de Rutas está caída. Iniciando Logística sin actualizar el webhook: {}", e.getMessage());
+      log.error("API externa de rutas no disponible al arrancar (se continúa sin actualizar webhook) | mensaje={}",
+          e.getMessage(), e);
       //throw new BadGateWayException("Error al actualizar el Webhook: " + e.getMessage());
     }
   }

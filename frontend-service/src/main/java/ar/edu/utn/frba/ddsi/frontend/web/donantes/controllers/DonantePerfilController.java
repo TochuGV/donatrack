@@ -185,7 +185,7 @@ public class DonantePerfilController {
           return err.message();
         }
       } catch (Exception ex) {
-        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ex.getMessage());
+        log.trace("No se pudo deserializar ErrorResponse | mensaje={}", ex.getMessage());
       }
       return "Error de comunicación con el servicio de donaciones (" + wcre.getStatusCode().value() + ").";
     }

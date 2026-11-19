@@ -6,18 +6,17 @@ import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.landing.MetricasLand
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.DonacionService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 public class HomeController {
-  private static final Logger LOGGER = LoggerFactory.getLogger(HomeController.class);
 
   private final DonacionService donacionService;
 
@@ -28,7 +27,7 @@ public class HomeController {
     try {
       metricas = this.donacionService.obtenerMetricasLanding();
     } catch (Exception ex) {
-      LOGGER.warn("No se pudieron cargar todos los datos de la landing: {}", ex.getMessage());
+      log.warn("No se pudieron cargar los datos de la landing | mensaje={}", ex.getMessage());
     }
     model.addAttribute("donacionesDestacadas", metricas != null && metricas.donacionesDestacadas() != null ? metricas.donacionesDestacadas() : List.of());
     model.addAttribute("donacionesUltimoAnio", metricas != null ? metricas.donacionesUltimoAnio() : null);

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 public class MockConnector {
   public void simularEnvio(Notificacion notificacion) {
     Destinatario destinatario = notificacion.getDestinatario();
-    log.info("Simulando envío de {} a {}: {}",
+    log.info("Envío simulado (mock) | canal={} destinatario={} mensaje={}",
       destinatario.getMedioContacto().getTipo(),
       destinatario.getAlias(),
       notificacion.getMensaje());

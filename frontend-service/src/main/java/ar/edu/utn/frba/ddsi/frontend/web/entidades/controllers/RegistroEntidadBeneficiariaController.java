@@ -61,11 +61,11 @@ public class RegistroEntidadBeneficiariaController {
       model.addAttribute("mensajeExito", "¡Entidad registrada con éxito!");
       return "registro-entidad-beneficiaria";
     } catch (IllegalArgumentException e) {
-      log.warn("Error de validación de negocio al registrar entidad: {}", e.getMessage());
+      log.warn("Error de validación de negocio registrando entidad | mensaje={}", e.getMessage());
       model.addAttribute("mensajeError", e.getMessage());
       return "registro-entidad-beneficiaria";
     } catch (Exception e) {
-      log.error("Error al registrar entidad beneficiaria: {}", e.getMessage(), e);
+      log.error("Error registrando entidad beneficiaria | mensaje={}", e.getMessage(), e);
       model.addAttribute("mensajeError", "Ocurrió un problema al procesar el registro: " + e.getMessage());
       return "registro-entidad-beneficiaria";
     }

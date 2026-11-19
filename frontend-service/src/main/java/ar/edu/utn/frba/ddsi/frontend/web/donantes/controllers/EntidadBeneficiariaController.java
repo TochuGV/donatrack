@@ -36,7 +36,7 @@ public class EntidadBeneficiariaController {
     try {
       paginaEntidades = entidadBeneficiariaService.findAll(filtro, page, size);
     } catch (Exception ex) {
-      log.warn("No se pudieron obtener las entidades beneficiarias: {}", ex.getMessage());
+      log.warn("No se pudieron obtener entidades beneficiarias | mensaje={}", ex.getMessage());
     }
 
     List<EntidadBeneficiariaResponse> entidades =

@@ -10,8 +10,7 @@ import ar.edu.utn.frba.ddsi.logistica.services.RequestIdRutaService;
 import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -28,6 +27,7 @@ import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/rutas")
 @RequiredArgsConstructor
@@ -39,25 +39,23 @@ public class RutaController {
   @Value("${rest-routing.callback-secret}")
   private String clientSecret;
 
-  private static final Logger log = LoggerFactory.getLogger(RutaController.class);
-
   @PostMapping("/callback")
   public ResponseEntity<String> recibirRutasCalculadas(
       @RequestHeader(value = "X-Signature", required = false) String signatureRecibida,
       @RequestBody String rawBody) {
 
     if (!esSignatureValida(signatureRecibida, rawBody)) {
-      log.error("Intento de acceso denegado al Webhook. Firma inválida.");
+      log.warn("Acceso denegado a webhook de rutas | motivo=firma_invalida");
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("No autorizado");
     }
 
-    log.info("Webhook recibido: La API terminó de calcular las rutas.");
+    log.info("Webhook de rutas calculadas recibido");
 
     try {
       RoutingResponse payload = objectMapper.readValue(rawBody, RoutingResponse.class);
       rutaService.procesarRutasGeneradas(payload);
     } catch (Exception e) {
-      log.error("Error interno procesando las rutas: {}", e.getMessage());
+      log.error("Error interno procesando callback de rutas | mensaje={}", e.getMessage(), e);
     }
 
     return ResponseEntity.ok("Rutas recibidas y procesadas con éxito.");
@@ -136,7 +134,7 @@ public class RutaController {
       // Comparación en tiempo constante para evitar timing attacks
       return MessageDigest.isEqual(esperadoBytes, recibidoBytes);
     } catch (Exception e) {
-      log.error("Error al verificar la firma: {}", e.getMessage());
+      log.error("Error verificando firma HMAC de webhook | mensaje={}", e.getMessage(), e);
       return false;
     }
   }
