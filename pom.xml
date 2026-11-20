@@ -9,15 +9,15 @@
     <url>https://github.com/dds-utn</url>
     <modules>
         <module>common-lib</module>
-        <module>grpc-contracts</module>
-        <module>service-registry</module>
-        <module>api-gateway</module>
         <module>donaciones-service</module>
         <module>notificaciones-service</module>
         <module>incentivos-service</module>
         <module>logistica-service</module>
         <module>autenticacion-service</module>
         <module>frontend-service</module>
+        <module>grpc-contracts</module>
+        <module>api-gateway</module>
+        <module>service-registry</module>
     </modules>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
