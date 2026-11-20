@@ -12,6 +12,8 @@ service DonacionesInternalService {
   rpc ObtenerDonacionesDelDia (google.protobuf.Empty) returns (ListaEntregasResponse);
   // Reemplaza a PATCH /donaciones
   rpc CambiarEstadoDonaciones (CambioEstadoDonacionesProto) returns (google.protobuf.Empty);
+  // Reemplaza a GET /donaciones?ids=...
+  rpc BuscarDonacionesPorIds (DonacionesIdsProto) returns (ListaDonacionesResponse);
 }
 //DTO para el GET
 message ListaEntregasResponse {
@@ -60,4 +62,31 @@ message CambioEstadoDonacionesProto {
   repeated int64 donaciones_ids = 1;
   string nuevo_estado = 2;
   string motivo = 3;
+}
+
+//DTO PARA GET DE MULTIPLES IDS
+message DonacionesIdsProto {
+  repeated int64 ids = 1;
+}
+
+message ListaDonacionesResponse {
+  repeated DonacionResponseProto donaciones = 1;
+}
+
+message DonacionResponseProto {
+  int64 id_donacion = 1;
+  LoteDeDonacionProto lote = 2;
+  string categoria = 3;
+  string subcategoria = 4;
+  int32 cantidad = 5;
+  string unidad_de_medida = 6;
+  string estado_donacion = 7;
+  string fecha_registro = 8;
+}
+
+message LoteDeDonacionProto {
+  int64 id_lote = 1;
+  string descripcion = 2;
+  optional int64 id_donante_humano = 3;
+  optional int64 id_donante_juridico = 4;
 }

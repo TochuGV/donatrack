@@ -1,15 +1,21 @@
 package ar.edu.utn.frba.ddsi.donaciones.grpc;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CambioEstadoDonacionesRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entrega.ContactoEntregaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntregaService;
 import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.ContactoEntregaProto;
 import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.DireccionProto;
+import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.DonacionResponseProto;
+import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.DonacionesIdsProto;
 import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.DonacionesInternalServiceGrpc;
 import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.EntregaResponseProto;
+import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.ListaDonacionesResponse;
 import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.ListaEntregasResponse;
+import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.LoteDeDonacionProto;
 import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.MedioContactoProto;
 import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.UbicacionProto;
 import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.CambioEstadoDonacionesProto;
@@ -91,6 +97,61 @@ public class DonacionesGrpcService extends DonacionesInternalServiceGrpc.Donacio
           .withDescription("Error al actualizar estado de donaciones: " + e.getMessage())
           .asRuntimeException());
     }
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  @PreAuthorize("hasAnyAuthority('SERV_VER_DONACION')")
+  public void buscarDonacionesPorIds(
+      DonacionesIdsProto request,
+      StreamObserver<ListaDonacionesResponse> responseObserver) {
+    try {
+      List<DonacionResponse> donaciones = this.donacionService.getAllById(request.getIdsList());
+
+      ListaDonacionesResponse.Builder responseBuilder = ListaDonacionesResponse.newBuilder();
+      for (DonacionResponse donacion : donaciones) {
+        responseBuilder.addDonaciones(mapDonacionToProto(donacion));
+      }
+
+      responseObserver.onNext(responseBuilder.build());
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(Status.INTERNAL
+          .withDescription("Error al obtener donaciones por IDs: " + e.getMessage())
+          .asRuntimeException());
+    }
+  }
+
+  private DonacionResponseProto mapDonacionToProto(DonacionResponse dto) {
+    DonacionResponseProto.Builder builder = DonacionResponseProto.newBuilder()
+        .setIdDonacion(dto.id() != null ? dto.id() : 0L)
+        .setCategoria(dto.categoria() != null ? dto.categoria() : "")
+        .setSubcategoria(dto.subcategoria() != null ? dto.subcategoria() : "")
+        .setCantidad(dto.cantidad() != null ? dto.cantidad() : 0)
+        .setUnidadDeMedida(dto.unidadDeMedida() != null ? dto.unidadDeMedida() : "")
+        .setEstadoDonacion(dto.estadoDonacion() != null ? dto.estadoDonacion() : "")
+        .setFechaRegistro(dto.fechaRegistro() != null ? dto.fechaRegistro().toString() : "");
+
+    if (dto.lote() != null) {
+      builder.setLote(mapLoteToProto(dto.lote()));
+    }
+
+    return builder.build();
+  }
+
+  private LoteDeDonacionProto mapLoteToProto(LoteDeDonacionDTO lote) {
+    LoteDeDonacionProto.Builder builder = LoteDeDonacionProto.newBuilder()
+        .setIdLote(lote.id() != null ? lote.id() : 0L)
+        .setDescripcion(lote.descripcion() != null ? lote.descripcion() : "");
+
+    if (lote.idDonanteHumano() != null) {
+      builder.setIdDonanteHumano(lote.idDonanteHumano());
+    }
+    if (lote.idDonanteJuridico() != null) {
+      builder.setIdDonanteJuridico(lote.idDonanteJuridico());
+    }
+
+    return builder.build();
   }
 
   private EntregaResponseProto mapToProto(EntregaResponse e) {
