@@ -23,7 +23,8 @@ public class SecurityConfig {
     "/", "/login", "/error", "/activar-cuenta", "/activar-cuenta/**", "/registrarse/**", "/registro-entidad/**",
     "/mapa-entidades", "/mapa-entidades/**", "/mapa-entregas",
     "/landing", "/legales", "/privacidad", "/terminos",
-    "/401", "/403", "/404", "/mantenimiento", "/dev/**"
+    "/401", "/403", "/404", "/mantenimiento", "/dev/**",
+    "/health", "/actuator/health", "/actuator/info"
   };
 
   private final RoleBasedAuthenticationSuccessHandler successHandler;
