@@ -4,6 +4,7 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaci
 
 import ar.edu.utn.frba.ddsi.common.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosGrpcClient;
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.landing.MetricasLandingResponse;
@@ -49,6 +50,7 @@ public class DonacionServiceImpl implements DonacionService {
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final DonacionMapper mapper;
   private final IncentivosRestClient incentivosRestClient;
+  private final IncentivosGrpcClient incentivosGrpcClient;
   private final StockDonacionesProvider stockDonacionesProvider;
   private final ApplicationEventPublisher eventPublisher;
 
@@ -105,7 +107,7 @@ public class DonacionServiceImpl implements DonacionService {
       log.info("Estado de donación actualizado | donacionId={} nuevoEstado={}",
         id, donacionModificada.estadoActual().getEstadoDonacion());
       if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA)
-        this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(Collections.singletonList(donacionModificada.getId())));
+        this.incentivosGrpcClient.enviarDonaciones(new NovedadDonacionesDTO(Collections.singletonList(donacionModificada.getId())));
 
     } else {
       donacionModificada = this.buscarPorId(id);
@@ -127,7 +129,7 @@ public class DonacionServiceImpl implements DonacionService {
     List<Long> donacionesIds = request.donacionesIds();
     List<DonacionSegmentada> donacionesModificadas = this.actualizarMultiplesEstadosDeDonaciones(donacionesIds,request.nuevoEstado(), request.motivo());
     if (Objects.equals(request.nuevoEstado(), String.valueOf(EstadoDonacion.ENTREGADA))) {
-      this.incentivosRestClient.enviarDonaciones(new NovedadDonacionesDTO(donacionesIds));
+      this.incentivosGrpcClient.enviarDonaciones(new NovedadDonacionesDTO(donacionesIds));
     }
     return donacionesModificadas.stream().map(this.mapper::toResponse).toList();
   }

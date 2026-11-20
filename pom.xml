@@ -9,6 +9,7 @@
     <url>https://github.com/dds-utn</url>
     <modules>
         <module>common-lib</module>
+        <module>grpc-contracts</module>
         <module>service-registry</module>
         <module>api-gateway</module>
         <module>donaciones-service</module>

@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.common.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.common.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeoCodingClient;
+import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosGrpcClient;
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.DonanteActivacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.UbicacionDTO;
@@ -35,6 +36,7 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   private final PersonaHumanaRepository repository;
   private final PersonaHumanaMapper mapper;
   private final IncentivosRestClient client;
+  private final IncentivosGrpcClient incentivosGrpcClient;
   private final GeoCodingClient clienteUbicacion;
   private final DonacionesEventPublisher eventPublisher;
   private final MeterRegistry meterRegistry;
@@ -104,9 +106,9 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
     PersonaHumana persona = this.mapper.toEntity(request, ubicacionDTO);
     this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
     PersonaHumanaResponse responseHumana = this.mapper.toResponse(this.repository.save(persona));
+    incentivosGrpcClient.enviarDonante(this.mapper.toDTO(persona));
     this.meterRegistry.counter("donatrack.donantes.creados", "tipo", "HUMANA", "origen", "MANUAL").increment();
     log.info("Donante creado | donanteId={} tipo=HUMANA origen=MANUAL", persona.getId());
-    client.enviarDonante(this.mapper.toDTO(persona));
     return responseHumana;
   }
 
@@ -162,7 +164,7 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
       PersonaHumanaResponse response = this.mapper.toResponse(this.repository.save(nuevaPersona));
       this.meterRegistry.counter("donatrack.donantes.creados", "tipo", "HUMANA", "origen", "IMPORTACION").increment();
       try {
-        client.enviarDonante(this.mapper.toDTO(nuevaPersona));
+        incentivosGrpcClient.enviarDonante(this.mapper.toDTO(nuevaPersona));
       } catch (Exception e) {
         log.warn("No se pudo sincronizar donante importado con incentivos | donanteId={} tipo=HUMANA mensaje={}",
             nuevaPersona.getId(), e.getMessage());

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.incentivos.services.impl;
 
 import ar.edu.utn.frba.ddsi.common.exceptions.ServiceUnavailableException;
+import ar.edu.utn.frba.ddsi.incentivos.clients.DonacionesGrpcClient;
 import ar.edu.utn.frba.ddsi.incentivos.clients.DonacionesRestClient;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.LoteDeDonacionDTO;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class DonacionServiceImpl implements DonacionService {
   private final DonacionesRestClient client;
+  private final DonacionesGrpcClient donacionesGrpcClient;
   private final DonanteService donanteService;
   private final DonacionMapper mapper;
 
@@ -28,7 +30,7 @@ public class DonacionServiceImpl implements DonacionService {
   public void recibirNovedad(NovedadDonacionesDTO request) {
     List<Long> ids = request.ids();
 
-    List<DonacionResponse> donacionesDTO = client.buscarPorIds(ids);
+    List<DonacionResponse> donacionesDTO = donacionesGrpcClient.buscarPorIds(ids);
     log.info("Novedades de donaciones recibidas para procesar incentivos | solicitadas={} recuperadas={}",
         ids.size(), donacionesDTO.size());
     for (DonacionResponse donacionResponse : donacionesDTO) {

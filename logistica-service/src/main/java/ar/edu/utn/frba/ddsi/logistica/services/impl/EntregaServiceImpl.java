@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.logistica.clients.DonacionesGrpcClient;
 import ar.edu.utn.frba.ddsi.logistica.clients.DonacionesRestClient;
 import ar.edu.utn.frba.ddsi.logistica.dto.donacion.DonacionDTO;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
@@ -36,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class EntregaServiceImpl implements EntregaService {
   private final EntregaRepository repository;
   private final DonacionesRestClient client;
+  private final DonacionesGrpcClient clientGrpc;
   private final EntregaMapper mapper;
   private final LogisticaEventPublisher publisher;
   private final RutaRepository rutaRepository;
@@ -45,8 +47,7 @@ public class EntregaServiceImpl implements EntregaService {
   @Transactional
   /*hace múltiples operaciones de escritura (entregas.forEach(repository::save)) y, además, interactúa con un servicio externo (Donaciones)*/
   public List<EntregaDTO> obtenerEntregasDelDia() {
-    List<DonacionEntregaDTO> entregasDelDia = client.buscarEntregasDelDia();
-
+    List<DonacionEntregaDTO> entregasDelDia = clientGrpc.buscarEntregasDelDia();
     Map<Ubicacion, List<Donacion>> donacionesPorUbicacion = this.agruparDonacionesPorUbicacion(entregasDelDia);
 
     List<Entrega> entregas = new ArrayList<>();
@@ -171,7 +172,7 @@ public class EntregaServiceImpl implements EntregaService {
   private void actualizarEstadoDonacionesEntrega(Entrega entrega, EstadoEntrega nuevoEstado, String motivo) {
     String nuevoEstadoDonacion = this.convertirAEstadoDonacion(nuevoEstado);
     List<Long> donacionesIds = entrega.obtenerDonaciones().stream().map(Donacion::getId).toList();
-    this.client.cambiarEstadoDonaciones(donacionesIds, nuevoEstadoDonacion, motivo);
+    this.clientGrpc.cambiarEstadoDonaciones(donacionesIds, nuevoEstadoDonacion, motivo);
 
     if (nuevoEstadoDonacion.equals(EstadoEntrega.ENTREGADA.toString())) {
       Ruta ruta = this.rutaRepository.findByEntregaId(entrega.getId().toHexString())

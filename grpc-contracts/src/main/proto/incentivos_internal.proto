@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package ar.edu.utn.frba.ddsi.grpccontracts.incentivos;
+
+import "google/protobuf/empty.proto";
+
+option java_multiple_files = true;
+option java_package = "ar.edu.utn.frba.ddsi.grpccontracts.incentivos";
+option java_outer_classname = "IncentivosInternalProto";
+
+service IncentivosInternalService {
+  // Reemplaza a POST /novedades/donaciones
+  rpc EnviarDonaciones (NovedadDonacionesProto) returns (google.protobuf.Empty);
+
+  // Reemplaza a POST /novedades/donantes
+  rpc EnviarDonante (ReferenciaExternaProto) returns (google.protobuf.Empty);
+}
+
+message NovedadDonacionesProto {
+  repeated int64 ids = 1;
+}
+
+message ReferenciaExternaProto {
+  int64 id = 1;
+  string tipo_donante = 2;
+  string nombre = 3;
+  MedioContactoProto medio_contacto = 4;
+}
+
+message MedioContactoProto {
+  string tipo = 1;
+  string valor = 2;
+}
