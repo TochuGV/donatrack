@@ -67,7 +67,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://localhost:8082/callbacks",
+        "url": "http://api-gateway:8090/api/incentivos/callbacks",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -99,7 +99,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://localhost:8082/callbacks",
+        "url": "http://api-gateway:8090/api/incentivos/callbacks",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -131,7 +131,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://localhost:8082/callbacks",
+        "url": "http://api-gateway:8090/api/incentivos/callbacks",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -163,7 +163,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://localhost:8082/callbacks",
+        "url": "http://api-gateway:8090/api/incentivos/callbacks",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -408,7 +408,7 @@
     },
     {
       "parameters": {
-        "url": "http://localhost:8082/donantes",
+        "url": "http://api-gateway:8090/api/incentivos/donantes",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -424,7 +424,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://localhost:8082/incentivos-service/rankings",
+        "url": "http://api-gateway:8090/api/incentivos/rankings",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ fecha: $now.toFormat('yyyy-MM-dd'), posiciones: $('Ranking segun misiones').all().map((item, index) => ({ idDonante: item.json.id, cantidadMisionesCompletadas: item.json.cantidadMisiones, posicion: index + 1 })) }) }}",
