@@ -19,6 +19,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContac
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -36,6 +37,7 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
   private final IncentivosRestClient client;
   private final GeoCodingClient clienteUbicacion;
   private final DonacionesEventPublisher eventPublisher;
+  private final MeterRegistry meterRegistry;
 
   @Override
   @Transactional(readOnly = true)
@@ -47,7 +49,7 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
     String contactoLimpio = contacto.trim();
     PersonaHumana persona = this.buscarPorContacto(contactoLimpio).orElse(null);
     if (persona == null) {
-      log.info("No se encontró donante humano para el contacto: {}", contactoLimpio);
+      log.debug("Búsqueda de activación sin resultados | tipoDonante=HUMANA");
     }
 
     return this.mapper.toActivacionResponse(persona);
@@ -102,6 +104,8 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
     PersonaHumana persona = this.mapper.toEntity(request, ubicacionDTO);
     this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
     PersonaHumanaResponse responseHumana = this.mapper.toResponse(this.repository.save(persona));
+    this.meterRegistry.counter("donatrack.donantes.creados", "tipo", "HUMANA", "origen", "MANUAL").increment();
+    log.info("Donante creado | donanteId={} tipo=HUMANA origen=MANUAL", persona.getId());
     client.enviarDonante(this.mapper.toDTO(persona));
     return responseHumana;
   }
@@ -156,10 +160,12 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
       if (importacionId != null) nuevaPersona.setImportacionId(importacionId);
       this.validarContactosUnicos(nuevaPersona.obtenerMediosContacto(), null);
       PersonaHumanaResponse response = this.mapper.toResponse(this.repository.save(nuevaPersona));
+      this.meterRegistry.counter("donatrack.donantes.creados", "tipo", "HUMANA", "origen", "IMPORTACION").increment();
       try {
         client.enviarDonante(this.mapper.toDTO(nuevaPersona));
       } catch (Exception e) {
-        log.warn("No se pudo notificar al servicio de incentivos para el nuevo donante ID {}: {}", nuevaPersona.getId(), e.getMessage());
+        log.warn("No se pudo sincronizar donante importado con incentivos | donanteId={} tipo=HUMANA mensaje={}",
+            nuevaPersona.getId(), e.getMessage());
       }
       return response;
     }
@@ -172,6 +178,7 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
     persona.vincularUsuario(request.usuarioId());
     this.repository.save(persona);
     this.eventPublisher.publicarNotificacionBienvenida(persona, request);
+    log.info("Usuario vinculado a donante | donanteId={} tipo=HUMANA usuarioId={}", id, request.usuarioId());
     return this.mapper.toResponse(persona);
   }
 

@@ -1,0 +1,58 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: otel-collector
+    static_configs:
+      - targets: ["otel-collector:8888"]
+
+  # Microservicios DonaTrack (/actuator/prometheus)
+  # Nota: Por defecto apunta a host.docker.internal para probar servicios corriendo en local (IntelliJ).
+  # En Fase 4 (integracion con Docker Compose de Infra), reemplazar host.docker.internal por los nombres
+  # de servicio de la red Docker compartida (ej. donaciones-service:8080) y sumar api-gateway / eureka-server.
+  - job_name: donaciones-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8080"]
+        labels:
+          application: donaciones-service
+
+  - job_name: notificaciones-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8081"]
+        labels:
+          application: notificaciones-service
+
+  - job_name: incentivos-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8082"]
+        labels:
+          application: incentivos-service
+
+  - job_name: logistica-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8083"]
+        labels:
+          application: logistica-service
+
+  - job_name: autenticacion-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8084"]
+        labels:
+          application: autenticacion-service
+
+  - job_name: frontend-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8085"]
+        labels:
+          application: frontend-service

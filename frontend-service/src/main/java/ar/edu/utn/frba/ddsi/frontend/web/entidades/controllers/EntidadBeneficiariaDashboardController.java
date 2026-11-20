@@ -96,7 +96,7 @@ public class EntidadBeneficiariaDashboardController {
         model.addAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
       }
     } catch (Exception e) {
-      log.warn("No se pudieron verificar notificaciones para la entidad {}: {}", userId, e.getMessage());
+      log.warn("No se pudieron verificar notificaciones de entidad | userId={} mensaje={}", userId, e.getMessage());
     }
 
     // Atributos Globales

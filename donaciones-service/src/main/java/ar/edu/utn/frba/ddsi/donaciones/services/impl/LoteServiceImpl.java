@@ -20,7 +20,9 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepositor
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionEstadoCambiadoEvent;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.services.LoteService;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static java.util.stream.Collectors.toList;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class LoteServiceImpl implements LoteService {
@@ -40,6 +43,7 @@ public class LoteServiceImpl implements LoteService {
   private final PersonaJuridicaRepository personaJuridicaRepository;
   private final PersonaHumanaRepository personaHumanaRepository;
   private final ApplicationEventPublisher eventPublisher;
+  private final MeterRegistry meterRegistry;
 
   @Override
   @Transactional //multiples escrituras y calculos que deben ser exitosos en su totalidad
@@ -52,6 +56,12 @@ public class LoteServiceImpl implements LoteService {
     loteDeDonacion.setDonacionesSegmentadas(donaciones);
     loteRepository.save(loteDeDonacion);
     donacionRepository.saveAll(donaciones);
+
+    String tipoDonante = request.idDonanteHumano() != null ? "HUMANA" : "JURIDICA";
+    this.meterRegistry.counter("donatrack.donaciones.creadas", "tipo_donante", tipoDonante)
+      .increment(donaciones.size());
+    log.info("Lote de donación registrado | loteId={} tipoDonante={} donaciones={}",
+      loteDeDonacion.getId(), tipoDonante, donaciones.size());
 
     for (DonacionSegmentada d : donaciones) {
       this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(d.getId(), EstadoDonacion.EN_DEPOSITO));

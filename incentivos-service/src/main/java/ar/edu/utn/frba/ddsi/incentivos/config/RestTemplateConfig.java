@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.config;
 
+import io.micrometer.observation.ObservationRegistry;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,13 +12,17 @@ public class RestTemplateConfig {
 
   @Bean
   @Primary
-  public RestTemplate restTemplate() {
-    return new RestTemplate();
+  public RestTemplate restTemplate(ObservationRegistry observationRegistry) {
+    RestTemplate restTemplate = new RestTemplate();
+    restTemplate.setObservationRegistry(observationRegistry);
+    return restTemplate;
   }
 
   @Bean("loadBalancedRestTemplate")
   @LoadBalanced
-  public RestTemplate loadBalancedRestTemplate() {
-    return new RestTemplate();
+  public RestTemplate loadBalancedRestTemplate(ObservationRegistry observationRegistry) {
+    RestTemplate restTemplate = new RestTemplate();
+    restTemplate.setObservationRegistry(observationRegistry);
+    return restTemplate;
   }
 }

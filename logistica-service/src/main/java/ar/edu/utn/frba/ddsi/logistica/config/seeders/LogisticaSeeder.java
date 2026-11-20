@@ -6,18 +6,16 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Medida;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.medida.Unidad;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.CamionRepository;
 import dev.morphia.Datastore;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @Order(1)
 public class LogisticaSeeder implements ApplicationRunner {
-
-  private static final Logger log = LoggerFactory.getLogger(LogisticaSeeder.class);
 
   private final CamionRepository camionRepository;
   private final Datastore datastore;
@@ -29,11 +27,10 @@ public class LogisticaSeeder implements ApplicationRunner {
 
   @Override
   public void run(ApplicationArguments args) {
-    log.info("Iniciando inyección de datos de prueba para Logística");
+    log.info("Inicializando datos de prueba en MongoDB de logística");
     this.datastore.getDatabase().drop();
-    log.debug("Iniciando inyección de datos de prueba para Logística");
     cargarCamiones();
-    log.info("Datos de prueba inyectados exitosamente");
+    log.info("Datos iniciales de logística cargados");
   }
 
   private void cargarCamiones() {
@@ -58,6 +55,6 @@ public class LogisticaSeeder implements ApplicationRunner {
     this.camionRepository.save(camionGrande);
     this.camionRepository.save(camionChico);
 
-    log.info("Camiones inyectados: {} y {}", camionChico.getPatente(), camionGrande.getPatente());
+    log.info("Camiones iniciales cargados | cantidad=2 patentes={},{}", camionChico.getPatente(), camionGrande.getPatente());
   }
 }

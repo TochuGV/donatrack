@@ -78,10 +78,10 @@ public class DonanteMapaSeguimientoController {
     }
 
     List<Long> donacionIds = pagina.content().stream().map(DonacionDTO::id).toList();
-    log.info("Buscando viaje para las donaciones: {}", donacionIds);
+    log.debug("Consultando viajes para seguimiento de donaciones | cantidadDonaciones={}", donacionIds.size());
 
     List<ViajeResponse> viajes = viajeService.getViajeByDonacionesId(donacionIds);
-    log.info("Cantidad de viajes encontrados: {}", viajes != null ? viajes.size() : "NULL");
+    log.debug("Viajes encontrados para seguimiento de donaciones | viajes={}", viajes != null ? viajes.size() : 0);
 
     List<DonacionEnViaje> enviosActivos = pagina.content().stream().map(donacion -> {
 

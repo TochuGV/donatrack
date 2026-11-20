@@ -104,7 +104,7 @@ public class DonanteDashboardController {
       }
       model.addAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
     } catch (Exception e) {
-      log.warn("No se pudieron verificar notificaciones para el donante {}: {}", userId, e.getMessage());
+      log.warn("No se pudieron verificar notificaciones de donante | userId={} mensaje={}", userId, e.getMessage());
     }
 
     model.addAttribute("categorias", categorias);

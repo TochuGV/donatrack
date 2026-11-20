@@ -19,6 +19,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.ImportacionRepository
 import ar.edu.utn.frba.ddsi.donaciones.services.ImportacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaHumanaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.csv.CSVParser;
@@ -46,6 +47,7 @@ public class ImportacionServiceImpl implements ImportacionService {
   private final Importador importador;
   private final ImportacionMapper mapper;
   private final ImportacionPublisher importacionPublisher;
+  private final MeterRegistry meterRegistry;
 
   @Override
   public ImportacionResponse importar(MultipartFile archivo) {
@@ -108,10 +110,15 @@ public class ImportacionServiceImpl implements ImportacionService {
         );
       }
 
+      this.meterRegistry.counter("donatrack.importaciones.csv", "resultado", "encolada").increment();
+      log.info("Importación CSV encolada | importacionId={} registros={} lotes={}",
+          importacion.getId(), totalRegistros, cantidadLotes);
+
     } catch (Exception e) {
-      log.error("Error al procesar y encolar el archivo CSV", e);
+      log.error("Error procesando y encolando archivo CSV | importacionId={}", importacion.getId(), e);
       importacion.marcarError();
       this.repository.save(importacion);
+      this.meterRegistry.counter("donatrack.importaciones.csv", "resultado", "error").increment();
       throw new RuntimeException("Error al procesar el archivo CSV: " + e.getMessage(), e);
     }
 
@@ -136,7 +143,8 @@ public class ImportacionServiceImpl implements ImportacionService {
           this.procesarFila(fila, importacion.getId());
           exitos++;
         } catch (Exception e) {
-          log.error("Error al procesar fila en lote #{}: {}", lote.numeroLote(), e.getMessage());
+          log.warn("Error procesando fila de importación CSV | importacionId={} lote={} motivo={}",
+              importacion.getId(), lote.numeroLote(), e.getMessage());
           fallos++;
         }
       }
@@ -148,7 +156,7 @@ public class ImportacionServiceImpl implements ImportacionService {
 
     if (lote.esUltimoLote()) {
       importacion.finalizar();
-      log.info("Importación ID {} finalizada. Total éxitos: {}, Total fallos: {}, Porcentaje: {}%",
+      log.info("Importación CSV finalizada | importacionId={} exitos={} fallos={} porcentaje={}",
           importacion.getId(), importacion.getExitos(), importacion.getFallos(), importacion.getPorcentaje());
     }
 

@@ -18,8 +18,7 @@ import ar.edu.utn.frba.ddsi.frontend.utils.JwtClaimsReaderUtil;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -35,10 +34,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class CustomAuthProvider implements AuthenticationProvider {
-  private static final Logger log = LoggerFactory.getLogger(CustomAuthProvider.class);
   private final AuthService externalAuthService;
   private final JwtClaimsReaderUtil jwtClaimsReader;
   private final PersonaHumanaService personaHumanaService;
@@ -55,7 +54,7 @@ public class CustomAuthProvider implements AuthenticationProvider {
 
       if (authResponse == null) throw new BadCredentialsException("Usuario o contraseña inválidos");
 
-      log.info("Inicio de sesión exitoso! Configurando variables de sesión");
+      log.debug("Configurando variables de sesión tras autenticación | username={}", username);
       ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.currentRequestAttributes();
       HttpServletRequest request = attributes.getRequest();
 
@@ -63,7 +62,7 @@ public class CustomAuthProvider implements AuthenticationProvider {
       request.getSession().setAttribute("refreshToken", authResponse.refreshToken());
       request.getSession().setAttribute("username", username);
 
-      log.info("Extrayendo información del Token");
+      log.debug("Extrayendo claims del token de acceso | username={}", username);
       Claims claims = jwtClaimsReader.readClaims(authResponse.accessToken());
 
       Long usuarioId = claims.get(JwtClaimsReaderUtil.CLAIM_USER_ID, Long.class);
@@ -73,7 +72,6 @@ public class CustomAuthProvider implements AuthenticationProvider {
         .map(PermisoDTO::valueOf)
         .toList();
 
-      log.info("Cargando información del usuario en sesión");
       request.getSession().setAttribute("userId", usuarioId);
       request.getSession().setAttribute("rol", rol);
       request.getSession().setAttribute("permisos", permisos);
@@ -89,8 +87,10 @@ public class CustomAuthProvider implements AuthenticationProvider {
       permisos.forEach(permiso -> authorities.add(new SimpleGrantedAuthority(permiso.name())));
       authorities.add(new SimpleGrantedAuthority("ROLE_" + rol.name()));
 
+      log.info("Sesión de usuario iniciada en frontend | usuarioId={} username={} rol={}", usuarioId, username, rol);
       return new UsernamePasswordAuthenticationToken(username, password, authorities);
     } catch (RuntimeException e) {
+      log.warn("Autenticación fallida en frontend | username={} mensaje={}", username, e.getMessage());
       throw new BadCredentialsException("Hubo un error en el sistema de autenticación: " + e.getMessage());
     }
   }
@@ -123,7 +123,7 @@ public class CustomAuthProvider implements AuthenticationProvider {
             }
           }
         } catch (Exception exHumana) {
-          log.debug("No se encontró persona humana para userId {}: {}", usuarioId, exHumana.getMessage());
+          log.debug("Donante humano no encontrado al resolver sesión | userId={} mensaje={}", usuarioId, exHumana.getMessage());
           try {
             PersonaJuridicaResponse juridica = personaJuridicaService.findByUserId(usuarioId);
             if (juridica != null) {
@@ -141,7 +141,7 @@ public class CustomAuthProvider implements AuthenticationProvider {
               }
             }
           } catch (Exception exJuridica) {
-            log.debug("No se encontró persona jurídica para userId {}: {}", usuarioId, exJuridica.getMessage());
+            log.debug("Donante jurídico no encontrado al resolver sesión | userId={} mensaje={}", usuarioId, exJuridica.getMessage());
           }
         }
       } else if (rol == RolDTO.ENTIDAD_BENEFICIARIA) {
@@ -151,13 +151,14 @@ public class CustomAuthProvider implements AuthenticationProvider {
             nombreCompleto = entidad.razonSocial().trim();
           }
         } catch (Exception exEntidad) {
-          log.warn("No se pudo obtener datos de la entidad beneficiaria para userId {}: {}", usuarioId, exEntidad.getMessage());
+          log.warn("No se pudieron obtener datos de entidad beneficiaria para sesión | userId={} mensaje={}",
+              usuarioId, exEntidad.getMessage());
         }
       } else if (rol == RolDTO.ADMIN) {
         nombreCompleto = "admin".equalsIgnoreCase(username) ? "Administrador General" : "Administrador (" + username + ")";
       }
     } catch (Exception e) {
-      log.warn("Error al resolver perfil del usuario {}: {}", username, e.getMessage());
+      log.warn("Error resolviendo perfil de usuario en sesión | username={} mensaje={}", username, e.getMessage());
     }
 
     return UsuarioSesionDTO.builder()

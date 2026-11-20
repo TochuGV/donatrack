@@ -33,7 +33,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -47,6 +49,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AsignacionServiceImpl implements AsignacionService {
@@ -58,6 +61,7 @@ public class AsignacionServiceImpl implements AsignacionService {
   private final AsignacionMapper mapper;
   private final DonacionMapper donacionMapper;
   private final ApplicationEventPublisher eventPublisher;
+  private final MeterRegistry meterRegistry;
 
   @Override
   public List<CandidatosAsignacionDonacion> generarRankings() {
@@ -122,6 +126,7 @@ public class AsignacionServiceImpl implements AsignacionService {
     List<CandidatosAsignacionDonacion> rankingsDelDia = this.generarRankings();
     asignacionRepository.deleteAll();
     asignacionRepository.saveAll(rankingsDelDia);
+    log.info("Rankings de asignación recalculados | donacionesConCandidatos={}", rankingsDelDia.size());
   }
 
   @Override
@@ -156,6 +161,9 @@ public class AsignacionServiceImpl implements AsignacionService {
 
     this.asignacionRepository.deleteByDonacion_Id(idDonacion);
     this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(idDonacion, EstadoDonacion.ASIGNACION_REALIZADA));
+    this.meterRegistry.counter("donatrack.asignaciones.confirmadas").increment();
+    log.info("Asignación confirmada | donacionId={} necesidadId={} entidadId={}",
+      idDonacion, idNecesidadElegida, entidad.getId());
 
     return donacionMapper.toResponse(donacion);
   }

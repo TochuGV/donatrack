@@ -176,7 +176,7 @@ public class RegistrarDonanteController {
         personaHumanaService.updateUserId(idGenerado, vinculo);
       }
 
-      log.info("Donante registrado exitosamente: ID={}, Tipo={}", idGenerado, tipo);
+      log.info("Donante registrado desde frontend | donanteId={} tipo={}", idGenerado, tipo);
       redirectAttributes.addFlashAttribute("mensajeExito", "¡Donante " + nombreDonante + " registrado con éxito!");
 
       if (form.getReturnUrl() != null && !form.getReturnUrl().isBlank()
@@ -189,7 +189,7 @@ public class RegistrarDonanteController {
       return "redirect:/admin/registrar-donante";
 
     } catch (Exception e) {
-      log.error("Error al registrar donante", e);
+      log.error("Error registrando donante | mensaje={}", e.getMessage(), e);
       String mensaje = extraerMensajeError(e);
       prepararListasFormulario(form);
       model.addAttribute("mensajeError", "Error al registrar el donante: " + mensaje);
@@ -297,7 +297,7 @@ public class RegistrarDonanteController {
       List<ImportacionResponse> importaciones = importacionService.obtenerTodas();
       return ResponseEntity.ok(importaciones != null ? importaciones : List.of());
     } catch (Exception e) {
-      log.error("Error al obtener la lista de importaciones", e);
+      log.error("Error obteniendo lista de importaciones | mensaje={}", e.getMessage(), e);
       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
     }
   }
@@ -326,7 +326,7 @@ public class RegistrarDonanteController {
       return "redirect:/admin/registrar-donante";
 
     } catch (Exception e) {
-      log.error("Error al importar donantes vía CSV", e);
+      log.error("Error importando donantes vía CSV | mensaje={}", e.getMessage(), e);
       String mensaje = extraerMensajeError(e);
       redirectAttributes.addFlashAttribute("mensajeError", "Error al procesar la importación: " + mensaje);
       return "redirect:/admin/registrar-donante#importar-csv";
@@ -344,7 +344,7 @@ public class RegistrarDonanteController {
           return err.message();
         }
       } catch (Exception ex) {
-        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ex.getMessage());
+        log.trace("No se pudo deserializar ErrorResponse | mensaje={}", ex.getMessage());
       }
       if (wcre.getStatusCode().value() == 400) {
         return "Los datos ingresados no son válidos para registrar al donante. Verifique la dirección y formato de datos.";

@@ -75,7 +75,7 @@ public class RegistrarDonacionController {
           model.addAttribute("donantePreseleccionado", viewMapper.toDonanteBusqueda(humana));
         }
       } catch (Exception e) {
-        log.warn("No se pudo precargar la información del donante con id={}: {}", donanteId, e.getMessage());
+        log.warn("No se pudo precargar información del donante | donanteId={} mensaje={}", donanteId, e.getMessage());
       }
     }
 
@@ -114,7 +114,7 @@ public class RegistrarDonacionController {
       redirectAttributes.addFlashAttribute("mensajeExito", "¡Donación registrada con éxito en el depósito!");
       return "redirect:/admin/historial-donaciones";
     } catch (Exception e) {
-      log.error("Error al registrar donación", e);
+      log.error("Error registrando donación | mensaje={}", e.getMessage(), e);
       String mensaje = extraerMensajeError(e);
       model.addAttribute("mensajeError", "Error al registrar la donación: " + mensaje);
       cargarDatosFormulario(model);
@@ -131,7 +131,7 @@ public class RegistrarDonacionController {
       model.addAttribute("subcategorias", subcategorias);
       model.addAttribute("subcategoriasJson", objectMapper.writeValueAsString(subcategorias));
     } catch (Exception e) {
-      log.error("Error al cargar datos para el formulario de registro de donación", e);
+      log.error("Error cargando datos de formulario de donación | mensaje={}", e.getMessage(), e);
       model.addAttribute("categorias", List.of());
       model.addAttribute("subcategorias", List.of());
       model.addAttribute("subcategoriasJson", "[]");
@@ -147,7 +147,7 @@ public class RegistrarDonacionController {
           return err.message();
         }
       } catch (Exception ex) {
-        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ex.getMessage());
+        log.trace("No se pudo deserializar ErrorResponse | mensaje={}", ex.getMessage());
       }
       return "Error de comunicación con el servicio de donaciones (" + wcre.getStatusCode().value() + ").";
     }

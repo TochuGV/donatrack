@@ -21,7 +21,9 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRe
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosNecesidades;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -33,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaService {
@@ -43,6 +46,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   private final DonacionMapper donacionMapper;
   private final GeoCodingClient clienteUbicacion;
   private final DonacionesEventPublisher eventPublisher;
+  private final MeterRegistry meterRegistry;
 
   @Override
   public Page<EntidadBeneficiariaResponse> findAll(Pageable pageable) {
@@ -110,6 +114,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
       throw new BusinessException("No se pudo determinar la ubicación geográfica para la dirección indicada");
     EntidadBeneficiaria entidad = this.mapper.toEntity(request, ubicacionDTO);
     entidadBeneficiariaRepository.save(entidad);
+    this.meterRegistry.counter("donatrack.entidades.creadas").increment();
+    log.info("Entidad beneficiaria creada | entidadId={} razonSocial={}", entidad.getId(), entidad.getRazonSocial());
     return this.mapper.toResponse(entidad);
   }
 
@@ -141,6 +147,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     entidad.vincularUsuario(request.usuarioId());
     this.entidadBeneficiariaRepository.save(entidad);
     this.eventPublisher.publicarNotificacionBienvenida(entidad, request);
+    log.info("Usuario vinculado a entidad beneficiaria | entidadId={} usuarioId={}", id, request.usuarioId());
     return this.mapper.toResponse(entidad);
   }
 

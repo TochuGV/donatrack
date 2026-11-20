@@ -72,7 +72,7 @@ public class ActivarCuentaController {
       return "activar-cuenta";
     }
 
-    log.info("Buscando donante para activación: tipo={}, contacto={}", tipoNormalizado, contactoLimpio);
+    log.info("Buscando donante para activación de cuenta | tipo={}", tipoNormalizado);
     DonanteActivacionResponse response = "JURIDICA".equalsIgnoreCase(tipoNormalizado)
         ? this.activacionService.buscarJuridicoParaActivacion(contactoLimpio)
         : this.activacionService.buscarHumanoParaActivacion(contactoLimpio);
@@ -95,7 +95,7 @@ public class ActivarCuentaController {
     String tipoDonante = response.tipo() != null ? response.tipo().trim().toUpperCase() : tipoNormalizado;
     form.setTipoDonante(tipoDonante);
 
-    log.info("Donante encontrado para activación: ID={}, tipo={}", response.donanteId(), tipoDonante);
+    log.info("Donante encontrado para activación de cuenta | donanteId={} tipo={}", response.donanteId(), tipoDonante);
 
     if ("HUMANA".equalsIgnoreCase(tipoDonante)) {
       form.setNombre(response.nombre());
@@ -169,7 +169,7 @@ public class ActivarCuentaController {
         usuario = this.activacionService.activarDonanteHumano(form.getDonanteId(), form);
       }
 
-      log.info("Activación exitosa para donante ID {}. Autenticando usuario {}...",
+      log.info("Activación de cuenta completada (autenticando usuario) | donanteId={} username={}",
           form.getDonanteId(), usuario.nombre());
 
       // Autenticar al usuario automáticamente
@@ -186,7 +186,7 @@ public class ActivarCuentaController {
       return "redirect:/donantes/dashboard";
 
     } catch (Exception e) {
-      log.error("Error al procesar la activación de cuenta para donante ID {}: {}",
+      log.error("Error procesando activación de cuenta | donanteId={} mensaje={}",
           form.getDonanteId(), e.getMessage(), e);
       model.addAttribute("paso", 2);
       model.addAttribute("donanteForm", form);
