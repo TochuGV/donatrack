@@ -38,7 +38,7 @@ public class RegistroEntidadBeneficiariaService {
   private final String jwtSecret;
 
   public RegistroEntidadBeneficiariaService(
-          @Value("${auth.service.url}") String authServiceUrl,
+          @Value("${autenticacion.service.url}") String authServiceUrl,
           @Value("${donaciones.service.url}") String donacionesServiceUrl,
           @Value("${jwt.secret}") String jwtSecret) { // Inyectamos el secreto
     this.webClient = WebClient.builder().build();

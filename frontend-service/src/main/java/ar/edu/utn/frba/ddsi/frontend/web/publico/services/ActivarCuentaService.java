@@ -33,7 +33,7 @@ public class ActivarCuentaService {
   private final DonanteRegistroViewMapper viewMapper;
 
   public ActivarCuentaService(
-      @Value("${auth.service.url}") String authServiceUrl,
+      @Value("${autenticacion.service.url}") String authServiceUrl,
       @Value("${donaciones.service.url}") String donacionesServiceUrl,
       @Value("${jwt.secret}") String jwtSecret,
       DonanteRegistroViewMapper viewMapper
