@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.clients;
 
+
 import ar.edu.utn.frba.ddsi.common.exceptions.BadGatewayException;
 import ar.edu.utn.frba.ddsi.common.utils.SystemJwtGenerator;
 import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.DonacionResponseProto;
@@ -9,19 +10,23 @@ import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.ListaDonacionesResponse;
 import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.LoteDeDonacionProto;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.LoteDeDonacionDTO;
+import ar.edu.utn.frba.ddsi.incentivos.mappers.GrpcDataMapper;
 import io.grpc.Metadata;
 import io.grpc.StatusRuntimeException;
 import io.grpc.stub.MetadataUtils;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class DonacionesGrpcClient {
 
+  private final GrpcDataMapper mapper;
   @GrpcClient("donaciones-service")
   private DonacionesInternalServiceGrpc.DonacionesInternalServiceBlockingStub donacionesStub;
 
@@ -55,7 +60,7 @@ public class DonacionesGrpcClient {
           .buscarDonacionesPorIds(request);
 
       return response.getDonacionesList().stream()
-          .map(this::mapToDto)
+          .map(mapper::mapToDto)
           .toList();
     } catch (StatusRuntimeException e) {
       throw new BadGatewayException(
@@ -63,31 +68,4 @@ public class DonacionesGrpcClient {
     }
   }
 
-  private DonacionResponse mapToDto(DonacionResponseProto proto) {
-    LoteDeDonacionDTO loteDto = null;
-    if (proto.hasLote()) {
-      LoteDeDonacionProto loteProto = proto.getLote();
-      loteDto = new LoteDeDonacionDTO(
-          loteProto.getIdLote(),
-          loteProto.getDescripcion(),
-          loteProto.hasIdDonanteHumano() ? loteProto.getIdDonanteHumano() : null,
-          loteProto.hasIdDonanteJuridico() ? loteProto.getIdDonanteJuridico() : null
-      );
-    }
-
-    LocalDateTime fechaRegistro = !proto.getFechaRegistro().isEmpty()
-        ? LocalDateTime.parse(proto.getFechaRegistro())
-        : null;
-
-    return new DonacionResponse(
-        proto.getIdDonacion(),
-        loteDto,
-        proto.getCategoria(),
-        proto.getSubcategoria(),
-        proto.getCantidad(),
-        proto.getUnidadDeMedida(),
-        proto.getEstadoDonacion(),
-        fechaRegistro
-    );
-  }
 }
