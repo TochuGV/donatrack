@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Parada;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.Ruta;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Component
 public class LogisticaEventPublisher {
   private final RabbitTemplate rabbitTemplate;
@@ -77,6 +79,7 @@ public class LogisticaEventPublisher {
       try {
         this.rabbitTemplate.convertAndSend(exchange, rutaInicioDonanteRoutingKey, event);
       } catch (AmqpException e) {
+        log.error("Error publicando evento en RabbitMQ | tipo=ruta_inicio_donante rutaId={}", ruta.getId(), e);
         throw new ServiceUnavailableException("Hubo un error enviando el evento de inicio de ruta para los donantes a RabbitMQ: ", e);
       }
     });
@@ -86,9 +89,12 @@ public class LogisticaEventPublisher {
       try {
         this.rabbitTemplate.convertAndSend(exchange, rutaInicioEntidadBeneficiariaRoutingKey, event);
       } catch (AmqpException e) {
+        log.error("Error publicando evento en RabbitMQ | tipo=ruta_inicio_entidad rutaId={}", ruta.getId(), e);
         throw new ServiceUnavailableException("Hubo un error enviando el evento de inicio de ruta para las entidades beneficiarias a RabbitMQ: ", e);
       }
     });
+    log.info("Eventos de inicio de ruta publicados en RabbitMQ | rutaId={} donantes={} entidades={}",
+      ruta.getId(), donantes.size(), entidadesBeneficiarias.size());
   }
 
   public void publicarNotificacionEntregaExitosa(Entrega entrega, Ruta ruta) {
@@ -103,6 +109,7 @@ public class LogisticaEventPublisher {
       try {
         this.rabbitTemplate.convertAndSend(exchange, entregaExitosaDonanteRoutingKey, event);
       } catch (AmqpException e) {
+        log.error("Error publicando evento en RabbitMQ | tipo=entrega_exitosa_donante entregaId={}", entrega.getId(), e);
         throw new ServiceUnavailableException("Hubo un error enviando el evento de entrega exitosa para los donantes a RabbitMQ: ", e);
       }
     });
@@ -112,9 +119,12 @@ public class LogisticaEventPublisher {
       try {
         this.rabbitTemplate.convertAndSend(exchange, entregaExitosaEntidadBeneficiariaRoutingKey, event);
       } catch (AmqpException e) {
+        log.error("Error publicando evento en RabbitMQ | tipo=entrega_exitosa_entidad entregaId={}", entrega.getId(), e);
         throw new ServiceUnavailableException("Hubo un error enviando el evento de entrega exitosa para las entidades beneficiarias a RabbitMQ: ", e);
       }
     });
+    log.info("Eventos de entrega exitosa publicados en RabbitMQ | entregaId={} donantes={} entidades={}",
+      entrega.getId(), donantes.size(), entidadesBeneficiarias.size());
   }
 
   public void publicarNotificacionEntregaNoSatisfactoria(Entrega entrega, String motivo) {
@@ -129,6 +139,7 @@ public class LogisticaEventPublisher {
       try {
         this.rabbitTemplate.convertAndSend(exchange, entregaNoSatisfactoriaDonanteRoutingKey, event);
       } catch (AmqpException e) {
+        log.error("Error publicando evento en RabbitMQ | tipo=entrega_no_satisfactoria_donante entregaId={}", entrega.getId(), e);
         throw new ServiceUnavailableException("Hubo un error enviando el evento de entrega fallida al donante: " , e);
       }
     });
@@ -138,6 +149,7 @@ public class LogisticaEventPublisher {
       try {
         this.rabbitTemplate.convertAndSend(exchange, entregaNoSatisfactoriaEntidadBeneficiariaRoutingKey, event);
       } catch (AmqpException e) {
+        log.error("Error publicando evento en RabbitMQ | tipo=entrega_no_satisfactoria_entidad entregaId={}", entrega.getId(), e);
         throw new ServiceUnavailableException("Hubo un error enviando el evento de entrega fallida a la entidad beneficiaria: " , e);
       }
     });
@@ -146,7 +158,10 @@ public class LogisticaEventPublisher {
     try {
       this.rabbitTemplate.convertAndSend(exchange, entregaNoSatisfactoriaAdminRoutingKey, event);
     } catch (AmqpException e) {
+      log.error("Error publicando evento en RabbitMQ | tipo=entrega_no_satisfactoria_admin entregaId={}", entrega.getId(), e);
       throw new ServiceUnavailableException("Hubo un error enviando la alerta de entrega fallida a los administradores: " , e);
     }
+    log.warn("Eventos de entrega no satisfactoria publicados en RabbitMQ | entregaId={} donantes={} entidades={} motivo={}",
+      entrega.getId(), donantes.size(), entidadesBeneficiarias.size(), motivo);
   }
 }

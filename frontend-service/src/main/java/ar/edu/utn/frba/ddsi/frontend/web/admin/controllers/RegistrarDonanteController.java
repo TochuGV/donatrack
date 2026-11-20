@@ -18,14 +18,18 @@ import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.personaDonante.Impor
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.ImportacionService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaHumanaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaJuridicaService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -36,8 +40,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 @Slf4j
 @Controller
@@ -45,18 +51,35 @@ import java.util.Objects;
 @PreAuthorize("hasRole('ADMIN')")
 public class RegistrarDonanteController {
 
+  private static final Pattern DNI_PATTERN = Pattern.compile("^\\d{1,9}$");
+  private static final Pattern CUIT_PATTERN = Pattern.compile("^\\d{11}$");
+
   private final PersonaHumanaService personaHumanaService;
   private final PersonaJuridicaService personaJuridicaService;
   private final UsuarioService usuarioService;
   private final DonanteRegistroViewMapper viewMapper;
   private final ImportacionService importacionService;
 
+  @InitBinder("donanteForm")
+  public void initBinder(WebDataBinder binder, HttpServletRequest request) {
+    String tipoDonante = request.getParameter("tipoDonante");
+    if ("JURIDICA".equalsIgnoreCase(tipoDonante)) {
+      binder.setDisallowedFields(
+          "nombre", "apellido", "tipoDocumento", "numeroDocumento", "fechaNacimiento", "genero"
+      );
+    } else {
+      binder.setDisallowedFields(
+          "razonSocial", "tipoDocumentoJuridica", "numeroDocumentoJuridica",
+          "tipoOrganizacion", "rubroNombre", "rubroDescripcion", "representantes*"
+      );
+    }
+  }
+
   @GetMapping("/admin/registrar-donante")
   public String mostrarFormulario(@RequestParam(required = false) String returnUrl, Model model) {
     if (!model.containsAttribute("donanteForm")) {
       DonanteRegistroForm form = new DonanteRegistroForm();
-      form.getContactos().add(new ContactoItemForm("CORREO", "", true));
-      form.getRepresentantes().add(new RepresentanteItemForm("", "", "CORREO", ""));
+      prepararListasFormulario(form);
       if (returnUrl != null && !returnUrl.isBlank() && returnUrl.startsWith("/") && !returnUrl.startsWith("//")) {
         form.setReturnUrl(returnUrl.trim());
       }
@@ -76,11 +99,12 @@ public class RegistrarDonanteController {
 
     if (bindingResult.hasErrors()) {
       List<String> errores = bindingResult.getAllErrors().stream()
-          .map(DefaultMessageSourceResolvable::getDefaultMessage)
+          .map(this::obtenerMensajeError)
           .filter(Objects::nonNull)
           .filter(s -> !s.isBlank())
           .distinct()
           .toList();
+      prepararListasFormulario(form);
       model.addAttribute("erroresValidacion", errores);
       return "admin/registrar-donante";
     }
@@ -156,7 +180,7 @@ public class RegistrarDonanteController {
         personaHumanaService.updateUserId(idGenerado, vinculo);
       }
 
-      log.info("Donante registrado exitosamente: ID={}, Tipo={}", idGenerado, tipo);
+      log.info("Donante registrado desde frontend | donanteId={} tipo={}", idGenerado, tipo);
       redirectAttributes.addFlashAttribute("mensajeExito", "¡Donante " + nombreDonante + " registrado con éxito!");
 
       if (form.getReturnUrl() != null && !form.getReturnUrl().isBlank()
@@ -169,10 +193,20 @@ public class RegistrarDonanteController {
       return "redirect:/admin/registrar-donante";
 
     } catch (Exception e) {
-      log.error("Error al registrar donante", e);
+      log.error("Error registrando donante | mensaje={}", e.getMessage(), e);
       String mensaje = extraerMensajeError(e);
+      prepararListasFormulario(form);
       model.addAttribute("mensajeError", "Error al registrar el donante: " + mensaje);
       return "admin/registrar-donante";
+    }
+  }
+
+  private void prepararListasFormulario(DonanteRegistroForm form) {
+    if (form.getContactos().isEmpty()) {
+      form.getContactos().add(new ContactoItemForm("CORREO", "", true));
+    }
+    if (form.getRepresentantes().isEmpty()) {
+      form.getRepresentantes().add(new RepresentanteItemForm("", "", "CORREO", ""));
     }
   }
 
@@ -180,7 +214,7 @@ public class RegistrarDonanteController {
     if (form.getCalle() == null || form.getCalle().isBlank()) {
       bindingResult.rejectValue("calle", "error.calle", "La calle de la dirección es obligatoria.");
     }
-    if (form.getAltura() == null || form.getAltura() <= 0) {
+    if (!bindingResult.hasFieldErrors("altura") && (form.getAltura() == null || form.getAltura() <= 0)) {
       bindingResult.rejectValue("altura", "error.altura", "La altura debe ser un número positivo.");
     }
     if (form.getCiudad() == null || form.getCiudad().isBlank()) {
@@ -201,9 +235,8 @@ public class RegistrarDonanteController {
       if (form.getRazonSocial() == null || form.getRazonSocial().isBlank()) {
         bindingResult.rejectValue("razonSocial", "error.razonSocial", "La razón social de la organización es obligatoria.");
       }
-      if (form.getNumeroDocumentoJuridica() == null || form.getNumeroDocumentoJuridica().isBlank()) {
-        bindingResult.rejectValue("numeroDocumentoJuridica", "error.cuit", "El CUIT de la organización es obligatorio.");
-      }
+      validarDocumento("numeroDocumentoJuridica", form.getTipoDocumentoJuridica(), form.getNumeroDocumentoJuridica(),
+          "El CUIT de la organización es obligatorio.", bindingResult);
       if (form.getRubroNombre() == null || form.getRubroNombre().isBlank()) {
         bindingResult.rejectValue("rubroNombre", "error.rubroNombre", "El rubro de la organización es obligatorio.");
       }
@@ -232,13 +265,46 @@ public class RegistrarDonanteController {
       if (form.getApellido() == null || form.getApellido().isBlank()) {
         bindingResult.rejectValue("apellido", "error.apellido", "El apellido es obligatorio.");
       }
-      if (form.getNumeroDocumento() == null || form.getNumeroDocumento().isBlank()) {
-        bindingResult.rejectValue("numeroDocumento", "error.numeroDocumento", "El número de documento es obligatorio.");
+      validarDocumento("numeroDocumento", form.getTipoDocumento(), form.getNumeroDocumento(),
+          "El número de documento es obligatorio.", bindingResult);
+      if (!bindingResult.hasFieldErrors("fechaNacimiento") && form.getFechaNacimiento() != null) {
+        if (form.getFechaNacimiento().isAfter(LocalDate.now())) {
+          bindingResult.rejectValue("fechaNacimiento", "error.fechaNacimiento.futura", "La fecha de nacimiento no puede ser posterior a la fecha actual.");
+        } else if (form.getFechaNacimiento().isBefore(LocalDate.of(1900, 1, 1))) {
+          bindingResult.rejectValue("fechaNacimiento", "error.fechaNacimiento.minima", "La fecha de nacimiento no puede ser anterior al año 1900.");
+        }
       }
       if (!hasContactoValido) {
         bindingResult.rejectValue("contactos", "error.contactos", "Debe registrar al menos un medio de contacto.");
       }
     }
+  }
+
+  private void validarDocumento(String campo, String tipo, String numero, String mensajeObligatorio, BindingResult bindingResult) {
+    if (numero == null || numero.isBlank()) {
+      bindingResult.rejectValue(campo, "error." + campo, mensajeObligatorio);
+      return;
+    }
+    String documentoNormalizado = numero.trim().replaceAll("[.\\-\\s]", "");
+    String tipoNorm = tipo != null ? tipo.trim().toUpperCase() : "DNI";
+    if ("DNI".equals(tipoNorm) && !DNI_PATTERN.matcher(documentoNormalizado).matches()) {
+      bindingResult.rejectValue(campo, "error." + campo + ".formato",
+          "El DNI debe contener solo números y tener entre 1 y 9 dígitos.");
+    } else if (("CUIT".equals(tipoNorm) || "CUIL".equals(tipoNorm)) && !CUIT_PATTERN.matcher(documentoNormalizado).matches()) {
+      bindingResult.rejectValue(campo, "error." + campo + ".formato",
+          "El CUIT/CUIL debe contener solo números y tener exactamente 11 dígitos.");
+    }
+  }
+
+  private String obtenerMensajeError(ObjectError error) {
+    if (error instanceof FieldError fe && fe.isBindingFailure()) {
+      return switch (fe.getField()) {
+        case "fechaNacimiento" -> "La fecha de nacimiento ingresada no tiene un formato válido.";
+        case "altura" -> "La altura debe ser un número positivo.";
+        default -> "El valor ingresado en el campo '" + fe.getField() + "' no es válido.";
+      };
+    }
+    return error.getDefaultMessage();
   }
 
   @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('GESTIONAR_DONANTES', 'IMPORTAR_DONANTES')")
@@ -249,7 +315,7 @@ public class RegistrarDonanteController {
       List<ImportacionResponse> importaciones = importacionService.obtenerTodas();
       return ResponseEntity.ok(importaciones != null ? importaciones : List.of());
     } catch (Exception e) {
-      log.error("Error al obtener la lista de importaciones", e);
+      log.error("Error obteniendo lista de importaciones | mensaje={}", e.getMessage(), e);
       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
     }
   }
@@ -278,7 +344,7 @@ public class RegistrarDonanteController {
       return "redirect:/admin/registrar-donante";
 
     } catch (Exception e) {
-      log.error("Error al importar donantes vía CSV", e);
+      log.error("Error importando donantes vía CSV | mensaje={}", e.getMessage(), e);
       String mensaje = extraerMensajeError(e);
       redirectAttributes.addFlashAttribute("mensajeError", "Error al procesar la importación: " + mensaje);
       return "redirect:/admin/registrar-donante#importar-csv";
@@ -296,7 +362,7 @@ public class RegistrarDonanteController {
           return err.message();
         }
       } catch (Exception ex) {
-        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ex.getMessage());
+        log.trace("No se pudo deserializar ErrorResponse | mensaje={}", ex.getMessage());
       }
       if (wcre.getStatusCode().value() == 400) {
         return "Los datos ingresados no son válidos para registrar al donante. Verifique la dirección y formato de datos.";

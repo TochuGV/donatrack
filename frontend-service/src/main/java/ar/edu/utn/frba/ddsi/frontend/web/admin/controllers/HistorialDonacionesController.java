@@ -109,7 +109,7 @@ public class HistorialDonacionesController {
         paginaBackend = new PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
       }
     } catch (Exception e) {
-      log.error("Error al obtener donaciones filtradas desde el backend", e);
+      log.error("Error obteniendo donaciones filtradas desde backend | mensaje={}", e.getMessage(), e);
       donacionesView = List.of();
       paginaBackend = new PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
       model.addAttribute("errorCarga", "No se pudieron obtener las donaciones debido a una falla en el servicio. Vuelva a intentarlo más tarde.");
@@ -120,7 +120,7 @@ public class HistorialDonacionesController {
     try {
       categorias = categoriaService.findAll();
     } catch (Exception e) {
-      log.error("Error al obtener categorias", e);
+      log.error("Error obteniendo categorías desde backend | mensaje={}", e.getMessage(), e);
       categorias = List.of();
     }
 
@@ -128,7 +128,7 @@ public class HistorialDonacionesController {
     try {
       subcategorias = subcategoriaService.findAll();
     } catch (Exception e) {
-      log.error("Error al obtener subcategorias", e);
+      log.error("Error obteniendo subcategorías desde backend | mensaje={}", e.getMessage(), e);
       subcategorias = List.of();
     }
 
@@ -144,7 +144,7 @@ public class HistorialDonacionesController {
       }
       model.addAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
     } catch (Exception e) {
-      log.warn("No se pudieron verificar notificaciones para el administrador: {}", e.getMessage());
+      log.warn("No se pudieron verificar notificaciones de administrador | mensaje={}", e.getMessage());
     }
 
     // Inyección al Modelo
@@ -200,7 +200,7 @@ public class HistorialDonacionesController {
       MetricasDonacionesViewDTO metricasView = mapper.toMetricasViewDTO(metricasBackend);
       return ResponseEntity.ok(metricasView);
     } catch (Exception e) {
-      log.warn("No se pudieron cargar las metricas desde el backend", e);
+      log.warn("No se pudieron cargar métricas de donaciones desde backend | mensaje={}", e.getMessage());
       return ResponseEntity.status(503).build();
     }
   }
@@ -241,7 +241,7 @@ public class HistorialDonacionesController {
       redirectAttributes.addFlashAttribute("mensajeExito",
           "El estado de la donación #" + form.donacionId() + " se actualizó con éxito a '" + estadoLegible + "'.");
     } catch (Exception e) {
-      log.error("Error al actualizar estado de donacion {}", form.donacionId(), e);
+      log.error("Error actualizando estado de donación | donacionId={} mensaje={}", form.donacionId(), e.getMessage(), e);
       String detalleError = extraerMensajeError(e);
       redirectAttributes.addFlashAttribute("mensajeError", "No se pudo actualizar el estado: " + detalleError);
     }
@@ -292,7 +292,7 @@ public class HistorialDonacionesController {
           return err.message();
         }
       } catch (Exception ex) {
-        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ex.getMessage());
+        log.trace("No se pudo deserializar ErrorResponse | mensaje={}", ex.getMessage());
       }
       if (wcre.getStatusCode().value() == 400) {
         return "La transición de estado solicitada no es válida para el estado actual de la donación.";

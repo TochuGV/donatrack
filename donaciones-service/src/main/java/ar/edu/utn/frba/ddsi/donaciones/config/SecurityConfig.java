@@ -39,8 +39,18 @@ public class SecurityConfig {
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(auth -> {
 
+        // Endpoints internos de Actuator (Healthchecks y Observabilidad)
+        auth.requestMatchers(HttpMethod.GET,
+          "/actuator/health",
+          "/actuator/health/**",
+          "/actuator/info",
+          "/actuator/prometheus"
+        ).permitAll();
+
         // Permites los GET públicos explícitamente acotados
         auth.requestMatchers(HttpMethod.GET,
+          "/actuator/health",
+          "/actuator/info",
           "/donaciones/metricas/landing",
           "/donaciones/metricas",
           "/necesidades/**",

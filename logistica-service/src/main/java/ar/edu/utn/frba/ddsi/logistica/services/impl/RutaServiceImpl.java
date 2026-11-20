@@ -32,6 +32,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.ViajeRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
 import ar.edu.utn.frba.ddsi.logistica.services.RutaService;
+import io.micrometer.core.instrument.MeterRegistry;
 
 import java.util.Optional;
 import java.time.LocalDateTime;
@@ -62,6 +63,7 @@ public class RutaServiceImpl implements RutaService {
   private final ViajeRepository viajeRepository;
   private final WareHouseConfig wareHouseConfig;
   private final RequestIdRutaRepository requestIdRutaRepository;
+  private final MeterRegistry meterRegistry;
 
   @Override
   public Page<RutaResponse> getAll(Pageable pageable) {
@@ -103,7 +105,7 @@ public class RutaServiceImpl implements RutaService {
     entregas.addAll(entregasDelDia);
 
     if (entregas.isEmpty()) {
-      log.warn("No hay entregas para enviar al generador de rutas.");
+      log.warn("Generación de rutas omitida | motivo=sin_entregas");
       return;
     }
 
@@ -115,13 +117,15 @@ public class RutaServiceImpl implements RutaService {
       int fin = Math.min(inicio + loteSize, entregas.size());
       List<EntregaDTO> loteEntrega = entregas.subList(inicio, fin);
 
-      log.info("Enviando las entregas del dia y los camiones disponibles al componente externo...");
+      log.info("Enviando lote a generador de rutas | lote={}/{} entregas={} camiones={}",
+          i + 1, cantidadLote, loteEntrega.size(), camionesDisponibles.size());
       try {
         String requestId = this.generadorRutas.generarRutas(loteEntrega, camionesDisponibles);
-        log.info("Guardando request nueva");
         requestIdRutaRepository.save(new RequestIdRuta(requestId));
+        log.info("Solicitud de ruta persistida | requestId={}", requestId);
       } catch (Exception e) {
-        log.warn("Error al interactuar con el generador de rutas: {}", e.getMessage());
+        log.warn("Error interactuando con generador de rutas | lote={}/{} mensaje={}",
+            i + 1, cantidadLote, e.getMessage());
       }
     }
   }
@@ -138,7 +142,8 @@ public class RutaServiceImpl implements RutaService {
         this.guardarRuta(requestIdRuta, payload.data());
       }
     } catch (Exception e) {
-      log.error("Fallo guardando las rutas asíncronamente. Motivo: {}", e.getMessage(), e);
+      log.error("Error guardando rutas asíncronamente | requestId={} mensaje={}",
+          payload.request_id(), e.getMessage(), e);
       //throw e; hacer throw para metodos async no hace falta, ya que al que hace la peticion nunca le va a llegar al ser asincronica
     }
   }
@@ -148,10 +153,10 @@ public class RutaServiceImpl implements RutaService {
     List<RequestIdRuta> idsPendientes = this.requestIdRutaRepository.findAllPendientesList();
 
     if (idsPendientes.isEmpty()) {
-      log.debug("No hay solicitudes pendientes");
+      log.debug("Polling de rutas omitido | pendientes=0");
       return null;
     }
-    log.info("Iniciando polling de fallback para {} solicitudes pendientes...", idsPendientes.size());
+    log.info("Iniciando polling de fallback de rutas | pendientes={}", idsPendientes.size());
 
     for (RequestIdRuta requestActual : idsPendientes) {
       String requestId = requestActual.getId();
@@ -160,7 +165,7 @@ public class RutaServiceImpl implements RutaService {
         //anterior, por lo que no puedo tirar una excepcion, asi que se logea cual fallo
         procesarRequestId(requestActual);
       } catch (Exception e) {
-        log.error("Error durante el polling del ID {}: {}", requestId, e.getMessage());
+        log.error("Error durante polling de ruta | requestId={} mensaje={}", requestId, e.getMessage(), e);
       }
     }
 
@@ -174,7 +179,7 @@ public class RutaServiceImpl implements RutaService {
       orElseThrow(() -> new ResourceNotFoundException("No se encontro la request: " + requestId));
     if(!requestIdPendiente.estadoActual().getEstadoRequestIdRuta().equals(EstadoRequestIdRuta.PENDIENTE))
       throw new BusinessException("No puede Realizarce Polling de una request fallida o ya realizada.");
-    log.info("Iniciando polling de fallback para la request {}", requestId);
+    log.info("Iniciando polling manual de ruta | requestId={}", requestId);
     //El try catch ya se hace desde mas adentro, si yo pongo otro try catch aca que no tire una excepcion
     //entonces el error nunca pasa al handler
     procesarRequestId(requestIdPendiente);
@@ -185,7 +190,7 @@ public class RutaServiceImpl implements RutaService {
     String requestId = requestActual.getId();
     PollingResponse response = this.generadorRutas.consultarEstadoPlanificacion(requestId);
     if (response != null && "COMPLETED".equals(response.status()) && response.result() != null) {
-      log.info("¡Fallback exitoso! Recuperadas las rutas para el ID: {}", requestId);
+      log.info("Rutas recuperadas mediante polling | requestId={}", requestId);
       this.guardarRuta(requestActual, response.result());
     }
   }
@@ -205,7 +210,10 @@ public class RutaServiceImpl implements RutaService {
     else if (nuevoEstado == EstadoRuta.FINALIZADA)
       this.gestionarFinRuta(ruta);
 
-    return this.mapper.toResponse(this.repository.save(ruta));
+    Ruta guardada = this.repository.save(ruta);
+    this.meterRegistry.counter("donatrack.rutas.estado", "estado", nuevoEstado.name()).increment();
+    log.info("Estado de ruta actualizado | rutaId={} nuevoEstado={}", id, nuevoEstado);
+    return this.mapper.toResponse(guardada);
   }
 
   private void gestionarInicioRuta(Ruta ruta) {
@@ -246,7 +254,7 @@ public class RutaServiceImpl implements RutaService {
   private void guardarRuta(RequestIdRuta requestId, RoutingResponse.Data resultadoRequest){
     if (requestId == null || !requestId.isPendiente()) {
       assert requestId != null;
-      log.error("¡ALERTA! Se recibió un callback/polling con un RequestId desconocido o ya procesado: {}", requestId.getId());
+      log.error("Callback o polling recibido para solicitud desconocida o ya procesada | requestId={}", requestId.getId());
       throw new IllegalArgumentException("RequestId inválido o no reconocido: " + requestId.getId());
     }
     List<Ruta> rutasGeneradas = resultadoRequest.routes().stream()

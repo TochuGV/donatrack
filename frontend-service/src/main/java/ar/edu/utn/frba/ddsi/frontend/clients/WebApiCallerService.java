@@ -27,8 +27,10 @@ public class WebApiCallerService {
   private final WebClient webClient;
   private final String authServiceUrl;
 
-  public WebApiCallerService(@Value("${autenticacion.service.url}") String authServiceUrl) {
-    this.webClient = WebClient.builder().build();
+  public WebApiCallerService(
+      WebClient.Builder webClientBuilder,
+      @Value("${autenticacion.service.url}") String authServiceUrl) {
+    this.webClient = webClientBuilder.build();
     this.authServiceUrl = authServiceUrl;
   }
 

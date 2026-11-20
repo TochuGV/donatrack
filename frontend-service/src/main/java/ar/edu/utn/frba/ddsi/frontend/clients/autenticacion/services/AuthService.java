@@ -15,8 +15,10 @@ public class AuthService {
   private final WebClient webClient;
   private final String authServiceUrl;
 
-  public AuthService(@Value("${autenticacion.service.url}") String authServiceUrl) {
-    this.webClient = WebClient.builder().build();
+  public AuthService(
+    WebClient.Builder webClientBuilder,
+    @Value("${autenticacion.service.url}") String authServiceUrl) {
+    this.webClient = webClientBuilder.build();
     this.authServiceUrl = authServiceUrl;
   }
 
