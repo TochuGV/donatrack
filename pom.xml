@@ -9,6 +9,7 @@
     <url>https://github.com/dds-utn</url>
     <modules>
         <module>common-lib</module>
+        <module>service-registry</module>
         <module>donaciones-service</module>
         <module>notificaciones-service</module>
         <module>incentivos-service</module>
