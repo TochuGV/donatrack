@@ -1,0 +1,72 @@
+server:
+  port: ${PORT:8090}
+
+spring:
+  application:
+    name: api-gateway
+  codec:
+    max-in-memory-size: 50MB
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+          routes:
+            - id: donaciones-service
+              uri: lb://donaciones-service
+              predicates:
+                - Path=/api/donaciones/**
+              filters:
+                - StripPrefix=2
+            - id: notificaciones-service
+              uri: lb://notificaciones-service
+              predicates:
+                - Path=/api/notificaciones/**
+              filters:
+                - StripPrefix=2
+            - id: incentivos-service
+              uri: lb://incentivos-service
+              predicates:
+                - Path=/api/incentivos/**
+              filters:
+                - StripPrefix=2
+            - id: logistica-service
+              uri: lb://logistica-service
+              predicates:
+                - Path=/api/logistica/**
+              filters:
+                - StripPrefix=2
+            - id: autenticacion-service
+              uri: lb://autenticacion-service
+              predicates:
+                - Path=/api/auth/**
+              filters:
+                - StripPrefix=2
+
+gateway:
+  rate-limiter:
+    enabled: ${GATEWAY_RATE_LIMITER_ENABLED:true}
+    replenish-rate: ${GATEWAY_RATE_LIMITER_REPLENISH_RATE:10}
+    burst-capacity: ${GATEWAY_RATE_LIMITER_BURST_CAPACITY:20}
+    cache-expire-minutes: ${GATEWAY_RATE_LIMITER_CACHE_EXPIRE_MINUTES:15}
+    cache-max-size: ${GATEWAY_RATE_LIMITER_CACHE_MAX_SIZE:10000}
+    trust-forwarded-header: ${GATEWAY_RATE_LIMITER_TRUST_FORWARDED_HEADER:false}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    gateway:
+      access: unrestricted

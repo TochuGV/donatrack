@@ -89,11 +89,23 @@ public class PersonaHumana {
 
     this.nombre = nombre;
     this.apellido = apellido;
-    this.fechaNacimiento = fechaNacimiento;
+    this.setFechaNacimiento(fechaNacimiento);
     this.documento = documento;
     this.genero = genero;
     this.direccion = direccion;
     this.inicializarMediosContacto(mediosContacto);
+  }
+
+  public void setFechaNacimiento(LocalDate fechaNacimiento) {
+    if (fechaNacimiento != null) {
+      if (fechaNacimiento.isAfter(LocalDate.now())) {
+        throw new IllegalArgumentException("La fecha de nacimiento no puede ser posterior a la fecha actual.");
+      }
+      if (fechaNacimiento.isBefore(LocalDate.of(1900, 1, 1))) {
+        throw new IllegalArgumentException("La fecha de nacimiento no puede ser anterior al año 1900.");
+      }
+    }
+    this.fechaNacimiento = fechaNacimiento;
   }
 
   public PersonaHumana(String nombre, String apellido, Documento documento, List<MedioContacto> mediosContacto) {

@@ -46,6 +46,8 @@ public class SecurityConfig {
         ).permitAll();
         auth.requestMatchers(
           "/health",
+          "/actuator/health",
+          "/actuator/info",
           "/callback/**"
         ).permitAll();
         auth.anyRequest().authenticated();
