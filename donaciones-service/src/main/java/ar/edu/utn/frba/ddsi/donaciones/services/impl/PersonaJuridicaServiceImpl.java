@@ -22,6 +22,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJu
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -43,6 +44,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
   private final IncentivosGrpcClient incentivosGrpcClient;
   private final GeoCodingClient clienteUbicacion;
   private final DonacionesEventPublisher eventPublisher;
+  private final MeterRegistry meterRegistry;
 
   @Override
   @Transactional(readOnly = true)
@@ -54,7 +56,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     String contactoLimpio = contacto.trim();
     PersonaJuridica persona = this.buscarPorContacto(contactoLimpio).orElse(null);
     if (persona == null) {
-      log.info("No se encontró donante jurídico para el contacto: {}", contactoLimpio);
+      log.debug("Búsqueda de activación sin resultados | tipoDonante=JURIDICA");
     }
 
     return this.mapper.toActivacionResponse(persona);
@@ -110,6 +112,8 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     this.validarContactosUnicos(persona.obtenerMediosContacto(), null);
     PersonaJuridicaResponse responseJuridica = this.mapper.toResponse(this.repository.save(persona));
     incentivosGrpcClient.enviarDonante(this.mapper.toDTO(persona));
+    this.meterRegistry.counter("donatrack.donantes.creados", "tipo", "JURIDICA", "origen", "MANUAL").increment();
+    log.info("Donante creado | donanteId={} tipo=JURIDICA origen=MANUAL", persona.getId());
     return responseJuridica;
   }
 
@@ -159,10 +163,12 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
       if (importacionId != null) nuevaPersona.setImportacionId(importacionId);
       this.validarContactosUnicos(nuevaPersona.obtenerMediosContacto(), null);
       PersonaJuridicaResponse response = this.mapper.toResponse(this.repository.save(nuevaPersona));
+      this.meterRegistry.counter("donatrack.donantes.creados", "tipo", "JURIDICA", "origen", "IMPORTACION").increment();
       try {
         incentivosGrpcClient.enviarDonante(this.mapper.toDTO(nuevaPersona));
       } catch (Exception e) {
-        log.warn("No se pudo notificar al servicio de incentivos para la persona jurídica ID {}: {}", nuevaPersona.getId(), e.getMessage());
+        log.warn("No se pudo sincronizar donante importado con incentivos | donanteId={} tipo=JURIDICA mensaje={}",
+            nuevaPersona.getId(), e.getMessage());
       }
       return response;
     }
@@ -175,6 +181,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     persona.vincularUsuario(request.usuarioId());
     this.repository.save(persona);
     this.eventPublisher.publicarNotificacionBienvenida(persona, request);
+    log.info("Usuario vinculado a donante | donanteId={} tipo=JURIDICA usuarioId={}", id, request.usuarioId());
     return this.mapper.toResponse(persona);
   }
 

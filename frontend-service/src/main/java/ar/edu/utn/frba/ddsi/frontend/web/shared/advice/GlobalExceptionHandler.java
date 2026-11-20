@@ -25,7 +25,7 @@ public class GlobalExceptionHandler {
   // Backend inalcanzable: sin respuesta HTTP (connection refused, timeout, DNS)
   @ExceptionHandler(WebClientRequestException.class)
   public String handleBackendUnreachable(WebClientRequestException ex, RedirectAttributes ra) {
-    log.error("No se pudo conectar con el backend: {}", ex.getUri(), ex);
+    log.error("Backend inalcanzable desde frontend | uri={} mensaje={}", ex.getUri(), ex.getMessage(), ex);
     ra.addFlashAttribute("error", MSG_TECNICO);
     return "redirect:/mantenimiento";
   }
@@ -37,12 +37,14 @@ public class GlobalExceptionHandler {
     ErrorResponse err = parse(ex);
 
     if (status >= 500) {
-      log.error("Error 5xx del backend. Status: {}, Body: {}", status, ex.getResponseBodyAsString());
+      log.error("Error 5xx devuelto por backend | status={} path={} body={}",
+          status, req.getRequestURI(), ex.getResponseBodyAsString(), ex);
       ra.addFlashAttribute("error", MSG_TECNICO);
       return "redirect:/mantenimiento";
     }
 
-    log.warn("Error 4xx del backend. Status: {}, Body: {}", status, ex.getResponseBodyAsString());
+    log.warn("Error 4xx devuelto por backend | status={} path={} body={}",
+        status, req.getRequestURI(), ex.getResponseBodyAsString());
 
     switch (status) {
       case 401:
@@ -66,7 +68,7 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(NoResourceFoundException.class)
   @ResponseStatus(HttpStatus.NOT_FOUND)
   public String handleNoResourceFound(NoResourceFoundException ex, Model model) {
-    log.debug("Recurso estático o ruta no encontrada: {}", ex.getResourcePath());
+    log.debug("Recurso estático o ruta no encontrada | path={}", ex.getResourcePath());
     model.addAttribute("titulo", "Página no encontrada");
     return "error/404";
   }
@@ -74,7 +76,8 @@ public class GlobalExceptionHandler {
   // Errores propios del front
   @ExceptionHandler(Exception.class)
   public String handleUnexpected(Exception ex, RedirectAttributes ra) {
-    log.error("Error inesperado en el frontend", ex);
+    log.error("Error inesperado en frontend | exception={} mensaje={}",
+        ex.getClass().getSimpleName(), ex.getMessage(), ex);
     ra.addFlashAttribute("error", "Ocurrió un error inesperado. Por favor, reintente.");
     return "redirect:/";
   }

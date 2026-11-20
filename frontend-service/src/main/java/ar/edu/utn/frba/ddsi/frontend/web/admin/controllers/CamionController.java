@@ -80,7 +80,7 @@ public class CamionController {
       model.addAttribute("totalSolicitudesElements", solicitudesPage.totalElements());
 
     } catch (Exception e) {
-      log.error("Error al obtener la información de logística", e);
+      log.error("Error obteniendo información de logística | mensaje={}", e.getMessage(), e);
       model.addAttribute("mensajeError", "No se pudo sincronizar la información con el servicio de logística: " + e.getMessage());
       cargarAtributosVaciosPorDefecto(model); // Método de soporte para limpiar el código
     }
@@ -97,7 +97,7 @@ public class CamionController {
       model.addAttribute("viajesSize", sizeViajes);
       model.addAttribute("totalViajesElements", viajesPage.totalElements());
     } catch (WebClientResponseException | WebClientRequestException e) {
-      log.warn("No se pudieron cargar los viajes activos para el mapa del admin", e);
+      log.warn("No se pudieron cargar viajes activos para mapa admin | mensaje={}", e.getMessage());
       model.addAttribute("viajes", List.of());
       model.addAttribute("currentViajesPage", 0);
       model.addAttribute("totalViajesPages", 1);
@@ -195,7 +195,7 @@ public class CamionController {
       camionService.create(camionViewMapper.toRequest(form));
       redirectAttributes.addFlashAttribute("mensajeExito", "Camión patente " + form.patente() + " registrado exitosamente en la flota.");
     } catch (Exception e) {
-      log.error("Error al registrar camión con patente: {}", form.patente(), e);
+      log.error("Error registrando camión | patente={} mensaje={}", form.patente(), e.getMessage(), e);
       String mensaje = extraerMensajeError(e);
       if (mensaje != null) {
         String lower = mensaje.toLowerCase(Locale.ROOT);
@@ -246,7 +246,7 @@ public class CamionController {
             resultado.put(camion.id(), ruta);
           }
         } catch (Exception e) {
-          log.debug("No se encontró ruta asignada para el camión ID {}: {}", camion.id(), e.getMessage());
+          log.debug("Ruta asignada no encontrada para camión | camionId={} mensaje={}", camion.id(), e.getMessage());
         }
       }
     }
@@ -267,7 +267,7 @@ public class CamionController {
       camionService.update(id, camionViewMapper.toUpdateRequest(form));
       redirectAttributes.addFlashAttribute("mensajeExito", "Datos del vehículo actualizados exitosamente.");
     } catch (Exception e) {
-      log.error("Error al actualizar camión ID: {}", id, e);
+      log.error("Error actualizando camión | camionId={} mensaje={}", id, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("mensajeError", "Error al actualizar el vehículo: " + extraerMensajeError(e));
     }
     return "redirect:/admin/gestion-camiones#tab-camiones";
@@ -279,7 +279,7 @@ public class CamionController {
       camionService.delete(id);
       redirectAttributes.addFlashAttribute("mensajeExito", "Camión dado de baja exitosamente de la flota activa.");
     } catch (Exception e) {
-      log.error("Error al dar de baja camión ID: {}", id, e);
+      log.error("Error dando de baja camión | camionId={} mensaje={}", id, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("mensajeError", "Error al dar de baja el camión: " + extraerMensajeError(e));
     }
     return "redirect:/admin/gestion-camiones#tab-camiones";
@@ -299,7 +299,7 @@ public class CamionController {
         redirectAttributes.addFlashAttribute("mensajeExito", "Generación manual de rutas solicitada para todos los lotes pendientes.");
       }
     } catch (Exception e) {
-      log.error("Error al solicitar generación de rutas", e);
+      log.error("Error solicitando generación de rutas | mensaje={}", e.getMessage(), e);
       redirectAttributes.addFlashAttribute("mensajeError", "Error al disparar la generación de rutas: " + e.getMessage());
     }
     return "redirect:/admin/gestion-camiones#tab-rutas";
@@ -313,7 +313,7 @@ public class CamionController {
           return err.message();
         }
       } catch (Exception ex) {
-        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ex.getMessage());
+        log.trace("No se pudo deserializar ErrorResponse | mensaje={}", ex.getMessage());
       }
       if (wcre.getStatusCode().value() == 409) {
         return "Ya existe un vehículo registrado con esos datos.";

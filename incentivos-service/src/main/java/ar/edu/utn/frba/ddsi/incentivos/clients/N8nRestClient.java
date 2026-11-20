@@ -29,12 +29,13 @@ public class N8nRestClient {
 
   @Async("n8nExecutor")
   public void publicarAsync(DonantePublicacionDTO dto) {
-    log.info("[n8n] - Publicado en n8n: {}", dto.usuario());
     try {
       this.publicarDonante(dto);
+      log.info("Publicación enviada a n8n | donanteId={} usuario={} insignia={} nroMision={}",
+          dto.idDonante(), dto.usuario(), dto.insignia(), dto.nroMisionCompletada());
     } catch (Exception e) {
+      log.error("Error publicando novedad en n8n | usuario={} mensaje={}", dto.usuario(), e.getMessage(), e);
       throw new BadGatewayException("[n8n] - Error publicando en n8n : " + e.getMessage());
-      //log.error("[n8n] - Fallo");
     }
   }
 }

@@ -16,13 +16,13 @@ public class ImportacionListener {
 
   @RabbitListener(queues = "${donatrack.events.queues.importacion-lotes:importacion.lotes.queue}")
   public void procesarLote(LoteImportacionEvent lote) {
-    log.info("Recibido lote #{} con {} registros para la importación ID: {}",
-        lote.numeroLote(), lote.filas() != null ? lote.filas().size() : 0, lote.importacionId());
+    log.info("Lote de importación recibido | importacionId={} lote={} registros={}",
+        lote.importacionId(), lote.numeroLote(), lote.filas() != null ? lote.filas().size() : 0);
     try {
       importacionService.procesarLote(lote);
     } catch (Exception e) {
-      log.error("Error al procesar el lote #{} para la importación ID: {}. Se descarta para evitar loop de reintentos infinitos.",
-          lote.numeroLote(), lote.importacionId(), e);
+      log.error("Error procesando lote de importación (se descarta para evitar reintentos infinitos) | importacionId={} lote={}",
+          lote.importacionId(), lote.numeroLote(), e);
     }
   }
 }

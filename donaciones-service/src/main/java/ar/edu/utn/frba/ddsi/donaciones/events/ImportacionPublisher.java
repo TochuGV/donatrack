@@ -29,8 +29,11 @@ public class ImportacionPublisher {
   public void publicarLote(LoteImportacionEvent evento) {
     try {
       this.rabbitTemplate.convertAndSend(exchange, routingKey, evento);
+      log.debug("Lote de importación publicado en RabbitMQ | importacionId={} lote={} registros={}",
+          evento.importacionId(), evento.numeroLote(), evento.filas() != null ? evento.filas().size() : 0);
     } catch (AmqpException e) {
-      log.error("Hubo un error enviando el lote de importación a RabbitMQ: ", e);
+      log.error("Error enviando lote de importación a RabbitMQ | importacionId={} lote={}",
+          evento.importacionId(), evento.numeroLote(), e);
       throw new ServiceUnavailableException("Hubo un error enviando el lote de importación a RabbitMQ: ", e);
     }
   }

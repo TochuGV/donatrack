@@ -38,10 +38,10 @@ public class EntidadPerfilController {
       model.addAttribute("entidad", entidad);
 
     } catch (WebClientResponseException | WebClientRequestException ex) {
-      log.error("Error al obtener datos del perfil para el usuario {}: {}", userId, ex.getMessage());
+      log.error("Error obteniendo datos de perfil de entidad | userId={} mensaje={}", userId, ex.getMessage(), ex);
       model.addAttribute("errorPerfil", "No se pudo cargar el perfil. Por favor, probá de nuevo más tarde.");
     } catch (Exception ex) {
-      log.error("Error inesperado en perfil para usuario {}: {}", userId, ex.getMessage());
+      log.error("Error inesperado cargando perfil de entidad | userId={} mensaje={}", userId, ex.getMessage(), ex);
       model.addAttribute("errorPerfil", "No se encontró un perfil asociado a tu usuario.");
     }
 
@@ -102,7 +102,7 @@ public class EntidadPerfilController {
           return err.message();
         }
       } catch (Exception ex) {
-        log.trace("No se pudo deserializar el cuerpo del error como ErrorResponse: {}", ex.getMessage());
+        log.trace("No se pudo deserializar ErrorResponse | mensaje={}", ex.getMessage());
       }
       return "Error de comunicación con el servicio de donaciones (" + wcre.getStatusCode().value() + ").";
     }

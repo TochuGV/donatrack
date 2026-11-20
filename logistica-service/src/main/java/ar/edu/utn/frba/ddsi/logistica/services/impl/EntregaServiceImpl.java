@@ -21,9 +21,9 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -31,6 +31,7 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class EntregaServiceImpl implements EntregaService {
@@ -40,7 +41,7 @@ public class EntregaServiceImpl implements EntregaService {
   private final EntregaMapper mapper;
   private final LogisticaEventPublisher publisher;
   private final RutaRepository rutaRepository;
-  private static final Logger logger = LoggerFactory.getLogger(EntregaServiceImpl.class);
+  private final MeterRegistry meterRegistry;
 
   @Override
   @Transactional
@@ -74,18 +75,16 @@ public class EntregaServiceImpl implements EntregaService {
     }
 
     entregas.forEach(repository::save);
+    log.info("Entregas del día agrupadas y guardadas | entregas={} donaciones={}", entregas.size(), entregasDelDia.size());
     return entregas.stream().map(mapper::toDto).toList();
   }
 
   @Override
   public List<EntregaDTO> obtenerEntregasPendientes() {
-    logger.info("Obteniendo entregas pendientes...");
     List<Entrega> entregasPendientes = this.repository.findAll().stream()
         .filter(e -> e.estadoActual().getEstadoEntrega() == EstadoEntrega.PENDIENTE).toList();
 
-    if (entregasPendientes.isEmpty())
-      logger.info("No hay entregas pendientes.");
-
+    log.info("Entregas pendientes consultadas | cantidad={}", entregasPendientes.size());
     return entregasPendientes.stream().map(mapper::toDto).toList();
   }
 
@@ -121,7 +120,10 @@ public class EntregaServiceImpl implements EntregaService {
     EstadoEntrega nuevoEstado = EstadoEntrega.valueOf(request.nuevoEstado());
     entrega.cambiarEstado(nuevoEstado, request.motivo());
     this.actualizarEstadoDonacionesEntrega(entrega, nuevoEstado, request.motivo());
-    return this.mapper.toResponse(this.repository.save(entrega));
+    Entrega guardada = this.repository.save(entrega);
+    this.meterRegistry.counter("donatrack.entregas.estado", "estado", nuevoEstado.name()).increment();
+    log.info("Estado de entrega actualizado | entregaId={} nuevoEstado={}", id, nuevoEstado);
+    return this.mapper.toResponse(guardada);
   }
 
   @Override
@@ -138,7 +140,9 @@ public class EntregaServiceImpl implements EntregaService {
     EstadoEntrega nuevoEstado = EstadoEntrega.ASIGNADA;
     String motivo = "La entrega fue asignada a una ruta";
     entrega.cambiarEstado(nuevoEstado, motivo);
-    return this.repository.save(entrega);
+    Entrega guardada = this.repository.save(entrega);
+    this.meterRegistry.counter("donatrack.entregas.estado", "estado", nuevoEstado.name()).increment();
+    return guardada;
   }
 
   @Override
@@ -155,6 +159,7 @@ public class EntregaServiceImpl implements EntregaService {
           this.actualizarEstadoDonacionesEntrega(entrega, EstadoEntrega.NO_RECIBIDA, motivo);
           this.repository.save(entrega);
           this.publisher.publicarNotificacionEntregaNoSatisfactoria(entrega, motivo);
+          this.meterRegistry.counter("donatrack.entregas.estado", "estado", EstadoEntrega.NO_RECIBIDA.name()).increment();
         });
   }
 

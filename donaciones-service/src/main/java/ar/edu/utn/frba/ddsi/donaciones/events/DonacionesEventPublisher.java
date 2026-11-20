@@ -50,74 +50,61 @@ public class DonacionesEventPublisher {
 
   public void publicarNotificacionUsuarioInactivo(PersonaHumana donante) {
     DonanteInactivoEvent event = this.mapper.toEvent(donante);
-    try {
-      this.rabbitTemplate.convertAndSend(exchange, donanteInactivoRoutingKey, event);
-    } catch (AmqpException e) {
-      throw new ServiceUnavailableException("Hubo un error enviando el evento de donante inactivo a RabbitMQ: ", e);
-    }
+    publicarEvento(donanteInactivoRoutingKey, event, "donante_inactivo",
+      event.destinatario().tipoDestinatario(), event.destinatario().id());
   }
 
   public void publicarNotificacionUsuarioInactivo(PersonaJuridica donante) {
     DonanteInactivoEvent event = this.mapper.toEvent(donante);
-    try {
-      this.rabbitTemplate.convertAndSend(exchange, donanteInactivoRoutingKey, event);
-    } catch (AmqpException e) {
-      throw new ServiceUnavailableException("Hubo un error enviando el evento de donante inactivo a RabbitMQ:", e);
-    }
+    publicarEvento(donanteInactivoRoutingKey, event, "donante_inactivo",
+      event.destinatario().tipoDestinatario(), event.destinatario().id());
   }
 
   public void publicarNotificacionDonacionRecibida(EntidadBeneficiaria entidadBeneficiaria, Necesidad necesidad) {
     DonacionAsignadaEntidadEvent event = this.mapper.toEvent(entidadBeneficiaria, necesidad);
-    try {
-      this.rabbitTemplate.convertAndSend(exchange, donacionAsignadaEntidadRoutingKey, event);
-    } catch (AmqpException e) {
-      throw new ServiceUnavailableException("Hubo un error enviando el evento de donación asignada a una entidad: ", e);
-    }
+    publicarEvento(donacionAsignadaEntidadRoutingKey, event, "donacion_asignada_entidad",
+      event.destinatario().tipoDestinatario(), event.destinatario().id());
   }
 
   public void publicarNotificacionDonacionAsignada(PersonaJuridica donante, Necesidad necesidad) {
     DonacionAsignadaDonanteEvent event = this.mapper.toEvent(donante, necesidad);
-    try {
-      this.rabbitTemplate.convertAndSend(exchange, donacionAsignadaDonanteRoutingKey, event);
-    } catch (AmqpException e) {
-      throw new ServiceUnavailableException("Hubo un error enviando el evento de donación asignada a una persona donante: ", e);
-    }
+    publicarEvento(donacionAsignadaDonanteRoutingKey, event, "donacion_asignada_donante",
+      event.destinatario().tipoDestinatario(), event.destinatario().id());
   }
 
   public void publicarNotificacionDonacionAsignada(PersonaHumana donante, Necesidad necesidad) {
     DonacionAsignadaDonanteEvent event = this.mapper.toEvent(donante, necesidad);
-    log.info("Publicando evento de donación asignada a una persona donante de tipo {} con id {}", event.destinatario().tipoDestinatario(), event.destinatario().id());
-    try {
-      this.rabbitTemplate.convertAndSend(exchange, donacionAsignadaDonanteRoutingKey, event);
-    } catch (AmqpException e) {
-      throw new ServiceUnavailableException("Hubo un error enviando el evento de donación asignada a una persona donante: ", e);
-    }
+    publicarEvento(donacionAsignadaDonanteRoutingKey, event, "donacion_asignada_donante",
+      event.destinatario().tipoDestinatario(), event.destinatario().id());
   }
 
   public void publicarNotificacionBienvenida(PersonaHumana donante, VinculoUsuarioRequest usuarioRequest) {
     MensajeBienvenidaEvent event = this.mapper.toEventHumana(donante, usuarioRequest);
-    try {
-      this.rabbitTemplate.convertAndSend(exchange, mensajeBienvenidaDonanteRoutingKey, event);
-    } catch (AmqpException e) {
-      throw new ServiceUnavailableException("Hubo un error enviando el evento de donante inactivo a RabbitMQ: ", e);
-    }
+    publicarEvento(mensajeBienvenidaDonanteRoutingKey, event, "mensaje_bienvenida",
+      event.destinatario().tipoDestinatario(), event.destinatario().id());
   }
 
   public void publicarNotificacionBienvenida(PersonaJuridica donante, VinculoUsuarioRequest usuarioRequest) {
     MensajeBienvenidaEvent event = this.mapper.toEventJuridica(donante, usuarioRequest);
-    try {
-      this.rabbitTemplate.convertAndSend(exchange, mensajeBienvenidaDonanteRoutingKey, event);
-    } catch (AmqpException e) {
-      throw new ServiceUnavailableException("Hubo un error enviando el evento de donante inactivo a RabbitMQ: ", e);
-    }
+    publicarEvento(mensajeBienvenidaDonanteRoutingKey, event, "mensaje_bienvenida",
+      event.destinatario().tipoDestinatario(), event.destinatario().id());
   }
 
   public void publicarNotificacionBienvenida(EntidadBeneficiaria entidad, VinculoUsuarioRequest usuarioRequest) {
     MensajeBienvenidaEvent event = this.mapper.toEventEntidad(entidad, usuarioRequest);
+    publicarEvento(mensajeBienvenidaEntidadRoutingKey, event, "mensaje_bienvenida",
+      event.destinatario().tipoDestinatario(), event.destinatario().id());
+  }
+
+  private void publicarEvento(String routingKey, Object event, String tipoEvento, String tipoDestinatario, Long destinatarioId) {
     try {
-      this.rabbitTemplate.convertAndSend(exchange, mensajeBienvenidaEntidadRoutingKey, event);
+      this.rabbitTemplate.convertAndSend(exchange, routingKey, event);
+      log.info("Evento publicado en RabbitMQ | tipo={} routingKey={} tipoDestinatario={} destinatarioId={}",
+        tipoEvento, routingKey, tipoDestinatario, destinatarioId);
     } catch (AmqpException e) {
-      throw new ServiceUnavailableException("Hubo un error enviando el evento de donante inactivo a RabbitMQ: ", e);
+      log.error("Error publicando evento en RabbitMQ | tipo={} routingKey={} destinatarioId={}",
+        tipoEvento, routingKey, destinatarioId, e);
+      throw new ServiceUnavailableException("Hubo un error enviando el evento " + tipoEvento + " a RabbitMQ: ", e);
     }
   }
 }

@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class UsuarioService {
   private final WebApiCallerService webApiCallerService;
-  @Value("${auth.service.url}/usuarios")
+  @Value("${autenticacion.service.url}/usuarios")
   private String backendUrl;
 
   public void checkIfExists(UsuarioCreateRequest request) {

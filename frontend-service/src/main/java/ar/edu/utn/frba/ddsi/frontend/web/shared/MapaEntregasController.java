@@ -8,16 +8,15 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 public class MapaEntregasController {
-  private static final Logger LOGGER = LoggerFactory.getLogger(MapaEntregasController.class);
 
   private final EntidadBeneficiariaService entidadBeneficiariaService;
 
@@ -29,7 +28,7 @@ public class MapaEntregasController {
     try {
       entidades = entidadBeneficiariaService.findAll();
     } catch (Exception ex) {
-      LOGGER.warn("No se pudieron cargar las entidades para el mapa: {}", ex.getMessage());
+      log.warn("No se pudieron cargar las entidades para el mapa de entregas | mensaje={}", ex.getMessage());
       errorMapa = "No se pudieron cargar las entidades. Por favor, probá de nuevo más tarde.";
     }
 

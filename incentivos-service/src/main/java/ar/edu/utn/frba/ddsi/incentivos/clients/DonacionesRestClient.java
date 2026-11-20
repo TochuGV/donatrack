@@ -7,7 +7,7 @@ import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionResponse;
 import java.util.Arrays;
 import java.util.Collections;
 
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -21,12 +21,19 @@ import java.net.URI;
 import java.util.List;
 
 @Component
-@RequiredArgsConstructor
 public class DonacionesRestClient {
   private final RestTemplate restTemplate;
   private final RestDonacionesProperties propiedades;
   @Value("${jwt.secret}")
   private String secret;
+
+  public DonacionesRestClient(
+      @Qualifier("loadBalancedRestTemplate") RestTemplate restTemplate,
+      RestDonacionesProperties propiedades
+  ) {
+    this.restTemplate = restTemplate;
+    this.propiedades = propiedades;
+  }
 
   public List<DonacionResponse> buscarPorIds(List<Long> ids) {
     URI uri = UriComponentsBuilder.fromUriString(propiedades.getBaseUrl())

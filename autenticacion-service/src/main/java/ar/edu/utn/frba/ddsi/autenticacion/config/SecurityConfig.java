@@ -33,6 +33,7 @@ public class SecurityConfig {
           "/actuator/prometheus"
         ).permitAll();
         auth.requestMatchers("/health", "/auth", "/auth/refresh").permitAll();
+        auth.requestMatchers("/actuator/health", "/actuator/info").permitAll();
         auth.anyRequest().authenticated();
       })
       .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
