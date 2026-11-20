@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.ddsi.logistica.config;
 
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
@@ -9,7 +11,14 @@ import org.springframework.web.client.RestTemplate;
 public class RestTemplateConfig {
 
   @Bean
+  @Primary
   public RestTemplate restTemplate() {
+    return new RestTemplate(new JdkClientHttpRequestFactory());
+  }
+
+  @Bean("loadBalancedRestTemplate")
+  @LoadBalanced
+  public RestTemplate loadBalancedRestTemplate() {
     return new RestTemplate(new JdkClientHttpRequestFactory());
   }
 }

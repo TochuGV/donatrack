@@ -26,6 +26,7 @@ public class SecurityConfig {
       .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(auth -> {
         auth.requestMatchers("/health", "/auth", "/auth/refresh").permitAll();
+        auth.requestMatchers("/actuator/health", "/actuator/info").permitAll();
         auth.anyRequest().authenticated();
       })
       .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);

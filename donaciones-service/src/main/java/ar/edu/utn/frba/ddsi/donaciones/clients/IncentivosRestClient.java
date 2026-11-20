@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.config.RestIncentivosProperties;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.NovedadDonacionesDTO;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BadGatewayException;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequest;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -21,7 +22,7 @@ public class IncentivosRestClient {
   private final RestIncentivosProperties propiedades;
   @Value("${jwt.secret}")
   private String secret;
-  public IncentivosRestClient(RestTemplate restTemplate, RestIncentivosProperties propiedades){
+  public IncentivosRestClient(@Qualifier("loadBalancedRestTemplate") RestTemplate restTemplate, RestIncentivosProperties propiedades){
     this.restTemplate = restTemplate;
     this.propiedades = propiedades;
   }

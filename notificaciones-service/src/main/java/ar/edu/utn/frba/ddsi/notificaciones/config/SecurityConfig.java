@@ -38,6 +38,7 @@ public class SecurityConfig {
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(auth -> {
         auth.requestMatchers("/health").permitAll();
+        auth.requestMatchers("/actuator/health", "/actuator/info").permitAll();
         auth.anyRequest().authenticated();
       })
       .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

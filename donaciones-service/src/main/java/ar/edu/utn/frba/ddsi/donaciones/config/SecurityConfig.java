@@ -41,6 +41,8 @@ public class SecurityConfig {
 
         // Permites los GET públicos explícitamente acotados
         auth.requestMatchers(HttpMethod.GET,
+          "/actuator/health",
+          "/actuator/info",
           "/donaciones/metricas/landing",
           "/donaciones/metricas",
           "/necesidades/**",
