@@ -16,10 +16,12 @@ services:
   # ==========================
   mysql:
     image: mysql:8.0
+    command: ["--innodb-buffer-pool-size=128M", "--performance-schema=OFF"]
     environment:
       MYSQL_ROOT_PASSWORD: root
     ports:
       - "3306:3306"
+    mem_limit: 512m
     networks:
       - donatrack-net
     restart: unless-stopped
@@ -31,8 +33,10 @@ services:
 
   mongodb:
     image: mongo:latest
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
     ports:
       - "27017:27017"
+    mem_limit: 384m
     networks:
       - donatrack-net
     restart: unless-stopped
@@ -47,6 +51,7 @@ services:
     ports:
       - "5672:5672"
       - "15672:15672"
+    mem_limit: 256m
     networks:
       - donatrack-net
     restart: unless-stopped
@@ -58,18 +63,20 @@ services:
 
   n8n:
     image: docker.n8n.io/n8nio/n8n:latest
+    env_file:
+      - ../dotenv-files/n8n-dotenv/.env
     environment:
       - TZ=America/Argentina/Buenos_Aires
       - GENERIC_TIMEZONE=America/Argentina/Buenos_Aires
-      - N8N_HOST=${N8N_HOST:-localhost}
       - N8N_PORT=5678
-      - N8N_PROTOCOL=${N8N_PROTOCOL:-http}
-      - WEBHOOK_URL=${N8N_WEBHOOK_URL:-http://localhost:5678/}
-      - N8N_SECURE_COOKIE=${N8N_SECURE_COOKIE:-false}
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto
+      - NODE_OPTIONS=--max-old-space-size=384
     ports:
       - "5678:5678"
     volumes:
       - n8n-data:/home/node/.n8n
+    mem_limit: 512m
     networks:
       - donatrack-net
     restart: unless-stopped
@@ -89,8 +96,11 @@ services:
       dockerfile: service-registry/Dockerfile
     env_file:
       - ../dotenv-files/service-registry-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx160m
     ports:
       - "8761:8761"
+    mem_limit: 320m
     networks:
       - donatrack-net
     restart: unless-stopped
@@ -107,8 +117,11 @@ services:
       dockerfile: api-gateway/Dockerfile
     env_file:
       - ../dotenv-files/api-gateway-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx160m
     ports:
       - "8090:8090"
+    mem_limit: 320m
     networks:
       - donatrack-net
     depends_on:
@@ -131,8 +144,11 @@ services:
       dockerfile: donaciones-service/Dockerfile
     env_file:
       - ../dotenv-files/donaciones-service-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx256m
     ports:
       - "8080:8080"
+    mem_limit: 512m
     networks:
       - donatrack-net
     depends_on:
@@ -158,8 +174,11 @@ services:
       dockerfile: notificaciones-service/Dockerfile
     env_file:
       - ../dotenv-files/notificaciones-service-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx256m
     ports:
       - "8081:8080"
+    mem_limit: 512m
     networks:
       - donatrack-net
     depends_on:
@@ -185,8 +204,11 @@ services:
       dockerfile: incentivos-service/Dockerfile
     env_file:
       - ../dotenv-files/incentivos-service-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx256m
     ports:
       - "8082:8080"
+    mem_limit: 512m
     networks:
       - donatrack-net
     depends_on:
@@ -212,8 +234,11 @@ services:
       dockerfile: logistica-service/Dockerfile
     env_file:
       - ../dotenv-files/logistica-service-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx256m
     ports:
       - "8083:8080"
+    mem_limit: 512m
     networks:
       - donatrack-net
     depends_on:
@@ -239,8 +264,11 @@ services:
       dockerfile: autenticacion-service/Dockerfile
     env_file:
       - ../dotenv-files/autenticacion-service-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx256m
     ports:
       - "8084:8080"
+    mem_limit: 512m
     networks:
       - donatrack-net
     depends_on:
@@ -264,8 +292,11 @@ services:
       dockerfile: frontend-service/Dockerfile
     env_file:
       - ../dotenv-files/frontend-service-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx256m
     ports:
       - "8085:8080"
+    mem_limit: 512m
     networks:
       - donatrack-net
     depends_on:

@@ -408,13 +408,35 @@
     },
     {
       "parameters": {
+        "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.JWT_SECRET;\nif (!secret) {\n  throw new Error('JWT_SECRET no esta configurado en el entorno de n8n');\n}\n\nconst now = Math.floor(Date.now() / 1000);\nconst header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');\nconst payload = Buffer.from(JSON.stringify({\n  sub: 'sistema-n8n',\n  type: 'm2m',\n  permisos: ['GESTIONAR_DONANTES', 'GENERAR_RANKING'],\n  iat: now,\n  exp: now + 300\n})).toString('base64url');\n\nconst signature = crypto\n  .createHmac('sha256', Buffer.from(secret, 'utf8'))\n  .update(`${header}.${payload}`)\n  .digest('base64url');\n\nreturn [{ json: { token: `${header}.${payload}.${signature}` } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        0
+      ],
+      "id": "b8c4e2d1-6f33-4a91-9e2b-5d7a82c41e22",
+      "name": "Generar JWT M2M"
+    },
+    {
+      "parameters": {
         "url": "http://api-gateway:8090/api/incentivos/donantes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Generar JWT M2M').first().json.token }}"
+            }
+          ]
+        },
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        192,
+        256,
         0
       ],
       "id": "7e016aa9-537f-40b7-b77c-8b06f0b739bc",
@@ -425,6 +447,15 @@
       "parameters": {
         "method": "POST",
         "url": "http://api-gateway:8090/api/incentivos/rankings",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Generar JWT M2M').first().json.token }}"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ fecha: $now.toFormat('yyyy-MM-dd'), posiciones: $('Ranking segun misiones').all().map((item, index) => ({ idDonante: item.json.id, cantidadMisionesCompletadas: item.json.cantidadMisiones, posicion: index + 1 })) }) }}",
@@ -612,6 +643,17 @@
   },
   "connections": {
     "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Generar JWT M2M",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar JWT M2M": {
       "main": [
         [
           {
