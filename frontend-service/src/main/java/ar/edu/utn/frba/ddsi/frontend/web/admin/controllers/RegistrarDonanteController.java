@@ -43,12 +43,16 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 @Slf4j
 @Controller
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
 public class RegistrarDonanteController {
+
+  private static final Pattern DNI_PATTERN = Pattern.compile("^\\d{1,9}$");
+  private static final Pattern CUIT_PATTERN = Pattern.compile("^\\d{11}$");
 
   private final PersonaHumanaService personaHumanaService;
   private final PersonaJuridicaService personaJuridicaService;
@@ -231,9 +235,8 @@ public class RegistrarDonanteController {
       if (form.getRazonSocial() == null || form.getRazonSocial().isBlank()) {
         bindingResult.rejectValue("razonSocial", "error.razonSocial", "La razón social de la organización es obligatoria.");
       }
-      if (form.getNumeroDocumentoJuridica() == null || form.getNumeroDocumentoJuridica().isBlank()) {
-        bindingResult.rejectValue("numeroDocumentoJuridica", "error.cuit", "El CUIT de la organización es obligatorio.");
-      }
+      validarDocumento("numeroDocumentoJuridica", form.getTipoDocumentoJuridica(), form.getNumeroDocumentoJuridica(),
+          "El CUIT de la organización es obligatorio.", bindingResult);
       if (form.getRubroNombre() == null || form.getRubroNombre().isBlank()) {
         bindingResult.rejectValue("rubroNombre", "error.rubroNombre", "El rubro de la organización es obligatorio.");
       }
@@ -262,9 +265,8 @@ public class RegistrarDonanteController {
       if (form.getApellido() == null || form.getApellido().isBlank()) {
         bindingResult.rejectValue("apellido", "error.apellido", "El apellido es obligatorio.");
       }
-      if (form.getNumeroDocumento() == null || form.getNumeroDocumento().isBlank()) {
-        bindingResult.rejectValue("numeroDocumento", "error.numeroDocumento", "El número de documento es obligatorio.");
-      }
+      validarDocumento("numeroDocumento", form.getTipoDocumento(), form.getNumeroDocumento(),
+          "El número de documento es obligatorio.", bindingResult);
       if (!bindingResult.hasFieldErrors("fechaNacimiento") && form.getFechaNacimiento() != null) {
         if (form.getFechaNacimiento().isAfter(LocalDate.now())) {
           bindingResult.rejectValue("fechaNacimiento", "error.fechaNacimiento.futura", "La fecha de nacimiento no puede ser posterior a la fecha actual.");
@@ -275,6 +277,22 @@ public class RegistrarDonanteController {
       if (!hasContactoValido) {
         bindingResult.rejectValue("contactos", "error.contactos", "Debe registrar al menos un medio de contacto.");
       }
+    }
+  }
+
+  private void validarDocumento(String campo, String tipo, String numero, String mensajeObligatorio, BindingResult bindingResult) {
+    if (numero == null || numero.isBlank()) {
+      bindingResult.rejectValue(campo, "error." + campo, mensajeObligatorio);
+      return;
+    }
+    String documentoNormalizado = numero.trim().replaceAll("[.\\-\\s]", "");
+    String tipoNorm = tipo != null ? tipo.trim().toUpperCase() : "DNI";
+    if ("DNI".equals(tipoNorm) && !DNI_PATTERN.matcher(documentoNormalizado).matches()) {
+      bindingResult.rejectValue(campo, "error." + campo + ".formato",
+          "El DNI debe contener solo números y tener entre 1 y 9 dígitos.");
+    } else if (("CUIT".equals(tipoNorm) || "CUIL".equals(tipoNorm)) && !CUIT_PATTERN.matcher(documentoNormalizado).matches()) {
+      bindingResult.rejectValue(campo, "error." + campo + ".formato",
+          "El CUIT/CUIL debe contener solo números y tener exactamente 11 dígitos.");
     }
   }
 

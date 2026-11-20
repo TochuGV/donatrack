@@ -154,7 +154,7 @@ public class DonanteRegistroViewMapper {
 
   private String limpiarNumeroDoc(String doc) {
     if (doc == null) return "";
-    return doc.trim().replace(".", "").replace("-", "");
+    return doc.trim().replaceAll("[.\\-\\s]", "");
   }
 
   private String trimSafe(String val) {
