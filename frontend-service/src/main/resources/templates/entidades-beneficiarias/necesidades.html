@@ -215,7 +215,7 @@
   </th:block>
   <div th:replace="~{components/alerts :: validationSummary(${erroresValidacion})}"></div>
   <th:block th:if="${(erroresValidacion == null or erroresValidacion.isEmpty()) and mensajeError != null}">
-    <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error en el Registro')}"></div>
+    <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error!')}"></div>
   </th:block>
 </aside>
 <div th:replace="~{layout/fragments/footer :: footer}"></div>

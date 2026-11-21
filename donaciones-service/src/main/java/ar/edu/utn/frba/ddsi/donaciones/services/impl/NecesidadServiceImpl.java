@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadCreateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequest;
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.common.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.NecesidadMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
@@ -83,9 +84,11 @@ public class NecesidadServiceImpl implements NecesidadService {
   @Override
   public void delete(Long id) {
     Necesidad necesidad = this.buscarPorId(id);
+    if (necesidad.getProgresoObjetivo() > 0) {
+      throw new ConflictException("No se puede borrar una necesidad que ya tiene donaciones asignadas");
+    }
     this.necesidadRepository.delete(necesidad);
   }
-
   @Override
   public void evaluacionDiariaNecesidadesVencidas() {
     FiltrosNecesidades filtros = new FiltrosNecesidades();
