@@ -82,10 +82,10 @@ public class IncentivosGrpcClient {
     try {
       stubConPermisos(List.of("SERV_ENVIAR_DONANTE"))
           .enviarDonante(builder.build());
-      log.info("Nuevo donante sincronizado por gRPC con incentivos | donanteId={} tipoDonante={}",
+      log.debug("Nuevo donante sincronizado por gRPC con incentivos | donanteId={} tipoDonante={}",
           request.id(), request.tipoDonante());
     } catch (StatusRuntimeException e) {
-      log.error("Error gRPC registrando donante en incentivos | donanteId={} tipoDonante={} status={} mensaje={}",
+      log.debug("Error gRPC registrando donante en incentivos | donanteId={} tipoDonante={} status={} mensaje={}",
           request.id(), request.tipoDonante(), e.getStatus().getCode(), e.getStatus().getDescription(), e);
       throw new BadGatewayException(
           "Error al intentar registrar un donante al servicio de incentivos : "

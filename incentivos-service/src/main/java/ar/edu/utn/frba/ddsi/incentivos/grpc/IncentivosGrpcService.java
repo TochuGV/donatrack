@@ -49,7 +49,7 @@ public class IncentivosGrpcService extends IncentivosInternalServiceGrpc.Incenti
 
       responseObserver.onNext(Empty.getDefaultInstance());
       responseObserver.onCompleted();
-      log.info("Nuevo donante recibido vía gRPC | donanteId={} tipoDonante={}",
+      log.debug("Nuevo donante recibido vía gRPC | donanteId={} tipoDonante={}",
           request.getId(), request.getTipoDonante());
     } catch (Exception e) {
       log.error("Error gRPC registrando donante en incentivos | donanteId={} tipoDonante={} mensaje={}",

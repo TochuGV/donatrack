@@ -102,7 +102,7 @@ public class DonanteServiceImpl implements DonanteService {
     }
     Donante donanteNuevo = this.mapper.toEntity(referenciaDTO, this.sistemaIncentivos.getCategoriaInicial());
     this.donanteRepository.save(donanteNuevo);
-    log.info("Nuevo donante registrado en incentivos | donanteId={} tipoDonante={}",
+    log.debug("Nuevo donante registrado en incentivos | donanteId={} tipoDonante={}",
       donanteNuevo.getId(), donanteNuevo.getTipoDonante());
   }
 
