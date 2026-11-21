@@ -12,10 +12,12 @@ import com.google.protobuf.Empty;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.server.service.GrpcService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @GrpcService
 @RequiredArgsConstructor
 public class IncentivosGrpcService extends IncentivosInternalServiceGrpc.IncentivosInternalServiceImplBase {
@@ -47,7 +49,11 @@ public class IncentivosGrpcService extends IncentivosInternalServiceGrpc.Incenti
 
       responseObserver.onNext(Empty.getDefaultInstance());
       responseObserver.onCompleted();
+      log.info("Nuevo donante recibido vía gRPC | donanteId={} tipoDonante={}",
+          request.getId(), request.getTipoDonante());
     } catch (Exception e) {
+      log.error("Error gRPC registrando donante en incentivos | donanteId={} tipoDonante={} mensaje={}",
+          request.getId(), request.getTipoDonante(), e.getMessage(), e);
       responseObserver.onError(Status.INTERNAL
           .withDescription("Error al registrar donante en incentivos: " + e.getMessage())
           .asRuntimeException());
@@ -67,7 +73,10 @@ public class IncentivosGrpcService extends IncentivosInternalServiceGrpc.Incenti
 
       responseObserver.onNext(Empty.getDefaultInstance());
       responseObserver.onCompleted();
+      log.info("Novedad de donaciones recibida vía gRPC | cantidad={}", request.getIdsCount());
     } catch (Exception e) {
+      log.error("Error gRPC procesando novedad de donaciones en incentivos | cantidad={} mensaje={}",
+          request.getIdsCount(), e.getMessage(), e);
       responseObserver.onError(Status.INTERNAL
           .withDescription("Error al procesar novedad de donaciones en incentivos: " + e.getMessage())
           .asRuntimeException());
