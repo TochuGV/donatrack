@@ -13,10 +13,12 @@ import io.grpc.Metadata;
 import io.grpc.StatusRuntimeException;
 import io.grpc.stub.MetadataUtils;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 public class IncentivosGrpcClient {
 
@@ -51,7 +53,11 @@ public class IncentivosGrpcClient {
     try {
       stubConPermisos(List.of("SERV_ENVIAR_DONACIONES"))
           .enviarDonaciones(proto);
+      log.info("Novedad de donaciones enviada por gRPC a incentivos | cantidad={}",
+          request.ids() != null ? request.ids().size() : 0);
     } catch (StatusRuntimeException e) {
+      log.error("Error gRPC notificando progreso de donaciones a incentivos | cantidad={} status={} mensaje={}",
+          request.ids() != null ? request.ids().size() : 0, e.getStatus().getCode(), e.getStatus().getDescription(), e);
       throw new BadGatewayException(
           "Error al intentar notificar al servicio de incentivos sobre un nuevo progreso de donacion : "
               + e.getStatus().getDescription());
@@ -76,7 +82,11 @@ public class IncentivosGrpcClient {
     try {
       stubConPermisos(List.of("SERV_ENVIAR_DONANTE"))
           .enviarDonante(builder.build());
+      log.debug("Nuevo donante sincronizado por gRPC con incentivos | donanteId={} tipoDonante={}",
+          request.id(), request.tipoDonante());
     } catch (StatusRuntimeException e) {
+      log.debug("Error gRPC registrando donante en incentivos | donanteId={} tipoDonante={} status={} mensaje={}",
+          request.id(), request.tipoDonante(), e.getStatus().getCode(), e.getStatus().getDescription(), e);
       throw new BadGatewayException(
           "Error al intentar registrar un donante al servicio de incentivos : "
               + e.getStatus().getDescription());
