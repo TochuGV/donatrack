@@ -20,6 +20,8 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -47,9 +49,18 @@ public class DonantePerfilController {
 
   @GetMapping({"/donantes/perfil", "/views/donante/perfil.html"})
   public String mostrarPerfil(
-          @SessionAttribute("donanteId") Long donanteId,
-          @SessionAttribute("tipoDonante") String tipoDonante,
+      @SessionAttribute(value = "donanteId", required = false) Long donanteId,
+      @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
           Model model) {
+    if (donanteId == null || tipoDonante == null) {
+      throw WebClientResponseException.create(
+          HttpStatus.SERVICE_UNAVAILABLE.value(),
+          "Datos de sesión de donante no disponibles",
+          HttpHeaders.EMPTY,
+          new byte[0],
+          null
+      );
+    }
     cargarModeloCompleto(donanteId, tipoDonante, model);
     return "donantes/perfil";
   }

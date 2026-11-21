@@ -9,6 +9,13 @@
   <!-- Header -->
   <header th:replace="~{layout/fragments/header :: navbar('asignaciones')}"></header>
 
+  <!-- Notificaciones toast -->
+  <div class="toast-container" aria-live="polite" aria-atomic="true" th:if="${mensajeExito != null or mensajeError != null or errorCarga != null}">
+    <div th:if="${mensajeExito != null}" th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
+    <div th:if="${mensajeError != null}" th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error en la Operación')}"></div>
+    <div th:if="${errorCarga != null}" th:replace="~{components/alerts :: alertFeedback('danger', ${errorCarga}, 'Servicio No Disponible')}"></div>
+  </div>
+
   <main>
     <div class="grid-container">
 

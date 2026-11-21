@@ -48,9 +48,9 @@ public class AsignacionController {
 
   @GetMapping({"/admin/asignaciones", "/views/admin/asignaciones.html"})
   public String mostrarAsignaciones(Model model) {
-    var rankingsDelDia = intentar(asignacionService::obtenerRankingsDelDia);
+    var rankingsDelDia = intentar(asignacionService::obtenerRankingsDelDia, model);
     var donacionesEnDeposito = intentar(() -> donacionService.findAllFiltered(
-        FiltrosDonacionDTO.soloEstado("EN_DEPOSITO")));
+        FiltrosDonacionDTO.soloEstado("EN_DEPOSITO")), model);
 
     List<CandidatosAsignacionResponse> candidatosList = rankingsDelDia.orElse(List.of());
     boolean rankingsDisponibles = !candidatosList.isEmpty();
@@ -158,11 +158,12 @@ public String confirmarAsignacion(
     return "Error devuelto por el backend (código " + ex.getStatusCode().value() + ").";
   }
 
-  private <T> Optional<T> intentar(Supplier<T> consulta) {
+  private <T> Optional<T> intentar(Supplier<T> consulta, Model model) {
     try {
       return Optional.ofNullable(consulta.get());
     } catch (RuntimeException ex) {
       log.warn("No se pudieron obtener datos de asignaciones desde el backend | mensaje={}", ex.getMessage());
+      model.addAttribute("mensajeError", "503 - No se pudo sincronizar la información con el servicio de donaciones.");
       return Optional.empty();
     }
   }

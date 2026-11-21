@@ -58,10 +58,16 @@
            aria-live="polite">
 
         <!-- Mensaje de Error o Estado Vacío -->
-        <div th:if="${errorMensaje != null or ranking == null}" class="col-span-4 md-col-span-8 lg-col-span-12">
-          <div th:replace="~{components/tables :: emptyState(${errorMensaje != null ? errorMensaje : 'No hay rankings generados para el período seleccionado.'}, null, 'inbox', null)}"></div>
+        <div th:if="${errorPeriodo != null or ranking == null}" class="col-span-4 md-col-span-8 lg-col-span-12">
+          <div th:replace="~{components/tables :: emptyState(${errorPeriodo != null ? errorPeriodo : 'No hay rankings generados para el período seleccionado.'}, null, 'inbox', null)}"></div>
         </div>
 
+        <!-- Notificaciones toast -->
+        <div class="toast-container" aria-live="polite" aria-atomic="true" th:if="${mensajeExito != null or mensajeError != null or errorCarga != null or errorMensaje != null}">
+
+          <div th:if="${errorMensaje != null}" th:replace="~{components/alerts :: alertFeedback('danger', ${errorMensaje}, 'Error en la Operación')}"></div>
+
+        </div>
       <!-- Contenedor Principal (Solo si hay ranking disponible) -->
       <th:block th:if="${ranking != null}">
 
