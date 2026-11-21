@@ -1,3 +1,4 @@
+name: donatrack
 networks:
   donatrack-net:
     name: donatrack-net
@@ -11,9 +12,6 @@ volumes:
   n8n-data:
 
 services:
-  # ==========================
-  # Infraestructura base
-  # ==========================
   mysql:
     image: mysql:8.0
     command: ["--innodb-buffer-pool-size=128M", "--performance-schema=OFF"]
@@ -87,9 +85,6 @@ services:
       retries: 5
       start_period: 30s
 
-  # ==========================
-  # Service Discovery y Gateway
-  # ==========================
   service-registry:
     build:
       context: .
@@ -135,9 +130,6 @@ services:
       retries: 5
       start_period: 30s
 
-  # ==========================
-  # Microservicios
-  # ==========================
   donaciones-service:
     build:
       context: .
@@ -312,9 +304,6 @@ services:
       retries: 5
       start_period: 30s
 
-  # ==========================
-  # Stack de Observabilidad
-  # ==========================
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.120.0
     container_name: otel-collector
