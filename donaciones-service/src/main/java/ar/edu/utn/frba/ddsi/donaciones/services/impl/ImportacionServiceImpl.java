@@ -31,7 +31,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 @Service
@@ -48,6 +53,7 @@ public class ImportacionServiceImpl implements ImportacionService {
   private final ImportacionMapper mapper;
   private final ImportacionPublisher importacionPublisher;
   private final MeterRegistry meterRegistry;
+  private final Map<Long, Map<String, AtomicInteger>> erroresPorImportacion = new ConcurrentHashMap<>();
 
   @Override
   public ImportacionResponse importar(MultipartFile archivo) {
@@ -136,6 +142,8 @@ public class ImportacionServiceImpl implements ImportacionService {
 
     int exitos = 0;
     int fallos = 0;
+    Map<String, AtomicInteger> erroresAcumulados =
+        this.erroresPorImportacion.computeIfAbsent(importacion.getId(), id -> new ConcurrentHashMap<>());
 
     if (lote.filas() != null) {
       for (FilaImportacionEvent fila : lote.filas()) {
@@ -143,8 +151,8 @@ public class ImportacionServiceImpl implements ImportacionService {
           this.procesarFila(fila, importacion.getId());
           exitos++;
         } catch (Exception e) {
-          log.warn("Error procesando fila de importación CSV | importacionId={} lote={} motivo={}",
-              importacion.getId(), lote.numeroLote(), e.getMessage());
+          String categoriaError = clasificarErrorImportacion(e);
+          erroresAcumulados.computeIfAbsent(categoriaError, k -> new AtomicInteger()).incrementAndGet();
           fallos++;
         }
       }
@@ -156,11 +164,69 @@ public class ImportacionServiceImpl implements ImportacionService {
 
     if (lote.esUltimoLote()) {
       importacion.finalizar();
-      log.info("Importación CSV finalizada | importacionId={} exitos={} fallos={} porcentaje={}",
-          importacion.getId(), importacion.getExitos(), importacion.getFallos(), importacion.getPorcentaje());
+      Map<String, AtomicInteger> erroresFinales = this.erroresPorImportacion.remove(importacion.getId());
+      if (importacion.getFallos() > 0 && erroresFinales != null && !erroresFinales.isEmpty()) {
+        String resumenErrores = erroresFinales.entrySet().stream()
+            .sorted(Map.Entry.<String, AtomicInteger>comparingByValue(Comparator.comparingInt(AtomicInteger::get)).reversed())
+            .map(entry -> entry.getKey() + "(" + entry.getValue().get() + ")")
+            .collect(Collectors.joining(","));
+        log.warn("Importación CSV finalizada con errores | importacionId={} exitos={} fallos={} porcentaje={} errores={}",
+            importacion.getId(), importacion.getExitos(), importacion.getFallos(), importacion.getPorcentaje(), resumenErrores);
+      } else {
+        log.info("Importación CSV finalizada | importacionId={} exitos={} fallos={} porcentaje={}",
+            importacion.getId(), importacion.getExitos(), importacion.getFallos(), importacion.getPorcentaje());
+      }
     }
 
     this.repository.save(importacion);
+  }
+
+  private String clasificarErrorImportacion(Exception e) {
+    String msg = e.getMessage();
+    if (msg == null || msg.isBlank()) {
+      return e.getClass().getSimpleName();
+    }
+    String lower = msg.toLowerCase();
+    if (lower.contains("correo electrónico") && lower.contains("formato válido")) {
+      return "formato_invalido_email";
+    }
+    if (lower.contains("teléfono") || lower.contains("whatsapp")) {
+      return "formato_invalido_telefono";
+    }
+    if (lower.contains("ya se encuentra registrado")) {
+      return "medio_contacto_duplicado";
+    }
+    if (lower.contains("correo válido") || lower.contains("al menos un correo")) {
+      return "email_faltante";
+    }
+    if (lower.contains("dni debe contener")) {
+      return "dni_invalido";
+    }
+    if (lower.contains("cuit/cuil")) {
+      return "cuit_cuil_invalido";
+    }
+    if (lower.contains("documento es obligatorio")) {
+      return "documento_faltante";
+    }
+    if (lower.contains("nombre es obligatorio")) {
+      return "nombre_faltante";
+    }
+    if (lower.contains("apellido es obligatorio")) {
+      return "apellido_faltante";
+    }
+    if (lower.contains("razón social es obligatoria")) {
+      return "razon_social_faltante";
+    }
+    if (lower.contains("tipo de persona no soportado")) {
+      return "tipo_persona_invalido";
+    }
+    if (lower.contains("medio de contacto")) {
+      return "medio_contacto_invalido";
+    }
+    if (lower.contains("duplicate entry") || lower.contains("constraint")) {
+      return "registro_duplicado_bd";
+    }
+    return e.getClass().getSimpleName();
   }
 
   @Override

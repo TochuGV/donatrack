@@ -166,7 +166,7 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
       try {
         incentivosGrpcClient.enviarDonante(this.mapper.toDTO(nuevaPersona));
       } catch (Exception e) {
-        log.warn("No se pudo sincronizar donante importado con incentivos | donanteId={} tipo=HUMANA mensaje={}",
+        log.debug("No se pudo sincronizar donante importado con incentivos | donanteId={} tipo=HUMANA mensaje={}",
             nuevaPersona.getId(), e.getMessage());
       }
       return response;

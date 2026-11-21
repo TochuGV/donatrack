@@ -59,11 +59,15 @@ public class DonacionesGrpcClient {
       ListaEntregasResponse response = stubConPermisos(List.of("SERV_VER_ENTREGAS"))
           .obtenerDonacionesDelDia(Empty.getDefaultInstance());
 
-      return response.getEntregasList().stream()
+      List<DonacionEntregaDTO> resultado = response.getEntregasList().stream()
           .map(mapper::mapToDto)
           .toList();
+      log.info("Entregas del día obtenidas por gRPC desde donaciones-service | cantidad={}", resultado.size());
+      return resultado;
 
     } catch (StatusRuntimeException e) {
+      log.error("Error gRPC obteniendo entregas del día desde donaciones-service | status={} mensaje={}",
+          e.getStatus().getCode(), e.getStatus().getDescription(), e);
       throw new BadGateWayException(
           "Error gRPC al obtener las entregas del día: " + e.getStatus().getDescription());
     }
@@ -80,8 +84,11 @@ public class DonacionesGrpcClient {
       stubConPermisos(List.of("SERV_EDITAR_DONACIONES"))
           .cambiarEstadoDonaciones(request);
 
-      log.info("Estado de donación {} actualizado a {}", ids, nuevoEstado);
+      log.info("Estado de donaciones actualizado por gRPC en donaciones-service | cantidad={} nuevoEstado={}",
+          ids != null ? ids.size() : 0, nuevoEstado);
     } catch (StatusRuntimeException e) {
+      log.error("Error gRPC actualizando estado de donaciones en donaciones-service | cantidad={} nuevoEstado={} status={} mensaje={}",
+          ids != null ? ids.size() : 0, nuevoEstado, e.getStatus().getCode(), e.getStatus().getDescription(), e);
       throw new BadGateWayException(
           "Error al actualizar estado de donación " + ids + " : " + e.getStatus().getDescription());
     }
