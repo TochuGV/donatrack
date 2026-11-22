@@ -146,7 +146,4 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,gateway
-  endpoint:
-    gateway:
-      access: unrestricted
+        include: health,info
