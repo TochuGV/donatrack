@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.incentivos.events;
 import ar.edu.utn.frba.ddsi.incentivos.events.dto.*;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoria.Categoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.Donante;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import org.springframework.stereotype.Component;
@@ -24,9 +25,12 @@ public class IncentivosEventMapper {
   }
 
   private DestinatarioEvent toEvent(Donante donante) {
+    String tipoDestinatario = donante.getTipoDonante() == TipoDonante.HUMANA
+      ? "DONANTE_HUMANO"
+      : "DONANTE_JURIDICO";
     return new DestinatarioEvent(
       donante.getId(),
-      donante.getTipoDonante().toString(),
+      tipoDestinatario,
       donante.getNombre(),
       toEvent(donante.getMedioContacto())
     );
