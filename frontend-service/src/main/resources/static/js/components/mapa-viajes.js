@@ -76,28 +76,50 @@ import { UICore } from '../core/ui-core.js';
     }
 
     function paradasDelViaje(viaje) {
-      const paradasRuta = viaje.ruta?.paradas || [];
+      const paradasRuta = [...(viaje.ruta?.paradas || [])]
+        .sort((a, b) => (a.numero ?? Number.MAX_SAFE_INTEGER) - (b.numero ?? Number.MAX_SAFE_INTEGER));
       const ubicaciones = viaje.ubicacionesParadas || [];
-      if (paradasRuta.length === 0) {
-        return ubicaciones.map((ubicacion, indice) => ({
-          ubicacion: coordenadas(ubicacion),
-          nombre: `Parada ${indice + 1}`,
-          orden: indice + 1
-        })).filter(parada => parada.ubicacion);
-      }
 
-      return paradasRuta.map((parada, indice) => {
-        const entrega = parada.entregaAsociada;
-        const ubicacion = coordenadas(ubicaciones[indice]) || coordenadas(entrega?.ubicacion);
-        const entidad = entrega?.donaciones
-          ?.map(donacion => donacion.contactoEntidad?.alias)
-          .find(Boolean);
-        return {
-          ubicacion,
-          nombre: entidad || `Parada ${indice + 1}`,
-          orden: indice + 1
-        };
-      }).filter(parada => parada.ubicacion);
+      const paradasCrudas = paradasRuta.length === 0
+        ? ubicaciones.map((ubicacion, indice) => ({
+            ubicacion: coordenadas(ubicacion),
+            nombre: `Parada ${indice + 1}`
+          })).filter(parada => parada.ubicacion)
+        : paradasRuta.map((parada, indice) => {
+            const entrega = parada.entregaAsociada;
+            const ubicacion = coordenadas(entrega?.ubicacion) || coordenadas(ubicaciones[indice]);
+            const entidad = entrega?.donaciones
+              ?.map(donacion => donacion.contactoEntidad?.alias)
+              .find(Boolean);
+            return {
+              ubicacion,
+              nombre: entidad || `Parada ${indice + 1}`
+            };
+          }).filter(parada => parada.ubicacion);
+
+      // Agrupar paradas con las mismas coordenadas para evitar marcadores superpuestos (ej. 3, 4, 6, 8, 9)
+      const agrupadas = [];
+      const indicePorCoord = new Map();
+      paradasCrudas.forEach(parada => {
+        const clave = `${parada.ubicacion.latitud.toFixed(6)},${parada.ubicacion.longitud.toFixed(6)}`;
+        if (indicePorCoord.has(clave)) {
+          const existente = agrupadas[indicePorCoord.get(clave)];
+          existente.cantidad += 1;
+        } else {
+          indicePorCoord.set(clave, agrupadas.length);
+          agrupadas.push({
+            ubicacion: parada.ubicacion,
+            nombreBase: parada.nombre,
+            cantidad: 1
+          });
+        }
+      });
+
+      return agrupadas.map((item, indice) => ({
+        ubicacion: item.ubicacion,
+        nombre: item.cantidad > 1 ? `${item.nombreBase} (${item.cantidad} entregas)` : item.nombreBase,
+        orden: indice + 1
+      }));
     }
 
     function textoUbicacion(viaje) {
