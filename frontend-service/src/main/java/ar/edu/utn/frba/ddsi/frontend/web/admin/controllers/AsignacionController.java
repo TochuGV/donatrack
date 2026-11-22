@@ -86,30 +86,6 @@ public class AsignacionController {
       return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
     }
   }
-/*
-  @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('ASIGNAR_DONACION')")
-  @PostMapping("/admin/asignaciones/{idDonacion}/confirmar")
-  @ResponseBody
-  public ResponseEntity<Map<String, String>> confirmarAsignacion(
-      @PathVariable Long idDonacion,
-      @RequestParam Long idNecesidadElegida) {
-    try {
-      DonacionResponse respuesta = asignacionService.confirmarAsignacion(idDonacion, idNecesidadElegida);
-      return ResponseEntity.ok(Map.of(
-          "mensaje", "Asignación confirmada con éxito.",
-          "estado", respuesta != null && respuesta.estadoDonacion() != null ? respuesta.estadoDonacion() : "ASIGNACION_REALIZADA"
-      ));
-    } catch (WebClientResponseException ex) {
-      LOGGER.error("Error devuelto por el backend al confirmar asignación (status {}): {}",
-          ex.getStatusCode(), ex.getResponseBodyAsString(), ex);
-      return ResponseEntity.status(ex.getStatusCode())
-          .body(Map.of("mensaje", extraerMensajeError(ex)));
-    } catch (Exception ex) {
-      LOGGER.error("Fallo inesperado al confirmar asignación", ex);
-      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-          .body(Map.of("mensaje", "Ocurrió un error inesperado al procesar la asignación."));
-    }
-  }*/
 
   //Esto ahora no retorna mas un ResponseBody, sino que recarga la pagina y muestra un mensaje por flash attribute si funciono o no
 @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('ASIGNAR_DONACION')")
@@ -156,6 +132,20 @@ public String confirmarAsignacion(
       }
     }
     return "Error devuelto por el backend (código " + ex.getStatusCode().value() + ").";
+  }
+
+  @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('ASIGNAR_DONACION')")
+  @PostMapping("/admin/asignaciones/rankings")
+  public String generarRankingsDelDia(RedirectAttributes redirectAttributes) {
+    try {
+      asignacionService.generarRankingsDelDia();
+      redirectAttributes.addFlashAttribute("mensajeExito",
+          "Proceso de matchmaking ejecutado correctamente. Los rankings del día fueron actualizados.");
+    } catch (Exception ex) {
+      log.error("Error ejecutando matchmaking manual | mensaje={}", ex.getMessage(), ex);
+      redirectAttributes.addFlashAttribute("mensajeError", "503 - No se pudo conectar con el servicio de donaciones para ejecutar el matchmaking.");
+    }
+    return "redirect:/admin/asignaciones";
   }
 
   private <T> Optional<T> intentar(Supplier<T> consulta, Model model) {

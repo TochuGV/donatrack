@@ -1,13 +1,13 @@
 import { UICore } from '../../core/ui-core.js';
 
 /**
- * Lógica específica de la vista de Asignaciones de Donaciones.
- * Responsabilidades:
- *  1. Procesamiento de sugerencias del algoritmo renderizadas por Thymeleaf en el almacén del DOM.
- *  2. Renderizado dinámico de tarjetas de recomendación del algoritmo (#1 Principal, Alternativas).
- *  3. Consulta a la API para búsqueda y selección de entidades compatibles manuales.
- *  4. Flujo de confirmación de asignación con integración a window.UICore y llamada al BFF.
- *  5. Paginación y filtrado de la tabla de donaciones en depósito.
+ - Lógica específica de la vista de Asignaciones de Donaciones.
+ - Responsabilidades:
+ -  1. Procesamiento de sugerencias del algoritmo renderizadas por Thymeleaf en el almacén del DOM.
+ -  2. Renderizado dinámico de tarjetas de recomendación del algoritmo (#1 Principal, Alternativas).
+ -  3. Consulta a la API para búsqueda y selección de entidades compatibles manuales.
+ -  4. Flujo de confirmación de asignación con integración a window.UICore y llamada al BFF.
+ -  5. Paginación y filtrado de la tabla de donaciones en depósito.
  */
 
 (function () {
@@ -72,6 +72,7 @@ import { UICore } from '../../core/ui-core.js';
     // Elementos del Modal de confirmación
     const modalConfDonacion = document.getElementById('modal-conf-donacion');
     const modalConfEntidad = document.getElementById('modal-conf-entidad');
+    const modalConfNecesidad = document.getElementById('modal-conf-necesidad');
     const modalConfMetodo = document.getElementById('modal-conf-metodo');
 
     let donacionActiva = null;
@@ -96,15 +97,15 @@ import { UICore } from '../../core/ui-core.js';
       return `Calculado mediante ${algoritmoOrigen}.`;
     }
 
-    function renderizarRecomendaciones(idDonacion) {
+    function renderizarRecomendaciones(idDonacion, mapaNecesidades = new Map()) {
       if (!contenedorSugerencias) return;
       contenedorSugerencias.innerHTML = '';
 
       const idBuscado = String(idDonacion);
       const resultadoDonacion = candidatosDelDia.find(c =>
-        String(c.idDonacion) === idBuscado ||
-        String(c.id) === idBuscado ||
-        String(c.idCandidatoAsignacion) === idBuscado
+          String(c.idDonacion) === idBuscado ||
+          String(c.id) === idBuscado ||
+          String(c.idCandidatoAsignacion) === idBuscado
       );
 
       if (!resultadoDonacion || !resultadoDonacion.ranking || resultadoDonacion.ranking.length === 0) {
@@ -127,14 +128,16 @@ import { UICore } from '../../core/ui-core.js';
           const listaCandidatos = r.candidatos || r.ranking || [];
           if (Array.isArray(listaCandidatos)) {
             listaCandidatos.forEach(cand => {
-              const idNec = cand.idNecesidad || cand.id;
+              const idNec = String(cand.idNecesidad || cand.id || '');
               if (idNec && !seenNecesidades.has(idNec)) {
                 seenNecesidades.add(idNec);
+                const detalleNec = mapaNecesidades.get(idNec);
                 candidatosTotales.push({
                   idNecesidad: idNec,
                   nombreEntidad: cand.nombreEntidadBeneficiaria || cand.nombreEntidad || cand.razonSocial || 'Entidad Beneficiaria',
                   algoritmoOrigen: r.algoritmoOrigen || r.origen || 'Algoritmo de Asignación',
-                  puntaje: cand.puntaje
+                  puntaje: cand.puntaje,
+                  descripcion: detalleNec?.descripcion || ''
                 });
               }
             });
@@ -168,16 +171,20 @@ import { UICore } from '../../core/ui-core.js';
         card.className = esTop ? 'recommendation-card recommendation-card--top' : 'recommendation-card';
 
         const badgeHtml = esTop
-          ? `<span class="recommendation-badge-top">#1 Opción Recomendada</span>`
-          : `<span class="recommendation-badge-alt">Alternativa #${index + 1}</span>`;
+            ? `<span class="recommendation-badge-top">#1 Opción Recomendada</span>`
+            : `<span class="recommendation-badge-alt">Alternativa #${index + 1}</span>`;
 
         const btnClase = esTop ? 'btn btn-primary' : 'btn btn-outline';
         const btnTexto = esTop ? `Asignar a ${cand.nombreEntidad}` : `Elegir esta opción`;
+        const subtituloNec = cand.descripcion
+            ? `Nec. #${cand.idNecesidad} · ${cand.descripcion}`
+            : `Nec. #${cand.idNecesidad}`;
 
         card.innerHTML = `
           <div class="recommendation-card-header">
             <div>
               <strong class="recommendation-entity-name">${cand.nombreEntidad}</strong>
+              <span style="display: block; font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">${subtituloNec}</span>
             </div>
             ${badgeHtml}
           </div>
@@ -201,7 +208,6 @@ import { UICore } from '../../core/ui-core.js';
         contenedorSugerencias.appendChild(card);
       });
     }
-
     // -------------------------------------------------------------------------
     // CANDIDATOS MANUALES COMPATIBLES (LLAMADA A LA API)
     // -------------------------------------------------------------------------
@@ -225,138 +231,145 @@ import { UICore } from '../../core/ui-core.js';
       if (itemCargando) itemCargando.style.display = 'flex';
 
       fetch(`/admin/asignaciones/donaciones/${idDonacion}/candidatos`)
-        .then(res => {
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return res.json();
-        })
-        .then(candidatos => {
-          if (itemCargando) itemCargando.style.display = 'none';
+          .then(res => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+          })
+          .then(candidatos => {
+            if (itemCargando) itemCargando.style.display = 'none';
 
-          if (!candidatos || candidatos.length === 0) {
-            if (itemSinCompatibles) {
-              if (textoSubcatVacia) textoSubcatVacia.textContent = subcategoriaDonacion ? `"${subcategoriaDonacion}"` : 'este bien';
-              itemSinCompatibles.style.display = 'flex';
+            const mapaNecesidades = new Map();
+            (candidatos || []).forEach(entidad => {
+              (entidad.necesidades || []).forEach(nec => {
+                mapaNecesidades.set(String(nec.id), nec);
+              });
+            });
+            renderizarRecomendaciones(idDonacion, mapaNecesidades);
+
+            if (!candidatos || candidatos.length === 0) {
+              if (itemSinCompatibles) {
+                if (textoSubcatVacia) textoSubcatVacia.textContent = subcategoriaDonacion ? `"${subcategoriaDonacion}"` : 'este bien';
+                itemSinCompatibles.style.display = 'flex';
+              }
+              return;
             }
-            return;
-          }
 
-          candidatos.forEach(entidad => {
-            const li = document.createElement('li');
-            li.className = 'entidad-search-item is-compatible';
-            li.dataset.idEntidad = entidad.id;
-            li.dataset.nombre = entidad.razonSocial;
+            candidatos.forEach(entidad => {
+              const li = document.createElement('li');
+              li.className = 'entidad-search-item is-compatible';
+              li.dataset.idEntidad = entidad.id;
+              li.dataset.nombre = entidad.razonSocial;
 
-            const infoBlock = document.createElement('div');
-            infoBlock.className = 'entidad-info-block';
-            infoBlock.style.flex = '1';
+              const infoBlock = document.createElement('div');
+              infoBlock.className = 'entidad-info-block';
+              infoBlock.style.flex = '1';
 
-            const strong = document.createElement('strong');
-            strong.textContent = entidad.razonSocial;
-            infoBlock.appendChild(strong);
+              const strong = document.createElement('strong');
+              strong.textContent = entidad.razonSocial;
+              infoBlock.appendChild(strong);
 
-            const spanDir = document.createElement('span');
-            spanDir.textContent = entidad.direccion || 'Entidad registrada';
-            infoBlock.appendChild(spanDir);
+              const spanDir = document.createElement('span');
+              spanDir.textContent = entidad.direccion || 'Entidad registrada';
+              infoBlock.appendChild(spanDir);
 
-            const slotNec = document.createElement('div');
-            slotNec.className = 'entidad-necesidad-slot';
-            slotNec.style.marginTop = '4px';
+              const slotNec = document.createElement('div');
+              slotNec.className = 'entidad-necesidad-slot';
+              slotNec.style.marginTop = '4px';
 
-            const actionBlock = document.createElement('div');
-            actionBlock.className = 'entidad-action-slot';
-            actionBlock.style.marginLeft = 'var(--space-2)';
-            actionBlock.style.display = 'flex';
-            actionBlock.style.alignItems = 'center';
+              const actionBlock = document.createElement('div');
+              actionBlock.className = 'entidad-action-slot';
+              actionBlock.style.marginLeft = 'var(--space-2)';
+              actionBlock.style.display = 'flex';
+              actionBlock.style.alignItems = 'center';
 
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'btn btn-primary btn-asignar-manual';
-            btn.style.minHeight = '36px';
-            btn.style.fontSize = '0.85rem';
-            btn.textContent = 'Asignar';
-            btn.dataset.entidad = entidad.razonSocial;
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'btn btn-primary btn-asignar-manual';
+              btn.style.minHeight = '36px';
+              btn.style.fontSize = '0.85rem';
+              btn.textContent = 'Asignar';
+              btn.dataset.entidad = entidad.razonSocial;
 
-            const necesidades = entidad.necesidades || [];
+              const necesidades = entidad.necesidades || [];
 
-            if (necesidades.length === 1) {
-              const nec = necesidades[0];
-              const desc = nec.descripcion ? ` · <em>${nec.descripcion}</em>` : '';
-              slotNec.innerHTML = `
+              if (necesidades.length === 1) {
+                const nec = necesidades[0];
+                const desc = nec.descripcion ? ` · <em>${nec.descripcion}</em>` : '';
+                slotNec.innerHTML = `
                 <div style="display: flex; flex-direction: column; gap: 2px;">
                   <span class="badge badge-success" style="font-size: 0.72rem; align-self: flex-start;">
-                    ✓ Necesita ${nec.subcategoria || subcategoriaDonacion}
+                    ✓ Nec. #${nec.id} · ${nec.subcategoria || subcategoriaDonacion}
                   </span>
                   <span style="font-size: 0.76rem; color: var(--text-secondary);">
-                    Progreso: <strong>${nec.cantidadProgreso}/${nec.cantidadObjetivo}</strong> cubiertos${desc}
+                    Progreso: <strong>${nec.cantidadProgreso}/${nec.cantidadObjetivo}</strong>${desc}
                   </span>
                 </div>
               `;
-              btn.title = `Asignar a necesidad #${nec.id}`;
-              btn.dataset.idNecesidad = nec.id;
-              btn.dataset.subcategoria = nec.subcategoria;
-            } else if (necesidades.length > 1) {
-              const wrapper = document.createElement('div');
-              wrapper.style.display = 'flex';
-              wrapper.style.flexDirection = 'column';
-              wrapper.style.gap = '4px';
+                btn.title = `Asignar a necesidad #${nec.id}`;
+                btn.dataset.idNecesidad = nec.id;
+                btn.dataset.subcategoria = nec.subcategoria;
+              } else if (necesidades.length > 1) {
+                const wrapper = document.createElement('div');
+                wrapper.style.display = 'flex';
+                wrapper.style.flexDirection = 'column';
+                wrapper.style.gap = '4px';
 
-              wrapper.innerHTML = `
+                wrapper.innerHTML = `
                 <span class="badge badge-success" style="font-size: 0.72rem;">
                   ✓ ${necesidades.length} solicitudes activas de ${subcategoriaDonacion}
                 </span>
               `;
 
-              const select = document.createElement('select');
-              select.className = 'select-necesidad-manual';
-              select.style.fontSize = '0.78rem';
-              select.style.padding = '3px 6px';
-              select.style.borderRadius = 'var(--radius-sm)';
-              select.style.border = '1px solid var(--border-color)';
-              select.style.background = 'var(--bg-elevated)';
-              select.style.color = 'var(--text-primary)';
-              select.style.maxWidth = '100%';
-              select.setAttribute('aria-label', 'Seleccionar necesidad a cubrir');
+                const select = document.createElement('select');
+                select.className = 'select-necesidad-manual';
+                select.style.fontSize = '0.78rem';
+                select.style.padding = '3px 6px';
+                select.style.borderRadius = 'var(--radius-sm)';
+                select.style.border = '1px solid var(--border-color)';
+                select.style.background = 'var(--bg-elevated)';
+                select.style.color = 'var(--text-primary)';
+                select.style.maxWidth = '100%';
+                select.setAttribute('aria-label', 'Seleccionar necesidad a cubrir');
 
-              necesidades.forEach(nec => {
-                const opt = document.createElement('option');
-                opt.value = nec.id;
-                const desc = nec.descripcion ? ` · ${nec.descripcion}` : '';
-                opt.textContent = `Nec. #${nec.id} (${nec.cantidadProgreso}/${nec.cantidadObjetivo} cubiertos)${desc}`;
-                select.appendChild(opt);
-              });
+                necesidades.forEach(nec => {
+                  const opt = document.createElement('option');
+                  opt.value = nec.id;
+                  const desc = nec.descripcion ? ` · ${nec.descripcion}` : '';
+                  opt.textContent = `Nec. #${nec.id} (${nec.cantidadProgreso}/${nec.cantidadObjetivo})${desc}`;
+                  select.appendChild(opt);
+                });
 
-              select.addEventListener('change', () => {
-                btn.dataset.idNecesidad = select.value;
-              });
+                select.addEventListener('change', () => {
+                  btn.dataset.idNecesidad = select.value;
+                });
 
-              wrapper.appendChild(select);
-              slotNec.appendChild(wrapper);
+                wrapper.appendChild(select);
+                slotNec.appendChild(wrapper);
 
-              btn.dataset.idNecesidad = necesidades[0].id;
-              btn.dataset.subcategoria = subcategoriaDonacion;
+                btn.dataset.idNecesidad = necesidades[0].id;
+                btn.dataset.subcategoria = subcategoriaDonacion;
+              }
+
+              actionBlock.appendChild(btn);
+              infoBlock.appendChild(slotNec);
+              li.appendChild(infoBlock);
+              li.appendChild(actionBlock);
+
+              contenedor.insertBefore(li, itemSinCompatibles);
+            });
+          })
+          .catch(err => {
+            console.error('Error al cargar candidatos de la donación:', err);
+            if (itemCargando) itemCargando.style.display = 'none';
+            if (itemSinCompatibles) {
+              if (textoSubcatVacia) textoSubcatVacia.textContent = 'error de conexión al consultar candidatos';
+              itemSinCompatibles.style.display = 'flex';
             }
-
-            actionBlock.appendChild(btn);
-            infoBlock.appendChild(slotNec);
-            li.appendChild(infoBlock);
-            li.appendChild(actionBlock);
-
-            contenedor.insertBefore(li, itemSinCompatibles);
+            if (window.DonaTrackUI && typeof window.DonaTrackUI.Toast?.show === 'function') {
+              window.DonaTrackUI.Toast.show('No se pudieron obtener las entidades candidatas porque el servidor está caído. Vuelva a intentarlo más tarde.', 'error');
+            }
           });
-        })
-        .catch(err => {
-          console.error('Error al cargar candidatos de la donación:', err);
-          if (itemCargando) itemCargando.style.display = 'none';
-          if (itemSinCompatibles) {
-            if (textoSubcatVacia) textoSubcatVacia.textContent = 'error de conexión al consultar candidatos';
-            itemSinCompatibles.style.display = 'flex';
-          }
-          if (window.DonaTrackUI && typeof window.DonaTrackUI.Toast?.show === 'function') {
-            window.DonaTrackUI.Toast.show('No se pudieron obtener las entidades candidatas porque el servidor está caído. Vuelva a intentarlo más tarde.', 'error');
-          }
-        });
     }
-
     // -------------------------------------------------------------------------
     // NAVEGACIÓN ENTRE VISTAS (TABLA <-> ASIGNAR)
     // -------------------------------------------------------------------------
@@ -427,7 +440,7 @@ import { UICore } from '../../core/ui-core.js';
       if (!donacionActiva || !idNecesidad) return;
       necesidadSeleccionada = idNecesidad;
       if (modalConfDonacion) modalConfDonacion.textContent = `#DS-${donacionActiva.id} (${donacionActiva.categoria || donacionActiva.titulo || ''})`;
-      if (modalConfEntidad) modalConfEntidad.textContent = entidad || '-';
+      if (modalConfEntidad) modalConfEntidad.textContent = entidad ? `${entidad} (Nec. #${idNecesidad})` : '-';
       if (modalConfMetodo) modalConfMetodo.textContent = metodo || 'Asignación';
 
       if (UICore.abrirModal) {
@@ -802,5 +815,18 @@ import { UICore } from '../../core/ui-core.js';
     document.addEventListener('DOMContentLoaded', inicializarAsignaciones);
   } else {
     inicializarAsignaciones();
+  }
+
+  const formGenerarRankings = document.getElementById('form-generar-rankings');
+  const btnGenerarRankings = document.getElementById('btn-generar-rankings');
+  const btnGenerarRankingsTexto = document.getElementById('btn-generar-rankings-texto');
+
+  if (formGenerarRankings && btnGenerarRankings) {
+    formGenerarRankings.addEventListener('submit', () => {
+      btnGenerarRankings.disabled = true;
+      if (btnGenerarRankingsTexto) {
+        btnGenerarRankingsTexto.textContent = 'Ejecutando algoritmos...';
+      }
+    });
   }
 })();

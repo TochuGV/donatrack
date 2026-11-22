@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmenta
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.RegistroEstadoDonacion;
 import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.Predicate;
 import java.util.Objects;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -106,4 +107,33 @@ public class DonacionEspecificaciones {
       );
     };
   }
+
+  public static Specification<DonacionSegmentada> conEstadoActualDesde(EstadoDonacion estado, LocalDateTime desde) {
+    return (root, query, cb) -> {
+      if (estado == null) return cb.conjunction();
+
+      Join<DonacionSegmentada, RegistroEstadoDonacion> historialJoin = root.join("historialEstadosDonacion");
+
+      Predicate estadoActivo = cb.and(
+          cb.equal(historialJoin.get("estadoDonacion"), estado),
+          cb.isNull(historialJoin.get("fechaDeFinalizacion"))
+      );
+
+      if (desde == null) {
+        return estadoActivo;
+      }
+
+      return cb.and(
+          estadoActivo,
+          cb.greaterThanOrEqualTo(historialJoin.get("fechaDeRegistro"), desde)
+      );
+    };
+  }
+
+  public static Specification<DonacionSegmentada> paraEntidadBeneficiaria(Long entidadId) {
+    return (root, query, cb) -> entidadId == null
+        ? cb.conjunction()
+        : cb.equal(root.get("necesidadAsignada").get("entidadBeneficiaria").get("id"), entidadId);
+  }
+
 }
