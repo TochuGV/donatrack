@@ -37,9 +37,9 @@
     const trigger = event.target.closest('[data-photo-trigger]');
     if (!trigger) return;
     modalOpener = trigger;
-    document.getElementById('detalle-donacion-foto').textContent = `Donación #${trigger.dataset.donationId}. Seleccione una imagen JPG o PNG de hasta 5 MB.`;
+    document.getElementById('detalle-donacion-foto').textContent = `Donación #${trigger.dataset.donationId}. Seleccioná una imagen JPG, PNG o WebP de hasta 5 MB.`;
     document.getElementById('archivo-foto-donacion').value = '';
-    document.getElementById('nombre-archivo-foto').textContent = 'JPG o PNG, máximo 5 MB';
+    document.getElementById('nombre-archivo-foto').textContent = 'JPG, PNG o WebP, máximo 5 MB';
     document.getElementById('form-cargar-foto').dataset.donationId = trigger.dataset.donationId;
     document.getElementById('foto-feedback').textContent = '';
     document.getElementById('foto-feedback').hidden = true;
@@ -78,78 +78,134 @@
     if (modalActivo()) window.setTimeout(enfocarModal, 0); else window.setTimeout(() => modalOpener?.focus(), 0);
   });
 
-  document.getElementById('form-cargar-foto').addEventListener('submit', event => {
+  document.getElementById('form-cargar-foto').addEventListener('submit', async event => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const donationId = form.dataset.donationId;
     const feedback = document.getElementById('foto-feedback');
-    const archivo = document.getElementById('archivo-foto-donacion').files[0];
-    const tipoValido = archivo && (['image/jpeg', 'image/png'].includes(archivo.type) || (archivo.type === '' && /.(jpe?g|png)$/i.test(archivo.name)));
+    const inputArchivo = document.getElementById('archivo-foto-donacion');
+    const botonGuardar = document.getElementById('boton-guardar-foto');
+    const archivo = inputArchivo.files[0];
+    const tipoValido = archivo && (
+      ['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type) ||
+      (archivo.type === '' && /\.(jpe?g|png|webp)$/i.test(archivo.name))
+    );
 
     if (!archivo || !tipoValido || archivo.size > 5 * 1024 * 1024) {
       feedback.hidden = false;
       feedback.setAttribute('role', 'alert');
-      feedback.textContent = 'Seleccione una imagen JPG o PNG de hasta 5 MB.';
-      document.getElementById('archivo-foto-donacion').focus();
+      feedback.textContent = 'Seleccioná una imagen JPG, PNG o WebP de hasta 5 MB.';
+      inputArchivo.focus();
       return;
     }
-    feedback.hidden = false;
-    feedback.setAttribute('role', 'status');
-    feedback.textContent = 'Acción simulada: la foto todavía no se envió ni se guardó.';
+
+    const textoOriginal = botonGuardar ? botonGuardar.textContent.trim() : 'Cargar foto';
+    if (botonGuardar) {
+      botonGuardar.disabled = true;
+      botonGuardar.textContent = 'Guardando foto…';
+    }
+    feedback.hidden = true;
+    feedback.textContent = '';
+
+    try {
+      const formData = new FormData();
+      formData.append('foto', archivo);
+
+      const respuesta = await fetch(`/entidades-beneficiarias/donaciones/${encodeURIComponent(donationId)}/foto`, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: formData
+      });
+      const resultado = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) {
+        throw new Error(resultado.mensaje || 'No se pudo guardar la foto. Verificá que la donación esté entregada.');
+      }
+
+      feedback.hidden = false;
+      feedback.setAttribute('role', 'status');
+      feedback.textContent = resultado.mensaje || 'La foto de la donación se guardó correctamente.';
+      inputArchivo.value = '';
+      document.getElementById('nombre-archivo-foto').textContent = 'JPG, PNG o WebP, máximo 5 MB';
+      if (modalOpener) {
+        modalOpener.textContent = 'Cambiar foto';
+      }
+    } catch (error) {
+      feedback.hidden = false;
+      feedback.setAttribute('role', 'alert');
+      feedback.textContent = error.message;
+    } finally {
+      if (botonGuardar) {
+        botonGuardar.disabled = false;
+        botonGuardar.textContent = textoOriginal;
+      }
+    }
   });
 
-  document.querySelectorAll('[data-delivery-form]').forEach(form => {
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      const boton = form.querySelector('button[type="submit"]');
-      const filaEntrega = form.closest('tr');
-      const accionEntrega = filaEntrega.querySelector('[data-delivery-action]');
-      const textoOriginal = boton.textContent.trim();
-      accionEntrega.querySelector('[data-delivery-error]')?.remove();
-      boton.disabled = true;
-      boton.classList.add('btn-confirmando');
-      boton.textContent = 'Confirmando…';
+  document.addEventListener('submit', async event => {
+    const form = event.target.closest('[data-delivery-form]');
+    if (!form) return;
+    event.preventDefault();
+    const boton = form.querySelector('button[type="submit"]');
+    const filaEntrega = form.closest('tr');
+    const accionEntrega = filaEntrega.querySelector('[data-delivery-action]');
+    const textoOriginal = boton.textContent.trim();
+    accionEntrega.querySelector('[data-delivery-error]')?.remove();
+    boton.disabled = true;
+    boton.classList.add('btn-confirmando');
+    boton.textContent = 'Confirmando…';
 
-      try {
-        const respuesta = await fetch(form.action, { method: form.method.toUpperCase(), headers: { 'Accept': 'application/json' } });
-        const resultado = await respuesta.json().catch(() => ({}));
-        if (!respuesta.ok) throw new Error(resultado.mensaje || 'No se pudo confirmar la recepción.');
+    try {
+      const respuesta = await fetch(form.action, { method: form.method.toUpperCase(), headers: { 'Accept': 'application/json' } });
+      const resultado = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) throw new Error(resultado.mensaje || 'No se pudo confirmar la recepción.');
 
-        const estadoEntrega = filaEntrega.querySelector('[data-delivery-state]');
-        if (estadoEntrega) {
+      const estadoEntrega = filaEntrega.querySelector('[data-delivery-state]');
+      if (estadoEntrega) {
+        const badge = document.createElement('span');
+        badge.className = 'badge badge-success';
+        badge.textContent = 'Entregada';
+        estadoEntrega.replaceChildren(badge);
+        estadoEntrega.dataset.state = 'ENTREGADA';
+      }
+      if (accionEntrega) {
+        const confirmada = document.createElement('span');
+        confirmada.className = 'sin-ruta';
+        confirmada.textContent = 'Recepción confirmada';
+        confirmada.setAttribute('role', 'status');
+        accionEntrega.replaceChildren(confirmada);
+      }
+
+      (resultado.donacionIds || []).forEach(id => {
+        const filaDonacion = document.querySelector(`tr[data-donation-id="${id}"]`);
+        if (!filaDonacion) return;
+        const estadoDonacion = filaDonacion.querySelector('[data-donation-state]');
+        if (estadoDonacion) {
           const badge = document.createElement('span');
           badge.className = 'badge badge-success';
           badge.textContent = 'Entregada';
-          estadoEntrega.replaceChildren(badge);
-          estadoEntrega.dataset.state = 'ENTREGADA';
+          estadoDonacion.replaceChildren(badge);
         }
-        if (accionEntrega) {
-          const confirmada = document.createElement('span');
-          confirmada.className = 'sin-ruta';
-          confirmada.textContent = 'Recepción confirmada';
-          confirmada.setAttribute('role', 'status');
-          accionEntrega.replaceChildren(confirmada);
+        const accionDonacion = filaDonacion.querySelector('[data-donation-action]');
+        if (accionDonacion) {
+          const botonFoto = document.createElement('a');
+          botonFoto.href = '#modal-cargar-foto';
+          botonFoto.className = 'btn btn-confirmar';
+          botonFoto.dataset.photoTrigger = '';
+          botonFoto.dataset.donationId = String(id);
+          botonFoto.setAttribute('aria-label', `Cargar foto de la donación ${id}`);
+          botonFoto.textContent = 'Cargar foto';
+          accionDonacion.replaceChildren(botonFoto);
         }
-
-        (resultado.donacionIds || []).forEach(id => {
-          const filaDonacion = document.querySelector(`tr[data-donation-id="${id}"]`);
-          if (!filaDonacion) return;
-          const estadoDonacion = filaDonacion.querySelector('[data-donation-state]');
-          if (estadoDonacion) {
-            const badge = document.createElement('span');
-            badge.className = 'badge badge-success';
-            badge.textContent = 'Entregada';
-            estadoDonacion.replaceChildren(badge);
-          }
-        });
-      } catch (error) {
-        boton.disabled = false;
-        boton.classList.remove('btn-confirmando');
-        boton.textContent = textoOriginal;
-        const errorEntrega = document.createElement('span');
-        errorEntrega.className = 'sin-ruta dashboard-error';
-        errorEntrega.setAttribute('role', 'alert');
-        errorEntrega.dataset.deliveryError = '';
-        errorEntrega.textContent = error.message;
-        accionEntrega.append(errorEntrega);
-      }
-    });
+      });
+    } catch (error) {
+      boton.disabled = false;
+      boton.classList.remove('btn-confirmando');
+      boton.textContent = textoOriginal;
+      const errorEntrega = document.createElement('span');
+      errorEntrega.className = 'sin-ruta dashboard-error';
+      errorEntrega.setAttribute('role', 'alert');
+      errorEntrega.dataset.deliveryError = '';
+      errorEntrega.textContent = error.message;
+      accionEntrega.append(errorEntrega);
+    }
   });
