@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conEstadoActual;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.conEstadoActualDesde;
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.creadaDesde;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaciones.paraEntidadBeneficiaria;
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.estaActiva;
 
 import ar.edu.utn.frba.ddsi.common.exceptions.BusinessException;
@@ -30,6 +32,7 @@ import ar.edu.utn.frba.ddsi.donaciones.services.AsignacionService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 
@@ -125,11 +128,13 @@ public class AsignacionServiceImpl implements AsignacionService {
   public void cargarRankings() {
     List<CandidatosAsignacionDonacion> rankingsDelDia = this.generarRankings();
     asignacionRepository.deleteAll();
+    asignacionRepository.flush();
     asignacionRepository.saveAll(rankingsDelDia);
     log.info("Rankings de asignación recalculados | donacionesConCandidatos={}", rankingsDelDia.size());
   }
 
   @Override
+  @Transactional(readOnly = true)
   public List<CandidatosAsignacionResponse> obtenerRankingsDelDia() {
     return this.asignacionRepository.findAll().stream().map(mapper::toResponse).toList();
   }
@@ -222,16 +227,13 @@ public class AsignacionServiceImpl implements AsignacionService {
   }
 
   private Integer contarDonacionesUltimoTrimestre(EntidadBeneficiaria entidad) {
-    LocalDate trimestre = LocalDate.now().minusMonths(3);
-    //return this.donacionRepository.contarDonacionesSegun(entidad.getId(), null, EstadoDonacion.ENTREGADA, trimestre);
-    FiltrosDonacion filtroEntidad = new FiltrosDonacion();
-    filtroEntidad.setEstadoDonacion(EstadoDonacion.ENTREGADA);
-    filtroEntidad.setDesde(trimestre);
-    Specification<DonacionSegmentada> spec = Specification
-      .where(conEstadoActual(filtroEntidad.getEstadoDonacion()))
-      .and(creadaDesde(filtroEntidad.getDesde().atStartOfDay()));
-    return donacionRepository.findAll(spec).size();
+    LocalDateTime haceTresMeses = LocalDate.now().minusMonths(3).atStartOfDay();
 
+    Specification<DonacionSegmentada> spec = Specification
+        .where(paraEntidadBeneficiaria(entidad.getId()))
+        .and(conEstadoActualDesde(EstadoDonacion.ENTREGADA, haceTresMeses));
+
+    return Math.toIntExact(donacionRepository.count(spec));
   }
 
   private Map<Long, Integer> obtenerEntregasTrimestrales(List<Necesidad> necesidadesPendientes) {

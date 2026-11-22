@@ -9,7 +9,6 @@ import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.CategoriaServic
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.SubcategoriaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.dto.donante.MetricasDonanteResponse;
-import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.dto.donante.MisionEnProgresoDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.enums.TipoDonante;
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.services.DonanteService;
 import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.dto.NotificacionResponse;
@@ -19,12 +18,16 @@ import java.util.List;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 @Controller
 @RequiredArgsConstructor
@@ -45,10 +48,20 @@ public class DonanteDashboardController {
       @RequestParam(required = false) Long subcategoriaId,
       @RequestParam(required = false) String estadoDonacion,
       @SessionAttribute("userId") Long userId,
-      @SessionAttribute("donanteId") Long donanteId,
-      @SessionAttribute("tipoDonante") String tipoDonante,
+      @SessionAttribute(value = "donanteId", required = false) Long donanteId,
+      @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
       HttpSession session,
       Model model) {
+
+    if (donanteId == null || tipoDonante == null) {
+      throw WebClientResponseException.create(
+          HttpStatus.SERVICE_UNAVAILABLE.value(),
+          "Datos de sesión de donante no disponibles",
+          HttpHeaders.EMPTY,
+          new byte[0],
+          null
+      );
+    }
 
     List<CategoriaResponse> categorias = categoriaService.findAll();
     Long categoriaSeleccionada = categorias.stream()
@@ -82,13 +95,10 @@ public class DonanteDashboardController {
 
     try {
       MetricasDonanteResponse metricas = donanteService.findMetricas(donanteId, TipoDonante.valueOf(tipoDonante));
-      MisionEnProgresoDTO misionActual = metricas.misionActual();
-      model.addAttribute("misionActual", misionActual);
-      model.addAttribute("progresoMision", porcentajeProgreso(misionActual));
+      model.addAttribute("misionActual", metricas.misionActual());
     } catch (Exception e) {
       model.addAttribute("errorMetricas", "No se pudieron cargar las métricas.");
       model.addAttribute("misionActual", null);
-      model.addAttribute("progresoMision", 0);
     }
 
     // Verificar notificaciones pendientes para mostrar el indicador en navbar
@@ -122,9 +132,19 @@ public class DonanteDashboardController {
       @RequestParam(defaultValue = "0") Integer page,
       @RequestParam(defaultValue = "1") Integer size,
       @SessionAttribute("userId") Long userId,
-      @SessionAttribute("donanteId") Long donanteId,
-      @SessionAttribute("tipoDonante") String tipoDonante,
+      @SessionAttribute(value = "donanteId", required = false) Long donanteId,
+      @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
       Model model) {
+
+    if (donanteId == null || tipoDonante == null) {
+      throw WebClientResponseException.create(
+          HttpStatus.SERVICE_UNAVAILABLE.value(),
+          "Datos de sesión de donante no disponibles",
+          HttpHeaders.EMPTY,
+          new byte[0],
+          null
+      );
+    }
 
     try {
       FiltrosDonacionDTO filtros = obtenerFiltros(estadoDonacion, categoriaId, subcategoriaId, donanteId, tipoDonante);
@@ -170,11 +190,6 @@ public class DonanteDashboardController {
   private String estadoValido(String estado) {
     if (estado == null || estado.isBlank()) return null;
     try { return EstadoDonacion.valueOf(estado).name(); } catch (IllegalArgumentException ex) { return null; }
-  }
-
-  private int porcentajeProgreso(MisionEnProgresoDTO mision) {
-    if (mision == null || mision.progreso() == null) return 0;
-    return Math.clamp((int) Math.round(mision.progreso() * 100), 0, 100);
   }
 
   private FiltrosDonacionDTO obtenerFiltros(String estadoDonacion,

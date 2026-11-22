@@ -51,13 +51,24 @@
     margin-bottom: var(--space-2);
 }
 
+.badge-card-image--award {
+    background-image: url('https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=400');
+}
+
 .badge-card h3 {
     font-size: 1rem;
+    color: var(--text-primary);
+}
+
+.badge-card-mission {
+    color: var(--color-primary);
+    font-weight: 600;
+    font-size: 0.85rem;
 }
 
 .badge-card p {
     color: var(--text-secondary);
-    font-size: 0.8rem;
+    font-size: 0.85rem;
 }
 
 .badge-card.locked .badge-card-image {
@@ -94,7 +105,19 @@
     position: relative;
 }
 
-/* Gradiente para fundir la imagen con el fondo oscuro de la tarjeta */
+.mission-img--completed {
+    background-image: url('https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=600');
+}
+
+.mission-img--active {
+    background-image: url('https://images.unsplash.com/photo-1532629345422-7515f3d16bb0?auto=format&fit=crop&q=80&w=600');
+}
+
+.mission-img--upcoming {
+    background-image: url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&q=80&w=600');
+}
+
+/* Gradiente para fundir la imagen con el fondo de la tarjeta */
 .mission-img::after {
     content: '';
     position: absolute;
@@ -107,10 +130,13 @@
     top: var(--space-3);
     left: var(--space-3);
     z-index: 2;
-    background: var(--brand-blue);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    background: var(--color-primary);
     color: var(--color-on-primary);
-    padding: 4px 12px;
-    border-radius: 20px;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
     font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 0.05em;
@@ -118,9 +144,21 @@
     box-shadow: none;
 }
 
-.mission-tag.reward {
-    background: var(--brand-yellow);
-    color: var(--bg-base);
+.mission-tag.reward,
+.mission-tag--active {
+    background: var(--color-warning);
+    color: var(--color-on-warning);
+}
+
+.mission-tag--completed {
+    background: var(--color-success);
+    color: var(--color-on-success);
+}
+
+.mission-tag--upcoming {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
 }
 
 .mission-content {
@@ -160,19 +198,64 @@
     border-radius: 6px;
 }
 
+.mission-progress-block,
+.mission-locked-status {
+    margin-top: auto;
+    padding-top: var(--space-2);
+}
+
 .mission-progress-info {
     display: flex;
     justify-content: space-between;
-    font-size: 0.75rem;
+    align-items: baseline;
+    gap: var(--space-2);
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: var(--space-2);
+    letter-spacing: 0.02em;
+    margin-bottom: var(--space-1);
+}
+
+.mission-progress-counter {
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
 }
 
 .mission-progress-info .progress-percent {
-    color: var(--brand-blue);
+    color: var(--color-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.mission-progress-info .progress-percent--empty {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.mission-progress-info .progress-percent--success,
+.mission-card.completed-mission .mission-progress-info .progress-percent {
+    color: var(--color-success);
+}
+
+.mission-locked-label {
+    color: var(--text-secondary);
+    font-weight: 700;
+}
+
+.mission-locked-hint {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: 0.825rem;
+    line-height: 1.4;
+}
+
+.mission-locked-hint svg {
+    flex-shrink: 0;
 }
 
 .mission-card.locked {
@@ -187,11 +270,7 @@
     font-weight: 700;
 }
 
-.mission-card.completed .mission-progress-info .progress-percent {
-    color: var(--color-success);
-}
-
-.mission-card.completed .progress-bar {
+.mission-card.completed-mission .progress-bar {
     background: var(--color-success);
     box-shadow: none;
 }

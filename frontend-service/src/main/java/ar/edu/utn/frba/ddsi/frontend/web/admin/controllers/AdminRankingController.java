@@ -43,10 +43,12 @@ public class AdminRankingController {
       Model model) {
 
     List<AnioRegistradoResponse> registros = List.of();
+    String error = null;
     try {
       registros = rankingService.findAniosRegistrados();
     } catch (Exception e) {
       log.error("Error obteniendo registros de años de ranking | mensaje={}", e.getMessage(), e);
+      error = "503 - No se pudieron obtener los rankings debido a una falla con el servicio de incentivos.";
     }
 
     if (registros == null || registros.isEmpty()) {
@@ -55,7 +57,10 @@ public class AdminRankingController {
       model.addAttribute("mesesValidos", List.of());
       model.addAttribute("registrosJson", "[]");
       model.addAttribute("nombresMeses", NOMBRES_MESES);
-      model.addAttribute("errorMensaje", "No hay períodos de ranking registrados en el sistema.");
+      model.addAttribute("errorPeriodo", error != null
+          ? "No se pudieron cargar los períodos de ranking."
+          : "No hay períodos de ranking registrados en el sistema.");
+      model.addAttribute("errorMensaje", error);
       if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
         return "admin/rankings-reportes :: rankingContentFragment";
       }
@@ -85,7 +90,6 @@ public class AdminRankingController {
     }
 
     RankingResponse ranking = null;
-    String error = null;
     try {
       ranking = rankingService.findRankingByFecha(anioFinal, mesFinal, page, size);
     } catch (WebClientResponseException ex) {
@@ -97,7 +101,7 @@ public class AdminRankingController {
       }
     } catch (Exception ex) {
       log.error("Error inesperado consultando ranking por fecha | anio={} mes={} mensaje={}", anioFinal, mesFinal, ex.getMessage(), ex);
-      error = "Ocurrió un error inesperado al cargar el ranking: " + ex.getMessage();
+      error = "503 - No se pudieron obtener los rankings debido a una falla con el servicio de incentivos.";
     }
 
     String registrosJson = "[]";

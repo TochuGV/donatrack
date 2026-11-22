@@ -135,7 +135,7 @@ public class RegistrarDonacionController {
       model.addAttribute("categorias", List.of());
       model.addAttribute("subcategorias", List.of());
       model.addAttribute("subcategoriasJson", "[]");
-      model.addAttribute("mensajeError", "No se pudo sincronizar la información con el servicio de donaciones: " + e.getMessage());
+      model.addAttribute("mensajeError", "503 - No se pudo sincronizar la información con el servicio de donaciones: ");
     }
   }
 

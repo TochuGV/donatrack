@@ -13,7 +13,7 @@ public class IncentivosEventMapper {
   public MisionCumplidaEvent toEvent(Donante donante, Mision mision) {
     return new MisionCumplidaEvent(
       toEvent(donante),
-      mision.getTipo().toString()
+      mision.getTipo().getNombre()
     );
   }
 

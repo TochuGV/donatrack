@@ -31,4 +31,8 @@ public class AsignacionService {
     String urlFinal = builder.toUriString();
     return webApiCallerService.patchNoBody(urlFinal, DonacionResponse.class);
   }
+  public void generarRankingsDelDia() {
+    webApiCallerService.postNoBody(backendUrl + "/rankings", Void.class);
+  }
+
 }

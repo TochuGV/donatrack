@@ -87,7 +87,7 @@ public class CamionController {
 
     } catch (Exception e) {
       log.error("Error obteniendo información de logística | mensaje={}", e.getMessage(), e);
-      model.addAttribute("mensajeError", "No se pudo sincronizar la información con el servicio de logística: " + e.getMessage());
+      model.addAttribute("mensajeError", "503 - No se pudo sincronizar la información con el servicio de logística: ");
       cargarAtributosVaciosPorDefecto(model); // Método de soporte para limpiar el código
     }
 
