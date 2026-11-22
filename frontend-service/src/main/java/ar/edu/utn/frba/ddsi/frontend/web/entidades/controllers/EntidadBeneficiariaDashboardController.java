@@ -76,8 +76,8 @@ public class EntidadBeneficiariaDashboardController {
     List<SubcategoriaResponse> subcategorias = categoriaSeleccionada == null ? List.of() : subcategoriaService.findAllByCategoriaId(categoriaSeleccionada);
 
     // Carga de tablas por defecto (Página 0)
-    int sizeDonaciones = 1;
-    int sizeEntregas = 1;
+    int sizeDonaciones = 5;
+    int sizeEntregas = 5;
     EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
     cargarFragmentoDonaciones(entidad.id(), categoriaId, subcategoriaId, estadoDonacion, 0, sizeDonaciones, model);
     cargarFragmentoEntregas(0, sizeEntregas, model, entidad.id());
@@ -117,7 +117,7 @@ public class EntidadBeneficiariaDashboardController {
       @RequestParam(required = false) String estadoDonacion,
       @SessionAttribute("userId") Long userId,
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "1") Integer size,
+      @RequestParam(defaultValue = "5") Integer size,
       Model model) {
 
     EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
@@ -132,7 +132,7 @@ public class EntidadBeneficiariaDashboardController {
   @GetMapping("/entidades-beneficiarias/dashboard/fragmento-entregas")
   public String paginarEntregas(
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "1") Integer size,
+      @RequestParam(defaultValue = "5") Integer size,
       @SessionAttribute("userId") Long userId,
       Model model) {
 
@@ -175,11 +175,16 @@ public class EntidadBeneficiariaDashboardController {
 
   private void cargarFragmentoEntregas(int page, int size, Model model, Long entidadId) {
     try {
-      var entregasPage = this.viajeService.findAllEntregasEnViajeByEntidadId(entidadId, page, size);
+      int paginaEfectiva = Math.max(0, page);
+      var entregasPage = this.viajeService.findAllEntregasEnViajeByEntidadId(entidadId, paginaEfectiva, size);
+      if (paginaEfectiva > 0 && entregasPage.content().isEmpty() && entregasPage.totalElements() > 0) {
+        paginaEfectiva = Math.max(0, entregasPage.totalPages() - 1);
+        entregasPage = this.viajeService.findAllEntregasEnViajeByEntidadId(entidadId, paginaEfectiva, size);
+      }
       List<EntregaVista> entregasResponse = entregasPage.content().stream().map(this::aVista).toList();
 
       model.addAttribute("entregas", entregasResponse);
-      model.addAttribute("currentEntregasPage", page);
+      model.addAttribute("currentEntregasPage", paginaEfectiva);
       model.addAttribute("totalEntregasPages", entregasPage.totalPages());
       model.addAttribute("entregasSize", size);
       model.addAttribute("totalEntregasElements", entregasPage.totalElements());
