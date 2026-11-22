@@ -227,7 +227,7 @@
            class="hidden-url-foto"
            th:id="|bienes-${iterStat.index}-urlFoto|"
            th:name="|bienes[${iterStat.index}].urlFoto|"
-           th:value="${bien.urlFoto}">
+           th:value="${bien.urlFoto != null && !bien.urlFoto.startsWith('data:') ? bien.urlFoto : ''}">
 
     <!-- Input de archivo -->
     <input type="file"
@@ -240,7 +240,7 @@
     <label class="upload-dropzone upload-dropzone--compact foto-dropzone"
            th:id="|bienes-${iterStat.index}-dropzone|"
            th:for="|bienes-${iterStat.index}-fileFoto|"
-           th:classappend="${bien.urlFoto != null && !bien.urlFoto.isEmpty()} ? 'is-hidden' : ''">
+           th:classappend="${bien.urlFoto != null && !bien.urlFoto.isEmpty() && !bien.urlFoto.startsWith('data:')} ? 'is-hidden' : ''">
       <span class="upload-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
@@ -249,17 +249,17 @@
       </span>
       <div class="upload-dropzone-text">
         <strong>Subir foto del bien (opcional)</strong>
-        <span>JPG o PNG hasta 5 MB — Arrastrá o hacé clic</span>
+        <span>JPG, PNG o WebP hasta 5 MB — Arrastrá o hacé clic</span>
       </div>
     </label>
 
     <!-- Card de preview cuando hay foto cargada -->
     <div class="foto-preview-card"
          th:id="|bienes-${iterStat.index}-previewCard|"
-         th:classappend="${bien.urlFoto != null && !bien.urlFoto.isEmpty()} ? '' : 'is-hidden'">
+         th:classappend="${bien.urlFoto != null && !bien.urlFoto.isEmpty() && !bien.urlFoto.startsWith('data:')} ? '' : 'is-hidden'">
       <img class="foto-preview-img"
            th:id="|bienes-${iterStat.index}-previewImg|"
-           th:src="${bien.urlFoto != null && !bien.urlFoto.isEmpty()} ? ${bien.urlFoto} : ''"
+           th:src="${bien.urlFoto != null && !bien.urlFoto.isEmpty() && !bien.urlFoto.startsWith('data:')} ? ${bien.urlFoto} : ''"
            alt="Previsualización del bien">
       <div class="foto-preview-info">
         <span class="foto-preview-name" th:id="|bienes-${iterStat.index}-previewName|">Fotografía adjunta</span>
@@ -276,6 +276,10 @@
         Quitar
       </button>
     </div>
+
+    <span class="invalid-feedback foto-error-feedback is-hidden"
+          th:id="|bienes-${iterStat.index}-fotoError|"
+          role="alert"></span>
   </div>
 
 </div>

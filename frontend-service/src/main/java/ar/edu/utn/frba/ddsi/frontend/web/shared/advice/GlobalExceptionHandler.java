@@ -8,12 +8,15 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.net.URI;
+import java.util.Map;
 
 @Slf4j
 @ControllerAdvice
@@ -71,6 +74,19 @@ public class GlobalExceptionHandler {
     log.debug("Recurso estático o ruta no encontrada | path={}", ex.getResourcePath());
     model.addAttribute("titulo", "Página no encontrada");
     return "error/404";
+  }
+
+  @ExceptionHandler(MaxUploadSizeExceededException.class)
+  public Object handleMaxUploadSizeExceeded(MaxUploadSizeExceededException ex, HttpServletRequest req, RedirectAttributes ra) {
+    String mensaje = "El archivo supera el tamaño máximo permitido. Elegí un archivo más liviano y probá de nuevo.";
+    log.warn("Archivo multipart rechazado por exceder el tamaño máximo | path={} mensaje={}", req.getRequestURI(), ex.getMessage());
+    String accept = req.getHeader("Accept");
+    if (accept != null && accept.contains("application/json")) {
+      return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).body(Map.of("mensaje", mensaje));
+    }
+    ra.addFlashAttribute("mensajeError", mensaje);
+    ra.addFlashAttribute("error", mensaje);
+    return "redirect:" + previousPage(req);
   }
 
   // Errores propios del front

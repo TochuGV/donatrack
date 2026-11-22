@@ -573,9 +573,16 @@
         const previewName = bloque.querySelector('.foto-preview-name');
         const btnQuitar = bloque.querySelector('.btn-quitar-foto');
         const labelFoto = bloque.querySelector('.bien-foto-container .form-label');
+        const fotoError = bloque.querySelector('.foto-error-feedback');
 
         const newFileId = `bienes-${index}-fileFoto`;
-        if (fileInput) fileInput.id = newFileId;
+        const newFotoErrorId = `bienes-${index}-fotoError`;
+        if (fileInput) {
+          fileInput.id = newFileId;
+          if (fileInput.getAttribute('aria-invalid') === 'true' && fotoError) {
+            fileInput.setAttribute('aria-describedby', newFotoErrorId);
+          }
+        }
         if (dropzone) {
           dropzone.id = `bienes-${index}-dropzone`;
           dropzone.setAttribute('for', newFileId);
@@ -585,6 +592,7 @@
         if (previewImg) previewImg.id = `bienes-${index}-previewImg`;
         if (previewName) previewName.id = `bienes-${index}-previewName`;
         if (btnQuitar) btnQuitar.id = `bienes-${index}-btnQuitarFoto`;
+        if (fotoError) fotoError.id = newFotoErrorId;
       });
     }
 
@@ -646,6 +654,8 @@
       }
 
       // Carga y previsualización de foto del bien
+      const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+      const MIME_PERMITIDOS = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
       const inputFoto = bloque.querySelector('.input-foto-bien');
       const dropzoneFoto = bloque.querySelector('.foto-dropzone');
       const cardPreview = bloque.querySelector('.foto-preview-card');
@@ -654,44 +664,92 @@
       const sizePreview = bloque.querySelector('.foto-preview-size');
       const btnQuitarFoto = bloque.querySelector('.btn-quitar-foto');
       const hiddenUrlFoto = bloque.querySelector('.hidden-url-foto');
+      const fotoError = bloque.querySelector('.foto-error-feedback');
+      let previewObjectUrl = null;
+
+      function revocarPreviewUrl() {
+        if (previewObjectUrl) {
+          URL.revokeObjectURL(previewObjectUrl);
+          previewObjectUrl = null;
+        }
+      }
+
+      function limpiarErrorFoto() {
+        if (fotoError) {
+          fotoError.textContent = '';
+          fotoError.classList.add('is-hidden');
+        }
+        if (inputFoto) {
+          inputFoto.removeAttribute('aria-invalid');
+          inputFoto.removeAttribute('aria-describedby');
+        }
+      }
+
+      function mostrarErrorFoto(mensaje) {
+        if (fotoError) {
+          fotoError.textContent = mensaje;
+          fotoError.classList.remove('is-hidden');
+        }
+        if (inputFoto) {
+          inputFoto.setAttribute('aria-invalid', 'true');
+          if (fotoError && fotoError.id) {
+            inputFoto.setAttribute('aria-describedby', fotoError.id);
+          }
+        }
+      }
+
+      function resetearPreviewFoto() {
+        revocarPreviewUrl();
+        if (inputFoto) inputFoto.value = '';
+        if (hiddenUrlFoto) hiddenUrlFoto.value = '';
+        if (imgPreview) imgPreview.src = '';
+        if (cardPreview) cardPreview.classList.add('is-hidden');
+        if (dropzoneFoto) dropzoneFoto.classList.remove('is-hidden');
+      }
 
       if (inputFoto) {
         inputFoto.addEventListener('change', function () {
           const file = this.files && this.files[0];
           if (!file) return;
 
-          /*if (file.size > 5 * 1024 * 1024) {
-            alert('El archivo supera los 5 MB permitidos.');
-            this.value = '';
-            return;
-          }*/ //fixme esto va aca siquiera?
+          limpiarErrorFoto();
 
-          const reader = new FileReader();
-          reader.onload = function (e) {
-            const dataUrl = e.target.result;
-            if (hiddenUrlFoto) hiddenUrlFoto.value = dataUrl;
-            if (imgPreview) imgPreview.src = dataUrl;
-            if (namePreview) namePreview.textContent = file.name;
-            if (sizePreview) {
-              const sizeKb = Math.round(file.size / 1024);
-              sizePreview.textContent = sizeKb >= 1024
-                ? `${(sizeKb / 1024).toFixed(1)} MB — Listo para registrar`
-                : `${sizeKb} KB — Listo para registrar`;
-            }
-            if (dropzoneFoto) dropzoneFoto.classList.add('is-hidden');
-            if (cardPreview) cardPreview.classList.remove('is-hidden');
-          };
-          reader.readAsDataURL(file);
+          const tipoValido = MIME_PERMITIDOS.includes((file.type || '').toLowerCase()) ||
+            (file.type === '' && /\.(jpe?g|png|webp)$/i.test(file.name));
+          if (!tipoValido) {
+            resetearPreviewFoto();
+            mostrarErrorFoto('Formato de imagen no válido. Subí un archivo JPG, PNG o WebP.');
+            return;
+          }
+
+          if (file.size > MAX_IMAGE_BYTES) {
+            resetearPreviewFoto();
+            mostrarErrorFoto('La imagen supera el tamaño máximo permitido de 5 MB. Elegí un archivo más liviano.');
+            return;
+          }
+
+          revocarPreviewUrl();
+          previewObjectUrl = URL.createObjectURL(file);
+
+          // Nunca volcar Base64 en el campo hidden urlFoto: el archivo real viaja por archivoFoto (multipart).
+          if (hiddenUrlFoto) hiddenUrlFoto.value = '';
+          if (imgPreview) imgPreview.src = previewObjectUrl;
+          if (namePreview) namePreview.textContent = file.name;
+          if (sizePreview) {
+            const sizeKb = Math.round(file.size / 1024);
+            sizePreview.textContent = sizeKb >= 1024
+              ? `${(sizeKb / 1024).toFixed(1)} MB — Listo para registrar`
+              : `${sizeKb} KB — Listo para registrar`;
+          }
+          if (dropzoneFoto) dropzoneFoto.classList.add('is-hidden');
+          if (cardPreview) cardPreview.classList.remove('is-hidden');
         });
       }
 
       if (btnQuitarFoto) {
         btnQuitarFoto.addEventListener('click', function () {
-          if (inputFoto) inputFoto.value = '';
-          if (hiddenUrlFoto) hiddenUrlFoto.value = '';
-          if (imgPreview) imgPreview.src = '';
-          if (cardPreview) cardPreview.classList.add('is-hidden');
-          if (dropzoneFoto) dropzoneFoto.classList.remove('is-hidden');
+          limpiarErrorFoto();
+          resetearPreviewFoto();
         });
       }
     }
@@ -710,7 +768,17 @@
         const nuevoBloque = primerBloque.cloneNode(true);
 
         nuevoBloque.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
-        nuevoBloque.querySelectorAll('.invalid-feedback').forEach(el => el.remove());
+        nuevoBloque.querySelectorAll('.invalid-feedback:not(.foto-error-feedback)').forEach(el => el.remove());
+        const nuevoFotoError = nuevoBloque.querySelector('.foto-error-feedback');
+        if (nuevoFotoError) {
+          nuevoFotoError.textContent = '';
+          nuevoFotoError.classList.add('is-hidden');
+        }
+        const nuevoInputFoto = nuevoBloque.querySelector('.input-foto-bien');
+        if (nuevoInputFoto) {
+          nuevoInputFoto.removeAttribute('aria-invalid');
+          nuevoInputFoto.removeAttribute('aria-describedby');
+        }
 
         nuevoBloque.querySelectorAll('input').forEach(input => {
           if (input.type === 'radio') {

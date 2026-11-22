@@ -111,9 +111,15 @@
       const formData = new FormData();
       formData.append('foto', archivo);
 
+      const csrfToken = document.querySelector('meta[name="_csrf"]')?.content
+        || form.querySelector('input[name="_csrf"]')?.value;
+      const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
+      const headers = { 'Accept': 'application/json' };
+      if (csrfToken) headers[csrfHeader] = csrfToken;
+
       const respuesta = await fetch(`/entidades-beneficiarias/donaciones/${encodeURIComponent(donationId)}/foto`, {
         method: 'POST',
-        headers: { 'Accept': 'application/json' },
+        headers,
         body: formData
       });
       const resultado = await respuesta.json().catch(() => ({}));

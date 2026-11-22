@@ -89,6 +89,7 @@ public class DonacionRegistroViewMapper {
             ? item.getCondicion().trim().toUpperCase(Locale.ROOT)
             : "USADO";
 
+        String urlFotoLimpia = sanitizarUrlFoto(item.getUrlFoto());
         bienesDTO.add(new ItemBienDTO(
             item.getDescripcion() != null ? item.getDescripcion().trim() : "Bien sin descripción",
             item.getCantidad() != null ? item.getCantidad() : 1,
@@ -99,7 +100,7 @@ public class DonacionRegistroViewMapper {
             peso,
             fechaVto,
             estadoFisico,
-            item.getUrlFoto(),
+            urlFotoLimpia,
             item.getDescripcionFoto()
         ));
       }
@@ -111,5 +112,16 @@ public class DonacionRegistroViewMapper {
         idJuridico,
         bienesDTO
     );
+  }
+
+  private String sanitizarUrlFoto(String urlFoto) {
+    if (urlFoto == null) {
+      return null;
+    }
+    String limpia = urlFoto.trim();
+    if (limpia.isEmpty() || limpia.regionMatches(true, 0, "data:", 0, 5)) {
+      return null;
+    }
+    return limpia;
   }
 }
