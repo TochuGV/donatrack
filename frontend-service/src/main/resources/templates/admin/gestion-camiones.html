@@ -39,6 +39,10 @@
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
           <span>Monitoreo</span>
         </button>
+        <button type="button" role="tab" class="tab-nav-btn" id="tab-entregas-no-recibidas" aria-controls="panel-entregas-no-recibidas" aria-selected="false" tabindex="0">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <span th:text="${totalEntregasNoRecibidasElements != null and totalEntregasNoRecibidasElements > 0 ? 'Entregas No Recibidas (' + totalEntregasNoRecibidasElements + ')' : 'Entregas No Recibidas'}">Entregas No Recibidas</span>
+        </button>
       </nav>
 
       <!-- ===================== PANEL: CAMIONES ===================== -->
@@ -325,11 +329,11 @@
 
         <div th:replace="~{components/mapa-viajes :: mapaViajes(${viajes}, ${viajesUrl})}"></div>
 
-        <!-- Detalle de viajes activos (FRAGMENTO HTMX AÑADIDO Y ATRIBUTO API) -->
+        <!-- Detalle de viajes activos (FRAGMENTO HTMX) -->
         <section class="data-workspace table-container"
                  style="margin-top: var(--space-4);"
                  th:fragment="tabla-viajes"
-                 th:attr="data-mapa-api-url=@{/api/mapa-viajes(page=${currentViajesPage != null ? currentViajesPage : 0}, size=${viajesSize != null ? viajesSize : 5})}">
+                 th:attr="data-tabla-fragment-url=@{/admin/gestion-camiones/fragmento-viajes(page=${currentViajesPage != null ? currentViajesPage : 0}, size=${viajesSize != null ? viajesSize : 5})}">
           <div class="map-panel-header" style="padding: var(--space-4) var(--space-4) var(--space-2);">
             <div>
               <h2>Detalle de Viajes Activos</h2>
@@ -386,6 +390,80 @@
           </th:block>
         </section>
 
+      </div>
+
+      <!-- ===================== PANEL: ENTREGAS NO RECIBIDAS ===================== -->
+      <div class="tab-panel" id="panel-entregas-no-recibidas" role="tabpanel" aria-labelledby="tab-entregas-no-recibidas" hidden>
+        <div class="map-panel-header">
+          <div>
+            <h2>Entregas No Recibidas</h2>
+            <p>Registro de entregas fallidas (estado final). Si las donaciones regresaron al depósito, reingréselas a "En depósito" desde el historial de donaciones para que vuelvan a asignarse.</p>
+          </div>
+          <a th:href="@{/admin/historial-donaciones(estado='ENTREGA_FALLIDA')}" class="btn btn-primary btn-glow">
+            Ver donaciones fallidas
+          </a>
+        </div>
+
+        <section class="data-workspace table-container" th:fragment="tabla-entregas-no-recibidas">
+          <div th:if="${entregasNoRecibidas == null || entregasNoRecibidas.isEmpty()}">
+            <div th:replace="~{components/tables :: emptyState('No hay entregas no recibidas registradas', 'Cuando una entidad o chofer informe una entrega como no recibida aparecerá en esta lista.', 'inbox', null)}"></div>
+          </div>
+
+          <th:block th:unless="${entregasNoRecibidas == null || entregasNoRecibidas.isEmpty()}">
+            <div th:replace="~{components/tables :: tableContainer('Entregas no recibidas', ~{::entregasNoRecibidasTable})}">
+              <table th:fragment="entregasNoRecibidasTable" class="data-table">
+                <thead>
+                <tr>
+                  <th>Entrega</th>
+                  <th>Entidad / Destino</th>
+                  <th>Donaciones</th>
+                  <th>Motivo</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${entregasNoRecibidas}">
+                  <td style="font-weight: 700;" th:text="${'#' + item.entrega.id}">#ENT-1</td>
+                  <td>
+                    <div class="ruta-asignada" th:text="${item.entidadNombre}">Entidad</div>
+                    <div class="ruta-destino" th:text="${item.direccionFormateada}">Dirección</div>
+                  </td>
+                  <td>
+                    <details>
+                      <summary th:text="|Ver ${item.entrega.donaciones == null ? 0 : item.entrega.donaciones.size()} donaciones|">Ver donaciones</summary>
+                      <ul>
+                        <li th:each="donacion : ${item.entrega.donaciones}">
+                          <span th:text="${'Donación #' + donacion.id}">Donación</span>
+                          <span th:if="${donacion.contactoDonante != null and donacion.contactoDonante.alias != null}"
+                                th:text="${' — ' + donacion.contactoDonante.alias}">Donante</span>
+                        </li>
+                      </ul>
+                    </details>
+                  </td>
+                  <td th:text="${item.motivo}">Motivo</td>
+                  <td><span th:replace="~{components/badges :: statusBadge(${item.estadoActual})}"></span></td>
+                  <td>
+                    <a th:href="@{/admin/historial-donaciones(estado='ENTREGA_FALLIDA')}" class="btn btn-outline">
+                      Gestionar donaciones
+                    </a>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div th:replace="~{components/pagination :: paginador(
+              currentPage=${currentEntregasNoRecibidasPage},
+              totalPages=${totalEntregasNoRecibidasPages},
+              pageSize=${entregasNoRecibidasSize},
+              baseUrl='/admin/gestion-camiones/fragmento-entregas-no-recibidas',
+              totalElements=${totalEntregasNoRecibidasElements},
+              itemLabel='entregas'
+            )}">
+            </div>
+          </th:block>
+        </section>
       </div>
 
     </div>

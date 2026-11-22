@@ -45,11 +45,11 @@ public class DonanteMapaSeguimientoController {
       );
     }
 
-    cargarFragmentoEnvios(donanteId, tipoDonante, 0, 1, model);
+    cargarFragmentoEnvios(donanteId, tipoDonante, 0, 5, model);
 
     String paramId = "JURIDICA".equals(tipoDonante) ? "juridicaId" : "humanoId";
 
-    model.addAttribute("viajesUrl", "/api/mapa-viajes?" + paramId + "=" + donanteId + "&page=0&size=1");
+    model.addAttribute("viajesUrl", "/api/mapa-viajes?" + paramId + "=" + donanteId + "&page=0&size=50");
 
     model.addAttribute("donanteId", donanteId);
     model.addAttribute("tipoDonante", tipoDonante);
@@ -60,7 +60,7 @@ public class DonanteMapaSeguimientoController {
   @GetMapping("/donantes/mapa-seguimiento/fragmento-envios")
   public String paginarEnvios(
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "1") Integer size,
+      @RequestParam(defaultValue = "5") Integer size,
       @SessionAttribute(value = "donanteId", required = false) Long donanteId,
       @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
       Model model) {

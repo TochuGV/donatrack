@@ -41,7 +41,7 @@
              id="contenedor-tabla-envios"
              th:fragment="tabla-envios"
              aria-label="Mis Envíos Activos"
-             th:attr="data-mapa-api-url=|/api/mapa-viajes?${tipoDonante == 'JURIDICA' ? 'juridicaId' : 'humanoId'}=${donanteId}&page=${currentEnviosPage ?: 0}&size=${enviosSize ?: 1}|">
+             th:attr="data-tabla-fragment-url=@{/donantes/mapa-seguimiento/fragmento-envios(page=${currentEnviosPage != null ? currentEnviosPage : 0}, size=${enviosSize != null ? enviosSize : 5})}">
 
       <div th:if="${enviosActivos == null || enviosActivos.isEmpty()}">
         <div th:replace="~{components/tables :: emptyState('No hay donaciones en viajes activos.', null, 'inbox', null)}"></div>
@@ -62,7 +62,7 @@
         </thead>
         <tbody>
         <tr th:each="envio : ${enviosActivos}" th:attr="data-viaje-fila=${envio.viajeId != null ? envio.viajeId : ''}">
-          <th scope="row" class="data-table__ref" th:text="|#${envio.donacionId}|">Donación</th>
+          <th scope="row" class="data-table__ref" th:text="${'#' + envio.donacionId}">Donación</th>
           <td th:text="${envio.entidadDestino}">Entidad beneficiaria</td>
           <td>
             <!-- Botón interactivo para el mapa -->
@@ -70,7 +70,9 @@
                     th:attr="data-viaje-link=${envio.viajeId},aria-label=|Enfocar el camión ${envio.patente} en el mapa|"
                     th:text="${envio.patente}">Patente</button>
 
-            <span th:unless="${envio.viajeId != null}" th:replace="~{components/badges :: badge('warning', ${envio.patente})}"></span>
+            <th:block th:unless="${envio.viajeId != null}">
+              <span th:replace="~{components/badges :: badge('warning', ${envio.patente})}"></span>
+            </th:block>
 
             <div class="ruta-destino"
                  th:text="|Chofer: ${envio.chofer} - Parada ${envio.numeroParada} de ${envio.cantidadParadas}|">

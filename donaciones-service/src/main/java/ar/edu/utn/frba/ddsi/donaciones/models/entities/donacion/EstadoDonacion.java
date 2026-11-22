@@ -40,7 +40,7 @@ public enum EstadoDonacion {
   ENTREGA_FALLIDA {
     @Override
     public boolean puedeTransicionarA(EstadoDonacion nuevoEstado) {
-      return false;
+      return nuevoEstado == EN_DEPOSITO;
     }
   };
 

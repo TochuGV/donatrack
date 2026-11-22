@@ -109,6 +109,11 @@ public class RutaServiceImpl implements RutaService {
       return;
     }
 
+    if (camionesDisponibles.isEmpty()) {
+      log.warn("Generación de rutas omitida | motivo=sin_camiones_disponibles entregasPendientes={}", entregas.size());
+      return;
+    }
+
     int loteSize = 100;
     int cantidadLote = (int) Math.ceil((double) entregas.size() / loteSize);
 

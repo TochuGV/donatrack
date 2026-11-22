@@ -63,6 +63,7 @@ import { UICore } from '../core/ui-core.js';
     let intervaloPolling = null;
     let requiereEncuadre = true;
     let ultimosPuntosEncuadre = [];
+    let ultimosActivosIds = null;
 
     function coordenadas(ubicacion) {
       if (ubicacion == null || ubicacion.latitud == null || ubicacion.longitud == null) return null;
@@ -429,6 +430,21 @@ import { UICore } from '../core/ui-core.js';
         intervaloPolling = window.setInterval(actualizarViajes, 6000);
       }
 
+      const activosIds = new Set(viajesActivos.map(viaje => String(viaje.id)));
+      const huboCambioEnViajesActivos = ultimosActivosIds !== null && (
+        ultimosActivosIds.size !== activosIds.size ||
+        Array.from(activosIds).some(id => !ultimosActivosIds.has(id))
+      );
+      ultimosActivosIds = activosIds;
+
+      function refrescarTablaSiCorresponde() {
+        if (!huboCambioEnViajesActivos || !window.htmx) return;
+        const seccionTabla = document.querySelector('[data-tabla-fragment-url]');
+        if (seccionTabla && seccionTabla.dataset.tablaFragmentUrl) {
+          window.htmx.ajax('GET', seccionTabla.dataset.tablaFragmentUrl, { target: seccionTabla, swap: 'outerHTML' });
+        }
+      }
+
       if (!hayViajes) {
         marcadoresCamiones.forEach((registro) => {
           if (registro.animFrameId) {
@@ -440,6 +456,7 @@ import { UICore } from '../core/ui-core.js';
         capaRutas?.clearLayers();
         capaParadas?.clearLayers();
         capaDeposito?.clearLayers();
+        refrescarTablaSiCorresponde();
         return;
       }
 
@@ -456,8 +473,7 @@ import { UICore } from '../core/ui-core.js';
         requiereEncuadre = true;
       }
 
-      // Eliminar marcadores de viajes que ya finalizaron o no están en la página actual
-      const activosIds = new Set(viajesActivos.map(viaje => String(viaje.id)));
+      // Eliminar marcadores de viajes que ya finalizaron
       marcadoresCamiones.forEach((registro, id) => {
         if (activosIds.has(id)) return;
         if (registro.animFrameId) {
@@ -509,26 +525,11 @@ import { UICore } from '../core/ui-core.js';
         }
       }
 
-      // Si cambió el conjunto de viajes activos respecto a las filas de la tabla inferior, refrescar el fragmento HTMX
-      const filasDom = Array.from(document.querySelectorAll('[data-viaje-fila]'));
-      const idsFilasDom = new Set(filasDom.map(fila => String(fila.dataset.viajeFila)));
-      const cambioConjuntoViajes = idsFilasDom.size !== activosIds.size ||
-        Array.from(activosIds).some(id => !idsFilasDom.has(id));
-      const seccionTabla = document.querySelector('[data-mapa-api-url]');
-      if (cambioConjuntoViajes && seccionTabla && window.htmx && seccionTabla.dataset.mapaApiUrl) {
-        let endpointFragmento = '/admin/gestion-camiones/fragmento-viajes';
-        if (window.location.pathname.includes('/donante')) {
-          endpointFragmento = '/donantes/mapa-seguimiento/fragmento-envios';
-        } else if (window.location.pathname.includes('/entidad')) {
-          endpointFragmento = '/entidades-beneficiarias/mapa-seguimiento/fragmento-envios';
-        }
-        const urlFragmento = seccionTabla.dataset.mapaApiUrl.replace('/api/mapa-viajes', endpointFragmento);
-        if (urlFragmento !== seccionTabla.dataset.mapaApiUrl) {
-          window.htmx.ajax('GET', urlFragmento, { target: seccionTabla, swap: 'outerHTML' });
-        }
-      }
+      // Si cambió el conjunto de viajes activos respecto al poll anterior, refrescar el fragmento HTMX de la tabla
+      refrescarTablaSiCorresponde();
 
       // Actualizar en vivo las celdas de la tabla inferior durante la simulación
+      const filasDom = Array.from(document.querySelectorAll('[data-viaje-fila]'));
       filasDom.forEach(fila => {
         const viaje = viajesPorId.get(fila.dataset.viajeFila);
         if (!viaje) return;
@@ -581,19 +582,9 @@ import { UICore } from '../core/ui-core.js';
       });
     }
 
-    // Sincronización con paginación HTMX de la tabla inferior
+    // Reenlazar botones tras paginación HTMX de la tabla inferior (sin alterar los viajes mostrados en el mapa)
     document.body.addEventListener('htmx:load', function () {
       enlazarBotonesTabla();
-
-      const seccionTabla = document.querySelector('[data-mapa-api-url]');
-      if (seccionTabla && seccionTabla.dataset.mapaApiUrl) {
-        const nuevaUrl = seccionTabla.dataset.mapaApiUrl;
-        if (url !== nuevaUrl) {
-          url = nuevaUrl;
-          requiereEncuadre = true;
-          actualizarViajes();
-        }
-      }
     });
 
     // Invalidar tamaño si cambia de pestaña (ej. al abrir Monitoreo en Admin)

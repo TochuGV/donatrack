@@ -92,8 +92,21 @@ public class EntregaServiceImpl implements EntregaService {
   public List<EntregaResponse> getAll(Long entidadId, String estado) {
     return this.repository.findAll().stream()
       .filter(entrega -> entidadId == null || this.coincideId(entrega, entidadId))
-      .filter(entrega -> estado == null || entrega.estadoActual().toString().equalsIgnoreCase(estado))
+      .filter(entrega -> estado == null || entrega.estadoActual().getEstadoEntrega().name().equalsIgnoreCase(estado))
       .map(this.mapper::toResponse).toList();
+  }
+
+  @Override
+  public Page<EntregaResponse> obtenerEntregasPaginadas(Long entidadId, List<String> estados, Pageable pageable) {
+    List<EstadoEntrega> estadosEnum = (estados == null || estados.isEmpty())
+        ? List.of()
+        : estados.stream()
+            .filter(Objects::nonNull)
+            .map(String::trim)
+            .filter(s -> !s.isEmpty())
+            .map(s -> EstadoEntrega.valueOf(s.toUpperCase()))
+            .toList();
+    return this.repository.findEntregasByEntidadId(entidadId, estadosEnum, pageable).map(this.mapper::toResponse);
   }
 
   @Override
@@ -158,7 +171,6 @@ public class EntregaServiceImpl implements EntregaService {
           entrega.cambiarEstado(EstadoEntrega.NO_RECIBIDA, motivo);
           this.actualizarEstadoDonacionesEntrega(entrega, EstadoEntrega.NO_RECIBIDA, motivo);
           this.repository.save(entrega);
-          this.publisher.publicarNotificacionEntregaNoSatisfactoria(entrega, motivo);
           this.meterRegistry.counter("donatrack.entregas.estado", "estado", EstadoEntrega.NO_RECIBIDA.name()).increment();
         });
   }
@@ -174,11 +186,13 @@ public class EntregaServiceImpl implements EntregaService {
     List<Long> donacionesIds = entrega.obtenerDonaciones().stream().map(Donacion::getId).toList();
     this.clientGrpc.cambiarEstadoDonaciones(donacionesIds, nuevoEstadoDonacion, motivo);
 
-    if (nuevoEstadoDonacion.equals(EstadoEntrega.ENTREGADA.toString())) {
+    if (nuevoEstado == EstadoEntrega.ENTREGADA) {
       Ruta ruta = this.rutaRepository.findByEntregaId(entrega.getId().toHexString())
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna ruta con la entrega de ID: " + entrega.getId())
       );
       this.publisher.publicarNotificacionEntregaExitosa(entrega, ruta);
+    } else if (nuevoEstado == EstadoEntrega.NO_RECIBIDA) {
+      this.publisher.publicarNotificacionEntregaNoSatisfactoria(entrega, motivo);
     }
   }
 
