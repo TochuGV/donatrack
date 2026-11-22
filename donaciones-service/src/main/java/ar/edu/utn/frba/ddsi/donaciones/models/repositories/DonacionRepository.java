@@ -73,4 +73,17 @@ public interface DonacionRepository extends
           @Param("estado") EstadoDonacion estado,
           Pageable pageable
   );
+
+  @Query("""
+      SELECT (COUNT(d) > 0)
+      FROM DonacionSegmentada d
+      JOIN d.necesidadAsignada n
+      JOIN n.entidadBeneficiaria e
+      WHERE d.id = :donacionId
+        AND e.usuarioId = :usuarioId
+      """)
+  boolean perteneceAEntidadDelUsuario(
+          @Param("donacionId") Long donacionId,
+          @Param("usuarioId") Long usuarioId
+  );
 }

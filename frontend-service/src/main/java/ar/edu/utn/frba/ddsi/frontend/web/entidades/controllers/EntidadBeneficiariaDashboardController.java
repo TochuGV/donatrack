@@ -227,8 +227,9 @@ public class EntidadBeneficiariaDashboardController {
     }
   }
 
+  @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('CONFIRMAR_ENTREGA')")
   @RequestMapping(value = "/entidades-beneficiarias/donaciones/{id}/foto", method = {RequestMethod.POST, RequestMethod.PATCH})
-  ResponseEntity<Map<String, Object>> cargarFotoDonacion(
+  public ResponseEntity<Map<String, Object>> cargarFotoDonacion(
       @PathVariable Long id,
       @RequestParam(value = "foto", required = false) MultipartFile foto) {
     if (foto == null || foto.isEmpty()) {
@@ -253,8 +254,16 @@ public class EntidadBeneficiariaDashboardController {
           "urlFoto", ImagenesUrl.normalizar(keyImagen)));
     } catch (WebClientResponseException ex) {
       almacenamientoService.eliminarImagen(keyImagen);
+      String mensajeError;
+      if (ex.getStatusCode() == HttpStatus.FORBIDDEN) {
+        mensajeError = "No tenés permisos para cargar una foto en esta donación.";
+      } else if (ex.getStatusCode() == HttpStatus.NOT_FOUND) {
+        mensajeError = "No se encontró la donación indicada.";
+      } else {
+        mensajeError = "No se pudo guardar la foto. Verificá que la donación esté entregada.";
+      }
       return ResponseEntity.status(ex.getStatusCode())
-          .body(Map.of("mensaje", "No se pudo guardar la foto. Verificá que la donación esté entregada."));
+          .body(Map.of("mensaje", mensajeError));
     } catch (WebClientRequestException ex) {
       almacenamientoService.eliminarImagen(keyImagen);
       return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)

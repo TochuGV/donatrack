@@ -76,8 +76,8 @@ public class DonacionController {
     return this.loteService.registrarCarga(request);
   }
 
-  //TODO: AGREGAR AUTORIZACION
   @PatchMapping("/{id}")
+  @PreAuthorize("@authorizationUtil.puedeActualizarDonacion(#id, #request)")
   public DonacionResponse update(@PathVariable Long id, @Valid @RequestBody DonacionUpdateRequest request) {
     return this.donacionService.updateById(id, request);
   }
