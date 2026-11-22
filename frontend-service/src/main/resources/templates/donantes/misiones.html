@@ -27,18 +27,18 @@
       <!-- Estado Vacío -->
       <div th:if="${metricas.misionActual == null}" class="col-span-4 md-col-span-8 lg-col-span-12 text-center" style="padding: var(--space-6); background: var(--bg-elevated); border-radius: var(--radius-lg);">
         <h2 style="color: var(--color-success);">¡Felicitaciones!</h2>
-        <p style="color: var(--text-secondary);">Has completado todas las misiones disponibles en DonaTrack.</p>
+        <p style="color: var(--text-secondary);">Completaste todas las misiones disponibles en DonaTrack.</p>
       </div>
 
       <!-- Tarjeta de Misión Anterior (Completada) -->
-      <div th:if="${metricas.misionAnterior != null}"
-           th:replace="~{components/cards :: cardMision(${metricas.misionAnterior}, 'COMPLETADA')}">
-      </div>
+      <th:block th:if="${metricas.misionAnterior != null}">
+        <div th:replace="~{components/cards :: cardMision(${metricas.misionAnterior}, 'COMPLETADA')}"></div>
+      </th:block>
 
       <!-- Tarjeta de Misión Activa -->
-      <div th:if="${metricas.misionActual != null}"
-           th:replace="~{components/cards :: cardMision(${metricas.misionActual}, 'ACTIVA')}">
-      </div>
+      <th:block th:if="${metricas.misionActual != null}">
+        <div th:replace="~{components/cards :: cardMision(${metricas.misionActual}, 'ACTIVA')}"></div>
+      </th:block>
 
       <!-- Tarjetas de Misiones Siguientes (Iteración) -->
       <th:block th:if="${metricas.misionesSiguientes != null and !metricas.misionesSiguientes.isEmpty()}">
@@ -57,7 +57,7 @@
 
     <div th:if="${insignias == null or insignias.isEmpty()}"
          class="col-span-4 md-col-span-8 lg-col-span-12">
-      <div th:replace="~{components/tables :: emptyState('Aún no has desbloqueado ninguna insignia.', '¡Completá tu primera misión para obtenerla!', 'award', null)}"></div>
+      <div th:replace="~{components/tables :: emptyState('Todavía no desbloqueaste ninguna insignia.', '¡Completá tu primera misión para obtenerla!', 'award', null)}"></div>
     </div>
 
     <!-- Grilla iterando misiones completadas paginadas -->

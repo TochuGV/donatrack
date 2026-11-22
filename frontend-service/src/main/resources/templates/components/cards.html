@@ -53,42 +53,70 @@
   <!-- =========================================================
        CARD MISIÓN PARAMETRIZADA (LUDIFICACIÓN / INCENTIVOS)
        Firma: cardMision(mision, estadoMision)
-       Soporta: 'COMPLETADA', 'ACTIVA', 'PROXIMA' (y booleanos true/false para compatibilidad)
+       Estados: 'COMPLETADA', 'ACTIVA', 'PROXIMA'
        Uso: th:replace="~{components/cards :: cardMision(${mision}, 'ACTIVA')}"
        ========================================================= -->
   <article th:fragment="cardMision(mision, estadoMision)"
-           th:with="normEstado=${estadoMision == true or estadoMision == 'ACTIVA' ? 'ACTIVA' : (estadoMision == 'COMPLETADA' ? 'COMPLETADA' : 'PROXIMA')}"
+           th:if="${mision != null}"
+           th:with="progresoMision=${estadoMision == 'COMPLETADA' ? 100 : mision.progreso},
+                    porcentajeTexto=${#numbers.formatDecimal(progresoMision, 1, 0)}"
            class="mission-card col-span-4 md-col-span-4 lg-col-span-4"
-           th:classappend="${normEstado == 'COMPLETADA' ? 'completed-mission' : (normEstado == 'ACTIVA' ? 'active-mission' : 'upcoming-mission')}">
+           th:classappend="${estadoMision == 'COMPLETADA' ? 'completed-mission' : (estadoMision == 'ACTIVA' ? 'active-mission' : 'upcoming-mission')}">
 
     <div class="mission-img"
-         th:style="${normEstado == 'COMPLETADA'} ? 'background-image: url(\'https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=600\');' : (${normEstado == 'ACTIVA'} ? 'background-image: url(\'https://images.unsplash.com/photo-1532629345422-7515f3d16bb0?auto=format&fit=crop&q=80&w=600\');' : 'background-image: url(\'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&q=80&w=600\');')">
-      <span th:if="${normEstado == 'COMPLETADA'}" class="mission-tag reward" style="background: var(--color-success);">✔ Completada</span>
-      <span th:if="${normEstado == 'ACTIVA'}" class="mission-tag reward">Misión en Progreso</span>
-      <span th:if="${normEstado == 'PROXIMA'}" class="mission-tag" style="background: var(--bg-elevated); color: var(--text-primary);">Próximo Desafío</span>
+         th:classappend="${estadoMision == 'COMPLETADA' ? 'mission-img--completed' : (estadoMision == 'ACTIVA' ? 'mission-img--active' : 'mission-img--upcoming')}">
+      <span th:if="${estadoMision == 'COMPLETADA'}" class="mission-tag mission-tag--completed">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true" focusable="false">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        Completada
+      </span>
+      <span th:if="${estadoMision == 'ACTIVA'}" class="mission-tag mission-tag--active">Misión en progreso</span>
+      <span th:if="${estadoMision == 'PROXIMA'}" class="mission-tag mission-tag--upcoming">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        Próximo desafío
+      </span>
     </div>
 
     <div class="mission-content">
-      <h2 class="mission-title" th:text="${mision != null ? mision.tipo : 'Nombre de Misión'}">Nombre de Misión</h2>
-      <p class="mission-desc" th:if="${normEstado == 'COMPLETADA'}" th:text="${mision != null and mision.descripcion != null ? mision.descripcion : '¡Misión completada con éxito!'}">Misión completada.</p>
-      <p class="mission-desc" th:if="${normEstado == 'ACTIVA'}" th:text="${mision != null and mision.descripcion != null ? mision.descripcion : 'Continuá realizando aportes solidarios para completar esta misión y acercarte al siguiente nivel.'}">Misión en curso.</p>
-      <p class="mission-desc" th:if="${normEstado == 'PROXIMA'}" th:text="${mision != null and mision.descripcion != null ? mision.descripcion : 'Completá tu misión actual para desbloquear este próximo desafío en tu camino solidario.'}">Próxima misión.</p>
+      <h2 class="mission-title" th:text="${mision.nombre}">Nombre de misión</h2>
+      <p class="mission-desc" th:text="${mision.descripcion}">Descripción de la misión.</p>
 
-      <div class="mission-progress-info" style="margin-top: auto;">
-        <span th:text="|Objetivo: ${mision != null ? mision.cantidadObjetivo : 0}|">Objetivo: 0</span>
-        <span class="progress-percent"
-              th:style="${normEstado == 'COMPLETADA' ? 'color: var(--color-success);' : ''}"
-              th:text="${normEstado == 'COMPLETADA' ? '100%' : (normEstado == 'ACTIVA' and mision != null and mision.progreso != null ? #numbers.formatDecimal(mision.progreso, 1, 0) + '%' : '0%')}">
-          0%
-        </span>
+      <!-- Estado bloqueado para misiones futuras (sin barra engañosa) -->
+      <div th:if="${estadoMision == 'PROXIMA'}" class="mission-locked-status">
+        <div class="mission-progress-info">
+          <span th:text="|Objetivo: ${mision.cantidadObjetivo}|">Objetivo: 0</span>
+          <span class="mission-locked-label">Bloqueada</span>
+        </div>
+        <p class="mission-locked-hint">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Completá la misión actual para desbloquearla.</span>
+        </p>
       </div>
 
-      <div class="progress-track mission-progress-track" role="progressbar"
-           th:aria-valuenow="${normEstado == 'COMPLETADA' ? 100 : (normEstado == 'ACTIVA' and mision != null and mision.progreso != null ? #numbers.formatDecimal(mision.progreso, 1, 0) : 0)}"
-           aria-valuemin="0" aria-valuemax="100"
-           th:aria-label="|Progreso de misión ${mision != null ? mision.tipo : ''}|">
-        <div class="progress-bar mission-progress-fill"
-             th:style="${normEstado == 'COMPLETADA'} ? 'width: 100%; background-color: var(--color-success);' : (${normEstado == 'ACTIVA' and mision != null and mision.progreso != null} ? 'width: ' + mision.progreso + '%;' : 'width: 0%;')"></div>
+      <!-- Progreso real para misiones activas y completadas -->
+      <div th:if="${estadoMision != 'PROXIMA'}" class="mission-progress-block">
+        <div class="mission-progress-info">
+          <span class="mission-progress-counter"
+                th:text="|${mision.cantidadActual} / ${mision.cantidadObjetivo}|">0 / 0</span>
+          <span class="progress-percent"
+                th:classappend="${estadoMision == 'COMPLETADA' ? 'progress-percent--success' : (progresoMision == 0 ? 'progress-percent--empty' : '')}"
+                th:text="${estadoMision == 'COMPLETADA' ? '100% · Completada' : (progresoMision == 0 ? '0% · Sin avances' : porcentajeTexto + '%')}">
+            0% · Sin avances
+          </span>
+        </div>
+
+        <progress class="progress-native"
+                  th:classappend="${estadoMision == 'COMPLETADA' ? 'progress-native--success' : ''}"
+                  th:value="${progresoMision}"
+                  max="100"
+                  th:aria-label="|Progreso de la misión ${mision.nombre}: ${porcentajeTexto}% (${mision.cantidadActual} de ${mision.cantidadObjetivo})|"></progress>
       </div>
     </div>
   </article>
@@ -200,8 +228,9 @@
        Uso: th:replace="~{components/cards :: cardInsignia(${mision})}"
        ========================================================= -->
   <article th:fragment="cardInsignia(mision)" class="badge-card col-span-2 md-col-span-4 lg-col-span-3">
-    <div class="badge-card-image" style="background-image: url('https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=400');"></div>
-    <h3 th:text="${mision.tipo}">Tipo de Misión</h3>
+    <div class="badge-card-image badge-card-image--award" aria-hidden="true"></div>
+    <h3 th:text="${mision.insignia}">Insignia</h3>
+    <p class="badge-card-mission" th:text="|Misión: ${mision.nombre}|">Misión solidaria</p>
     <p th:text="|Objetivo cumplido: ${mision.cantidadObjetivo}|">Objetivo cumplido.</p>
     <span class="badge badge-success"
           th:text="${mision.fechaCompletada != null ? 'Obtenida el ' + #temporals.format(mision.fechaCompletada, 'dd/MM/yyyy') : 'Insignia obtenida'}">

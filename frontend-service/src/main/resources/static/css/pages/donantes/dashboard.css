@@ -32,4 +32,86 @@
 .data-table__quantity {
   font-weight: 700;
 }
+
+/* Tarjeta KPI de Progreso de Misión Actual */
+.mission-kpi-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mission-kpi-card .mission-kpi-heading {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.mission-kpi-card .mission-kpi-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.mission-kpi-card .mission-kpi-desc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.mission-kpi-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mission-kpi-counter {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.mission-kpi-percent {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.mission-kpi-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 28px;
+  margin-top: var(--space-1);
+  color: var(--color-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mission-kpi-link:hover {
+  color: var(--text-primary);
+}
+
+.mission-kpi-link:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline-color);
+  outline-offset: var(--focus-outline-offset);
+  border-radius: var(--radius-sm);
+}
+
+.mission-kpi-watermark {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  opacity: 0.1;
+  color: var(--text-primary);
+  pointer-events: none;
+}
 }

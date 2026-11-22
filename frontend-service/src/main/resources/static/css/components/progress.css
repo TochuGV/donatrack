@@ -1,0 +1,75 @@
+@layer components {
+  /* =========================================================================
+     BARRAS DE PROGRESO (HTML nativo <progress> + fallback .progress-track)
+     ========================================================================= */
+
+  .progress-native {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    display: block;
+    width: 100%;
+    height: 10px;
+    margin: var(--space-2) 0;
+    border: 1px solid var(--progress-track-border);
+    border-radius: var(--radius-full);
+    background-color: var(--progress-track-bg);
+    overflow: hidden;
+  }
+
+  .progress-native::-webkit-progress-bar {
+    background-color: var(--progress-track-bg);
+    border-radius: var(--radius-full);
+  }
+
+  .progress-native::-webkit-progress-value {
+    background-color: var(--color-primary);
+    border-radius: var(--radius-full);
+    transition: width 0.3s ease;
+  }
+
+  .progress-native::-moz-progress-bar {
+    background-color: var(--color-primary);
+    border-radius: var(--radius-full);
+    transition: width 0.3s ease;
+  }
+
+  .progress-native--success::-webkit-progress-value {
+    background-color: var(--color-success);
+  }
+
+  .progress-native--success::-moz-progress-bar {
+    background-color: var(--color-success);
+  }
+
+  /* Contenedor genérico utilizado en progreso dinámico JS (ej. importaciones) */
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    border-radius: var(--radius-full);
+    background: var(--progress-track-bg);
+    border: 1px solid var(--progress-track-border);
+    overflow: hidden;
+    margin: var(--space-2) 0;
+  }
+
+  .progress-bar {
+    width: 0;
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    transition: width 0.3s ease;
+  }
+
+  .progress-bar--success {
+    background: var(--color-success);
+  }
+
+  @media (forced-colors: active) {
+    .progress-native,
+    .progress-track {
+      forced-color-adjust: auto;
+      border: 1px solid ButtonText;
+    }
+  }
+}
