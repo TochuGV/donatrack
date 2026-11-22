@@ -58,7 +58,9 @@
        ========================================================= -->
   <article th:fragment="cardMision(mision, estadoMision)"
            th:if="${mision != null}"
-           th:with="progresoMision=${estadoMision == 'COMPLETADA' ? 100 : mision.progreso},
+           th:with="nombreMostrar=${mision.nombre != null and !#strings.isEmpty(mision.nombre) ? mision.nombre : (mision.tipo != null and !#strings.isEmpty(mision.tipo) ? mision.tipo : 'Misión')},
+                    progresoBase=${mision.progreso != null ? mision.progreso : 0},
+                    progresoMision=${estadoMision == 'COMPLETADA' ? 100 : progresoBase},
                     porcentajeTexto=${#numbers.formatDecimal(progresoMision, 1, 0)}"
            class="mission-card col-span-4 md-col-span-4 lg-col-span-4"
            th:classappend="${estadoMision == 'COMPLETADA' ? 'completed-mission' : (estadoMision == 'ACTIVA' ? 'active-mission' : 'upcoming-mission')}">
@@ -82,13 +84,16 @@
     </div>
 
     <div class="mission-content">
-      <h2 class="mission-title" th:text="${mision.nombre}">Nombre de misión</h2>
-      <p class="mission-desc" th:text="${mision.descripcion}">Descripción de la misión.</p>
+      <h2 class="mission-title" th:text="${nombreMostrar}">Nombre de misión</h2>
+      <p class="mission-desc"
+         th:text="${mision.descripcion != null and !#strings.isEmpty(mision.descripcion) ? mision.descripcion : (estadoMision == 'COMPLETADA' ? '¡Misión completada con éxito!' : (estadoMision == 'ACTIVA' ? 'Continuá realizando aportes solidarios para completar esta misión.' : 'Completá la misión actual para desbloquearla.'))}">
+        Descripción de la misión.
+      </p>
 
-      <!-- Estado bloqueado para misiones futuras (sin barra engañosa) -->
+      <!-- Estado bloqueado para misiones futuras -->
       <div th:if="${estadoMision == 'PROXIMA'}" class="mission-locked-status">
         <div class="mission-progress-info">
-          <span th:text="|Objetivo: ${mision.cantidadObjetivo}|">Objetivo: 0</span>
+          <span th:text="|Objetivo: ${mision.cantidadObjetivo != null ? mision.cantidadObjetivo : 0}|">Objetivo: 0</span>
           <span class="mission-locked-label">Bloqueada</span>
         </div>
         <p class="mission-locked-hint">
@@ -100,11 +105,11 @@
         </p>
       </div>
 
-      <!-- Progreso real para misiones activas y completadas -->
+      <!-- Progreso para misiones activas y completadas -->
       <div th:if="${estadoMision != 'PROXIMA'}" class="mission-progress-block">
         <div class="mission-progress-info">
           <span class="mission-progress-counter"
-                th:text="|${mision.cantidadActual} / ${mision.cantidadObjetivo}|">0 / 0</span>
+                th:text="|${mision.cantidadActual != null ? mision.cantidadActual : 0} / ${mision.cantidadObjetivo != null ? mision.cantidadObjetivo : 0}|">0 / 0</span>
           <span class="progress-percent"
                 th:classappend="${estadoMision == 'COMPLETADA' ? 'progress-percent--success' : (progresoMision == 0 ? 'progress-percent--empty' : '')}"
                 th:text="${estadoMision == 'COMPLETADA' ? '100% · Completada' : (progresoMision == 0 ? '0% · Sin avances' : porcentajeTexto + '%')}">
@@ -116,7 +121,7 @@
                   th:classappend="${estadoMision == 'COMPLETADA' ? 'progress-native--success' : ''}"
                   th:value="${progresoMision}"
                   max="100"
-                  th:aria-label="|Progreso de la misión ${mision.nombre}: ${porcentajeTexto}% (${mision.cantidadActual} de ${mision.cantidadObjetivo})|"></progress>
+                  th:aria-label="|Progreso de la misión ${nombreMostrar}: ${porcentajeTexto}% (${mision.cantidadActual != null ? mision.cantidadActual : 0} de ${mision.cantidadObjetivo != null ? mision.cantidadObjetivo : 0})|"></progress>
       </div>
     </div>
   </article>
@@ -227,11 +232,15 @@
        Firma: cardInsignia(mision)
        Uso: th:replace="~{components/cards :: cardInsignia(${mision})}"
        ========================================================= -->
-  <article th:fragment="cardInsignia(mision)" class="badge-card col-span-2 md-col-span-4 lg-col-span-3">
+  <article th:fragment="cardInsignia(mision)"
+           th:if="${mision != null}"
+           th:with="tituloInsignia=${mision.insignia != null and !#strings.isEmpty(mision.insignia) ? mision.insignia : (mision.nombre != null and !#strings.isEmpty(mision.nombre) ? mision.nombre : (mision.tipo != null ? mision.tipo : 'Insignia'))},
+                    nombreMisionRef=${mision.nombre != null and !#strings.isEmpty(mision.nombre) ? mision.nombre : (mision.tipo != null ? mision.tipo : 'Misión solidaria')}"
+           class="badge-card col-span-2 md-col-span-4 lg-col-span-3">
     <div class="badge-card-image badge-card-image--award" aria-hidden="true"></div>
-    <h3 th:text="${mision.insignia}">Insignia</h3>
-    <p class="badge-card-mission" th:text="|Misión: ${mision.nombre}|">Misión solidaria</p>
-    <p th:text="|Objetivo cumplido: ${mision.cantidadObjetivo}|">Objetivo cumplido.</p>
+    <h3 th:text="${tituloInsignia}">Insignia</h3>
+    <p class="badge-card-mission" th:text="|Misión: ${nombreMisionRef}|">Misión solidaria</p>
+    <p th:text="|Objetivo cumplido: ${mision.cantidadObjetivo != null ? mision.cantidadObjetivo : 0}|">Objetivo cumplido.</p>
     <span class="badge badge-success"
           th:text="${mision.fechaCompletada != null ? 'Obtenida el ' + #temporals.format(mision.fechaCompletada, 'dd/MM/yyyy') : 'Insignia obtenida'}">
       Obtenida el 00/00/0000

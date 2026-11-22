@@ -5,7 +5,7 @@
   "tags": ["donatrack", "logs", "loki"],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "refresh": "30s",
   "time": { "from": "now-1h", "to": "now" },
   "templating": {
@@ -317,6 +317,54 @@
         {
           "refId": "A",
           "expr": "{service_namespace=\"donatrack\", service_name=\"frontend-service\"} | detected_level=~\"$level\" | scope_name=~`$scope` |~ `(?i)$search`",
+          "maxLines": 200
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "sortOrder": "Descending"
+      }
+    },
+    {
+      "id": 16,
+      "type": "logs",
+      "title": "API Gateway (api-gateway)",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "x": 0, "y": 35, "w": 12, "h": 10 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service_namespace=\"donatrack\", service_name=\"api-gateway\"} | detected_level=~\"$level\" | scope_name=~`$scope` |~ `(?i)$search`",
+          "maxLines": 200
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "sortOrder": "Descending"
+      }
+    },
+    {
+      "id": 17,
+      "type": "logs",
+      "title": "Service Registry / Eureka (service-registry)",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "x": 12, "y": 35, "w": 12, "h": 10 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service_namespace=\"donatrack\", service_name=\"service-registry\"} | detected_level=~\"$level\" | scope_name=~`$scope` |~ `(?i)$search`",
           "maxLines": 200
         }
       ],

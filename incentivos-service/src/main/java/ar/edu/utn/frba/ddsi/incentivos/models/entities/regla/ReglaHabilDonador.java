@@ -9,6 +9,7 @@ import jakarta.persistence.Entity;
 public class ReglaHabilDonador extends Regla {
   @Override
   public Integer procesar(Donacion donacion, Integer progresoActual) {
+    if (donacion.isExitosa()) return progresoActual;
     if (donacion.getCantidadBienes() != null) return Math.max(progresoActual, donacion.getCantidadBienes());
     return progresoActual;
   }

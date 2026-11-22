@@ -5,10 +5,13 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.ConsumptionProbe;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PostConstruct;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -21,8 +24,15 @@ import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
+@Slf4j
 @Configuration
 public class RateLimiterConfig implements GlobalFilter, Ordered {
+
+    private final ObjectProvider<MeterRegistry> meterRegistryProvider;
+
+    public RateLimiterConfig(ObjectProvider<MeterRegistry> meterRegistryProvider) {
+        this.meterRegistryProvider = meterRegistryProvider;
+    }
 
     @Value("${gateway.rate-limiter.enabled:true}")
     private boolean enabled;
@@ -50,6 +60,8 @@ public class RateLimiterConfig implements GlobalFilter, Ordered {
                 .expireAfterAccess(Duration.ofMinutes(Math.max(1L, cacheExpireMinutes)))
                 .maximumSize(Math.max(100L, cacheMaxSize))
                 .build();
+        log.info("Rate limiter del API Gateway inicializado | habilitado={} replenishRate={} burstCapacity={} cacheMaxSize={}",
+                enabled, replenishRate, burstCapacity, cacheMaxSize);
     }
 
     @Override
@@ -84,6 +96,13 @@ public class RateLimiterConfig implements GlobalFilter, Ordered {
                 1L,
                 (long) Math.ceil(probe.getNanosToWaitForRefill() / 1_000_000_000.0)
         );
+
+        String servicio = resolveServiceTag(path);
+        meterRegistryProvider.ifAvailable(registry ->
+                registry.counter("donatrack.gateway.rate_limit.rechazadas", "servicio", servicio).increment()
+        );
+        log.warn("Solicitud rechazada por rate limit | status=429 servicio={} path={} ip={} retryAfterSeconds={}",
+                servicio, path, clientKey, waitForRefillSeconds);
 
         exchange.getResponse().setStatusCode(HttpStatus.TOO_MANY_REQUESTS);
         exchange.getResponse().getHeaders().setContentType(MediaType.APPLICATION_JSON);
@@ -134,5 +153,15 @@ public class RateLimiterConfig implements GlobalFilter, Ordered {
             return remoteAddress.getAddress().getHostAddress();
         }
         return "anonymous";
+    }
+
+    private String resolveServiceTag(String path) {
+        if (path == null) return "otro";
+        if (path.startsWith("/api/donaciones")) return "donaciones";
+        if (path.startsWith("/api/notificaciones")) return "notificaciones";
+        if (path.startsWith("/api/incentivos")) return "incentivos";
+        if (path.startsWith("/api/logistica")) return "logistica";
+        if (path.startsWith("/api/auth")) return "auth";
+        return "otro";
     }
 }

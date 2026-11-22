@@ -32,19 +32,19 @@
 
       <!-- Tarjeta de Misión Anterior (Completada) -->
       <th:block th:if="${metricas.misionAnterior != null}">
-        <div th:replace="~{components/cards :: cardMision(${metricas.misionAnterior}, 'COMPLETADA')}"></div>
+        <th:block th:replace="~{components/cards :: cardMision(${metricas.misionAnterior}, 'COMPLETADA')}"></th:block>
       </th:block>
 
       <!-- Tarjeta de Misión Activa -->
       <th:block th:if="${metricas.misionActual != null}">
-        <div th:replace="~{components/cards :: cardMision(${metricas.misionActual}, 'ACTIVA')}"></div>
+        <th:block th:replace="~{components/cards :: cardMision(${metricas.misionActual}, 'ACTIVA')}"></th:block>
       </th:block>
 
       <!-- Tarjetas de Misiones Siguientes (Iteración) -->
       <th:block th:if="${metricas.misionesSiguientes != null and !metricas.misionesSiguientes.isEmpty()}">
-        <div th:each="misionSig : ${metricas.misionesSiguientes}"
-             th:replace="~{components/cards :: cardMision(${misionSig}, 'PROXIMA')}">
-        </div>
+        <th:block th:each="misionSig : ${metricas.misionesSiguientes}">
+          <th:block th:replace="~{components/cards :: cardMision(${misionSig}, 'PROXIMA')}"></th:block>
+        </th:block>
       </th:block>
 
     </section>
@@ -64,9 +64,9 @@
     <section th:if="${insignias != null and !insignias.isEmpty()}"
              class="badges-grid subgrid col-span-4 md-col-span-8 lg-col-span-12" style="justify-content: flex-start;">
 
-      <div th:each="mision : ${insignias}"
-           th:replace="~{components/cards :: cardInsignia(${mision})}">
-      </div>
+      <th:block th:each="mision : ${insignias}">
+        <th:block th:replace="~{components/cards :: cardInsignia(${mision})}"></th:block>
+      </th:block>
 
       <!-- Fragmento de Paginador -->
       <div class="col-span-4 md-col-span-8 lg-col-span-12" th:replace="~{components/pagination :: serverPagination(${pagInsignias}, '/donantes/misiones', '')}"></div>

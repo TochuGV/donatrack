@@ -30,10 +30,11 @@ import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.server.service.GrpcService;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @GrpcService
 @RequiredArgsConstructor
 public class DonacionesGrpcService extends DonacionesInternalServiceGrpc.DonacionesInternalServiceImplBase {
@@ -56,8 +57,10 @@ public class DonacionesGrpcService extends DonacionesInternalServiceGrpc.Donacio
 
       responseObserver.onNext(responseBuilder.build());
       responseObserver.onCompleted();
+      log.info("Entregas del día servidas por gRPC | cantidad={}", entregas.size());
 
     } catch (Exception e) {
+      log.error("Error gRPC obteniendo entregas del día | mensaje={}", e.getMessage(), e);
       responseObserver.onError(Status.INTERNAL
           .withDescription("Error al obtener las entregas del día: " + e.getMessage())
           .asRuntimeException());
@@ -82,6 +85,8 @@ public class DonacionesGrpcService extends DonacionesInternalServiceGrpc.Donacio
         String detalle = violaciones.stream()
             .map(ConstraintViolation::getMessage)
             .collect(Collectors.joining(", "));
+        log.warn("Solicitud gRPC de cambio de estado inválida | cantidad={} nuevoEstado={} detalle={}",
+            request.getDonacionesIdsCount(), request.getNuevoEstado(), detalle);
         responseObserver.onError(Status.INVALID_ARGUMENT
             .withDescription(detalle)
             .asRuntimeException());
@@ -92,8 +97,12 @@ public class DonacionesGrpcService extends DonacionesInternalServiceGrpc.Donacio
 
       responseObserver.onNext(Empty.getDefaultInstance());
       responseObserver.onCompleted();
+      log.info("Estado de donaciones actualizado vía gRPC | cantidad={} nuevoEstado={}",
+          request.getDonacionesIdsCount(), request.getNuevoEstado());
 
     } catch (Exception e) {
+      log.error("Error gRPC actualizando estado de donaciones | cantidad={} nuevoEstado={} mensaje={}",
+          request.getDonacionesIdsCount(), request.getNuevoEstado(), e.getMessage(), e);
       responseObserver.onError(Status.INTERNAL
           .withDescription("Error al actualizar estado de donaciones: " + e.getMessage())
           .asRuntimeException());
@@ -116,7 +125,11 @@ public class DonacionesGrpcService extends DonacionesInternalServiceGrpc.Donacio
 
       responseObserver.onNext(responseBuilder.build());
       responseObserver.onCompleted();
+      log.info("Donaciones por IDs servidas por gRPC | solicitadas={} encontradas={}",
+          request.getIdsCount(), donaciones.size());
     } catch (Exception e) {
+      log.error("Error gRPC obteniendo donaciones por IDs | solicitadas={} mensaje={}",
+          request.getIdsCount(), e.getMessage(), e);
       responseObserver.onError(Status.INTERNAL
           .withDescription("Error al obtener donaciones por IDs: " + e.getMessage())
           .asRuntimeException());

@@ -75,6 +75,7 @@ public class DonanteMapper {
     List<MisionCompletadaResponse> misionesCompletadasDTO = donante.obtenerMisionesCompletadas().stream().map(this::toResponse).toList();
     return new DonanteResponse(
         donante.getId(),
+        donante.getTipoDonante(),
         donante.getNombre(),
         misionesCompletadasDTO
     );
