@@ -1,31 +1,46 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities.mision;
 
 public enum TipoMision {
-  RACHA{
+  RACHA("Racha solidaria") {
     @Override
-    public String descripcionMision(Integer cantidadObjetivo){
-      return "Realiza una donacion durante " + cantidadObjetivo + " meses consecutivos!";
+    public String descripcionMision(Integer cantidadObjetivo) {
+      return "Realizá una donación durante " + cantidadObjetivo
+          + (cantidadObjetivo == 1 ? " mes consecutivo." : " meses consecutivos.");
     }
   },
-  COMPLETITUD{
+  COMPLETITUD("Completitud") {
     @Override
-    public String descripcionMision(Integer cantidadObjetivo){
-      return "Realiza donaciones de " + cantidadObjetivo + " categorias distintas!";
+    public String descripcionMision(Integer cantidadObjetivo) {
+      return "Realizá donaciones en " + cantidadObjetivo
+          + (cantidadObjetivo == 1 ? " categoría distinta." : " categorías distintas.");
     }
   },
-  HABIL_DONADOR{
+  HABIL_DONADOR("Hábil donador") {
     @Override
-    public String descripcionMision(Integer cantidadObjetivo){
-      return "Realiza una donacion que supere " + cantidadObjetivo + " cantidad de bienes!";
+    public String descripcionMision(Integer cantidadObjetivo) {
+      return "Realizá una donación que supere "
+          + (cantidadObjetivo == 1 ? "1 bien." : cantidadObjetivo + " bienes.");
     }
   },
-  DONACIONES_EXITOSAS{
+  DONACIONES_EXITOSAS("Donaciones exitosas") {
     @Override
-    public String descripcionMision(Integer cantidadObjetivo){
-      return "Logra " + cantidadObjetivo + " donaciones  que sean recibidas exitosamente por una entidad beneficiaria!";
+    public String descripcionMision(Integer cantidadObjetivo) {
+      return "Lográ " + cantidadObjetivo
+          + (cantidadObjetivo == 1
+              ? " donación recibida exitosamente por una entidad beneficiaria."
+              : " donaciones recibidas exitosamente por entidades beneficiarias.");
     }
   };
 
-  public abstract String descripcionMision(Integer cantidadObjetivo);
+  private final String nombre;
 
+  TipoMision(String nombre) {
+    this.nombre = nombre;
+  }
+
+  public String getNombre() {
+    return this.nombre;
+  }
+
+  public abstract String descripcionMision(Integer cantidadObjetivo);
 }

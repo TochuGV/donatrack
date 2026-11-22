@@ -44,12 +44,14 @@ public class Categoria {
   }
 
   public Mision obtenerSiguienteMision(Mision misionActual) {
+    if (misionActual == null) return null;
     int index = misiones.indexOf(misionActual);
     if (index != -1 && index + 1 < misiones.size()) return misiones.get(index + 1);
     return null;
   }
 
   public List<Mision> obtenerMisionesSiguientes(Mision misionActual) {
+    if (misionActual == null) return null;
     int index = misiones.indexOf(misionActual);
     if (index != -1 && index + 1 < misiones.size())
       return new ArrayList<>(misiones.subList(index + 1, misiones.size()));
@@ -58,6 +60,7 @@ public class Categoria {
   }
 
   public Mision obtenerMisionAnterior(Mision misionActual) {
+    if (misionActual == null) return null;
     int index = misiones.indexOf(misionActual);
     if (index > 0 && index + 1 <= misiones.size()) return misiones.get(index - 1);
     return null;

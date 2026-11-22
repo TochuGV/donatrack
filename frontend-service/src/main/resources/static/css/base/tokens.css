@@ -76,6 +76,10 @@
     --color-on-danger: #FFFFFF;
     --color-info: light-dark(var(--blue-700), #60A5FA);
 
+    /* Barras de progreso (WCAG 1.4.11 >= 3:1 en track vacío y relleno) */
+    --progress-track-bg: light-dark(var(--slate-200), var(--slate-950));
+    --progress-track-border: light-dark(var(--slate-500), var(--gray-500));
+
     /* Zona de carga de archivos (Dropzone tokens) */
     --dropzone-bg: light-dark(rgba(82, 155, 218, 0.04), rgba(82, 155, 218, 0.06));
     --dropzone-bg-hover: light-dark(rgba(82, 155, 218, 0.08), rgba(82, 155, 218, 0.12));
