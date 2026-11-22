@@ -18,12 +18,16 @@ import java.util.List;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 @Controller
 @RequiredArgsConstructor
@@ -44,10 +48,20 @@ public class DonanteDashboardController {
       @RequestParam(required = false) Long subcategoriaId,
       @RequestParam(required = false) String estadoDonacion,
       @SessionAttribute("userId") Long userId,
-      @SessionAttribute("donanteId") Long donanteId,
-      @SessionAttribute("tipoDonante") String tipoDonante,
+      @SessionAttribute(value = "donanteId", required = false) Long donanteId,
+      @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
       HttpSession session,
       Model model) {
+
+    if (donanteId == null || tipoDonante == null) {
+      throw WebClientResponseException.create(
+          HttpStatus.SERVICE_UNAVAILABLE.value(),
+          "Datos de sesión de donante no disponibles",
+          HttpHeaders.EMPTY,
+          new byte[0],
+          null
+      );
+    }
 
     List<CategoriaResponse> categorias = categoriaService.findAll();
     Long categoriaSeleccionada = categorias.stream()
@@ -118,9 +132,19 @@ public class DonanteDashboardController {
       @RequestParam(defaultValue = "0") Integer page,
       @RequestParam(defaultValue = "1") Integer size,
       @SessionAttribute("userId") Long userId,
-      @SessionAttribute("donanteId") Long donanteId,
-      @SessionAttribute("tipoDonante") String tipoDonante,
+      @SessionAttribute(value = "donanteId", required = false) Long donanteId,
+      @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
       Model model) {
+
+    if (donanteId == null || tipoDonante == null) {
+      throw WebClientResponseException.create(
+          HttpStatus.SERVICE_UNAVAILABLE.value(),
+          "Datos de sesión de donante no disponibles",
+          HttpHeaders.EMPTY,
+          new byte[0],
+          null
+      );
+    }
 
     try {
       FiltrosDonacionDTO filtros = obtenerFiltros(estadoDonacion, categoriaId, subcategoriaId, donanteId, tipoDonante);

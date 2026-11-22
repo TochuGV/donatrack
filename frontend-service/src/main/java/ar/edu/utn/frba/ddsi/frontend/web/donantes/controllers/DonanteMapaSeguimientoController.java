@@ -9,12 +9,15 @@ import java.util.List;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 @Slf4j
 @Controller
@@ -28,9 +31,19 @@ public class DonanteMapaSeguimientoController {
 
   @GetMapping({"/donantes/mapa-seguimiento", "/views/donante/mapa-seguimiento.html"})
   public String mostrarMapaSeguimiento(
-      @SessionAttribute("donanteId") Long donanteId,
-      @SessionAttribute("tipoDonante") String tipoDonante,
+      @SessionAttribute(value = "donanteId", required = false) Long donanteId,
+      @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
       Model model) {
+
+    if (donanteId == null || tipoDonante == null) {
+      throw WebClientResponseException.create(
+          HttpStatus.SERVICE_UNAVAILABLE.value(),
+          "Datos de sesión de donante no disponibles",
+          HttpHeaders.EMPTY,
+          new byte[0],
+          null
+      );
+    }
 
     cargarFragmentoEnvios(donanteId, tipoDonante, 0, 1, model);
 
@@ -48,9 +61,20 @@ public class DonanteMapaSeguimientoController {
   public String paginarEnvios(
       @RequestParam(defaultValue = "0") Integer page,
       @RequestParam(defaultValue = "1") Integer size,
-      @SessionAttribute("donanteId") Long donanteId,
-      @SessionAttribute("tipoDonante") String tipoDonante,
+      @SessionAttribute(value = "donanteId", required = false) Long donanteId,
+      @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
       Model model) {
+    if (donanteId == null || tipoDonante == null) {
+      throw WebClientResponseException.create(
+          HttpStatus.SERVICE_UNAVAILABLE.value(),
+          "Datos de sesión de donante no disponibles",
+          HttpHeaders.EMPTY,
+          new byte[0],
+          null
+      );
+    }
+
+
     model.addAttribute("donanteId", donanteId);
     model.addAttribute("tipoDonante", tipoDonante);
 

@@ -112,7 +112,7 @@ public class HistorialDonacionesController {
       log.error("Error obteniendo donaciones filtradas desde backend | mensaje={}", e.getMessage(), e);
       donacionesView = List.of();
       paginaBackend = new PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
-      model.addAttribute("errorCarga", "No se pudieron obtener las donaciones debido a una falla en el servicio. Vuelva a intentarlo más tarde.");
+      model.addAttribute("errorCarga", "503 - No se pudieron obtener las donaciones debido a una falla en el servicio. Vuelva a intentarlo más tarde.");
     }
 
     // Categorías y Subcategorías para el filtro

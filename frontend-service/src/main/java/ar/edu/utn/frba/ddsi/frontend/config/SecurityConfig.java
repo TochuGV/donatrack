@@ -63,6 +63,8 @@ public class SecurityConfig {
         .permitAll()
       )
       .exceptionHandling(ex -> ex
+        .authenticationEntryPoint((request, response, authException) ->
+          response.sendRedirect("/401"))
         .accessDeniedPage("/403")
       );
 
