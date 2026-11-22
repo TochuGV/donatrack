@@ -243,10 +243,16 @@ public class DonantePerfilController {
               ? "La contraseña actual es incorrecta."
               : "No se pudo actualizar la contraseña.";
       redirectAttributes.addFlashAttribute("errorUsuario", mensaje);
-      return "redirect:/donantes/perfil";
+      return "redirect:/donantes/perfil#form-contrasenia";
     } catch (WebClientRequestException ex) {
       redirectAttributes.addFlashAttribute("errorUsuario", "No se pudo conectar con el servicio de autenticación.");
-      return "redirect:/donantes/perfil";
+      return "redirect:/donantes/perfil#form-contrasenia";
+    } catch (Exception ex){
+      String mensaje = ex.getMessage().contains("401")
+          ? "La contraseña actual es incorrecta."
+          : "No se pudo actualizar la contraseña.";
+      redirectAttributes.addFlashAttribute("errorUsuario", mensaje);
+      return "redirect:/donantes/perfil#form-contrasenia";
     }
 
   }
@@ -267,12 +273,21 @@ public class DonantePerfilController {
               ? "La contraseña actual es incorrecta."
               : "No se pudo actualizar el nombre de usuario.";
       redirectAttributes.addFlashAttribute("errorUsuario", mensaje);
-      return "redirect:/donantes/perfil";
+      return "redirect:/donantes/perfil#form-nombre";
     } catch (WebClientRequestException ex) {
       redirectAttributes.addFlashAttribute("errorUsuario", "No se pudo conectar con el servicio de autenticación.");
-      return "redirect:/donantes/perfil";
+      return "redirect:/donantes/perfil#form-nombre";
+    } catch (Exception ex){
+      String mensaje = ex.getMessage().contains("409")
+          ? "Ese nombre de usuario ya está en uso."
+          : ex.getMessage().contains("401")
+            ? "La contraseña actual es incorrecta."
+            : "No se pudo actualizar el nombre de usuario.";
+      redirectAttributes.addFlashAttribute("errorUsuario", mensaje);
+      return "redirect:/donantes/perfil#form-nombre";
     }
   }
+
 }
 
 

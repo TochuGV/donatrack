@@ -248,15 +248,12 @@
         </form>
       </section>
 
-      <div th:if="${errorUsuario}" class="col-span-4 md-col-span-8 lg-col-span-12"
-           th:replace="~{components/alerts :: alertFeedback('danger', ${errorUsuario}, 'Error de credenciales')}"></div>
-
       <!-- CREDENCIALES DE ACCESO -->
       <section class="card profile-card col-span-4 md-col-span-8 lg-col-span-12" aria-labelledby="titulo-credenciales">
         <h2 id="titulo-credenciales" class="profile-card-title">Información de usuario</h2>
 
         <!-- Cambio de nombre de usuario -->
-        <form th:action="@{/donantes/perfil/usuario/nombre}" method="post" class="perfil-form profile-form--bordered">
+        <form id="form-nombre" th:action="@{/donantes/perfil/usuario/nombre}" method="post" class="perfil-form profile-form--bordered">
           <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
           <fieldset class="profile-fieldset">
             <legend>Cambiar nombre de usuario</legend>
@@ -277,7 +274,7 @@
         </form>
 
         <!-- Cambio de contraseña -->
-        <form th:action="@{/donantes/perfil/usuario/contrasenia}" method="post" class="perfil-form">
+        <form id="form-contrasenia" th:action="@{/donantes/perfil/usuario/contrasenia}" method="post" class="perfil-form">
           <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
           <fieldset class="profile-fieldset">
             <legend>Cambiar contraseña</legend>
@@ -304,13 +301,18 @@
   <div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
 
   <!-- TOASTS DE THYMELEAF -->
-  <aside class="toast-container" aria-live="polite" style="position: fixed; top: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 12px;" th:if="${mensajeExito != null or mensajeError != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
+  <aside class="toast-container" aria-live="polite"
+         style="position: fixed; top: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 12px;"
+         th:if="${mensajeExito != null or mensajeError != null or errorUsuario != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
     <th:block th:if="${mensajeExito != null}">
       <div th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
     </th:block>
     <div th:replace="~{components/alerts :: validationSummary(${erroresValidacion})}"></div>
     <th:block th:if="${(erroresValidacion == null or erroresValidacion.isEmpty()) and mensajeError != null}">
       <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error')}"></div>
+    </th:block>
+    <th:block th:if="${errorUsuario != null}">
+      <div th:replace="~{components/alerts :: alertFeedback('danger', ${errorUsuario}, 'Error de credenciales')}"></div>
     </th:block>
   </aside>
 
