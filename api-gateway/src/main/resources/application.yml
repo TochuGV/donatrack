@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: api-gateway
+  reactor:
+    context-propagation: auto
   codec:
     max-in-memory-size: 50MB
   cloud:
@@ -12,7 +14,7 @@ spring:
         webflux:
           discovery:
             locator:
-              enabled: true
+              enabled: false
               lower-case-service-id: true
           routes:
             - id: donaciones-service
@@ -46,7 +48,55 @@ spring:
               filters:
                 - StripPrefix=2
 
+jwt:
+  secret: ${JWT_SECRET:}
+
 gateway:
+  jwt:
+    enabled: ${GATEWAY_JWT_ENABLED:true}
+    require-auth-by-default: ${GATEWAY_JWT_REQUIRE_AUTH_BY_DEFAULT:false}
+    skip-validation-paths:
+      - /api/auth/auth
+      - /api/auth/auth/refresh
+    public-routes:
+      # Gateway Actuator
+      - method: GET
+        path: /actuator/health
+      - method: GET
+        path: /actuator/health/**
+      - method: GET
+        path: /actuator/info
+      # autenticacion-service
+      - path: /api/auth/health
+      - path: /api/auth/auth
+      - path: /api/auth/auth/refresh
+      # donaciones-service
+      - method: GET
+        path: /api/donaciones/donaciones/metricas/landing
+      - method: GET
+        path: /api/donaciones/donaciones/metricas
+      - method: GET
+        path: /api/donaciones/necesidades/**
+      - method: GET
+        path: /api/donaciones/entidades-beneficiarias/resumen
+      - method: GET
+        path: /api/donaciones/entidades-beneficiarias/*/donaciones-recibidas
+      - method: GET
+        path: /api/donaciones/categorias/**
+      - method: GET
+        path: /api/donaciones/subcategorias/**
+      - method: GET
+        path: /api/donaciones/personas-humanas/activacion
+      - method: GET
+        path: /api/donaciones/personas-juridicas/activacion
+      # incentivos-service
+      - path: /api/incentivos/health
+      - path: /api/incentivos/callbacks/**
+      # logistica-service
+      - path: /api/logistica/health
+      - path: /api/logistica/callback/**
+      # notificaciones-service
+      - path: /api/notificaciones/health
   rate-limiter:
     enabled: ${GATEWAY_RATE_LIMITER_ENABLED:true}
     replenish-rate: ${GATEWAY_RATE_LIMITER_REPLENISH_RATE:10}
@@ -66,7 +116,35 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,gateway
+        include: health,info,prometheus
   endpoint:
-    gateway:
-      access: unrestricted
+    health:
+      probes:
+        enabled: true
+      show-details: ${ACTUATOR_HEALTH_SHOW_DETAILS:always}
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  tracing:
+    sampling:
+      probability: ${OTEL_TRACES_SAMPLING_PROBABILITY:1.0}
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/traces
+    logging:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/logs
+    resource-attributes:
+      service.namespace: donatrack

@@ -13,10 +13,14 @@ import io.grpc.Metadata;
 import io.grpc.StatusRuntimeException;
 import io.grpc.stub.MetadataUtils;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+@Slf4j
 @Component
 public class IncentivosGrpcClient {
 
@@ -44,14 +48,42 @@ public class IncentivosGrpcClient {
   }
 
   public void enviarDonaciones(NovedadDonacionesDTO request) {
+    if (request == null || request.ids() == null || request.ids().isEmpty()) {
+      return;
+    }
+
+    if (TransactionSynchronizationManager.isSynchronizationActive()
+        && TransactionSynchronizationManager.isActualTransactionActive()) {
+      TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+        @Override
+        public void afterCommit() {
+          try {
+            ejecutarEnvioDonaciones(request);
+          } catch (BadGatewayException e) {
+            log.warn("No se pudo notificar novedad de donaciones a incentivos tras commit | cantidad={} mensaje={}",
+                request.ids().size(), e.getMessage());
+          }
+        }
+      });
+      return;
+    }
+
+    ejecutarEnvioDonaciones(request);
+  }
+
+  private void ejecutarEnvioDonaciones(NovedadDonacionesDTO request) {
     NovedadDonacionesProto proto = NovedadDonacionesProto.newBuilder()
-        .addAllIds(request.ids() != null ? request.ids() : List.of())
+        .addAllIds(request.ids())
         .build();
 
     try {
       stubConPermisos(List.of("SERV_ENVIAR_DONACIONES"))
           .enviarDonaciones(proto);
+      log.info("Novedad de donaciones enviada por gRPC a incentivos | cantidad={}",
+          request.ids().size());
     } catch (StatusRuntimeException e) {
+      log.error("Error gRPC notificando progreso de donaciones a incentivos | cantidad={} status={} mensaje={}",
+          request.ids().size(), e.getStatus().getCode(), e.getStatus().getDescription(), e);
       throw new BadGatewayException(
           "Error al intentar notificar al servicio de incentivos sobre un nuevo progreso de donacion : "
               + e.getStatus().getDescription());
@@ -76,7 +108,11 @@ public class IncentivosGrpcClient {
     try {
       stubConPermisos(List.of("SERV_ENVIAR_DONANTE"))
           .enviarDonante(builder.build());
+      log.debug("Nuevo donante sincronizado por gRPC con incentivos | donanteId={} tipoDonante={}",
+          request.id(), request.tipoDonante());
     } catch (StatusRuntimeException e) {
+      log.debug("Error gRPC registrando donante en incentivos | donanteId={} tipoDonante={} status={} mensaje={}",
+          request.id(), request.tipoDonante(), e.getStatus().getCode(), e.getStatus().getDescription(), e);
       throw new BadGatewayException(
           "Error al intentar registrar un donante al servicio de incentivos : "
               + e.getStatus().getDescription());

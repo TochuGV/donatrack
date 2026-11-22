@@ -19,7 +19,9 @@ import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -29,6 +31,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -77,6 +80,10 @@ public class CustomAuthProvider implements AuthenticationProvider {
       request.getSession().setAttribute("permisos", permisos);
 
       UsuarioSesionDTO usuarioDTO = resolverUsuarioSesion(usuarioId, username, rol);
+      if (rol == RolDTO.DONANTE && usuarioDTO.donanteId() == null) {
+        throw new AuthenticationServiceException("No se pudieron cargar los datos de sesión del donante");
+      }
+
       request.getSession().setAttribute("usuario", usuarioDTO);
       if (usuarioDTO.donanteId() != null) {
         request.getSession().setAttribute("donanteId", usuarioDTO.donanteId());
@@ -89,9 +96,14 @@ public class CustomAuthProvider implements AuthenticationProvider {
 
       log.info("Sesión de usuario iniciada en frontend | usuarioId={} username={} rol={}", usuarioId, username, rol);
       return new UsernamePasswordAuthenticationToken(username, password, authorities);
+    } catch (AuthenticationException e) {
+      log.warn("Autenticación fallida en frontend | username={} tipo={} mensaje={}",
+          username, e.getClass().getSimpleName(), e.getMessage());
+      throw e;
     } catch (RuntimeException e) {
-      log.warn("Autenticación fallida en frontend | username={} mensaje={}", username, e.getMessage());
-      throw new BadCredentialsException("Hubo un error en el sistema de autenticación: " + e.getMessage());
+      log.error("Error de comunicación durante el inicio de sesión | username={} mensaje={}",
+          username, e.getMessage());
+      throw new AuthenticationServiceException("No se pudo procesar el inicio de sesión", e);
     }
   }
 
@@ -101,64 +113,66 @@ public class CustomAuthProvider implements AuthenticationProvider {
     Long donanteId = null;
     String tipoDonante = null;
 
-    try {
-      if (rol == RolDTO.DONANTE) {
+    if (rol == RolDTO.DONANTE) {
+      try {
+        PersonaHumanaResponse humana = personaHumanaService.findByUserId(usuarioId);
+        if (humana != null) {
+          donanteId = humana.id();
+          tipoDonante = "HUMANA";
+          String nom = humana.nombre() != null ? humana.nombre().trim() : "";
+          String ape = humana.apellido() != null ? humana.apellido().trim() : "";
+          String res = (nom + " " + ape).trim();
+          if (!res.isEmpty()) {
+            nombreCompleto = res;
+          }
+          if (humana.contactos() != null) {
+            email = humana.contactos().stream()
+                .filter(c -> c.tipo() != null && (c.tipo().toUpperCase().contains("MAIL") || c.tipo().toUpperCase().contains("CORREO")))
+                .map(MedioContactoHumanoDTO::valor)
+                .findFirst()
+                .orElse(null);
+          }
+        }
+      } catch (WebClientResponseException exHumana) {
+        if (exHumana.getStatusCode() != HttpStatus.NOT_FOUND) {
+          throw new AuthenticationServiceException("Error consultando perfil de donante humano", exHumana);
+        }
+        log.debug("Donante humano no encontrado al resolver sesión, probando jurídico | userId={}", usuarioId);
         try {
-          PersonaHumanaResponse humana = personaHumanaService.findByUserId(usuarioId);
-          if (humana != null) {
-            donanteId = humana.id();
-            tipoDonante = "HUMANA";
-            String nom = humana.nombre() != null ? humana.nombre().trim() : "";
-            String ape = humana.apellido() != null ? humana.apellido().trim() : "";
-            String res = (nom + " " + ape).trim();
-            if (!res.isEmpty()) {
-              nombreCompleto = res;
+          PersonaJuridicaResponse juridica = personaJuridicaService.findByUserId(usuarioId);
+          if (juridica != null) {
+            donanteId = juridica.id();
+            tipoDonante = "JURIDICA";
+            if (juridica.razonSocial() != null && !juridica.razonSocial().isBlank()) {
+              nombreCompleto = juridica.razonSocial().trim();
             }
-            if (humana.contactos() != null) {
-              email = humana.contactos().stream()
+            if (juridica.contactos() != null) {
+              email = juridica.contactos().stream()
                   .filter(c -> c.tipo() != null && (c.tipo().toUpperCase().contains("MAIL") || c.tipo().toUpperCase().contains("CORREO")))
-                  .map(MedioContactoHumanoDTO::valor)
+                  .map(MedioContactoDTO::valor)
                   .findFirst()
                   .orElse(null);
             }
           }
-        } catch (Exception exHumana) {
-          log.debug("Donante humano no encontrado al resolver sesión | userId={} mensaje={}", usuarioId, exHumana.getMessage());
-          try {
-            PersonaJuridicaResponse juridica = personaJuridicaService.findByUserId(usuarioId);
-            if (juridica != null) {
-              donanteId = juridica.id();
-              tipoDonante = "JURIDICA";
-              if (juridica.razonSocial() != null && !juridica.razonSocial().isBlank()) {
-                nombreCompleto = juridica.razonSocial().trim();
-              }
-              if (juridica.contactos() != null) {
-                email = juridica.contactos().stream()
-                    .filter(c -> c.tipo() != null && (c.tipo().toUpperCase().contains("MAIL") || c.tipo().toUpperCase().contains("CORREO")))
-                    .map(MedioContactoDTO::valor)
-                    .findFirst()
-                    .orElse(null);
-              }
-            }
-          } catch (Exception exJuridica) {
-            log.debug("Donante jurídico no encontrado al resolver sesión | userId={} mensaje={}", usuarioId, exJuridica.getMessage());
+        } catch (WebClientResponseException exJuridica) {
+          if (exJuridica.getStatusCode() != HttpStatus.NOT_FOUND) {
+            throw new AuthenticationServiceException("Error consultando perfil de donante jurídico", exJuridica);
           }
+          log.warn("No se encontró donante humano ni jurídico asociado al usuario | userId={}", usuarioId);
         }
-      } else if (rol == RolDTO.ENTIDAD_BENEFICIARIA) {
-        try {
-          EntidadBeneficiariaResponse entidad = entidadBeneficiariaService.findByUserId(usuarioId);
-          if (entidad != null && entidad.razonSocial() != null && !entidad.razonSocial().isBlank()) {
-            nombreCompleto = entidad.razonSocial().trim();
-          }
-        } catch (Exception exEntidad) {
-          log.warn("No se pudieron obtener datos de entidad beneficiaria para sesión | userId={} mensaje={}",
-              usuarioId, exEntidad.getMessage());
-        }
-      } else if (rol == RolDTO.ADMIN) {
-        nombreCompleto = "admin".equalsIgnoreCase(username) ? "Administrador General" : "Administrador (" + username + ")";
       }
-    } catch (Exception e) {
-      log.warn("Error resolviendo perfil de usuario en sesión | username={} mensaje={}", username, e.getMessage());
+    } else if (rol == RolDTO.ENTIDAD_BENEFICIARIA) {
+      try {
+        EntidadBeneficiariaResponse entidad = entidadBeneficiariaService.findByUserId(usuarioId);
+        if (entidad != null && entidad.razonSocial() != null && !entidad.razonSocial().isBlank()) {
+          nombreCompleto = entidad.razonSocial().trim();
+        }
+      } catch (Exception exEntidad) {
+        log.warn("No se pudieron obtener datos de entidad beneficiaria para sesión | userId={} mensaje={}",
+            usuarioId, exEntidad.getMessage());
+      }
+    } else if (rol == RolDTO.ADMIN) {
+      nombreCompleto = "admin".equalsIgnoreCase(username) ? "Administrador General" : "Administrador (" + username + ")";
     }
 
     return UsuarioSesionDTO.builder()

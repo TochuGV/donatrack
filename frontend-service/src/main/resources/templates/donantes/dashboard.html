@@ -161,18 +161,30 @@
         <svg style="position: absolute; right: var(--space-3); bottom: var(--space-3); opacity: 0.1; color: var(--text-primary);" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
       </article>
 
-      <article class="objective-card col-span-4 md-col-span-4 lg-col-span-4" style="position: relative; overflow: hidden;">
-        <h3 style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">Progreso Misión Actual</h3>
-        <p th:text="${misionActual != null ? misionActual.descripcion : 'No hay una misión activa.'}">Misión actual</p>
-        <div class="progress-track" style="margin-top: var(--space-4); background: var(--bg-base); height: 10px;"
-             role="progressbar" aria-label="Progreso de la misión actual" aria-valuemin="0" aria-valuemax="100"
-             th:attr="aria-valuenow=${progresoMision},aria-valuetext=|${progresoMision}% completado|">
-          <div class="progress-bar" th:style="|width: ${progresoMision}%;|"></div>
-        </div>
-        <div style="display: flex; justify-content: space-between; margin-top: var(--space-2); font-size: 0.85rem;">
-          <span style="color: var(--text-secondary);" th:text="|${progresoMision}% completado|">0% completado</span>
-        </div>
-        <svg style="position: absolute; right: var(--space-3); bottom: var(--space-3); opacity: 0.1; color: var(--text-primary);" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+      <article class="objective-card mission-kpi-card col-span-4 md-col-span-4 lg-col-span-4">
+        <h3 class="mission-kpi-heading">Progreso Misión Actual</h3>
+        <th:block th:if="${misionActual != null}"
+                  th:with="porcentajeTexto=${#numbers.formatDecimal(misionActual.progreso, 1, 0)}">
+          <p class="mission-kpi-name" th:text="${misionActual.nombre}">Hábil donador</p>
+          <p class="mission-kpi-desc" th:text="${misionActual.descripcion}">Descripción de la misión</p>
+          <progress class="progress-native"
+                    th:classappend="${misionActual.progreso >= 100 ? 'progress-native--success' : ''}"
+                    th:value="${misionActual.progreso}"
+                    max="100"
+                    th:aria-label="|Progreso de la misión ${misionActual.nombre}: ${porcentajeTexto}% (${misionActual.cantidadActual} de ${misionActual.cantidadObjetivo})|"></progress>
+          <div class="mission-kpi-meta">
+            <span class="mission-kpi-counter"
+                  th:text="|${misionActual.cantidadActual} / ${misionActual.cantidadObjetivo}|">0 / 1</span>
+            <span class="mission-kpi-percent"
+                  th:text="${misionActual.progreso == 0 ? '0% · Sin avances' : porcentajeTexto + '% completado'}">0% · Sin avances</span>
+          </div>
+          <a th:href="@{/donantes/misiones}" class="mission-kpi-link">Ver misiones e insignias</a>
+        </th:block>
+        <th:block th:unless="${misionActual != null}">
+          <p class="mission-kpi-desc">No tenés una misión activa en este momento.</p>
+          <a th:href="@{/donantes/misiones}" class="mission-kpi-link">Ver misiones e insignias</a>
+        </th:block>
+        <svg class="mission-kpi-watermark" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
       </article>
 
       <article class="objective-card col-span-4 md-col-span-8 lg-col-span-4" style="position: relative; overflow: hidden;">

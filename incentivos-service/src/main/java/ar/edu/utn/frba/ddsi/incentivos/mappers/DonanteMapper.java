@@ -34,7 +34,8 @@ public class DonanteMapper {
 
   public MisionCompletadaResponse toResponse(MisionCompletada misionCompletada) {
     return new MisionCompletadaResponse(
-        misionCompletada.getMision().getTipo().toString(),
+        misionCompletada.getMision().getTipo().name(),
+        misionCompletada.getMision().getTipo().getNombre(),
         misionCompletada.getMision().getCantidadObjetivo(),
         misionCompletada.getFechaCompletada(),
         misionCompletada.getMision().getInsignia().getNombre()
@@ -52,16 +53,20 @@ public class DonanteMapper {
 
   public MetricasDonanteResponse toMetricasResponse(Donante donante) {
     List<MisionCompletadaResponse> misionesCompletadasDTO = donante.obtenerMisionesCompletadas().stream().map(this::toResponse).toList();
-    Mision mision =  donante.getProgresoActual().getMisionAsociada();
+    Mision mision = donante.getProgresoActual() != null ? donante.getProgresoActual().getMisionAsociada() : null;
     Mision misionAnt = donante.getCategoriaActual().obtenerMisionAnterior(mision);
     List<Mision> misionesSig = donante.getCategoriaActual().obtenerMisionesSiguientes(mision);
     return new MetricasDonanteResponse(
         donante.getId(),
         donante.getNombre(),
         donante.getCategoriaActual().getNombre(),
-        misionAnt != null ? this.toDto(misionAnt, null) : null,
-        this.toDto(mision, donante.getProgresoActual().obtenerPorcentajeProgreso()),
-        misionesSig != null ? misionesSig.stream().map(misionSig -> this.toDto(misionSig,null)).toList() : null,
+        misionAnt != null ? this.toDto(misionAnt, misionAnt.getCantidadObjetivo(), 100.0) : null,
+        mision != null ? this.toDto(
+            mision,
+            Math.min(donante.getProgresoActual().getCantidadActual(), mision.getCantidadObjetivo()),
+            donante.getProgresoActual().obtenerPorcentajeProgreso()
+        ) : null,
+        misionesSig != null ? misionesSig.stream().map(misionSig -> this.toDto(misionSig, 0, 0.0)).toList() : null,
         misionesCompletadasDTO
     );
   }
@@ -70,15 +75,18 @@ public class DonanteMapper {
     List<MisionCompletadaResponse> misionesCompletadasDTO = donante.obtenerMisionesCompletadas().stream().map(this::toResponse).toList();
     return new DonanteResponse(
         donante.getId(),
+        donante.getTipoDonante(),
         donante.getNombre(),
         misionesCompletadasDTO
     );
   }
 
-  private MisionEnProgresoDTO toDto (Mision mision, Double progreso) {
+  private MisionEnProgresoDTO toDto(Mision mision, Integer cantidadActual, Double progreso) {
     return new MisionEnProgresoDTO(
-        mision.getTipo().toString(),
+        mision.getTipo().name(),
+        mision.getTipo().getNombre(),
         mision.obtenerDescripcion(),
+        cantidadActual,
         mision.getCantidadObjetivo(),
         progreso
     );

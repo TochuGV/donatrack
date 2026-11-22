@@ -54,3 +54,17 @@ scrape_configs:
       - targets: ["frontend-service:8080"]
         labels:
           application: frontend-service
+
+  - job_name: api-gateway
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["api-gateway:8090"]
+        labels:
+          application: api-gateway
+
+  - job_name: service-registry
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["service-registry:8761"]
+        labels:
+          application: service-registry

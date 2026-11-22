@@ -29,7 +29,7 @@ public class LoginController {
       if (session != null) {
         AuthenticationException authEx = (AuthenticationException) session.getAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
         if (authEx instanceof AuthenticationServiceException) {
-          model.addAttribute("mensajeError", "El servicio de autenticación no se encuentra disponible temporalmente. Por favor, probá de nuevo en unos minutos.");
+          model.addAttribute("mensajeError", "No pudimos procesar tu ingreso en este momento. Esperá unos segundos y probá de nuevo.");
         } else {
           model.addAttribute("mensajeError", "Credenciales inválidas. Por favor, verificá tu usuario y contraseña.");
         }

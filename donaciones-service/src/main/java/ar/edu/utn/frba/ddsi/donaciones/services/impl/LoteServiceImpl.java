@@ -1,9 +1,11 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosGrpcClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.NovedadDonacionesDTO;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
@@ -42,6 +44,7 @@ public class LoteServiceImpl implements LoteService {
   private final SubcategoriaRepository subcategoriaRepository;
   private final PersonaJuridicaRepository personaJuridicaRepository;
   private final PersonaHumanaRepository personaHumanaRepository;
+  private final IncentivosGrpcClient incentivosGrpcClient;
   private final ApplicationEventPublisher eventPublisher;
   private final MeterRegistry meterRegistry;
 
@@ -66,6 +69,9 @@ public class LoteServiceImpl implements LoteService {
     for (DonacionSegmentada d : donaciones) {
       this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(d.getId(), EstadoDonacion.EN_DEPOSITO));
     }
+
+    List<Long> donacionesIds = donaciones.stream().map(DonacionSegmentada::getId).toList();
+    this.incentivosGrpcClient.enviarDonaciones(new NovedadDonacionesDTO(donacionesIds));
 
     return mapper.toResponse(loteDeDonacion);
   }

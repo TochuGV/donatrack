@@ -213,14 +213,16 @@ public class EntidadBeneficiariaDashboardController {
   }
 
   @PostMapping("/entidades-beneficiarias/entregas/{id}/entregada")
-  ResponseEntity<Map<String, Object>> confirmarRecepcionEntrega(@PathVariable String id) {
+  public ResponseEntity<Map<String, Object>> confirmarRecepcionEntrega(@PathVariable String id) {
     try {
       EntregaResponse entrega = entregaService.update(id, new CambioEstadoEntregaRequest("ENTREGADA", "Recepción confirmada por la entidad beneficiaria"));
       List<Long> donacionIds = entrega.donaciones() == null ? List.of() : entrega.donaciones().stream().map(DonacionDTO::id).toList();
       return ResponseEntity.ok(Map.of("mensaje", "La recepción de la entrega fue confirmada.", "estado", "ENTREGADA", "donacionIds", donacionIds));
     } catch (WebClientResponseException ex) {
+      log.warn("Error al confirmar recepción de entrega | entregaId={} status={} body={}", id, ex.getStatusCode().value(), ex.getResponseBodyAsString());
       return ResponseEntity.status(ex.getStatusCode()).body(Map.<String, Object>of("mensaje", "No se pudo actualizar la entrega. Comprobá el estado antes de reintentar."));
     } catch (WebClientRequestException ex) {
+      log.error("Error de conexión al confirmar recepción de entrega | entregaId={} mensaje={}", id, ex.getMessage(), ex);
       return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.<String, Object>of("mensaje", "No se pudo conectar con el servicio de logística. Por favor, probá de nuevo más tarde."));
     }
   }

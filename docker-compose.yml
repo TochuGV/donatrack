@@ -1,3 +1,4 @@
+name: donatrack
 networks:
   donatrack-net:
     name: donatrack-net
@@ -10,6 +11,8 @@ volumes:
   grafana-data:
   n8n-data:
   azurite-data:
+  caddy-data:
+  caddy-config:
 
 services:
   # ==========================
@@ -100,9 +103,6 @@ services:
       retries: 5
       start_period: 30s
 
-  # ==========================
-  # Service Discovery y Gateway
-  # ==========================
   service-registry:
     build:
       context: .
@@ -116,6 +116,9 @@ services:
     mem_limit: 320m
     networks:
       - donatrack-net
+    depends_on:
+      otel-collector:
+        condition: service_started
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8761}/actuator/health || exit 1"]
@@ -140,6 +143,8 @@ services:
     depends_on:
       service-registry:
         condition: service_healthy
+      otel-collector:
+        condition: service_started
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8090}/actuator/health || exit 1"]
@@ -148,9 +153,6 @@ services:
       retries: 5
       start_period: 30s
 
-  # ==========================
-  # Microservicios
-  # ==========================
   donaciones-service:
     build:
       context: .
@@ -325,9 +327,23 @@ services:
       retries: 5
       start_period: 30s
 
-  # ==========================
-  # Stack de Observabilidad
-  # ==========================
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    mem_limit: 128m
+    networks:
+      - donatrack-net
+    depends_on:
+      - frontend-service
+      - api-gateway
+    restart: unless-stopped
+
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.120.0
     container_name: otel-collector
@@ -335,10 +351,9 @@ services:
     volumes:
       - ./observability/otel-collector/otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
     ports:
-      # Puertos OTLP expuestos en local para recibir telemetria desde IntelliJ.
-      # En produccion (Azure), quitar la publicacion de puertos: el trafico viaja por red interna Docker.
-      - "4317:4317"   # OTLP gRPC
-      - "4318:4318"   # OTLP HTTP
+      # Solo loopback (127.0.0.1): accesible en local para IntelliJ, no expuesto a internet en Azure.
+      - "127.0.0.1:4317:4317"   # OTLP gRPC
+      - "127.0.0.1:4318:4318"   # OTLP HTTP
     depends_on:
       - tempo
       - loki
@@ -360,10 +375,8 @@ services:
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
     ports:
-      # En produccion (Azure), quitar este puerto para que Prometheus quede solo en red interna.
-      - "9090:9090"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      # Solo loopback (127.0.0.1): sin exposición pública en Azure; los contenedores acceden por donatrack-net.
+      - "127.0.0.1:9090:9090"
     mem_limit: 384m
     restart: unless-stopped
     networks:
@@ -377,8 +390,8 @@ services:
       - ./observability/loki/loki-config.yaml:/etc/loki/loki-config.yaml:ro
       - loki-data:/loki
     ports:
-      # Solo util para diagnostico local; quitar en produccion (Azure).
-      - "3100:3100"
+      # Solo loopback (127.0.0.1): útil para diagnóstico local, sin exposición pública en Azure.
+      - "127.0.0.1:3100:3100"
     mem_limit: 384m
     restart: unless-stopped
     networks:
@@ -392,8 +405,8 @@ services:
       - ./observability/tempo/tempo-config.yaml:/etc/tempo/tempo-config.yaml:ro
       - tempo-data:/var/tempo
     ports:
-      # Solo util para diagnostico local; quitar en produccion (Azure).
-      - "3200:3200"
+      # Solo loopback (127.0.0.1): útil para diagnóstico local, sin exposición pública en Azure.
+      - "127.0.0.1:3200:3200"
     depends_on:
       - prometheus
     mem_limit: 384m
@@ -404,9 +417,12 @@ services:
   grafana:
     image: grafana/grafana:11.6.0
     container_name: grafana
+    env_file:
+      # Opcional: permite definir GF_SECURITY_ADMIN_USER y GF_SECURITY_ADMIN_PASSWORD igual que el resto de servicios.
+      # Si no existe el archivo, Grafana arranca con sus credenciales por defecto (admin/admin) o las persistidas en grafana-data.
+      - path: ../dotenv-files/grafana-dotenv/.env
+        required: false
     environment:
-      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
       - GF_USERS_ALLOW_SIGN_UP=false
       - GF_FEATURE_TOGGLES_ENABLE=traceqlEditor
     volumes:

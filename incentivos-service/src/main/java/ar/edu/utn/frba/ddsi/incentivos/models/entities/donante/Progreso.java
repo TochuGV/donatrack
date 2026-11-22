@@ -27,11 +27,16 @@ public class Progreso {
   }
 
   public boolean completado() {
+    if (this.misionAsociada == null) return false;
     return this.cantidadActual >= misionAsociada.getCantidadObjetivo();
   }
 
   public Double obtenerPorcentajeProgreso() {
-    return BigDecimal.valueOf((double) this.cantidadActual / misionAsociada.getCantidadObjetivo())
+    if (this.misionAsociada == null || this.misionAsociada.getCantidadObjetivo() <= 0) {
+      return 0.0;
+    }
+    double porcentaje = Math.min(100.0, (double) this.cantidadActual * 100.0 / this.misionAsociada.getCantidadObjetivo());
+    return BigDecimal.valueOf(porcentaje)
         .setScale(2, RoundingMode.HALF_UP)
         .doubleValue();
   }

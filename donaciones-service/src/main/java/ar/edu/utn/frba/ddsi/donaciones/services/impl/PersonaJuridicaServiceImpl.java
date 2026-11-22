@@ -167,7 +167,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
       try {
         incentivosGrpcClient.enviarDonante(this.mapper.toDTO(nuevaPersona));
       } catch (Exception e) {
-        log.warn("No se pudo sincronizar donante importado con incentivos | donanteId={} tipo=JURIDICA mensaje={}",
+        log.debug("No se pudo sincronizar donante importado con incentivos | donanteId={} tipo=JURIDICA mensaje={}",
             nuevaPersona.getId(), e.getMessage());
       }
       return response;

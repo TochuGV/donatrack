@@ -145,6 +145,7 @@
     const form = event.target.closest('[data-delivery-form]');
     if (!form) return;
     event.preventDefault();
+
     const boton = form.querySelector('button[type="submit"]');
     const filaEntrega = form.closest('tr');
     const accionEntrega = filaEntrega.querySelector('[data-delivery-action]');
@@ -155,9 +156,22 @@
     boton.textContent = 'Confirmando…';
 
     try {
-      const respuesta = await fetch(form.action, { method: form.method.toUpperCase(), headers: { 'Accept': 'application/json' } });
-      const resultado = await respuesta.json().catch(() => ({}));
-      if (!respuesta.ok) throw new Error(resultado.mensaje || 'No se pudo confirmar la recepción.');
+      const csrfToken = document.querySelector('meta[name="_csrf"]')?.content
+        || form.querySelector('input[name="_csrf"]')?.value;
+      const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
+      const headers = { 'Accept': 'application/json' };
+      if (csrfToken) headers[csrfHeader] = csrfToken;
+
+      const respuesta = await fetch(form.action, {
+        method: form.method.toUpperCase(),
+        headers
+      });
+      const contentType = respuesta.headers.get('content-type') || '';
+      const esJson = contentType.includes('application/json');
+      const resultado = esJson ? await respuesta.json().catch(() => ({})) : {};
+      if (!respuesta.ok || respuesta.redirected || !esJson) {
+        throw new Error(resultado.mensaje || 'No se pudo confirmar la recepción.');
+      }
 
       const estadoEntrega = filaEntrega.querySelector('[data-delivery-state]');
       if (estadoEntrega) {
