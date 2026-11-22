@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.dto.viaje.ViajeResponse;
 import ar.edu.utn.frba.ddsi.logistica.mappers.ViajeMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
+import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.ubicacion.Ubicacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.viaje.Viaje;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.donacion.Donacion;
@@ -55,7 +56,7 @@ public class ViajeServiceImpl implements ViajeService {
     //Con filtros
     List<ViajeResponse> filtrados = this.repository.findAll().stream()
         .filter(viaje -> activo == null || viaje.isActivo() == activo)
-        .filter(viaje -> idsInformados == 0 || this.coincideId(viaje, entidadId, humanoId, juridicaId))
+        .filter(viaje -> idsInformados == 0 || this.coincideId(viaje, activo, entidadId, humanoId, juridicaId))
         .map(this.mapper::toResponse)
         .toList();
 
@@ -131,18 +132,24 @@ public class ViajeServiceImpl implements ViajeService {
             "No se encontró ningún viaje activo para la patente: " + patente));
   }
 
-  private boolean coincideId(Viaje viaje, Long entidadId, Long humanoId, Long juridicaId) {
-    return obtenerDonaciones(viaje).anyMatch(donacion ->
+  private boolean coincideId(Viaje viaje, Boolean activo, Long entidadId, Long humanoId, Long juridicaId) {
+    boolean soloEnTraslado = Boolean.TRUE.equals(activo);
+    return obtenerDonaciones(viaje, soloEnTraslado).anyMatch(donacion ->
         (entidadId != null && entidadId.equals(donacion.getIdEntidad()))
             || (humanoId != null && humanoId.equals(donacion.getIdDonanteHumano()))
             || (juridicaId != null && juridicaId.equals(donacion.getIdDonanteJuridico()))
     );
   }
 
-  private Stream<Donacion> obtenerDonaciones(Viaje viaje) {
+  private Stream<Donacion> obtenerDonaciones(Viaje viaje, boolean soloEnTraslado) {
+    if (viaje.getRuta() == null || viaje.getRuta().getParadas() == null) {
+      return Stream.empty();
+    }
     return viaje.getRuta().getParadas().stream()
         .map(Parada::getEntregaAsociada)
         .filter(Objects::nonNull)
+        .filter(entrega -> !soloEnTraslado
+            || (entrega.estadoActual() != null && entrega.estadoActual().getEstadoEntrega() == EstadoEntrega.EN_TRASLADO))
         .flatMap(entrega -> entrega.obtenerDonaciones().stream());
   }
 }

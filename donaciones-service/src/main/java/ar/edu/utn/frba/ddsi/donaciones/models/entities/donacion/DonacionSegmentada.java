@@ -146,6 +146,9 @@ public class DonacionSegmentada {
   public void cambiarEstado(EstadoDonacion nuevoEstado, String motivo) {
     if (!this.estadoActual().getEstadoDonacion().puedeTransicionarA(nuevoEstado))
       throw new BusinessException("Transición inválida: No es posible pasar desde " + estadoActual().getEstadoDonacion().name() + " a " + nuevoEstado.name());
+    if (nuevoEstado == EstadoDonacion.EN_DEPOSITO) {
+      this.necesidadAsignada = null;
+    }
     this.estadoActual().setFechaDeFinalizacion(LocalDateTime.now());
     historialEstadosDonacion.add(new RegistroEstadoDonacion(nuevoEstado, motivo));
   }

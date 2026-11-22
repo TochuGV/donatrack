@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.web.shared;
 
 import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
-import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.donacion.DonacionDTO;
-import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.entrega.EntregaResponse;
-import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.ruta.ParadaDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.viaje.ViajeResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.ViajeService;
 import lombok.RequiredArgsConstructor;
@@ -12,8 +9,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-
-import java.util.Objects;
 
 @Controller("commonViajeController")
 @ResponseBody
@@ -28,43 +23,9 @@ public class ViajeController {
       @RequestParam(required = false) Long humanoId,
       @RequestParam(required = false) Long juridicaId,
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "1") Integer size
+      @RequestParam(defaultValue = "50") Integer size
   ) {
-
-    // Llamamos directamente al servicio, que ya contiene la lógica de paginado
-    // y de filtrado (si se envían IDs).
-    // Mandamos "activo = true" para traer siempre los viajes en curso.
     return viajeService.findAll(true, entidadId, humanoId, juridicaId, page, size);
-  }
-
-  private boolean tieneEntregaActiva(
-      ViajeResponse viaje, Long entidadId, Long humanoId, Long juridicaId) {
-    if (viaje.ruta() == null || viaje.ruta().paradas() == null) return false;
-    return viaje.ruta().paradas().stream()
-        .map(ParadaDTO::entregaAsociada)
-        .filter(Objects::nonNull)
-        .filter(this::estaEnTraslado)
-        .filter(entrega -> entrega.donaciones() != null)
-        .flatMap(entrega -> entrega.donaciones().stream())
-        .anyMatch(donacion -> coincideDestinatario(donacion, entidadId, humanoId, juridicaId));
-  }
-
-  private boolean estaEnTraslado(EntregaResponse entrega) {
-    if (entrega.historialRegistroEstadoEntrega() == null
-        || entrega.historialRegistroEstadoEntrega().isEmpty()) return false;
-    return "EN_TRASLADO".equals(entrega.historialRegistroEstadoEntrega()
-        .getLast().estadoEntrega());
-  }
-
-  private boolean coincideDestinatario(
-      DonacionDTO donacion, Long entidadId, Long humanoId, Long juridicaId) {
-    if (entidadId != null) {
-      return donacion.contactoEntidad() != null
-          && entidadId.equals(donacion.contactoEntidad().id());
-    }
-    return donacion.contactoDonante() != null
-        && (humanoId != null && humanoId.equals(donacion.contactoDonante().id())
-            || juridicaId != null && juridicaId.equals(donacion.contactoDonante().id()));
   }
 }
 

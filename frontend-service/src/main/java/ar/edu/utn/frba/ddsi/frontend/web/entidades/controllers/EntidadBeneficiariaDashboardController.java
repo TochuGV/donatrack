@@ -224,6 +224,30 @@ public class EntidadBeneficiariaDashboardController {
     }
   }
 
+  @PostMapping("/entidades-beneficiarias/entregas/{id}/no-recibida")
+  public ResponseEntity<Map<String, Object>> informarEntregaNoRecibida(
+      @PathVariable String id,
+      @RequestBody(required = false) MotivoNoRecibidaRequest request) {
+    String motivo = (request != null && request.motivo() != null) ? request.motivo().trim() : "";
+    if (motivo.isBlank()) {
+      return ResponseEntity.badRequest().body(Map.of("mensaje", "Ingresá un motivo para informar la entrega como no recibida."));
+    }
+    try {
+      EntregaResponse entrega = entregaService.update(id, new CambioEstadoEntregaRequest("NO_RECIBIDA", motivo));
+      List<Long> donacionIds = entrega.donaciones() == null ? List.of() : entrega.donaciones().stream().map(DonacionDTO::id).toList();
+      return ResponseEntity.ok(Map.of(
+          "mensaje", "La entrega fue informada como no recibida y sus donaciones como entrega fallida.",
+          "estado", "NO_RECIBIDA",
+          "donacionIds", donacionIds));
+    } catch (WebClientResponseException ex) {
+      log.warn("Error al informar entrega no recibida | entregaId={} status={} body={}", id, ex.getStatusCode().value(), ex.getResponseBodyAsString());
+      return ResponseEntity.status(ex.getStatusCode()).body(Map.<String, Object>of("mensaje", "No se pudo actualizar la entrega. Comprobá el estado antes de reintentar."));
+    } catch (WebClientRequestException ex) {
+      log.error("Error de conexión al informar entrega no recibida | entregaId={} mensaje={}", id, ex.getMessage(), ex);
+      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.<String, Object>of("mensaje", "No se pudo conectar con el servicio de logística. Por favor, probá de nuevo más tarde."));
+    }
+  }
+
   @PatchMapping("/entidades-beneficiarias/donaciones/{id}/foto")
   public ResponseEntity<Map<String, Object>> cargarFotoDonacion(@PathVariable Long id, @RequestBody UrlFotoRequest request) {
     String urlFoto = request.urlFoto();
@@ -246,6 +270,7 @@ public class EntidadBeneficiariaDashboardController {
 
   public record EntregaVista(EntregaResponse entrega, String estadoActual) {}
   public record UrlFotoRequest(String urlFoto) {}
+  public record MotivoNoRecibidaRequest(String motivo) {}
 
   private FiltrosDonacionDTO filtrosDonante(Long categoriaId, Long subcategoriaId, String estadoDonacion, Long entidadId) {
     return new FiltrosDonacionDTO(null, null, estadoDonacion, categoriaId, subcategoriaId, null, entidadId, null, null);

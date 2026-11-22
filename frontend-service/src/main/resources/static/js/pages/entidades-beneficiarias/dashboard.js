@@ -1,3 +1,5 @@
+import { UICore } from '../../core/ui-core.js';
+
 // Script intacto, maneja la carga de la foto y el confirm de entrega.
   /*const categoriaSelect = document.getElementById('filter-categoria');
   const subcategoriaSelect = document.getElementById('filter-subcategoria');
@@ -34,16 +36,41 @@
   function enfocarModal() { const modal = modalActivo(); if (modal) modal.querySelector('.modal-close')?.focus(); }
 
   document.addEventListener('click', event => {
-    const trigger = event.target.closest('[data-photo-trigger]');
-    if (!trigger) return;
-    modalOpener = trigger;
-    document.getElementById('detalle-donacion-foto').textContent = `Donación #${trigger.dataset.donationId}. Seleccione una imagen JPG o PNG de hasta 5 MB.`;
-    document.getElementById('archivo-foto-donacion').value = '';
-    document.getElementById('nombre-archivo-foto').textContent = 'JPG o PNG, máximo 5 MB';
-    document.getElementById('form-cargar-foto').dataset.donationId = trigger.dataset.donationId;
-    document.getElementById('foto-feedback').textContent = '';
-    document.getElementById('foto-feedback').hidden = true;
-    window.setTimeout(enfocarModal, 0);
+    const photoTrigger = event.target.closest('[data-photo-trigger]');
+    if (photoTrigger) {
+      modalOpener = photoTrigger;
+      document.getElementById('detalle-donacion-foto').textContent = `Donación #${photoTrigger.dataset.donationId}. Seleccione una imagen JPG o PNG de hasta 5 MB.`;
+      document.getElementById('archivo-foto-donacion').value = '';
+      document.getElementById('nombre-archivo-foto').textContent = 'JPG o PNG, máximo 5 MB';
+      document.getElementById('form-cargar-foto').dataset.donationId = photoTrigger.dataset.donationId;
+      document.getElementById('foto-feedback').textContent = '';
+      document.getElementById('foto-feedback').hidden = true;
+      window.setTimeout(enfocarModal, 0);
+      return;
+    }
+
+    const failedTrigger = event.target.closest('[data-failed-delivery-trigger]');
+    if (failedTrigger) {
+      event.preventDefault();
+      modalOpener = failedTrigger;
+      const modalFallida = document.getElementById('modal-entrega-fallida');
+      const formFallida = document.getElementById('form-entrega-fallida');
+      const motivoInput = document.getElementById('motivo-entrega-fallida');
+      const feedback = document.getElementById('entrega-fallida-feedback');
+      const boton = document.getElementById('boton-confirmar-fallida');
+
+      document.getElementById('detalle-entrega-fallida').textContent =
+        `Entrega #${failedTrigger.dataset.deliveryId}. Indicá el motivo por el cual no la recibiste; todas sus donaciones pasarán a entrega fallida.`;
+      formFallida.dataset.deliveryId = failedTrigger.dataset.deliveryId;
+      formFallida.dataset.actionUrl = failedTrigger.dataset.actionUrl;
+      motivoInput.value = '';
+      feedback.textContent = '';
+      feedback.hidden = true;
+      boton.disabled = false;
+      boton.textContent = 'Confirmar entrega no recibida';
+      UICore.abrirModal(modalFallida, failedTrigger);
+      window.setTimeout(() => motivoInput.focus(), 60);
+    }
   });
 
   document.getElementById('archivo-foto-donacion').addEventListener('change', event => {
@@ -165,5 +192,99 @@
       errorEntrega.dataset.deliveryError = '';
       errorEntrega.textContent = error.message;
       accionEntrega.append(errorEntrega);
+    }
+  });
+
+  document.getElementById('form-entrega-fallida')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const deliveryId = form.dataset.deliveryId;
+    const actionUrl = form.dataset.actionUrl;
+    const motivoInput = document.getElementById('motivo-entrega-fallida');
+    const feedback = document.getElementById('entrega-fallida-feedback');
+    const boton = document.getElementById('boton-confirmar-fallida');
+
+    const motivo = (motivoInput.value || '').trim();
+    if (!motivo) {
+      feedback.hidden = false;
+      feedback.textContent = 'Ingresá un motivo para informar la entrega como no recibida.';
+      motivoInput.focus();
+      return;
+    }
+
+    feedback.hidden = true;
+    feedback.textContent = '';
+    const textoOriginal = boton.textContent.trim();
+    boton.disabled = true;
+    boton.textContent = 'Informando…';
+
+    try {
+      const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+      const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
+      const headers = {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      };
+      if (csrfToken) headers[csrfHeader] = csrfToken;
+
+      const respuesta = await fetch(actionUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ motivo })
+      });
+      const contentType = respuesta.headers.get('content-type') || '';
+      const esJson = contentType.includes('application/json');
+      const resultado = esJson ? await respuesta.json().catch(() => ({})) : {};
+      if (!respuesta.ok || respuesta.redirected || !esJson) {
+        throw new Error(resultado.mensaje || 'No se pudo informar la entrega como no recibida.');
+      }
+
+      const filaEntrega = document.querySelector(`tr[data-delivery-id="${CSS.escape(deliveryId)}"]`);
+      if (filaEntrega) {
+        const estadoEntrega = filaEntrega.querySelector('[data-delivery-state]');
+        if (estadoEntrega) {
+          const badge = document.createElement('span');
+          badge.className = 'badge badge-warning';
+          badge.textContent = 'No recibida';
+          estadoEntrega.replaceChildren(badge);
+          estadoEntrega.dataset.state = 'NO_RECIBIDA';
+        }
+        const accionEntrega = filaEntrega.querySelector('[data-delivery-action]');
+        if (accionEntrega) {
+          const informada = document.createElement('span');
+          informada.className = 'sin-ruta';
+          informada.textContent = 'Informada como no recibida';
+          informada.setAttribute('role', 'status');
+          accionEntrega.replaceChildren(informada);
+        }
+      }
+
+      (resultado.donacionIds || []).forEach(id => {
+        const filaDonacion = document.querySelector(`tr[data-donation-id="${id}"]`);
+        if (!filaDonacion) return;
+        const estadoDonacion = filaDonacion.querySelector('[data-donation-state]');
+        if (estadoDonacion) {
+          const badge = document.createElement('span');
+          badge.className = 'badge badge-danger';
+          badge.textContent = 'Entrega fallida';
+          estadoDonacion.replaceChildren(badge);
+        }
+        const accionDonacion = filaDonacion.querySelector('[data-donation-action]');
+        if (accionDonacion) {
+          const sinAccion = document.createElement('span');
+          sinAccion.className = 'sin-ruta';
+          sinAccion.textContent = '—';
+          accionDonacion.replaceChildren(sinAccion);
+        }
+      });
+
+      const modalFallida = document.getElementById('modal-entrega-fallida');
+      UICore.cerrarModal(modalFallida);
+    } catch (error) {
+      feedback.hidden = false;
+      feedback.textContent = error.message;
+    } finally {
+      boton.disabled = false;
+      boton.textContent = textoOriginal;
     }
   });

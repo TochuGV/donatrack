@@ -35,12 +35,11 @@
       <p class="section-desc">Detalle de cada entrega en tránsito asignada a su entidad y del camión que la traslada.</p>
     </div>
 
-    <!-- CORRECCIÓN: Literal string dinámica para la API URL -->
     <section class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
              id="contenedor-tabla-envios"
              th:fragment="tabla-envios"
              aria-label="Entregas en camino"
-             th:attr="data-mapa-api-url=|/api/mapa-viajes?entidadId=${entidadId}&page=${currentEnviosPage ?: 0}&size=${enviosSize ?: 1}|">
+             th:attr="data-tabla-fragment-url=@{/entidades-beneficiarias/mapa-seguimiento/fragmento-envios(page=${currentEnviosPage != null ? currentEnviosPage : 0}, size=${enviosSize != null ? enviosSize : 5})}">
 
       <div th:if="${entregasActivas == null || entregasActivas.isEmpty()}">
         <div th:replace="~{components/tables :: emptyState('No hay entregas en tránsito hacia su entidad en este momento.', null, 'inbox', null)}"></div>
@@ -62,7 +61,7 @@
         <tbody>
         <tr th:each="entrega : ${entregasActivas}" th:attr="data-viaje-fila=${entrega.viajeId != null ? entrega.viajeId : ''}">
 
-          <th scope="row" class="data-table__ref" th:text="|#${entrega.entregaId}|">Entrega</th>
+          <th scope="row" class="data-table__ref" th:text="${'#' + entrega.entregaId}">Entrega</th>
 
           <td th:text="|${entrega.cantidadDonaciones} donación(es)|">Donaciones</td>
 
@@ -71,7 +70,9 @@
                     th:attr="data-viaje-link=${entrega.viajeId},aria-label=|Enfocar el camión ${entrega.patente != null ? entrega.patente : 'Sin patente'} en el mapa|"
                     th:text="${entrega.patente != null ? entrega.patente : 'Sin patente'}">Patente</button>
 
-            <span th:unless="${entrega.viajeId != null}" th:replace="~{components/badges :: badge('warning', ${entrega.patente != null ? entrega.patente : 'En espera'})}"></span>
+            <th:block th:unless="${entrega.viajeId != null}">
+              <span th:replace="~{components/badges :: badge('warning', ${entrega.patente != null ? entrega.patente : 'En espera'})}"></span>
+            </th:block>
 
             <div class="ruta-destino" th:text="|Chofer: ${entrega.chofer != null ? entrega.chofer : 'Sin chofer'}|">Chofer</div>
           </td>
