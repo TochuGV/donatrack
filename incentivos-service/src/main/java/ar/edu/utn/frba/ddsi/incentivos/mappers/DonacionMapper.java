@@ -7,12 +7,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class DonacionMapper {
   public Donacion toEntity(DonacionResponse donacionResponse) {
+    boolean exitosa = "ENTREGADA".equalsIgnoreCase(donacionResponse.estadoDonacion());
     return new Donacion(
         donacionResponse.idDonacion(),
         donacionResponse.fechaRegistro(),
         donacionResponse.cantidad(),
         donacionResponse.categoria(),
-        true
+        exitosa
     );
   }
 }

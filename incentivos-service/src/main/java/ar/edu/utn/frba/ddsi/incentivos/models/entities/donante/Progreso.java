@@ -27,6 +27,7 @@ public class Progreso {
   }
 
   public boolean completado() {
+    if (this.misionAsociada == null) return false;
     return this.cantidadActual >= misionAsociada.getCantidadObjetivo();
   }
 
