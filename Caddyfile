@@ -1,0 +1,11 @@
+donatrack.northcentralus.cloudapp.azure.com {
+    @gateway path /api/donaciones/* /api/notificaciones/* /api/incentivos/* /api/logistica/* /api/auth /api/auth/*
+
+    handle @gateway {
+        reverse_proxy api-gateway:8090
+    }
+
+    handle {
+        reverse_proxy frontend-service:8080
+    }
+}

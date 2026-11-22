@@ -10,6 +10,8 @@ volumes:
   tempo-data:
   grafana-data:
   n8n-data:
+  caddy-data:
+  caddy-config:
 
 services:
   mysql:
@@ -308,6 +310,23 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    mem_limit: 128m
+    networks:
+      - donatrack-net
+    depends_on:
+      - frontend-service
+      - api-gateway
+    restart: unless-stopped
 
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.120.0
