@@ -19,6 +19,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.PathContainer;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.util.pattern.PathPattern;
@@ -120,7 +121,8 @@ public class JwtPreCheckFilter implements GlobalFilter, Ordered {
     }
 
     PathContainer path = exchange.getRequest().getPath().pathWithinApplication();
-    if (matchesSkipValidation(path)) {
+    boolean hasTraversal = contieneSegmentoTraversal(exchange.getRequest(), path);
+    if (!hasTraversal && matchesSkipValidation(path)) {
       return chain.filter(exchange);
     }
 
@@ -137,7 +139,7 @@ public class JwtPreCheckFilter implements GlobalFilter, Ordered {
       return chain.filter(exchange);
     }
 
-    if (matchesPublicRoute(method, path)) {
+    if (!hasTraversal && matchesPublicRoute(method, path)) {
       return chain.filter(exchange);
     }
 
@@ -181,6 +183,31 @@ public class JwtPreCheckFilter implements GlobalFilter, Ordered {
           path, e.getClass().getSimpleName());
       return false;
     }
+  }
+
+  private boolean contieneSegmentoTraversal(ServerHttpRequest request, PathContainer path) {
+    String rawPath = request.getURI().getRawPath();
+    if (rawPath != null) {
+      String lowerRaw = rawPath.toLowerCase(Locale.ROOT);
+      if (lowerRaw.contains("%2e") || lowerRaw.contains("\\") || lowerRaw.contains("%5c")) {
+        return true;
+      }
+    }
+
+    for (PathContainer.Element element : path.elements()) {
+      if (element instanceof PathContainer.PathSegment segment) {
+        String rawValue = segment.value();
+        String matchValue = segment.valueToMatch();
+        if ("..".equals(rawValue)
+            || ".".equals(rawValue)
+            || "..".equals(matchValue)
+            || ".".equals(matchValue)
+            || rawValue.contains("\\")) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   private boolean matchesSkipValidation(PathContainer path) {
