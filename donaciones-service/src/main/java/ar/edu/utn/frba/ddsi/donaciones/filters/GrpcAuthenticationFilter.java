@@ -12,6 +12,7 @@ import io.jsonwebtoken.JwtParser;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.server.interceptor.GrpcGlobalServerInterceptor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -21,6 +22,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+@Slf4j
 @Configuration
 @RequiredArgsConstructor
 public class GrpcAuthenticationFilter {
@@ -39,8 +41,10 @@ public class GrpcAuthenticationFilter {
           Metadata headers,
           ServerCallHandler<ReqT, RespT> next) {
 
+        String metodo = call.getMethodDescriptor().getFullMethodName();
         String header = headers.get(AUTHORIZATION_KEY);
         if (header == null || !header.startsWith("Bearer ")) {
+          log.warn("Autenticación gRPC rechazada | metodo={} motivo=token_faltante", metodo);
           call.close(Status.UNAUTHENTICATED.withDescription("Falta token Bearer en metadata gRPC"), new Metadata());
           return new ServerCall.Listener<>() {};
         }
@@ -50,12 +54,14 @@ public class GrpcAuthenticationFilter {
           Claims claims = jwtParser.parseClaimsJws(header.substring(7)).getBody();
 
           if (!"m2m".equals(claims.get("type", String.class))) {
+            log.warn("Autenticación gRPC rechazada | metodo={} motivo=tipo_no_m2m", metodo);
             call.close(Status.UNAUTHENTICATED.withDescription("Se requiere un token M2M"), new Metadata());
             return new ServerCall.Listener<>() {};
           }
 
           String subject = claims.getSubject();
           if (subject == null || !subject.startsWith("sistema-")) {
+            log.warn("Autenticación gRPC rechazada | metodo={} motivo=subject_invalido", metodo);
             call.close(Status.UNAUTHENTICATED.withDescription("Subject M2M inválido"), new Metadata());
             return new ServerCall.Listener<>() {};
           }
@@ -68,6 +74,7 @@ public class GrpcAuthenticationFilter {
 
           authentication = new UsernamePasswordAuthenticationToken(subject, null, authorities);
         } catch (JwtException | IllegalArgumentException e) {
+          log.warn("Autenticación gRPC rechazada | metodo={} motivo=jwt_invalido mensaje={}", metodo, e.getMessage());
           call.close(Status.UNAUTHENTICATED.withDescription("Token JWT inválido en gRPC"), new Metadata());
           return new ServerCall.Listener<>() {};
         }

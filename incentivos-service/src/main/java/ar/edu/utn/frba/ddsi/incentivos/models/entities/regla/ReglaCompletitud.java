@@ -14,8 +14,7 @@ public class ReglaCompletitud extends Regla {
 
   @Override
   public Integer procesar(Donacion donacion, Integer progresoActual) {
-    //if (donacion.getCategoria() != null && !categoriasDonadas.contains(donacion.getCategoria())) {
-      //categoriasDonadas.add(donacion.getCategoria());
+    if (donacion.isExitosa()) return progresoActual;
     String categoria = donacion.getCategoria();
     boolean yaDonada = categoriasDonadas.stream()
             .anyMatch(c -> c.getCategoriaDonada().equals(categoria));

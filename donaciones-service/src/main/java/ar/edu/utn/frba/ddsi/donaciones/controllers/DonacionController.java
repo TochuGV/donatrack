@@ -25,7 +25,8 @@ public class DonacionController {
   @GetMapping
   @PreAuthorize("hasRole('ADMIN') or (hasAnyAuthority('VER_DONACION') and " +
     "(@authorizationUtil.esPersonaHumanaDelUsuario(#filtros?.idDonanteHumano) or " +
-    "@authorizationUtil.esPersonaJuridicaDelUsuario(#filtros?.idDonanteJuridico)))")
+    "@authorizationUtil.esPersonaJuridicaDelUsuario(#filtros?.idDonanteJuridico) or " +
+    "@authorizationUtil.esEntidadBeneficiariaDelUsuario(#filtros?.idEntidad)))")
   public PageResponse<DonacionResponse> getAll(
       FiltrosDonacion filtros, //puede tener o no tener filtros
       @PageableDefault(size = 9) Pageable pageable) {

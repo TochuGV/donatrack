@@ -18,10 +18,12 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class DonacionesGrpcClient {
@@ -59,10 +61,15 @@ public class DonacionesGrpcClient {
           .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(headers))
           .buscarDonacionesPorIds(request);
 
-      return response.getDonacionesList().stream()
+      List<DonacionResponse> resultado = response.getDonacionesList().stream()
           .map(mapper::mapToDto)
           .toList();
+      log.info("Donaciones obtenidas por gRPC desde donaciones-service | solicitadas={} encontradas={}",
+          ids.size(), resultado.size());
+      return resultado;
     } catch (StatusRuntimeException e) {
+      log.error("Error gRPC obteniendo donaciones desde donaciones-service | solicitadas={} status={} mensaje={}",
+          ids.size(), e.getStatus().getCode(), e.getStatus().getDescription(), e);
       throw new BadGatewayException(
           "Error al obtener donaciones nuevas: " + e.getStatus().getDescription());
     }

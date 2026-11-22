@@ -16,14 +16,17 @@ public class AuthorizationUtil {
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
 
   public boolean esPersonaHumanaDelUsuario(Long personaId) {
+    if (personaId == null) return false;
     return this.personaHumanaRepository.existsByIdAndUsuarioId(personaId, this.usuarioActual());
   }
 
   public boolean esPersonaJuridicaDelUsuario(Long personaId) {
+    if (personaId == null) return false;
     return this.personaJuridicaRepository.existsByIdAndUsuarioId(personaId, this.usuarioActual());
   }
 
   public boolean esEntidadBeneficiariaDelUsuario(Long entidadId) {
+    if (entidadId == null) return false;
     return this.entidadBeneficiariaRepository.existsByIdAndUsuarioId(entidadId, this.usuarioActual());
   }
 
