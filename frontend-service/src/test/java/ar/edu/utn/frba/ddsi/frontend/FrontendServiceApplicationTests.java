@@ -109,7 +109,7 @@ public class FrontendServiceApplicationTests {
 
     DonacionRecibidaResponse item1 = new DonacionRecibidaResponse(
         1L, "ALIMENTOS", "PERECIBLE", "Arroz", 20, "KILOGRAMOS",
-        LocalDate.of(2026, 10, 12), new FotoDTO("arroz.jpg", "http://localhost:8083/uploads/arroz.jpg")
+        LocalDate.of(2026, 10, 12), new FotoDTO("arroz.jpg", "bienes/arroz.jpg")
     );
     DonacionRecibidaResponse item2 = new DonacionRecibidaResponse(
         2L, "MUEBLES", "NO_PERECIBLE", "Sillas", 6, "UNIDADES",

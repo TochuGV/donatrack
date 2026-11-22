@@ -22,6 +22,7 @@ import ar.edu.utn.frba.ddsi.frontend.storage.AlmacenamientoService;
 import ar.edu.utn.frba.ddsi.frontend.storage.CategoriaArchivo;
 import ar.edu.utn.frba.ddsi.frontend.utils.ImagenesUrl;
 import jakarta.servlet.http.HttpSession;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -249,9 +250,13 @@ public class EntidadBeneficiariaDashboardController {
 
     try {
       donacionService.update(id, new DonacionUpdateRequest(null, null, keyImagen));
-      return ResponseEntity.ok(Map.of(
-          "mensaje", "La foto de la donación se guardó correctamente.",
-          "urlFoto", ImagenesUrl.normalizar(keyImagen)));
+      Map<String, Object> body = new LinkedHashMap<>();
+      body.put("mensaje", "La foto de la donación se guardó correctamente.");
+      String urlFotoNormalizada = ImagenesUrl.normalizar(keyImagen);
+      if (urlFotoNormalizada != null) {
+        body.put("urlFoto", urlFotoNormalizada);
+      }
+      return ResponseEntity.ok(body);
     } catch (WebClientResponseException ex) {
       almacenamientoService.eliminarImagen(keyImagen);
       String mensajeError;

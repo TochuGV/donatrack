@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 public record ItemBienDTO(
@@ -33,6 +34,7 @@ public record ItemBienDTO(
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     LocalDate fechaDeVencimiento,
     String estadoFisico,
+    @Size(max = 100, message = "La referencia de la foto no puede superar los 100 caracteres")
     String urlFoto, // FIXME: Encapsular estos últimos dos atributos en 'FotoDTO'.
     String descripcionFoto
 ) {

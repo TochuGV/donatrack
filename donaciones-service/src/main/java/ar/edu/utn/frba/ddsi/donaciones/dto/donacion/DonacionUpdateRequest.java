@@ -9,7 +9,10 @@ public record DonacionUpdateRequest(
     String nuevoEstado,
     String motivo,
     @Size(max = 100, message = "La referencia de la foto no puede superar los 100 caracteres")
-    @Pattern(regexp = "^(https?://.+|/[a-zA-Z0-9_./-]+|[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+)$", message = "Debe ser una referencia de imagen o enlace web válido")
+    @Pattern(
+        regexp = "^((?!.*\\.\\.)/(?!/)[a-zA-Z0-9_./-]+|(?!.*\\.\\.)[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+)$",
+        message = "Debe ser una ruta o clave relativa de imagen válida"
+    )
     String urlFoto
 ) {
     @AssertTrue(message = "No se puede pasar nuevo estado y foto al mismo tiempo.")
