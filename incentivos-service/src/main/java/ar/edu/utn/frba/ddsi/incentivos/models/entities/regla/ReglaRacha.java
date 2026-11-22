@@ -18,9 +18,18 @@ public class ReglaRacha extends Regla {
 
   @Override
   public Integer procesar(Donacion donacion, Integer progresoActual) {
+    if (donacion.isExitosa() || donacion.getFecha() == null) return progresoActual;
+    if (ultimaFechaDonacion != null && esMismoMes(ultimaFechaDonacion, donacion.getFecha())) {
+      return Math.max(progresoActual, 1);
+    }
     boolean mantieneRacha = ultimaFechaDonacion != null && esMesConsecutivo(ultimaFechaDonacion, donacion.getFecha());
     ultimaFechaDonacion = LocalDate.from(donacion.getFecha());
     return mantieneRacha ? progresoActual + 1 : 1;
+  }
+
+  private boolean esMismoMes(LocalDate fechaAnterior, LocalDateTime fechaActual) {
+    return fechaAnterior.getYear() == fechaActual.getYear()
+        && fechaAnterior.getMonth() == fechaActual.getMonth();
   }
 
   private boolean esMesConsecutivo(LocalDate fechaAnterior, LocalDateTime fechaActual) {

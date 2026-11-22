@@ -57,7 +57,8 @@
        Uso: th:replace="~{components/cards :: cardMision(${mision}, 'ACTIVA')}"
        ========================================================= -->
   <article th:fragment="cardMision(mision, estadoMision)"
-           th:with="normEstado=${estadoMision == true or estadoMision == 'ACTIVA' ? 'ACTIVA' : (estadoMision == 'COMPLETADA' ? 'COMPLETADA' : 'PROXIMA')}"
+           th:with="normEstado=${estadoMision == true or estadoMision == 'ACTIVA' ? 'ACTIVA' : (estadoMision == 'COMPLETADA' ? 'COMPLETADA' : 'PROXIMA')},
+                    tituloMision=${mision == null or mision.tipo == null ? 'Misión' : (mision.tipo == 'HABIL_DONADOR' ? 'Hábil Donador' : (mision.tipo == 'COMPLETITUD' ? 'Completitud' : (mision.tipo == 'DONACIONES_EXITOSAS' ? 'Donaciones Exitosas' : (mision.tipo == 'RACHA' ? 'Racha' : mision.tipo))))}"
            class="mission-card col-span-4 md-col-span-4 lg-col-span-4"
            th:classappend="${normEstado == 'COMPLETADA' ? 'completed-mission' : (normEstado == 'ACTIVA' ? 'active-mission' : 'upcoming-mission')}">
 
@@ -69,7 +70,7 @@
     </div>
 
     <div class="mission-content">
-      <h2 class="mission-title" th:text="${mision != null ? mision.tipo : 'Nombre de Misión'}">Nombre de Misión</h2>
+      <h2 class="mission-title" th:text="${tituloMision}">Nombre de Misión</h2>
       <p class="mission-desc" th:if="${normEstado == 'COMPLETADA'}" th:text="${mision != null and mision.descripcion != null ? mision.descripcion : '¡Misión completada con éxito!'}">Misión completada.</p>
       <p class="mission-desc" th:if="${normEstado == 'ACTIVA'}" th:text="${mision != null and mision.descripcion != null ? mision.descripcion : 'Continuá realizando aportes solidarios para completar esta misión y acercarte al siguiente nivel.'}">Misión en curso.</p>
       <p class="mission-desc" th:if="${normEstado == 'PROXIMA'}" th:text="${mision != null and mision.descripcion != null ? mision.descripcion : 'Completá tu misión actual para desbloquear este próximo desafío en tu camino solidario.'}">Próxima misión.</p>
@@ -86,7 +87,7 @@
       <div class="progress-track mission-progress-track" role="progressbar"
            th:aria-valuenow="${normEstado == 'COMPLETADA' ? 100 : (normEstado == 'ACTIVA' and mision != null and mision.progreso != null ? #numbers.formatDecimal(mision.progreso, 1, 0) : 0)}"
            aria-valuemin="0" aria-valuemax="100"
-           th:aria-label="|Progreso de misión ${mision != null ? mision.tipo : ''}|">
+           th:aria-label="|Progreso de misión ${tituloMision}|">
         <div class="progress-bar mission-progress-fill"
              th:style="${normEstado == 'COMPLETADA'} ? 'width: 100%; background-color: var(--color-success);' : (${normEstado == 'ACTIVA' and mision != null and mision.progreso != null} ? 'width: ' + mision.progreso + '%;' : 'width: 0%;')"></div>
       </div>
@@ -199,12 +200,14 @@
        Firma: cardInsignia(mision)
        Uso: th:replace="~{components/cards :: cardInsignia(${mision})}"
        ========================================================= -->
-  <article th:fragment="cardInsignia(mision)" class="badge-card col-span-2 md-col-span-4 lg-col-span-3">
+  <article th:fragment="cardInsignia(mision)"
+           th:with="tituloTipo=${mision == null or mision.tipo == null ? 'Misión' : (mision.tipo == 'HABIL_DONADOR' ? 'Hábil Donador' : (mision.tipo == 'COMPLETITUD' ? 'Completitud' : (mision.tipo == 'DONACIONES_EXITOSAS' ? 'Donaciones Exitosas' : (mision.tipo == 'RACHA' ? 'Racha' : mision.tipo))))}"
+           class="badge-card col-span-2 md-col-span-4 lg-col-span-3">
     <div class="badge-card-image" style="background-image: url('https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=400');"></div>
-    <h3 th:text="${mision.tipo}">Tipo de Misión</h3>
-    <p th:text="|Objetivo cumplido: ${mision.cantidadObjetivo}|">Objetivo cumplido.</p>
+    <h3 th:text="${mision != null and mision.insignia != null ? mision.insignia : tituloTipo}">Insignia</h3>
+    <p th:text="${tituloTipo + ' - Objetivo cumplido: ' + (mision != null ? mision.cantidadObjetivo : 0)}">Objetivo cumplido.</p>
     <span class="badge badge-success"
-          th:text="${mision.fechaCompletada != null ? 'Obtenida el ' + #temporals.format(mision.fechaCompletada, 'dd/MM/yyyy') : 'Insignia obtenida'}">
+          th:text="${mision != null and mision.fechaCompletada != null ? 'Obtenida el ' + #temporals.format(mision.fechaCompletada, 'dd/MM/yyyy') : 'Insignia obtenida'}">
       Obtenida el 00/00/0000
     </span>
   </article>

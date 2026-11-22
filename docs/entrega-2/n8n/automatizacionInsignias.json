@@ -1,5 +1,4 @@
 {
-  "name": "Automatización de insignias",
   "nodes": [
     {
       "parameters": {
@@ -10,10 +9,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -1040,
-        -368
+        0,
+        240
       ],
-      "id": "07402369-dc3c-4c09-a57d-49a0cb83ecac",
+      "id": "3dd89709-7c2e-41d7-bdbf-4d71cd53aa88",
       "name": "Webhook",
       "webhookId": "7d510aaa-0366-4a12-bd25-6e40f9a9609b"
     },
@@ -34,10 +33,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -144,
-        -336
+        896,
+        272
       ],
-      "id": "ffac41ca-3e8b-4047-9793-b68b87b5f454",
+      "id": "e8bc96bb-a544-472a-9e9d-8e75810cdf85",
       "name": "Crear Prompt"
     },
     {
@@ -47,7 +46,7 @@
             {
               "id": "8f0f8b6b-ab3b-4e38-ae2d-8ab5872a67ab",
               "name": "post",
-              "value": "={{ $('Webhook').item.json.body.usuario }} acaba de conseguir la insignia {{ $('Webhook').item.json.body.insignia }}!!\n\nSumate vos también a transformar realidades. 💙 Ayudanos a seguir construyendo una red más fuerte y transparente junto a UTN Solidaria.\n📍 Conocé más y participá: [Link a DonaTrack]  #DonaTrack #UTNSolidaria #ImpactoPositivo #Solidaridad  \n  \n  ",
+              "value": "={{ $('Webhook').item.json.body.usuario }} acaba de conseguir la insignia {{ $('Webhook').item.json.body.insignia }}!!\n\nSumate vos también a transformar realidades. 💙 Ayudanos a seguir construyendo una red más fuerte y transparente junto a UTN Solidaria.\n📍 Conocé más y participá: http://donatrack.northcentralus.cloudapp.azure.com  #DonaTrack #UTNSolidaria #ImpactoPositivo #Solidaridad  \n  \n  ",
               "type": "string"
             }
           ]
@@ -57,10 +56,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -368,
-        -336
+        672,
+        272
       ],
-      "id": "e1a827b0-2599-487a-be5c-51b48dcb4b08",
+      "id": "0a37640c-e60c-47c2-9c84-4032440ac3eb",
       "name": "Pie de post"
     },
     {
@@ -73,10 +72,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -400,
-        -192
+        640,
+        416
       ],
-      "id": "1377ed16-197f-4029-8a5b-0057a07ca60c",
+      "id": "8a47f417-133e-4a0d-9d87-cf13d9951291",
       "name": "Sticky Note"
     },
     {
@@ -89,10 +88,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -160,
-        -448
+        880,
+        160
       ],
-      "id": "099b4bf8-b272-4067-b872-16c7324f8568",
+      "id": "0a8cfdf9-4904-4532-a3e8-6a9815f48b9b",
       "name": "Sticky Note1"
     },
     {
@@ -105,10 +104,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        272,
-        -448
+        1312,
+        160
       ],
-      "id": "42320ea6-f3c7-4aee-8851-e213e0fc35f5",
+      "id": "08c46caf-9f3e-43b2-a0a2-911a99c53e00",
       "name": "Sticky Note2"
     },
     {
@@ -121,10 +120,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        672,
-        -144
+        1712,
+        464
       ],
-      "id": "83541d94-51c4-48f7-bf47-4058db92f51f",
+      "id": "75a4e7c7-7930-44c7-8d14-43ff2463d978",
       "name": "Sticky Note3"
     },
     {
@@ -153,10 +152,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        1184,
-        32
+        2224,
+        640
       ],
-      "id": "7c990612-cff9-4f28-ac37-c81177c3d5f9",
+      "id": "4570c25d-7ede-43d0-a315-7a7a1df04bb6",
       "name": "Callback resultado"
     },
     {
@@ -192,15 +191,15 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -816,
-        -352
+        224,
+        256
       ],
-      "id": "2436d892-547e-4fcf-9707-4ac2015430b7",
+      "id": "e395c6cf-09af-4437-8029-e49c61729b1a",
       "name": "Obtener previas publicaciones",
       "alwaysOutputData": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "0dMk6XLLdJQHGUHQ",
+          "id": "dw0SZC4WiahNdIFp",
           "name": "Google Sheets account"
         }
       },
@@ -234,10 +233,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        -592,
-        -432
+        448,
+        176
       ],
-      "id": "e5cb9ebc-ef45-4bf5-8077-7ca398451c86",
+      "id": "551ea993-6553-47cf-9338-f1e2f78c1802",
       "name": "Duplicado?"
     },
     {
@@ -312,14 +311,14 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        928,
-        48
+        1968,
+        656
       ],
-      "id": "00a7306d-09c7-44e7-8377-25260f3a67f0",
+      "id": "f41cdce6-1687-4ba8-96f3-07e45f478aff",
       "name": "Actualizar planilla de publicaciones",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "0dMk6XLLdJQHGUHQ",
+          "id": "dw0SZC4WiahNdIFp",
           "name": "Google Sheets account"
         }
       },
@@ -335,10 +334,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -848,
-        -496
+        192,
+        112
       ],
-      "id": "91be7569-f326-4059-95a5-89093933ede8",
+      "id": "18a39ca7-029f-45b2-925b-c59f55750e8e",
       "name": "Sticky Note4"
     },
     {
@@ -351,16 +350,16 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        896,
-        -48
+        1936,
+        560
       ],
-      "id": "1d2e2006-4192-4651-8cc0-c9a51b48dc00",
+      "id": "3d41c831-f6b5-464a-a0da-62fdc55f8699",
       "name": "Sticky Note5"
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://api.cloudflare.com/client/v4/accounts/5ee67959c517997724eebfd9311a84ba/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.0",
+        "url": "=https://api.cloudflare.com/client/v4/accounts/5ee67959c517997724eebfd9311a84ba/ai/run/@cf/black-forest-labs/flux-1-schnell",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -369,8 +368,7 @@
         "options": {
           "response": {
             "response": {
-              "responseFormat": "file",
-              "outputPropertyName": "imagen.png"
+              "responseFormat": "json"
             }
           }
         }
@@ -378,30 +376,30 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        320,
-        -336
+        1360,
+        272
       ],
-      "id": "a374f86b-7801-49a5-9697-1b7f120b5f81",
+      "id": "dea85068-9186-469a-8004-4bdcd0163b7c",
       "name": "Cloudflare API",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "xiM364Se6J7swDYO",
-          "name": "CLOUDLFARE_TOKEN"
+          "id": "bkuuMNDrpEdHASJF",
+          "name": "Header Auth account"
         }
       },
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all();\nitems[0].binary['imagen.png'].fileName = 'imagen.png';\nitems[0].binary['imagen.png'].mimeType = 'image/png';\nreturn items;"
+        "jsCode": "const base64 = $input.first().json.result.image;\nreturn [{\n  json: {},\n  binary: {\n    'imagen.png': {\n      data: base64,\n      mimeType: 'image/png',\n      fileName: 'imagen.png'\n    }\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        512,
-        -432
+        1552,
+        176
       ],
-      "id": "85ae2fcf-c3ed-4c1c-bf65-8f8ad1b6d9df",
+      "id": "4fbf4b13-9838-4552-bdfd-a0d3ae0bba72",
       "name": "Parsear de binario a png"
     },
     {
@@ -420,15 +418,15 @@
       "type": "n8n-nodes-base.discord",
       "typeVersion": 2,
       "position": [
-        704,
-        -48
+        1744,
+        560
       ],
-      "id": "81acf2f6-17f6-4522-86fa-e2f5884832d9",
+      "id": "1d8de8bb-58a8-4a42-8879-79fefa1bd078",
       "name": "Crear publicacion",
       "webhookId": "ce7d4113-e318-42ef-963c-74c50d579031",
       "credentials": {
         "discordWebhookApi": {
-          "id": "5PQSjlds7piGoYvF",
+          "id": "o5LKFpnYRLlh2s3o",
           "name": "Discord Webhook account"
         }
       },
@@ -460,10 +458,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        1184,
-        208
+        2224,
+        816
       ],
-      "id": "df1c975d-f4ac-49b8-aa6d-5a98a0705d11",
+      "id": "215ab68c-f4da-4a44-bce7-fff261c37359",
       "name": "Callback error - SpreadSheets"
     },
     {
@@ -492,10 +490,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        928,
-        256
+        1968,
+        864
       ],
-      "id": "1ba70836-2d4e-474a-800c-71f7f38b108b",
+      "id": "6d9e9d1a-c97b-4a6c-b277-0f3ca778d36a",
       "name": "Callback error - Red Social"
     },
     {
@@ -524,10 +522,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        688,
-        320
+        1728,
+        928
       ],
-      "id": "6dad92f6-1128-48fc-affa-7f094c57b52e",
+      "id": "7ea5ef4a-90eb-4a2e-905f-ee41882e875e",
       "name": "Callback error - API"
     },
     {
@@ -556,10 +554,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        -368,
-        -528
+        672,
+        80
       ],
-      "id": "9dfa34dd-a302-43a2-b4fa-e27dfa3565be",
+      "id": "6803789f-dd01-453f-a456-9c7440265842",
       "name": "Callback error - Duplicacion"
     },
     {
@@ -569,16 +567,16 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1392,
-        32
+        2432,
+        640
       ],
-      "id": "a7f2c3e1-9b44-4d8e-8f1a-2c6e91b50d11",
+      "id": "3d6ce536-347e-4087-bb9e-2a7db70ea519",
       "name": "Generar JWT M2M"
     },
     {
       "parameters": {
         "method": "PATCH",
-        "url": "=http://api-gateway:8090/api/incentivos/donantes/{{ $('Webhook').item.json.body.idDonante }}/insignias/{{ $('Webhook').item.json.body.nroMisionCompletada }}",
+        "url": "=http://api-gateway:8090/api/incentivos/donantes/{{ $('Webhook').item.json.body.idDonante }}/insignias/{{ $('Webhook').item.json.body.nroMisionCompletada }}?tipoDonante={{ $('Webhook').item.json.body.tipoDonante }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -606,10 +604,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        1600,
-        32
+        2640,
+        640
       ],
-      "id": "eaa860ee-b8ef-4a9b-9412-4c5106865642",
+      "id": "d78b00c7-c0c0-4132-9b29-ac2571fabe50",
       "name": "Actualizar Imagen de insignia"
     },
     {
@@ -622,10 +620,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1360,
-        -64
+        2400,
+        544
       ],
-      "id": "5c4b6eba-68ed-4279-a759-ece1826dd62a",
+      "id": "06dab52f-9a33-49dd-90f2-b6adefa158ab",
       "name": "Sticky Note6"
     },
     {
@@ -645,10 +643,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        96,
-        -336
+        1136,
+        272
       ],
-      "id": "73ae2715-319d-4a45-bb1b-06eb4702be71",
+      "id": "61d88675-b8a6-49e4-a464-28f484451c09",
       "name": "Crear Descripcion Imagen"
     },
     {
@@ -661,10 +659,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        688,
-        -608
+        1728,
+        0
       ],
-      "id": "2f8f9378-38cb-450d-8789-6e72caa7072a",
+      "id": "6d7dbd4c-53b3-4f10-915c-90d614ffab49",
       "name": "Sticky Note7"
     },
     {
@@ -688,14 +686,14 @@
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
       "position": [
-        704,
-        -512
+        1744,
+        96
       ],
-      "id": "75fab864-85b7-4af7-a672-22645bd75795",
+      "id": "9532cdab-c0fa-4351-9776-77576d2b54be",
       "name": "Subir imagen a la nube",
       "credentials": {
         "googleDriveOAuth2Api": {
-          "id": "hKs9hQ3j7nYmK5ru",
+          "id": "HldIWlcM2dlsyzbl",
           "name": "Google Drive account"
         }
       },
@@ -727,10 +725,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        928,
-        -496
+        1968,
+        112
       ],
-      "id": "d2b2ac38-1574-4243-9908-aca0c981f60d",
+      "id": "065f5d69-95d9-462b-b403-d0cc51b366ab",
       "name": "Callback error - Drive"
     },
     {
@@ -740,14 +738,13 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        704,
-        -320
+        1744,
+        288
       ],
-      "id": "3b8418e3-4f94-4dd0-aee8-7c107c5236fe",
+      "id": "d929f1c4-5d75-446e-8164-21c201eaaf03",
       "name": "Recuperar imagen"
     }
   ],
-  "pinData": {},
   "connections": {
     "Webhook": {
       "main": [
@@ -776,6 +773,17 @@
         [
           {
             "node": "Crear Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Callback resultado": {
+      "main": [
+        [
+          {
+            "node": "Generar JWT M2M",
             "type": "main",
             "index": 0
           }
@@ -883,17 +891,6 @@
         ]
       ]
     },
-    "Callback resultado": {
-      "main": [
-        [
-          {
-            "node": "Generar JWT M2M",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Generar JWT M2M": {
       "main": [
         [
@@ -946,16 +943,9 @@
       ]
     }
   },
-  "active": false,
-  "settings": {
-    "executionOrder": "v1",
-    "binaryMode": "separate"
-  },
-  "versionId": "90c8d195-1e64-4334-a654-0ebd738641e3",
+  "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "1c9d0d9963cc839132ea52837f09e1c1c1403e3986113c920a001ef34a250bce"
-  },
-  "id": "P97dMdA0Mi7DR9AV",
-  "tags": []
+    "instanceId": "d74bf669cf5b5dde71956cb66de122b4d25a48ac1c72e0cd8276a29de5079de4"
+  }
 }

@@ -126,6 +126,7 @@ public class DonanteServiceImpl implements DonanteService {
     if (misionCompletada != null) {
       this.n8nClient.publicarAsync(new DonantePublicacionDTO(
           donante.getId(),
+          donante.getTipoDonante(),
           donante.getNombre(),
           misionCompletada.getMision().getInsignia().getNombre(),
           misionCompletada.getMision().getInsignia().getDescripcion(),

@@ -32,7 +32,7 @@ public class EntregaController {
   }
 
   @PatchMapping("/{id}")
-  @PreAuthorize("hasRole('ADMIN') or hasAnyAuthority('CONFIRMAR_ENTREGAS', 'VER_ENTREGAS')")
+  @PreAuthorize("hasRole('ADMIN') or hasAnyAuthority('CONFIRMAR_ENTREGA', 'VER_ENTREGAS')")
   public EntregaResponse update(@PathVariable String id, @Valid @RequestBody CambioEstadoEntregaRequest request) {
     return this.entregaService.cambiarEstadoEntrega(id, request);
   }

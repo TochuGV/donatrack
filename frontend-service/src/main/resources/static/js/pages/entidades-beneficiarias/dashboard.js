@@ -96,60 +96,74 @@
     feedback.textContent = 'Acción simulada: la foto todavía no se envió ni se guardó.';
   });
 
-  document.querySelectorAll('[data-delivery-form]').forEach(form => {
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      const boton = form.querySelector('button[type="submit"]');
-      const filaEntrega = form.closest('tr');
-      const accionEntrega = filaEntrega.querySelector('[data-delivery-action]');
-      const textoOriginal = boton.textContent.trim();
-      accionEntrega.querySelector('[data-delivery-error]')?.remove();
-      boton.disabled = true;
-      boton.classList.add('btn-confirmando');
-      boton.textContent = 'Confirmando…';
+  document.addEventListener('submit', async event => {
+    const form = event.target.closest('[data-delivery-form]');
+    if (!form) return;
+    event.preventDefault();
 
-      try {
-        const respuesta = await fetch(form.action, { method: form.method.toUpperCase(), headers: { 'Accept': 'application/json' } });
-        const resultado = await respuesta.json().catch(() => ({}));
-        if (!respuesta.ok) throw new Error(resultado.mensaje || 'No se pudo confirmar la recepción.');
+    const boton = form.querySelector('button[type="submit"]');
+    const filaEntrega = form.closest('tr');
+    const accionEntrega = filaEntrega.querySelector('[data-delivery-action]');
+    const textoOriginal = boton.textContent.trim();
+    accionEntrega.querySelector('[data-delivery-error]')?.remove();
+    boton.disabled = true;
+    boton.classList.add('btn-confirmando');
+    boton.textContent = 'Confirmando…';
 
-        const estadoEntrega = filaEntrega.querySelector('[data-delivery-state]');
-        if (estadoEntrega) {
+    try {
+      const csrfToken = document.querySelector('meta[name="_csrf"]')?.content
+        || form.querySelector('input[name="_csrf"]')?.value;
+      const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
+      const headers = { 'Accept': 'application/json' };
+      if (csrfToken) headers[csrfHeader] = csrfToken;
+
+      const respuesta = await fetch(form.action, {
+        method: form.method.toUpperCase(),
+        headers
+      });
+      const contentType = respuesta.headers.get('content-type') || '';
+      const esJson = contentType.includes('application/json');
+      const resultado = esJson ? await respuesta.json().catch(() => ({})) : {};
+      if (!respuesta.ok || respuesta.redirected || !esJson) {
+        throw new Error(resultado.mensaje || 'No se pudo confirmar la recepción.');
+      }
+
+      const estadoEntrega = filaEntrega.querySelector('[data-delivery-state]');
+      if (estadoEntrega) {
+        const badge = document.createElement('span');
+        badge.className = 'badge badge-success';
+        badge.textContent = 'Entregada';
+        estadoEntrega.replaceChildren(badge);
+        estadoEntrega.dataset.state = 'ENTREGADA';
+      }
+      if (accionEntrega) {
+        const confirmada = document.createElement('span');
+        confirmada.className = 'sin-ruta';
+        confirmada.textContent = 'Recepción confirmada';
+        confirmada.setAttribute('role', 'status');
+        accionEntrega.replaceChildren(confirmada);
+      }
+
+      (resultado.donacionIds || []).forEach(id => {
+        const filaDonacion = document.querySelector(`tr[data-donation-id="${id}"]`);
+        if (!filaDonacion) return;
+        const estadoDonacion = filaDonacion.querySelector('[data-donation-state]');
+        if (estadoDonacion) {
           const badge = document.createElement('span');
           badge.className = 'badge badge-success';
           badge.textContent = 'Entregada';
-          estadoEntrega.replaceChildren(badge);
-          estadoEntrega.dataset.state = 'ENTREGADA';
+          estadoDonacion.replaceChildren(badge);
         }
-        if (accionEntrega) {
-          const confirmada = document.createElement('span');
-          confirmada.className = 'sin-ruta';
-          confirmada.textContent = 'Recepción confirmada';
-          confirmada.setAttribute('role', 'status');
-          accionEntrega.replaceChildren(confirmada);
-        }
-
-        (resultado.donacionIds || []).forEach(id => {
-          const filaDonacion = document.querySelector(`tr[data-donation-id="${id}"]`);
-          if (!filaDonacion) return;
-          const estadoDonacion = filaDonacion.querySelector('[data-donation-state]');
-          if (estadoDonacion) {
-            const badge = document.createElement('span');
-            badge.className = 'badge badge-success';
-            badge.textContent = 'Entregada';
-            estadoDonacion.replaceChildren(badge);
-          }
-        });
-      } catch (error) {
-        boton.disabled = false;
-        boton.classList.remove('btn-confirmando');
-        boton.textContent = textoOriginal;
-        const errorEntrega = document.createElement('span');
-        errorEntrega.className = 'sin-ruta dashboard-error';
-        errorEntrega.setAttribute('role', 'alert');
-        errorEntrega.dataset.deliveryError = '';
-        errorEntrega.textContent = error.message;
-        accionEntrega.append(errorEntrega);
-      }
-    });
+      });
+    } catch (error) {
+      boton.disabled = false;
+      boton.classList.remove('btn-confirmando');
+      boton.textContent = textoOriginal;
+      const errorEntrega = document.createElement('span');
+      errorEntrega.className = 'sin-ruta dashboard-error';
+      errorEntrega.setAttribute('role', 'alert');
+      errorEntrega.dataset.deliveryError = '';
+      errorEntrega.textContent = error.message;
+      accionEntrega.append(errorEntrega);
+    }
   });
