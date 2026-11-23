@@ -724,6 +724,7 @@
    FEEDBACK DE VALIDACIÓN INLINE (Spring Validation + Thymeleaf)
    ========================================================= */
 .form-workspace .form-input.is-invalid,
+.form-workspace .bien-fecha-wrapper input.input-vencimiento.is-invalid,
 .form-workspace .filter-select.is-invalid,
 .form-workspace select.filter-select.is-invalid {
   border-color: #ff6b6b;

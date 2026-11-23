@@ -273,6 +273,20 @@
                   <td th:text="${d.fechaRegistro}">01/01/2026</td>
                   <td class="table-actions-cell">
                     <div class="table-actions">
+                      <button th:if="${d.fotoUrl != null}"
+                              type="button"
+                              class="btn-ver-foto"
+                              th:data-foto-preview="${d.fotoUrl}"
+                              th:data-foto-titulo="${d.estadoRaw == 'ENTREGADA' and #strings.contains(d.fotoUrl, '/entregas/') ? 'Foto de entrega recibida' : 'Foto de la donación'}"
+                              th:data-foto-subtitulo="|${d.codigo} · ${d.descripcion}|"
+                              th:aria-label="|Ver foto de la donación ${d.codigo}|"
+                              title="Ver foto ampliada">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                          <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                      </button>
                       <button th:if="${d.puedeEditar}"
                               type="button"
                               class="icon-btn btn-abrir-editar"

@@ -15,5 +15,6 @@ public record DonacionHistorialViewDTO(
     String estadoLabel,
     String estadoBadgeClass,
     String fechaRegistro,
-    boolean puedeEditar
+    boolean puedeEditar,
+    String fotoUrl
 ) {}

@@ -701,6 +701,132 @@ function inicializarFeedbackEnvioFormularios() {
   });
 }
 
+// =========================================================================
+// VISOR GLOBAL DE FOTOS DE DONACIONES / ENTREGAS ([data-foto-preview])
+// =========================================================================
+let visorFotosInicializado = false;
+
+function obtenerOCrearDialogoFoto() {
+  let dlg = document.getElementById('modal-visor-foto-global');
+  if (dlg) return dlg;
+
+  dlg = document.createElement('dialog');
+  dlg.id = 'modal-visor-foto-global';
+  dlg.className = 'app-dialog app-dialog--foto';
+  dlg.setAttribute('aria-labelledby', 'visor-foto-titulo');
+  dlg.innerHTML = `
+    <div class="app-dialog__content">
+      <div class="app-dialog__header">
+        <h2 id="visor-foto-titulo" class="app-dialog__title">Foto de la donación</h2>
+        <button type="button" class="app-dialog__close-btn app-dialog__close-btn--hit" data-dialog-close aria-label="Cerrar vista ampliada de la foto">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="app-dialog__body foto-lightbox__body">
+        <figure class="foto-lightbox__figure">
+          <img id="visor-foto-img" class="foto-lightbox__img" src="" alt="Fotografía de la donación">
+          <figcaption id="visor-foto-subtitulo" class="foto-lightbox__caption"></figcaption>
+        </figure>
+        <p id="visor-foto-error" class="foto-lightbox__error is-hidden" role="alert">
+          No se pudo cargar la imagen. Probá abrirla en una nueva pestaña.
+        </p>
+      </div>
+      <div class="app-dialog__footer foto-lightbox__footer">
+        <a id="visor-foto-enlace" class="btn btn-outline" href="#" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+          Abrir en nueva pestaña
+        </a>
+        <button type="button" class="btn btn-primary" data-dialog-close>Cerrar</button>
+      </div>
+    </div>
+  `;
+
+  dlg.querySelectorAll('[data-dialog-close]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      cerrarModal(dlg);
+    });
+  });
+
+  dlg.addEventListener('click', (e) => {
+    const rect = dlg.getBoundingClientRect();
+    const clickEnContenido = (
+      rect.top <= e.clientY && e.clientY <= rect.top + rect.height &&
+      rect.left <= e.clientX && e.clientX <= rect.left + rect.width
+    );
+    if (!clickEnContenido) {
+      cerrarModal(dlg);
+    }
+  });
+
+  const img = dlg.querySelector('#visor-foto-img');
+  const errEl = dlg.querySelector('#visor-foto-error');
+  if (img && errEl) {
+    img.addEventListener('error', () => {
+      img.classList.add('is-hidden');
+      errEl.classList.remove('is-hidden');
+    });
+    img.addEventListener('load', () => {
+      img.classList.remove('is-hidden');
+      errEl.classList.add('is-hidden');
+    });
+  }
+
+  document.body.appendChild(dlg);
+  return dlg;
+}
+
+function abrirVisorFoto(url, titulo = 'Foto de la donación', subtitulo = '', trigger = null) {
+  if (!url) return;
+  const dlg = obtenerOCrearDialogoFoto();
+  const tituloEl = dlg.querySelector('#visor-foto-titulo');
+  const subtituloEl = dlg.querySelector('#visor-foto-subtitulo');
+  const imgEl = dlg.querySelector('#visor-foto-img');
+  const errEl = dlg.querySelector('#visor-foto-error');
+  const enlaceEl = dlg.querySelector('#visor-foto-enlace');
+
+  if (tituloEl) tituloEl.textContent = titulo || 'Foto de la donación';
+  if (subtituloEl) {
+    subtituloEl.textContent = subtitulo || '';
+    subtituloEl.classList.toggle('is-hidden', !subtitulo);
+  }
+  if (errEl) errEl.classList.add('is-hidden');
+  if (imgEl) {
+    imgEl.classList.remove('is-hidden');
+    imgEl.alt = subtitulo ? `${titulo} — ${subtitulo}` : (titulo || 'Foto de la donación');
+    imgEl.src = url;
+  }
+  if (enlaceEl) {
+    enlaceEl.href = url;
+  }
+
+  abrirModal(dlg, trigger);
+}
+
+function inicializarVisorFotos() {
+  if (visorFotosInicializado) return;
+  visorFotosInicializado = true;
+
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-foto-preview]');
+    if (!trigger) return;
+    const url = (trigger.getAttribute('data-foto-preview') || '').trim();
+    if (!url) return;
+    e.preventDefault();
+    const titulo = trigger.getAttribute('data-foto-titulo') || 'Foto de la donación';
+    const subtitulo = trigger.getAttribute('data-foto-subtitulo') || '';
+    abrirVisorFoto(url, titulo, subtitulo, trigger);
+  });
+}
+
 function inicializarTodo() {
   inicializarTabs();
   inicializarModales();
@@ -709,6 +835,7 @@ function inicializarTodo() {
   inicializarBuscadores();
   inicializarPaginacionGlobal();
   inicializarFeedbackEnvioFormularios();
+  inicializarVisorFotos();
 }
 
 // API Exportable
@@ -725,6 +852,8 @@ export const UICore = {
   renderizarPaginasPaginacion,
   inicializarPaginacionGlobal,
   inicializarFeedbackEnvioFormularios,
+  abrirVisorFoto,
+  inicializarVisorFotos,
   inicializarTodo
 };
 
@@ -741,6 +870,8 @@ export {
   renderizarPaginasPaginacion,
   inicializarPaginacionGlobal,
   inicializarFeedbackEnvioFormularios,
+  abrirVisorFoto,
+  inicializarVisorFotos,
   inicializarTodo
 };
 

@@ -298,12 +298,54 @@
   top: 24px;
   right: 24px;
   z-index: 1000;
-  max-width: 440px;
+  max-width: 520px;
   width: calc(100vw - 48px);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
   pointer-events: none;
+}
+
+.toast-container .alert-feedback {
+  pointer-events: auto;
+  padding: var(--space-4);
+  gap: var(--space-3);
+  border-width: 2px;
+  border-left-width: 5px;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  margin-bottom: 0;
+  animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast-container .alert-feedback .alert-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.toast-container .alert-feedback .alert-title {
+  font-size: 1.125rem;
+  line-height: 1.35;
+  margin-bottom: var(--space-1);
+}
+
+.toast-container .alert-feedback .alert-message {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.toast-container .alert-feedback .alert-error-list {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  margin-top: var(--space-2);
+}
+
+.toast-container .alert-feedback .alert-dismiss-btn svg {
+  width: 20px;
+  height: 20px;
 }
 
 @media (max-width: 600px) {
@@ -313,15 +355,10 @@
     left: 16px;
     width: auto;
   }
-}
 
-.toast-container .alert-feedback {
-  pointer-events: auto;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  margin-bottom: 0;
-  animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  .toast-container .alert-feedback {
+    padding: var(--space-3) var(--space-4);
+  }
 }
 
 @keyframes toastSlideIn {
@@ -548,6 +585,110 @@ dialog.app-dialog::backdrop {
 .state-notice__action:focus-visible {
   outline: var(--focus-outline-width) solid var(--focus-outline-color);
   outline-offset: var(--focus-outline-offset);
+}
+
+/* =========================================================================
+   BOTÓN VER FOTO (48x48px WCAG AA) Y VISOR AMPLIADO DE FOTO
+   ========================================================================= */
+.btn-ver-foto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--hit-min, 48px);
+  min-height: var(--hit-min, 48px);
+  width: var(--hit-min, 48px);
+  height: var(--hit-min, 48px);
+  padding: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-control);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-ver-foto:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background-color: light-dark(rgba(21, 92, 160, 0.08), rgba(82, 155, 218, 0.14));
+}
+
+.btn-ver-foto:focus-visible {
+  outline: var(--focus-outline-width, 3px) solid var(--focus-outline-color, var(--brand-blue));
+  outline-offset: var(--focus-outline-offset, 2px);
+}
+
+.btn-ver-foto-placeholder {
+  display: inline-block;
+  width: var(--hit-min, 48px);
+  min-width: var(--hit-min, 48px);
+  height: var(--hit-min, 48px);
+  flex-shrink: 0;
+}
+
+dialog.app-dialog--foto {
+  max-width: min(760px, calc(100vw - 32px));
+}
+
+.app-dialog__close-btn--hit {
+  min-width: var(--hit-min, 48px);
+  min-height: var(--hit-min, 48px);
+  width: var(--hit-min, 48px);
+  height: var(--hit-min, 48px);
+}
+
+.foto-lightbox__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.foto-lightbox__figure {
+  margin: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.foto-lightbox__img {
+  display: block;
+  max-width: 100%;
+  max-height: 68vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bg-elevated);
+  background-color: var(--bg-base);
+}
+
+.foto-lightbox__caption {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.foto-lightbox__error {
+  color: var(--color-danger);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+  margin: 0;
+}
+
+.foto-lightbox__footer {
+  flex-wrap: wrap;
+}
+
+.foto-lightbox__img.is-hidden,
+.foto-lightbox__caption.is-hidden,
+.foto-lightbox__error.is-hidden {
+  display: none;
 }
 
 }
