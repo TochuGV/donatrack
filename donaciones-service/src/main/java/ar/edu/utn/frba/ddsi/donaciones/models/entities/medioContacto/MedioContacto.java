@@ -51,6 +51,11 @@ public class MedioContacto {
     this(valor, tipo, false);
   }
 
+  public void actualizarValor(String nuevoValor) {
+    validarSegunTipo(nuevoValor, this.tipo);
+    this.valor = nuevoValor.trim();
+  }
+
   private static void validarSegunTipo(String valor, TipoMedioContacto tipo) {
     if (valor == null || valor.isBlank()) {
       throw new IllegalArgumentException("El valor del medio de contacto es obligatorio.");

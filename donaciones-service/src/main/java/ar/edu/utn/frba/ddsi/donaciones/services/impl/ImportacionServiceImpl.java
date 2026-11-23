@@ -30,9 +30,12 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -69,6 +72,14 @@ public class ImportacionServiceImpl implements ImportacionService {
     try (InputStream is = archivo.getInputStream();
          CSVParser records = importador.importar(is)) {
 
+      Map<String, String> columnas = mapearCabecerasNormalizadas(records.getHeaderNames());
+      String colTipoPersona = resolverColumnaRequerida(columnas, ColumnasCSV.TIPO_PERSONA);
+      String colTipoDoc = resolverColumnaRequerida(columnas, ColumnasCSV.TIPO_DOC);
+      String colDocumento = resolverColumnaRequerida(columnas, ColumnasCSV.DOCUMENTO);
+      String colNombreRazonSocial = resolverColumnaRequerida(columnas, ColumnasCSV.NOMBRE_RAZON_SOCIAL);
+      String colEmail = resolverColumnaOpcional(columnas, ColumnasCSV.EMAIL);
+      String colTelefono = resolverColumnaOpcional(columnas, ColumnasCSV.TELEFONO);
+
       List<List<FilaImportacionEvent>> todosLosLotes = new ArrayList<>();
       List<FilaImportacionEvent> batch = new ArrayList<>(this.tamanioLote);
       int totalRegistros = 0;
@@ -76,14 +87,12 @@ public class ImportacionServiceImpl implements ImportacionService {
       for (CSVRecord record : records) {
         totalRegistros++;
         FilaImportacionEvent fila = new FilaImportacionEvent(
-            record.get(ColumnasCSV.TIPO_PERSONA).trim().toUpperCase(),
-            record.get(ColumnasCSV.TIPO_DOC).trim().toUpperCase(),
-            record.get(ColumnasCSV.DOCUMENTO).trim(),
-            record.get(ColumnasCSV.NOMBRE_RAZON_SOCIAL).trim(),
-            record.isMapped(ColumnasCSV.EMAIL) && record.get(ColumnasCSV.EMAIL) != null
-                ? record.get(ColumnasCSV.EMAIL).trim() : null,
-            record.isMapped(ColumnasCSV.TELEFONO) && record.get(ColumnasCSV.TELEFONO) != null
-                ? record.get(ColumnasCSV.TELEFONO).trim() : null
+            obtenerValor(record, colTipoPersona).toUpperCase(),
+            obtenerValor(record, colTipoDoc).toUpperCase(),
+            obtenerValor(record, colDocumento),
+            obtenerValor(record, colNombreRazonSocial),
+            obtenerValorOpcional(record, colEmail),
+            obtenerValorOpcional(record, colTelefono)
         );
         batch.add(fila);
 
@@ -301,5 +310,49 @@ public class ImportacionServiceImpl implements ImportacionService {
   private String[] separarNombreYApellido(String nombreCompleto) {
     String[] partes = nombreCompleto.trim().split("\\s+", 2);
     return new String[]{partes[0], partes.length > 1 ? partes[1] : null};
+  }
+
+  private Map<String, String> mapearCabecerasNormalizadas(List<String> headers) {
+    Map<String, String> mapa = new HashMap<>();
+    if (headers != null) {
+      for (String header : headers) {
+        if (header != null) {
+          mapa.putIfAbsent(normalizarNombreColumna(header), header);
+        }
+      }
+    }
+    return mapa;
+  }
+
+  private String resolverColumnaRequerida(Map<String, String> columnas, String nombreEsperado) {
+    String real = columnas.get(normalizarNombreColumna(nombreEsperado));
+    if (real == null) {
+      throw new IllegalArgumentException("No se encontró la columna requerida '" + nombreEsperado + "' en el archivo CSV.");
+    }
+    return real;
+  }
+
+  private String resolverColumnaOpcional(Map<String, String> columnas, String nombreEsperado) {
+    return columnas.get(normalizarNombreColumna(nombreEsperado));
+  }
+
+  private String normalizarNombreColumna(String nombre) {
+    String limpio = nombre.replace("\uFEFF", "").trim();
+    String sinTildes = Normalizer.normalize(limpio, Normalizer.Form.NFD)
+        .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
+    return sinTildes.toLowerCase(Locale.ROOT);
+  }
+
+  private String obtenerValor(CSVRecord record, String columna) {
+    String valor = record.isSet(columna) ? record.get(columna) : null;
+    return valor != null ? valor.trim() : "";
+  }
+
+  private String obtenerValorOpcional(CSVRecord record, String columna) {
+    if (columna == null || !record.isMapped(columna) || !record.isSet(columna)) {
+      return null;
+    }
+    String valor = record.get(columna);
+    return valor != null ? valor.trim() : null;
   }
 }

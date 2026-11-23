@@ -61,9 +61,9 @@ public class PersonaHumana {
 
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
-  @OneToMany(cascade = CascadeType.ALL)
+  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name = "personaHumanaId")
-  private final List<MedioContacto> mediosContacto = new ArrayList<>();
+  private List<MedioContacto> mediosContacto = new ArrayList<>();
 
   @Setter(AccessLevel.NONE)
   @Column(name = "usuarioId", unique = true)
@@ -187,6 +187,45 @@ public class PersonaHumana {
 
     this.mediosContacto.clear();
     this.inicializarMediosContacto(medios);
+  }
+
+  public void actualizarMediosContactoDesdeImportacion(List<MedioContacto> mediosImportados) {
+    if (mediosImportados == null || mediosImportados.isEmpty()) {
+      throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
+    }
+
+    List<MedioContacto> ordenados = new ArrayList<>();
+    mediosImportados.stream().filter(this::esCorreoElectronico).forEach(ordenados::add);
+    mediosImportados.stream().filter(m -> !this.esCorreoElectronico(m)).forEach(ordenados::add);
+
+    for (MedioContacto nuevo : ordenados) {
+      if (nuevo == null) {
+        continue;
+      }
+
+      boolean yaExisteExacto = this.mediosContacto.stream()
+          .anyMatch(actual -> actual.getTipo() == nuevo.getTipo()
+              && actual.getValor() != null
+              && actual.getValor().equalsIgnoreCase(nuevo.getValor()));
+      if (yaExisteExacto) {
+        continue;
+      }
+
+      MedioContacto existenteMismoTipo = this.mediosContacto.stream()
+          .filter(actual -> actual.getTipo() == nuevo.getTipo())
+          .sorted((a, b) -> Boolean.compare(b.isEsPreferido(), a.isEsPreferido()))
+          .findFirst()
+          .orElse(null);
+
+      if (existenteMismoTipo != null) {
+        existenteMismoTipo.actualizarValor(nuevo.getValor());
+      } else {
+        if (this.obtenerMedioContactoPreferido() != null) {
+          nuevo.setEsPreferido(false);
+        }
+        this.agregarMedioContacto(nuevo);
+      }
+    }
   }
 
   private boolean esCorreoElectronico(MedioContacto medio) {
