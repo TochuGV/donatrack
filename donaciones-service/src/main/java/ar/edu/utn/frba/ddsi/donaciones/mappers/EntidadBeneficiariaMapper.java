@@ -87,7 +87,8 @@ public class EntidadBeneficiariaMapper {
         toResponse(necesidad.getSubcategoria()),
         necesidad.getDescripcion(),
         periodo,
-        null
+        null,
+        necesidad.getFechaVencimiento()
     );
   }
 

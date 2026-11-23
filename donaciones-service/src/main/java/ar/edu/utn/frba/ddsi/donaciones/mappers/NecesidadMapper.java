@@ -22,7 +22,8 @@ public class NecesidadMapper {
         this.toResponse(necesidad.getSubcategoria()),
         necesidad.getDescripcion(),
         necesidad.getPeriodo() != null ? necesidad.getPeriodo().toString() : null,
-        this.toResponse(necesidad.getEntidadBeneficiaria())
+        this.toResponse(necesidad.getEntidadBeneficiaria()),
+        necesidad.getFechaVencimiento()
     );
   }
 

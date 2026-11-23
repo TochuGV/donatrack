@@ -33,69 +33,81 @@
       <th:block th:unless="${necesidades == null or necesidades.isEmpty()}">
         <div th:replace="~{components/tables :: tableContainer('Tabla de necesidades registradas', ~{::necesidadesTable})}">
           <table th:fragment="necesidadesTable" class="data-table">
-          <caption class="visually-hidden">Necesidades registradas y su avance de donaciones</caption>
-          <thead>
-          <tr>
-            <th scope="col">Necesidad</th>
-            <th scope="col">Tipo</th>
-            <th scope="col">Período</th>
-            <th scope="col">Objetivo</th>
-            <th scope="col">Progreso</th>
-            <th scope="col" class="table-actions-cell">Acción</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr th:each="necesidad : ${necesidades}">
-            <th scope="row">
-              <div class="necesidad-title"
-                   th:text="${necesidad.subcategoria.categoria.nombre + ' - ' + necesidad.subcategoria.nombre}">
-                Categoría – Subcategoría
-              </div>
-              <p class="necesidad-desc" th:text="${necesidad.descripcion}">Descripción de la necesidad.</p>
-            </th>
-            <td>
-                  <span class="badge"
-                        th:classappend="${necesidad.periodo == null} ? 'badge-warning' : 'badge-info'"
-                        th:text="${necesidad.periodo == null} ? 'Extraordinaria' : 'Recurrente'">
-                    Recurrente
-                  </span>
-            </td>
-            <td th:if="${necesidad.periodo != null}" th:switch="${necesidad.periodo}">
-              <span th:case="'DIARIO'">Diario</span>
-              <span th:case="'SEMANAL'">Semanal</span>
-              <span th:case="'MENSUAL'">Mensual</span>
-              <span th:case="'ANUAL'">Anual</span>
-              <span th:case="*" th:text="${necesidad.periodo}">Período</span>
-            </td>
-            <td th:unless="${necesidad.periodo != null}">No aplica</td>
-            <td>
-                  <span class="necesidad-cantidad-valor"
-                        th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'Sin objetivo definido'}">
-                    0
-                  </span>
-            </td>
-            <td>
-              <span>Recibido: </span>
-              <span th:text="${necesidad.cantidadProgreso != null ? necesidad.cantidadProgreso : 0}">0</span>
-              <span> de </span>
-              <span th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'objetivo no definido'}">0</span>
-            </td>
-            <td>
-              <form th:action="@{/entidades-beneficiarias/necesidades/eliminar}" method="post" >
-                <!-- Enviamos el ID de la necesidad oculta -->
-                <input type="hidden" name="necesidadId" th:value="${necesidad.id}" />
-                <button type="submit" class="btn-action-delete" aria-label="Eliminar necesidad">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                  </svg>
-                </button>
-              </form>
-            </td>
-          </tr>
-          </tbody>
-          </tr>
-          </tbody>
+            <caption class="visually-hidden">Necesidades registradas y su avance de donaciones</caption>
+            <thead>
+            <tr>
+              <th scope="col" style="text-align: left; width: 30%;">Necesidad</th>
+              <th scope="col" style="text-align: center; white-space: nowrap;">Tipo</th>
+              <th scope="col" style="text-align: center; white-space: nowrap;">Período</th>
+              <th scope="col" style="text-align: center; white-space: nowrap;">Próxima Fecha</th>
+              <th scope="col" style="text-align: center; white-space: nowrap;">Objetivo</th>
+              <th scope="col" style="text-align: center; white-space: nowrap;">Progreso</th>
+              <th scope="col" class="table-actions-cell" style="text-align: center; width: 80px;">Acción</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="necesidad : ${necesidades}">
+              <th scope="row" style="text-align: left;">
+                <div class="necesidad-title"
+                     th:text="${necesidad.subcategoria.categoria.nombre + ' - ' + necesidad.subcategoria.nombre}">
+                  Categoría – Subcategoría
+                </div>
+                <p class="necesidad-desc" th:text="${necesidad.descripcion}">Descripción de la necesidad.</p>
+              </th>
+              <td style="text-align: center; white-space: nowrap;">
+      <span class="badge"
+            th:classappend="${necesidad.periodo == null} ? 'badge-warning' : 'badge-info'"
+            th:text="${necesidad.periodo == null} ? 'Extraordinaria' : 'Recurrente'">
+        Recurrente
+      </span>
+              </td>
+              <td th:if="${necesidad.periodo != null}" th:switch="${necesidad.periodo}" style="text-align: center; white-space: nowrap;">
+                <span th:case="'DIARIO'">Diario</span>
+                <span th:case="'SEMANAL'">Semanal</span>
+                <span th:case="'MENSUAL'">Mensual</span>
+                <span th:case="'ANUAL'">Anual</span>
+                <span th:case="*" th:text="${necesidad.periodo}">Período</span>
+              </td>
+              <td th:unless="${necesidad.periodo != null}" style="text-align: center; white-space: nowrap;">No aplica</td>
+              <td style="text-align: center; white-space: nowrap;">
+      <span th:if="${necesidad.periodo != null and necesidad.fechaVencimiento != null}"
+            th:text="${#temporals.format(necesidad.fechaVencimiento, 'dd/MM/yyyy')}">
+        01/01/2026
+      </span>
+                <span th:unless="${necesidad.periodo != null and necesidad.fechaVencimiento != null}">N/A</span>
+              </td>
+              <td style="text-align: center; white-space: nowrap;">
+      <span class="necesidad-cantidad-valor"
+            th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'Sin objetivo definido'}">
+        0
+      </span>
+              </td>
+              <td style="text-align: center; white-space: nowrap;">
+      <span th:if="${necesidad.satisfecha or (necesidad.cantidadProgreso != null and necesidad.cantidadObjetivo != null and necesidad.cantidadProgreso >= necesidad.cantidadObjetivo)}"
+            class="badge badge-success">
+        Satisfecha
+      </span>
+                <th:block th:unless="${necesidad.satisfecha or (necesidad.cantidadProgreso != null and necesidad.cantidadObjetivo != null and necesidad.cantidadProgreso >= necesidad.cantidadObjetivo)}">
+                  <span>Recibido: </span>
+                  <span th:text="${necesidad.cantidadProgreso != null ? necesidad.cantidadProgreso : 0}">0</span>
+                  <span> de </span>
+                  <span th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'objetivo no definido'}">0</span>
+                </th:block>
+              </td>
+              <td style="text-align: center;">
+                <form th:action="@{/entidades-beneficiarias/necesidades/eliminar}" method="post" style="display: inline-flex; justify-content: center; margin: 0;">
+                  <!-- Enviamos el ID de la necesidad oculta -->
+                  <input type="hidden" name="necesidadId" th:value="${necesidad.id}" />
+                  <button type="submit" class="btn-action-delete" aria-label="Eliminar necesidad">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </form>
+              </td>
+            </tr>
+            </tbody>
           </table>
         </div>
       </th:block>
