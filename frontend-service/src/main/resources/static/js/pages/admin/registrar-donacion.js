@@ -653,9 +653,13 @@
         });
       }
 
-      // Carga y previsualización de foto del bien
-      const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+      // Carga, compresión/redimensionamiento y previsualización de foto del bien
+      const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+      const MAX_INPUT_BYTES = 25 * 1024 * 1024; // 25 MB tamaño inicial aceptado para compresión
       const MIME_PERMITIDOS = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+      const MAX_DIMENSION = 1600; // Ancho/alto máximo en píxeles
+      const CALIDAD_COMPRESION = 0.82;
+
       const inputFoto = bloque.querySelector('.input-foto-bien');
       const dropzoneFoto = bloque.querySelector('.foto-dropzone');
       const cardPreview = bloque.querySelector('.foto-preview-card');
@@ -707,42 +711,165 @@
         if (dropzoneFoto) dropzoneFoto.classList.remove('is-hidden');
       }
 
+      function comprimirYRedimensionar(file, onExito, onError) {
+        const tipoValido = MIME_PERMITIDOS.includes((file.type || '').toLowerCase()) ||
+          (file.type === '' && /\.(jpe?g|png|webp)$/i.test(file.name));
+        if (!tipoValido) {
+          onError('Formato de imagen no válido. Subí un archivo JPG, PNG o WebP.');
+          return;
+        }
+
+        if (file.size > MAX_INPUT_BYTES) {
+          onError('La imagen supera el tamaño máximo inicial de 25 MB. Elegí un archivo más liviano.');
+          return;
+        }
+
+        const urlTemporal = URL.createObjectURL(file);
+        const img = new Image();
+
+        img.onload = function () {
+          URL.revokeObjectURL(urlTemporal);
+          try {
+            let width = img.naturalWidth || img.width;
+            let height = img.naturalHeight || img.height;
+
+            if (!width || !height) {
+              if (file.size <= MAX_IMAGE_BYTES) {
+                onExito(file, file.size);
+              } else {
+                onError('No se pudieron leer las dimensiones de la imagen.');
+              }
+              return;
+            }
+
+            // Redimensionar proporcionalmente si supera la dimensión máxima
+            if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
+              if (width > height) {
+                height = Math.round((height * MAX_DIMENSION) / width);
+                width = MAX_DIMENSION;
+              } else {
+                width = Math.round((width * MAX_DIMENSION) / height);
+                height = MAX_DIMENSION;
+              }
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            canvas.toBlob(function (blob) {
+              if (!blob) {
+                if (file.size <= MAX_IMAGE_BYTES) {
+                  onExito(file, file.size);
+                } else {
+                  onError('Error al comprimir la imagen.');
+                }
+                return;
+              }
+
+              const nombreBase = file.name.replace(/\.[^/.]+$/, '');
+              const archivoFinal = new File([blob], `${nombreBase}.jpg`, {
+                type: 'image/jpeg',
+                lastModified: Date.now()
+              });
+
+              if (archivoFinal.size > MAX_IMAGE_BYTES) {
+                onError('Incluso comprimida, la imagen supera los 5 MB permitidos.');
+                return;
+              }
+
+              onExito(archivoFinal, file.size);
+            }, 'image/jpeg', CALIDAD_COMPRESION);
+          } catch (e) {
+            console.error('Error al redimensionar en canvas:', e);
+            if (file.size <= MAX_IMAGE_BYTES) {
+              onExito(file, file.size);
+            } else {
+              onError('Ocurrió un error al procesar la imagen.');
+            }
+          }
+        };
+
+        img.onerror = function () {
+          URL.revokeObjectURL(urlTemporal);
+          onError('El archivo seleccionado no es una imagen válida o está dañado.');
+        };
+
+        img.src = urlTemporal;
+      }
+
+      function aplicarArchivoSeleccionado(file) {
+        limpiarErrorFoto();
+
+        if (sizePreview && file.size > 1024 * 1024) {
+          sizePreview.textContent = 'Optimizando imagen...';
+        }
+
+        comprimirYRedimensionar(file, function (archivoOptimizado, tamanioOriginal) {
+          try {
+            const dt = new DataTransfer();
+            dt.items.add(archivoOptimizado);
+            inputFoto.files = dt.files;
+          } catch (e) {
+            console.warn('DataTransfer no soportado, se mantiene selección por defecto:', e);
+          }
+
+          revocarPreviewUrl();
+          previewObjectUrl = URL.createObjectURL(archivoOptimizado);
+
+          if (hiddenUrlFoto) hiddenUrlFoto.value = '';
+          if (imgPreview) imgPreview.src = previewObjectUrl;
+          if (namePreview) namePreview.textContent = archivoOptimizado.name;
+          if (sizePreview) {
+            const sizeKb = Math.round(archivoOptimizado.size / 1024);
+            const origKb = Math.round(tamanioOriginal / 1024);
+            if (origKb > sizeKb + 50) {
+              const textoOrig = origKb >= 1024 ? `${(origKb / 1024).toFixed(1)} MB` : `${origKb} KB`;
+              sizePreview.textContent = `${sizeKb} KB (optimizado de ${textoOrig}) — Listo para registrar`;
+            } else {
+              sizePreview.textContent = `${sizeKb} KB — Listo para registrar`;
+            }
+          }
+          if (dropzoneFoto) dropzoneFoto.classList.add('is-hidden');
+          if (cardPreview) cardPreview.classList.remove('is-hidden');
+        }, function (mensajeError) {
+          resetearPreviewFoto();
+          mostrarErrorFoto(mensajeError);
+        });
+      }
+
       if (inputFoto) {
         inputFoto.addEventListener('change', function () {
           const file = this.files && this.files[0];
           if (!file) return;
+          aplicarArchivoSeleccionado(file);
+        });
+      }
 
-          limpiarErrorFoto();
+      if (dropzoneFoto) {
+        ['dragenter', 'dragover'].forEach(evt => {
+          dropzoneFoto.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzoneFoto.classList.add('is-dragover');
+          });
+        });
 
-          const tipoValido = MIME_PERMITIDOS.includes((file.type || '').toLowerCase()) ||
-            (file.type === '' && /\.(jpe?g|png|webp)$/i.test(file.name));
-          if (!tipoValido) {
-            resetearPreviewFoto();
-            mostrarErrorFoto('Formato de imagen no válido. Subí un archivo JPG, PNG o WebP.');
-            return;
-          }
+        ['dragleave', 'drop'].forEach(evt => {
+          dropzoneFoto.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzoneFoto.classList.remove('is-dragover');
+          });
+        });
 
-          if (file.size > MAX_IMAGE_BYTES) {
-            resetearPreviewFoto();
-            mostrarErrorFoto('La imagen supera el tamaño máximo permitido de 5 MB. Elegí un archivo más liviano.');
-            return;
-          }
-
-          revocarPreviewUrl();
-          previewObjectUrl = URL.createObjectURL(file);
-
-          // Nunca volcar Base64 en el campo hidden urlFoto: el archivo real viaja por archivoFoto (multipart).
-          if (hiddenUrlFoto) hiddenUrlFoto.value = '';
-          if (imgPreview) imgPreview.src = previewObjectUrl;
-          if (namePreview) namePreview.textContent = file.name;
-          if (sizePreview) {
-            const sizeKb = Math.round(file.size / 1024);
-            sizePreview.textContent = sizeKb >= 1024
-              ? `${(sizeKb / 1024).toFixed(1)} MB — Listo para registrar`
-              : `${sizeKb} KB — Listo para registrar`;
-          }
-          if (dropzoneFoto) dropzoneFoto.classList.add('is-hidden');
-          if (cardPreview) cardPreview.classList.remove('is-hidden');
+        dropzoneFoto.addEventListener('drop', (e) => {
+          const dt = e.dataTransfer;
+          const file = dt && dt.files && dt.files[0];
+          if (!file) return;
+          aplicarArchivoSeleccionado(file);
         });
       }
 
@@ -857,6 +984,43 @@
           }
           // En cualquier otro campo regular (texto, número, selects), evitar el envío accidental
           e.preventDefault();
+        }
+      });
+
+      // Validación previa al envío para evitar errores de tamaño 413
+      formDonacion.addEventListener('submit', (e) => {
+        const fileInputs = formDonacion.querySelectorAll('.input-foto-bien');
+        let totalBytes = 0;
+        let tieneArchivoInvalido = false;
+
+        fileInputs.forEach(input => {
+          if (input.files && input.files[0]) {
+            const f = input.files[0];
+            totalBytes += f.size;
+            if (f.size > 5 * 1024 * 1024) {
+              tieneArchivoInvalido = true;
+              const bloque = input.closest('.bien-block');
+              if (bloque) {
+                const fotoError = bloque.querySelector('.foto-error-feedback');
+                if (fotoError) {
+                  fotoError.textContent = 'La imagen supera los 5 MB permitidos.';
+                  fotoError.classList.remove('is-hidden');
+                }
+              }
+            }
+          }
+        });
+
+        if (tieneArchivoInvalido) {
+          e.preventDefault();
+          alert('Una o más fotografías superan el tamaño máximo permitido de 5 MB.');
+          return;
+        }
+
+        if (totalBytes > 80 * 1024 * 1024) {
+          e.preventDefault();
+          alert('El tamaño total de las imágenes adjuntas supera los 80 MB permitidos en un solo envío. Por favor, reduzca la cantidad de fotos o use imágenes más livianas.');
+          return;
         }
       });
     }
