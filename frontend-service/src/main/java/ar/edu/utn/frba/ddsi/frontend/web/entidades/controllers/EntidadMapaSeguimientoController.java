@@ -68,7 +68,9 @@ public class EntidadMapaSeguimientoController {
       @SessionAttribute("userId") Long userId,
       Model model) {
     Long idEntidad = entidadBeneficiariaService.findByUserId(userId).id();
-    cargarFragmentoEnvios(idEntidad, page, size, model);
+    int paginaEfectiva = page != null ? Math.max(0, page) : 0;
+    int tamanoEfectivo = (size != null && size > 0 && size <= 100) ? size : 5;
+    cargarFragmentoEnvios(idEntidad, paginaEfectiva, tamanoEfectivo, model);
 
     // CORRECCIÓN: Mantener el entidadId al paginar para el JS
     model.addAttribute("entidadId", idEntidad);

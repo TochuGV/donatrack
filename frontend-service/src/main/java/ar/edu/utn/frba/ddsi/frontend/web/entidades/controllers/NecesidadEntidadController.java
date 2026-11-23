@@ -34,6 +34,8 @@ import org.springframework.web.util.HtmlUtils;
 @RequiredArgsConstructor
 public class NecesidadEntidadController {
 
+  private static final int DEFAULT_SIZE_NECESIDADES = 10;
+
   private final NecesidadService necesidadService;
   private final EntidadBeneficiariaService entidadBeneficiariaService;
   private final CategoriaService categoriaService;
@@ -45,9 +47,12 @@ public class NecesidadEntidadController {
   @GetMapping({"/entidades-beneficiarias/necesidades", "/views/entidad-beneficiaria/necesidades.html"})
   public String listarNecesidades(
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "1") Integer size,
+      @RequestParam(defaultValue = "10") Integer size,
       @SessionAttribute("userId") Long userId,
       Model model) {
+
+    int paginaEfectiva = page != null ? Math.max(0, page) : 0;
+    int tamanoEfectivo = (size != null && size > 0 && size <= 100) ? size : DEFAULT_SIZE_NECESIDADES;
 
     Long id = entidadBeneficiariaService.findByUserId(userId).id();
 
@@ -58,18 +63,18 @@ public class NecesidadEntidadController {
         prevCategoriaId != null ? subcategoriaService.findAllByCategoriaId(prevCategoriaId) : List.of());
 
     try {
-      var necesidadesPage = entidadBeneficiariaService.findNecesidadesById(id, page, size);
+      var necesidadesPage = entidadBeneficiariaService.findNecesidadesById(id, paginaEfectiva, tamanoEfectivo);
 
       model.addAttribute("necesidades", necesidadesPage.content());
-      model.addAttribute("currentNecesidadesPage", page);
+      model.addAttribute("currentNecesidadesPage", paginaEfectiva);
       model.addAttribute("totalNecesidadesPages", necesidadesPage.totalPages());
-      model.addAttribute("necesidadesSize", size);
+      model.addAttribute("necesidadesSize", tamanoEfectivo);
       model.addAttribute("totalNecesidadesElements", necesidadesPage.totalElements());
     } catch (Exception e) {
       model.addAttribute("necesidades", List.of());
-      model.addAttribute("currentNecesidadesPage", page);
+      model.addAttribute("currentNecesidadesPage", paginaEfectiva);
       model.addAttribute("totalNecesidadesPages", 1);
-      model.addAttribute("necesidadesSize", size);
+      model.addAttribute("necesidadesSize", tamanoEfectivo);
       model.addAttribute("totalNecesidadesElements", 0);
     }
 
@@ -100,26 +105,28 @@ public class NecesidadEntidadController {
   @GetMapping("/entidades-beneficiarias/necesidades/fragmento-necesidades")
   public String paginarNecesidades(
     @RequestParam(defaultValue = "0") Integer page,
-    @RequestParam(defaultValue = "1") Integer size,
+    @RequestParam(defaultValue = "10") Integer size,
     @SessionAttribute("userId") Long userId,
     Model model) {
 
+    int paginaEfectiva = page != null ? Math.max(0, page) : 0;
+    int tamanoEfectivo = (size != null && size > 0 && size <= 100) ? size : DEFAULT_SIZE_NECESIDADES;
     Long id = entidadBeneficiariaService.findByUserId(userId).id();
 
     try {
-      var necesidadesPage = entidadBeneficiariaService.findNecesidadesById(id, page, size);
+      var necesidadesPage = entidadBeneficiariaService.findNecesidadesById(id, paginaEfectiva, tamanoEfectivo);
 
       model.addAttribute("necesidades", necesidadesPage.content());
-      model.addAttribute("currentNecesidadesPage", page);
+      model.addAttribute("currentNecesidadesPage", paginaEfectiva);
       model.addAttribute("totalNecesidadesPages", necesidadesPage.totalPages());
-      model.addAttribute("necesidadesSize", size);
+      model.addAttribute("necesidadesSize", tamanoEfectivo);
       model.addAttribute("totalNecesidadesElements", necesidadesPage.totalElements());
 
     } catch (Exception e) {
       model.addAttribute("necesidades", List.of());
-      model.addAttribute("currentNecesidadesPage", page);
+      model.addAttribute("currentNecesidadesPage", paginaEfectiva);
       model.addAttribute("totalNecesidadesPages", 1);
-      model.addAttribute("necesidadesSize", size);
+      model.addAttribute("necesidadesSize", tamanoEfectivo);
       model.addAttribute("totalNecesidadesElements", 0);
       model.addAttribute("errorNecesidades", "Error al cargar necesidades.");
     }

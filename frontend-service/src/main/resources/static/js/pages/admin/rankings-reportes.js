@@ -109,6 +109,10 @@ document.addEventListener('DOMContentLoaded', function () {
               targetUrl.searchParams.set(key, value);
             }
           }
+          const selectTamano = document.getElementById('tamano-pagina-ranking');
+          if (selectTamano && selectTamano.value) {
+            targetUrl.searchParams.set('size', selectTamano.value);
+          }
           targetUrl.searchParams.set('page', '0');
           cargarRankingAjax(targetUrl.toString(), { push: true, scroll: false });
         });

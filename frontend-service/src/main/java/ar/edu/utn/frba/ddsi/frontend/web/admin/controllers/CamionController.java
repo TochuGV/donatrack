@@ -43,6 +43,12 @@ import java.util.List;
 @PreAuthorize("hasRole('ADMIN')")
 public class CamionController {
 
+  private static final int DEFAULT_SIZE_CAMIONES = 10;
+  private static final int DEFAULT_SIZE_RUTAS = 10;
+  private static final int DEFAULT_SIZE_SOLICITUDES = 5;
+  private static final int DEFAULT_SIZE_VIAJES = 5;
+  private static final int DEFAULT_SIZE_ENTREGAS_NO_RECIBIDAS = 5;
+
   private final CamionService camionService;
   private final RutaService rutaService;
   private final ViajeService viajeService;
@@ -57,7 +63,7 @@ public class CamionController {
       model.addAttribute("metricasFlota", this.camionViewMapper.toMetricasFlotaDTO(camionService.obtenerMetricas()));
       model.addAttribute("metricasRutas", rutaService.obtenerMetricasRutas());
 
-      int sizeCamiones = 1;
+      int sizeCamiones = DEFAULT_SIZE_CAMIONES;
       var camionesPage = camionService.findAll(0, sizeCamiones);
       Map<String, RutaResponse> rutasPorCamionId = obtenerRutasPorCamionId(camionesPage.content());
       model.addAttribute("camiones", this.camionViewMapper.toViewList(camionesPage.content(), rutasPorCamionId));
@@ -67,7 +73,7 @@ public class CamionController {
       model.addAttribute("totalCamionesElements", camionesPage.totalElements());
 
       // Cargar Página 0 de Rutas
-      int sizeRutas = 1;
+      int sizeRutas = DEFAULT_SIZE_RUTAS;
       var rutasPage = rutaService.findAll(0, sizeRutas);
       model.addAttribute("rutas", rutaViewMapper.toViewList(rutasPage.content()));
       model.addAttribute("currentRutasPage", 0);
@@ -75,7 +81,7 @@ public class CamionController {
       model.addAttribute("rutasSize", sizeRutas);
       model.addAttribute("totalRutasElements", rutasPage.totalElements());
 
-      int sizeSolicitudes = 1;
+      int sizeSolicitudes = DEFAULT_SIZE_SOLICITUDES;
       var solicitudesPage = rutaService.findAllRequestPendientes(0, sizeSolicitudes);
       model.addAttribute("solicitudes", rutaViewMapper.toSolicitudViewList(solicitudesPage.content()));
       model.addAttribute("currentSolicitudesPage", 0);
@@ -83,7 +89,7 @@ public class CamionController {
       model.addAttribute("solicitudesSize", sizeSolicitudes);
       model.addAttribute("totalSolicitudesElements", solicitudesPage.totalElements());
 
-      cargarEntregasNoRecibidas(0, 5, model);
+      cargarEntregasNoRecibidas(0, DEFAULT_SIZE_ENTREGAS_NO_RECIBIDAS, model);
 
     } catch (Exception e) {
       log.error("Error obteniendo información de logística | mensaje={}", e.getMessage(), e);
@@ -93,7 +99,7 @@ public class CamionController {
 
     model.addAttribute("viajesUrl", "/api/mapa-viajes?page=0&size=50");
     try {
-      int sizeViajes = 5;
+      int sizeViajes = DEFAULT_SIZE_VIAJES;
       var viajesPage = viajeService.findAll(true, null, null, null, 0, sizeViajes);
 
       model.addAttribute("viajes", viajesPage.content());
@@ -106,7 +112,7 @@ public class CamionController {
       model.addAttribute("viajes", List.of());
       model.addAttribute("currentViajesPage", 0);
       model.addAttribute("totalViajesPages", 1);
-      model.addAttribute("viajesSize", 5);
+      model.addAttribute("viajesSize", DEFAULT_SIZE_VIAJES);
       model.addAttribute("totalViajesElements", 0L);
       model.addAttribute("errorMapa", "No se pudieron cargar los viajes activos para el mapa.");
     }
@@ -122,12 +128,14 @@ public class CamionController {
       @RequestParam(defaultValue = "5") Integer size,
       Model model) {
 
-    var viajesPage = viajeService.findAll(true, null, null, null, page, size);
+    int paginaEfectiva = sanitizarPagina(page);
+    int tamanoEfectivo = sanitizarTamano(size, DEFAULT_SIZE_VIAJES);
+    var viajesPage = viajeService.findAll(true, null, null, null, paginaEfectiva, tamanoEfectivo);
 
     model.addAttribute("viajes", viajesPage.content());
-    model.addAttribute("currentViajesPage", page);
+    model.addAttribute("currentViajesPage", paginaEfectiva);
     model.addAttribute("totalViajesPages", viajesPage.totalPages());
-    model.addAttribute("viajesSize", size);
+    model.addAttribute("viajesSize", tamanoEfectivo);
     model.addAttribute("totalViajesElements", viajesPage.totalElements());
 
     return "admin/gestion-camiones :: tabla-viajes";
@@ -136,14 +144,16 @@ public class CamionController {
   @GetMapping({"/logistica/camiones/fragmento-camiones", "/admin/gestion-camiones/fragmento-camiones"})
   public String paginarCamiones(
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "1") Integer size,
+      @RequestParam(defaultValue = "10") Integer size,
       Model model) {
-    var camionesPage = camionService.findAll(page, size);
+    int paginaEfectiva = sanitizarPagina(page);
+    int tamanoEfectivo = sanitizarTamano(size, DEFAULT_SIZE_CAMIONES);
+    var camionesPage = camionService.findAll(paginaEfectiva, tamanoEfectivo);
     Map<String, RutaResponse> rutasPorCamionId = obtenerRutasPorCamionId(camionesPage.content());
     model.addAttribute("camiones", this.camionViewMapper.toViewList(camionesPage.content(), rutasPorCamionId));
-    model.addAttribute("currentCamionesPage", page);
+    model.addAttribute("currentCamionesPage", paginaEfectiva);
     model.addAttribute("totalCamionesPages", camionesPage.totalPages());
-    model.addAttribute("camionesSize", size);
+    model.addAttribute("camionesSize", tamanoEfectivo);
     model.addAttribute("totalCamionesElements", camionesPage.totalElements());
 
     // Devuelve solo el trozo de HTML marcado con th:fragment="tabla-camiones"
@@ -153,13 +163,15 @@ public class CamionController {
   @GetMapping({"/logistica/rutas/fragmento-rutas", "/admin/gestion-camiones/fragmento-rutas"})
   public String paginarRutas(
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "1") Integer size,
+      @RequestParam(defaultValue = "10") Integer size,
       Model model) {
-    var rutasPage = rutaService.findAll(page, size);
+    int paginaEfectiva = sanitizarPagina(page);
+    int tamanoEfectivo = sanitizarTamano(size, DEFAULT_SIZE_RUTAS);
+    var rutasPage = rutaService.findAll(paginaEfectiva, tamanoEfectivo);
     model.addAttribute("rutas", rutaViewMapper.toViewList(rutasPage.content()));
-    model.addAttribute("currentRutasPage", page);
+    model.addAttribute("currentRutasPage", paginaEfectiva);
     model.addAttribute("totalRutasPages", rutasPage.totalPages());
-    model.addAttribute("rutasSize", size);
+    model.addAttribute("rutasSize", tamanoEfectivo);
     model.addAttribute("totalRutasElements", rutasPage.totalElements());
 
     return "admin/gestion-camiones :: tabla-rutas";
@@ -168,13 +180,15 @@ public class CamionController {
   @GetMapping({"/logistica/rutas/fragmento-solicitudes", "/admin/gestion-camiones/fragmento-solicitudes"})
   public String paginarSolicitudes(
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "1") Integer size,
+      @RequestParam(defaultValue = "5") Integer size,
       Model model) {
-    var solicitudesPage = rutaService.findAllRequestPendientes(page, size);
+    int paginaEfectiva = sanitizarPagina(page);
+    int tamanoEfectivo = sanitizarTamano(size, DEFAULT_SIZE_SOLICITUDES);
+    var solicitudesPage = rutaService.findAllRequestPendientes(paginaEfectiva, tamanoEfectivo);
     model.addAttribute("solicitudes", rutaViewMapper.toSolicitudViewList(solicitudesPage.content()));
-    model.addAttribute("currentSolicitudesPage", page);
+    model.addAttribute("currentSolicitudesPage", paginaEfectiva);
     model.addAttribute("totalSolicitudesPages", solicitudesPage.totalPages());
-    model.addAttribute("solicitudesSize", size);
+    model.addAttribute("solicitudesSize", tamanoEfectivo);
     model.addAttribute("totalSolicitudesElements", solicitudesPage.totalElements());
 
     return "admin/gestion-camiones :: tabla-solicitudes";
@@ -185,7 +199,10 @@ public class CamionController {
       @RequestParam(defaultValue = "0") Integer page,
       @RequestParam(defaultValue = "5") Integer size,
       Model model) {
-    cargarEntregasNoRecibidas(page, size, model);
+    cargarEntregasNoRecibidas(
+        sanitizarPagina(page),
+        sanitizarTamano(size, DEFAULT_SIZE_ENTREGAS_NO_RECIBIDAS),
+        model);
     return "admin/gestion-camiones :: tabla-entregas-no-recibidas";
   }
 
@@ -267,6 +284,14 @@ public class CamionController {
       String motivo
   ) {}
 
+  private int sanitizarPagina(Integer page) {
+    return page != null ? Math.max(0, page) : 0;
+  }
+
+  private int sanitizarTamano(Integer size, int defaultSize) {
+    return (size != null && size > 0 && size <= 100) ? size : defaultSize;
+  }
+
   private void cargarAtributosVaciosPorDefecto(Model model) {
     model.addAttribute("camiones", List.of());
     model.addAttribute("rutas", List.of());
@@ -274,16 +299,16 @@ public class CamionController {
     model.addAttribute("entregasNoRecibidas", List.of());
     model.addAttribute("currentCamionesPage", 0);
     model.addAttribute("totalCamionesPages", 0);
-    model.addAttribute("camionesSize", 1);
+    model.addAttribute("camionesSize", DEFAULT_SIZE_CAMIONES);
     model.addAttribute("currentRutasPage", 0);
     model.addAttribute("totalRutasPages", 0);
-    model.addAttribute("rutasSize", 1);
+    model.addAttribute("rutasSize", DEFAULT_SIZE_RUTAS);
     model.addAttribute("currentSolicitudesPage", 0);
     model.addAttribute("totalSolicitudesPages", 0);
-    model.addAttribute("solicitudesSize", 1);
+    model.addAttribute("solicitudesSize", DEFAULT_SIZE_SOLICITUDES);
     model.addAttribute("currentEntregasNoRecibidasPage", 0);
     model.addAttribute("totalEntregasNoRecibidasPages", 0);
-    model.addAttribute("entregasNoRecibidasSize", 5);
+    model.addAttribute("entregasNoRecibidasSize", DEFAULT_SIZE_ENTREGAS_NO_RECIBIDAS);
     model.addAttribute("totalCamionesElements", 0L);
     model.addAttribute("totalRutasElements", 0L);
     model.addAttribute("totalSolicitudesElements", 0L);

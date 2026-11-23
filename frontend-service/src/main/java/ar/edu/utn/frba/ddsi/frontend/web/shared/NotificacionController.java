@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 public class NotificacionController {
 
+  private static final int DEFAULT_SIZE_NOTIFICACIONES = 10;
+
   private final NotificacionService notificacionService;
   private final EntidadBeneficiariaService entidadBeneficiariaService;
 
@@ -29,7 +31,7 @@ public class NotificacionController {
       @SessionAttribute(value = "userId", required = false) Long userId,
       @RequestParam(required = false) String estado,
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "1") Integer size,
+      @RequestParam(defaultValue = "10") Integer size,
       HttpSession session,
       Model model) {
 
@@ -45,7 +47,7 @@ public class NotificacionController {
       @SessionAttribute(value = "userId", required = false) Long userId,
       @RequestParam(required = false) String estado,
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "1") Integer size,
+      @RequestParam(defaultValue = "10") Integer size,
       HttpSession session,
       Model model) {
 
@@ -82,7 +84,7 @@ public class NotificacionController {
       @SessionAttribute(value = "userId", required = false) Long userId,
       @RequestParam(required = false) String estado,
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "5") Integer size,
+      @RequestParam(defaultValue = "10") Integer size,
       HttpServletRequest request,
       HttpSession session,
       Model model) {
@@ -107,16 +109,26 @@ public class NotificacionController {
   private void cargarNotificacionesEnModelo(
       DestinatarioInfo destinatario,
       String estado,
-      int page,
-      int size,
+      Integer page,
+      Integer size,
       HttpSession session,
       Model model) {
 
+    int paginaEfectiva = page != null ? Math.max(0, page) : 0;
+    int tamanoEfectivo = (size != null && size > 0 && size <= 100) ? size : DEFAULT_SIZE_NOTIFICACIONES;
+    String estadoNormalizado = (estado != null && !estado.isBlank()) ? estado.trim() : null;
+
     PageResponse<NotificacionResponse> notificaciones = notificacionService
-        .findAllByDestinatario(destinatario.tipoDestinatario(), destinatario.id(), estado, page, size);
+        .findAllByDestinatario(destinatario.tipoDestinatario(), destinatario.id(), estadoNormalizado, paginaEfectiva, tamanoEfectivo);
+
+    if (paginaEfectiva > 0 && notificaciones.content().isEmpty() && notificaciones.totalElements() > 0) {
+      paginaEfectiva = Math.max(0, notificaciones.totalPages() - 1);
+      notificaciones = notificacionService
+          .findAllByDestinatario(destinatario.tipoDestinatario(), destinatario.id(), estadoNormalizado, paginaEfectiva, tamanoEfectivo);
+    }
 
     PageResponse<NotificacionResponse> noLeidas = notificacionService
-        .findAllByDestinatario(destinatario.tipoDestinatario(), destinatario.id(), "ENVIADA", page, size);
+        .findAllByDestinatario(destinatario.tipoDestinatario(), destinatario.id(), "ENVIADA", 0, 1);
 
     long cantidadNoLeidas = noLeidas.totalElements();
     boolean tieneNoLeidas = cantidadNoLeidas > 0;
@@ -128,11 +140,11 @@ public class NotificacionController {
     model.addAttribute("cantidadNoLeidas", cantidadNoLeidas);
 
     model.addAttribute("notificaciones", notificaciones.content()); //ESTOS METODOS DE TOTAL PAGES Y CONTENT VIENEN DE PAGINATION DE SPRING
-    model.addAttribute("currentPage", page);
+    model.addAttribute("currentPage", paginaEfectiva);
     model.addAttribute("totalPages", notificaciones.totalPages());
-    model.addAttribute("size", size);
+    model.addAttribute("size", tamanoEfectivo);
     model.addAttribute("totalNotificaciones", notificaciones.totalElements());
-    model.addAttribute("estadoSeleccionado", estado != null ? estado : "");
+    model.addAttribute("estadoSeleccionado", estadoNormalizado != null ? estadoNormalizado : "");
   }
 
   private DestinatarioInfo resolverDestinatario(Long userId, HttpSession session) {

@@ -127,8 +127,10 @@ public class EntidadBeneficiariaDashboardController {
 
     EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
     String estadoSeleccionado = estadoDonacion != null && ESTADOS_DONACION.contains(estadoDonacion) ? estadoDonacion : null;
+    int paginaEfectiva = page != null ? Math.max(0, page) : 0;
+    int tamanoEfectivo = (size != null && size > 0 && size <= 100) ? size : 5;
 
-    cargarFragmentoDonaciones(entidad.id(), categoriaId, subcategoriaId, estadoSeleccionado, page, size, model);
+    cargarFragmentoDonaciones(entidad.id(), categoriaId, subcategoriaId, estadoSeleccionado, paginaEfectiva, tamanoEfectivo, model);
 
     return "entidades-beneficiarias/dashboard :: tabla-donaciones";
   }
@@ -142,8 +144,10 @@ public class EntidadBeneficiariaDashboardController {
       Model model) {
 
     EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
+    int paginaEfectiva = page != null ? Math.max(0, page) : 0;
+    int tamanoEfectivo = (size != null && size > 0 && size <= 100) ? size : 5;
 
-    cargarFragmentoEntregas(page, size, model, entidad.id());
+    cargarFragmentoEntregas(paginaEfectiva, tamanoEfectivo, model, entidad.id());
 
     return "entidades-beneficiarias/dashboard :: tabla-entregas";
   }

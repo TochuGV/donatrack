@@ -32,9 +32,12 @@ public class EntidadBeneficiariaController {
         ? razonSocial.trim()
         : (q != null && !q.isBlank() ? q.trim() : null);
 
+    int paginaEfectiva = Math.max(0, page);
+    int tamanoEfectivo = (size > 0 && size <= 100) ? size : 9;
+
     PageResponse<EntidadBeneficiariaResponse> paginaEntidades = null;
     try {
-      paginaEntidades = entidadBeneficiariaService.findAll(filtro, page, size);
+      paginaEntidades = entidadBeneficiariaService.findAll(filtro, paginaEfectiva, tamanoEfectivo);
     } catch (Exception ex) {
       log.warn("No se pudieron obtener entidades beneficiarias | mensaje={}", ex.getMessage());
     }

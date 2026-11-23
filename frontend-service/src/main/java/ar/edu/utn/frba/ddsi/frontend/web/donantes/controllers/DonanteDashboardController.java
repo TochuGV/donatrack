@@ -35,6 +35,8 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 @PreAuthorize("hasRole('DONANTE') and hasAnyAuthority('VER_DONACION')")
 public class DonanteDashboardController {
 
+  private static final int DEFAULT_SIZE_DONACIONES = 5;
+
   private final CategoriaService categoriaService;
   private final SubcategoriaService subcategoriaService;
   private final DonacionService donacionService;
@@ -68,7 +70,7 @@ public class DonanteDashboardController {
         .anyMatch(categoria -> categoriaId != null && categoriaId.equals(categoria.id())) ? categoriaId : null;
     List<SubcategoriaResponse> subcategorias = categoriaSeleccionada == null ? List.of() : subcategoriaService.findAllByCategoriaId(categoriaSeleccionada);
 
-    int sizeDonaciones = 1;
+    int sizeDonaciones = DEFAULT_SIZE_DONACIONES;
 
     try {
       FiltrosDonacionDTO filtros = obtenerFiltros(estadoDonacion, categoriaId, subcategoriaId, donanteId, tipoDonante);
@@ -130,7 +132,7 @@ public class DonanteDashboardController {
       @RequestParam(required = false) Long subcategoriaId,
       @RequestParam(required = false) String estadoDonacion,
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "1") Integer size,
+      @RequestParam(defaultValue = "5") Integer size,
       @SessionAttribute("userId") Long userId,
       @SessionAttribute(value = "donanteId", required = false) Long donanteId,
       @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
@@ -146,22 +148,25 @@ public class DonanteDashboardController {
       );
     }
 
+    int paginaEfectiva = page != null ? Math.max(0, page) : 0;
+    int tamanoEfectivo = (size != null && size > 0 && size <= 100) ? size : DEFAULT_SIZE_DONACIONES;
+
     try {
       FiltrosDonacionDTO filtros = obtenerFiltros(estadoDonacion, categoriaId, subcategoriaId, donanteId, tipoDonante);
 
-      var donacionesPage = donacionService.findAllFiltered(filtros, page, size);
+      var donacionesPage = donacionService.findAllFiltered(filtros, paginaEfectiva, tamanoEfectivo);
 
       model.addAttribute("donaciones", donacionesPage.content());
-      model.addAttribute("currentDonacionesPage", page);
+      model.addAttribute("currentDonacionesPage", paginaEfectiva);
       model.addAttribute("totalDonacionesPages", donacionesPage.totalPages());
-      model.addAttribute("donacionesSize", size);
+      model.addAttribute("donacionesSize", tamanoEfectivo);
       model.addAttribute("totalDonacionesElements", donacionesPage.totalElements());
 
     } catch (Exception e) {
       model.addAttribute("donaciones", List.of());
-      model.addAttribute("currentDonacionesPage", page);
+      model.addAttribute("currentDonacionesPage", paginaEfectiva);
       model.addAttribute("totalDonacionesPages", 1);
-      model.addAttribute("donacionesSize", size);
+      model.addAttribute("donacionesSize", tamanoEfectivo);
       model.addAttribute("totalDonacionesElements", 0L);
       model.addAttribute("errorDonaciones", "Error al cargar donaciones.");
     }

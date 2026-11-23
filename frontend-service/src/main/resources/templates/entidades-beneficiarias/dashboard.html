@@ -36,7 +36,8 @@
               aria-label="Filtros de donaciones"
               data-hx-get="/entidades-beneficiarias/dashboard/fragmento-donaciones"
               data-hx-target="#contenedor-tabla-donaciones"
-              data-hx-swap="outerHTML">
+              data-hx-swap="outerHTML"
+              data-hx-include="#contenedor-tabla-donaciones .pagination-size-select">
 
           <div class="filter-group">
             <label for="filter-categoria">Categoría</label>

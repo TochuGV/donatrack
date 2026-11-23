@@ -9,19 +9,20 @@
        ========================================================= -->
   <nav th:fragment="serverPagination(pagina, urlBase, filtro)"
        th:if="${pagina != null and pagina.totalPages > 1}"
+       th:with="filtroActivo=${!#strings.isEmpty(filtro) ? filtro : null}"
        aria-label="Paginación de resultados"
        class="pagination-complex col-span-4 md-col-span-8 lg-col-span-12">
 
     <div class="pagination-controls-complex">
       <a th:if="${!pagina.first}"
-         th:href="${filtro != null and !#strings.isEmpty(filtro)} ? @{${urlBase}(razonSocial=${filtro}, page=${pagina.number - 1})} : @{${urlBase}(page=${pagina.number - 1})}"
+         th:href="@{${urlBase}(razonSocial=${filtroActivo}, page=${pagina.number - 1}, size=${pagina.size})}"
          class="btn btn-outline"
          aria-label="Página anterior">
         &laquo; Anterior
       </a>
 
       <a th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
-         th:href="${filtro != null and !#strings.isEmpty(filtro)} ? @{${urlBase}(razonSocial=${filtro}, page=${i})} : @{${urlBase}(page=${i})}"
+         th:href="@{${urlBase}(razonSocial=${filtroActivo}, page=${i}, size=${pagina.size})}"
          th:text="${i + 1}"
          th:classappend="${i == pagina.number} ? 'btn-primary' : 'btn-outline'"
          class="btn"
@@ -30,7 +31,7 @@
       </a>
 
       <a th:if="${!pagina.last}"
-         th:href="${filtro != null and !#strings.isEmpty(filtro)} ? @{${urlBase}(razonSocial=${filtro}, page=${pagina.number + 1})} : @{${urlBase}(page=${pagina.number + 1})}"
+         th:href="@{${urlBase}(razonSocial=${filtroActivo}, page=${pagina.number + 1}, size=${pagina.size})}"
          class="btn btn-outline"
          aria-label="Página siguiente">
         Siguiente &raquo;
@@ -59,7 +60,7 @@
         <option th:if="${pageSize != null and pageSize != 5 and pageSize != 10 and pageSize != 25 and pageSize != 50}"
                 th:value="${pageSize}" th:text="${pageSize}" selected></option>
         <option value="5" th:selected="${pageSize == 5}">5</option>
-        <option value="10" th:selected="${pageSize == 10 or (pageSize != 5 and pageSize != 25 and pageSize != 50 and pageSize == null)}">10</option>
+        <option value="10" th:selected="${pageSize == 10 or pageSize == null}">10</option>
         <option value="25" th:selected="${pageSize == 25}">25</option>
         <option value="50" th:selected="${pageSize == 50}">50</option>
       </select>
@@ -241,8 +242,10 @@
     <div class="pagination-info-group">
       <label for="tamano-pagina-ranking" class="pagination-size-label">Filas:</label>
       <select id="tamano-pagina-ranking" class="pagination-size-select" aria-label="Cantidad de filas por página">
+        <option th:if="${pagina.size != 5 and pagina.size != 10 and pagina.size != 25 and pagina.size != 50}"
+                th:value="${pagina.size}" th:text="${pagina.size}" selected></option>
         <option value="5" th:selected="${pagina.size == 5}">5</option>
-        <option value="10" th:selected="${pagina.size == 10 or (pagina.size != 5 and pagina.size != 25 and pagina.size != 50)}">10</option>
+        <option value="10" th:selected="${pagina.size == 10}">10</option>
         <option value="25" th:selected="${pagina.size == 25}">25</option>
         <option value="50" th:selected="${pagina.size == 50}">50</option>
       </select>
@@ -320,8 +323,10 @@
     <div class="pagination-info-group">
       <label for="tamano-pagina-historial" class="pagination-size-label">Filas:</label>
       <select id="tamano-pagina-historial" class="pagination-size-select" aria-label="Cantidad de filas por página">
+        <option th:if="${tamanoPagina != null and tamanoPagina != 5 and tamanoPagina != 10 and tamanoPagina != 25 and tamanoPagina != 50}"
+                th:value="${tamanoPagina}" th:text="${tamanoPagina}" selected></option>
         <option value="5" th:selected="${tamanoPagina == 5}">5</option>
-        <option value="10" th:selected="${tamanoPagina == 10}">10</option>
+        <option value="10" th:selected="${tamanoPagina == 10 or tamanoPagina == null}">10</option>
         <option value="25" th:selected="${tamanoPagina == 25}">25</option>
         <option value="50" th:selected="${tamanoPagina == 50}">50</option>
       </select>
@@ -334,7 +339,7 @@
     <div class="pagination-controls" th:if="${totalPaginas > 1}">
       <!-- Botón Anterior -->
       <a th:if="${paginaActual > 1}"
-         th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${paginaActual - 2}, size=${tamanoPagina})}"
+         th:href="@{/admin/historial-donaciones(q=${filtros.q}, preset=${filtros.preset}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${paginaActual - 2}, size=${tamanoPagina})}"
          class="btn btn-outline btn-pag-nav"
          aria-label="Página anterior"
          title="Página anterior">
@@ -355,13 +360,13 @@
         <th:block th:each="item : ${@paginationUtil.build(paginaActual - 1, totalPaginas, 5)}">
           <span th:if="${item.isEllipsis}" class="pagination-ellipsis" aria-hidden="true">…</span>
           <a th:if="${!item.isEllipsis and item.isCurrent}"
-             th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${item.pageNumber}, size=${tamanoPagina})}"
+             th:href="@{/admin/historial-donaciones(q=${filtros.q}, preset=${filtros.preset}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${item.pageNumber}, size=${tamanoPagina})}"
              class="pagination-page-btn is-active"
              th:text="${item.pageNumber + 1}"
              aria-current="page"
              th:aria-label="|Página ${item.pageNumber + 1}|">1</a>
           <a th:if="${!item.isEllipsis and !item.isCurrent}"
-             th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${item.pageNumber}, size=${tamanoPagina})}"
+             th:href="@{/admin/historial-donaciones(q=${filtros.q}, preset=${filtros.preset}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${item.pageNumber}, size=${tamanoPagina})}"
              class="pagination-page-btn"
              th:text="${item.pageNumber + 1}"
              th:aria-label="|Página ${item.pageNumber + 1}|">2</a>
@@ -370,7 +375,7 @@
 
       <!-- Botón Siguiente -->
       <a th:if="${paginaActual < totalPaginas}"
-         th:href="@{/admin/historial-donaciones(q=${filtros.q}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${paginaActual}, size=${tamanoPagina})}"
+         th:href="@{/admin/historial-donaciones(q=${filtros.q}, preset=${filtros.preset}, desde=${filtros.desde}, hasta=${filtros.hasta}, estado=${filtros.estado}, idCategoria=${filtros.idCategoria}, idSubcategoria=${filtros.idSubcategoria}, page=${paginaActual}, size=${tamanoPagina})}"
          class="btn btn-outline btn-pag-nav"
          aria-label="Página siguiente"
          title="Página siguiente">

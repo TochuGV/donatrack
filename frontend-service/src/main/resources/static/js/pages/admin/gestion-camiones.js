@@ -10,37 +10,39 @@
 
   function inicializarGestionCamiones() {
     // =========================================================================
-    // SELECCIÓN DE SOLICITUDES DE RUTA
+    // SELECCIÓN DE SOLICITUDES DE RUTA (delegado para sobrevivir swaps HTMX)
     // =========================================================================
-    const selectAllCheckbox = document.getElementById('seleccionar-todas');
-    const checkboxesSolicitud = document.querySelectorAll('input[name="solicitud"]');
+    document.addEventListener('change', function (event) {
+      const target = event.target;
+      if (!target) return;
 
-    if (selectAllCheckbox) {
-      selectAllCheckbox.addEventListener('change', function () {
+      if (target.id === 'seleccionar-todas') {
+        const checkboxesSolicitud = document.querySelectorAll('input[name="solicitud"]');
         checkboxesSolicitud.forEach(cb => {
-          cb.checked = this.checked;
+          cb.checked = target.checked;
         });
-      });
+        return;
+      }
 
-      // Sincronización del checkbox principal al cambiar individuales
-      checkboxesSolicitud.forEach(cb => {
-        cb.addEventListener('change', () => {
-          const todosMarcados = Array.from(checkboxesSolicitud).every(c => c.checked);
-          const algunoMarcado = Array.from(checkboxesSolicitud).some(c => c.checked);
-          selectAllCheckbox.checked = todosMarcados;
-          selectAllCheckbox.indeterminate = !todosMarcados && algunoMarcado;
-        });
-      });
-    }
+      if (target.matches('input[name="solicitud"]')) {
+        const selectAllCheckbox = document.getElementById('seleccionar-todas');
+        if (!selectAllCheckbox) return;
+        const checkboxesSolicitud = document.querySelectorAll('input[name="solicitud"]');
+        const todosMarcados = checkboxesSolicitud.length > 0 && Array.from(checkboxesSolicitud).every(c => c.checked);
+        const algunoMarcado = Array.from(checkboxesSolicitud).some(c => c.checked);
+        selectAllCheckbox.checked = todosMarcados;
+        selectAllCheckbox.indeterminate = !todosMarcados && algunoMarcado;
+      }
+    });
 
     // =========================================================================
     // FILTRADO DE LA TABLA DE CAMIONES
     // =========================================================================
     const inputBuscar = document.getElementById('buscar-patente');
     const selectEstado = document.getElementById('filter-estado');
-    const filasTabla = document.querySelectorAll('#tabla-camiones tbody tr');
 
     function filtrarTabla() {
+      const filasTabla = document.querySelectorAll('#tabla-camiones-data tbody tr');
       if (!filasTabla.length) return;
       const texto = (inputBuscar ? inputBuscar.value : '').trim().toLowerCase();
       const estado = selectEstado ? selectEstado.value : 'todos';
@@ -72,6 +74,8 @@
     if (selectEstado) {
       selectEstado.addEventListener('change', filtrarTabla);
     }
+
+    document.addEventListener('htmx:afterSwap', filtrarTabla);
   }
 
   // Inicialización segura según estado del DOM

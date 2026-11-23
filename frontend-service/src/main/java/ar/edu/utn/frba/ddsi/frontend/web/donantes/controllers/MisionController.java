@@ -22,13 +22,15 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('DONANTE')")
 public class MisionController {
+  private static final int DEFAULT_SIZE_INSIGNIAS = 8;
+
   private final DonanteService donanteService;
   private final RankingService rankingService;
 
   @GetMapping("donantes/misiones")
   String listarRanking(
       @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "1") int size,
+      @RequestParam(defaultValue = "8") int size,
       @SessionAttribute(value = "donanteId", required = false) Long donanteId,
       @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
       Model model) {
@@ -42,8 +44,10 @@ public class MisionController {
           null
       );
     }
+    int paginaEfectiva = Math.max(0, page);
+    int tamanoEfectivo = (size > 0 && size <= 100) ? size : DEFAULT_SIZE_INSIGNIAS;
     MetricasDonanteResponse metricas = donanteService.findMetricas(donanteId, TipoDonante.valueOf(tipoDonante));
-    PageResponse<MisionCompletadaResponse> pagInsignias = donanteService.findMisionesCompletadas(donanteId, TipoDonante.valueOf(tipoDonante), page, size);
+    PageResponse<MisionCompletadaResponse> pagInsignias = donanteService.findMisionesCompletadas(donanteId, TipoDonante.valueOf(tipoDonante), paginaEfectiva, tamanoEfectivo);
     model.addAttribute("metricas", metricas);
     model.addAttribute("pagInsignias", pagInsignias);
     model.addAttribute("insignias", pagInsignias.content());
