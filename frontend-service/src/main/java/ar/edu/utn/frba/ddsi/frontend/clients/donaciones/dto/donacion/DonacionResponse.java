@@ -11,6 +11,7 @@ public record DonacionResponse(
     LoteDeDonacionDTO lote,
     String categoria,
     String subcategoria,
+    FotoDTO foto,
     LocalDate fechaVencimiento,
     String estadoDeUso,
     Integer cantidad,

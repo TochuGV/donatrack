@@ -132,6 +132,7 @@ function abrirModal(modal, trigger = null) {
   // Soporte para .modal (CSS tradicional)
   modal.classList.remove('is-closed');
   modal.classList.add('is-active');
+  modal.dataset.openedAt = String(Date.now());
 
   // Focus al primer elemento interactivo
   setTimeout(() => {
@@ -199,22 +200,27 @@ function obtenerModalActivo() {
   return null;
 }
 
+let modalesDelegacionInicializada = false;
+
 function inicializarModales() {
-  // Interceptar enlaces que abren modales (.modal o <dialog>)
-  document.querySelectorAll('a[href^="#"]').forEach(enlace => {
-    const hash = enlace.getAttribute('href');
-    if (hash && hash.length > 1) {
-      try {
-        const targetModal = document.querySelector(hash);
-        if (targetModal && (targetModal.classList.contains('modal') || targetModal.tagName === 'DIALOG' || targetModal.classList.contains('app-dialog'))) {
-          enlace.addEventListener('click', (e) => {
+  // Interceptar enlaces que abren modales (.modal o <dialog>), incluyendo elementos creados dinámicamente o por HTMX
+  if (!modalesDelegacionInicializada) {
+    modalesDelegacionInicializada = true;
+    document.addEventListener('click', (e) => {
+      const enlace = e.target.closest('a[href^="#"]');
+      if (!enlace || enlace.hasAttribute('data-modal-close') || enlace.classList.contains('modal-close')) return;
+      const hash = enlace.getAttribute('href');
+      if (hash && hash.length > 1) {
+        try {
+          const targetModal = document.querySelector(hash);
+          if (targetModal && (targetModal.classList.contains('modal') || targetModal.tagName === 'DIALOG' || targetModal.classList.contains('app-dialog'))) {
             e.preventDefault();
             abrirModal(targetModal, enlace);
-          });
-        }
-      } catch (e) {}
-    }
-  });
+          }
+        } catch (err) {}
+      }
+    });
+  }
 
   // Abrir modal si la página se cargó con un hash correspondiente a un modal o dialog
   if (window.location.hash) {
@@ -243,10 +249,12 @@ function inicializarModales() {
     });
   });
 
-  // Cierre al cliquear en el fondo para .modal
+  // Cierre al cliquear en el fondo para .modal (evita que un doble clic rápido al abrir lo cierre al instante)
   document.querySelectorAll('.modal').forEach(modal => {
     modal.addEventListener('click', (e) => {
       if (e.target === modal) {
+        const openedAt = Number(modal.dataset.openedAt || 0);
+        if (Date.now() - openedAt < 250) return;
         cerrarModal(modal);
       }
     });

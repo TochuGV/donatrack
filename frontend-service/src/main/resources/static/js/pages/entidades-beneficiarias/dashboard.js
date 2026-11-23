@@ -32,20 +32,20 @@ import { UICore } from '../../core/ui-core.js';
   });*/
 
   let modalOpener = null;
-  function modalActivo() { return document.querySelector('.modal:target'); }
-  function enfocarModal() { const modal = modalActivo(); if (modal) modal.querySelector('.modal-close')?.focus(); }
 
   document.addEventListener('click', event => {
     const photoTrigger = event.target.closest('[data-photo-trigger]');
     if (photoTrigger) {
+      event.preventDefault();
       modalOpener = photoTrigger;
+      const modalFoto = document.getElementById('modal-cargar-foto');
       document.getElementById('detalle-donacion-foto').textContent = `Donación #${photoTrigger.dataset.donationId}. Seleccioná una imagen JPG, PNG o WebP de hasta 5 MB.`;
       document.getElementById('archivo-foto-donacion').value = '';
       document.getElementById('nombre-archivo-foto').textContent = 'JPG, PNG o WebP, máximo 5 MB';
       document.getElementById('form-cargar-foto').dataset.donationId = photoTrigger.dataset.donationId;
       document.getElementById('foto-feedback').textContent = '';
       document.getElementById('foto-feedback').hidden = true;
-      window.setTimeout(enfocarModal, 0);
+      UICore.abrirModal(modalFoto, photoTrigger);
       return;
     }
 
@@ -76,33 +76,6 @@ import { UICore } from '../../core/ui-core.js';
   document.getElementById('archivo-foto-donacion').addEventListener('change', event => {
     const archivo = event.currentTarget.files[0];
     if (archivo) document.getElementById('nombre-archivo-foto').textContent = archivo.name;
-  });
-
-  document.addEventListener('keydown', event => {
-    const modal = modalActivo();
-    if (!modal) return;
-    if (event.key === 'Escape') {
-      event.preventDefault(); window.location.hash = 'contenido-principal';
-      window.setTimeout(() => modalOpener?.focus(), 0); return;
-    }
-    if (event.key === 'Tab') {
-      const elementos = Array.from(modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'));
-      const primero = elementos[0];
-      const ultimo = elementos[elementos.length - 1];
-      if (event.shiftKey && document.activeElement === primero) {
-        event.preventDefault(); ultimo.focus();
-      } else if (!event.shiftKey && document.activeElement === ultimo) {
-        event.preventDefault(); primero.focus();
-      }
-    }
-  });
-
-  document.querySelectorAll('.modal-close').forEach(cierre => {
-    cierre.addEventListener('click', () => window.setTimeout(() => modalOpener?.focus(), 0));
-  });
-
-  window.addEventListener('hashchange', () => {
-    if (modalActivo()) window.setTimeout(enfocarModal, 0); else window.setTimeout(() => modalOpener?.focus(), 0);
   });
 
   document.getElementById('form-cargar-foto').addEventListener('submit', async event => {
@@ -180,6 +153,7 @@ import { UICore } from '../../core/ui-core.js';
     event.preventDefault();
 
     const boton = form.querySelector('button[type="submit"]');
+    if (!boton || boton.disabled) return;
     const filaEntrega = form.closest('tr');
     const accionEntrega = filaEntrega.querySelector('[data-delivery-action]');
     const textoOriginal = boton.textContent.trim();
