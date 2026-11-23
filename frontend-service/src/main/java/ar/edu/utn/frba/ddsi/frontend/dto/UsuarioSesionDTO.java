@@ -104,6 +104,7 @@ public record UsuarioSesionDTO(
     }
     return switch (rol) {
       case "DONANTE" -> "/donantes/perfil";
+      case "ADMIN" -> "/admin/perfil";
       case "ENTIDAD_BENEFICIARIA", "ENTIDAD" -> "/entidades-beneficiarias/perfil";
       default -> null;
     };

@@ -12,6 +12,8 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Component
 public class LogisticaEventMapper {
@@ -37,7 +39,7 @@ public class LogisticaEventMapper {
       toEvent(donante),
       toEvent(donaciones),
       toEvent(entrega, ruta.getCamionAsociado()),
-      donaciones.getFirst().getEntidadBeneficiaria().getAlias()
+      obtenerNombreEntidad(donaciones)
     );
   }
 
@@ -47,7 +49,7 @@ public class LogisticaEventMapper {
       toEvent(entidadBeneficiaria),
       toEvent(donaciones),
       toEvent(entrega, ruta.getCamionAsociado()),
-      donaciones.getFirst().getDonante().getAlias()
+      obtenerNombresDonantes(donaciones)
     );
   }
 
@@ -56,6 +58,7 @@ public class LogisticaEventMapper {
       toEvent(entrega),
       toEvent(donante),
       toEvent(donaciones),
+      obtenerNombreEntidad(donaciones),
       motivo
     );
   }
@@ -69,10 +72,13 @@ public class LogisticaEventMapper {
     );
   }
 
-  public EntregaNoSatisfactoriaAdminEvent toEntregaNoSatisfactoriaAdminEvent(Entrega entrega, String motivo) {
+  public EntregaNoSatisfactoriaAdminEvent toEntregaNoSatisfactoriaAdminEvent(Entrega entrega, List<Donacion> donaciones, String motivo, String enlaceGestion) {
     return new EntregaNoSatisfactoriaAdminEvent(
       toEvent(entrega),
-      motivo
+      toEvent(donaciones),
+      obtenerNombreEntidad(donaciones),
+      motivo,
+      enlaceGestion
     );
   }
 
@@ -108,6 +114,7 @@ public class LogisticaEventMapper {
   }
 
   private CamionEvent toEvent(Camion camion) {
+    if (camion == null) return null;
     return new CamionEvent(
       camion.getId().toHexString(),
       camion.getPatente()
@@ -122,9 +129,35 @@ public class LogisticaEventMapper {
   }
 
   private DireccionEvent toEvent(Direccion direccion) {
+    if (direccion == null) return null;
     return new DireccionEvent(
-      direccion.getCalle()
+      direccion.getCalle(),
+      direccion.getAltura(),
+      direccion.getCiudad(),
+      direccion.getProvincia()
     );
+  }
+
+  private String obtenerNombreEntidad(List<Donacion> donaciones) {
+    if (donaciones == null || donaciones.isEmpty()) return null;
+    return donaciones.stream()
+      .map(Donacion::getEntidadBeneficiaria)
+      .filter(Objects::nonNull)
+      .map(Contacto::getAlias)
+      .filter(Objects::nonNull)
+      .findFirst()
+      .orElse(null);
+  }
+
+  private String obtenerNombresDonantes(List<Donacion> donaciones) {
+    if (donaciones == null || donaciones.isEmpty()) return null;
+    return donaciones.stream()
+      .map(Donacion::getDonante)
+      .filter(Objects::nonNull)
+      .map(Contacto::getAlias)
+      .filter(Objects::nonNull)
+      .distinct()
+      .collect(Collectors.joining(", "));
   }
 
   private MedioContactoEvent toEvent(MedioContacto medio) {

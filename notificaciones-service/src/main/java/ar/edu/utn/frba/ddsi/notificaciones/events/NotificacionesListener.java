@@ -74,9 +74,9 @@ public class NotificacionesListener {
 
   @RabbitListener(queues = "${donatrack.events.queues.entrega-no-satisfactoria-admin}")
   public void onEntregaNoSatisfactoriaAdmin(EntregaNoSatisfactoriaAdminEvent evento) {
-    // TODO: Se podrían incluir el listado donaciones que no fueron entregadas.
-    // Actualmente no hay destinatario/medio incluido en este evento.
-    log.warn("Evento de entrega no satisfactoria para administrador recibido | detalle={}", generador.generar(evento));
+    String mensaje = generador.generar(evento);
+    log.info("Evento de entrega no satisfactoria para administradores recibido | entregaId={}", evento.entrega().id());
+    notificadorService.notificarAdministradores(mensaje);
   }
 
   @RabbitListener(queues = "${donatrack.events.queues.mensaje-bienvenida-donante}")

@@ -2,7 +2,8 @@ package ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.services;
 
 import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.WebApiCallerService;
-import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.dto.DestinatarioDTO;
+import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.dto.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.dto.NotificacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.dto.NotificacionUpdateRequest;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,8 @@ import org.springframework.web.util.UriComponentsBuilder;
 @Slf4j
 public class NotificacionService {
   private final WebApiCallerService webApiCallerService;
+  @Value("${notificaciones.service.url}")
+  private String notificacionesBaseUrl;
   @Value("${notificaciones.service.url}/notificaciones")
   private String backendUrl;
 
@@ -60,5 +63,15 @@ public class NotificacionService {
 
   public void delete(Long id) {
     webApiCallerService.delete(backendUrl + "/" + id);
+  }
+
+  public DestinatarioDTO getDestinatarioById(String tipoDestinatario, Long id) {
+    String url = notificacionesBaseUrl + "/destinatarios/" + tipoDestinatario + "/" + id;
+    return webApiCallerService.get(url, DestinatarioDTO.class);
+  }
+
+  public DestinatarioDTO updateDestinatario(String tipoDestinatario, Long id, MedioContactoDTO medioContacto) {
+    String url = notificacionesBaseUrl + "/destinatarios/" + tipoDestinatario + "/" + id;
+    return webApiCallerService.patch(url, medioContacto, DestinatarioDTO.class);
   }
 }

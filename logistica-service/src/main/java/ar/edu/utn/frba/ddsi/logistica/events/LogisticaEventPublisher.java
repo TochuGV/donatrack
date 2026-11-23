@@ -26,6 +26,10 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 public class LogisticaEventPublisher {
+  private static final String RUTA_MAPA_SEGUIMIENTO_DONANTE = "/donantes/mapa-seguimiento";
+  private static final String RUTA_MAPA_SEGUIMIENTO_ENTIDAD = "/entidades-beneficiarias/mapa-seguimiento";
+  private static final String RUTA_ADMIN_DONACIONES_FALLIDAS = "/admin/historial-donaciones?estado=ENTREGA_FALLIDA";
+
   private final RabbitTemplate rabbitTemplate;
   private final String exchange;
   private final String rutaInicioDonanteRoutingKey;
@@ -35,6 +39,7 @@ public class LogisticaEventPublisher {
   private final String entregaNoSatisfactoriaDonanteRoutingKey;
   private final String entregaNoSatisfactoriaEntidadBeneficiariaRoutingKey;
   private final String entregaNoSatisfactoriaAdminRoutingKey;
+  private final String frontendBaseUrl;
   private final LogisticaEventMapper mapper;
 
   public LogisticaEventPublisher(
@@ -47,6 +52,7 @@ public class LogisticaEventPublisher {
     @Value("${donatrack.events.routing-keys.entrega-no-satisfactoria.donante}") String entregaNoSatisfactoriaDonanteRoutingKey,
     @Value("${donatrack.events.routing-keys.entrega-no-satisfactoria.entidad-beneficiaria}") String entregaNoSatisfactoriaEntidadBeneficiariaRoutingKey,
     @Value("${donatrack.events.routing-keys.entrega-no-satisfactoria.admin}") String entregaNoSatisfactoriaAdminRoutingKey,
+    @Value("${donatrack.frontend.base-url:https://donatrack.northcentralus.cloudapp.azure.com}") String frontendBaseUrl,
     LogisticaEventMapper mapper
     ) {
     this.rabbitTemplate = rabbitTemplate;
@@ -58,11 +64,13 @@ public class LogisticaEventPublisher {
     this.entregaNoSatisfactoriaDonanteRoutingKey = entregaNoSatisfactoriaDonanteRoutingKey;
     this.entregaNoSatisfactoriaEntidadBeneficiariaRoutingKey = entregaNoSatisfactoriaEntidadBeneficiariaRoutingKey;
     this.entregaNoSatisfactoriaAdminRoutingKey = entregaNoSatisfactoriaAdminRoutingKey;
+    this.frontendBaseUrl = frontendBaseUrl.replaceAll("/+$", "");
     this.mapper = mapper;
   }
 
   public void publicarNotificacionInicioRuta(Ruta ruta){
-    String enlaceSeguimiento = ruta.getEnlaceSeguimiento();
+    String enlaceSeguimientoDonante = this.frontendBaseUrl + RUTA_MAPA_SEGUIMIENTO_DONANTE;
+    String enlaceSeguimientoEntidad = this.frontendBaseUrl + RUTA_MAPA_SEGUIMIENTO_ENTIDAD;
     List<Donacion> donacionesTotales = ruta.obtenerParadas().stream()
       .map(Parada::getEntregaAsociada)
       .flatMap(entrega -> entrega.obtenerDonaciones().stream())
@@ -75,7 +83,7 @@ public class LogisticaEventPublisher {
       .collect(Collectors.groupingBy(Donacion::getEntidadBeneficiaria));
 
     donantes.forEach((donante, donaciones) -> {
-      InicioDeRutaDonanteEvent event = this.mapper.toInicioDeRutaDonanteEvent(donante, donaciones, enlaceSeguimiento);
+      InicioDeRutaDonanteEvent event = this.mapper.toInicioDeRutaDonanteEvent(donante, donaciones, enlaceSeguimientoDonante);
       try {
         this.rabbitTemplate.convertAndSend(exchange, rutaInicioDonanteRoutingKey, event);
       } catch (AmqpException e) {
@@ -85,7 +93,7 @@ public class LogisticaEventPublisher {
     });
 
     entidadesBeneficiarias.forEach((entidad, donaciones) -> {
-      InicioDeRutaEntidadBeneficiariaEvent event = this.mapper.toInicioDeRutaEntidadBeneficiariaEvent(entidad, donaciones, enlaceSeguimiento);
+      InicioDeRutaEntidadBeneficiariaEvent event = this.mapper.toInicioDeRutaEntidadBeneficiariaEvent(entidad, donaciones, enlaceSeguimientoEntidad);
       try {
         this.rabbitTemplate.convertAndSend(exchange, rutaInicioEntidadBeneficiariaRoutingKey, event);
       } catch (AmqpException e) {
@@ -154,7 +162,13 @@ public class LogisticaEventPublisher {
       }
     });
 
-    EntregaNoSatisfactoriaAdminEvent event = this.mapper.toEntregaNoSatisfactoriaAdminEvent(entrega, motivo);
+    String enlaceGestionAdmin = this.frontendBaseUrl + RUTA_ADMIN_DONACIONES_FALLIDAS;
+    EntregaNoSatisfactoriaAdminEvent event = this.mapper.toEntregaNoSatisfactoriaAdminEvent(
+      entrega,
+      entrega.obtenerDonaciones(),
+      motivo,
+      enlaceGestionAdmin
+    );
     try {
       this.rabbitTemplate.convertAndSend(exchange, entregaNoSatisfactoriaAdminRoutingKey, event);
     } catch (AmqpException e) {

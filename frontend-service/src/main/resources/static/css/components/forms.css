@@ -741,8 +741,27 @@ input[type="radio"]:focus-visible {
 
 .notification-details p {
   font-size: 0.95rem;
-  line-height: 1.4;
+  line-height: 1.5;
   margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.notification-details p a.notification-link {
+  color: var(--brand-blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 600;
+}
+
+.notification-details p a.notification-link:hover {
+  color: var(--color-primary);
+}
+
+.notification-details p a.notification-link:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }
 
 .notification-details .notification-time {

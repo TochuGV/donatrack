@@ -4,5 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record DireccionEvent(
-  String calle
+  String calle,
+  Integer altura,
+  String ciudad,
+  String provincia
 ) {}
