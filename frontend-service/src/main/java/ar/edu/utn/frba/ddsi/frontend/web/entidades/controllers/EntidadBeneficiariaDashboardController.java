@@ -220,7 +220,7 @@ public class EntidadBeneficiariaDashboardController {
   }
 
   @PostMapping("/entidades-beneficiarias/entregas/{id}/entregada")
-  public ResponseEntity> confirmarRecepcionEntrega(@PathVariable String id) {
+  public ResponseEntity<Map<String, Object>> confirmarRecepcionEntrega(@PathVariable String id) {
     try {
       EntregaResponse entrega = entregaService.update(id, new CambioEstadoEntregaRequest("ENTREGADA", "Recepción confirmada por la entidad beneficiaria"));
       List<Long> donacionIds = entrega.donaciones() == null ? List.of() : entrega.donaciones().stream().map(DonacionDTO::id).toList();
@@ -235,7 +235,7 @@ public class EntidadBeneficiariaDashboardController {
   }
 
   @PostMapping("/entidades-beneficiarias/entregas/{id}/no-recibida")
-  public ResponseEntity> informarEntregaNoRecibida(
+  public ResponseEntity<Map<String, Object>> informarEntregaNoRecibida(
       @PathVariable String id,
       @RequestBody(required = false) MotivoNoRecibidaRequest request) {
     String motivo = (request != null && request.motivo() != null) ? request.motivo().trim() : "";
@@ -260,7 +260,7 @@ public class EntidadBeneficiariaDashboardController {
 
   @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('CONFIRMAR_ENTREGA')")
   @RequestMapping(value = "/entidades-beneficiarias/donaciones/{id}/foto", method = {RequestMethod.POST, RequestMethod.PATCH})
-  public ResponseEntity> cargarFotoDonacion(
+  public ResponseEntity<Map<String, Object>> cargarFotoDonacion(
       @PathVariable Long id,
       @RequestParam(value = "foto", required = false) MultipartFile foto) {
     if (foto == null || foto.isEmpty()) {
