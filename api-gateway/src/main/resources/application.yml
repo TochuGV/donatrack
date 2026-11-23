@@ -7,7 +7,11 @@ spring:
   reactor:
     context-propagation: auto
   codec:
-    max-in-memory-size: 50MB
+    max-in-memory-size: 100MB
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
   cloud:
     gateway:
       server:

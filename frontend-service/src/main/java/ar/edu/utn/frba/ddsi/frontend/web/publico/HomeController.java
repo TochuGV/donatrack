@@ -11,6 +11,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 @Slf4j
@@ -47,14 +49,14 @@ public class HomeController {
     return "mantenimiento";
   }
 
-  @GetMapping("/401")
+  @RequestMapping(value = "/401", method = {RequestMethod.GET, RequestMethod.POST})
   @ResponseStatus(HttpStatus.UNAUTHORIZED)
   public String unauthorized(Model model) {
     model.addAttribute("titulo", "No autorizado!");
     return "error/401";
   }
 
-  @GetMapping("/403")
+  @RequestMapping(value = "/403", method = {RequestMethod.GET, RequestMethod.POST})
   @ResponseStatus(HttpStatus.FORBIDDEN)
   public String accessDenied(Model model) {
     model.addAttribute("titulo", "Acceso denegado!");
@@ -62,7 +64,7 @@ public class HomeController {
     return "error/403";
   }
 
-  @GetMapping("/404")
+  @RequestMapping(value = "/404", method = {RequestMethod.GET, RequestMethod.POST})
   @ResponseStatus(HttpStatus.NOT_FOUND)
   public String notFound(Model model) {
     model.addAttribute("titulo", "No encontrado!");

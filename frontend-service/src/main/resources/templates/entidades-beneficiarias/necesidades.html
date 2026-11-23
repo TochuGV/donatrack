@@ -3,7 +3,7 @@
 <head th:replace="~{layout/fragments/head :: head('DonaTrack - Mis Necesidades', ~{::link})}">
   <link rel="stylesheet" th:href="@{/css/pages/entidades-beneficiarias/necesidades.css}">
 </head>
-<body >
+<body>
 <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 <div th:replace="~{layout/fragments/nav-entidad-beneficiaria :: nav-content('necesidades')}"></div>
 
@@ -20,7 +20,7 @@
       </th:block>
     </header>
 
-    <!-- TABLA HTMX (Sin cambios) -->
+    <!-- TABLA HTMX -->
     <section id="contenedor-tabla-necesidades"
              class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
              th:fragment="tabla-necesidades"
@@ -33,69 +33,86 @@
       <th:block th:unless="${necesidades == null or necesidades.isEmpty()}">
         <div th:replace="~{components/tables :: tableContainer('Tabla de necesidades registradas', ~{::necesidadesTable})}">
           <table th:fragment="necesidadesTable" class="data-table">
-          <caption class="visually-hidden">Necesidades registradas y su avance de donaciones</caption>
-          <thead>
-          <tr>
-            <th scope="col">Necesidad</th>
-            <th scope="col">Tipo</th>
-            <th scope="col">Período</th>
-            <th scope="col">Objetivo</th>
-            <th scope="col">Progreso</th>
-            <th scope="col" class="table-actions-cell">Acción</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr th:each="necesidad : ${necesidades}">
-            <th scope="row">
-              <div class="necesidad-title"
-                   th:text="${necesidad.subcategoria.categoria.nombre + ' - ' + necesidad.subcategoria.nombre}">
-                Categoría – Subcategoría
-              </div>
-              <p class="necesidad-desc" th:text="${necesidad.descripcion}">Descripción de la necesidad.</p>
-            </th>
-            <td>
-                  <span class="badge"
-                        th:classappend="${necesidad.periodo == null} ? 'badge-warning' : 'badge-info'"
-                        th:text="${necesidad.periodo == null} ? 'Extraordinaria' : 'Recurrente'">
-                    Recurrente
-                  </span>
-            </td>
-            <td th:if="${necesidad.periodo != null}" th:switch="${necesidad.periodo}">
-              <span th:case="'DIARIO'">Diario</span>
-              <span th:case="'SEMANAL'">Semanal</span>
-              <span th:case="'MENSUAL'">Mensual</span>
-              <span th:case="'ANUAL'">Anual</span>
-              <span th:case="*" th:text="${necesidad.periodo}">Período</span>
-            </td>
-            <td th:unless="${necesidad.periodo != null}">No aplica</td>
-            <td>
-                  <span class="necesidad-cantidad-valor"
-                        th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'Sin objetivo definido'}">
-                    0
-                  </span>
-            </td>
-            <td>
-              <span>Recibido: </span>
-              <span th:text="${necesidad.cantidadProgreso != null ? necesidad.cantidadProgreso : 0}">0</span>
-              <span> de </span>
-              <span th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'objetivo no definido'}">0</span>
-            </td>
-            <td>
-              <form th:action="@{/entidades-beneficiarias/necesidades/eliminar}" method="post" >
-                <!-- Enviamos el ID de la necesidad oculta -->
-                <input type="hidden" name="necesidadId" th:value="${necesidad.id}" />
-                <button type="submit" class="btn-action-delete" aria-label="Eliminar necesidad">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                  </svg>
-                </button>
-              </form>
-            </td>
-          </tr>
-          </tbody>
-          </tr>
-          </tbody>
+            <caption class="visually-hidden">Necesidades registradas y su avance de donaciones</caption>
+            <thead>
+            <tr>
+              <th scope="col" style="text-align: left; width: 30%;">Necesidad</th>
+              <th scope="col" style="text-align: center; white-space: nowrap;">Tipo</th>
+              <th scope="col" style="text-align: center; white-space: nowrap;">Período</th>
+              <th scope="col" style="text-align: center; white-space: nowrap;">Próxima Fecha</th>
+              <th scope="col" style="text-align: center; white-space: nowrap;">Objetivo</th>
+              <th scope="col" style="text-align: center; white-space: nowrap;">Unidad</th>
+              <th scope="col" style="text-align: center; white-space: nowrap;">Progreso</th>
+              <th scope="col" class="table-actions-cell" style="text-align: center; width: 80px;">Acción</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="necesidad : ${necesidades}">
+              <th scope="row" style="text-align: left;">
+                <div class="necesidad-title"
+                     th:text="${necesidad.subcategoria.categoria.nombre + ' - ' + necesidad.subcategoria.nombre}">
+                  Categoría – Subcategoría
+                </div>
+                <p class="necesidad-desc" th:text="${necesidad.descripcion}">Descripción de la necesidad.</p>
+              </th>
+              <td style="text-align: center; white-space: nowrap;">
+                <span class="badge"
+                      th:classappend="${necesidad.periodo == null} ? 'badge-warning' : 'badge-info'"
+                      th:text="${necesidad.periodo == null} ? 'Extraordinaria' : 'Recurrente'">
+                  Recurrente
+                </span>
+              </td>
+              <td th:if="${necesidad.periodo != null}" th:switch="${necesidad.periodo}" style="text-align: center; white-space: nowrap;">
+                <span th:case="'DIARIO'">Diario</span>
+                <span th:case="'SEMANAL'">Semanal</span>
+                <span th:case="'MENSUAL'">Mensual</span>
+                <span th:case="'ANUAL'">Anual</span>
+                <span th:case="*" th:text="${necesidad.periodo}">Período</span>
+              </td>
+              <td th:unless="${necesidad.periodo != null}" style="text-align: center; white-space: nowrap;">No aplica</td>
+              <td style="text-align: center; white-space: nowrap;">
+                <span th:if="${necesidad.periodo != null and necesidad.fechaVencimiento != null}"
+                      th:text="${#temporals.format(necesidad.fechaVencimiento, 'dd/MM/yyyy')}">
+                  01/01/2026
+                </span>
+                <span th:unless="${necesidad.periodo != null and necesidad.fechaVencimiento != null}">N/A</span>
+              </td>
+              <td style="text-align: center; white-space: nowrap;">
+                <span class="necesidad-cantidad-valor"
+                      th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'Sin objetivo definido'}">
+                  100
+                </span>
+              </td>
+              <td style="text-align: center; white-space: nowrap;">
+                <span th:text="${necesidad.subcategoria?.unidadDePeso != null and !necesidad.subcategoria.unidadDePeso.isBlank() ? necesidad.subcategoria.unidadDePeso : '-'}">
+                  LITROS
+                </span>
+              </td>
+              <td style="text-align: center; white-space: nowrap;">
+                <span th:if="${necesidad.satisfecha or (necesidad.cantidadProgreso != null and necesidad.cantidadObjetivo != null and necesidad.cantidadProgreso >= necesidad.cantidadObjetivo)}"
+                      class="badge badge-success">
+                  Satisfecha
+                </span>
+                <th:block th:unless="${necesidad.satisfecha or (necesidad.cantidadProgreso != null and necesidad.cantidadObjetivo != null and necesidad.cantidadProgreso >= necesidad.cantidadObjetivo)}">
+                  <span>Recibido: </span>
+                  <span th:text="${necesidad.cantidadProgreso != null ? necesidad.cantidadProgreso : 0}">0</span>
+                  <span> de </span>
+                  <span th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'objetivo no definido'}">0</span>
+                </th:block>
+              </td>
+              <td style="text-align: center;">
+                <form th:action="@{/entidades-beneficiarias/necesidades/eliminar}" method="post" style="display: inline-flex; justify-content: center; margin: 0;">
+                  <input type="hidden" name="necesidadId" th:value="${necesidad.id}" />
+                  <button type="submit" class="btn-action-delete" aria-label="Eliminar necesidad">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </form>
+              </td>
+            </tr>
+            </tbody>
           </table>
         </div>
       </th:block>
@@ -119,7 +136,6 @@
   <!-- Modal de Nueva Necesidad -->
   <div class="modal" id="modal-nueva-necesidad" role="dialog" aria-modal="true" aria-labelledby="titulo-nueva-necesidad">
     <div class="modal-card" style="width: min(750px, 94%);">
-
 
       <button type="button" class="modal-close" data-dismiss="modal" aria-label="Cerrar modal">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
@@ -146,54 +162,73 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label for="nec-categoria">Categoría</label>
+              <label for="nec-categoria">Categoría <span class="required" aria-hidden="true">*</span></label>
               <select id="nec-categoria" name="categoriaId" class="form-select"
+                      th:classappend="${erroresCampos != null and erroresCampos.containsKey('categoriaId')} ? 'is-invalid' : ''"
                       data-hx-get="/entidades-beneficiarias/dashboard/opciones-subcategoria"
                       data-hx-target="#nec-subcategoria"
                       data-hx-swap="innerHTML">
                 <option value="">Seleccione...</option>
-                <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nombre}">Categoría</option>
+                <option th:each="cat : ${categorias}"
+                        th:value="${cat.id}"
+                        th:text="${cat.nombre}"
+                        th:selected="${prevCategoriaId != null and prevCategoriaId == cat.id}">Categoría</option>
               </select>
+              <span class="invalid-feedback" th:if="${erroresCampos != null and erroresCampos.containsKey('categoriaId')}" th:text="${erroresCampos['categoriaId']}" role="alert"></span>
             </div>
 
             <div class="form-group">
-              <label for="nec-subcategoria">Subcategoría</label>
-              <select id="nec-subcategoria" name="subcategoriaId" class="form-select">
-                <option value="">Seleccione una categoría primero</option>
+              <label for="nec-subcategoria">Subcategoría <span class="required" aria-hidden="true">*</span></label>
+              <select id="nec-subcategoria" name="subcategoriaId" class="form-select"
+                      th:classappend="${erroresCampos != null and erroresCampos.containsKey('subcategoriaId')} ? 'is-invalid' : ''">
+                <option value="" th:text="${subcategorias != null and !subcategorias.isEmpty() ? 'Seleccione una subcategoría...' : 'Seleccione una categoría primero'}">Seleccione una categoría primero</option>
+                <option th:each="sub : ${subcategorias}"
+                        th:value="${sub.id}"
+                        th:text="${sub.nombre + (sub.unidadDePeso != null and !sub.unidadDePeso.isBlank() ? ' (' + sub.unidadDePeso + ')' : '')}"
+                        th:selected="${prevSubcategoriaId != null and prevSubcategoriaId == sub.id}"></option>
               </select>
+              <span class="invalid-feedback" th:if="${erroresCampos != null and erroresCampos.containsKey('subcategoriaId')}" th:text="${erroresCampos['subcategoriaId']}" role="alert"></span>
             </div>
           </div>
 
           <div class="form-group">
-            <label for="nec-descripcion">Descripción detallada</label>
-
+            <label for="nec-descripcion">Descripción detallada <span class="required" aria-hidden="true">*</span></label>
             <textarea id="nec-descripcion" name="descripcion" class="form-input" rows="2"
+                      th:classappend="${erroresCampos != null and erroresCampos.containsKey('descripcion')} ? 'is-invalid' : ''"
+                      th:text="${prevDescripcion}"
                       placeholder="Ej: Arroz, fideos, leche larga vida..."
                       maxlength="255" style="resize: none;"></textarea>
+            <span class="invalid-feedback" th:if="${erroresCampos != null and erroresCampos.containsKey('descripcion')}" th:text="${erroresCampos['descripcion']}" role="alert"></span>
           </div>
 
           <div class="form-group">
-            <label for="nec-objetivo">Cantidad Objetivo</label>
-            <input type="number" id="nec-objetivo" name="cantidadObjetivo" class="form-input" placeholder="Introducir una cantidad objetivo" >
+            <label for="nec-objetivo">Cantidad Objetivo <span class="required" aria-hidden="true">*</span></label>
+            <input type="number" id="nec-objetivo" name="cantidadObjetivo" class="form-input"
+                   th:classappend="${erroresCampos != null and erroresCampos.containsKey('cantidadObjetivo')} ? 'is-invalid' : ''"
+                   th:value="${prevCantidadObjetivo}"
+                   placeholder="Introducir una cantidad objetivo">
+            <span class="invalid-feedback" th:if="${erroresCampos != null and erroresCampos.containsKey('cantidadObjetivo')}" th:text="${erroresCampos['cantidadObjetivo']}" role="alert"></span>
           </div>
 
           <div class="form-row">
             <div class="form-group">
               <label for="nec-tipo">Frecuencia</label>
               <select id="nec-tipo" class="form-select">
-                <option value="EXTRAORDINARIA">Única vez (Extraordinaria)</option>
-                <option value="PERIODICA">Recurrente (Periódica)</option>
+                <option value="EXTRAORDINARIA" th:selected="${prevPeriodo == null or prevPeriodo.isEmpty()}">Única vez (Extraordinaria)</option>
+                <option value="PERIODICA" th:selected="${prevPeriodo != null and !prevPeriodo.isEmpty()}">Recurrente (Periódica)</option>
               </select>
             </div>
 
             <div class="form-group">
               <label for="nec-periodo">Período de recurrencia</label>
-              <select id="nec-periodo" name="periodo" class="form-select" disabled style="background-color: var(--bg-base);">
+              <select id="nec-periodo" name="periodo" class="form-select"
+                      th:disabled="${prevPeriodo == null or prevPeriodo.isEmpty()}"
+                      style="background-color: var(--bg-base);">
                 <option value="">No aplica</option>
-                <option value="DIARIO">Diario</option>
-                <option value="SEMANAL">Semanal</option>
-                <option value="MENSUAL">Mensual</option>
-                <option value="ANUAL">Anual</option>
+                <option value="DIARIO" th:selected="${prevPeriodo == 'DIARIO'}">Diario</option>
+                <option value="SEMANAL" th:selected="${prevPeriodo == 'SEMANAL'}">Semanal</option>
+                <option value="MENSUAL" th:selected="${prevPeriodo == 'MENSUAL'}">Mensual</option>
+                <option value="ANUAL" th:selected="${prevPeriodo == 'ANUAL'}">Anual</option>
               </select>
             </div>
           </div>
@@ -208,6 +243,7 @@
   </div>
 
 </main>
+
 <!-- Bloque de Notificaciones de Thymeleaf -->
 <aside class="toast-container" aria-live="polite" style="position: fixed; top: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 12px;" th:if="${mensajeExito != null or mensajeError != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
   <th:block th:if="${mensajeExito != null}">
@@ -218,12 +254,12 @@
     <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error!')}"></div>
   </th:block>
 </aside>
+
 <div th:replace="~{layout/fragments/footer :: footer}"></div>
 
 <!-- Script súper simple para la lógica de visualización -->
 <script th:src="@{/js/ui-core.js}" defer></script>
 <script th:inline="javascript">
-  // 1. Función para ABRIR el modal delegando en ui-core
   function abrirModalNecesidad() {
     const modal = document.getElementById('modal-nueva-necesidad');
     if (modal && window.UICore && typeof window.UICore.abrirModal === 'function') {
@@ -231,10 +267,6 @@
     }
   }
 
-  // Nota: Ya NO necesitas la función "cerrarModalNecesidad()".
-  // ui-core.js se encarga de interceptar los clics en los botones con data-dismiss="modal".
-
-  // 2. Lógica del negocio para los selects
   function togglePeriodo() {
     const tipo = document.getElementById('nec-tipo').value;
     const selectPeriodo = document.getElementById('nec-periodo');
@@ -243,7 +275,7 @@
       selectPeriodo.disabled = false;
       selectPeriodo.required = true;
       selectPeriodo.style.backgroundColor = 'var(--bg-input)';
-      if(selectPeriodo.value === '') selectPeriodo.value = 'MENSUAL';
+      if (selectPeriodo.value === '') selectPeriodo.value = 'MENSUAL';
     } else {
       selectPeriodo.disabled = true;
       selectPeriodo.required = false;
@@ -251,15 +283,15 @@
       selectPeriodo.style.backgroundColor = 'var(--bg-disabled)';
     }
   }
+
   document.addEventListener('DOMContentLoaded', () => {
     const debeAbrirModal = /*[[${abrirModalError != null}]]*/ false;
     if (debeAbrirModal) {
       abrirModalNecesidad();
     }
   });
-
 </script>
-  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
-  <script type="module" th:src="@{/js/pages/entidades-beneficiarias/necesidades.js}"></script>
+<script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
+<script type="module" th:src="@{/js/pages/entidades-beneficiarias/necesidades.js}"></script>
 </body>
 </html>

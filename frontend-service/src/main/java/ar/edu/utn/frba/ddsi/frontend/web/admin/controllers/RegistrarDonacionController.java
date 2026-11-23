@@ -51,7 +51,7 @@ public class RegistrarDonacionController {
   private final ObjectMapper objectMapper = new ObjectMapper();
 
   @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('VER_DONACION')")
-  @GetMapping("/admin/registrar-donacion")
+  @GetMapping({"/admin/registrar-donacion", "/views/admin/registrar-donacion.html"})
   public String mostrarFormulario(@RequestParam(required = false) Long donanteId,
                                   @RequestParam(required = false) String tipoDonante,
                                   Model model) {
@@ -86,7 +86,7 @@ public class RegistrarDonacionController {
   }
 
   @PreAuthorize("hasRole('ADMIN') and hasAnyAuthority('CREAR_DONACION')")
-  @PostMapping("/admin/registrar-donacion")
+  @PostMapping({"/admin/registrar-donacion", "/views/admin/registrar-donacion.html"})
   public String registrarDonacion(@Valid @ModelAttribute("donacionForm") DonacionRegistroForm form,
                                   BindingResult bindingResult,
                                   @RequestParam(value = "imagenDonacion", required = false) MultipartFile imagenDonacion,

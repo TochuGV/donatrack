@@ -800,5 +800,21 @@
 .required {
   color: var(--color-danger);
 }
+
+  .condicion-radio-group.is-disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .condicion-radio-group.is-disabled .condicion-radio-option {
+    cursor: not-allowed;
+  }
+
+  .form-hint-condicion {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
 }
 

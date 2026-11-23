@@ -9,6 +9,7 @@ import java.util.Objects;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 
 /**
@@ -18,16 +19,16 @@ import org.springframework.stereotype.Component;
  * 2. Si ingresó directamente al login, lo redirige al dashboard correspondiente según su rol.
  */
 @Component
-public class RoleBasedAuthenticationSuccessHandler extends SavedRequestAwareAuthenticationSuccessHandler {
+public class RoleBasedAuthenticationSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
 
   @Override
   public void onAuthenticationSuccess(
       HttpServletRequest request,
       HttpServletResponse response,
-      Authentication authentication) throws ServletException, IOException {
+      Authentication authentication) throws IOException {
 
-    setDefaultTargetUrl(determineDashboardUrl(authentication));
-    super.onAuthenticationSuccess(request, response, authentication);
+    clearAuthenticationAttributes(request);
+    getRedirectStrategy().sendRedirect(request, response, determineDashboardUrl(authentication));
   }
 
   private String determineDashboardUrl(Authentication authentication) {

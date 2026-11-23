@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
@@ -81,6 +82,13 @@ public class GlobalExceptionHandler {
     log.debug("Recurso estático o ruta no encontrada | path={}", ex.getResourcePath());
     model.addAttribute("titulo", "Página no encontrada");
     return "error/404";
+  }
+
+  @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+  public String handleMethodNotSupported(HttpRequestMethodNotSupportedException ex, HttpServletRequest req, RedirectAttributes ra) {
+    log.warn("Método HTTP no soportado | method={} uri={} mensaje={}", ex.getMethod(), req.getRequestURI(), ex.getMessage());
+    ra.addFlashAttribute("error", "Método HTTP no soportado para la solicitud.");
+    return "redirect:" + previousPage(req);
   }
 
   @ExceptionHandler(MaxUploadSizeExceededException.class)

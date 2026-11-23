@@ -12,7 +12,9 @@ import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.NecesidadServic
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.SubcategoriaService;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
@@ -25,6 +27,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.HtmlUtils;
+
 @Controller
 @Slf4j
 @RequiredArgsConstructor
@@ -40,16 +44,18 @@ public class NecesidadEntidadController {
   // 1. CARGA INICIAL COMPLETA DE LA PÁGINA
   @GetMapping({"/entidades-beneficiarias/necesidades", "/views/entidad-beneficiaria/necesidades.html"})
   public String listarNecesidades(
-    @RequestParam(defaultValue = "0") Integer page,
-    @RequestParam(defaultValue = "1") Integer size,
-    @SessionAttribute("userId") Long userId,
-    Model model) {
+      @RequestParam(defaultValue = "0") Integer page,
+      @RequestParam(defaultValue = "1") Integer size,
+      @SessionAttribute("userId") Long userId,
+      Model model) {
 
     Long id = entidadBeneficiariaService.findByUserId(userId).id();
 
-    // A. Carga de datos para el Modal (Subcategorías arranca vacío)
+    // A. Carga de datos para el Modal (si vuelve de un error con categoría elegida, precarga sus subcategorías)
     model.addAttribute("categorias", categoriaService.findAll());
-    model.addAttribute("subcategorias", List.of());
+    Long prevCategoriaId = (Long) model.asMap().get("prevCategoriaId");
+    model.addAttribute("subcategorias",
+        prevCategoriaId != null ? subcategoriaService.findAllByCategoriaId(prevCategoriaId) : List.of());
 
     try {
       var necesidadesPage = entidadBeneficiariaService.findNecesidadesById(id, page, size);
@@ -74,22 +80,21 @@ public class NecesidadEntidadController {
   @ResponseBody
   public String opcionesSubcategoriaHTMX(@RequestParam(required = false) Long categoriaId) {
 
-    // Si no hay categoría, devolvemos un option vacío
     if (categoriaId == null) {
       return "<option value=\"\">Seleccione una categoría primero</option>";
     }
 
-    // Buscamos las subcategorías
     List<SubcategoriaResponse> subcategorias = subcategoriaService.findAllByCategoriaId(categoriaId);
-
 
     StringBuilder html = new StringBuilder("<option value=\"\">Seleccione una subcategoría...</option>");
     for (SubcategoriaResponse sub : subcategorias) {
+      String unidad = (sub.unidadDePeso() != null && !sub.unidadDePeso().isBlank())
+          ? " (" + sub.unidadDePeso() + ")"
+          : "";
       html.append("<option value=\"").append(sub.id()).append("\">")
-        .append(sub.nombre())
-        .append("</option>");
+          .append(sub.nombre()).append(unidad)
+          .append("</option>");
     }
-
     return html.toString();
   }
   @GetMapping("/entidades-beneficiarias/necesidades/fragmento-necesidades")
@@ -125,6 +130,7 @@ public class NecesidadEntidadController {
   // CREACIÓN DE NUEVA NECESIDAD (POST)
   @PostMapping("/entidades-beneficiarias/necesidades")
   public String crearNecesidad(
+      @RequestParam(required = false) Long categoriaId,
       @RequestParam(required = false) Long subcategoriaId,
       @RequestParam(required = false) Integer cantidadObjetivo,
       @RequestParam(required = false) String descripcion,
@@ -136,15 +142,36 @@ public class NecesidadEntidadController {
       EntidadBeneficiariaResponse entidad = entidadBeneficiariaService.findByUserId(userId);
       Long id = entidad.id();
       List<String> errores = new ArrayList<>();
+      Map<String, String> erroresCampos = new HashMap<>();
 
-      if (subcategoriaId == null) errores.add("Se debe especificar una subcategoría.");
-      if (cantidadObjetivo == null || cantidadObjetivo < 1) errores.add("Se debe especificar una cantidad objetivo mayor a cero.");
-      if (descripcion == null || descripcion.isBlank()) errores.add("Se debe especificar una descripción.");
+      if (categoriaId == null) {
+        erroresCampos.put("categoriaId", "Debe seleccionar una categoría.");
+      }
+      if (subcategoriaId == null) {
+        String msg = "Se debe especificar una subcategoría.";
+        errores.add(msg);
+        erroresCampos.put("subcategoriaId", msg);
+      }
+      if (descripcion == null || descripcion.isBlank()) {
+        String msg = "Se debe especificar una descripción.";
+        errores.add(msg);
+        erroresCampos.put("descripcion", msg);
+      }
+      if (cantidadObjetivo == null || cantidadObjetivo < 1) {
+        String msg = "Se debe especificar una cantidad objetivo mayor a cero.";
+        errores.add(msg);
+        erroresCampos.put("cantidadObjetivo", msg);
+      }
 
       if (!errores.isEmpty()) {
-
         redirectAttributes.addFlashAttribute("erroresValidacion", errores);
-        redirectAttributes.addFlashAttribute("abrirModalError", true); // Bandera para que el JS reabra el modal
+        redirectAttributes.addFlashAttribute("erroresCampos", erroresCampos);
+        redirectAttributes.addFlashAttribute("abrirModalError", true);
+        redirectAttributes.addFlashAttribute("prevCategoriaId", categoriaId);
+        redirectAttributes.addFlashAttribute("prevSubcategoriaId", subcategoriaId);
+        redirectAttributes.addFlashAttribute("prevDescripcion", descripcion);
+        redirectAttributes.addFlashAttribute("prevCantidadObjetivo", cantidadObjetivo);
+        redirectAttributes.addFlashAttribute("prevPeriodo", periodo);
         return "redirect:/entidades-beneficiarias/necesidades";
       }
 

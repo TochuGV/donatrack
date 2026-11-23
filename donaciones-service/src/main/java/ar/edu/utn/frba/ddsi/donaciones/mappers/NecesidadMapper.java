@@ -22,14 +22,16 @@ public class NecesidadMapper {
         this.toResponse(necesidad.getSubcategoria()),
         necesidad.getDescripcion(),
         necesidad.getPeriodo() != null ? necesidad.getPeriodo().toString() : null,
-        this.toResponse(necesidad.getEntidadBeneficiaria())
+        this.toResponse(necesidad.getEntidadBeneficiaria()),
+        necesidad.getFechaVencimiento()
     );
   }
 
   private SubcategoriaDTO toResponse(Subcategoria subcategoria) {
     return new SubcategoriaDTO(
-      subcategoria.getNombre(),
-      this.toResponse(subcategoria.getCategoria())
+        subcategoria.getNombre(),
+        this.toResponse(subcategoria.getCategoria()),
+        subcategoria.getUnidadDePeso() != null ? subcategoria.getUnidadDePeso().toString() : null
     );
   }
 
