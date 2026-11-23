@@ -1,5 +1,4 @@
 import { initThemeToggle } from './theme.js';
-import './ui-core.js';
 
 function initNavigation() {
   initThemeToggle();

@@ -457,4 +457,97 @@ dialog.app-dialog::backdrop {
   padding-top: var(--space-3);
 }
 
+/* =========================================================================
+   AVISO EMBEBIDO DE ESTADO VACÍO / ERROR (.state-notice)
+   ========================================================================= */
+.state-notice {
+  background: var(--bg-surface);
+  border: 1px dashed color-mix(in srgb, var(--color-warning) 45%, transparent);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.state-notice[hidden] {
+  display: none;
+}
+
+.state-notice--danger,
+.state-notice--error {
+  border-color: color-mix(in srgb, var(--color-danger) 55%, transparent);
+  background: color-mix(in srgb, var(--color-danger) 5%, var(--bg-surface));
+}
+
+.state-notice--info {
+  border-color: color-mix(in srgb, var(--color-info) 45%, transparent);
+}
+
+.state-notice__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-warning) 14%, transparent);
+  color: var(--color-warning);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.state-notice--danger .state-notice__icon,
+.state-notice--error .state-notice__icon {
+  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  color: var(--color-danger);
+}
+
+.state-notice--info .state-notice__icon {
+  background: color-mix(in srgb, var(--color-info) 14%, transparent);
+  color: var(--color-info);
+}
+
+.state-notice__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.state-notice__message {
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  max-width: 48ch;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.state-notice__hint {
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  max-width: 48ch;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.state-notice__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.state-notice__action {
+  min-height: 44px;
+}
+
+.state-notice__action:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline-color);
+  outline-offset: var(--focus-outline-offset);
+}
+
 }

@@ -19,6 +19,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.medida.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidad.Periodo;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.Genero;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaHumana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
@@ -40,6 +41,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -88,49 +90,205 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
   public void run(ApplicationArguments args) {
     if (entidadBeneficiariaRepository.count() > 0) return; // Evitar duplicados si ya hay datos
 
-    Subcategoria subLeche = subcategoriaRepository.findById(2L)
-      .orElseThrow(() -> new RuntimeException("No se encontró la subcategoría Leche larga vida"));
-    Subcategoria subCamperas = subcategoriaRepository.findById(35L)
-      .orElseThrow(() -> new RuntimeException("No se encontró la subcategoría Camperas"));
-    Subcategoria subSilla = subcategoriaRepository.findById(45L)
-      .orElseThrow(() -> new RuntimeException("No se encontró la subcategoría Sillas"));
+    Subcategoria subLeche = obtenerSubcategoriaPorNombre("Leche larga vida");
+    Subcategoria subCamperas = obtenerSubcategoriaPorNombre("Camperas");
+    Subcategoria subSilla = obtenerSubcategoriaPorNombre("Sillas");
+    Subcategoria subArroz = obtenerSubcategoriaPorNombre("Arroz");
+    Subcategoria subYogurt = obtenerSubcategoriaPorNombre("Yogurt");
+
+    List<PersonaHumana> humanos = new ArrayList<>();
+    List<PersonaJuridica> juridicos = new ArrayList<>();
+    List<EntidadBeneficiaria> entidades = new ArrayList<>();
 
     for (int i = 0; i < 5; i++) {
       PersonaHumana humano = personaHumanaRepository.saveAndFlush(crearPersonaHumana(HUMANOS.get(i)));
       humano.vincularUsuario((long) (2 + i));
       personaHumanaRepository.save(humano);
+      humanos.add(humano);
 
       PersonaJuridica juridico = crearPersonaJuridica(JURIDICAS.get(i));
       juridico.vincularUsuario((long) (7 + i));
       personaJuridicaRepository.save(juridico);
+      juridicos.add(juridico);
 
       EntidadBeneficiaria entidad = crearEntidadBeneficiaria(ENTIDADES.get(i));
       entidad.vincularUsuario((long) (12 + i));
       entidadBeneficiariaRepository.save(entidad);
+      entidades.add(entidad);
+    }
 
-      Necesidad necesidadLeche = new Necesidad(subLeche, "Necesitamos leche para el desayuno de 50 chicos", null, 100, entidad);
-      necesidadRepository.save(necesidadLeche);
-
-      Necesidad necesidadCamperas = new Necesidad(subCamperas, "Abrigo de invierno urgente para las familias", null, 60, entidad);
-      necesidadRepository.save(necesidadCamperas);
-
-      Necesidad necesidadSilla = new Necesidad(subSilla, "Necesitamos sillas para el comedor comunitario", null, 10, entidad);
-      necesidadRepository.save(necesidadSilla);
+    // Lotes en depósito y entregas históricas diferenciadas por entidad para reflejar niveles reales de atención:
+    // eb1 (12 entregas), eb2 (9), eb3 (6), eb4 (1 entrega), eb5 (0 entregas - sub-atendida).
+    for (int i = 0; i < 5; i++) {
+      PersonaHumana humano = humanos.get(i);
+      PersonaJuridica juridico = juridicos.get(i);
+      EntidadBeneficiaria entidad = entidades.get(i);
 
       registrarLoteEnDeposito(new LoteDeDonacion(humano, "Donación de provisiones mensuales", nuevosItemsEnDeposito(subLeche, subSilla)));
-      registrarLoteEntregado(
-        new LoteDeDonacion(humano, "Refuerzo alimentario, equipamiento y campaña de invierno", nuevosItemsEntregados(subLeche, subCamperas, subSilla)),
-        necesidadLeche, necesidadCamperas, necesidadSilla, subLeche, subCamperas, subSilla
-      );
-
       registrarLoteEnDeposito(new LoteDeDonacion(juridico, "Donación empresarial mensual", nuevosItemsEnDeposito(subLeche, subSilla)));
-      registrarLoteEntregado(
-        new LoteDeDonacion(juridico, "Campaña empresarial de donación", nuevosItemsEntregados(subLeche, subCamperas, subSilla)),
-        necesidadLeche, necesidadCamperas, necesidadSilla, subLeche, subCamperas, subSilla
-      );
+
+      if (i < 3) {
+        registrarEntregasCompletasParaEntidad(
+          new LoteDeDonacion(humano, "Refuerzo alimentario, equipamiento y campaña de invierno", nuevosItemsEntregados(subLeche, subCamperas, subSilla)),
+          entidad, subLeche, subCamperas, subSilla
+        );
+        registrarEntregasCompletasParaEntidad(
+          new LoteDeDonacion(juridico, "Campaña empresarial de donación", nuevosItemsEntregados(subLeche, subCamperas, subSilla)),
+          entidad, subLeche, subCamperas, subSilla
+        );
+      } else if (i == 3) {
+        // eb4 recibe una única entrega histórica (queda sub-atendida con 1 entrega trimestral)
+        registrarEntregaSimpleParaEntidad(humano, entidad, "Refuerzo inicial de desayuno comunitario", subLeche, 20);
+        registrarEntregasCompletasParaEntidad(
+          new LoteDeDonacion(juridico, "Campaña empresarial de donación", nuevosItemsEntregados(subLeche, subCamperas, subSilla)),
+          entidades.get(0), subLeche, subCamperas, subSilla
+        );
+      } else {
+        // eb5 permanece con 0 entregas trimestrales (máxima prioridad de atención)
+        registrarEntregasCompletasParaEntidad(
+          new LoteDeDonacion(humano, "Refuerzo alimentario, equipamiento y campaña de invierno", nuevosItemsEntregados(subLeche, subCamperas, subSilla)),
+          entidades.get(0), subLeche, subCamperas, subSilla
+        );
+        registrarEntregasCompletasParaEntidad(
+          new LoteDeDonacion(juridico, "Campaña empresarial de donación", nuevosItemsEntregados(subLeche, subCamperas, subSilla)),
+          entidades.get(1), subLeche, subCamperas, subSilla
+        );
+      }
 
       registrarNecesidadesPendientes(entidad, subLeche, subCamperas, subSilla, i);
     }
+
+    sembrarEscenarioSinCombinacion(subArroz, juridicos.get(0), entidades);
+    sembrarDonacionSinNecesidadesActivas(subYogurt, humanos.get(0));
+  }
+
+  private Subcategoria obtenerSubcategoriaPorNombre(String nombre) {
+    return subcategoriaRepository.findByNombreIgnoreCase(nombre)
+      .orElseThrow(() -> new IllegalStateException("No se encontró la subcategoría " + nombre));
+  }
+
+  private void registrarEntregasCompletasParaEntidad(
+      LoteDeDonacion lote,
+      EntidadBeneficiaria destino,
+      Subcategoria subLeche,
+      Subcategoria subCamperas,
+      Subcategoria subSilla
+  ) {
+    Necesidad necLeche = necesidadRepository.save(new Necesidad(subLeche, "Necesitamos leche para el desayuno de 50 chicos", null, 100, destino));
+    Necesidad necCamperas = necesidadRepository.save(new Necesidad(subCamperas, "Abrigo de invierno urgente para las familias", null, 60, destino));
+    Necesidad necSilla = necesidadRepository.save(new Necesidad(subSilla, "Necesitamos sillas para el comedor comunitario", null, 10, destino));
+
+    registrarLoteEntregado(lote, necLeche, necCamperas, necSilla, subLeche, subCamperas, subSilla);
+  }
+
+  private void registrarEntregaSimpleParaEntidad(
+      PersonaHumana donante,
+      EntidadBeneficiaria destino,
+      String descripcionLote,
+      Subcategoria subLeche,
+      int cantidad
+  ) {
+    Necesidad necLeche = necesidadRepository.save(new Necesidad(subLeche, "Desayuno comunitario semanal", null, cantidad, destino));
+    Bien bien = new Bien(
+      subLeche, "Packs de leche larga vida entera", LocalDate.now().plusMonths(5), null,
+      new Foto("/images/cards/comedor.jpeg", "Entrega de leche larga vida"),
+      new Medida(10.0, Unidad.CENTIMETROS), new Medida(10.0, Unidad.CENTIMETROS), new Medida(20.0, Unidad.CENTIMETROS),
+      new Medida(1.0, Unidad.KILOGRAMOS)
+    );
+    LoteDeDonacion lote = new LoteDeDonacion(donante, descripcionLote, List.of(new ItemBien(bien, cantidad)));
+    loteRepository.save(lote);
+    List<DonacionSegmentada> segmentadas = segmentador.segmentarCarga(lote);
+    for (DonacionSegmentada donacion : segmentadas) {
+      donacion.asignarA(necLeche);
+      necLeche.registrarProgreso(donacion.obtenerCantidadTotal());
+      donacion.cambiarEstado(EstadoDonacion.LISTA_PARA_ENTREGAR, "Preparada para despacho");
+      donacion.cambiarEstado(EstadoDonacion.EN_TRASLADO, "En viaje hacia la entidad beneficiaria");
+      donacion.cambiarEstado(EstadoDonacion.ENTREGADA, "Recepción confirmada por la entidad beneficiaria");
+    }
+    donacionSegmentadaRepository.saveAll(segmentadas);
+    necesidadRepository.save(necLeche);
+  }
+
+  /**
+   * Genera 1 donación de Arroz en depósito y 20 necesidades activas con Top 10 disjuntos:
+   * - 10 necesidades de alta afinidad semántica en entidades ya atendidas (eb1..eb3)
+   * - 10 necesidades de baja afinidad semántica en entidades sub-atendidas (eb4..eb5)
+   * Así la intersección entre Compatibilidad Semántica y Prioridad a SubAtendidos resulta vacía
+   * y se devuelven ambas listas por separado.
+   */
+  private void sembrarEscenarioSinCombinacion(
+      Subcategoria subArroz,
+      PersonaJuridica donante,
+      List<EntidadBeneficiaria> entidades
+  ) {
+    String[] descripcionesSemanticas = {
+      "Arroz", "Arroz fino", "Arroz largo", "Arroz doble", "Arroz grano",
+      "Arroz comun", "Arroz blanco", "Arroz seco", "Arroz kilo", "Arroz bolsa"
+    };
+    int[] objetivosSemanticos = { 10, 10, 11, 11, 12, 10, 11, 12, 10, 11 };
+
+    List<Necesidad> necesidadesArroz = new ArrayList<>(20);
+    for (int i = 0; i < 10; i++) {
+      EntidadBeneficiaria entidadAtendida = entidades.get(i % 3); // eb1, eb2, eb3
+      necesidadesArroz.add(new Necesidad(
+        subArroz,
+        descripcionesSemanticas[i],
+        null,
+        objetivosSemanticos[i],
+        entidadAtendida
+      ));
+    }
+
+    String[] descripcionesSubatendidas = {
+      "Provisión mensual general de víveres secos para viandas escolares del comedor barrial",
+      "Refuerzo alimentario comunitario periódico para familias asistidas en merendero",
+      "Insumos básicos de despensa para preparación diaria de almuerzos solidarios",
+      "Aprovisionamiento mensual de mercadería seca para bolsones familiares de emergencia",
+      "Stock mensual de cocina comunitaria para asistencia nutricional de adultos mayores",
+      "Mercadería variada de almacén para planificación mensual de comidas comunitarias",
+      "Refuerzo periódico de alimentos no perecederos para jornadas solidarias barriales",
+      "Suministro mensual de despensa comunitaria destinado a hogares en situación vulnerable",
+      "Abastecimiento periódico de cocina para viandas nocturnas de asistencia social",
+      "Provisión comunitaria mensual de insumos generales para desayunos y cenas solidarias"
+    };
+    int[] objetivosSubatendidos = { 250, 280, 300, 320, 350, 360, 380, 400, 420, 450 };
+
+    for (int i = 0; i < 10; i++) {
+      EntidadBeneficiaria entidadSubatendida = (i < 5) ? entidades.get(4) : entidades.get(3); // eb5 y eb4
+      necesidadesArroz.add(new Necesidad(
+        subArroz,
+        descripcionesSubatendidas[i],
+        Periodo.MENSUAL,
+        objetivosSubatendidos[i],
+        entidadSubatendida
+      ));
+    }
+
+    necesidadRepository.saveAll(necesidadesArroz);
+
+    Bien bienArroz = new Bien(
+      subArroz, "Arroz largo fino paquete x 1kg", LocalDate.now().plusMonths(8), null, null,
+      new Medida(20.0, Unidad.CENTIMETROS), new Medida(15.0, Unidad.CENTIMETROS), new Medida(10.0, Unidad.CENTIMETROS),
+      new Medida(1.0, Unidad.KILOGRAMOS)
+    );
+    registrarLoteEnDeposito(new LoteDeDonacion(
+      donante,
+      "Donación especial de granos para comedores",
+      List.of(new ItemBien(bienArroz, 10))
+    ));
+  }
+
+  private void sembrarDonacionSinNecesidadesActivas(Subcategoria subYogurt, PersonaHumana donante) {
+    Bien bienYogurt = new Bien(
+      subYogurt, "Yogurt bebible entero pack", LocalDate.now().plusWeeks(3), null, null,
+      new Medida(12.0, Unidad.CENTIMETROS), new Medida(12.0, Unidad.CENTIMETROS), new Medida(22.0, Unidad.CENTIMETROS),
+      new Medida(1.0, Unidad.KILOGRAMOS)
+    );
+    registrarLoteEnDeposito(new LoteDeDonacion(
+      donante,
+      "Donación de yogures refrigerados sin solicitudes activas",
+      List.of(new ItemBien(bienYogurt, 6))
+    ));
   }
 
   private void registrarNecesidadesPendientes(

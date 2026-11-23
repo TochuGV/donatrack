@@ -48,6 +48,11 @@ public class IncentivosSeeder implements ApplicationRunner {
   @Override
   @Transactional
   public void run(ApplicationArguments args) {
+    if (this.donanteRepository.count() > 0 || this.categoriaRepository.count() > 0) {
+      log.info("Carga inicial de incentivos omitida | motivo=ya_existen");
+      return;
+    }
+
     Categoria actual = this.sistemaIncentivos.getCategoriaInicial();
 
     List<Categoria> categoriasEnReversa = new ArrayList<>();

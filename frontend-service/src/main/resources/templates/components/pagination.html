@@ -178,6 +178,57 @@
   </nav>
 
   <!-- =========================================================
+       3b. PAGINACIÓN CLIENT-SIDE COMPACTA PARA PANELES LATERALES
+       Firma: compactClientPagination(idPrefijo, ariaLabel, contadorTexto)
+       ========================================================= -->
+  <nav th:fragment="compactClientPagination(idPrefijo, ariaLabel, contadorTexto)"
+       th:id="|${idPrefijo}-paginacion|"
+       class="pagination pagination--compact"
+       th:aria-label="${ariaLabel != null ? ariaLabel : 'Paginación de resultados'}"
+       hidden>
+
+    <div class="pagination-info-group">
+      <label th:for="|${idPrefijo}-tamano-pagina|" class="pagination-size-label">Ver:</label>
+      <select th:id="|${idPrefijo}-tamano-pagina|"
+              class="pagination-size-select"
+              data-client-pagination="true"
+              th:aria-label="|Cantidad de elementos por página en ${ariaLabel != null ? ariaLabel : 'el listado'}|">
+        <option value="5" selected>5</option>
+        <option value="10">10</option>
+        <option value="15">15</option>
+      </select>
+      <span th:id="|${idPrefijo}-contador|"
+            class="pagination-counter"
+            aria-live="polite"
+            th:text="${contadorTexto != null ? contadorTexto : 'Página 1 de 1 (0 resultados)'}">
+        Página 1 de 1 (0 resultados)
+      </span>
+    </div>
+
+    <div class="pagination-controls" th:id="|${idPrefijo}-controles|">
+      <button type="button"
+              class="btn btn-outline btn-pag-nav btn-disabled"
+              th:id="|${idPrefijo}-btn-anterior|"
+              aria-label="Página anterior"
+              title="Página anterior"
+              disabled>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span class="visually-hidden">Página anterior</span>
+      </button>
+      <div th:id="|${idPrefijo}-paginas|" class="pagination-pages-list"></div>
+      <button type="button"
+              class="btn btn-outline btn-pag-nav btn-disabled"
+              th:id="|${idPrefijo}-btn-siguiente|"
+              aria-label="Página siguiente"
+              title="Página siguiente"
+              disabled>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <span class="visually-hidden">Página siguiente</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
        4. PAGINACIÓN DE RANKING (Filtrado por anio y mes)
        Firma: rankingPagination(pagina, urlBase, anio, mes)
        Uso: th:replace="~{components/pagination :: rankingPagination(${ranking.posiciones}, '/donantes/ranking', ${anioSeleccionado}, ${mesSeleccionado})}"

@@ -55,7 +55,7 @@
 
       <!-- Formulario de Registro -->
       <section class="form-workspace col-span-4 md-col-span-8 lg-col-span-12 form-workspace--padded">
-        <form id="form-donante" th:action="@{/admin/registrar-donante}" th:object="${donanteForm}" method="post" novalidate>
+        <form id="form-donante" th:action="@{/admin/registrar-donante}" th:object="${donanteForm}" method="post" data-loading-text="Registrando donante..." novalidate>
           <input type="hidden" th:field="*{returnUrl}">
 
           <!-- Selector de Tipo de Donante -->
