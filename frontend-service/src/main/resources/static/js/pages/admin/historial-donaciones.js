@@ -503,7 +503,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    const selectTamano = document.getElementById('tamano-pagina');
+    const selectTamano = document.getElementById('tamano-pagina-historial');
     if (selectTamano && selectTamano.value) {
       params.set('size', selectTamano.value);
     }
@@ -622,7 +622,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.addEventListener('change', (e) => {
-    if (e.target && e.target.id === 'tamano-pagina') {
+    if (e.target && e.target.id === 'tamano-pagina-historial') {
       const nuevoTamano = e.target.value;
       const currentUrl = new URL(window.location.href);
       currentUrl.searchParams.set('size', nuevoTamano);

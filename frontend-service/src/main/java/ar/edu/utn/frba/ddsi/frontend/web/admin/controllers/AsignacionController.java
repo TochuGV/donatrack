@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.web.admin.controllers;
 
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.CandidatoEntidadResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.CandidatosAsignacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.DonacionResponse;
@@ -7,6 +8,7 @@ import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.FiltrosDona
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.AsignacionService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.DonacionService;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -49,8 +51,7 @@ public class AsignacionController {
   @GetMapping({"/admin/asignaciones", "/views/admin/asignaciones.html"})
   public String mostrarAsignaciones(Model model) {
     var rankingsDelDia = intentar(asignacionService::obtenerRankingsDelDia, model);
-    var donacionesEnDeposito = intentar(() -> donacionService.findAllFiltered(
-        FiltrosDonacionDTO.soloEstado("EN_DEPOSITO")), model);
+    var donacionesEnDeposito = intentar(this::obtenerDonacionesEnDeposito, model);
 
     boolean errorRankings = rankingsDelDia.isEmpty();
     List<CandidatosAsignacionResponse> candidatosList = rankingsDelDia.orElse(List.of());
@@ -121,7 +122,7 @@ public String confirmarAsignacion(
     RedirectAttributes redirectAttributes) {
 
   try {
-    DonacionResponse respuesta = asignacionService.confirmarAsignacion(idDonacion, idNecesidadElegida);
+    asignacionService.confirmarAsignacion(idDonacion, idNecesidadElegida);
 
     redirectAttributes.addFlashAttribute("mensajeExito", "¡Asignación confirmada con éxito!");
 
@@ -172,6 +173,20 @@ public String confirmarAsignacion(
           "No se pudo conectar con el servicio de donaciones para calcular las recomendaciones. Probá de nuevo en unos instantes.");
     }
     return "redirect:/admin/asignaciones";
+  }
+
+  private List<DonacionResponse> obtenerDonacionesEnDeposito() {
+    FiltrosDonacionDTO filtros = FiltrosDonacionDTO.soloEstado("EN_DEPOSITO");
+    List<DonacionResponse> donaciones = new ArrayList<>();
+    int pagina = 0;
+    PageResponse<DonacionResponse> respuesta;
+    do {
+      respuesta = donacionService.findAllFiltered(filtros, pagina++, 100);
+      if (respuesta != null && respuesta.content() != null) {
+        donaciones.addAll(respuesta.content());
+      }
+    } while (respuesta != null && pagina < respuesta.totalPages());
+    return donaciones;
   }
 
   private <T> Optional<T> intentar(Supplier<T> consulta, Model model) {

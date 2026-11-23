@@ -188,8 +188,9 @@
        hidden>
 
     <div class="pagination-info-group">
-      <label th:for="|${idPrefijo}-tamano-pagina|" class="pagination-size-label">Ver:</label>
-      <select th:id="|${idPrefijo}-tamano-pagina|"
+      <label for="compact-tamano-pagina" th:for="|${idPrefijo}-tamano-pagina|" class="pagination-size-label">Ver:</label>
+      <select id="compact-tamano-pagina"
+              th:id="|${idPrefijo}-tamano-pagina|"
               class="pagination-size-select"
               data-client-pagination="true"
               th:aria-label="|Cantidad de elementos por página en ${ariaLabel != null ? ariaLabel : 'el listado'}|">
@@ -317,8 +318,8 @@
        class="pagination"
        aria-label="Paginación de donaciones">
     <div class="pagination-info-group">
-      <label for="tamano-pagina" class="pagination-size-label">Filas:</label>
-      <select id="tamano-pagina" class="pagination-size-select" aria-label="Cantidad de filas por página">
+      <label for="tamano-pagina-historial" class="pagination-size-label">Filas:</label>
+      <select id="tamano-pagina-historial" class="pagination-size-select" aria-label="Cantidad de filas por página">
         <option value="5" th:selected="${tamanoPagina == 5}">5</option>
         <option value="10" th:selected="${tamanoPagina == 10}">10</option>
         <option value="25" th:selected="${tamanoPagina == 25}">25</option>

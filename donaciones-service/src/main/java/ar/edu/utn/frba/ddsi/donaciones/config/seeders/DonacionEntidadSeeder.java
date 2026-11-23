@@ -34,6 +34,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaReposito
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SubcategoriaRepository;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -87,7 +88,7 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
 
   @Override
   @Transactional
-  public void run(ApplicationArguments args) {
+  public void run(@NonNull ApplicationArguments args) {
     if (entidadBeneficiariaRepository.count() > 0) return; // Evitar duplicados si ya hay datos
 
     Subcategoria subLeche = obtenerSubcategoriaPorNombre("Leche larga vida");
@@ -138,16 +139,16 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
         );
       } else if (i == 3) {
         // eb4 recibe una única entrega histórica (queda sub-atendida con 1 entrega trimestral)
-        registrarEntregaSimpleParaEntidad(humano, entidad, "Refuerzo inicial de desayuno comunitario", subLeche, 20);
+        registrarEntregaSimpleParaEntidad(humano, entidad, subLeche);
         registrarEntregasCompletasParaEntidad(
           new LoteDeDonacion(juridico, "Campaña empresarial de donación", nuevosItemsEntregados(subLeche, subCamperas, subSilla)),
-          entidades.get(0), subLeche, subCamperas, subSilla
+          entidades.getFirst(), subLeche, subCamperas, subSilla
         );
       } else {
         // eb5 permanece con 0 entregas trimestrales (máxima prioridad de atención)
         registrarEntregasCompletasParaEntidad(
           new LoteDeDonacion(humano, "Refuerzo alimentario, equipamiento y campaña de invierno", nuevosItemsEntregados(subLeche, subCamperas, subSilla)),
-          entidades.get(0), subLeche, subCamperas, subSilla
+          entidades.getFirst(), subLeche, subCamperas, subSilla
         );
         registrarEntregasCompletasParaEntidad(
           new LoteDeDonacion(juridico, "Campaña empresarial de donación", nuevosItemsEntregados(subLeche, subCamperas, subSilla)),
@@ -158,8 +159,8 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
       registrarNecesidadesPendientes(entidad, subLeche, subCamperas, subSilla, i);
     }
 
-    sembrarEscenarioSinCombinacion(subArroz, juridicos.get(0), entidades);
-    sembrarDonacionSinNecesidadesActivas(subYogurt, humanos.get(0));
+    sembrarEscenarioSinCombinacion(subArroz, juridicos.getFirst(), entidades);
+    sembrarDonacionSinNecesidadesActivas(subYogurt, humanos.getFirst());
   }
 
   private Subcategoria obtenerSubcategoriaPorNombre(String nombre) {
@@ -184,10 +185,10 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
   private void registrarEntregaSimpleParaEntidad(
       PersonaHumana donante,
       EntidadBeneficiaria destino,
-      String descripcionLote,
-      Subcategoria subLeche,
-      int cantidad
+      Subcategoria subLeche
   ) {
+    final int cantidad = 20;
+    final String descripcionLote = "Refuerzo inicial de desayuno comunitario";
     Necesidad necLeche = necesidadRepository.save(new Necesidad(subLeche, "Desayuno comunitario semanal", null, cantidad, destino));
     Bien bien = new Bien(
       subLeche, "Packs de leche larga vida entera", LocalDate.now().plusMonths(5), null,

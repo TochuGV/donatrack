@@ -666,7 +666,10 @@ import { UICore } from '../../core/ui-core.js';
           headers: { 'Accept': 'application/json' }
         });
         if (!respuesta.ok) {
-          throw new Error(`HTTP ${respuesta.status}`);
+          console.error(`Error al reintentar carga de recomendaciones: HTTP ${respuesta.status}`);
+          errorRankings = true;
+          renderizarRecomendaciones(donacionActiva.id, { preservarCriterio: false, anunciar: true });
+          return;
         }
 
         const datos = await respuesta.json();
