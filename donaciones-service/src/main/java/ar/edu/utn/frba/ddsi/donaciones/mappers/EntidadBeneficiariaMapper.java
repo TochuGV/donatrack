@@ -120,8 +120,8 @@ public class EntidadBeneficiariaMapper {
   private SubcategoriaDTO toResponse(Subcategoria subcategoria) {
     return new SubcategoriaDTO(
         subcategoria.getNombre(),
-        toResponse(subcategoria.getCategoria())
-    );
+        toResponse(subcategoria.getCategoria()),
+        subcategoria.getUnidadDePeso() != null ? subcategoria.getUnidadDePeso().toString() : null);
   }
 
   private CategoriaDTO toResponse(Categoria categoria) {

@@ -3,7 +3,7 @@
 <head th:replace="~{layout/fragments/head :: head('DonaTrack - Mis Necesidades', ~{::link})}">
   <link rel="stylesheet" th:href="@{/css/pages/entidades-beneficiarias/necesidades.css}">
 </head>
-<body >
+<body>
 <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 <div th:replace="~{layout/fragments/nav-entidad-beneficiaria :: nav-content('necesidades')}"></div>
 
@@ -20,7 +20,7 @@
       </th:block>
     </header>
 
-    <!-- TABLA HTMX (Sin cambios) -->
+    <!-- TABLA HTMX -->
     <section id="contenedor-tabla-necesidades"
              class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
              th:fragment="tabla-necesidades"
@@ -41,6 +41,7 @@
               <th scope="col" style="text-align: center; white-space: nowrap;">Período</th>
               <th scope="col" style="text-align: center; white-space: nowrap;">Próxima Fecha</th>
               <th scope="col" style="text-align: center; white-space: nowrap;">Objetivo</th>
+              <th scope="col" style="text-align: center; white-space: nowrap;">Unidad</th>
               <th scope="col" style="text-align: center; white-space: nowrap;">Progreso</th>
               <th scope="col" class="table-actions-cell" style="text-align: center; width: 80px;">Acción</th>
             </tr>
@@ -55,11 +56,11 @@
                 <p class="necesidad-desc" th:text="${necesidad.descripcion}">Descripción de la necesidad.</p>
               </th>
               <td style="text-align: center; white-space: nowrap;">
-      <span class="badge"
-            th:classappend="${necesidad.periodo == null} ? 'badge-warning' : 'badge-info'"
-            th:text="${necesidad.periodo == null} ? 'Extraordinaria' : 'Recurrente'">
-        Recurrente
-      </span>
+                <span class="badge"
+                      th:classappend="${necesidad.periodo == null} ? 'badge-warning' : 'badge-info'"
+                      th:text="${necesidad.periodo == null} ? 'Extraordinaria' : 'Recurrente'">
+                  Recurrente
+                </span>
               </td>
               <td th:if="${necesidad.periodo != null}" th:switch="${necesidad.periodo}" style="text-align: center; white-space: nowrap;">
                 <span th:case="'DIARIO'">Diario</span>
@@ -70,23 +71,28 @@
               </td>
               <td th:unless="${necesidad.periodo != null}" style="text-align: center; white-space: nowrap;">No aplica</td>
               <td style="text-align: center; white-space: nowrap;">
-      <span th:if="${necesidad.periodo != null and necesidad.fechaVencimiento != null}"
-            th:text="${#temporals.format(necesidad.fechaVencimiento, 'dd/MM/yyyy')}">
-        01/01/2026
-      </span>
+                <span th:if="${necesidad.periodo != null and necesidad.fechaVencimiento != null}"
+                      th:text="${#temporals.format(necesidad.fechaVencimiento, 'dd/MM/yyyy')}">
+                  01/01/2026
+                </span>
                 <span th:unless="${necesidad.periodo != null and necesidad.fechaVencimiento != null}">N/A</span>
               </td>
               <td style="text-align: center; white-space: nowrap;">
-      <span class="necesidad-cantidad-valor"
-            th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'Sin objetivo definido'}">
-        0
-      </span>
+                <span class="necesidad-cantidad-valor"
+                      th:text="${necesidad.cantidadObjetivo != null ? necesidad.cantidadObjetivo : 'Sin objetivo definido'}">
+                  100
+                </span>
               </td>
               <td style="text-align: center; white-space: nowrap;">
-      <span th:if="${necesidad.satisfecha or (necesidad.cantidadProgreso != null and necesidad.cantidadObjetivo != null and necesidad.cantidadProgreso >= necesidad.cantidadObjetivo)}"
-            class="badge badge-success">
-        Satisfecha
-      </span>
+                <span th:text="${necesidad.subcategoria?.unidadDePeso != null and !necesidad.subcategoria.unidadDePeso.isBlank() ? necesidad.subcategoria.unidadDePeso : '-'}">
+                  LITROS
+                </span>
+              </td>
+              <td style="text-align: center; white-space: nowrap;">
+                <span th:if="${necesidad.satisfecha or (necesidad.cantidadProgreso != null and necesidad.cantidadObjetivo != null and necesidad.cantidadProgreso >= necesidad.cantidadObjetivo)}"
+                      class="badge badge-success">
+                  Satisfecha
+                </span>
                 <th:block th:unless="${necesidad.satisfecha or (necesidad.cantidadProgreso != null and necesidad.cantidadObjetivo != null and necesidad.cantidadProgreso >= necesidad.cantidadObjetivo)}">
                   <span>Recibido: </span>
                   <span th:text="${necesidad.cantidadProgreso != null ? necesidad.cantidadProgreso : 0}">0</span>
@@ -96,7 +102,6 @@
               </td>
               <td style="text-align: center;">
                 <form th:action="@{/entidades-beneficiarias/necesidades/eliminar}" method="post" style="display: inline-flex; justify-content: center; margin: 0;">
-                  <!-- Enviamos el ID de la necesidad oculta -->
                   <input type="hidden" name="necesidadId" th:value="${necesidad.id}" />
                   <button type="submit" class="btn-action-delete" aria-label="Eliminar necesidad">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -131,7 +136,6 @@
   <!-- Modal de Nueva Necesidad -->
   <div class="modal" id="modal-nueva-necesidad" role="dialog" aria-modal="true" aria-labelledby="titulo-nueva-necesidad">
     <div class="modal-card" style="width: min(750px, 94%);">
-
 
       <button type="button" class="modal-close" data-dismiss="modal" aria-label="Cerrar modal">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
@@ -180,7 +184,7 @@
                 <option value="" th:text="${subcategorias != null and !subcategorias.isEmpty() ? 'Seleccione una subcategoría...' : 'Seleccione una categoría primero'}">Seleccione una categoría primero</option>
                 <option th:each="sub : ${subcategorias}"
                         th:value="${sub.id}"
-                        th:text="${sub.nombre}"
+                        th:text="${sub.nombre + (sub.unidadDePeso != null and !sub.unidadDePeso.isBlank() ? ' (' + sub.unidadDePeso + ')' : '')}"
                         th:selected="${prevSubcategoriaId != null and prevSubcategoriaId == sub.id}"></option>
               </select>
               <span class="invalid-feedback" th:if="${erroresCampos != null and erroresCampos.containsKey('subcategoriaId')}" th:text="${erroresCampos['subcategoriaId']}" role="alert"></span>
@@ -239,6 +243,7 @@
   </div>
 
 </main>
+
 <!-- Bloque de Notificaciones de Thymeleaf -->
 <aside class="toast-container" aria-live="polite" style="position: fixed; top: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 12px;" th:if="${mensajeExito != null or mensajeError != null or (erroresValidacion != null and !erroresValidacion.isEmpty())}">
   <th:block th:if="${mensajeExito != null}">
@@ -249,12 +254,12 @@
     <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error!')}"></div>
   </th:block>
 </aside>
+
 <div th:replace="~{layout/fragments/footer :: footer}"></div>
 
 <!-- Script súper simple para la lógica de visualización -->
 <script th:src="@{/js/ui-core.js}" defer></script>
 <script th:inline="javascript">
-  // 1. Función para ABRIR el modal delegando en ui-core
   function abrirModalNecesidad() {
     const modal = document.getElementById('modal-nueva-necesidad');
     if (modal && window.UICore && typeof window.UICore.abrirModal === 'function') {
@@ -262,10 +267,6 @@
     }
   }
 
-  // Nota: Ya NO necesitas la función "cerrarModalNecesidad()".
-  // ui-core.js se encarga de interceptar los clics en los botones con data-dismiss="modal".
-
-  // 2. Lógica del negocio para los selects
   function togglePeriodo() {
     const tipo = document.getElementById('nec-tipo').value;
     const selectPeriodo = document.getElementById('nec-periodo');
@@ -274,7 +275,7 @@
       selectPeriodo.disabled = false;
       selectPeriodo.required = true;
       selectPeriodo.style.backgroundColor = 'var(--bg-input)';
-      if(selectPeriodo.value === '') selectPeriodo.value = 'MENSUAL';
+      if (selectPeriodo.value === '') selectPeriodo.value = 'MENSUAL';
     } else {
       selectPeriodo.disabled = true;
       selectPeriodo.required = false;
@@ -282,15 +283,15 @@
       selectPeriodo.style.backgroundColor = 'var(--bg-disabled)';
     }
   }
+
   document.addEventListener('DOMContentLoaded', () => {
     const debeAbrirModal = /*[[${abrirModalError != null}]]*/ false;
     if (debeAbrirModal) {
       abrirModalNecesidad();
     }
   });
-
 </script>
-  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
-  <script type="module" th:src="@{/js/pages/entidades-beneficiarias/necesidades.js}"></script>
+<script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
+<script type="module" th:src="@{/js/pages/entidades-beneficiarias/necesidades.js}"></script>
 </body>
 </html>

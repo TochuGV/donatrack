@@ -27,6 +27,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.HtmlUtils;
+
 @Controller
 @Slf4j
 @RequiredArgsConstructor
@@ -78,22 +80,21 @@ public class NecesidadEntidadController {
   @ResponseBody
   public String opcionesSubcategoriaHTMX(@RequestParam(required = false) Long categoriaId) {
 
-    // Si no hay categoría, devolvemos un option vacío
     if (categoriaId == null) {
       return "<option value=\"\">Seleccione una categoría primero</option>";
     }
 
-    // Buscamos las subcategorías
     List<SubcategoriaResponse> subcategorias = subcategoriaService.findAllByCategoriaId(categoriaId);
-
 
     StringBuilder html = new StringBuilder("<option value=\"\">Seleccione una subcategoría...</option>");
     for (SubcategoriaResponse sub : subcategorias) {
+      String unidad = (sub.unidadDePeso() != null && !sub.unidadDePeso().isBlank())
+          ? " (" + sub.unidadDePeso() + ")"
+          : "";
       html.append("<option value=\"").append(sub.id()).append("\">")
-        .append(sub.nombre())
-        .append("</option>");
+          .append(sub.nombre()).append(unidad)
+          .append("</option>");
     }
-
     return html.toString();
   }
   @GetMapping("/entidades-beneficiarias/necesidades/fragmento-necesidades")

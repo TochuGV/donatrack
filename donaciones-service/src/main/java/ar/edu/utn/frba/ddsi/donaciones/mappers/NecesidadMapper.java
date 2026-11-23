@@ -29,8 +29,9 @@ public class NecesidadMapper {
 
   private SubcategoriaDTO toResponse(Subcategoria subcategoria) {
     return new SubcategoriaDTO(
-      subcategoria.getNombre(),
-      this.toResponse(subcategoria.getCategoria())
+        subcategoria.getNombre(),
+        this.toResponse(subcategoria.getCategoria()),
+        subcategoria.getUnidadDePeso() != null ? subcategoria.getUnidadDePeso().toString() : null
     );
   }
 
