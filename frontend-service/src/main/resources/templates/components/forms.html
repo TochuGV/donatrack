@@ -36,7 +36,10 @@
        ========================================================= -->
   <div th:fragment="formFooter(cancelUrl, submitText)" class="form-card-footer">
     <a th:href="${cancelUrl}" class="btn btn-outline">Cancelar</a>
-    <button type="submit" class="btn btn-primary btn-glow" th:text="${submitText}">Guardar</button>
+    <button type="submit" class="btn btn-primary btn-glow">
+      <span class="btn-spinner is-hidden" aria-hidden="true"></span>
+      <span class="btn-text" th:text="${submitText}">Guardar</span>
+    </button>
   </div>
 
 </body>

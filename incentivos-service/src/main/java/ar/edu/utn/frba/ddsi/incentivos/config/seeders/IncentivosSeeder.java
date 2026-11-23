@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.repositories.*;
 import ar.edu.utn.frba.ddsi.incentivos.presets.SistemaIncentivos;
 import java.time.LocalDate;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -47,7 +48,12 @@ public class IncentivosSeeder implements ApplicationRunner {
 
   @Override
   @Transactional
-  public void run(ApplicationArguments args) {
+  public void run(@NonNull ApplicationArguments args) {
+    if (this.donanteRepository.count() > 0 || this.categoriaRepository.count() > 0) {
+      log.info("Carga inicial de incentivos omitida | motivo=ya_existen");
+      return;
+    }
+
     Categoria actual = this.sistemaIncentivos.getCategoriaInicial();
 
     List<Categoria> categoriasEnReversa = new ArrayList<>();

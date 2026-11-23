@@ -333,6 +333,44 @@
   user-select: none;
 }
 
+.pagination--compact {
+  padding: var(--space-3) 0 0 0;
+  margin-top: var(--space-3);
+  background: transparent;
+  border-top: 1px solid var(--bg-elevated);
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pagination--compact[hidden],
+.pagination-controls[hidden] {
+  display: none;
+}
+
+.pagination--compact .pagination-info-group {
+  min-width: 0;
+  max-width: 100%;
+  gap: var(--space-2);
+}
+
+.pagination--compact .pagination-counter {
+  margin-left: 0;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.pagination--compact .pagination-controls {
+  max-width: 100%;
+  justify-content: flex-end;
+}
+
+.pagination--compact .pagination-pages-list {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
 @media (max-width: 840px) {
   .pagination {
     flex-direction: column;

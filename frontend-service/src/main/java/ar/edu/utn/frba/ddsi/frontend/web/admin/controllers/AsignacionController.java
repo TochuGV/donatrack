@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.web.admin.controllers;
 
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.CandidatoEntidadResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.CandidatosAsignacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.DonacionResponse;
@@ -7,6 +8,7 @@ import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.FiltrosDona
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.AsignacionService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.DonacionService;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -49,13 +51,14 @@ public class AsignacionController {
   @GetMapping({"/admin/asignaciones", "/views/admin/asignaciones.html"})
   public String mostrarAsignaciones(Model model) {
     var rankingsDelDia = intentar(asignacionService::obtenerRankingsDelDia, model);
-    var donacionesEnDeposito = intentar(() -> donacionService.findAllFiltered(
-        FiltrosDonacionDTO.soloEstado("EN_DEPOSITO")), model);
+    var donacionesEnDeposito = intentar(this::obtenerDonacionesEnDeposito, model);
 
+    boolean errorRankings = rankingsDelDia.isEmpty();
     List<CandidatosAsignacionResponse> candidatosList = rankingsDelDia.orElse(List.of());
-    boolean rankingsDisponibles = !candidatosList.isEmpty();
+    boolean rankingsDisponibles = candidatosList.stream().anyMatch(this::tieneAlgunCandidato);
 
     Set<Long> candidatosIds = candidatosList.stream()
+        .filter(this::tieneAlgunCandidato)
         .map(CandidatosAsignacionResponse::idDonacion)
         .filter(Objects::nonNull)
         .collect(Collectors.toSet());
@@ -68,11 +71,34 @@ public class AsignacionController {
         .toList();
 
     model.addAttribute("rankingsDisponibles", rankingsDisponibles);
+    model.addAttribute("errorRankings", errorRankings);
     model.addAttribute("candidatosDelDia", candidatosList);
     model.addAttribute("candidatosIds", candidatosIds);
     model.addAttribute("donacionesPendientes", donacionesOrdenadas);
 
     return "admin/asignaciones";
+  }
+
+  @GetMapping("/admin/asignaciones/rankings")
+  @ResponseBody
+  public ResponseEntity<?> obtenerRankingsDelDiaJson() {
+    try {
+      List<CandidatosAsignacionResponse> rankings = asignacionService.obtenerRankingsDelDia();
+      return ResponseEntity.ok(rankings != null ? rankings : List.of());
+    } catch (Exception ex) {
+      log.error("Error obteniendo rankings de asignación del día", ex);
+      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+          .body(Map.of("mensaje", "No se pudieron cargar las recomendaciones del algoritmo en este momento."));
+    }
+  }
+
+  private boolean tieneAlgunCandidato(CandidatosAsignacionResponse candidato) {
+    if (candidato == null || candidato.ranking() == null) {
+      return false;
+    }
+    return candidato.ranking().stream()
+        .filter(Objects::nonNull)
+        .anyMatch(r -> r.candidatos() != null && !r.candidatos().isEmpty());
   }
 
   @GetMapping("/admin/asignaciones/donaciones/{id}/candidatos")
@@ -96,7 +122,7 @@ public String confirmarAsignacion(
     RedirectAttributes redirectAttributes) {
 
   try {
-    DonacionResponse respuesta = asignacionService.confirmarAsignacion(idDonacion, idNecesidadElegida);
+    asignacionService.confirmarAsignacion(idDonacion, idNecesidadElegida);
 
     redirectAttributes.addFlashAttribute("mensajeExito", "¡Asignación confirmada con éxito!");
 
@@ -140,12 +166,27 @@ public String confirmarAsignacion(
     try {
       asignacionService.generarRankingsDelDia();
       redirectAttributes.addFlashAttribute("mensajeExito",
-          "Proceso de matchmaking ejecutado correctamente. Los rankings del día fueron actualizados.");
+          "Recomendaciones calculadas correctamente. Los rankings del día ya se actualizaron.");
     } catch (Exception ex) {
-      log.error("Error ejecutando matchmaking manual | mensaje={}", ex.getMessage(), ex);
-      redirectAttributes.addFlashAttribute("mensajeError", "503 - No se pudo conectar con el servicio de donaciones para ejecutar el matchmaking.");
+      log.error("Error ejecutando cálculo de recomendaciones | mensaje={}", ex.getMessage(), ex);
+      redirectAttributes.addFlashAttribute("mensajeError",
+          "No se pudo conectar con el servicio de donaciones para calcular las recomendaciones. Probá de nuevo en unos instantes.");
     }
     return "redirect:/admin/asignaciones";
+  }
+
+  private List<DonacionResponse> obtenerDonacionesEnDeposito() {
+    FiltrosDonacionDTO filtros = FiltrosDonacionDTO.soloEstado("EN_DEPOSITO");
+    List<DonacionResponse> donaciones = new ArrayList<>();
+    int pagina = 0;
+    PageResponse<DonacionResponse> respuesta;
+    do {
+      respuesta = donacionService.findAllFiltered(filtros, pagina++, 100);
+      if (respuesta != null && respuesta.content() != null) {
+        donaciones.addAll(respuesta.content());
+      }
+    } while (respuesta != null && pagina < respuesta.totalPages());
+    return donaciones;
   }
 
   private <T> Optional<T> intentar(Supplier<T> consulta, Model model) {

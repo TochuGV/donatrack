@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Perfil Administrador', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/shared/perfil.css}">
+</head>
+<body>
+
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<div th:replace="~{layout/fragments/nav-admin :: nav-content('perfil')}"></div>
+
+<main id="contenido-principal" tabindex="-1">
+  <div class="grid-container">
+    <header th:replace="~{components/page-header :: pageHeader(titulo='Mi Perfil', descripcion='Gestioná tu correo administrativo de alertas y tus credenciales de acceso.', acciones=null)}"></header>
+
+    <p th:if="${errorPerfil}" class="info-banner perfil-error col-span-4 md-col-span-8 lg-col-span-12"
+       role="alert" th:text="${errorPerfil}">No se pudo cargar el perfil.</p>
+
+    <!-- Resumen del perfil -->
+    <section class="card profile-summary col-span-4 md-col-span-8 lg-col-span-12">
+      <div class="avatar-initials profile-avatar"
+           th:with="nombre=${usuario != null and usuario.nombreCompleto != null and !#strings.isEmpty(usuario.nombreCompleto) ? usuario.nombreCompleto : 'Administrador'}, partes=${#strings.arraySplit(#strings.trim(nombre), ' ')}"
+           th:text="${#arrays.length(partes) > 1 ? (#strings.substring(partes[0],0,1) + #strings.substring(partes[1],0,1)).toUpperCase() : (#strings.length(partes[0]) > 1 ? #strings.substring(partes[0],0,2).toUpperCase() : #strings.substring(partes[0],0,1).toUpperCase())}">
+        AD
+      </div>
+      <div class="profile-summary-info">
+        <h2 th:text="${usuario != null and usuario.username != null ? usuario.username : 'admin'}">admin</h2>
+        <p class="profile-summary-sub">Persona Administradora</p>
+      </div>
+    </section>
+
+    <!-- Mail administrativo -->
+    <section class="card profile-card col-span-4 md-col-span-8 lg-col-span-12" aria-labelledby="titulo-contacto-admin">
+      <h2 id="titulo-contacto-admin" class="profile-card-title">Contacto administrativo</h2>
+
+      <form id="form-correo-admin" th:action="@{/admin/perfil/contacto}" method="post" class="perfil-form">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <fieldset class="profile-fieldset">
+          <legend>Mail administrativo para notificaciones y alertas</legend>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="admin-email">Mail administrativo</label>
+              <input id="admin-email"
+                     name="email"
+                     type="email"
+                     class="form-input"
+                     th:value="${emailAdministrativo}"
+                     placeholder="admin@donatrack.com"
+                     required
+                     autocomplete="email">
+              <span class="form-hint">Se utilizará para enviar alertas operativas como entregas fallidas.</span>
+            </div>
+          </div>
+          <div class="form-card-footer">
+            <button type="submit" class="btn btn-primary btn-glow">Guardar mail administrativo</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <!-- CREDENCIALES DE ACCESO -->
+    <section class="card profile-card col-span-4 md-col-span-8 lg-col-span-12" aria-labelledby="titulo-credenciales">
+      <h2 id="titulo-credenciales" class="profile-card-title">Información de usuario</h2>
+
+      <!-- Cambio de nombre de usuario -->
+      <form id="form-nombre" th:action="@{/admin/perfil/usuario/nombre}" method="post" class="perfil-form profile-form--bordered">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <fieldset class="profile-fieldset">
+          <legend>Cambiar nombre de usuario</legend>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="usuario-nombre">Nuevo nombre de usuario</label>
+              <input id="usuario-nombre" name="nombre" class="form-input" th:value="${usuario != null ? usuario.username : ''}" required autocomplete="username">
+            </div>
+            <div class="form-group">
+              <label for="usuario-nombre-contrasenia">Contraseña actual</label>
+              <input id="usuario-nombre-contrasenia" name="contraseniaActual" class="form-input" type="password" autocomplete="current-password" required>
+            </div>
+          </div>
+          <div class="form-card-footer">
+            <button type="submit" class="btn btn-primary btn-glow">Guardar nombre de usuario</button>
+          </div>
+        </fieldset>
+      </form>
+
+      <!-- Cambio de contraseña -->
+      <form id="form-contrasenia" th:action="@{/admin/perfil/usuario/contrasenia}" method="post" class="perfil-form">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <fieldset class="profile-fieldset">
+          <legend>Cambiar contraseña</legend>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="contrasenia-actual">Contraseña actual</label>
+              <input id="contrasenia-actual" name="contraseniaActual" class="form-input" type="password" autocomplete="current-password" required>
+            </div>
+            <div class="form-group">
+              <label for="contrasenia-nueva">Contraseña nueva</label>
+              <input id="contrasenia-nueva" name="contraseniaNueva" class="form-input" type="password" autocomplete="new-password" minlength="8" required aria-describedby="hint-contrasenia-nueva">
+              <span id="hint-contrasenia-nueva" class="form-hint">Mínimo 8 caracteres.</span>
+            </div>
+          </div>
+          <div class="form-card-footer">
+            <button type="submit" class="btn btn-primary btn-glow">Guardar contraseña</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+  </div>
+</main>
+
+<div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
+
+<aside class="toast-container" aria-live="polite"
+       style="position: fixed; top: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 12px;"
+       th:if="${mensajeExito != null or mensajeError != null or errorUsuario != null}">
+  <th:block th:if="${mensajeExito != null}">
+    <div th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
+  </th:block>
+  <th:block th:if="${mensajeError != null}">
+    <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error')}"></div>
+  </th:block>
+  <th:block th:if="${errorUsuario != null}">
+    <div th:replace="~{components/alerts :: alertFeedback('danger', ${errorUsuario}, 'Error de credenciales')}"></div>
+  </th:block>
+</aside>
+
+<script th:src="@{/js/core/ui-core.js}" defer></script>
+</body>
+</html>

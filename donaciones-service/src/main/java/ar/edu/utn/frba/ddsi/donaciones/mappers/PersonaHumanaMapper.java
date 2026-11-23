@@ -109,7 +109,7 @@ public class PersonaHumanaMapper {
     );
   }
 
-  private Documento toEntity(DocumentoDTO dto) {
+  public Documento toEntity(DocumentoDTO dto) {
     if (dto == null) return null;
     return new Documento(dto.tipo() != null ? TipoDocumento.valueOf(dto.tipo()) : null, dto.numero());
   }

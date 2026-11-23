@@ -4,7 +4,8 @@ import java.util.List;
 
 public record EntregaNoSatisfactoriaAdminEvent(
   EntregaEvent entrega,
-  //DestinatarioEvent destinatario, // FIXME: ??
-  //List<DonacionEvent> donaciones, // FIXME: ??
-  String motivo
+  List<DonacionEvent> donaciones,
+  String entidadBeneficiaria,
+  String motivo,
+  String enlaceGestion
 ) {}

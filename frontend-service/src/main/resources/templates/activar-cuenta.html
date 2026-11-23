@@ -334,7 +334,7 @@
           </label>
 
           <div class="activar-actions">
-            <button type="submit" class="btn btn-primary btn-glow" style="min-width: 220px;">
+            <button type="submit" id="btn-activar-cuenta" class="btn btn-primary btn-glow" style="min-width: 220px;">
               <span>Activar mi cuenta y comenzar</span>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </button>
@@ -567,6 +567,24 @@
               const inputs = blocks[0].querySelectorAll('input');
               inputs.forEach(input => input.value = '');
             }
+          }
+        });
+      }
+      // 4. Evitar doble envío del formulario de activación mientras se procesa
+      const formCompletar = document.getElementById('form-completar');
+      const btnActivar = document.getElementById('btn-activar-cuenta');
+      if (formCompletar && btnActivar) {
+        let enviando = false;
+        formCompletar.addEventListener('submit', function (e) {
+          if (enviando) {
+            e.preventDefault();
+            return;
+          }
+          enviando = true;
+          btnActivar.disabled = true;
+          const labelSpan = btnActivar.querySelector('span');
+          if (labelSpan) {
+            labelSpan.textContent = 'Activando cuenta...';
           }
         });
       }

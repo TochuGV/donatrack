@@ -6,5 +6,6 @@ public record EntregaNoSatisfactoriaDonanteEvent(
   EntregaEvent entrega,
   DestinatarioEvent destinatario,
   List<DonacionEvent> donaciones,
+  String entidadBeneficiaria,
   String motivo
 ) {}
