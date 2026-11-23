@@ -27,6 +27,12 @@
   const hayMasEl = contenedor.querySelector('[data-detalle-hay-mas]');
   const vacioDetalleEl = contenedor.querySelector('[data-detalle-vacio]');
   const fechaAltaEl = contenedor.querySelector('[data-detalle-fecha-alta]');
+  const lightboxEl = document.querySelector('[data-entrega-lightbox]');
+  const lightboxImgEl = lightboxEl?.querySelector('[data-lightbox-img]');
+  const lightboxTituloEl = lightboxEl?.querySelector('[data-lightbox-titulo]');
+  const lightboxMetaEl = lightboxEl?.querySelector('[data-lightbox-meta]');
+  const lightboxCerrarBtns = lightboxEl ? lightboxEl.querySelectorAll('[data-lightbox-cerrar]') : [];
+  let ultimoTriggerLightbox = null;
 
   // Caché en memoria de la sesión para no repetir requests de entregas por entidad
   const cacheEntregas = new Map();
@@ -317,6 +323,42 @@
     vacioDetalleEl.hidden = true;
   }
 
+  function abrirLightbox({ fotoUrl, alt, titulo, meta }, triggerEl = null) {
+    if (!lightboxEl || !lightboxImgEl || !fotoUrl) return;
+    ultimoTriggerLightbox = triggerEl;
+
+    lightboxImgEl.src = fotoUrl;
+    lightboxImgEl.alt = alt || 'Comprobante de entrega ampliado';
+
+    if (lightboxTituloEl) {
+      lightboxTituloEl.textContent = titulo || 'Donación entregada';
+    }
+    if (lightboxMetaEl) {
+      lightboxMetaEl.textContent = meta || '';
+      lightboxMetaEl.hidden = !meta;
+    }
+
+    lightboxEl.hidden = false;
+    document.body.style.overflow = 'hidden';
+
+    const btnCerrar = lightboxEl.querySelector('button[data-lightbox-cerrar]');
+    if (btnCerrar) {
+      window.requestAnimationFrame(() => btnCerrar.focus());
+    }
+  }
+
+  function cerrarLightbox(devolverFoco = true) {
+    if (!lightboxEl || lightboxEl.hidden) return;
+    lightboxEl.hidden = true;
+    document.body.style.overflow = '';
+    if (lightboxImgEl) lightboxImgEl.src = '';
+
+    if (devolverFoco && ultimoTriggerLightbox && document.contains(ultimoTriggerLightbox)) {
+      ultimoTriggerLightbox.focus();
+    }
+    ultimoTriggerLightbox = null;
+  }
+
   function renderizarDatosDetalle(entidad, detalle) {
     ocultarEstadosCuerpoDetalle();
 
@@ -342,15 +384,37 @@
       li.className = 'entrega-item';
 
       if (entrega.fotoUrl) {
+        const descripcionTexto = entrega.descripcion || 'Donación entregada';
+        const fechaTexto = formatearFechaEntrega(entrega.fecha);
+        const altTexto = `Foto de las donaciones entregadas a ${entidad.nombre}`;
+
+        const btnFoto = document.createElement('button');
+        btnFoto.type = 'button';
+        btnFoto.className = 'entrega-foto-btn';
+        btnFoto.setAttribute('aria-label', `Ampliar foto: ${descripcionTexto}`);
+
         const img = document.createElement('img');
         img.className = 'entrega-foto';
         img.src = entrega.fotoUrl;
-        img.alt = `Foto de las donaciones entregadas a ${entidad.nombre}`;
+        img.alt = altTexto;
         img.width = 52;
         img.height = 52;
         img.loading = 'lazy';
         img.decoding = 'async';
-        li.appendChild(img);
+
+        btnFoto.appendChild(img);
+        btnFoto.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const metaTexto = [entidad.nombre, fechaTexto].filter(Boolean).join(' · ');
+          abrirLightbox({
+            fotoUrl: entrega.fotoUrl,
+            alt: altTexto,
+            titulo: descripcionTexto,
+            meta: metaTexto
+          }, btnFoto);
+        });
+
+        li.appendChild(btnFoto);
       }
 
       const infoDiv = document.createElement('div');
@@ -542,10 +606,21 @@
     }
   });
 
+  lightboxCerrarBtns.forEach(btn => {
+    btn.addEventListener('click', () => cerrarLightbox(true));
+  });
+
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && !panelEl.hidden) {
-      ev.preventDefault();
-      cerrarDetalle(true);
+    if (ev.key === 'Escape') {
+      if (lightboxEl && !lightboxEl.hidden) {
+        ev.preventDefault();
+        cerrarLightbox(true);
+        return;
+      }
+      if (!panelEl.hidden) {
+        ev.preventDefault();
+        cerrarDetalle(true);
+      }
     }
   });
 
