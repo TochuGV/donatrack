@@ -17,6 +17,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.entidadBeneficiaria.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.usuario.VinculoUsuarioRequest;
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.PersonaJuridicaMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.documento.Documento;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaJuridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
@@ -25,6 +26,7 @@ import ar.edu.utn.frba.ddsi.donaciones.services.PersonaJuridicaService;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -78,7 +80,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     }
     String termino = q.trim();
     return this.repository
-        .buscarTop10(termino)
+        .buscarTop10(termino, PageRequest.of(0, 10))
         .stream()
         .map(this.mapper::toResponse)
         .toList();
@@ -150,13 +152,22 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
 
     if (email == null || email.isBlank()) throw new BusinessException("El donante a importar no tiene un correo válido.");
 
-    Optional<PersonaJuridica> donanteExistente = this.repository.findByMedioContacto(email);
+    Documento documento = request.documento() != null ? this.mapper.toEntity(request.documento()) : null;
+
+    Optional<PersonaJuridica> donanteExistente = Optional.empty();
+    if (documento != null) {
+      donanteExistente = this.repository.findByDocumento_TipoAndDocumento_Valor(documento.getTipo(), documento.getValor());
+    }
+    if (donanteExistente.isEmpty()) {
+      donanteExistente = this.repository.findByMedioContacto(email);
+    }
 
     if (donanteExistente.isPresent()) {
       PersonaJuridica persona = donanteExistente.get();
-      if (request.razonSocial() != null) persona.setRazonSocial(request.razonSocial());
+      if (request.razonSocial() != null && !request.razonSocial().isBlank()) persona.setRazonSocial(request.razonSocial());
+      if (documento != null) persona.setDocumento(documento);
       if (importacionId != null) persona.setImportacionId(importacionId);
-      this.actualizarContactos(persona, request.contactos(), persona.getId());
+      this.actualizarContactosDesdeImportacion(persona, request.contactos(), persona.getId());
       return this.mapper.toResponse(this.repository.save(persona));
     } else {
       PersonaJuridica nuevaPersona = this.mapper.toEntity(request);
@@ -217,7 +228,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
 
   private void validarContactosUnicos(List<MedioContacto> contactos, Long id) {
     contactos.forEach(medio -> {
-      this.repository.findByMedioContacto(medio.getValor()).ifPresent(donanteExistente -> {
+      this.repository.findAllByMedioContacto(medio.getValor()).forEach(donanteExistente -> {
         if (!donanteExistente.getId().equals(id)) {
           throw new ConflictException("El medio de contacto '" + medio.getValor() + "' ya se encuentra registrado.");
         }
@@ -257,6 +268,14 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
       List<MedioContacto> nuevosContactos = this.mapper.toEntityContactos(contactosDTO);
       this.validarContactosUnicos(nuevosContactos, id);
       persona.reemplazarMediosContacto(nuevosContactos);
+    }
+  }
+
+  private void actualizarContactosDesdeImportacion(PersonaJuridica persona, List<MedioContactoDTO> contactosDTO, Long id) {
+    if (contactosDTO != null && !contactosDTO.isEmpty()) {
+      List<MedioContacto> nuevosContactos = this.mapper.toEntityContactos(contactosDTO);
+      this.validarContactosUnicos(nuevosContactos, id);
+      persona.actualizarMediosContactoDesdeImportacion(nuevosContactos);
     }
   }
 }

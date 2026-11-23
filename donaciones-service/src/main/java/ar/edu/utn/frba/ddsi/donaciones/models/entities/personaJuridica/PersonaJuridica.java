@@ -57,13 +57,13 @@ public class PersonaJuridica {
   @Setter(AccessLevel.NONE)
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name="personaJuridicaId")
-  private final List<MedioContacto> mediosContacto = new ArrayList<>();
+  private List<MedioContacto> mediosContacto = new ArrayList<>();
 
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name="personaJuridicaId")
-  private final List<Representante> representantes = new ArrayList<>();
+  private List<Representante> representantes = new ArrayList<>();
 
   @Embedded
   private Direccion direccion;
@@ -126,13 +126,44 @@ public class PersonaJuridica {
     this.mediosContacto.remove(medio);
   }
 
-  public void reemplazarMediosContacto(List<MedioContacto> medios) { // FIXME: Revisar si es mejor reemplazar todos los medios de contacto desde la importación o agregar los que no estaban.
+  public void reemplazarMediosContacto(List<MedioContacto> medios) {
     if (medios == null || medios.isEmpty()) {
       throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
     }
 
     this.mediosContacto.clear();
     this.mediosContacto.addAll(medios);
+  }
+
+  public void actualizarMediosContactoDesdeImportacion(List<MedioContacto> mediosImportados) {
+    if (mediosImportados == null || mediosImportados.isEmpty()) {
+      throw new IllegalArgumentException("Es obligatorio proveer al menos un medio de contacto.");
+    }
+
+    for (MedioContacto nuevo : mediosImportados) {
+      if (nuevo == null) {
+        continue;
+      }
+
+      boolean yaExisteExacto = this.mediosContacto.stream()
+          .anyMatch(actual -> actual.getTipo() == nuevo.getTipo()
+              && actual.getValor() != null
+              && actual.getValor().equalsIgnoreCase(nuevo.getValor()));
+      if (yaExisteExacto) {
+        continue;
+      }
+
+      MedioContacto existenteMismoTipo = this.mediosContacto.stream()
+          .filter(actual -> actual.getTipo() == nuevo.getTipo())
+          .findFirst()
+          .orElse(null);
+
+      if (existenteMismoTipo != null) {
+        existenteMismoTipo.actualizarValor(nuevo.getValor());
+      } else {
+        this.agregarMedioContacto(nuevo);
+      }
+    }
   }
 
   public List<Representante> obtenerRepresentantes() {

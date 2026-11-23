@@ -431,8 +431,9 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     Ubicacion ubicacion = new Ubicacion(-34.6037, -58.3816);
     Direccion direccionJuridica = new Direccion(ubicacion, "Av. Rivadavia", 5000, "CABA", "Buenos Aires", "Argentina");
     MedioContacto emailContacto = new MedioContacto(datos.repEmail(), TipoMedioContacto.CORREO, true);
+    MedioContacto emailRepresentante = new MedioContacto(datos.repEmail(), TipoMedioContacto.CORREO, true);
     Rubro rubro = new Rubro(datos.rubroNombre(), datos.rubroDescripcion());
-    Representante representante = new Representante(datos.repNombre(), datos.repApellido(), emailContacto);
+    Representante representante = new Representante(datos.repNombre(), datos.repApellido(), emailRepresentante);
 
     return new PersonaJuridica(
       datos.razonSocial(),
