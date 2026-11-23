@@ -542,11 +542,11 @@
           }
         });
 
-        // 4. Radios de condición (NUEVO / USADO)
+        // 4. Radios de condición (NUEVO / USADO / NO_CALIFICA)
         const radiosCond = bloque.querySelectorAll('input[type="radio"][name*="condicion"]');
         radiosCond.forEach(radio => {
           radio.name = `bienes[${index}].condicion`;
-          const val = (radio.value || 'usado').toLowerCase();
+          const val = (radio.value || 'usado').toLowerCase().replace(/_/g, '-');
           const newId = `bienes-${index}-condicion-${val}`;
           radio.id = newId;
 
@@ -602,26 +602,31 @@
     function vincularEventosBloque(bloque) {
       // Nota: Los cambios en select-categoria-bien son manejados centralmente por delegación en containerBienes
 
-      // Selección intuitiva de condición (clic en cualquier parte del botón)
+// Selección intuitiva de condición (clic en cualquier parte del botón)
       const opcionesCondicion = bloque.querySelectorAll('.condicion-radio-option');
       opcionesCondicion.forEach(opcion => {
         opcion.addEventListener('click', (e) => {
           const radio = opcion.querySelector('input[type="radio"]');
-          if (radio && e.target !== radio && !radio.checked) {
+          if (radio && !radio.disabled && e.target !== radio && !radio.checked) {
             radio.checked = true;
             radio.dispatchEvent(new Event('change', { bubbles: true }));
           }
         });
       });
 
-      // Checkbox perecedero -> habilitar/deshabilitar fecha vencimiento
+      // Checkbox perecedero -> habilitar/deshabilitar fecha vencimiento y condición de uso
       const chkPerecedero = bloque.querySelector('.chk-perecedero');
       const inputVencimiento = bloque.querySelector('.input-vencimiento');
       const wrapperVencimiento = bloque.querySelector('.bien-fecha-wrapper');
+      const grupoCondicion = bloque.querySelector('.condicion-radio-group');
+      const radiosCondicion = bloque.querySelectorAll('input[type="radio"][name*="condicion"]');
+      const hintCondicion = bloque.querySelector('.form-hint-condicion');
 
       if (chkPerecedero && inputVencimiento) {
-        function sincronizarVencimiento() {
+        function sincronizarEstadoPerecedero() {
           const esPerecedero = chkPerecedero.checked;
+
+          // 1. Fecha de vencimiento
           inputVencimiento.disabled = !esPerecedero;
           if (!esPerecedero) {
             inputVencimiento.value = '';
@@ -629,13 +634,36 @@
           const hintCaducidad = wrapperVencimiento ? wrapperVencimiento.querySelector('.form-hint-caducidad') : null;
           if (hintCaducidad) {
             hintCaducidad.textContent = esPerecedero
-              ? 'Indique la fecha límite de vencimiento'
-              : 'Habilite "¿Es perecedero?" para ingresar la fecha';
+                ? 'Indique la fecha límite de vencimiento'
+                : 'Habilite "¿Es perecedero?" para ingresar la fecha';
+          }
+
+          // 2. Condición de uso
+          if (grupoCondicion) {
+            grupoCondicion.classList.toggle('is-disabled', esPerecedero);
+          }
+          radiosCondicion.forEach(radio => {
+            radio.disabled = esPerecedero;
+            if (esPerecedero) {
+              radio.checked = false;
+            }
+          });
+          if (!esPerecedero && radiosCondicion.length > 0) {
+            const algunoSeleccionado = Array.from(radiosCondicion).some(r => r.checked);
+            if (!algunoSeleccionado) {
+              const radioDefault = Array.from(radiosCondicion).find(r => r.value === 'USADO') || radiosCondicion[0];
+              if (radioDefault) radioDefault.checked = true;
+            }
+          }
+          if (hintCondicion) {
+            hintCondicion.textContent = esPerecedero
+                ? 'No aplica condición de uso para bienes perecederos'
+                : 'Seleccioná "No califica" si el bien no distingue estado de uso';
           }
         }
 
-        chkPerecedero.addEventListener('change', sincronizarVencimiento);
-        sincronizarVencimiento();
+        chkPerecedero.addEventListener('change', sincronizarEstadoPerecedero);
+        sincronizarEstadoPerecedero();
       }
 
       // Botón eliminar este bien
@@ -907,8 +935,13 @@
           nuevoInputFoto.removeAttribute('aria-describedby');
         }
 
+        const nuevoIndice = containerBienes.querySelectorAll('.bien-block').length;
+
         nuevoBloque.querySelectorAll('input').forEach(input => {
           if (input.type === 'radio') {
+            if (input.name && input.name.includes('condicion')) {
+              input.name = `bienes[${nuevoIndice}].condicion`;
+            }
             input.checked = input.value === 'USADO'; // Usado por defecto
           } else if (input.type === 'checkbox') {
             input.checked = false;

@@ -167,13 +167,17 @@
   <div class="form-row">
     <div class="form-group condicion-container">
       <label>Condición</label>
-      <div class="condicion-radio-group" role="radiogroup" aria-label="Condición del bien">
+      <div class="condicion-radio-group"
+           th:classappend="${bien.esPerecedero} ? 'is-disabled' : ''"
+           role="radiogroup"
+           aria-label="Condición del bien">
         <label class="condicion-radio-option" th:for="|bienes-${iterStat.index}-condicion-nuevo|">
           <input type="radio"
                  th:id="|bienes-${iterStat.index}-condicion-nuevo|"
                  th:name="|bienes[${iterStat.index}].condicion|"
                  value="NUEVO"
-                 th:checked="${bien.condicion == 'NUEVO'}">
+                 th:checked="${!bien.esPerecedero and bien.condicion == 'NUEVO'}"
+                 th:disabled="${bien.esPerecedero}">
           <span>Nuevo</span>
         </label>
 
@@ -182,13 +186,27 @@
                  th:id="|bienes-${iterStat.index}-condicion-usado|"
                  th:name="|bienes[${iterStat.index}].condicion|"
                  value="USADO"
-                 th:checked="${bien.condicion == null or bien.condicion == 'USADO'}">
+                 th:checked="${!bien.esPerecedero and bien.condicion == 'USADO'}"
+                 th:disabled="${bien.esPerecedero}">
           <span>Usado</span>
         </label>
+
+        <label class="condicion-radio-option" th:for="|bienes-${iterStat.index}-condicion-no-califica|">
+          <input type="radio"
+                 th:id="|bienes-${iterStat.index}-condicion-no-califica|"
+                 th:name="|bienes[${iterStat.index}].condicion|"
+                 value="NO_CALIFICA"
+                 th:checked="${!bien.esPerecedero and bien.condicion == 'NO_CALIFICA'}"
+                 th:disabled="${bien.esPerecedero}">
+          <span>No califica</span>
+        </label>
       </div>
+      <small class="form-hint-condicion"
+             th:text="${bien.esPerecedero ? 'No aplica condición de uso para bienes perecederos' : 'Seleccioná &quot;No califica&quot; si el bien no distingue estado de uso'}">
+        Seleccioná "No califica" si el bien no distingue estado de uso
+      </small>
     </div>
   </div>
-
   <!-- Perecedero y Fecha de Vencimiento -->
   <div class="form-row form-row--perecedero">
     <div class="form-group form-group--chk-perecedero">

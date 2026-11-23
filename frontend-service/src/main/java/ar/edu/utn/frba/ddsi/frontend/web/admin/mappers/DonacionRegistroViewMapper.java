@@ -85,9 +85,13 @@ public class DonacionRegistroViewMapper {
         Double peso = (item.getPeso() != null && item.getPeso() > 0) ? item.getPeso() : 1.0;
 
         LocalDate fechaVto = Boolean.TRUE.equals(item.getEsPerecedero()) ? item.getFechaVencimiento() : null;
-        String estadoFisico = (item.getCondicion() != null && !item.getCondicion().isBlank())
-            ? item.getCondicion().trim().toUpperCase(Locale.ROOT)
-            : "USADO";
+        String estadoFisico = null;
+        if (!Boolean.TRUE.equals(item.getEsPerecedero())
+            && item.getCondicion() != null
+            && !item.getCondicion().isBlank()
+            && !"NO_CALIFICA".equalsIgnoreCase(item.getCondicion().trim())) {
+          estadoFisico = item.getCondicion().trim().toUpperCase(Locale.ROOT);
+        }
 
         String urlFotoLimpia = sanitizarUrlFoto(item.getUrlFoto());
         bienesDTO.add(new ItemBienDTO(
