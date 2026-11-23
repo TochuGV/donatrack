@@ -7,7 +7,10 @@ import ar.edu.utn.frba.ddsi.logistica.models.entities.ruta.generadorRutas.Reques
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.EntregaRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.FindOptions;
+import dev.morphia.query.Sort;
+import dev.morphia.query.filters.Filter;
 import dev.morphia.query.filters.Filters;
+import java.util.ArrayList;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.bson.types.ObjectId;
@@ -36,6 +39,42 @@ public class MorphiaEntregaRepository implements EntregaRepository {
     return Optional.ofNullable(
       this.datastore.find(Entrega.class).filter(Filters.eq("_id", new ObjectId(id))).first()
     );
+  }
+
+  @Override
+  public Page<Entrega> findEntregasByEntidadId(Long entidadId, List<EstadoEntrega> estados, Pageable pageable) {
+    List<Filter> filtros = new ArrayList<>();
+    if (entidadId != null) {
+      filtros.add(Filters.eq("donaciones.idEntidad", entidadId));
+    }
+    if (estados != null && !estados.isEmpty()) {
+      filtros.add(Filters.elemMatch("historialEstadosEntrega",
+          Filters.and(
+              Filters.in("estadoEntrega", estados),
+              Filters.eq("fechaFin", null)
+          )
+      ));
+    }
+
+    Filter[] filtrosArray = filtros.toArray(new Filter[0]);
+
+    FindOptions findOptions = new FindOptions()
+        .sort(Sort.descending("_id"))
+        .skip((int) pageable.getOffset())
+        .limit(pageable.getPageSize());
+
+    var query = this.datastore.find(Entrega.class, findOptions);
+    var countQuery = this.datastore.find(Entrega.class);
+    if (filtrosArray.length > 0) {
+      query = query.filter(filtrosArray);
+      countQuery = countQuery.filter(filtrosArray);
+    }
+
+    long total = countQuery.count();
+    try (var cursor = query.iterator()) {
+      List<Entrega> entregas = cursor.toList();
+      return new PageImpl<>(entregas, pageable, total);
+    }
   }
 
   @Override

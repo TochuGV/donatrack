@@ -28,7 +28,7 @@ public enum EstadoEntrega {
   NO_RECIBIDA {
     @Override
     public boolean puedeTransicionarA(EstadoEntrega nuevoEstado) {
-      return nuevoEstado == PENDIENTE;
+      return false;
     }
   };
   public abstract boolean puedeTransicionarA(EstadoEntrega nuevoEstado);

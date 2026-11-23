@@ -20,6 +20,8 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -47,9 +49,18 @@ public class DonantePerfilController {
 
   @GetMapping({"/donantes/perfil", "/views/donante/perfil.html"})
   public String mostrarPerfil(
-          @SessionAttribute("donanteId") Long donanteId,
-          @SessionAttribute("tipoDonante") String tipoDonante,
+      @SessionAttribute(value = "donanteId", required = false) Long donanteId,
+      @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
           Model model) {
+    if (donanteId == null || tipoDonante == null) {
+      throw WebClientResponseException.create(
+          HttpStatus.SERVICE_UNAVAILABLE.value(),
+          "Datos de sesión de donante no disponibles",
+          HttpHeaders.EMPTY,
+          new byte[0],
+          null
+      );
+    }
     cargarModeloCompleto(donanteId, tipoDonante, model);
     return "donantes/perfil";
   }
@@ -232,10 +243,16 @@ public class DonantePerfilController {
               ? "La contraseña actual es incorrecta."
               : "No se pudo actualizar la contraseña.";
       redirectAttributes.addFlashAttribute("errorUsuario", mensaje);
-      return "redirect:/donantes/perfil";
+      return "redirect:/donantes/perfil#form-contrasenia";
     } catch (WebClientRequestException ex) {
       redirectAttributes.addFlashAttribute("errorUsuario", "No se pudo conectar con el servicio de autenticación.");
-      return "redirect:/donantes/perfil";
+      return "redirect:/donantes/perfil#form-contrasenia";
+    } catch (Exception ex){
+      String mensaje = ex.getMessage().contains("401")
+          ? "La contraseña actual es incorrecta."
+          : "No se pudo actualizar la contraseña.";
+      redirectAttributes.addFlashAttribute("errorUsuario", mensaje);
+      return "redirect:/donantes/perfil#form-contrasenia";
     }
 
   }
@@ -256,12 +273,21 @@ public class DonantePerfilController {
               ? "La contraseña actual es incorrecta."
               : "No se pudo actualizar el nombre de usuario.";
       redirectAttributes.addFlashAttribute("errorUsuario", mensaje);
-      return "redirect:/donantes/perfil";
+      return "redirect:/donantes/perfil#form-nombre";
     } catch (WebClientRequestException ex) {
       redirectAttributes.addFlashAttribute("errorUsuario", "No se pudo conectar con el servicio de autenticación.");
-      return "redirect:/donantes/perfil";
+      return "redirect:/donantes/perfil#form-nombre";
+    } catch (Exception ex){
+      String mensaje = ex.getMessage().contains("409")
+          ? "Ese nombre de usuario ya está en uso."
+          : ex.getMessage().contains("401")
+            ? "La contraseña actual es incorrecta."
+            : "No se pudo actualizar el nombre de usuario.";
+      redirectAttributes.addFlashAttribute("errorUsuario", mensaje);
+      return "redirect:/donantes/perfil#form-nombre";
     }
   }
+
 }
 
 

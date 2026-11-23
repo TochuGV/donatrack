@@ -39,7 +39,7 @@ public class EntidadMapaSeguimientoController {
     Long idEntidad = entidadBeneficiariaService.findByUserId(userId).id();
 
     int initialPage = 0;
-    int initialSize = 1;
+    int initialSize = 5;
 
     cargarFragmentoEnvios(idEntidad, initialPage, initialSize, model);
 
@@ -54,9 +54,8 @@ public class EntidadMapaSeguimientoController {
 
     model.addAttribute("totalDonaciones", totalDonaciones);
 
-    // CORRECCIÓN: Inyectamos entidadId al modelo y lo usamos para armar la URL inicial
     model.addAttribute("entidadId", idEntidad);
-    model.addAttribute("viajesUrl", "/api/mapa-viajes?entidadId=" + idEntidad + "&page=" + initialPage + "&size=" + initialSize);
+    model.addAttribute("viajesUrl", "/api/mapa-viajes?entidadId=" + idEntidad + "&page=0&size=50");
 
     return "entidades-beneficiarias/mapa-seguimiento";
   }
@@ -65,7 +64,7 @@ public class EntidadMapaSeguimientoController {
   @GetMapping("/entidades-beneficiarias/mapa-seguimiento/fragmento-envios")
   public String paginarEnvios(
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "1") Integer size,
+      @RequestParam(defaultValue = "5") Integer size,
       @SessionAttribute("userId") Long userId,
       Model model) {
     Long idEntidad = entidadBeneficiariaService.findByUserId(userId).id();

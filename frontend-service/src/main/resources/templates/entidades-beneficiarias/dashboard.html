@@ -210,10 +210,24 @@
                   <span th:replace="~{components/badges :: statusBadge(${entregaView.estadoActual})}"></span>
                 </td>
                 <td data-delivery-action>
-                  <form th:if="${entregaView.estadoActual == 'EN_TRASLADO'}" th:action="@{/entidades-beneficiarias/entregas/{id}/entregada(id=${entregaView.entrega.id})}" method="post" data-delivery-form>
-                    <button type="submit" class="btn btn-confirmar" th:aria-label="|Confirmar recepción de la entrega ${entregaView.entrega.id}|">Confirmar recepción</button>
-                  </form>
-                  <span th:unless="${entregaView.estadoActual == 'EN_TRASLADO'}" class="sin-ruta" th:text="${entregaView.estadoActual == 'ENTREGADA' ? 'Recepción confirmada' : 'Sin acciones disponibles'}">Sin acciones disponibles</span>
+                  <div th:if="${entregaView.estadoActual == 'EN_TRASLADO'}" class="delivery-actions">
+                    <form th:action="@{/entidades-beneficiarias/entregas/{id}/entregada(id=${entregaView.entrega.id})}" method="post" data-delivery-form>
+                      <button type="submit" class="btn btn-confirmar" th:aria-label="|Confirmar recepción de la entrega ${entregaView.entrega.id}|">Confirmar recepción</button>
+                    </form>
+                    <a href="#modal-entrega-fallida"
+                       class="btn btn-fallida"
+                       data-failed-delivery-trigger
+                       th:data-delivery-id="${entregaView.entrega.id}"
+                       th:data-action-url="@{/entidades-beneficiarias/entregas/{id}/no-recibida(id=${entregaView.entrega.id})}"
+                       th:aria-label="|Informar entrega ${entregaView.entrega.id} como no recibida|">
+                      Informar no recibida
+                    </a>
+                  </div>
+                  <span th:unless="${entregaView.estadoActual == 'EN_TRASLADO'}"
+                        class="sin-ruta"
+                        th:text="${entregaView.estadoActual == 'ENTREGADA' ? 'Recepción confirmada' : (entregaView.estadoActual == 'NO_RECIBIDA' ? 'Informada como no recibida' : 'Sin acciones disponibles')}">
+                    Sin acciones disponibles
+                  </span>
                 </td>
               </tr>
               </tbody>
@@ -255,6 +269,26 @@
         <p id="aviso-foto-donacion" class="modal-subtitle">Subí una foto clara donde se vean únicamente los bienes recibidos.</p>
         <p id="foto-feedback" class="modal-subtitle" role="status" aria-live="polite" hidden></p>
         <button type="submit" id="boton-guardar-foto" class="btn btn-glow btn-confirmar-full" style="width: 100%; margin-top: var(--space-3);">Cargar foto</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-entrega-fallida" role="dialog" aria-modal="true" aria-labelledby="titulo-entrega-fallida" tabindex="-1">
+  <div class="modal-card">
+    <a class="modal-close" href="#panel-entregas" data-modal-close aria-label="Cerrar reporte de entrega no recibida">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </a>
+    <div class="modal-body">
+      <h2 class="modal-title-center" id="titulo-entrega-fallida">Informar entrega no recibida</h2>
+      <p class="modal-subtitle modal-subtitle-center" id="detalle-entrega-fallida">Indicá el motivo por el cual no recibiste esta entrega. Todas sus donaciones quedarán marcadas como entrega fallida.</p>
+      <form id="form-entrega-fallida">
+        <div class="form-group">
+          <label for="motivo-entrega-fallida">Motivo <span class="required">*</span></label>
+          <textarea id="motivo-entrega-fallida" name="motivo" class="form-textarea" rows="3" maxlength="300" required placeholder="Ej.: El camión no se presentó en la sede en el día correspondiente."></textarea>
+        </div>
+        <p id="entrega-fallida-feedback" class="modal-subtitle dashboard-error" role="alert" aria-live="polite" hidden></p>
+        <button type="submit" id="boton-confirmar-fallida" class="btn btn-danger btn-full">Confirmar entrega no recibida</button>
       </form>
     </div>
   </div>

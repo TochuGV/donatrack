@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontend.web.entidades.controllers;
 
 import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
+import ar.edu.utn.frba.ddsi.common.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.SubcategoriaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
@@ -176,6 +177,9 @@ public class NecesidadEntidadController {
     try {
       necesidadService.delete(necesidadId);
       redirectAttributes.addFlashAttribute("mensajeExito", "La necesidad fue eliminada correctamente.");
+    } catch (WebClientResponseException ex) {
+      // Cambiado a addFlashAttribute
+      redirectAttributes.addFlashAttribute("mensajeError", extraerMensajeError(ex));
     } catch (Exception ex) {
       // Cambiado a addFlashAttribute
       redirectAttributes.addFlashAttribute("mensajeError", extraerMensajeError(ex));

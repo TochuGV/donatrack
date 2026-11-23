@@ -6,9 +6,12 @@ import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.camion.CamionAltaForm
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.camion.CamionEdicionForm;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.camion.CamionResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.camion.MetricasFlotaDTO;
+import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.entrega.EntregaResponse;
+import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.entrega.RegistroEstadoEntregaDTO;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.ruta.MetricasRutasResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.dto.ruta.RutaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.CamionService;
+import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.EntregaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.RutaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.ViajeService;
 import jakarta.validation.Valid;
@@ -43,6 +46,7 @@ public class CamionController {
   private final CamionService camionService;
   private final RutaService rutaService;
   private final ViajeService viajeService;
+  private final EntregaService entregaService;
   private final RutaViewMapper rutaViewMapper;
   private final CamionViewMapper camionViewMapper;
 
@@ -79,16 +83,17 @@ public class CamionController {
       model.addAttribute("solicitudesSize", sizeSolicitudes);
       model.addAttribute("totalSolicitudesElements", solicitudesPage.totalElements());
 
+      cargarEntregasNoRecibidas(0, 5, model);
+
     } catch (Exception e) {
       log.error("Error obteniendo información de logística | mensaje={}", e.getMessage(), e);
-      model.addAttribute("mensajeError", "No se pudo sincronizar la información con el servicio de logística: " + e.getMessage());
+      model.addAttribute("mensajeError", "503 - No se pudo sincronizar la información con el servicio de logística: ");
       cargarAtributosVaciosPorDefecto(model); // Método de soporte para limpiar el código
     }
 
-    model.addAttribute("viajesUrl", "/api/mapa-viajes?page=0&size=1");
+    model.addAttribute("viajesUrl", "/api/mapa-viajes?page=0&size=50");
     try {
-      int sizeViajes = 1; // Cantidad de viajes por página
-      // Solicitamos solo los activos (true), sin filtros de ID (null, null, null) para la pág 0
+      int sizeViajes = 5;
       var viajesPage = viajeService.findAll(true, null, null, null, 0, sizeViajes);
 
       model.addAttribute("viajes", viajesPage.content());
@@ -101,6 +106,7 @@ public class CamionController {
       model.addAttribute("viajes", List.of());
       model.addAttribute("currentViajesPage", 0);
       model.addAttribute("totalViajesPages", 1);
+      model.addAttribute("viajesSize", 5);
       model.addAttribute("totalViajesElements", 0L);
       model.addAttribute("errorMapa", "No se pudieron cargar los viajes activos para el mapa.");
     }
@@ -113,7 +119,7 @@ public class CamionController {
   @GetMapping({"/logistica/viajes/fragmento-viajes", "/admin/gestion-camiones/fragmento-viajes"})
   public String paginarViajes(
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "1") Integer size,
+      @RequestParam(defaultValue = "5") Integer size,
       Model model) {
 
     var viajesPage = viajeService.findAll(true, null, null, null, page, size);
@@ -174,6 +180,15 @@ public class CamionController {
     return "admin/gestion-camiones :: tabla-solicitudes";
   }
 
+  @GetMapping({"/logistica/entregas/fragmento-no-recibidas", "/admin/gestion-camiones/fragmento-entregas-no-recibidas"})
+  public String paginarEntregasNoRecibidas(
+      @RequestParam(defaultValue = "0") Integer page,
+      @RequestParam(defaultValue = "5") Integer size,
+      Model model) {
+    cargarEntregasNoRecibidas(page, size, model);
+    return "admin/gestion-camiones :: tabla-entregas-no-recibidas";
+  }
+
   @PostMapping({"/logistica/camiones", "/admin/gestion-camiones/camiones"})
   public String crearCamion(@Valid @ModelAttribute CamionAltaForm form,
                             BindingResult bindingResult,
@@ -213,10 +228,50 @@ public class CamionController {
     return "redirect:/admin/gestion-camiones#tab-camiones";
   }
 
+  private void cargarEntregasNoRecibidas(int page, int size, Model model) {
+    var entregasPage = entregaService.findAllPaginadas(null, List.of("NO_RECIBIDA"), page, size);
+    List<EntregaNoRecibidaVista> vistas = entregasPage.content().stream()
+        .map(this::aEntregaNoRecibidaVista)
+        .toList();
+    model.addAttribute("entregasNoRecibidas", vistas);
+    model.addAttribute("currentEntregasNoRecibidasPage", page);
+    model.addAttribute("totalEntregasNoRecibidasPages", entregasPage.totalPages());
+    model.addAttribute("entregasNoRecibidasSize", size);
+    model.addAttribute("totalEntregasNoRecibidasElements", entregasPage.totalElements());
+  }
+
+  private EntregaNoRecibidaVista aEntregaNoRecibidaVista(EntregaResponse entrega) {
+    List<RegistroEstadoEntregaDTO> historial = entrega.historialRegistroEstadoEntrega();
+    RegistroEstadoEntregaDTO ultimo = (historial == null || historial.isEmpty()) ? null : historial.get(historial.size() - 1);
+    String estadoActual = ultimo != null && ultimo.estadoEntrega() != null ? ultimo.estadoEntrega() : "NO_RECIBIDA";
+    String motivo = ultimo != null && ultimo.motivo() != null && !ultimo.motivo().isBlank()
+        ? ultimo.motivo()
+        : "Sin motivo informado";
+    String direccion = entrega.direccion() != null
+        ? entrega.direccion().calle() + " " + entrega.direccion().altura() + ", " + entrega.direccion().ciudad()
+        : "Destino no disponible";
+    String entidad = entrega.donaciones() == null ? "Entidad no informada"
+        : entrega.donaciones().stream()
+            .filter(d -> d.contactoEntidad() != null && d.contactoEntidad().alias() != null)
+            .map(d -> d.contactoEntidad().alias())
+            .findFirst()
+            .orElse("Entidad no informada");
+    return new EntregaNoRecibidaVista(entrega, entidad, direccion, estadoActual, motivo);
+  }
+
+  public record EntregaNoRecibidaVista(
+      EntregaResponse entrega,
+      String entidadNombre,
+      String direccionFormateada,
+      String estadoActual,
+      String motivo
+  ) {}
+
   private void cargarAtributosVaciosPorDefecto(Model model) {
     model.addAttribute("camiones", List.of());
     model.addAttribute("rutas", List.of());
     model.addAttribute("solicitudes", List.of());
+    model.addAttribute("entregasNoRecibidas", List.of());
     model.addAttribute("currentCamionesPage", 0);
     model.addAttribute("totalCamionesPages", 0);
     model.addAttribute("camionesSize", 1);
@@ -226,9 +281,13 @@ public class CamionController {
     model.addAttribute("currentSolicitudesPage", 0);
     model.addAttribute("totalSolicitudesPages", 0);
     model.addAttribute("solicitudesSize", 1);
+    model.addAttribute("currentEntregasNoRecibidasPage", 0);
+    model.addAttribute("totalEntregasNoRecibidasPages", 0);
+    model.addAttribute("entregasNoRecibidasSize", 5);
     model.addAttribute("totalCamionesElements", 0L);
     model.addAttribute("totalRutasElements", 0L);
     model.addAttribute("totalSolicitudesElements", 0L);
+    model.addAttribute("totalEntregasNoRecibidasElements", 0L);
     model.addAttribute("metricasFlota", new MetricasFlotaDTO(0, 0, 0, "0 kg", "0 m³"));
     model.addAttribute("metricasRutas", new MetricasRutasResponse(0, 0, 0, 0));
   }

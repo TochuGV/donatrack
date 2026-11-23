@@ -24,6 +24,29 @@
   flex-shrink: 0;
 }
 
+.delivery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.btn-fallida {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  font-size: 0.85rem;
+  background: light-dark(rgba(153, 27, 27, 0.08), rgba(220, 38, 38, 0.14));
+  color: var(--color-danger);
+  border: 1px solid light-dark(rgba(153, 27, 27, 0.35), rgba(220, 38, 38, 0.45));
+}
+
+.btn-fallida:hover {
+  background: light-dark(rgba(153, 27, 27, 0.16), rgba(220, 38, 38, 0.24));
+}
+
 /* Botón principal del modal de confirmación */
 .btn-confirmar-full {
   width: 100%;

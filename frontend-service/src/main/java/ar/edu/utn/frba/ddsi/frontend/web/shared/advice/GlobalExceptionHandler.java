@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.frontend.web.shared.advice;
 import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
@@ -33,6 +34,12 @@ public class GlobalExceptionHandler {
     return "redirect:/mantenimiento";
   }
 
+  @ExceptionHandler(AccessDeniedException.class)
+  public String handleAccessDenied(AccessDeniedException ex) {
+    log.warn("Acceso denegado en frontend | mensaje={}", ex.getMessage());
+    return "redirect:/403";
+  }
+
   // Backend respondió con error: se decide por status
   @ExceptionHandler(WebClientResponseException.class)
   public String handleBackendError(WebClientResponseException ex, HttpServletRequest req, RedirectAttributes ra) {
@@ -55,7 +62,7 @@ public class GlobalExceptionHandler {
         return "redirect:/login?error=unauthorized";
       case 403:
         ra.addFlashAttribute("error", "No tiene permisos para realizar esta acción.");
-        return "redirect:/";
+        return "redirect:/403";
       case 404:
         ra.addFlashAttribute("error", messageOr(err, "El registro que intenta buscar no existe o fue eliminado."));
         return "redirect:/404";

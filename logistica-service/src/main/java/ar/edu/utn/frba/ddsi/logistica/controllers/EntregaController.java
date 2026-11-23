@@ -1,10 +1,13 @@
 package ar.edu.utn.frba.ddsi.logistica.controllers;
 
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.CambioEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.logistica.dto.entrega.EntregaResponse;
 import ar.edu.utn.frba.ddsi.logistica.services.EntregaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -23,6 +26,16 @@ public class EntregaController {
     @RequestParam(name = "estado", required = false) String estado
   ) {
     return this.entregaService.getAll(entidadId, estado);
+  }
+
+  @GetMapping("/paginadas")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('VER_VIAJES') or hasAuthority('VER_ENTREGAS')")
+  public PageResponse<EntregaResponse> getAllPaginadas(
+      @RequestParam(name = "entidadId", required = false) Long entidadId,
+      @RequestParam(name = "estados", required = false) List<String> estados,
+      @PageableDefault(size = 9) Pageable pageable
+  ) {
+    return PageResponse.from(this.entregaService.obtenerEntregasPaginadas(entidadId, estados, pageable));
   }
 
   @GetMapping("/{id}")

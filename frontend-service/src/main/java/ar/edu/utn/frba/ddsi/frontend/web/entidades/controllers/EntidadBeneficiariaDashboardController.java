@@ -35,6 +35,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -80,8 +81,8 @@ public class EntidadBeneficiariaDashboardController {
     List<SubcategoriaResponse> subcategorias = categoriaSeleccionada == null ? List.of() : subcategoriaService.findAllByCategoriaId(categoriaSeleccionada);
 
     // Carga de tablas por defecto (Página 0)
-    int sizeDonaciones = 1;
-    int sizeEntregas = 1;
+    int sizeDonaciones = 5;
+    int sizeEntregas = 5;
     EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
     cargarFragmentoDonaciones(entidad.id(), categoriaId, subcategoriaId, estadoDonacion, 0, sizeDonaciones, model);
     cargarFragmentoEntregas(0, sizeEntregas, model, entidad.id());
@@ -121,7 +122,7 @@ public class EntidadBeneficiariaDashboardController {
       @RequestParam(required = false) String estadoDonacion,
       @SessionAttribute("userId") Long userId,
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "1") Integer size,
+      @RequestParam(defaultValue = "5") Integer size,
       Model model) {
 
     EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
@@ -136,7 +137,7 @@ public class EntidadBeneficiariaDashboardController {
   @GetMapping("/entidades-beneficiarias/dashboard/fragmento-entregas")
   public String paginarEntregas(
       @RequestParam(defaultValue = "0") Integer page,
-      @RequestParam(defaultValue = "1") Integer size,
+      @RequestParam(defaultValue = "5") Integer size,
       @SessionAttribute("userId") Long userId,
       Model model) {
 
@@ -179,11 +180,16 @@ public class EntidadBeneficiariaDashboardController {
 
   private void cargarFragmentoEntregas(int page, int size, Model model, Long entidadId) {
     try {
-      var entregasPage = this.viajeService.findAllEntregasEnViajeByEntidadId(entidadId, page, size);
+      int paginaEfectiva = Math.max(0, page);
+      var entregasPage = this.viajeService.findAllEntregasEnViajeByEntidadId(entidadId, paginaEfectiva, size);
+      if (paginaEfectiva > 0 && entregasPage.content().isEmpty() && entregasPage.totalElements() > 0) {
+        paginaEfectiva = Math.max(0, entregasPage.totalPages() - 1);
+        entregasPage = this.viajeService.findAllEntregasEnViajeByEntidadId(entidadId, paginaEfectiva, size);
+      }
       List<EntregaVista> entregasResponse = entregasPage.content().stream().map(this::aVista).toList();
 
       model.addAttribute("entregas", entregasResponse);
-      model.addAttribute("currentEntregasPage", page);
+      model.addAttribute("currentEntregasPage", paginaEfectiva);
       model.addAttribute("totalEntregasPages", entregasPage.totalPages());
       model.addAttribute("entregasSize", size);
       model.addAttribute("totalEntregasElements", entregasPage.totalElements());
@@ -214,7 +220,7 @@ public class EntidadBeneficiariaDashboardController {
   }
 
   @PostMapping("/entidades-beneficiarias/entregas/{id}/entregada")
-  public ResponseEntity<Map<String, Object>> confirmarRecepcionEntrega(@PathVariable String id) {
+  public ResponseEntity> confirmarRecepcionEntrega(@PathVariable String id) {
     try {
       EntregaResponse entrega = entregaService.update(id, new CambioEstadoEntregaRequest("ENTREGADA", "Recepción confirmada por la entidad beneficiaria"));
       List<Long> donacionIds = entrega.donaciones() == null ? List.of() : entrega.donaciones().stream().map(DonacionDTO::id).toList();
@@ -228,9 +234,33 @@ public class EntidadBeneficiariaDashboardController {
     }
   }
 
+  @PostMapping("/entidades-beneficiarias/entregas/{id}/no-recibida")
+  public ResponseEntity> informarEntregaNoRecibida(
+      @PathVariable String id,
+      @RequestBody(required = false) MotivoNoRecibidaRequest request) {
+    String motivo = (request != null && request.motivo() != null) ? request.motivo().trim() : "";
+    if (motivo.isBlank()) {
+      return ResponseEntity.badRequest().body(Map.of("mensaje", "Ingresá un motivo para informar la entrega como no recibida."));
+    }
+    try {
+      EntregaResponse entrega = entregaService.update(id, new CambioEstadoEntregaRequest("NO_RECIBIDA", motivo));
+      List<Long> donacionIds = entrega.donaciones() == null ? List.of() : entrega.donaciones().stream().map(DonacionDTO::id).toList();
+      return ResponseEntity.ok(Map.of(
+          "mensaje", "La entrega fue informada como no recibida y sus donaciones como entrega fallida.",
+          "estado", "NO_RECIBIDA",
+          "donacionIds", donacionIds));
+    } catch (WebClientResponseException ex) {
+      log.warn("Error al informar entrega no recibida | entregaId={} status={} body={}", id, ex.getStatusCode().value(), ex.getResponseBodyAsString());
+      return ResponseEntity.status(ex.getStatusCode()).body(Map.<String, Object>of("mensaje", "No se pudo actualizar la entrega. Comprobá el estado antes de reintentar."));
+    } catch (WebClientRequestException ex) {
+      log.error("Error de conexión al informar entrega no recibida | entregaId={} mensaje={}", id, ex.getMessage(), ex);
+      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.<String, Object>of("mensaje", "No se pudo conectar con el servicio de logística. Por favor, probá de nuevo más tarde."));
+    }
+  }
+
   @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('CONFIRMAR_ENTREGA')")
   @RequestMapping(value = "/entidades-beneficiarias/donaciones/{id}/foto", method = {RequestMethod.POST, RequestMethod.PATCH})
-  public ResponseEntity<Map<String, Object>> cargarFotoDonacion(
+  public ResponseEntity> cargarFotoDonacion(
       @PathVariable Long id,
       @RequestParam(value = "foto", required = false) MultipartFile foto) {
     if (foto == null || foto.isEmpty()) {
@@ -288,7 +318,7 @@ public class EntidadBeneficiariaDashboardController {
   }
 
   public record EntregaVista(EntregaResponse entrega, String estadoActual) {}
-  public record UrlFotoRequest(String urlFoto) {}
+  public record MotivoNoRecibidaRequest(String motivo) {}
 
   private FiltrosDonacionDTO filtrosDonante(Long categoriaId, Long subcategoriaId, String estadoDonacion, Long entidadId) {
     return new FiltrosDonacionDTO(null, null, estadoDonacion, categoriaId, subcategoriaId, null, entidadId, null, null);

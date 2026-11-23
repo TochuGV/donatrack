@@ -15,7 +15,7 @@
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
     <div th:replace="~{components/error-state :: errorCard(
-      codigo='401',
+      codigo='Error de autenticacion',
       titulo=${titulo ?: 'Sesión requerida'},
       mensaje='Para continuar, iniciá sesión. Si tu sesión venció, volvé a ingresar con tus credenciales.',
       ctaUrl='/login',
