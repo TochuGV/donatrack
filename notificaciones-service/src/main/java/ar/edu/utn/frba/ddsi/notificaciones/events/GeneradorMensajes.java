@@ -38,7 +38,7 @@ public class GeneradorMensajes {
 
   public String generar(InicioDeRutaDonanteEvent evento) {
     return String.format(
-      "¡El camión ya inició su recorrido! Tus donaciones (%s) están en camino. Podés seguir el trayecto en: %s",
+      "¡El camión ya inició su recorrido! Tus donaciones (%s) están en camino.\nPodés seguir el trayecto en: %s",
       donaciones(evento.donaciones()),
       enlace(evento.enlaceSeguimiento())
     );
@@ -46,7 +46,7 @@ public class GeneradorMensajes {
 
   public String generar(InicioDeRutaEntidadBeneficiariaEvent evento) {
     return String.format(
-      "¡El camión ya inició su recorrido! Las donaciones (%s) van en camino a su establecimiento. Podés seguir el trayecto en: %s",
+      "¡El camión ya inició su recorrido! Las donaciones (%s) van en camino a tu establecimiento.\nPodés seguir el trayecto en: %s",
       donaciones(evento.donaciones()),
       enlace(evento.enlaceSeguimiento())
     );
@@ -54,10 +54,9 @@ public class GeneradorMensajes {
 
   public String generar(EntregaExitosaDonanteEvent evento) {
     return String.format(
-      "¡La entrega fue recibida! Tu entrega (#%d) con destino a %s fue completada correctamente. Entidad beneficiaria: %s. Donaciones entregadas: (%s). Comprobante: %s",
-      evento.entrega().id(), // FIXME: Está bien utilizar el atributo ID en este caso?
+      "¡Muchas gracias por tu aporte! Tu entrega fue recibida con éxito por %s (%s).\nDonaciones entregadas: %s\nComprobante: %s",
+      entidad(evento.entidadBeneficiaria()),
       destino(evento.entrega()),
-      evento.entidadBeneficiaria(),
       donaciones(evento.donaciones()),
       comprobante(evento.comprobante())
     );
@@ -65,10 +64,9 @@ public class GeneradorMensajes {
 
   public String generar(EntregaExitosaEntidadBeneficiariaEvent evento) {
     return String.format(
-      "¡Recibiste una entrega! La entrega (#%d) con destino a %s fue recibida correctamente. Donante: %s. Donaciones recibidas: (%s). Comprobante: %s",
-      evento.entrega().id(), // FIXME: Está bien utilizar el atributo ID en este caso?
+      "¡Recibiste una entrega! La entrega en tu establecimiento (%s) fue recibida correctamente.\nDonante: %s\nDonaciones recibidas: %s\nComprobante: %s",
       destino(evento.entrega()),
-      evento.donante(),
+      evento.donante() != null && !evento.donante().isBlank() ? evento.donante() : "No informado",
       donaciones(evento.donaciones()),
       comprobante(evento.comprobante())
     );
@@ -76,8 +74,8 @@ public class GeneradorMensajes {
 
   public String generar(EntregaNoSatisfactoriaDonanteEvent evento) {
     return String.format(
-      "No se pudo completar la entrega (#%d) con destino a %s. Tus donaciones afectadas: (%s). Motivo: %s",
-      evento.entrega().id(), // FIXME: Está bien utilizar el atributo ID en este caso?
+      "No se pudo concretar la entrega para %s (%s).\nTus donaciones (%s) serán reprogramadas para un próximo traslado.\nMotivo: %s",
+      entidad(evento.entidadBeneficiaria()),
       destino(evento.entrega()),
       donaciones(evento.donaciones()),
       evento.motivo()
@@ -86,8 +84,7 @@ public class GeneradorMensajes {
 
   public String generar(EntregaNoSatisfactoriaEntidadBeneficiariaEvent evento) {
     return String.format(
-      "No se pudo completar la entrega (#%d) con destino a %s. Las donaciones esperadas: (%s). Motivo: %s",
-      evento.entrega().id(), // FIXME: Está bien utilizar el atributo ID en este caso?
+      "No se pudo concretar la entrega en tu establecimiento (%s).\nDonaciones asociadas: %s\nMotivo: %s",
       destino(evento.entrega()),
       donaciones(evento.donaciones()),
       evento.motivo()
@@ -96,10 +93,13 @@ public class GeneradorMensajes {
 
   public String generar(EntregaNoSatisfactoriaAdminEvent evento) {
     return String.format(
-      "ALERTA: Entrega fallida (#%d) con destino a %s. Motivo: %s",
-      evento.entrega().id(), // Acá está bien utilizar el ID, ya que le llega a un administrador.
+      "ALERTA: Entrega fallida (#%s)\nEntidad beneficiaria: %s (%s)\nDonaciones afectadas: %s\nMotivo: %s\nGestioná el reingreso al depósito en: %s",
+      evento.entrega().id(),
+      entidad(evento.entidadBeneficiaria()),
       destino(evento.entrega()),
-      evento.motivo()
+      donaciones(evento.donaciones()),
+      evento.motivo(),
+      enlace(evento.enlaceGestion())
     );
   }
 
@@ -112,17 +112,44 @@ public class GeneradorMensajes {
   }
 
   private String donaciones(List<DonacionEvent> donaciones) {
+    if (donaciones == null || donaciones.isEmpty()) {
+      return "Sin detalle";
+    }
     return donaciones.stream()
       .map(donacion -> "#" + donacion.id())
       .collect(Collectors.joining(", "));
   }
 
   private String destino(EntregaEvent entrega) {
-    return entrega.destino().calle(); // FIXME: Por ahora solo es la calle.
+    if (entrega == null || entrega.destino() == null || entrega.destino().calle() == null || entrega.destino().calle().isBlank()) {
+      return "Dirección no disponible";
+    }
+
+    DireccionEvent dir = entrega.destino();
+    StringBuilder sb = new StringBuilder(dir.calle().trim());
+    if (dir.altura() != null) {
+      sb.append(" ").append(dir.altura());
+    }
+    if (dir.ciudad() != null && !dir.ciudad().isBlank()) {
+      sb.append(", ").append(dir.ciudad().trim());
+    }
+    if (dir.provincia() != null && !dir.provincia().isBlank()
+        && (dir.ciudad() == null || !dir.provincia().trim().equalsIgnoreCase(dir.ciudad().trim()))) {
+      sb.append(", ").append(dir.provincia().trim());
+    }
+    return sb.toString();
+  }
+
+  private String entidad(String entidadBeneficiaria) {
+    return (entidadBeneficiaria != null && !entidadBeneficiaria.isBlank())
+      ? entidadBeneficiaria
+      : "Entidad no informada";
   }
 
   private String enlace(String enlaceSeguimiento) {
-    return enlaceSeguimiento != null ? enlaceSeguimiento : "Enlace no disponible";
+    return (enlaceSeguimiento != null && !enlaceSeguimiento.isBlank())
+      ? enlaceSeguimiento
+      : "Enlace no disponible";
   }
 
   private String comprobante(ComprobanteEntregaEvent comprobante) {

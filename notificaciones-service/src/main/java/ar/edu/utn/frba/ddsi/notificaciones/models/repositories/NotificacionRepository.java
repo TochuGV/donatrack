@@ -18,7 +18,8 @@ public interface NotificacionRepository extends JpaRepository<Notificacion, Long
       "JOIN n.historialEstadosNotificacion h " +
       "WHERE (:tipo IS NULL OR :idDest IS NULL OR (n.destinatario.id.tipoDestinatario = :tipo AND n.destinatario.id.id = :idDest)) " +
       "AND h.fechaFin IS NULL " +
-      "AND h.estado IN :estadosVisibles") // <-- Ahora evalúa contra una lista
+      "AND h.estado IN :estadosVisibles " +
+      "ORDER BY n.id DESC")
   Page<Notificacion> findByDestinatario(
       @Param("tipo") TipoDestinatario tipo,
       @Param("idDest") Long idDest,
