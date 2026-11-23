@@ -99,6 +99,109 @@ function inicializarTabs() {
   });
 }
 
+/**
+ * Controlador reutilizable de tablist accesible (WAI-ARIA Tabs Pattern).
+ * Gestiona role="tab", aria-selected, roving tabindex, navegación por teclado
+ * (ArrowLeft/Right/Up/Down, Home, End) y anuncios opcionales en aria-live="polite".
+ */
+function vincularTablistAccesible(tablistEl, opciones = {}) {
+  if (!tablistEl) return null;
+
+  const {
+    selectorTabs = '[role="tab"]',
+    onChange = null,
+    liveRegion = null,
+    obtenerAnuncio = null
+  } = opciones;
+
+  function obtenerTabsDisponibles() {
+    return Array.from(tablistEl.querySelectorAll(selectorTabs))
+      .filter(tab => !tab.hidden && !tab.disabled);
+  }
+
+  function anunciar(mensaje) {
+    if (!liveRegion || !mensaje) return;
+    liveRegion.textContent = '';
+    requestAnimationFrame(() => {
+      liveRegion.textContent = mensaje;
+    });
+  }
+
+  function activar(tabObjetivo, { enfocar = false, anunciarCambio = true, emitir = true } = {}) {
+    const tabs = obtenerTabsDisponibles();
+    if (!tabs.length) return null;
+
+    const tabActiva = (tabObjetivo && tabs.includes(tabObjetivo)) ? tabObjetivo : tabs[0];
+
+    tabs.forEach(tab => {
+      const esActiva = tab === tabActiva;
+      tab.classList.toggle('is-active', esActiva);
+      tab.setAttribute('aria-selected', esActiva ? 'true' : 'false');
+      tab.setAttribute('tabindex', esActiva ? '0' : '-1');
+    });
+
+    if (enfocar) {
+      tabActiva.focus();
+    }
+
+    if (emitir && typeof onChange === 'function') {
+      onChange(tabActiva);
+    }
+
+    if (anunciarCambio && typeof obtenerAnuncio === 'function') {
+      anunciar(obtenerAnuncio(tabActiva));
+    }
+
+    return tabActiva;
+  }
+
+  function sincronizar() {
+    const tabs = obtenerTabsDisponibles();
+    if (!tabs.length) return null;
+    const activaActual = tabs.find(t => t.getAttribute('aria-selected') === 'true' || t.classList.contains('is-active')) || tabs[0];
+    return activar(activaActual, { enfocar: false, anunciarCambio: false, emitir: false });
+  }
+
+  tablistEl.addEventListener('click', (e) => {
+    const tab = e.target.closest(selectorTabs);
+    if (!tab || !tablistEl.contains(tab) || tab.hidden || tab.disabled) return;
+    activar(tab, { enfocar: false, anunciarCambio: true, emitir: true });
+  });
+
+  tablistEl.addEventListener('keydown', (e) => {
+    const tabs = obtenerTabsDisponibles();
+    if (!tabs.length) return;
+
+    const indexActual = tabs.indexOf(document.activeElement);
+    if (indexActual === -1) return;
+
+    let nuevoIndex = -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      nuevoIndex = (indexActual + 1) % tabs.length;
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      nuevoIndex = (indexActual - 1 + tabs.length) % tabs.length;
+    } else if (e.key === 'Home') {
+      nuevoIndex = 0;
+    } else if (e.key === 'End') {
+      nuevoIndex = tabs.length - 1;
+    }
+
+    if (nuevoIndex !== -1) {
+      e.preventDefault();
+      activar(tabs[nuevoIndex], { enfocar: true, anunciarCambio: true, emitir: true });
+    }
+  });
+
+  sincronizar();
+
+  return {
+    activar,
+    anunciar,
+    obtenerTabs: obtenerTabsDisponibles,
+    sincronizar
+  };
+}
+
 // =========================================================================
 // MODALS & NATIVE DIALOGS
 // =========================================================================
@@ -387,10 +490,60 @@ function inicializarBuscadores() {
   });
 }
 
+function renderizarPaginasPaginacion(contenedor, paginaActual, totalPaginas, onSeleccionarPagina, maxSinElipsis = 5) {
+  if (!contenedor) return;
+  contenedor.innerHTML = '';
+  if (totalPaginas <= 1) return;
+
+  function crearBtn(num) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `pagination-page-btn ${num === paginaActual ? 'is-active' : ''}`;
+    btn.textContent = String(num);
+    btn.setAttribute('aria-label', `Página ${num}`);
+    if (num === paginaActual) {
+      btn.setAttribute('aria-current', 'page');
+    }
+    btn.addEventListener('click', () => {
+      if (num !== paginaActual && typeof onSeleccionarPagina === 'function') {
+        onSeleccionarPagina(num);
+      }
+    });
+    return btn;
+  }
+
+  function crearElipsis() {
+    const span = document.createElement('span');
+    span.className = 'pagination-ellipsis';
+    span.textContent = '…';
+    span.setAttribute('aria-hidden', 'true');
+    return span;
+  }
+
+  if (totalPaginas <= maxSinElipsis) {
+    for (let i = 1; i <= totalPaginas; i++) {
+      contenedor.appendChild(crearBtn(i));
+    }
+    return;
+  }
+
+  contenedor.appendChild(crearBtn(1));
+  if (paginaActual > 3) contenedor.appendChild(crearElipsis());
+
+  const start = Math.max(2, paginaActual - 1);
+  const end = Math.min(totalPaginas - 1, paginaActual + 1);
+  for (let i = start; i <= end; i++) {
+    contenedor.appendChild(crearBtn(i));
+  }
+
+  if (paginaActual < totalPaginas - 2) contenedor.appendChild(crearElipsis());
+  contenedor.appendChild(crearBtn(totalPaginas));
+}
+
 function inicializarPaginacionGlobal() {
   document.addEventListener('change', (e) => {
     const select = e.target.closest('.pagination-size-select');
-    if (!select || select.hasAttribute('hx-get') || e.defaultPrevented) return;
+    if (!select || select.hasAttribute('hx-get') || select.hasAttribute('data-client-pagination') || e.defaultPrevented) return;
     // Evitar interferir con controladores ajax específicos de vista
     if (document.getElementById('workspace-table-container') || document.getElementById('ranking-content-fragment') || select.id === 'tamano-pagina') {
       return;
@@ -403,6 +556,151 @@ function inicializarPaginacionGlobal() {
   });
 }
 
+const GLOBAL_STATE_KEY = '__DONATRACK_UI_CORE_STATE__';
+
+function obtenerEstadoGlobal() {
+  const root = typeof globalThis !== 'undefined' ? globalThis : window;
+  if (!root[GLOBAL_STATE_KEY]) {
+    root[GLOBAL_STATE_KEY] = {
+      inicializado: false,
+      feedbackFormulariosInicializado: false,
+      eventosAceptados: new WeakSet()
+    };
+  }
+  return root[GLOBAL_STATE_KEY];
+}
+
+function obtenerRegionAnuncioEnvio() {
+  let liveRegion = document.getElementById('ui-form-submit-live');
+  if (!liveRegion && document.body) {
+    liveRegion = document.createElement('div');
+    liveRegion.id = 'ui-form-submit-live';
+    liveRegion.className = 'sr-only';
+    liveRegion.setAttribute('role', 'status');
+    liveRegion.setAttribute('aria-live', 'polite');
+    liveRegion.setAttribute('aria-atomic', 'true');
+    document.body.appendChild(liveRegion);
+  }
+  return liveRegion;
+}
+
+function restaurarFormularioEnvio(form) {
+  delete form.dataset.submitting;
+  form.removeAttribute('aria-busy');
+
+  form.querySelectorAll('button[type="submit"], button:not([type])').forEach(btn => {
+    btn.disabled = false;
+    btn.classList.remove('btn-loading');
+    btn.removeAttribute('aria-busy');
+
+    const autoSpinner = btn.querySelector('[data-auto-spinner="true"]');
+    if (autoSpinner) {
+      autoSpinner.remove();
+    } else {
+      const spinner = btn.querySelector('.btn-spinner');
+      if (spinner) spinner.classList.add('is-hidden');
+    }
+
+    const icon = btn.querySelector('.btn-submit-icon, .btn-icon');
+    if (icon) icon.classList.remove('is-hidden');
+
+    if (btn.dataset.originalText !== undefined) {
+      const textSpan = btn.querySelector('.btn-text');
+      if (textSpan) {
+        textSpan.textContent = btn.dataset.originalText;
+      } else {
+        btn.textContent = btn.dataset.originalText;
+      }
+      delete btn.dataset.originalText;
+    }
+  });
+}
+
+function inicializarFeedbackEnvioFormularios() {
+  const estadoGlobal = obtenerEstadoGlobal();
+  if (estadoGlobal.feedbackFormulariosInicializado) return;
+  estadoGlobal.feedbackFormulariosInicializado = true;
+
+  document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (!form || form.tagName !== 'FORM') return;
+    if (e.defaultPrevented) return;
+    if (estadoGlobal.eventosAceptados.has(e)) return;
+    if (form.hasAttribute('data-no-loading') || form.hasAttribute('hx-post') || form.hasAttribute('data-delivery-form')) {
+      return;
+    }
+
+    const metodo = (form.getAttribute('method') || 'get').trim().toLowerCase();
+    if (metodo !== 'post') return;
+
+    if (form.dataset.submitting === 'true') {
+      e.preventDefault();
+      return;
+    }
+
+    if (!form.noValidate && typeof form.checkValidity === 'function' && !form.checkValidity()) {
+      return;
+    }
+
+    estadoGlobal.eventosAceptados.add(e);
+    form.dataset.submitting = 'true';
+    form.setAttribute('aria-busy', 'true');
+
+    const submitBtn = (e.submitter && e.submitter.tagName === 'BUTTON')
+      ? e.submitter
+      : form.querySelector('button[type="submit"], button:not([type])');
+
+    if (submitBtn && !submitBtn.disabled && !submitBtn.classList.contains('btn-loading')) {
+      const textoCargando = submitBtn.dataset.loadingText || form.dataset.loadingText || 'Procesando...';
+      submitBtn.classList.add('btn-loading');
+      submitBtn.setAttribute('aria-busy', 'true');
+
+      const textSpan = submitBtn.querySelector('.btn-text');
+      const spinner = submitBtn.querySelector('.btn-spinner');
+      const icon = submitBtn.querySelector('.btn-submit-icon, .btn-icon');
+
+      if (textSpan) {
+        submitBtn.dataset.originalText = textSpan.textContent;
+        textSpan.textContent = textoCargando;
+      } else {
+        submitBtn.dataset.originalText = submitBtn.textContent;
+        submitBtn.textContent = textoCargando;
+      }
+
+      if (spinner) {
+        spinner.classList.remove('is-hidden');
+      } else {
+        const autoSpinner = document.createElement('span');
+        autoSpinner.className = 'btn-spinner';
+        autoSpinner.setAttribute('data-auto-spinner', 'true');
+        autoSpinner.setAttribute('aria-hidden', 'true');
+        submitBtn.prepend(autoSpinner);
+      }
+
+      if (icon) {
+        icon.classList.add('is-hidden');
+      }
+
+      const liveRegion = obtenerRegionAnuncioEnvio();
+      if (liveRegion) {
+        liveRegion.textContent = textoCargando;
+      }
+    }
+
+    const botonesSubmit = form.querySelectorAll('button[type="submit"], button:not([type])');
+    setTimeout(() => {
+      botonesSubmit.forEach(btn => {
+        btn.disabled = true;
+      });
+    }, 0);
+  });
+
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    document.querySelectorAll('form[data-submitting="true"]').forEach(restaurarFormularioEnvio);
+  });
+}
+
 function inicializarTodo() {
   inicializarTabs();
   inicializarModales();
@@ -410,6 +708,7 @@ function inicializarTodo() {
   inicializarTablasResponsive();
   inicializarBuscadores();
   inicializarPaginacionGlobal();
+  inicializarFeedbackEnvioFormularios();
 }
 
 // API Exportable
@@ -418,11 +717,14 @@ export const UICore = {
   cerrarModal,
   obtenerModalActivo,
   inicializarTabs,
+  vincularTablistAccesible,
   inicializarModales,
   inicializarToasts,
   inicializarTablasResponsive,
   inicializarBuscadores,
+  renderizarPaginasPaginacion,
   inicializarPaginacionGlobal,
+  inicializarFeedbackEnvioFormularios,
   inicializarTodo
 };
 
@@ -431,11 +733,14 @@ export {
   cerrarModal,
   obtenerModalActivo,
   inicializarTabs,
+  vincularTablistAccesible,
   inicializarModales,
   inicializarToasts,
   inicializarTablasResponsive,
   inicializarBuscadores,
+  renderizarPaginasPaginacion,
   inicializarPaginacionGlobal,
+  inicializarFeedbackEnvioFormularios,
   inicializarTodo
 };
 
@@ -443,9 +748,16 @@ if (typeof window !== 'undefined') {
   window.UICore = UICore;
 }
 
+function inicializarUnaVez() {
+  const estadoGlobal = obtenerEstadoGlobal();
+  if (estadoGlobal.inicializado) return;
+  estadoGlobal.inicializado = true;
+  inicializarTodo();
+}
+
 // Inicialización automática según estado del ciclo de vida del DOM
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', inicializarTodo);
+  document.addEventListener('DOMContentLoaded', inicializarUnaVez);
 } else {
-  inicializarTodo();
+  inicializarUnaVez();
 }
