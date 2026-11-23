@@ -185,12 +185,19 @@ public class ActivarCuentaController {
 
       return "redirect:/donantes/dashboard";
 
-    } catch (Exception e) {
+    } catch (IllegalStateException | IllegalArgumentException e) {
       log.error("Error procesando activación de cuenta | donanteId={} mensaje={}",
           form.getDonanteId(), e.getMessage(), e);
       model.addAttribute("paso", 2);
       model.addAttribute("donanteForm", form);
-      model.addAttribute("mensajeError", "Ocurrió un error al activar tu cuenta: " + e.getMessage());
+      model.addAttribute("mensajeError", e.getMessage());
+      return "activar-cuenta";
+    } catch (Exception e) {
+      log.error("Error inesperado procesando activación de cuenta | donanteId={} mensaje={}",
+          form.getDonanteId(), e.getMessage(), e);
+      model.addAttribute("paso", 2);
+      model.addAttribute("donanteForm", form);
+      model.addAttribute("mensajeError", "Ocurrió un error inesperado al activar tu cuenta. Por favor, intentá nuevamente en unos minutos.");
       return "activar-cuenta";
     }
   }
