@@ -18,27 +18,31 @@ import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.EntregaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.logistica.services.ViajeService;
 import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.dto.NotificacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.notificaciones.services.NotificacionService;
+import ar.edu.utn.frba.ddsi.frontend.storage.AlmacenamientoService;
+import ar.edu.utn.frba.ddsi.frontend.storage.CategoriaArchivo;
+import ar.edu.utn.frba.ddsi.frontend.utils.ImagenesUrl;
 import jakarta.servlet.http.HttpSession;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.SessionAttribute;
-import org.springframework.web.reactive.function.client.WebClientRequestException;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.SessionAttribute;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 @Slf4j
 @Controller
@@ -57,6 +61,7 @@ public class EntidadBeneficiariaDashboardController {
   private final ViajeService viajeService;
   private final EntidadBeneficiariaService entidadService;
   private final NotificacionService notificacionService;
+  private final AlmacenamientoService almacenamientoService;
 
 
   @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('VER_DONACION')")
@@ -215,7 +220,7 @@ public class EntidadBeneficiariaDashboardController {
   }
 
   @PostMapping("/entidades-beneficiarias/entregas/{id}/entregada")
-  public ResponseEntity<Map<String, Object>> confirmarRecepcionEntrega(@PathVariable String id) {
+  public ResponseEntity> confirmarRecepcionEntrega(@PathVariable String id) {
     try {
       EntregaResponse entrega = entregaService.update(id, new CambioEstadoEntregaRequest("ENTREGADA", "Recepción confirmada por la entidad beneficiaria"));
       List<Long> donacionIds = entrega.donaciones() == null ? List.of() : entrega.donaciones().stream().map(DonacionDTO::id).toList();
@@ -230,7 +235,7 @@ public class EntidadBeneficiariaDashboardController {
   }
 
   @PostMapping("/entidades-beneficiarias/entregas/{id}/no-recibida")
-  public ResponseEntity<Map<String, Object>> informarEntregaNoRecibida(
+  public ResponseEntity> informarEntregaNoRecibida(
       @PathVariable String id,
       @RequestBody(required = false) MotivoNoRecibidaRequest request) {
     String motivo = (request != null && request.motivo() != null) ? request.motivo().trim() : "";
@@ -253,17 +258,56 @@ public class EntidadBeneficiariaDashboardController {
     }
   }
 
-  @PatchMapping("/entidades-beneficiarias/donaciones/{id}/foto")
-  public ResponseEntity<Map<String, Object>> cargarFotoDonacion(@PathVariable Long id, @RequestBody UrlFotoRequest request) {
-    String urlFoto = request.urlFoto();
-    if (urlFoto == null || urlFoto.isBlank() || urlFoto.length() > 100) return ResponseEntity.badRequest().body(Map.of("mensaje", "Ingresá una URL válida de hasta 100 caracteres."));
+  @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') and hasAnyAuthority('CONFIRMAR_ENTREGA')")
+  @RequestMapping(value = "/entidades-beneficiarias/donaciones/{id}/foto", method = {RequestMethod.POST, RequestMethod.PATCH})
+  public ResponseEntity> cargarFotoDonacion(
+      @PathVariable Long id,
+      @RequestParam(value = "foto", required = false) MultipartFile foto) {
+    if (foto == null || foto.isEmpty()) {
+      return ResponseEntity.badRequest().body(Map.of("mensaje", "Seleccioná una imagen JPG, PNG o WebP de hasta 5 MB."));
+    }
+
+    String keyImagen;
     try {
-      donacionService.update(id, new DonacionUpdateRequest(null, null, urlFoto));
-      return ResponseEntity.ok(Map.of("mensaje", "La URL de la foto fue guardada."));
+      keyImagen = almacenamientoService.guardarImagen(foto, CategoriaArchivo.ENTREGAS);
+    } catch (IllegalArgumentException ex) {
+      return ResponseEntity.badRequest().body(Map.of("mensaje", ex.getMessage()));
+    } catch (Exception ex) {
+      log.error("Error al almacenar foto de donación | donacionId={}", id, ex);
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+          .body(Map.of("mensaje", "No se pudo guardar la imagen. Por favor, probá de nuevo."));
+    }
+
+    try {
+      donacionService.update(id, new DonacionUpdateRequest(null, null, keyImagen));
+      Map<String, Object> body = new LinkedHashMap<>();
+      body.put("mensaje", "La foto de la donación se guardó correctamente.");
+      String urlFotoNormalizada = ImagenesUrl.normalizar(keyImagen);
+      if (urlFotoNormalizada != null) {
+        body.put("urlFoto", urlFotoNormalizada);
+      }
+      return ResponseEntity.ok(body);
     } catch (WebClientResponseException ex) {
-      return ResponseEntity.status(ex.getStatusCode()).body(Map.of("mensaje", "No se pudo guardar la foto. Verificá que la donación esté entregada."));
+      almacenamientoService.eliminarImagen(keyImagen);
+      String mensajeError;
+      if (ex.getStatusCode() == HttpStatus.FORBIDDEN) {
+        mensajeError = "No tenés permisos para cargar una foto en esta donación.";
+      } else if (ex.getStatusCode() == HttpStatus.NOT_FOUND) {
+        mensajeError = "No se encontró la donación indicada.";
+      } else {
+        mensajeError = "No se pudo guardar la foto. Verificá que la donación esté entregada.";
+      }
+      return ResponseEntity.status(ex.getStatusCode())
+          .body(Map.of("mensaje", mensajeError));
     } catch (WebClientRequestException ex) {
-      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("mensaje", "No se pudo conectar. Por favor, probá de nuevo más tarde."));
+      almacenamientoService.eliminarImagen(keyImagen);
+      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+          .body(Map.of("mensaje", "No se pudo conectar. Por favor, probá de nuevo más tarde."));
+    } catch (Exception ex) {
+      almacenamientoService.eliminarImagen(keyImagen);
+      log.error("Error al actualizar foto de donación | donacionId={}", id, ex);
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+          .body(Map.of("mensaje", "No se pudo guardar la foto. Por favor, probá de nuevo más tarde."));
     }
   }
 
@@ -274,7 +318,6 @@ public class EntidadBeneficiariaDashboardController {
   }
 
   public record EntregaVista(EntregaResponse entrega, String estadoActual) {}
-  public record UrlFotoRequest(String urlFoto) {}
   public record MotivoNoRecibidaRequest(String motivo) {}
 
   private FiltrosDonacionDTO filtrosDonante(Long categoriaId, Long subcategoriaId, String estadoDonacion, Long entidadId) {

@@ -10,10 +10,26 @@ volumes:
   tempo-data:
   grafana-data:
   n8n-data:
+  azurite-data:
   caddy-data:
   caddy-config:
 
 services:
+  # ==========================
+  # Infraestructura base
+  # ==========================
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    command: "azurite-blob --blobHost 0.0.0.0 --blobPort 10000 --location /data --skipApiVersionCheck"
+    ports:
+      - "10000:10000"
+    volumes:
+      - azurite-data:/data
+    mem_limit: 128m
+    networks:
+      - donatrack-net
+    restart: unless-stopped
+
   mysql:
     image: mysql:8.0
     command: ["--innodb-buffer-pool-size=128M", "--performance-schema=OFF"]

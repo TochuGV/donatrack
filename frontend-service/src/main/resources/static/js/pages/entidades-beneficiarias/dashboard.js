@@ -39,9 +39,9 @@ import { UICore } from '../../core/ui-core.js';
     const photoTrigger = event.target.closest('[data-photo-trigger]');
     if (photoTrigger) {
       modalOpener = photoTrigger;
-      document.getElementById('detalle-donacion-foto').textContent = `Donación #${photoTrigger.dataset.donationId}. Seleccione una imagen JPG o PNG de hasta 5 MB.`;
+      document.getElementById('detalle-donacion-foto').textContent = `Donación #${photoTrigger.dataset.donationId}. Seleccioná una imagen JPG, PNG o WebP de hasta 5 MB.`;
       document.getElementById('archivo-foto-donacion').value = '';
-      document.getElementById('nombre-archivo-foto').textContent = 'JPG o PNG, máximo 5 MB';
+      document.getElementById('nombre-archivo-foto').textContent = 'JPG, PNG o WebP, máximo 5 MB';
       document.getElementById('form-cargar-foto').dataset.donationId = photoTrigger.dataset.donationId;
       document.getElementById('foto-feedback').textContent = '';
       document.getElementById('foto-feedback').hidden = true;
@@ -105,22 +105,73 @@ import { UICore } from '../../core/ui-core.js';
     if (modalActivo()) window.setTimeout(enfocarModal, 0); else window.setTimeout(() => modalOpener?.focus(), 0);
   });
 
-  document.getElementById('form-cargar-foto').addEventListener('submit', event => {
+  document.getElementById('form-cargar-foto').addEventListener('submit', async event => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const donationId = form.dataset.donationId;
     const feedback = document.getElementById('foto-feedback');
-    const archivo = document.getElementById('archivo-foto-donacion').files[0];
-    const tipoValido = archivo && (['image/jpeg', 'image/png'].includes(archivo.type) || (archivo.type === '' && /.(jpe?g|png)$/i.test(archivo.name)));
+    const inputArchivo = document.getElementById('archivo-foto-donacion');
+    const botonGuardar = document.getElementById('boton-guardar-foto');
+    const archivo = inputArchivo.files[0];
+    const tipoValido = archivo && (
+      ['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type) ||
+      (archivo.type === '' && /\.(jpe?g|png|webp)$/i.test(archivo.name))
+    );
 
     if (!archivo || !tipoValido || archivo.size > 5 * 1024 * 1024) {
       feedback.hidden = false;
       feedback.setAttribute('role', 'alert');
-      feedback.textContent = 'Seleccione una imagen JPG o PNG de hasta 5 MB.';
-      document.getElementById('archivo-foto-donacion').focus();
+      feedback.textContent = 'Seleccioná una imagen JPG, PNG o WebP de hasta 5 MB.';
+      inputArchivo.focus();
       return;
     }
-    feedback.hidden = false;
-    feedback.setAttribute('role', 'status');
-    feedback.textContent = 'Acción simulada: la foto todavía no se envió ni se guardó.';
+
+    const textoOriginal = botonGuardar ? botonGuardar.textContent.trim() : 'Cargar foto';
+    if (botonGuardar) {
+      botonGuardar.disabled = true;
+      botonGuardar.textContent = 'Guardando foto…';
+    }
+    feedback.hidden = true;
+    feedback.textContent = '';
+
+    try {
+      const formData = new FormData();
+      formData.append('foto', archivo);
+
+      const csrfToken = document.querySelector('meta[name="_csrf"]')?.content
+        || form.querySelector('input[name="_csrf"]')?.value;
+      const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
+      const headers = { 'Accept': 'application/json' };
+      if (csrfToken) headers[csrfHeader] = csrfToken;
+
+      const respuesta = await fetch(`/entidades-beneficiarias/donaciones/${encodeURIComponent(donationId)}/foto`, {
+        method: 'POST',
+        headers,
+        body: formData
+      });
+      const resultado = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) {
+        throw new Error(resultado.mensaje || 'No se pudo guardar la foto. Verificá que la donación esté entregada.');
+      }
+
+      feedback.hidden = false;
+      feedback.setAttribute('role', 'status');
+      feedback.textContent = resultado.mensaje || 'La foto de la donación se guardó correctamente.';
+      inputArchivo.value = '';
+      document.getElementById('nombre-archivo-foto').textContent = 'JPG, PNG o WebP, máximo 5 MB';
+      if (modalOpener) {
+        modalOpener.textContent = 'Cambiar foto';
+      }
+    } catch (error) {
+      feedback.hidden = false;
+      feedback.setAttribute('role', 'alert');
+      feedback.textContent = error.message;
+    } finally {
+      if (botonGuardar) {
+        botonGuardar.disabled = false;
+        botonGuardar.textContent = textoOriginal;
+      }
+    }
   });
 
   document.addEventListener('submit', async event => {
@@ -180,6 +231,17 @@ import { UICore } from '../../core/ui-core.js';
           badge.className = 'badge badge-success';
           badge.textContent = 'Entregada';
           estadoDonacion.replaceChildren(badge);
+        }
+        const accionDonacion = filaDonacion.querySelector('[data-donation-action]');
+        if (accionDonacion) {
+          const botonFoto = document.createElement('a');
+          botonFoto.href = '#modal-cargar-foto';
+          botonFoto.className = 'btn btn-confirmar';
+          botonFoto.dataset.photoTrigger = '';
+          botonFoto.dataset.donationId = String(id);
+          botonFoto.setAttribute('aria-label', `Cargar foto de la donación ${id}`);
+          botonFoto.textContent = 'Cargar foto';
+          accionDonacion.replaceChildren(botonFoto);
         }
       });
     } catch (error) {

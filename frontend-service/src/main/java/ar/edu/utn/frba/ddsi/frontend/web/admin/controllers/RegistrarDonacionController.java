@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaHumanaSe
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.PersonaJuridicaService;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.SubcategoriaService;
 import ar.edu.utn.frba.ddsi.frontend.storage.AlmacenamientoService;
+import ar.edu.utn.frba.ddsi.frontend.storage.CategoriaArchivo;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +32,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -102,11 +104,15 @@ public class RegistrarDonacionController {
       return "admin/registrar-donacion";
     }
 
+    List<String> keysSubidasEnRequest = new ArrayList<>();
+    List<ItemBienForm> itemsConFotoNueva = new ArrayList<>();
     try {
       for (ItemBienForm item : form.getBienes()) {
         if (item.getArchivoFoto() != null && !item.getArchivoFoto().isEmpty()) {
-          String nombreImagen = almacenamientoService.guardarImagen(item.getArchivoFoto());
-          item.setUrlFoto(nombreImagen);
+          String keyImagen = almacenamientoService.guardarImagen(item.getArchivoFoto(), CategoriaArchivo.BIENES);
+          keysSubidasEnRequest.add(keyImagen);
+          itemsConFotoNueva.add(item);
+          item.setUrlFoto(keyImagen);
         }
       }
       LoteDeDonacionRequest request = viewMapper.toRequest(form);
@@ -114,7 +120,14 @@ public class RegistrarDonacionController {
       redirectAttributes.addFlashAttribute("mensajeExito", "¡Donación registrada con éxito en el depósito!");
       return "redirect:/admin/historial-donaciones";
     } catch (Exception e) {
-      log.error("Error registrando donación | mensaje={}", e.getMessage(), e);
+      for (String key : keysSubidasEnRequest) {
+        almacenamientoService.eliminarImagen(key);
+      }
+      for (ItemBienForm item : itemsConFotoNueva) {
+        item.setUrlFoto(null);
+      }
+      log.error("Error registrando donación (rollback de {} imágenes ejecutado) | mensaje={}",
+          keysSubidasEnRequest.size(), e.getMessage(), e);
       String mensaje = extraerMensajeError(e);
       model.addAttribute("mensajeError", "Error al registrar la donación: " + mensaje);
       cargarDatosFormulario(model);

@@ -148,8 +148,8 @@ public class DonacionMapper {
         ? itemRequest.fechaDeVencimiento()
         : null;
     EstadoDeUso estadoDeUso = itemRequest.estadoFisico() != null ? EstadoDeUso.valueOf(itemRequest.estadoFisico()) : null;
-    Foto foto = itemRequest.urlFoto() != null
-        ? new Foto(itemRequest.urlFoto(), itemRequest.descripcionFoto())
+    Foto foto = (itemRequest.urlFoto() != null && !itemRequest.urlFoto().isBlank())
+        ? new Foto(itemRequest.urlFoto().trim(), itemRequest.descripcionFoto())
         : null;
     Medida ancho = new Medida(itemRequest.ancho(), Unidad.CENTIMETROS); //TODO: Verificar si dejamos CENTIMETROS o cambiar a METROS
     Medida largo = new Medida(itemRequest.largo(), Unidad.CENTIMETROS);

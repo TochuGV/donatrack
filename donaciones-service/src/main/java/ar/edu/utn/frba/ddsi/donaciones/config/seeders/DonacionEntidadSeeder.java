@@ -291,7 +291,7 @@ public class DonacionEntidadSeeder implements ApplicationRunner {
     Direccion direccion = new Direccion(ubicacion, datos.calle(), datos.altura(), "CABA", "Buenos Aires", "Argentina");
     MedioContacto medioRep = new MedioContacto(datos.repEmail(), TipoMedioContacto.CORREO, true);
     Representante representante = new Representante(datos.repNombre(), datos.repApellido(), medioRep);
-    Foto foto = new Foto("fotoInventada", "descripcionInventada");
+    Foto foto = new Foto("/images/cards/hogar.jpeg", "Imagen ilustrativa de la entidad beneficiaria");
 
     return new EntidadBeneficiaria(
       datos.razonSocial(),

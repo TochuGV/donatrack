@@ -132,7 +132,8 @@
                   <a th:if="${donacion.estadoDonacion == 'ENTREGADA'}" href="#modal-cargar-foto"
                      class="btn btn-confirmar" data-photo-trigger
                      th:data-donation-id="${donacion.id}"
-                     th:aria-label="|Cargar foto de la donación ${donacion.id}|">
+                     th:aria-label="|Cargar foto de la donación ${donacion.id}|"
+                     th:text="${donacion.foto != null and donacion.foto.url != null and !#strings.isEmpty(donacion.foto.url) ? 'Cambiar foto' : 'Cargar foto'}">
                     Cargar foto
                   </a>
                   <span th:unless="${donacion.estadoDonacion == 'ENTREGADA'}" class="sin-ruta">—</span>
@@ -262,10 +263,10 @@
         <label class="upload-dropzone upload-dropzone--entity" for="archivo-foto-donacion">
           <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg></span>
           <strong>Seleccionar una foto</strong>
-          <span id="nombre-archivo-foto">JPG o PNG, máximo 5 MB</span>
-          <input type="file" id="archivo-foto-donacion" name="foto" accept="image/jpeg,image/png" required aria-describedby="aviso-foto-donacion">
+          <span id="nombre-archivo-foto">JPG, PNG o WebP, máximo 5 MB</span>
+          <input type="file" id="archivo-foto-donacion" name="foto" accept="image/jpeg,image/png,image/webp" required aria-describedby="aviso-foto-donacion">
         </label>
-        <p id="aviso-foto-donacion" class="modal-subtitle" role="status" aria-live="polite">La carga está simulada: el archivo no se va a enviar ni a guardar todavía.</p>
+        <p id="aviso-foto-donacion" class="modal-subtitle">Subí una foto clara donde se vean únicamente los bienes recibidos.</p>
         <p id="foto-feedback" class="modal-subtitle" role="status" aria-live="polite" hidden></p>
         <button type="submit" id="boton-guardar-foto" class="btn btn-glow btn-confirmar-full" style="width: 100%; margin-top: var(--space-3);">Cargar foto</button>
       </form>
