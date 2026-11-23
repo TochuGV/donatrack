@@ -56,8 +56,8 @@
     </div>
 
     <div th:if="${insignias == null or insignias.isEmpty()}"
-         class="col-span-4 md-col-span-8 lg-col-span-12">
-      <div th:replace="~{components/tables :: emptyState('Todavía no desbloqueaste ninguna insignia.', '¡Completá tu primera misión para obtenerla!', 'award', null)}"></div>
+         class="col-span-4 md-col-span-8 lg-col-span-12 insignias-empty-state">
+      <div th:replace="~{components/tables :: emptyState('Todavía no desbloqueaste ninguna insignia.', '¡Completá tu primera misión para obtenerla!', null, null)}"></div>
     </div>
 
     <!-- Grilla iterando misiones completadas paginadas -->
