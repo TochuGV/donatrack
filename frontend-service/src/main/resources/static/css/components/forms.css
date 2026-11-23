@@ -111,10 +111,10 @@
   line-height: 1.5;
 }
 
-.form-input:hover:not(:disabled),
-.form-select:hover:not(:disabled),
-.form-textarea:hover:not(:disabled),
-.quantity-input-group input:hover:not(:disabled) {
+.form-input:hover:not(:disabled):not(.is-invalid),
+.form-select:hover:not(:disabled):not(.is-invalid),
+.form-textarea:hover:not(:disabled):not(.is-invalid),
+.quantity-input-group input:hover:not(:disabled):not(.is-invalid) {
   border-color: var(--brand-blue);
 }
 
@@ -146,16 +146,23 @@
 }
 
 .form-input--error,
-.form-input.is-invalid {
+.form-input.is-invalid,
+.form-select.is-invalid,
+.form-textarea.is-invalid {
   border-color: var(--color-danger);
 }
 
 .form-input.is-invalid:focus,
 .form-input.is-invalid:focus-visible,
 .form-input--error:focus,
-.form-input--error:focus-visible {
+.form-input--error:focus-visible,
+.form-select.is-invalid:focus,
+.form-select.is-invalid:focus-visible,
+.form-textarea.is-invalid:focus,
+.form-textarea.is-invalid:focus-visible {
   border-color: var(--color-danger);
-  outline: none;
+  outline: 2px solid var(--color-danger);
+  outline-offset: 2px;
   box-shadow: 0 0 0 1px var(--color-danger);
 }
 
@@ -172,6 +179,10 @@
   color: var(--color-danger);
   margin-top: 4px;
   font-weight: 600;
+}
+
+.invalid-feedback.is-hidden {
+  display: none;
 }
 
 .quantity-input-group {
