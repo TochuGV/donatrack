@@ -17,8 +17,10 @@ import { UICore } from '../../core/ui-core.js';
     // -------------------------------------------------------------------------
     // CARGA DE CANDIDATOS CALCULADOS POR EL ALGORITMO
     // -------------------------------------------------------------------------
-    const candidatosDelDia = [];
+    let candidatosDelDia = [];
     const contenedorAlmacen = document.getElementById('almacen-candidatos-algoritmo');
+    let errorRankings = contenedorAlmacen?.dataset.errorRankings === 'true';
+
     if (contenedorAlmacen) {
       contenedorAlmacen.querySelectorAll('.item-donacion-candidata').forEach(elDonacion => {
         const idDonacion = elDonacion.dataset.idDonacion;
@@ -65,8 +67,30 @@ import { UICore } from '../../core/ui-core.js';
     const heroDonacionSubtitulo = document.getElementById('hero-donacion-subtitulo');
     const heroValCantidad = document.getElementById('hero-val-cantidad');
     const heroBadgeCorrida = document.getElementById('hero-badge-corrida');
+
+    // Elementos de la columna de Recomendaciones del Algoritmo
+    const tabsCriterios = document.getElementById('tabs-criterios-algoritmo');
+    const tabSemantica = document.getElementById('tab-criterio-semantica');
+    const tabSubatendidas = document.getElementById('tab-criterio-subatendidas');
+    const badgeCountSemantica = document.getElementById('badge-count-semantica');
+    const badgeCountSubatendidas = document.getElementById('badge-count-subatendidas');
+    const criterioResumenBanner = document.getElementById('criterio-algoritmo-resumen');
+    const criterioResumenBadge = document.getElementById('criterio-resumen-badge');
+    const criterioResumenTexto = document.getElementById('criterio-resumen-texto');
+    const notaCriterioUnico = document.getElementById('nota-criterio-unico');
+    const anuncioCriterio = document.getElementById('anuncio-criterio-recomendaciones');
+    const panelRecomendaciones = document.getElementById('panel-recomendaciones');
     const contenedorSugerencias = document.getElementById('contenedor-sugerencias');
+    const navPagRec = document.getElementById('algoritmo-recomendaciones-paginacion');
+    const selectTamanoRec = document.getElementById('algoritmo-recomendaciones-tamano-pagina');
+    const contadorRec = document.getElementById('algoritmo-recomendaciones-contador');
+    const controlesRec = document.getElementById('algoritmo-recomendaciones-controles');
+    const paginasRec = document.getElementById('algoritmo-recomendaciones-paginas');
+    const btnAnteriorRec = document.getElementById('algoritmo-recomendaciones-btn-anterior');
+    const btnSiguienteRec = document.getElementById('algoritmo-recomendaciones-btn-siguiente');
+    const tplTarjetaRecomendacion = document.getElementById('tpl-recommendation-card');
     const avisoSinCorrida = document.getElementById('aviso-sin-corrida');
+    const btnReintentarRecomendaciones = document.getElementById('btn-reintentar-recomendaciones');
     const tagAlgoritmoEstado = document.getElementById('tag-algoritmo-estado');
 
     // Elementos del Modal de confirmación
@@ -78,135 +102,601 @@ import { UICore } from '../../core/ui-core.js';
     let donacionActiva = null;
     let necesidadSeleccionada = null;
     let ultimoTriggerDonacion = null;
+    let criterioActivo = null;
+    let rankingsPorCriterioActivos = null;
+    let listaRecActiva = [];
+    let paginaRecActual = 1;
+    let recPorPagina = selectTamanoRec ? (parseInt(selectTamanoRec.value, 10) || 5) : 5;
+    let mapaNecesidadesActual = new Map();
+    let solicitudCandidatosSeq = 0;
+    let reintentandoRankings = false;
 
     // -------------------------------------------------------------------------
-    // RENDERIZADO DINÁMICO DE RECOMENDACIONES DEL ALGORITMO
+    // CONFIGURACIÓN Y RENDERIZADO DINÁMICO DE RECOMENDACIONES DEL ALGORITMO
     // -------------------------------------------------------------------------
-    function traducirCriterio(algoritmoOrigen) {
-      if (!algoritmoOrigen) return 'Coincidencia calculada por el sistema.';
-      const nombre = algoritmoOrigen.toLowerCase();
-      if (nombre.includes('combinación') || nombre.includes('combinacion')) {
-        return 'Consenso: coincide con la necesidad activa de la entidad y tiene prioridad por entregas.';
+    const CRITERIOS_CONFIG = {
+      combinacion: {
+        clave: 'combinacion',
+        etiqueta: 'Combinación',
+        badgeClase: 'badge-success',
+        explicacion: 'Consenso: coincide con la necesidad activa de la entidad y prioriza entidades con menos entregas recientes.'
+      },
+      semantica: {
+        clave: 'semantica',
+        etiqueta: 'Coincidencia semántica',
+        badgeClase: 'badge-info',
+        explicacion: 'Afinidad directa entre el bien donado y las necesidades activas solicitadas por la entidad.',
+        tabEl: tabSemantica
+      },
+      subatendidas: {
+        clave: 'subatendidas',
+        etiqueta: 'Entidades sub-atendidas',
+        badgeClase: 'badge-warning',
+        explicacion: 'Alta prioridad de atención por menor cantidad de donaciones recibidas en el último período.',
+        tabEl: tabSubatendidas
       }
-      if (nombre.includes('semántica') || nombre.includes('semantica')) {
-        return 'Afinidad directa con los bienes solicitados por la entidad.';
-      }
-      if (nombre.includes('prioridad')) {
-        return 'Alta prioridad de atención por menor frecuencia de donaciones recibidas.';
-      }
-      return `Calculado mediante ${algoritmoOrigen}.`;
+    };
+
+    function normalizarTexto(texto) {
+      return String(texto || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
     }
 
-    function renderizarRecomendaciones(idDonacion, mapaNecesidades = new Map()) {
-      if (!contenedorSugerencias) return;
+    function clasificarOrigen(algoritmoOrigen) {
+      const norm = normalizarTexto(algoritmoOrigen);
+      if (norm.includes('combin')) return 'combinacion';
+      if (norm.includes('semant')) return 'semantica';
+      if (norm.includes('priorid') || norm.includes('subatend') || norm.includes('sub-atend')) {
+        return 'subatendidas';
+      }
+      return 'combinacion';
+    }
+
+    function formatearCantidadOpciones(cantidad) {
+      if (!cantidad || cantidad <= 0) return 'Sin opciones disponibles';
+      if (cantidad === 1) return '1 opción disponible';
+      return `${cantidad} opciones disponibles`;
+    }
+
+    function anunciarEstadoRecomendaciones(mensaje) {
+      if (!anuncioCriterio || !mensaje) return;
+      anuncioCriterio.textContent = '';
+      requestAnimationFrame(() => {
+        anuncioCriterio.textContent = mensaje;
+      });
+    }
+
+    function extraerRankingsPorCriterio(resultadoDonacion, mapaNecesidades) {
+      const agrupado = {
+        combinacion: [],
+        semantica: [],
+        subatendidas: []
+      };
+
+      if (!resultadoDonacion || !Array.isArray(resultadoDonacion.ranking)) {
+        return agrupado;
+      }
+
+      const vistosPorCriterio = {
+        combinacion: new Set(),
+        semantica: new Set(),
+        subatendidas: new Set()
+      };
+
+      resultadoDonacion.ranking.forEach(r => {
+        const clave = clasificarOrigen(r.algoritmoOrigen || r.origen);
+        const listaCandidatos = Array.isArray(r.candidatos) ? r.candidatos : [];
+        const vistos = vistosPorCriterio[clave];
+
+        listaCandidatos.forEach((cand, idxOriginal) => {
+          const idNec = String(cand.idNecesidad || cand.id || '');
+          if (!idNec || vistos.has(idNec)) return;
+          vistos.add(idNec);
+
+          const detalleNec = mapaNecesidades.get(idNec);
+          const puntajeNum = cand.puntaje !== null && cand.puntaje !== undefined && !Number.isNaN(Number(cand.puntaje))
+            ? Number(cand.puntaje)
+            : null;
+
+          agrupado[clave].push({
+            idNecesidad: idNec,
+            nombreEntidad: cand.nombreEntidadBeneficiaria || cand.nombreEntidad || cand.razonSocial || 'Entidad Beneficiaria',
+            algoritmoOrigen: r.algoritmoOrigen || r.origen || CRITERIOS_CONFIG[clave].etiqueta,
+            puntaje: puntajeNum,
+            ordenOriginal: idxOriginal,
+            descripcion: detalleNec?.descripcion || ''
+          });
+        });
+      });
+
+      Object.keys(agrupado).forEach(clave => {
+        agrupado[clave].sort((a, b) => {
+          if (a.puntaje !== null && b.puntaje !== null && b.puntaje !== a.puntaje) {
+            return b.puntaje - a.puntaje;
+          }
+          return a.ordenOriginal - b.ordenOriginal;
+        });
+      });
+
+      return agrupado;
+    }
+
+    function mostrarAvisoRecomendaciones({ tipo, titulo, mensaje, hint, textoTag, badgeHeroClase, badgeHeroTexto, textoAnuncio }) {
+      if (tabsCriterios) tabsCriterios.hidden = true;
+      if (criterioResumenBanner) criterioResumenBanner.hidden = true;
+      if (notaCriterioUnico) notaCriterioUnico.hidden = true;
+      if (panelRecomendaciones) panelRecomendaciones.hidden = true;
+      if (navPagRec) navPagRec.hidden = true;
+      if (contenedorSugerencias) contenedorSugerencias.innerHTML = '';
+      listaRecActiva = [];
+      paginaRecActual = 1;
+
+      if (avisoSinCorrida) {
+        avisoSinCorrida.hidden = false;
+        avisoSinCorrida.classList.remove('state-notice--warning', 'state-notice--danger', 'state-notice--info');
+        avisoSinCorrida.classList.add(tipo === 'danger' ? 'state-notice--danger' : 'state-notice--warning');
+        avisoSinCorrida.setAttribute('role', tipo === 'danger' ? 'alert' : 'status');
+
+        const elTitulo = avisoSinCorrida.querySelector('.state-notice__title');
+        const elMensaje = avisoSinCorrida.querySelector('.state-notice__message');
+        const elHint = avisoSinCorrida.querySelector('.state-notice__hint');
+        if (elTitulo) elTitulo.textContent = titulo;
+        if (elMensaje) elMensaje.textContent = mensaje;
+        if (elHint) elHint.textContent = hint;
+      }
+
+      if (tagAlgoritmoEstado) tagAlgoritmoEstado.textContent = textoTag;
+      if (heroBadgeCorrida) {
+        heroBadgeCorrida.className = badgeHeroClase;
+        heroBadgeCorrida.textContent = badgeHeroTexto;
+      }
+
+      if (textoAnuncio) {
+        anunciarEstadoRecomendaciones(textoAnuncio);
+      }
+    }
+
+    function actualizarResumenCriterio(claveCriterio) {
+      if (!criterioResumenBanner) return;
+      const meta = CRITERIOS_CONFIG[claveCriterio] || CRITERIOS_CONFIG.combinacion;
+      criterioResumenBanner.hidden = false;
+      if (criterioResumenBadge) {
+        criterioResumenBadge.className = `badge criteria-summary-banner__badge ${meta.badgeClase}`;
+        criterioResumenBadge.textContent = meta.etiqueta;
+      }
+      if (criterioResumenTexto) {
+        criterioResumenTexto.textContent = meta.explicacion;
+      }
+    }
+
+    function renderizarPaginaRecomendaciones({ reiniciarScroll = true } = {}) {
+      if (!contenedorSugerencias || !criterioActivo) return;
+      const meta = CRITERIOS_CONFIG[criterioActivo] || CRITERIOS_CONFIG.combinacion;
+      const total = listaRecActiva.length;
+      const totalPaginas = Math.ceil(total / recPorPagina) || 1;
+
+      if (paginaRecActual > totalPaginas) paginaRecActual = totalPaginas;
+      if (paginaRecActual < 1) paginaRecActual = 1;
+
+      const inicio = (paginaRecActual - 1) * recPorPagina;
+      const visibles = listaRecActiva.slice(inicio, inicio + recPorPagina);
+
       contenedorSugerencias.innerHTML = '';
+      const fragmento = document.createDocumentFragment();
+
+      visibles.forEach((cand, idxLocal) => {
+        const indiceGlobal = inicio + idxLocal;
+        const esTop = indiceGlobal === 0;
+        let li;
+        let card;
+
+        if (tplTarjetaRecomendacion && tplTarjetaRecomendacion.content) {
+          const clon = tplTarjetaRecomendacion.content.cloneNode(true);
+          li = clon.querySelector('li');
+          card = clon.querySelector('article');
+        } else {
+          li = document.createElement('li');
+          li.className = 'suggestion-list__item';
+          card = document.createElement('article');
+          card.className = 'recommendation-card';
+          li.appendChild(card);
+        }
+
+        if (esTop) {
+          card.classList.add('recommendation-card--top');
+        }
+
+        const elNombre = card.querySelector('.recommendation-entity-name');
+        if (elNombre) elNombre.textContent = cand.nombreEntidad;
+
+        const elSubtitulo = card.querySelector('.recommendation-need-subtitle');
+        if (elSubtitulo) {
+          elSubtitulo.textContent = cand.descripcion
+            ? `Nec. #${cand.idNecesidad} · ${cand.descripcion}`
+            : `Nec. #${cand.idNecesidad}`;
+        }
+
+        const elRankBadge = card.querySelector('.recommendation-rank-badge');
+        if (elRankBadge) {
+          elRankBadge.className = esTop ? 'recommendation-badge-top' : 'recommendation-badge-alt';
+          elRankBadge.textContent = esTop ? '#1 Opción Recomendada' : `Alternativa #${indiceGlobal + 1}`;
+        }
+
+        const elCriterioBadge = card.querySelector('.recommendation-criteria-badge');
+        if (elCriterioBadge) {
+          elCriterioBadge.className = `badge recommendation-criteria-badge ${meta.badgeClase}`;
+          elCriterioBadge.textContent = meta.etiqueta;
+        }
+
+        const btnAsignar = card.querySelector('.btn-asignar-sugerencia');
+        if (btnAsignar) {
+          btnAsignar.className = `btn ${esTop ? 'btn-primary' : 'btn-outline'} btn-asignar-sugerencia`;
+          btnAsignar.textContent = esTop ? `Asignar a ${cand.nombreEntidad}` : 'Elegir esta opción';
+          btnAsignar.setAttribute(
+            'aria-label',
+            esTop
+              ? `Asignar donación a ${cand.nombreEntidad}, opción recomendada número 1`
+              : `Elegir a ${cand.nombreEntidad}, alternativa número ${indiceGlobal + 1}`
+          );
+          btnAsignar.dataset.entidad = cand.nombreEntidad;
+          btnAsignar.dataset.idNecesidad = cand.idNecesidad;
+          btnAsignar.dataset.metodo = esTop
+            ? `${meta.etiqueta} · Recomendación Principal #1`
+            : `${meta.etiqueta} · Alternativa #${indiceGlobal + 1}`;
+        }
+
+        fragmento.appendChild(li);
+      });
+
+      contenedorSugerencias.appendChild(fragmento);
+
+      if (panelRecomendaciones) {
+        if (reiniciarScroll) panelRecomendaciones.scrollTop = 0;
+        const esScrolleable = panelRecomendaciones.scrollHeight > panelRecomendaciones.clientHeight;
+        if (esScrolleable) {
+          panelRecomendaciones.setAttribute('tabindex', '0');
+        } else {
+          panelRecomendaciones.removeAttribute('tabindex');
+        }
+      }
+
+      if (tagAlgoritmoEstado) {
+        tagAlgoritmoEstado.textContent = formatearCantidadOpciones(total);
+      }
+
+      if (navPagRec) {
+        navPagRec.hidden = total === 0;
+      }
+
+      if (contadorRec) {
+        const etiqueta = total === 1 ? '1 opción' : `${total} opciones`;
+        contadorRec.textContent = `Página ${paginaRecActual} de ${totalPaginas} (${etiqueta})`;
+      }
+
+      if (controlesRec) {
+        controlesRec.hidden = totalPaginas <= 1;
+      }
+
+      if (btnAnteriorRec) {
+        btnAnteriorRec.disabled = (paginaRecActual <= 1 || total === 0);
+        btnAnteriorRec.classList.toggle('btn-disabled', btnAnteriorRec.disabled);
+      }
+
+      if (btnSiguienteRec) {
+        btnSiguienteRec.disabled = (paginaRecActual >= totalPaginas || total === 0);
+        btnSiguienteRec.classList.toggle('btn-disabled', btnSiguienteRec.disabled);
+      }
+
+      UICore.renderizarPaginasPaginacion(
+        paginasRec,
+        paginaRecActual,
+        totalPaginas,
+        (num) => {
+          paginaRecActual = num;
+          renderizarPaginaRecomendaciones({ reiniciarScroll: true });
+        },
+        5
+      );
+    }
+
+    function renderizarTarjetasCriterio(claveCriterio, listaCandidatos, { resetearPagina = true } = {}) {
+      if (!contenedorSugerencias) return;
+      criterioActivo = claveCriterio;
+      listaRecActiva = Array.isArray(listaCandidatos) ? listaCandidatos : [];
+      if (resetearPagina) {
+        paginaRecActual = 1;
+      }
+      actualizarResumenCriterio(claveCriterio);
+      renderizarPaginaRecomendaciones({ reiniciarScroll: resetearPagina });
+    }
+
+    if (selectTamanoRec) {
+      selectTamanoRec.addEventListener('change', () => {
+        recPorPagina = parseInt(selectTamanoRec.value, 10) || 5;
+        paginaRecActual = 1;
+        renderizarPaginaRecomendaciones({ reiniciarScroll: true });
+      });
+    }
+
+    if (btnAnteriorRec) {
+      btnAnteriorRec.addEventListener('click', () => {
+        if (paginaRecActual > 1) {
+          paginaRecActual--;
+          renderizarPaginaRecomendaciones({ reiniciarScroll: true });
+        }
+      });
+    }
+
+    if (btnSiguienteRec) {
+      btnSiguienteRec.addEventListener('click', () => {
+        const totalPaginas = Math.ceil(listaRecActiva.length / recPorPagina) || 1;
+        if (paginaRecActual < totalPaginas) {
+          paginaRecActual++;
+          renderizarPaginaRecomendaciones({ reiniciarScroll: true });
+        }
+      });
+    }
+
+    function aplicarCriterioEnPanel(claveCriterio, { anunciar = false, resetearPagina = true } = {}) {
+      if (!rankingsPorCriterioActivos) return;
+      const lista = rankingsPorCriterioActivos[claveCriterio] || [];
+      const meta = CRITERIOS_CONFIG[claveCriterio] || CRITERIOS_CONFIG.combinacion;
+
+      criterioActivo = claveCriterio;
+
+      if (panelRecomendaciones && meta.tabEl && tabsCriterios && !tabsCriterios.hidden) {
+        panelRecomendaciones.setAttribute('role', 'tabpanel');
+        panelRecomendaciones.setAttribute('aria-labelledby', meta.tabEl.id);
+        panelRecomendaciones.removeAttribute('aria-label');
+      }
+
+      renderizarTarjetasCriterio(claveCriterio, lista, { resetearPagina });
+
+      if (anunciar) {
+        anunciarEstadoRecomendaciones(
+          `Criterio activo: ${meta.etiqueta}. ${formatearCantidadOpciones(lista.length)}.`
+        );
+      }
+    }
+
+    const controladorTabsCriterios = UICore.vincularTablistAccesible(tabsCriterios, {
+      selectorTabs: '.criteria-tab[role="tab"]',
+      onChange: (tabEl) => {
+        const nuevaClave = tabEl?.dataset.criterio;
+        if (!nuevaClave || !rankingsPorCriterioActivos) return;
+        aplicarCriterioEnPanel(nuevaClave, { anunciar: true });
+      }
+    });
+
+    function renderizarRecomendaciones(idDonacion, { preservarCriterio = false, anunciar = false } = {}) {
+      if (!contenedorSugerencias) return;
+
+      if (errorRankings) {
+        criterioActivo = null;
+        rankingsPorCriterioActivos = null;
+        mostrarAvisoRecomendaciones({
+          tipo: 'danger',
+          titulo: 'No se pudieron cargar las recomendaciones',
+          mensaje: 'Ocurrió un inconveniente al consultar el servicio de donaciones para obtener el ranking del algoritmo.',
+          hint: 'Podés reintentar la carga o elegir una entidad en Asignación Manual Directa.',
+          textoTag: 'Error al cargar',
+          badgeHeroClase: 'badge badge-danger',
+          badgeHeroTexto: 'Error al cargar recomendaciones',
+          textoAnuncio: anunciar
+            ? 'No se pudieron cargar las recomendaciones del algoritmo. Podés reintentar o usar Asignación Manual Directa.'
+            : null
+        });
+        return;
+      }
 
       const idBuscado = String(idDonacion);
       const resultadoDonacion = candidatosDelDia.find(c =>
-          String(c.idDonacion) === idBuscado ||
-          String(c.id) === idBuscado ||
-          String(c.idCandidatoAsignacion) === idBuscado
+        String(c.idDonacion) === idBuscado ||
+        String(c.id) === idBuscado ||
+        String(c.idCandidatoAsignacion) === idBuscado
       );
 
-      if (!resultadoDonacion || !resultadoDonacion.ranking || resultadoDonacion.ranking.length === 0) {
-        contenedorSugerencias.style.display = 'none';
-        if (avisoSinCorrida) avisoSinCorrida.style.display = 'flex';
-        if (tagAlgoritmoEstado) tagAlgoritmoEstado.textContent = 'Sin coincidencias';
+      const porCriterio = extraerRankingsPorCriterio(resultadoDonacion, mapaNecesidadesActual);
+      rankingsPorCriterioActivos = porCriterio;
+
+      const tieneCombinacion = porCriterio.combinacion.length > 0;
+      const tieneSemantica = porCriterio.semantica.length > 0;
+      const tieneSubatendidas = porCriterio.subatendidas.length > 0;
+
+      // Caso 1: Hay lista combinada -> sin tablist, no se muestran criterios separados
+      if (tieneCombinacion) {
+        if (tabsCriterios) tabsCriterios.hidden = true;
+        if (notaCriterioUnico) notaCriterioUnico.hidden = true;
+        if (avisoSinCorrida) avisoSinCorrida.hidden = true;
+        if (panelRecomendaciones) {
+          panelRecomendaciones.hidden = false;
+          panelRecomendaciones.setAttribute('role', 'region');
+          panelRecomendaciones.setAttribute('aria-label', 'Recomendaciones combinadas del algoritmo');
+          panelRecomendaciones.removeAttribute('aria-labelledby');
+        }
         if (heroBadgeCorrida) {
-          heroBadgeCorrida.className = 'badge badge-info';
-          heroBadgeCorrida.textContent = 'Asignación manual';
+          heroBadgeCorrida.className = 'badge badge-success';
+          heroBadgeCorrida.textContent = 'Recomendaciones combinadas';
+        }
+        criterioActivo = 'combinacion';
+        renderizarTarjetasCriterio('combinacion', porCriterio.combinacion, { resetearPagina: !preservarCriterio });
+        if (anunciar) {
+          anunciarEstadoRecomendaciones(
+            `Recomendaciones combinadas cargadas. ${formatearCantidadOpciones(porCriterio.combinacion.length)}.`
+          );
         }
         return;
       }
 
-      // Consolidar candidatos evitando duplicados de necesidades
-      const candidatosTotales = [];
-      const seenNecesidades = new Set();
+      // Caso 2: Combinación vacía y ambos criterios separados con resultados -> mostrar tablist
+      if (tieneSemantica && tieneSubatendidas) {
+        if (avisoSinCorrida) avisoSinCorrida.hidden = true;
+        if (notaCriterioUnico) notaCriterioUnico.hidden = true;
+        if (tabsCriterios) tabsCriterios.hidden = false;
+        if (panelRecomendaciones) panelRecomendaciones.hidden = false;
 
-      if (Array.isArray(resultadoDonacion.ranking)) {
-        resultadoDonacion.ranking.forEach(r => {
-          const listaCandidatos = r.candidatos || r.ranking || [];
-          if (Array.isArray(listaCandidatos)) {
-            listaCandidatos.forEach(cand => {
-              const idNec = String(cand.idNecesidad || cand.id || '');
-              if (idNec && !seenNecesidades.has(idNec)) {
-                seenNecesidades.add(idNec);
-                const detalleNec = mapaNecesidades.get(idNec);
-                candidatosTotales.push({
-                  idNecesidad: idNec,
-                  nombreEntidad: cand.nombreEntidadBeneficiaria || cand.nombreEntidad || cand.razonSocial || 'Entidad Beneficiaria',
-                  algoritmoOrigen: r.algoritmoOrigen || r.origen || 'Algoritmo de Asignación',
-                  puntaje: cand.puntaje,
-                  descripcion: detalleNec?.descripcion || ''
-                });
-              }
-            });
-          }
-        });
+        if (badgeCountSemantica) badgeCountSemantica.textContent = String(porCriterio.semantica.length);
+        if (badgeCountSubatendidas) badgeCountSubatendidas.textContent = String(porCriterio.subatendidas.length);
+
+        const claveInicial = (preservarCriterio && (criterioActivo === 'semantica' || criterioActivo === 'subatendidas'))
+          ? criterioActivo
+          : 'semantica';
+        const tabObjetivo = CRITERIOS_CONFIG[claveInicial].tabEl;
+
+        if (controladorTabsCriterios && tabObjetivo) {
+          controladorTabsCriterios.activar(tabObjetivo, { enfocar: false, anunciarCambio: false, emitir: false });
+        }
+
+        if (heroBadgeCorrida) {
+          heroBadgeCorrida.className = 'badge badge-success';
+          heroBadgeCorrida.textContent = 'Criterios separados';
+        }
+
+        aplicarCriterioEnPanel(claveInicial, { anunciar, resetearPagina: !preservarCriterio });
+        return;
       }
 
-      if (candidatosTotales.length === 0) {
-        contenedorSugerencias.style.display = 'none';
-        if (avisoSinCorrida) avisoSinCorrida.style.display = 'flex';
-        if (tagAlgoritmoEstado) tagAlgoritmoEstado.textContent = 'Sin coincidencias';
+      // Caso 3 (Opción A): Combinación vacía y solo 1 criterio separado con resultados -> sin tablist vacío
+      if (tieneSemantica || tieneSubatendidas) {
+        const claveUnica = tieneSemantica ? 'semantica' : 'subatendidas';
+        const claveVacia = tieneSemantica ? 'subatendidas' : 'semantica';
+        const metaUnica = CRITERIOS_CONFIG[claveUnica];
+        const metaVacia = CRITERIOS_CONFIG[claveVacia];
+
+        if (tabsCriterios) tabsCriterios.hidden = true;
+        if (avisoSinCorrida) avisoSinCorrida.hidden = true;
+        if (notaCriterioUnico) {
+          notaCriterioUnico.hidden = false;
+          notaCriterioUnico.textContent = `Mostrando resultados por ${metaUnica.etiqueta}. El criterio de ${metaVacia.etiqueta} no arrojó opciones para esta donación.`;
+        }
+        if (panelRecomendaciones) {
+          panelRecomendaciones.hidden = false;
+          panelRecomendaciones.setAttribute('role', 'region');
+          panelRecomendaciones.setAttribute('aria-label', `Recomendaciones por ${metaUnica.etiqueta}`);
+          panelRecomendaciones.removeAttribute('aria-labelledby');
+        }
         if (heroBadgeCorrida) {
-          heroBadgeCorrida.className = 'badge badge-info';
-          heroBadgeCorrida.textContent = 'Asignación manual';
+          heroBadgeCorrida.className = 'badge badge-success';
+          heroBadgeCorrida.textContent = metaUnica.etiqueta;
+        }
+
+        criterioActivo = claveUnica;
+        renderizarTarjetasCriterio(claveUnica, porCriterio[claveUnica], { resetearPagina: !preservarCriterio });
+        if (anunciar) {
+          anunciarEstadoRecomendaciones(
+            `Mostrando recomendaciones por ${metaUnica.etiqueta}. ${formatearCantidadOpciones(porCriterio[claveUnica].length)}.`
+          );
         }
         return;
       }
 
-      contenedorSugerencias.style.display = 'flex';
-      if (avisoSinCorrida) avisoSinCorrida.style.display = 'none';
-      if (tagAlgoritmoEstado) tagAlgoritmoEstado.textContent = `${candidatosTotales.length} opción(es) disponible(s)`;
-      if (heroBadgeCorrida) {
-        heroBadgeCorrida.className = 'badge badge-success';
-        heroBadgeCorrida.textContent = 'Recomendaciones Disponibles';
-      }
-
-      // Crear las tarjetas de recomendación
-      candidatosTotales.forEach((cand, index) => {
-        const esTop = index === 0;
-        const card = document.createElement('article');
-        card.className = esTop ? 'recommendation-card recommendation-card--top' : 'recommendation-card';
-
-        const badgeHtml = esTop
-            ? `<span class="recommendation-badge-top">#1 Opción Recomendada</span>`
-            : `<span class="recommendation-badge-alt">Alternativa #${index + 1}</span>`;
-
-        const btnClase = esTop ? 'btn btn-primary' : 'btn btn-outline';
-        const btnTexto = esTop ? `Asignar a ${cand.nombreEntidad}` : `Elegir esta opción`;
-        const subtituloNec = cand.descripcion
-            ? `Nec. #${cand.idNecesidad} · ${cand.descripcion}`
-            : `Nec. #${cand.idNecesidad}`;
-
-        card.innerHTML = `
-          <div class="recommendation-card-header">
-            <div>
-              <strong class="recommendation-entity-name">${cand.nombreEntidad}</strong>
-              <span style="display: block; font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">${subtituloNec}</span>
-            </div>
-            ${badgeHtml}
-          </div>
-
-          <div class="recommendation-reason-box">
-            <span class="recommendation-reason-label">Criterio del Algoritmo</span>
-            <p class="recommendation-reason-text">${traducirCriterio(cand.algoritmoOrigen)}</p>
-          </div>
-
-          <div class="recommendation-card-footer">
-            <span class="badge ${esTop ? 'badge-success' : 'badge-info'}">${cand.algoritmoOrigen || 'Algoritmo'}</span>
-            <button type="button" class="${btnClase} btn-asignar-sugerencia"
-                    data-entidad="${cand.nombreEntidad}"
-                    data-id-necesidad="${cand.idNecesidad}"
-                    data-metodo="${esTop ? 'Recomendación Principal #1' : 'Alternativa #' + (index + 1)}">
-              ${btnTexto}
-            </button>
-          </div>
-        `;
-
-        contenedorSugerencias.appendChild(card);
+      // Caso 4: Todas las listas vinieron vacías -> sin tablist, aviso claro + Reintentar
+      criterioActivo = null;
+      mostrarAvisoRecomendaciones({
+        tipo: 'warning',
+        titulo: 'Sin recomendaciones automáticas para esta donación',
+        mensaje: 'El algoritmo no encontró entidades con necesidades compatibles en la corrida de hoy.',
+        hint: 'Podés reintentar la carga o elegir una entidad en Asignación Manual Directa.',
+        textoTag: formatearCantidadOpciones(0),
+        badgeHeroClase: 'badge badge-info',
+        badgeHeroTexto: 'Asignación manual',
+        textoAnuncio: anunciar
+          ? 'No hay recomendaciones automáticas disponibles para esta donación. Podés reintentar o usar Asignación Manual Directa.'
+          : null
       });
+    }
+
+    function actualizarEstadoTablaTrasRecargaRankings() {
+      const idsConCandidatos = new Set();
+      candidatosDelDia.forEach(item => {
+        const porCriterio = extraerRankingsPorCriterio(item, new Map());
+        const tieneOpciones = porCriterio.combinacion.length > 0
+          || porCriterio.semantica.length > 0
+          || porCriterio.subatendidas.length > 0;
+        if (tieneOpciones && item.idDonacion !== undefined && item.idDonacion !== null) {
+          idsConCandidatos.add(String(item.idDonacion));
+        }
+      });
+
+      const filas = document.querySelectorAll('.fila-donacion');
+      let conRec = 0;
+      let sinRec = 0;
+
+      filas.forEach(fila => {
+        const tiene = idsConCandidatos.has(String(fila.dataset.id));
+        fila.dataset.tieneCorrida = tiene ? 'true' : 'false';
+        const btnFila = fila.querySelector('.btn-accion-asignar');
+        if (btnFila) btnFila.dataset.tieneCorrida = tiene ? 'true' : 'false';
+        const badgeFila = fila.querySelector('.badge');
+        if (badgeFila) {
+          badgeFila.className = tiene ? 'badge badge-success' : 'badge badge-info';
+          badgeFila.textContent = tiene ? 'Recomendaciones Listas' : 'Asignación Manual';
+        }
+        if (tiene) conRec++; else sinRec++;
+      });
+
+      const badgeConRec = document.getElementById('badge-count-con-rec');
+      const badgeSinRec = document.getElementById('badge-count-sin-rec');
+      if (badgeConRec) badgeConRec.textContent = String(conRec);
+      if (badgeSinRec) badgeSinRec.textContent = String(sinRec);
+    }
+
+    async function reintentarCargaRecomendaciones() {
+      if (!donacionActiva || reintentandoRankings) return;
+      reintentandoRankings = true;
+
+      const btn = btnReintentarRecomendaciones;
+      const textoSpan = btn?.querySelector('.btn-text');
+      const textoOriginal = textoSpan ? textoSpan.textContent : 'Reintentar';
+
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('btn-loading');
+        btn.setAttribute('aria-busy', 'true');
+        if (textoSpan) textoSpan.textContent = 'Reintentando...';
+      }
+
+      anunciarEstadoRecomendaciones('Reintentando cargar las recomendaciones del algoritmo...');
+
+      try {
+        const respuesta = await fetch('/admin/asignaciones/rankings', {
+          headers: { 'Accept': 'application/json' }
+        });
+        if (!respuesta.ok) {
+          console.error(`Error al reintentar carga de recomendaciones: HTTP ${respuesta.status}`);
+          errorRankings = true;
+          renderizarRecomendaciones(donacionActiva.id, { preservarCriterio: false, anunciar: true });
+          return;
+        }
+
+        const datos = await respuesta.json();
+        candidatosDelDia = Array.isArray(datos) ? datos : [];
+        errorRankings = false;
+        actualizarEstadoTablaTrasRecargaRankings();
+        renderizarRecomendaciones(donacionActiva.id, { preservarCriterio: false, anunciar: true });
+      } catch (err) {
+        console.error('Error al reintentar carga de recomendaciones:', err);
+        errorRankings = true;
+        renderizarRecomendaciones(donacionActiva.id, { preservarCriterio: false, anunciar: true });
+      } finally {
+        reintentandoRankings = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('btn-loading');
+          btn.removeAttribute('aria-busy');
+          if (textoSpan) textoSpan.textContent = textoOriginal;
+          if (avisoSinCorrida && !avisoSinCorrida.hidden) {
+            btn.focus();
+          }
+        }
+      }
+    }
+
+    if (btnReintentarRecomendaciones) {
+      btnReintentarRecomendaciones.addEventListener('click', reintentarCargaRecomendaciones);
     }
     // -------------------------------------------------------------------------
     // CANDIDATOS MANUALES COMPATIBLES (LLAMADA A LA API)
@@ -215,6 +705,7 @@ import { UICore } from '../../core/ui-core.js';
       const contenedor = document.getElementById('lista-entidades-manual');
       if (!contenedor) return;
 
+      const solicitudActual = ++solicitudCandidatosSeq;
       const itemCargando = document.getElementById('item-cargando-candidatos');
       const itemSinCompatibles = document.getElementById('item-sin-entidades-compatibles');
       const itemSinFiltro = document.getElementById('item-sin-coincidencias-filtro');
@@ -224,6 +715,7 @@ import { UICore } from '../../core/ui-core.js';
       if (inputFiltro) inputFiltro.value = '';
       if (itemSinFiltro) itemSinFiltro.style.display = 'none';
       if (itemSinCompatibles) itemSinCompatibles.style.display = 'none';
+      resetearPaginacionManual();
 
       // Limpiar tarjetas previas
       contenedor.querySelectorAll('.entidad-search-item:not(#item-cargando-candidatos):not(#item-sin-entidades-compatibles):not(#item-sin-coincidencias-filtro)').forEach(el => el.remove());
@@ -236,6 +728,7 @@ import { UICore } from '../../core/ui-core.js';
             return res.json();
           })
           .then(candidatos => {
+            if (solicitudActual !== solicitudCandidatosSeq) return;
             if (itemCargando) itemCargando.style.display = 'none';
 
             const mapaNecesidades = new Map();
@@ -244,7 +737,8 @@ import { UICore } from '../../core/ui-core.js';
                 mapaNecesidades.set(String(nec.id), nec);
               });
             });
-            renderizarRecomendaciones(idDonacion, mapaNecesidades);
+            mapaNecesidadesActual = mapaNecesidades;
+            renderizarRecomendaciones(idDonacion, { preservarCriterio: true, anunciar: false });
 
             if (!candidatos || candidatos.length === 0) {
               if (itemSinCompatibles) {
@@ -278,9 +772,6 @@ import { UICore } from '../../core/ui-core.js';
 
               const actionBlock = document.createElement('div');
               actionBlock.className = 'entidad-action-slot';
-              actionBlock.style.marginLeft = 'var(--space-2)';
-              actionBlock.style.display = 'flex';
-              actionBlock.style.alignItems = 'center';
 
               const btn = document.createElement('button');
               btn.type = 'button';
@@ -322,13 +813,6 @@ import { UICore } from '../../core/ui-core.js';
 
                 const select = document.createElement('select');
                 select.className = 'select-necesidad-manual';
-                select.style.fontSize = '0.78rem';
-                select.style.padding = '3px 6px';
-                select.style.borderRadius = 'var(--radius-sm)';
-                select.style.border = '1px solid var(--border-color)';
-                select.style.background = 'var(--bg-elevated)';
-                select.style.color = 'var(--text-primary)';
-                select.style.maxWidth = '100%';
                 select.setAttribute('aria-label', 'Seleccionar necesidad a cubrir');
 
                 necesidades.forEach(nec => {
@@ -357,8 +841,11 @@ import { UICore } from '../../core/ui-core.js';
 
               contenedor.insertBefore(li, itemSinCompatibles);
             });
+
+            filtrarYPaginarEntidadesManuales(true);
           })
           .catch(err => {
+            if (solicitudActual !== solicitudCandidatosSeq) return;
             console.error('Error al cargar candidatos de la donación:', err);
             if (itemCargando) itemCargando.style.display = 'none';
             if (itemSinCompatibles) {
@@ -375,13 +862,17 @@ import { UICore } from '../../core/ui-core.js';
     // -------------------------------------------------------------------------
     function mostrarVistaAsignar(datos) {
       donacionActiva = datos;
+      criterioActivo = null;
+      rankingsPorCriterioActivos = null;
+      mapaNecesidadesActual = new Map();
+
       if (heroTagId) heroTagId.textContent = `#DS-${datos.id}`;
       if (heroTagCategoria) heroTagCategoria.textContent = datos.categoria || 'Donación';
       if (heroDonacionTitulo) heroDonacionTitulo.textContent = `Asignando Donación #DS-${datos.id}`;
       if (heroDonacionSubtitulo) heroDonacionSubtitulo.textContent = `Registrada el ${datos.fecha || 'Reciente'}`;
       if (heroValCantidad) heroValCantidad.textContent = datos.cantidad || '-';
 
-      renderizarRecomendaciones(datos.id);
+      renderizarRecomendaciones(datos.id, { preservarCriterio: false, anunciar: true });
       cargarCandidatosManuales(datos.id, datos.subcategoria);
 
       if (vistaListado) vistaListado.classList.add('is-hidden');
@@ -440,7 +931,8 @@ import { UICore } from '../../core/ui-core.js';
       if (!donacionActiva || !idNecesidad) return;
       necesidadSeleccionada = idNecesidad;
       if (modalConfDonacion) modalConfDonacion.textContent = `#DS-${donacionActiva.id} (${donacionActiva.categoria || donacionActiva.titulo || ''})`;
-      if (modalConfEntidad) modalConfEntidad.textContent = entidad ? `${entidad} (Nec. #${idNecesidad})` : '-';
+      if (modalConfEntidad) modalConfEntidad.textContent = entidad || '-';
+      if (modalConfNecesidad) modalConfNecesidad.textContent = `#${idNecesidad}`;
       if (modalConfMetodo) modalConfMetodo.textContent = metodo || 'Asignación';
 
       if (UICore.abrirModal) {
@@ -448,15 +940,6 @@ import { UICore } from '../../core/ui-core.js';
       } else if (modalConfirmacion) {
         modalConfirmacion.classList.add('is-active');
         modalConfirmacion.classList.remove('is-closed');
-      }
-    }
-
-    function cerrarConfirmacion() {
-      if (UICore.cerrarModal) {
-        UICore.cerrarModal(modalConfirmacion);
-      } else if (modalConfirmacion) {
-        modalConfirmacion.classList.remove('is-active');
-        modalConfirmacion.classList.add('is-closed');
       }
     }
 
@@ -476,55 +959,12 @@ import { UICore } from '../../core/ui-core.js';
         if (btnManual.disabled) return;
         const entidad = btnManual.dataset.entidad;
         const idNec = btnManual.dataset.idNecesidad;
-        /*if (!idNec) {
-          alert('Esta entidad no posee una necesidad activa compatible con la donación seleccionada.');
-          return;
-        }*/ //Seria incorrecto un alert para esto.
         abrirConfirmacion(entidad, idNec, 'Asignación Manual Directa', btnManual);
       }
     });
 
     // Confirmar Asignación definitiva llamando al endpoint POST del BFF
     if (btnAceptarAsignacion) {
-      /*btnAceptarAsignacion.addEventListener('click', () => {
-        if (!donacionActiva || !necesidadSeleccionada) {
-          alert('Error: Debe seleccionar una donación y una entidad destino válida.');
-          return;
-        }
-        btnAceptarAsignacion.textContent = 'Asignando...';
-        btnAceptarAsignacion.disabled = true;
-
-        const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
-        const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
-        const headers = { 'Accept': 'application/json' };
-        if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
-
-        fetch(`/admin/asignaciones/${donacionActiva.id}/confirmar?idNecesidadElegida=${necesidadSeleccionada}`, {
-          method: 'POST',
-          headers,
-          redirect: 'manual'
-        })
-        .then(async res => {
-          const data = await res.json().catch(() => ({}));
-          if (res.ok) {
-            alert('¡Asignación confirmada con éxito!');
-            window.location.reload();
-          } else {
-            const mensajeError = data.mensaje || 'No se pudo confirmar la asignación. Por favor, probá de nuevo.';
-            alert(mensajeError);
-          }
-        })
-        .catch(err => {
-          console.error('Error de red al confirmar asignación:', err);
-          alert('No se pudo confirmar la asignación en este momento. Por favor, probá de nuevo en unos minutos.');
-        })
-        .finally(() => {
-          cerrarConfirmacion();
-          btnAceptarAsignacion.textContent = 'Confirmar Asignación';
-          btnAceptarAsignacion.disabled = false;
-        });
-      });*/
-      //la logica de mostrar el mensaje de resultado se movio al controller, para poder mostrarlo como html estilizado
       btnAceptarAsignacion.addEventListener('click', () => {
         if (!donacionActiva || !necesidadSeleccionada) return;
 
@@ -543,38 +983,154 @@ import { UICore } from '../../core/ui-core.js';
         }
 
         document.body.appendChild(form);
-        form.submit(); // El navegador procesa la redirección nativamente
+        form.submit();
       });
     }
 
-    // Filtro en vivo para búsqueda manual de entidades
+    // -------------------------------------------------------------------------
+    // FILTRO EN VIVO Y PAGINACIÓN DE ENTIDADES MANUALES (SELECCIÓN LIBRE)
+    // -------------------------------------------------------------------------
+    let paginaManualActual = 1;
+    let manualPorPagina = 5;
+    let itemsManualesFiltrados = [];
+    let totalCompatiblesManuales = 0;
+
     const filtroEntidades = document.getElementById('filtro-entidades-manual');
+    const navPagManual = document.getElementById('manual-entidades-paginacion');
+    const selectTamanoManual = document.getElementById('manual-entidades-tamano-pagina');
+    const contadorManual = document.getElementById('manual-entidades-contador');
+    const controlesManual = document.getElementById('manual-entidades-controles');
+    const paginasManual = document.getElementById('manual-entidades-paginas');
+    const btnAnteriorManual = document.getElementById('manual-entidades-btn-anterior');
+    const btnSiguienteManual = document.getElementById('manual-entidades-btn-siguiente');
+
+    if (selectTamanoManual) {
+      manualPorPagina = parseInt(selectTamanoManual.value, 10) || 5;
+    }
+
+    function resetearPaginacionManual() {
+      paginaManualActual = 1;
+      itemsManualesFiltrados = [];
+      totalCompatiblesManuales = 0;
+      if (navPagManual) navPagManual.hidden = true;
+      if (paginasManual) paginasManual.innerHTML = '';
+    }
+
+    function actualizarPaginacionManual() {
+      const totalFiltrados = itemsManualesFiltrados.length;
+      const totalPaginas = Math.ceil(totalFiltrados / manualPorPagina) || 1;
+
+      if (paginaManualActual > totalPaginas) paginaManualActual = totalPaginas;
+      if (paginaManualActual < 1) paginaManualActual = 1;
+
+      const inicio = (paginaManualActual - 1) * manualPorPagina;
+      const fin = inicio + manualPorPagina;
+
+      document.querySelectorAll('#lista-entidades-manual .entidad-search-item.is-compatible').forEach(item => {
+        item.style.display = 'none';
+      });
+
+      itemsManualesFiltrados.forEach((item, index) => {
+        item.style.display = (index >= inicio && index < fin) ? 'flex' : 'none';
+      });
+
+      if (navPagManual) {
+        navPagManual.hidden = (totalCompatiblesManuales === 0 || totalFiltrados === 0);
+      }
+
+      if (contadorManual) {
+        const etiqueta = totalFiltrados === 1 ? '1 entidad' : `${totalFiltrados} entidades`;
+        contadorManual.textContent = `Página ${paginaManualActual} de ${totalPaginas} (${etiqueta})`;
+      }
+
+      if (controlesManual) {
+        controlesManual.hidden = totalPaginas <= 1;
+      }
+
+      if (btnAnteriorManual) {
+        btnAnteriorManual.disabled = (paginaManualActual <= 1 || totalFiltrados === 0);
+        btnAnteriorManual.classList.toggle('btn-disabled', btnAnteriorManual.disabled);
+      }
+
+      if (btnSiguienteManual) {
+        btnSiguienteManual.disabled = (paginaManualActual >= totalPaginas || totalFiltrados === 0);
+        btnSiguienteManual.classList.toggle('btn-disabled', btnSiguienteManual.disabled);
+      }
+
+      UICore.renderizarPaginasPaginacion(
+        paginasManual,
+        paginaManualActual,
+        totalPaginas,
+        (num) => {
+          paginaManualActual = num;
+          actualizarPaginacionManual();
+        },
+        5
+      );
+    }
+
+    function filtrarYPaginarEntidadesManuales(resetearPagina = true) {
+      if (resetearPagina) paginaManualActual = 1;
+      const query = (filtroEntidades ? filtroEntidades.value : '').toLowerCase().trim();
+      const itemsActuales = document.querySelectorAll('#lista-entidades-manual .entidad-search-item');
+
+      itemsManualesFiltrados = [];
+      totalCompatiblesManuales = 0;
+
+      itemsActuales.forEach(item => {
+        if (item.id === 'item-sin-entidades-compatibles' || item.id === 'item-sin-coincidencias-filtro' || item.id === 'item-cargando-candidatos') return;
+
+        if (!item.classList.contains('is-compatible')) {
+          item.style.display = 'none';
+          return;
+        }
+
+        totalCompatiblesManuales++;
+        const texto = item.textContent.toLowerCase();
+        if (!query || texto.includes(query)) {
+          itemsManualesFiltrados.push(item);
+        } else {
+          item.style.display = 'none';
+        }
+      });
+
+      const itemSinFiltro = document.getElementById('item-sin-coincidencias-filtro');
+      if (itemSinFiltro) {
+        itemSinFiltro.style.display = (totalCompatiblesManuales > 0 && itemsManualesFiltrados.length === 0 && query !== '') ? 'flex' : 'none';
+      }
+
+      actualizarPaginacionManual();
+    }
+
     if (filtroEntidades) {
-      filtroEntidades.addEventListener('input', (e) => {
-        const query = e.target.value.toLowerCase().trim();
-        const itemsActuales = document.querySelectorAll('#lista-entidades-manual .entidad-search-item');
-        let compatiblesVisibles = 0;
-        let totalCompatibles = 0;
+      filtroEntidades.addEventListener('input', () => {
+        filtrarYPaginarEntidadesManuales(true);
+      });
+    }
 
-        itemsActuales.forEach(item => {
-          if (item.id === 'item-sin-entidades-compatibles' || item.id === 'item-sin-coincidencias-filtro' || item.id === 'item-cargando-candidatos') return;
+    if (selectTamanoManual) {
+      selectTamanoManual.addEventListener('change', () => {
+        manualPorPagina = parseInt(selectTamanoManual.value, 10) || 5;
+        paginaManualActual = 1;
+        actualizarPaginacionManual();
+      });
+    }
 
-          const esCompatible = item.classList.contains('is-compatible');
-          if (!esCompatible) {
-            item.style.display = 'none';
-            return;
-          }
+    if (btnAnteriorManual) {
+      btnAnteriorManual.addEventListener('click', () => {
+        if (paginaManualActual > 1) {
+          paginaManualActual--;
+          actualizarPaginacionManual();
+        }
+      });
+    }
 
-          totalCompatibles++;
-          const texto = item.textContent.toLowerCase();
-          const coincide = texto.includes(query);
-          item.style.display = coincide ? 'flex' : 'none';
-          if (coincide) compatiblesVisibles++;
-        });
-
-        const itemSinFiltro = document.getElementById('item-sin-coincidencias-filtro');
-        if (itemSinFiltro) {
-          itemSinFiltro.style.display = (totalCompatibles > 0 && compatiblesVisibles === 0 && query !== '') ? 'flex' : 'none';
+    if (btnSiguienteManual) {
+      btnSiguienteManual.addEventListener('click', () => {
+        const totalPaginas = Math.ceil(itemsManualesFiltrados.length / manualPorPagina) || 1;
+        if (paginaManualActual < totalPaginas) {
+          paginaManualActual++;
+          actualizarPaginacionManual();
         }
       });
     }
@@ -588,7 +1144,9 @@ import { UICore } from '../../core/ui-core.js';
     let filtroEstadoActivo = 'todos';
 
     const inputBuscar = document.getElementById('buscar-donacion-deposito');
-    const filterTabs = document.querySelectorAll('.filter-tab');
+    const tablistFiltro = document.querySelector('#vista-listado .filter-tabs[role="tablist"]');
+    const filterTabs = tablistFiltro ? tablistFiltro.querySelectorAll('.filter-tab[role="tab"]') : [];
+    const anuncioFiltroDonaciones = document.getElementById('anuncio-filtro-donaciones');
     const selectTamanoPagina = document.getElementById('tamano-pagina');
     const tablaTbody = document.querySelector('.data-table tbody');
     const filaSinResultados = document.getElementById('fila-sin-resultados');
@@ -629,52 +1187,16 @@ import { UICore } from '../../core/ui-core.js';
         btnPagSiguiente.classList.toggle('btn-disabled', btnPagSiguiente.disabled);
       }
 
-      if (contenedorPaginas) {
-        contenedorPaginas.innerHTML = '';
-        if (totalPaginas <= 1) return;
-
-        function crearBtn(num) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `pagination-page-btn ${num === paginaActual ? 'is-active' : ''}`;
-          btn.textContent = num;
-          btn.setAttribute('aria-label', `Página ${num}`);
-          if (num === paginaActual) {
-            btn.setAttribute('aria-current', 'page');
-          }
-          btn.addEventListener('click', () => {
-            paginaActual = num;
-            actualizarPaginacion();
-          });
-          return btn;
-        }
-
-        function crearElipsis() {
-          const span = document.createElement('span');
-          span.className = 'pagination-ellipsis';
-          span.textContent = '…';
-          span.setAttribute('aria-hidden', 'true');
-          return span;
-        }
-
-        if (totalPaginas <= 7) {
-          for (let i = 1; i <= totalPaginas; i++) {
-            contenedorPaginas.appendChild(crearBtn(i));
-          }
-        } else {
-          contenedorPaginas.appendChild(crearBtn(1));
-          if (paginaActual > 3) contenedorPaginas.appendChild(crearElipsis());
-
-          const start = Math.max(2, paginaActual - 1);
-          const end = Math.min(totalPaginas - 1, paginaActual + 1);
-          for (let i = start; i <= end; i++) {
-            contenedorPaginas.appendChild(crearBtn(i));
-          }
-
-          if (paginaActual < totalPaginas - 2) contenedorPaginas.appendChild(crearElipsis());
-          contenedorPaginas.appendChild(crearBtn(totalPaginas));
-        }
-      }
+      UICore.renderizarPaginasPaginacion(
+        contenedorPaginas,
+        paginaActual,
+        totalPaginas,
+        (num) => {
+          paginaActual = num;
+          actualizarPaginacion();
+        },
+        7
+      );
     }
 
     function filtrarYOrdenarDonaciones(resetearPagina = true) {
@@ -719,17 +1241,18 @@ import { UICore } from '../../core/ui-core.js';
 
       if (filaSinResultados) {
         tablaTbody.appendChild(filaSinResultados);
-        filaSinResultados.style.display = (todasLasFilas.length > 0 && filasFiltradasActuales.length === 0) ? '' : 'none';
+        filaSinResultados.hidden = !(todasLasFilas.length > 0 && filasFiltradasActuales.length === 0);
       }
 
       if (filaDepositoVacio && todasLasFilas.length === 0) {
-        filaDepositoVacio.style.display = '';
+        filaDepositoVacio.hidden = false;
       }
 
       filterTabs.forEach(tab => {
         const esActiva = tab.dataset.filtro === filtroEstadoActivo;
         tab.classList.toggle('is-active', esActiva);
         tab.setAttribute('aria-selected', esActiva ? 'true' : 'false');
+        tab.setAttribute('tabindex', esActiva ? '0' : '-1');
       });
 
       actualizarPaginacion();
@@ -741,37 +1264,19 @@ import { UICore } from '../../core/ui-core.js';
       filtrarYOrdenarDonaciones(true);
     }
 
-    filterTabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        cambiarFiltro(tab.dataset.filtro);
-      });
+    UICore.vincularTablistAccesible(tablistFiltro, {
+      selectorTabs: '.filter-tab[role="tab"]',
+      liveRegion: anuncioFiltroDonaciones,
+      onChange: (tabEl) => {
+        cambiarFiltro(tabEl.dataset.filtro);
+      },
+      obtenerAnuncio: (tabEl) => {
+        const etiqueta = tabEl.querySelector('span')?.textContent?.trim() || 'Filtro';
+        const cantidad = filasFiltradasActuales.length;
+        const resumen = cantidad === 1 ? '1 donación encontrada' : `${cantidad} donaciones encontradas`;
+        return `Filtro activo: ${etiqueta}. ${resumen}.`;
+      }
     });
-
-    const tablist = document.querySelector('.filter-tabs[role="tablist"]');
-    if (tablist) {
-      tablist.addEventListener('keydown', (e) => {
-        const tabs = Array.from(filterTabs);
-        const indexActual = tabs.indexOf(document.activeElement);
-        if (indexActual === -1) return;
-
-        let nuevoIndex = -1;
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-          nuevoIndex = (indexActual + 1) % tabs.length;
-        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-          nuevoIndex = (indexActual - 1 + tabs.length) % tabs.length;
-        } else if (e.key === 'Home') {
-          nuevoIndex = 0;
-        } else if (e.key === 'End') {
-          nuevoIndex = tabs.length - 1;
-        }
-
-        if (nuevoIndex !== -1) {
-          e.preventDefault();
-          tabs[nuevoIndex].focus();
-          cambiarFiltro(tabs[nuevoIndex].dataset.filtro);
-        }
-      });
-    }
 
     if (inputBuscar) {
       inputBuscar.addEventListener('input', () => {
@@ -815,18 +1320,5 @@ import { UICore } from '../../core/ui-core.js';
     document.addEventListener('DOMContentLoaded', inicializarAsignaciones);
   } else {
     inicializarAsignaciones();
-  }
-
-  const formGenerarRankings = document.getElementById('form-generar-rankings');
-  const btnGenerarRankings = document.getElementById('btn-generar-rankings');
-  const btnGenerarRankingsTexto = document.getElementById('btn-generar-rankings-texto');
-
-  if (formGenerarRankings && btnGenerarRankings) {
-    formGenerarRankings.addEventListener('submit', () => {
-      btnGenerarRankings.disabled = true;
-      if (btnGenerarRankingsTexto) {
-        btnGenerarRankingsTexto.textContent = 'Ejecutando algoritmos...';
-      }
-    });
   }
 })();

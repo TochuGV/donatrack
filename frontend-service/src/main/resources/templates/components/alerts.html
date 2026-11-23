@@ -113,5 +113,38 @@
     </div>
   </div>
 
+  <!-- =========================================================
+       AVISO EMBEBIDO DE ESTADO VACÍO / ERROR CON ACCIÓN DE REINTENTO
+       Firma: inlineStateNotice(id, tipo, titulo, mensaje, mensajeSecundario, textoAccion, idBotonAccion)
+       ========================================================= -->
+  <div th:fragment="inlineStateNotice(id, tipo, titulo, mensaje, mensajeSecundario, textoAccion, idBotonAccion)"
+       th:id="${id}"
+       class="state-notice"
+       th:classappend="|state-notice--${tipo != null ? tipo : 'warning'}|"
+       role="status"
+       aria-live="polite"
+       hidden>
+    <div class="state-notice__icon" aria-hidden="true">
+      <svg width="24" height="24" focusable="false" aria-hidden="true">
+        <use th:href="@{/images/icons/sprite.svg#alert}"></use>
+      </svg>
+    </div>
+    <h3 class="state-notice__title" th:text="${titulo}">Sin resultados disponibles</h3>
+    <p class="state-notice__message" th:text="${mensaje}">No se encontraron elementos para mostrar.</p>
+    <p class="state-notice__hint"
+       th:if="${mensajeSecundario != null and !mensajeSecundario.isEmpty()}"
+       th:text="${mensajeSecundario}"></p>
+    <div class="state-notice__actions" th:if="${textoAccion != null and !textoAccion.isEmpty()}">
+      <button type="button"
+              class="btn btn-outline state-notice__action"
+              th:id="${idBotonAccion}">
+        <svg class="btn-icon" width="18" height="18" focusable="false" aria-hidden="true">
+          <use th:href="@{/images/icons/sprite.svg#refresh}"></use>
+        </svg>
+        <span class="btn-text" th:text="${textoAccion}">Reintentar</span>
+      </button>
+    </div>
+  </div>
+
 </body>
 </html>
