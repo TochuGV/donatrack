@@ -4,9 +4,11 @@ import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -53,7 +55,27 @@ public class DonanteController {
       @PathVariable Long id,
       @RequestParam TipoDonante tipoDonante,
       @PathVariable Integer nroMision,
-      @RequestBody ImagenDTO request) {
+      @Valid @RequestBody ImagenDTO request) {
     this.donanteService.actualizarImagenMision(id, tipoDonante, nroMision, request);
+  }
+
+  @GetMapping("/{id}/misiones/{nroMision}/publicacion")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('VER_INCENTIVOS') or hasAuthority('EDITAR_PERFIL')")
+  public RegistroPublicacionResponse getPublicacionMision(
+      @PathVariable Long id,
+      @RequestParam TipoDonante tipoDonante,
+      @PathVariable Integer nroMision) {
+    return this.donanteService.obtenerPublicacionMision(id, tipoDonante, nroMision);
+  }
+
+  @PostMapping("/{id}/misiones/{nroMision}/publicacion")
+  @ResponseStatus(HttpStatus.CREATED)
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('EDITAR_PERFIL')")
+  public RegistroPublicacionResponse registrarPublicacionMision(
+      @PathVariable Long id,
+      @RequestParam TipoDonante tipoDonante,
+      @PathVariable Integer nroMision,
+      @Valid @RequestBody RegistroPublicacionRequest request) {
+    return this.donanteService.registrarPublicacionMision(id, tipoDonante, nroMision, request);
   }
 }

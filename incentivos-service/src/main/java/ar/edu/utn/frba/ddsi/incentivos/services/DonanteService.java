@@ -17,4 +17,6 @@ public interface DonanteService {
   void procesarDonacion(Long id, TipoDonante tipoDonante, Donacion donacion);
   void recibirNuevoDonante(ReferenciaExternaDTO request);
   void actualizarImagenMision(Long id, TipoDonante tipoDonante, Integer nroMision, ImagenDTO request);
+  RegistroPublicacionResponse obtenerPublicacionMision(Long id, TipoDonante tipoDonante, Integer nroMision);
+  RegistroPublicacionResponse registrarPublicacionMision(Long id, TipoDonante tipoDonante, Integer nroMision, RegistroPublicacionRequest request);
 }

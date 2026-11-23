@@ -44,11 +44,13 @@ public class DonanteService {
     return webApiCallerService.getPage(url, new ParameterizedTypeReference<PageResponse<MisionCompletadaResponse>>() {});
   }
 
-  public List<InsigniaResponse> findInsignias(Long id, TipoDonante tipoDonante) {
+  public PageResponse<InsigniaResponse> findInsignias(Long id, TipoDonante tipoDonante, Integer page, Integer size) {
     String url = UriComponentsBuilder.fromUriString(backendUrl + "/" + id + "/insignias")
         .queryParam("tipoDonante", tipoDonante)
+        .queryParam("page", page)
+        .queryParam("size", size)
         .toUriString();
-    return webApiCallerService.getList(url, InsigniaResponse.class);
+    return webApiCallerService.getPage(url, new ParameterizedTypeReference<PageResponse<InsigniaResponse>>() {});
   }
 
   public void updateImagenMision(Long id, TipoDonante tipoDonante, Integer nroMision, ImagenDTO request) {
