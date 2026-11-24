@@ -51,6 +51,11 @@ public class CallbackServiceImpl implements CallbackService {
   @Override
   @PostConstruct
   public void actualizarWebhookAlArrancar() {
+    if (!properties.isCallbackEnabled()) {
+      log.info("Actualización automática de webhook omitida | motivo=callback_deshabilitado");
+      return;
+    }
+
     log.info("Actualizando webhook en API de rutas al arrancar");
 
     URI uri = UriComponentsBuilder

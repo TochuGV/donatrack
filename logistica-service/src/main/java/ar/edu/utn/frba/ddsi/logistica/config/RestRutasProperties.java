@@ -13,4 +13,5 @@ public class RestRutasProperties {
   private String groupName;
   private String callbackUrl;
   private String callbackSecret;
+  private boolean callbackEnabled;
 }

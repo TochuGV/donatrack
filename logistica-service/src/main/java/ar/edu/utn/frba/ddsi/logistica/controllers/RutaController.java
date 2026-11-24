@@ -39,10 +39,18 @@ public class RutaController {
   @Value("${rest-routing.callback-secret}")
   private String clientSecret;
 
+  @Value("${rest-routing.callback-enabled:false}")
+  private boolean callbackEnabled;
+
   @PostMapping("/callback")
   public ResponseEntity<String> recibirRutasCalculadas(
       @RequestHeader(value = "X-Signature", required = false) String signatureRecibida,
       @RequestBody String rawBody) {
+
+    if (!callbackEnabled) {
+      log.info("Webhook de rutas ignorado | motivo=callback_deshabilitado");
+      return ResponseEntity.ok("Webhook deshabilitado; use polling manual.");
+    }
 
     if (!esSignatureValida(signatureRecibida, rawBody)) {
       log.warn("Acceso denegado a webhook de rutas | motivo=firma_invalida");
