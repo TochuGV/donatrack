@@ -4,7 +4,7 @@
 
 ### Diagrama de Despliegue
 
-
+<img width="2582" height="2101" alt="Diagrama de Despliegue y Componentes - Entrega 6 drawio" src="https://github.com/user-attachments/assets/430f61d7-cbb6-4616-990b-275355b956ae" />
 
 ---
 
