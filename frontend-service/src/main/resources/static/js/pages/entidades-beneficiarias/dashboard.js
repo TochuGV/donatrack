@@ -39,10 +39,21 @@ import { UICore } from '../../core/ui-core.js';
       event.preventDefault();
       modalOpener = photoTrigger;
       const modalFoto = document.getElementById('modal-cargar-foto');
+      const esCambio = photoTrigger.textContent.trim().toLowerCase().startsWith('cambiar');
+      const tituloModal = document.getElementById('titulo-cargar-foto');
+      const botonGuardar = document.getElementById('boton-guardar-foto');
+      const formFoto = document.getElementById('form-cargar-foto');
+      if (tituloModal) {
+        tituloModal.textContent = esCambio ? 'Cambiar foto de la donación' : 'Cargar foto de la donación';
+      }
+      if (botonGuardar) {
+        botonGuardar.textContent = esCambio ? 'Cambiar foto' : 'Cargar foto';
+      }
       document.getElementById('detalle-donacion-foto').textContent = `Donación #${photoTrigger.dataset.donationId}. Seleccioná una imagen JPG, PNG o WebP de hasta 5 MB.`;
       document.getElementById('archivo-foto-donacion').value = '';
       document.getElementById('nombre-archivo-foto').textContent = 'JPG, PNG o WebP, máximo 5 MB';
-      document.getElementById('form-cargar-foto').dataset.donationId = photoTrigger.dataset.donationId;
+      formFoto.dataset.donationId = photoTrigger.dataset.donationId;
+      formFoto.dataset.esCambio = esCambio ? 'true' : 'false';
       document.getElementById('foto-feedback').textContent = '';
       document.getElementById('foto-feedback').hidden = true;
       UICore.abrirModal(modalFoto, photoTrigger);
@@ -127,13 +138,21 @@ import { UICore } from '../../core/ui-core.js';
         throw new Error(resultado.mensaje || 'No se pudo guardar la foto. Verificá que la donación esté entregada.');
       }
 
-      feedback.hidden = false;
-      feedback.setAttribute('role', 'status');
-      feedback.textContent = resultado.mensaje || 'La foto de la donación se guardó correctamente.';
+      const esCambio = form.dataset.esCambio === 'true';
+      const modalFoto = document.getElementById('modal-cargar-foto');
+      const mensajeExito = resultado.mensaje || (
+        esCambio
+          ? 'La foto de la donación se actualizó correctamente.'
+          : 'La foto de la donación se cargó correctamente.'
+      );
+
+      feedback.hidden = true;
+      feedback.textContent = '';
       inputArchivo.value = '';
       document.getElementById('nombre-archivo-foto').textContent = 'JPG, PNG o WebP, máximo 5 MB';
       if (modalOpener) {
         modalOpener.textContent = 'Cambiar foto';
+        modalOpener.setAttribute('aria-label', `Cambiar foto de la donación ${donationId}`);
       }
       if (resultado.urlFoto) {
         const filaDonacion = document.querySelector(`tr[data-donation-id="${CSS.escape(String(donationId))}"]`);
@@ -142,24 +161,31 @@ import { UICore } from '../../core/ui-core.js';
         if (accionesWrap) {
           let btnVerFoto = accionesWrap.querySelector('.btn-ver-foto');
           if (!btnVerFoto) {
-            btnVerFoto = document.createElement('button');
-            btnVerFoto.type = 'button';
-            btnVerFoto.className = 'btn-ver-foto';
-            btnVerFoto.title = 'Ver foto ampliada';
-            btnVerFoto.setAttribute('aria-label', `Ver foto de la donación ${donationId}`);
-            btnVerFoto.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`;
+            btnVerFoto = UICore.crearBotonVerFoto({
+              url: resultado.urlFoto,
+              titulo: 'Foto de entrega recibida',
+              subtitulo: `Donación #${donationId}`,
+              ariaLabel: `Ver foto de la donación ${donationId}`
+            });
             const placeholder = accionesWrap.querySelector('.btn-ver-foto-placeholder');
             if (placeholder) {
               placeholder.replaceWith(btnVerFoto);
             } else {
               accionesWrap.prepend(btnVerFoto);
             }
+          } else {
+            btnVerFoto.setAttribute('data-foto-preview', resultado.urlFoto);
+            btnVerFoto.setAttribute('data-foto-titulo', 'Foto de entrega recibida');
+            btnVerFoto.setAttribute('data-foto-subtitulo', `Donación #${donationId}`);
           }
-          btnVerFoto.setAttribute('data-foto-preview', resultado.urlFoto);
-          btnVerFoto.setAttribute('data-foto-titulo', 'Foto de entrega recibida');
-          btnVerFoto.setAttribute('data-foto-subtitulo', `Donación #${donationId}`);
         }
       }
+      UICore.cerrarModal(modalFoto);
+      UICore.mostrarToast(
+        esCambio ? 'Foto actualizada' : 'Foto cargada',
+        mensajeExito,
+        'success'
+      );
     } catch (error) {
       feedback.hidden = false;
       feedback.setAttribute('role', 'alert');

@@ -418,28 +418,97 @@ function inicializarModales() {
 // =========================================================================
 // TOASTS
 // =========================================================================
+function desvanecerToast(toast) {
+  if (!toast || toast.dataset.desvaneciendo === 'true') return;
+  toast.dataset.desvaneciendo = 'true';
+  toast.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+  toast.style.opacity = '0';
+  toast.style.transform = 'translateY(-12px)';
+  setTimeout(() => toast.remove(), 400);
+}
+
+function vincularToast(toast, duracionMs = 5000) {
+  if (!toast || toast.dataset.toastVinculado === 'true') return;
+  toast.dataset.toastVinculado = 'true';
+
+  const timer = setTimeout(() => {
+    desvanecerToast(toast);
+  }, duracionMs);
+
+  const btnCerrar = toast.querySelector('.toast-close, .alert-close, .alert-dismiss-btn, [data-dismiss="toast"]');
+  if (btnCerrar) {
+    btnCerrar.addEventListener('click', (e) => {
+      e.preventDefault();
+      clearTimeout(timer);
+      desvanecerToast(toast);
+    });
+  }
+}
+
 function inicializarToasts() {
   document.querySelectorAll('.toast-container .alert-feedback').forEach(toast => {
-    const timer = setTimeout(() => {
-      desvanecerToast(toast);
-    }, 5000);
-
-    const btnCerrar = toast.querySelector('.toast-close, .alert-close, .alert-dismiss-btn, [data-dismiss="toast"]');
-    if (btnCerrar) {
-      btnCerrar.addEventListener('click', (e) => {
-        e.preventDefault();
-        clearTimeout(timer);
-        desvanecerToast(toast);
-      });
-    }
+    vincularToast(toast, 5000);
   });
+}
 
-  function desvanecerToast(toast) {
-    toast.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateY(-12px)';
-    setTimeout(() => toast.remove(), 400);
+function mostrarToast(titulo, mensaje, tipo = 'info', duracionMs = 5000) {
+  if (!mensaje && !titulo) return null;
+  if (!mensaje) {
+    mensaje = titulo;
+    titulo = '';
   }
+
+  const tipoNormalizado = ['success', 'warning', 'danger', 'error', 'info'].includes(tipo) ? tipo : 'info';
+  let contenedor = document.querySelector('.toast-container');
+  if (!contenedor) {
+    contenedor = document.createElement('div');
+    contenedor.className = 'toast-container';
+    contenedor.setAttribute('aria-live', 'polite');
+    document.body.appendChild(contenedor);
+  }
+
+  const esAlerta = tipoNormalizado === 'danger' || tipoNormalizado === 'error' || tipoNormalizado === 'warning';
+  const iconoSvg = tipoNormalizado === 'success'
+    ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+    : tipoNormalizado === 'warning'
+      ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
+      : (tipoNormalizado === 'danger' || tipoNormalizado === 'error')
+        ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>'
+        : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
+
+  const toast = document.createElement('div');
+  toast.className = `alert-feedback alert-feedback--${tipoNormalizado}`;
+  toast.setAttribute('role', esAlerta ? 'alert' : 'status');
+  toast.setAttribute('aria-live', esAlerta ? 'assertive' : 'polite');
+
+  const iconWrap = document.createElement('div');
+  iconWrap.className = 'alert-icon';
+  iconWrap.setAttribute('aria-hidden', 'true');
+  iconWrap.innerHTML = iconoSvg;
+
+  const content = document.createElement('div');
+  content.className = 'alert-content';
+  if (titulo) {
+    const titleEl = document.createElement('div');
+    titleEl.className = 'alert-title';
+    titleEl.textContent = titulo;
+    content.appendChild(titleEl);
+  }
+  const msgEl = document.createElement('p');
+  msgEl.className = 'alert-message';
+  msgEl.textContent = mensaje;
+  content.appendChild(msgEl);
+
+  const btnCerrar = document.createElement('button');
+  btnCerrar.type = 'button';
+  btnCerrar.className = 'alert-dismiss-btn';
+  btnCerrar.setAttribute('aria-label', 'Cerrar notificación');
+  btnCerrar.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+
+  toast.append(iconWrap, content, btnCerrar);
+  contenedor.appendChild(toast);
+  vincularToast(toast, duracionMs);
+  return toast;
 }
 
 // =========================================================================
@@ -811,6 +880,58 @@ function abrirVisorFoto(url, titulo = 'Foto de la donación', subtitulo = '', tr
   abrirModal(dlg, trigger);
 }
 
+function crearIconoFotoSvg() {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('width', '20');
+  svg.setAttribute('height', '20');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const use = document.createElementNS(svgNS, 'use');
+  use.setAttribute('href', '/images/icons/sprite.svg#image');
+  svg.appendChild(use);
+  return svg;
+}
+
+function crearBotonVerFoto({
+  url,
+  titulo = 'Foto de la donación',
+  subtitulo = '',
+  ariaLabel = 'Ver foto ampliada',
+  variante = 'icon'
+} = {}) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = variante === 'thumb' ? 'btn-ver-foto btn-ver-foto--thumb' : 'btn-ver-foto';
+  btn.title = 'Ver foto ampliada';
+  btn.setAttribute('aria-label', ariaLabel);
+  btn.setAttribute('data-foto-preview', url || '');
+  btn.setAttribute('data-foto-titulo', titulo);
+  if (subtitulo) {
+    btn.setAttribute('data-foto-subtitulo', subtitulo);
+  }
+
+  if (variante === 'thumb' && url) {
+    const img = document.createElement('img');
+    img.className = 'btn-ver-foto__img';
+    img.src = url;
+    img.alt = '';
+    img.width = 52;
+    img.height = 52;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.addEventListener('error', () => {
+      btn.classList.remove('btn-ver-foto--thumb');
+      btn.replaceChildren(crearIconoFotoSvg());
+    }, { once: true });
+    btn.appendChild(img);
+  } else {
+    btn.appendChild(crearIconoFotoSvg());
+  }
+
+  return btn;
+}
+
 function inicializarVisorFotos() {
   if (visorFotosInicializado) return;
   visorFotosInicializado = true;
@@ -847,12 +968,14 @@ export const UICore = {
   vincularTablistAccesible,
   inicializarModales,
   inicializarToasts,
+  mostrarToast,
   inicializarTablasResponsive,
   inicializarBuscadores,
   renderizarPaginasPaginacion,
   inicializarPaginacionGlobal,
   inicializarFeedbackEnvioFormularios,
   abrirVisorFoto,
+  crearBotonVerFoto,
   inicializarVisorFotos,
   inicializarTodo
 };
@@ -865,12 +988,14 @@ export {
   vincularTablistAccesible,
   inicializarModales,
   inicializarToasts,
+  mostrarToast,
   inicializarTablasResponsive,
   inicializarBuscadores,
   renderizarPaginasPaginacion,
   inicializarPaginacionGlobal,
   inicializarFeedbackEnvioFormularios,
   abrirVisorFoto,
+  crearBotonVerFoto,
   inicializarVisorFotos,
   inicializarTodo
 };

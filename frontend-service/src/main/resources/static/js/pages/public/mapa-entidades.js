@@ -1,3 +1,5 @@
+import { UICore } from '../../core/ui-core.js';
+
 (() => {
   'use strict';
 
@@ -342,15 +344,17 @@
       li.className = 'entrega-item';
 
       if (entrega.fotoUrl) {
-        const img = document.createElement('img');
-        img.className = 'entrega-foto';
-        img.src = entrega.fotoUrl;
-        img.alt = `Foto de las donaciones entregadas a ${entidad.nombre}`;
-        img.width = 52;
-        img.height = 52;
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        li.appendChild(img);
+        const descripcionTexto = entrega.descripcion || 'Donación entregada';
+        const fechaTexto = formatearFechaEntrega(entrega.fecha);
+        const subtitulo = [entidad.nombre, descripcionTexto, fechaTexto].filter(Boolean).join(' · ');
+        const btnFoto = UICore.crearBotonVerFoto({
+          url: entrega.fotoUrl,
+          titulo: 'Foto de entrega recibida',
+          subtitulo,
+          ariaLabel: `Ver foto ampliada de ${descripcionTexto} entregada a ${entidad.nombre}`,
+          variante: 'thumb'
+        });
+        li.appendChild(btnFoto);
       }
 
       const infoDiv = document.createElement('div');
@@ -543,6 +547,7 @@
   });
 
   document.addEventListener('keydown', (ev) => {
+    if (document.querySelector('dialog[open]')) return;
     if (ev.key === 'Escape' && !panelEl.hidden) {
       ev.preventDefault();
       cerrarDetalle(true);
@@ -551,7 +556,7 @@
 
   // Cerrar al hacer clic/toque fuera del panel y fuera de un marcador
   document.addEventListener('pointerdown', (ev) => {
-    if (panelEl.hidden) return;
+    if (panelEl.hidden || document.querySelector('dialog[open]')) return;
     const target = ev.target;
     if (panelEl.contains(target)) return;
     if (target.closest && target.closest('.mapa-pin-btn, .mapa-cluster-btn')) return;

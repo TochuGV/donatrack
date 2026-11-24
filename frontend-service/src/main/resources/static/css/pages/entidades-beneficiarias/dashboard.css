@@ -24,6 +24,13 @@
   flex-shrink: 0;
 }
 
+.btn-confirmar[data-photo-trigger] {
+  min-width: 9rem;
+  min-height: var(--hit-min, 48px);
+  justify-content: center;
+  white-space: nowrap;
+}
+
 .delivery-actions {
   display: flex;
   flex-wrap: wrap;
