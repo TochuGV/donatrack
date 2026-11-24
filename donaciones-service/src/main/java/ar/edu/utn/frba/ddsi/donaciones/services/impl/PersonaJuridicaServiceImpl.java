@@ -138,6 +138,7 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
     this.actualizarContactos(persona, request.contactos(), id);
     this.actualizarRepresentantes(persona, request.representantes());
     this.repository.save(persona);
+    this.sincronizarConIncentivos(persona);
     return this.mapper.toResponse(persona);
   }
 
@@ -168,7 +169,9 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
       if (documento != null) persona.setDocumento(documento);
       if (importacionId != null) persona.setImportacionId(importacionId);
       this.actualizarContactosDesdeImportacion(persona, request.contactos(), persona.getId());
-      return this.mapper.toResponse(this.repository.save(persona));
+      PersonaJuridica guardada = this.repository.save(persona);
+      this.sincronizarConIncentivos(guardada);
+      return this.mapper.toResponse(guardada);
     } else {
       PersonaJuridica nuevaPersona = this.mapper.toEntity(request);
       if (importacionId != null) nuevaPersona.setImportacionId(importacionId);
@@ -276,6 +279,15 @@ public class PersonaJuridicaServiceImpl implements PersonaJuridicaService {
       List<MedioContacto> nuevosContactos = this.mapper.toEntityContactos(contactosDTO);
       this.validarContactosUnicos(nuevosContactos, id);
       persona.actualizarMediosContactoDesdeImportacion(nuevosContactos);
+    }
+  }
+
+  private void sincronizarConIncentivos(PersonaJuridica persona) {
+    try {
+      this.incentivosGrpcClient.enviarDonante(this.mapper.toDTO(persona));
+    } catch (Exception e) {
+      log.warn("No se pudo sincronizar actualización de donante con incentivos | donanteId={} tipo=JURIDICA mensaje={}",
+          persona.getId(), e.getMessage());
     }
   }
 }

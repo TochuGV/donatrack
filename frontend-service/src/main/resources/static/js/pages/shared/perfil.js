@@ -131,17 +131,36 @@ document.addEventListener('click', event => {
   }
 });
 
+// --- SINCRONIZAR PREFERIDO AL CAMBIAR RADIO ---
+function sincronizarPreferidos(container) {
+  if (!container) return;
+  container.querySelectorAll('[data-contact-row]').forEach(fila => {
+    const radio = fila.querySelector('[data-contact-preferred]');
+    const hidden = fila.querySelector('[data-hidden-preferred]');
+    if (radio && hidden) {
+      hidden.value = radio.checked ? "true" : "false";
+    }
+  });
+}
+
+document.addEventListener('change', event => {
+  const radio = event.target.closest('[data-contact-preferred]');
+  if (radio) {
+    sincronizarPreferidos(radio.closest('#contactos-humana-container'));
+  }
+});
+
 // --- CONTROL DE FORMULARIOS ANTES DEL SUBMIT NATIVO ---
 const formHumana = document.getElementById('form-perfil-humana');
 if (formHumana) {
   formHumana.addEventListener('submit', event => {
     // 1. Sincronizar el radio button con el hidden input para Spring
+    reindexarContactos('contactos-humana-container', true);
+    sincronizarPreferidos(document.getElementById('contactos-humana-container'));
     const filas = formHumana.querySelectorAll('[data-contact-row]');
     let tieneCorreo = false;
 
     filas.forEach(fila => {
-      const isChecked = fila.querySelector('[data-contact-preferred]').checked;
-      fila.querySelector('[data-hidden-preferred]').value = isChecked ? "true" : "false";
       if (fila.querySelector('[data-contact-type]').value === 'CORREO') tieneCorreo = true;
     });
 

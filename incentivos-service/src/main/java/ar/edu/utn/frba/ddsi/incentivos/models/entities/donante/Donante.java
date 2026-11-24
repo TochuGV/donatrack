@@ -60,6 +60,15 @@ public class Donante {
     this.progresoActual = new Progreso(categoriaInicial.obtenerPrimeraMision());
   }
 
+  public void actualizarDatosContacto(String nombre, MedioContacto medioContacto) {
+    if (nombre != null && !nombre.isBlank()) {
+      this.nombre = nombre;
+    }
+    if (medioContacto != null) {
+      this.medioContacto = medioContacto;
+    }
+  }
+
   public void registrarDonacion(Donacion donacion) {
     if (progresoActual != null && progresoActual.getMisionAsociada() != null) {
       Integer nuevoProgreso = progresoActual.getMisionAsociada().getRegla().procesar(donacion, progresoActual.getCantidadActual());
