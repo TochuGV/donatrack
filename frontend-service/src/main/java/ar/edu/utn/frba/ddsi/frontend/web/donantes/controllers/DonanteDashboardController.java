@@ -63,14 +63,17 @@ public class DonanteDashboardController {
       );
     }
 
-    List<CategoriaResponse> categorias = categoriaService.findAll();
-    Long categoriaSeleccionada = categorias.stream()
-        .anyMatch(categoria -> categoriaId != null && categoriaId.equals(categoria.id())) ? categoriaId : null;
-    List<SubcategoriaResponse> subcategorias = categoriaSeleccionada == null ? List.of() : subcategoriaService.findAllByCategoriaId(categoriaSeleccionada);
-
+    boolean donacionesDisponibles = true;
+    List<CategoriaResponse> categorias = List.of();
+    List<SubcategoriaResponse> subcategorias = List.of();
     int sizeDonaciones = 1;
 
     try {
+      categorias = categoriaService.findAll();
+      Long categoriaSeleccionada = categorias.stream()
+          .anyMatch(categoria -> categoriaId != null && categoriaId.equals(categoria.id())) ? categoriaId : null;
+      subcategorias = categoriaSeleccionada == null ? List.of() : subcategoriaService.findAllByCategoriaId(categoriaSeleccionada);
+
       FiltrosDonacionDTO filtros = obtenerFiltros(estadoDonacion, categoriaId, subcategoriaId, donanteId, tipoDonante);
 
       var donacionesPage = donacionService.findAllFiltered(filtros, 0, sizeDonaciones);
@@ -80,27 +83,29 @@ public class DonanteDashboardController {
       model.addAttribute("totalDonacionesPages", donacionesPage.totalPages());
       model.addAttribute("donacionesSize", sizeDonaciones);
       model.addAttribute("totalDonacionesElements", donacionesPage.totalElements());
-
-      long entidadesAsistidas = 0;
-
-    } catch (Exception e) {
+    } catch (RuntimeException e) {
+      log.warn("Sección de donaciones de donante no disponible | donanteId={} mensaje={}", donanteId, e.getMessage());
+      donacionesDisponibles = false;
       model.addAttribute("donaciones", List.of());
       model.addAttribute("currentDonacionesPage", 0);
       model.addAttribute("totalDonacionesPages", 1);
       model.addAttribute("donacionesSize", sizeDonaciones);
       model.addAttribute("totalDonacionesElements", 0L);
-      model.addAttribute("errorDonaciones", "No se pudieron cargar las donaciones.");
       model.addAttribute("entidadesAsistidas", 0);
     }
 
-    try {
-      MetricasDonanteResponse metricas = donanteService.findMetricas(donanteId, TipoDonante.valueOf(tipoDonante));
-      model.addAttribute("misionActual", metricas.misionActual());
-      model.addAttribute("metricasDisponibles", true);
-    } catch (Exception e) {
-      log.warn("Métricas del donante no disponibles | donanteId={} mensaje={}", donanteId, e.getMessage());
-      model.addAttribute("misionActual", null);
-      model.addAttribute("metricasDisponibles", false);
+    model.addAttribute("donacionesDisponibles", donacionesDisponibles);
+
+    if (donacionesDisponibles) {
+      try {
+        MetricasDonanteResponse metricas = donanteService.findMetricas(donanteId, TipoDonante.valueOf(tipoDonante));
+        model.addAttribute("misionActual", metricas.misionActual());
+        model.addAttribute("metricasDisponibles", true);
+      } catch (Exception e) {
+        log.warn("Métricas del donante no disponibles | donanteId={} mensaje={}", donanteId, e.getMessage());
+        model.addAttribute("misionActual", null);
+        model.addAttribute("metricasDisponibles", false);
+      }
     }
 
     // Verificar notificaciones pendientes para mostrar el indicador en navbar
@@ -153,19 +158,21 @@ public class DonanteDashboardController {
 
       var donacionesPage = donacionService.findAllFiltered(filtros, page, size);
 
+      model.addAttribute("donacionesDisponibles", true);
       model.addAttribute("donaciones", donacionesPage.content());
       model.addAttribute("currentDonacionesPage", page);
       model.addAttribute("totalDonacionesPages", donacionesPage.totalPages());
       model.addAttribute("donacionesSize", size);
       model.addAttribute("totalDonacionesElements", donacionesPage.totalElements());
 
-    } catch (Exception e) {
+    } catch (RuntimeException e) {
+      log.warn("Fragmento de donaciones de donante no disponible | donanteId={} mensaje={}", donanteId, e.getMessage());
+      model.addAttribute("donacionesDisponibles", false);
       model.addAttribute("donaciones", List.of());
       model.addAttribute("currentDonacionesPage", page);
       model.addAttribute("totalDonacionesPages", 1);
       model.addAttribute("donacionesSize", size);
       model.addAttribute("totalDonacionesElements", 0L);
-      model.addAttribute("errorDonaciones", "Error al cargar donaciones.");
     }
 
     return "donantes/dashboard :: tabla-donaciones";

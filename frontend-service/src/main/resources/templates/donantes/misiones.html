@@ -1,45 +1,45 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-  <head th:replace="~{layout/fragments/head :: head('DonaTrack - Misiones e Insignias', ~{::link})}">
+  <head th:replace="~{layout/fragments/head :: head(${misionesDisponibles ? 'DonaTrack - Misiones e Insignias' : 'DonaTrack - Misiones en Mantenimiento'}, ~{::link})}">
     <link rel="stylesheet" th:href="@{/css/pages/donantes/misiones.css}">
+    <link rel="stylesheet" th:href="@{/css/pages/public/mantenimiento.css}">
   </head>
   <body>
     <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
     <div th:replace="~{layout/fragments/nav-donante :: nav-content('misiones')}"></div>
     <main id="contenido-principal" tabindex="-1">
       <div class="grid-container">
-        <!-- Cabecera -->
-        <div class="col-span-4 md-col-span-8 lg-col-span-12"
-             th:with="nombreDonante=${misionesDisponibles and metricas.nombre != null and !#strings.isEmpty(metricas.nombre) ? metricas.nombre : 'donante'}, categoriaDonante=${misionesDisponibles ? metricas.categoria : null}">
-          <header th:replace="~{components/page-header :: pageHeader(titulo=|Hola, ${nombreDonante}!|, descripcion='Completá objetivos en orden para subir de categoría, desbloquear insignias y aumentar tu impacto solidario.', acciones=~{::categoriaBadge})}">
-            <th:block th:fragment="categoriaBadge">
-              <div th:if="${misionesDisponibles}" class="donor-category-badge" style="padding: 12px 24px; font-size: 1.1rem; border: 1px solid var(--brand-blue); background: rgba(82, 155, 218, 0.1); border-radius: 8px;">
-                <span style="color: var(--text-secondary); font-weight: normal; margin-right: 8px;">Categoría actual:</span>
-                <strong th:text="${categoriaDonante}">Colaborador</strong>
-              </div>
-            </th:block>
-          </header>
-        </div>
-
-        <!-- Sección completa no disponible -->
-        <div th:unless="${misionesDisponibles}" class="col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-4);">
+        <!-- Sección de misiones en mantenimiento -->
+        <th:block th:unless="${misionesDisponibles}">
           <div th:replace="~{components/error-state :: errorCard(
               codigo=null,
-              titulo='Esta sección no está disponible',
-              mensaje='No pudimos cargar tus misiones, insignias y ranking en este momento. Volvé a intentar en unos minutos.',
-              ctaUrl=null,
-              ctaTexto=null,
-              iconSvg=~{::#icono-misiones-no-disp}
+              titulo='Misiones en Mantenimiento',
+              mensaje='El servicio de misiones, insignias y ranking se encuentra temporalmente en mantenimiento. Podés seguir navegando por el resto de las secciones y volver a intentar en unos minutos.',
+              ctaUrl='/donantes/dashboard',
+              ctaTexto='Volver a Mis Donaciones',
+              iconSvg=~{::#icono-misiones-mantenimiento}
             )}">
-            <svg id="icono-misiones-no-disp" class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="8" x2="12" y2="12"></line>
-              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            <svg id="icono-misiones-mantenimiento" class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
           </div>
-        </div>
+        </th:block>
 
         <th:block th:if="${misionesDisponibles}">
+          <!-- Cabecera -->
+          <div class="col-span-4 md-col-span-8 lg-col-span-12"
+               th:with="nombreDonante=${metricas != null and metricas.nombre != null and !#strings.isEmpty(metricas.nombre) ? metricas.nombre : 'donante'}, categoriaDonante=${metricas != null ? metricas.categoria : null}">
+            <header th:replace="~{components/page-header :: pageHeader(titulo=|Hola, ${nombreDonante}!|, descripcion='Completá objetivos en orden para subir de categoría, desbloquear insignias y aumentar tu impacto solidario.', acciones=~{::categoriaBadge})}">
+              <th:block th:fragment="categoriaBadge">
+                <div class="donor-category-badge" style="padding: 12px 24px; font-size: 1.1rem; border: 1px solid var(--brand-blue); background: rgba(82, 155, 218, 0.1); border-radius: 8px;">
+                  <span style="color: var(--text-secondary); font-weight: normal; margin-right: 8px;">Categoría actual:</span>
+                  <strong th:text="${categoriaDonante}">Colaborador</strong>
+                </div>
+              </th:block>
+            </header>
+          </div>
 
           <section class="missions-grid subgrid col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-4); justify-content: center;">
             <div th:if="${metricas.misionActual == null}" class="col-span-4 md-col-span-8 lg-col-span-12 text-center" style="padding: var(--space-6); background: var(--bg-elevated); border-radius: var(--radius-lg);">

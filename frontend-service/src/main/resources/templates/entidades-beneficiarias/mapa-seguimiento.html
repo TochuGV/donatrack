@@ -1,13 +1,33 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/fragments/head :: head('DonaTrack - Seguimiento de Entregas', ~{::link})}">
+<head th:replace="~{layout/fragments/head :: head(${logisticaDisponible ? 'DonaTrack - Seguimiento de Entregas' : 'DonaTrack - Seguimiento en Mantenimiento'}, ~{::link})}">
   <link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}">
   <link rel="stylesheet" th:href="@{/css/pages/donantes/mapa-seguimiento.css}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/mantenimiento.css}">
 </head>
 <body >
 <div th:replace="~{layout/fragments/nav-entidad-beneficiaria :: nav-content('entidad-mapa')}"></div>
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
+    <!-- Sección de seguimiento en mantenimiento -->
+    <th:block th:unless="${logisticaDisponible}">
+      <div th:replace="~{components/error-state :: errorCard(
+          codigo=null,
+          titulo='Seguimiento en Mantenimiento',
+          mensaje='El servicio de logística y seguimiento de entregas se encuentra temporalmente en mantenimiento. Podés seguir navegando por el resto de las secciones y volver a intentar en unos minutos.',
+          ctaUrl='/entidades-beneficiarias/dashboard',
+          ctaTexto='Volver a Donaciones Recibidas',
+          iconSvg=~{::#icono-seguimiento-entidad-mantenimiento}
+        )}">
+        <svg id="icono-seguimiento-entidad-mantenimiento" class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+    </th:block>
+
+    <th:block th:if="${logisticaDisponible}">
     <header th:replace="~{components/page-header :: pageHeader(titulo='Mapa de Seguimiento', descripcion='Seguí en tiempo real los camiones que trasladan donaciones asignadas a tu entidad.', acciones=null)}"></header>
     <p th:if="${errorMapa}" class="info-banner col-span-4 md-col-span-8 lg-col-span-12"
        role="alert" th:text="${errorMapa}">No se pudo cargar el seguimiento de viajes.</p>
@@ -35,12 +55,23 @@
       <p class="section-desc">Detalle de cada entrega en tránsito asignada a su entidad y del camión que la traslada.</p>
     </div>
 
-    <section class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
+    <section th:class="${logisticaDisponible == false ? 'card mantenimiento-card col-span-4 md-col-span-8 lg-col-span-12' : 'card table-container col-span-4 md-col-span-8 lg-col-span-12'}"
              id="contenedor-tabla-envios"
              th:fragment="tabla-envios"
              aria-label="Entregas en camino"
              th:attr="data-tabla-fragment-url=@{/entidades-beneficiarias/mapa-seguimiento/fragmento-envios(page=${currentEnviosPage != null ? currentEnviosPage : 0}, size=${enviosSize != null ? enviosSize : 5})}">
 
+      <div th:if="${logisticaDisponible == false}" class="error-container">
+        <svg class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <h2 class="error-title">Seguimiento en Mantenimiento</h2>
+        <p class="error-message">El servicio de logística y seguimiento de entregas se encuentra temporalmente en mantenimiento. Podés seguir navegando por el resto de las secciones y volver a intentar en unos minutos.</p>
+      </div>
+
+      <th:block th:unless="${logisticaDisponible == false}">
       <div th:if="${entregasActivas == null || entregasActivas.isEmpty()}">
         <div th:replace="~{components/tables :: emptyState('No hay entregas en tránsito hacia su entidad en este momento.', null, 'inbox', null)}"></div>
       </div>
@@ -97,12 +128,16 @@
          )}">
         </div>
       </th:block>
+      </th:block>
     </section>
+    </th:block>
   </div>
 </main>
 <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
-  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
-  <script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
-  <script type="module" th:src="@{/js/components/mapa-viajes.js}"></script>
+  <th:block th:if="${logisticaDisponible}">
+    <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
+    <script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
+    <script type="module" th:src="@{/js/components/mapa-viajes.js}"></script>
+  </th:block>
 </body>
 </html>

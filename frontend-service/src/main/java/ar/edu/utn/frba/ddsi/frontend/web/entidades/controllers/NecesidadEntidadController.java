@@ -49,15 +49,16 @@ public class NecesidadEntidadController {
       @SessionAttribute("userId") Long userId,
       Model model) {
 
-    Long id = entidadBeneficiariaService.findByUserId(userId).id();
-
-    // A. Carga de datos para el Modal (si vuelve de un error con categoría elegida, precarga sus subcategorías)
-    model.addAttribute("categorias", categoriaService.findAll());
-    Long prevCategoriaId = (Long) model.asMap().get("prevCategoriaId");
-    model.addAttribute("subcategorias",
-        prevCategoriaId != null ? subcategoriaService.findAllByCategoriaId(prevCategoriaId) : List.of());
-
+    boolean necesidadesDisponibles = true;
     try {
+      Long id = entidadBeneficiariaService.findByUserId(userId).id();
+
+      // A. Carga de datos para el Modal (si vuelve de un error con categoría elegida, precarga sus subcategorías)
+      model.addAttribute("categorias", categoriaService.findAll());
+      Long prevCategoriaId = (Long) model.asMap().get("prevCategoriaId");
+      model.addAttribute("subcategorias",
+          prevCategoriaId != null ? subcategoriaService.findAllByCategoriaId(prevCategoriaId) : List.of());
+
       var necesidadesPage = entidadBeneficiariaService.findNecesidadesById(id, page, size);
 
       model.addAttribute("necesidades", necesidadesPage.content());
@@ -65,7 +66,11 @@ public class NecesidadEntidadController {
       model.addAttribute("totalNecesidadesPages", necesidadesPage.totalPages());
       model.addAttribute("necesidadesSize", size);
       model.addAttribute("totalNecesidadesElements", necesidadesPage.totalElements());
-    } catch (Exception e) {
+    } catch (RuntimeException e) {
+      log.warn("Sección de necesidades no disponible | userId={} mensaje={}", userId, e.getMessage());
+      necesidadesDisponibles = false;
+      model.addAttribute("categorias", List.of());
+      model.addAttribute("subcategorias", List.of());
       model.addAttribute("necesidades", List.of());
       model.addAttribute("currentNecesidadesPage", page);
       model.addAttribute("totalNecesidadesPages", 1);
@@ -73,6 +78,7 @@ public class NecesidadEntidadController {
       model.addAttribute("totalNecesidadesElements", 0);
     }
 
+    model.addAttribute("necesidadesDisponibles", necesidadesDisponibles);
     return "entidades-beneficiarias/necesidades";
   }
 
@@ -104,24 +110,25 @@ public class NecesidadEntidadController {
     @SessionAttribute("userId") Long userId,
     Model model) {
 
-    Long id = entidadBeneficiariaService.findByUserId(userId).id();
-
     try {
+      Long id = entidadBeneficiariaService.findByUserId(userId).id();
       var necesidadesPage = entidadBeneficiariaService.findNecesidadesById(id, page, size);
 
+      model.addAttribute("necesidadesDisponibles", true);
       model.addAttribute("necesidades", necesidadesPage.content());
       model.addAttribute("currentNecesidadesPage", page);
       model.addAttribute("totalNecesidadesPages", necesidadesPage.totalPages());
       model.addAttribute("necesidadesSize", size);
       model.addAttribute("totalNecesidadesElements", necesidadesPage.totalElements());
 
-    } catch (Exception e) {
+    } catch (RuntimeException e) {
+      log.warn("Fragmento de necesidades no disponible | userId={} mensaje={}", userId, e.getMessage());
+      model.addAttribute("necesidadesDisponibles", false);
       model.addAttribute("necesidades", List.of());
       model.addAttribute("currentNecesidadesPage", page);
       model.addAttribute("totalNecesidadesPages", 1);
       model.addAttribute("necesidadesSize", size);
       model.addAttribute("totalNecesidadesElements", 0);
-      model.addAttribute("errorNecesidades", "Error al cargar necesidades.");
     }
 
     return "entidades-beneficiarias/necesidades :: tabla-necesidades";

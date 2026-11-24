@@ -24,18 +24,20 @@
     font-weight: 800;
     line-height: 1;
     letter-spacing: 0.06em;
+    text-align: center;
     margin-bottom: var(--space-2);
 }
 
 .error-title {
     margin-bottom: var(--space-2);
-    font-size: 2rem;
+    font-size: clamp(1.5rem, 4vw, 2rem);
 }
 
 .error-message {
     color: var(--text-secondary);
-    margin-bottom: var(--space-4);
-    max-width: 500px;
+    text-align: center;
+    margin-bottom: var(--space-5);
+    max-width: 520px;
     line-height: 1.5;
 }
 
@@ -55,20 +57,28 @@
 .btn-return {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: var(--space-2);
+    min-height: var(--hit-min);
     padding: 0.75rem 1.5rem;
     background: var(--bg-elevated);
-    border: 1px solid var(--text-secondary);
+    border: 1px solid var(--border-control);
     border-radius: var(--radius-md);
     color: var(--text-primary);
     text-decoration: none;
     font-weight: 600;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .btn-return:hover {
-    background: var(--brand-blue);
-    border-color: var(--brand-blue);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.btn-return:focus-visible {
+    outline: var(--focus-outline-width) solid var(--focus-outline-color);
+    outline-offset: var(--focus-outline-offset);
 }
 
 /* Clases utilitarias específicas para esta vista */

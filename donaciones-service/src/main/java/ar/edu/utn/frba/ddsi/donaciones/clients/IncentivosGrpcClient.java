@@ -2,9 +2,11 @@ package ar.edu.utn.frba.ddsi.donaciones.clients;
 
 import ar.edu.utn.frba.ddsi.common.utils.SystemJwtGenerator;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.NovedadDonacionesDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donantes.ReferenciaExternaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BadGatewayException;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.GrpcDataMapper;
+import ar.edu.utn.frba.ddsi.grpccontracts.donaciones.DonacionResponseProto;
 import ar.edu.utn.frba.ddsi.grpccontracts.incentivos.IncentivosInternalServiceGrpc;
 import ar.edu.utn.frba.ddsi.grpccontracts.incentivos.MedioContactoProto;
 import ar.edu.utn.frba.ddsi.grpccontracts.incentivos.NovedadDonacionesProto;
@@ -13,16 +15,18 @@ import io.grpc.Metadata;
 import io.grpc.StatusRuntimeException;
 import io.grpc.stub.MetadataUtils;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class IncentivosGrpcClient {
+
+  private final GrpcDataMapper grpcDataMapper;
 
   @GrpcClient("incentivos-service")
   private IncentivosInternalServiceGrpc.IncentivosInternalServiceBlockingStub incentivosStub;
@@ -47,43 +51,33 @@ public class IncentivosGrpcClient {
     return incentivosStub.withInterceptors(MetadataUtils.newAttachHeadersInterceptor(headers));
   }
 
-  public void enviarDonaciones(NovedadDonacionesDTO request) {
-    if (request == null || request.ids() == null || request.ids().isEmpty()) {
+  public void enviarDonaciones(List<DonacionResponse> donaciones) {
+    if (donaciones == null || donaciones.isEmpty()) {
       return;
     }
 
-    if (TransactionSynchronizationManager.isSynchronizationActive()
-        && TransactionSynchronizationManager.isActualTransactionActive()) {
-      TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-        @Override
-        public void afterCommit() {
-          try {
-            ejecutarEnvioDonaciones(request);
-          } catch (BadGatewayException e) {
-            log.warn("No se pudo notificar novedad de donaciones a incentivos tras commit | cantidad={} mensaje={}",
-                request.ids().size(), e.getMessage());
-          }
-        }
-      });
-      return;
-    }
+    List<Long> ids = donaciones.stream()
+        .map(DonacionResponse::id)
+        .filter(java.util.Objects::nonNull)
+        .toList();
 
-    ejecutarEnvioDonaciones(request);
-  }
+    List<DonacionResponseProto> donacionesProto = donaciones.stream()
+        .map(this.grpcDataMapper::mapDonacionToProto)
+        .toList();
 
-  private void ejecutarEnvioDonaciones(NovedadDonacionesDTO request) {
     NovedadDonacionesProto proto = NovedadDonacionesProto.newBuilder()
-        .addAllIds(request.ids())
+        .addAllIds(ids)
+        .addAllDonaciones(donacionesProto)
         .build();
 
     try {
       stubConPermisos(List.of("SERV_ENVIAR_DONACIONES"))
           .enviarDonaciones(proto);
       log.info("Novedad de donaciones enviada por gRPC a incentivos | cantidad={}",
-          request.ids().size());
+          donaciones.size());
     } catch (StatusRuntimeException e) {
       log.error("Error gRPC notificando progreso de donaciones a incentivos | cantidad={} status={} mensaje={}",
-          request.ids().size(), e.getStatus().getCode(), e.getStatus().getDescription(), e);
+          donaciones.size(), e.getStatus().getCode(), e.getStatus().getDescription(), e);
       throw new BadGatewayException(
           "Error al intentar notificar al servicio de incentivos sobre un nuevo progreso de donacion : "
               + e.getStatus().getDescription());

@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
 
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA')")
@@ -36,26 +38,34 @@ public class EntidadMapaSeguimientoController {
   public String mostrarMapaSeguimiento(
       @SessionAttribute("userId") Long userId,
       Model model) {
-    Long idEntidad = entidadBeneficiariaService.findByUserId(userId).id();
-
     int initialPage = 0;
     int initialSize = 5;
 
-    cargarFragmentoEnvios(idEntidad, initialPage, initialSize, model);
-
-    long totalDonaciones = 0;
+    boolean logisticaDisponible = true;
+    Long idEntidad = null;
     try {
-      var respuesta = donacionService.findAllFiltered(
-          new FiltrosDonacionDTO(null, null, null, null, null, null, idEntidad, null, null), 0, 1);
-      totalDonaciones = respuesta != null ? respuesta.totalElements() : 0;
-    } catch (Exception ex) {
-      // Ignorar, queda en 0
+      idEntidad = entidadBeneficiariaService.findByUserId(userId).id();
+      cargarFragmentoEnvios(idEntidad, initialPage, initialSize, model);
+    } catch (RuntimeException e) {
+      log.warn("Mapa de seguimiento de entidad no disponible | userId={} mensaje={}", userId, e.getMessage());
+      logisticaDisponible = false;
     }
 
-    model.addAttribute("totalDonaciones", totalDonaciones);
+    model.addAttribute("logisticaDisponible", logisticaDisponible);
+    if (logisticaDisponible && idEntidad != null) {
+      long totalDonaciones = 0;
+      try {
+        var respuesta = donacionService.findAllFiltered(
+            new FiltrosDonacionDTO(null, null, null, null, null, null, idEntidad, null, null), 0, 1);
+        totalDonaciones = respuesta != null ? respuesta.totalElements() : 0;
+      } catch (Exception ex) {
+        // Ignorar, queda en 0
+      }
 
-    model.addAttribute("entidadId", idEntidad);
-    model.addAttribute("viajesUrl", "/api/mapa-viajes?entidadId=" + idEntidad + "&page=0&size=50");
+      model.addAttribute("totalDonaciones", totalDonaciones);
+      model.addAttribute("entidadId", idEntidad);
+      model.addAttribute("viajesUrl", "/api/mapa-viajes?entidadId=" + idEntidad + "&page=0&size=50");
+    }
 
     return "entidades-beneficiarias/mapa-seguimiento";
   }
@@ -67,11 +77,21 @@ public class EntidadMapaSeguimientoController {
       @RequestParam(defaultValue = "5") Integer size,
       @SessionAttribute("userId") Long userId,
       Model model) {
-    Long idEntidad = entidadBeneficiariaService.findByUserId(userId).id();
-    cargarFragmentoEnvios(idEntidad, page, size, model);
+    boolean logisticaDisponible = true;
+    Long idEntidad = null;
+    try {
+      idEntidad = entidadBeneficiariaService.findByUserId(userId).id();
+      cargarFragmentoEnvios(idEntidad, page, size, model);
+    } catch (RuntimeException e) {
+      log.warn("Fragmento de entregas en seguimiento no disponible | userId={} mensaje={}", userId, e.getMessage());
+      logisticaDisponible = false;
+    }
+    model.addAttribute("logisticaDisponible", logisticaDisponible);
 
     // CORRECCIÓN: Mantener el entidadId al paginar para el JS
-    model.addAttribute("entidadId", idEntidad);
+    if (idEntidad != null) {
+      model.addAttribute("entidadId", idEntidad);
+    }
 
     return "entidades-beneficiarias/mapa-seguimiento :: tabla-envios";
   }

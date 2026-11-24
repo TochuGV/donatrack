@@ -45,11 +45,19 @@ public class DonanteMapaSeguimientoController {
       );
     }
 
-    cargarFragmentoEnvios(donanteId, tipoDonante, 0, 5, model);
+    boolean logisticaDisponible = true;
+    try {
+      cargarFragmentoEnvios(donanteId, tipoDonante, 0, 5, model);
+    } catch (RuntimeException e) {
+      log.warn("Mapa de seguimiento de donante no disponible | donanteId={} mensaje={}", donanteId, e.getMessage());
+      logisticaDisponible = false;
+    }
 
-    String paramId = "JURIDICA".equals(tipoDonante) ? "juridicaId" : "humanoId";
-
-    model.addAttribute("viajesUrl", "/api/mapa-viajes?" + paramId + "=" + donanteId + "&page=0&size=50");
+    model.addAttribute("logisticaDisponible", logisticaDisponible);
+    if (logisticaDisponible) {
+      String paramId = "JURIDICA".equals(tipoDonante) ? "juridicaId" : "humanoId";
+      model.addAttribute("viajesUrl", "/api/mapa-viajes?" + paramId + "=" + donanteId + "&page=0&size=50");
+    }
 
     model.addAttribute("donanteId", donanteId);
     model.addAttribute("tipoDonante", tipoDonante);
@@ -74,11 +82,17 @@ public class DonanteMapaSeguimientoController {
       );
     }
 
-
     model.addAttribute("donanteId", donanteId);
     model.addAttribute("tipoDonante", tipoDonante);
 
-    cargarFragmentoEnvios(donanteId, tipoDonante, page, size, model);
+    boolean logisticaDisponible = true;
+    try {
+      cargarFragmentoEnvios(donanteId, tipoDonante, page, size, model);
+    } catch (RuntimeException e) {
+      log.warn("Fragmento de envíos de donante no disponible | donanteId={} mensaje={}", donanteId, e.getMessage());
+      logisticaDisponible = false;
+    }
+    model.addAttribute("logisticaDisponible", logisticaDisponible);
     return "donantes/mapa-seguimiento :: tabla-envios";
   }
 

@@ -31,7 +31,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -53,6 +52,7 @@ public class CamionController {
   // 1. CARGA INICIAL COMPLETA (Dashboard)
   @GetMapping({"/logistica/camiones", "/admin/gestion-camiones"})
   public String dashboardLogistica(Model model) {
+    boolean logisticaDisponible = true;
     try {
       model.addAttribute("metricasFlota", this.camionViewMapper.toMetricasFlotaDTO(camionService.obtenerMetricas()));
       model.addAttribute("metricasRutas", rutaService.obtenerMetricasRutas());
@@ -85,30 +85,34 @@ public class CamionController {
 
       cargarEntregasNoRecibidas(0, 5, model);
 
-    } catch (Exception e) {
-      log.error("Error obteniendo información de logística | mensaje={}", e.getMessage(), e);
-      model.addAttribute("mensajeError", "503 - No se pudo sincronizar la información con el servicio de logística: ");
+    } catch (RuntimeException e) {
+      log.warn("Sección de logística no disponible | mensaje={}", e.getMessage());
+      logisticaDisponible = false;
       cargarAtributosVaciosPorDefecto(model); // Método de soporte para limpiar el código
     }
 
-    model.addAttribute("viajesUrl", "/api/mapa-viajes?page=0&size=50");
-    try {
-      int sizeViajes = 5;
-      var viajesPage = viajeService.findAll(true, null, null, null, 0, sizeViajes);
+    model.addAttribute("logisticaDisponible", logisticaDisponible);
 
-      model.addAttribute("viajes", viajesPage.content());
-      model.addAttribute("currentViajesPage", 0);
-      model.addAttribute("totalViajesPages", viajesPage.totalPages());
-      model.addAttribute("viajesSize", sizeViajes);
-      model.addAttribute("totalViajesElements", viajesPage.totalElements());
-    } catch (WebClientResponseException | WebClientRequestException e) {
-      log.warn("No se pudieron cargar viajes activos para mapa admin | mensaje={}", e.getMessage());
-      model.addAttribute("viajes", List.of());
-      model.addAttribute("currentViajesPage", 0);
-      model.addAttribute("totalViajesPages", 1);
-      model.addAttribute("viajesSize", 5);
-      model.addAttribute("totalViajesElements", 0L);
-      model.addAttribute("errorMapa", "No se pudieron cargar los viajes activos para el mapa.");
+    if (logisticaDisponible) {
+      model.addAttribute("viajesUrl", "/api/mapa-viajes?page=0&size=50");
+      try {
+        int sizeViajes = 5;
+        var viajesPage = viajeService.findAll(true, null, null, null, 0, sizeViajes);
+
+        model.addAttribute("viajes", viajesPage.content());
+        model.addAttribute("currentViajesPage", 0);
+        model.addAttribute("totalViajesPages", viajesPage.totalPages());
+        model.addAttribute("viajesSize", sizeViajes);
+        model.addAttribute("totalViajesElements", viajesPage.totalElements());
+      } catch (RuntimeException e) {
+        log.warn("No se pudieron cargar viajes activos para mapa admin | mensaje={}", e.getMessage());
+        model.addAttribute("viajes", List.of());
+        model.addAttribute("currentViajesPage", 0);
+        model.addAttribute("totalViajesPages", 1);
+        model.addAttribute("viajesSize", 5);
+        model.addAttribute("totalViajesElements", 0L);
+        model.addAttribute("errorMapa", "No se pudieron cargar los viajes activos para el mapa.");
+      }
     }
 
     return "admin/gestion-camiones";

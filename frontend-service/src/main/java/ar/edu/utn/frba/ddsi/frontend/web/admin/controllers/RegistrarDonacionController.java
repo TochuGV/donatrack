@@ -140,15 +140,16 @@ public class RegistrarDonacionController {
       List<CategoriaResponse> categorias = categoriaService.findAll();
       List<SubcategoriaResponse> subcategorias = subcategoriaService.findAll();
 
+      model.addAttribute("donacionesDisponibles", true);
       model.addAttribute("categorias", categorias);
       model.addAttribute("subcategorias", subcategorias);
       model.addAttribute("subcategoriasJson", objectMapper.writeValueAsString(subcategorias));
     } catch (Exception e) {
-      log.error("Error cargando datos de formulario de donación | mensaje={}", e.getMessage(), e);
+      log.warn("Sección de registro de donación no disponible | mensaje={}", e.getMessage());
+      model.addAttribute("donacionesDisponibles", false);
       model.addAttribute("categorias", List.of());
       model.addAttribute("subcategorias", List.of());
       model.addAttribute("subcategoriasJson", "[]");
-      model.addAttribute("mensajeError", "503 - No se pudo sincronizar la información con el servicio de donaciones: ");
     }
   }
 

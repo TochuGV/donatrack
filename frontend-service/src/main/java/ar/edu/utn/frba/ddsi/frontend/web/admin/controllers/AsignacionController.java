@@ -50,10 +50,14 @@ public class AsignacionController {
 
   @GetMapping({"/admin/asignaciones", "/views/admin/asignaciones.html"})
   public String mostrarAsignaciones(Model model) {
-    var rankingsDelDia = intentar(asignacionService::obtenerRankingsDelDia, model);
-    var donacionesEnDeposito = intentar(this::obtenerDonacionesEnDeposito, model);
+    var donacionesEnDeposito = intentar(this::obtenerDonacionesEnDeposito);
+    boolean asignacionesDisponibles = donacionesEnDeposito.isPresent();
 
-    boolean errorRankings = rankingsDelDia.isEmpty();
+    Optional<List<CandidatosAsignacionResponse>> rankingsDelDia = asignacionesDisponibles
+        ? intentar(asignacionService::obtenerRankingsDelDia)
+        : Optional.empty();
+
+    boolean errorRankings = asignacionesDisponibles && rankingsDelDia.isEmpty();
     List<CandidatosAsignacionResponse> candidatosList = rankingsDelDia.orElse(List.of());
     boolean rankingsDisponibles = candidatosList.stream().anyMatch(this::tieneAlgunCandidato);
 
@@ -70,6 +74,7 @@ public class AsignacionController {
             .thenComparing(DonacionResponse::id, Comparator.nullsLast(Comparator.reverseOrder())))
         .toList();
 
+    model.addAttribute("asignacionesDisponibles", asignacionesDisponibles);
     model.addAttribute("rankingsDisponibles", rankingsDisponibles);
     model.addAttribute("errorRankings", errorRankings);
     model.addAttribute("candidatosDelDia", candidatosList);
@@ -189,12 +194,11 @@ public String confirmarAsignacion(
     return donaciones;
   }
 
-  private <T> Optional<T> intentar(Supplier<T> consulta, Model model) {
+  private <T> Optional<T> intentar(Supplier<T> consulta) {
     try {
       return Optional.ofNullable(consulta.get());
     } catch (RuntimeException ex) {
       log.warn("No se pudieron obtener datos de asignaciones desde el backend | mensaje={}", ex.getMessage());
-      model.addAttribute("mensajeError", "503 - No se pudo sincronizar la información con el servicio de donaciones.");
       return Optional.empty();
     }
   }

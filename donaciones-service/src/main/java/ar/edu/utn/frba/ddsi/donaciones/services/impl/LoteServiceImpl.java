@@ -2,10 +2,10 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosGrpcClient;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ItemBienDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.LoteDeDonacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.NovedadDonacionesDTO;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.ItemBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.categorizacion.Subcategoria;
@@ -60,6 +60,11 @@ public class LoteServiceImpl implements LoteService {
     loteRepository.save(loteDeDonacion);
     donacionRepository.saveAll(donaciones);
 
+    List<DonacionResponse> donacionesResponses = donaciones.stream()
+        .map(this.mapper::toResponse)
+        .toList();
+    this.incentivosGrpcClient.enviarDonaciones(donacionesResponses);
+
     String tipoDonante = request.idDonanteHumano() != null ? "HUMANA" : "JURIDICA";
     this.meterRegistry.counter("donatrack.donaciones.creadas", "tipo_donante", tipoDonante)
       .increment(donaciones.size());
@@ -69,9 +74,6 @@ public class LoteServiceImpl implements LoteService {
     for (DonacionSegmentada d : donaciones) {
       this.eventPublisher.publishEvent(new DonacionEstadoCambiadoEvent(d.getId(), EstadoDonacion.EN_DEPOSITO));
     }
-
-    List<Long> donacionesIds = donaciones.stream().map(DonacionSegmentada::getId).toList();
-    this.incentivosGrpcClient.enviarDonaciones(new NovedadDonacionesDTO(donacionesIds));
 
     return mapper.toResponse(loteDeDonacion);
   }

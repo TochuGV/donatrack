@@ -36,6 +36,7 @@ public class NotificacionController {
     DestinatarioInfo destinatario = resolverDestinatario(userId, session);
     cargarNotificacionesEnModelo(destinatario, estado, page, size, session, model);
     ajustarUsuarioParaHeader(model, destinatario);
+    cargarRetornoSegunRol(model, destinatario);
 
     return "notificaciones";
   }
@@ -61,12 +62,20 @@ public class NotificacionController {
       HttpSession session,
       Model model) {
 
-    DestinatarioInfo destinatario = resolverDestinatario(userId, session);
-    PageResponse<NotificacionResponse> noLeidas = notificacionService
-        .findAllByDestinatario(destinatario.tipoDestinatario(), destinatario.id(), "ENVIADA", 0, 1);
+    boolean tieneNoLeidas = false;
+    try {
+      DestinatarioInfo destinatario = resolverDestinatario(userId, session);
+      PageResponse<NotificacionResponse> noLeidas = notificacionService
+          .findAllByDestinatario(destinatario.tipoDestinatario(), destinatario.id(), "ENVIADA", 0, 1);
 
-    long cantidadNoLeidas = noLeidas.totalElements();
-    boolean tieneNoLeidas = cantidadNoLeidas > 0;
+      long cantidadNoLeidas = noLeidas.totalElements();
+      tieneNoLeidas = cantidadNoLeidas > 0;
+    } catch (RuntimeException e) {
+      log.warn("No se pudo actualizar el badge de notificaciones | mensaje={}", e.getMessage());
+      if (session != null && Boolean.TRUE.equals(session.getAttribute("tieneNotificacionesNoLeidas"))) {
+        tieneNoLeidas = true;
+      }
+    }
 
     if (session != null) {
       session.setAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
@@ -112,27 +121,54 @@ public class NotificacionController {
       HttpSession session,
       Model model) {
 
-    PageResponse<NotificacionResponse> notificaciones = notificacionService
-        .findAllByDestinatario(destinatario.tipoDestinatario(), destinatario.id(), estado, page, size);
+    try {
+      PageResponse<NotificacionResponse> notificaciones = notificacionService
+          .findAllByDestinatario(destinatario.tipoDestinatario(), destinatario.id(), estado, page, size);
 
-    PageResponse<NotificacionResponse> noLeidas = notificacionService
-        .findAllByDestinatario(destinatario.tipoDestinatario(), destinatario.id(), "ENVIADA", page, size);
+      PageResponse<NotificacionResponse> noLeidas = notificacionService
+          .findAllByDestinatario(destinatario.tipoDestinatario(), destinatario.id(), "ENVIADA", page, size);
 
-    long cantidadNoLeidas = noLeidas.totalElements();
-    boolean tieneNoLeidas = cantidadNoLeidas > 0;
+      long cantidadNoLeidas = noLeidas.totalElements();
+      boolean tieneNoLeidas = cantidadNoLeidas > 0;
 
-    if (session != null) {
-      session.setAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
+      if (session != null) {
+        session.setAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
+      }
+      model.addAttribute("notificacionesDisponibles", true);
+      model.addAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
+      model.addAttribute("cantidadNoLeidas", cantidadNoLeidas);
+
+      model.addAttribute("notificaciones", notificaciones.content()); //ESTOS METODOS DE TOTAL PAGES Y CONTENT VIENEN DE PAGINATION DE SPRING
+      model.addAttribute("currentPage", page);
+      model.addAttribute("totalPages", notificaciones.totalPages());
+      model.addAttribute("size", size);
+      model.addAttribute("totalNotificaciones", notificaciones.totalElements());
+      model.addAttribute("estadoSeleccionado", estado != null ? estado : "");
+    } catch (RuntimeException e) {
+      log.warn("Sección de notificaciones no disponible | tipoDestinatario={} id={} mensaje={}",
+          destinatario.tipoDestinatario(), destinatario.id(), e.getMessage());
+      model.addAttribute("notificacionesDisponibles", false);
+      model.addAttribute("notificaciones", java.util.List.of());
+      model.addAttribute("currentPage", page);
+      model.addAttribute("totalPages", 1);
+      model.addAttribute("size", size);
+      model.addAttribute("totalNotificaciones", 0L);
+      model.addAttribute("cantidadNoLeidas", 0L);
+      model.addAttribute("estadoSeleccionado", estado != null ? estado : "");
     }
-    model.addAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
-    model.addAttribute("cantidadNoLeidas", cantidadNoLeidas);
+  }
 
-    model.addAttribute("notificaciones", notificaciones.content()); //ESTOS METODOS DE TOTAL PAGES Y CONTENT VIENEN DE PAGINATION DE SPRING
-    model.addAttribute("currentPage", page);
-    model.addAttribute("totalPages", notificaciones.totalPages());
-    model.addAttribute("size", size);
-    model.addAttribute("totalNotificaciones", notificaciones.totalElements());
-    model.addAttribute("estadoSeleccionado", estado != null ? estado : "");
+  private void cargarRetornoSegunRol(Model model, DestinatarioInfo destinatario) {
+    if ("ADMINISTRADOR".equals(destinatario.tipoDestinatario())) {
+      model.addAttribute("volverUrl", "/admin/historial-donaciones");
+      model.addAttribute("volverTexto", "Volver a Donaciones");
+    } else if ("ENTIDAD_BENEFICIARIA".equals(destinatario.tipoDestinatario())) {
+      model.addAttribute("volverUrl", "/entidades-beneficiarias/dashboard");
+      model.addAttribute("volverTexto", "Volver a Donaciones Recibidas");
+    } else {
+      model.addAttribute("volverUrl", "/donantes/dashboard");
+      model.addAttribute("volverTexto", "Volver a Mis Donaciones");
+    }
   }
 
   private DestinatarioInfo resolverDestinatario(Long userId, HttpSession session) {

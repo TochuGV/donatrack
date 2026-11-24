@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/fragments/head :: head('DonaTrack - Mis Notificaciones', ~{::link})}">
+<head th:replace="~{layout/fragments/head :: head(${notificacionesDisponibles ? 'DonaTrack - Mis Notificaciones' : 'DonaTrack - Notificaciones en Mantenimiento'}, ~{::link})}">
+  <title>DonaTrack - Mis Notificaciones</title>
   <link rel="stylesheet" th:href="@{/css/pages/donantes/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/mantenimiento.css}">
 </head>
 
 <body >
@@ -13,6 +15,25 @@
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
 
+    <!-- Sección de notificaciones en mantenimiento -->
+    <th:block th:unless="${notificacionesDisponibles}">
+      <div th:replace="~{components/error-state :: errorCard(
+          codigo=null,
+          titulo='Notificaciones en Mantenimiento',
+          mensaje='El servicio de notificaciones se encuentra temporalmente en mantenimiento. Podés seguir navegando por el resto de las secciones y volver a intentar en unos minutos.',
+          ctaUrl=${volverUrl != null ? volverUrl : '/'},
+          ctaTexto=${volverTexto != null ? volverTexto : 'Volver al Inicio'},
+          iconSvg=~{::#icono-notificaciones-mantenimiento}
+        )}">
+        <svg id="icono-notificaciones-mantenimiento" class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+    </th:block>
+
+    <th:block th:if="${notificacionesDisponibles}">
     <!-- Encabezado de la página -->
     <header th:replace="~{components/page-header :: pageHeader(titulo='Notificaciones', descripcion='Centro de avisos y notificaciones sobre tus donaciones y actividad en DonaTrack.', acciones=null)}"></header>
 
@@ -52,10 +73,10 @@
 
     <!-- Contenedor Único de Notificaciones (Tabla / Lista) -->
     <section id="contenedor-tabla-notificaciones"
-             class="card table-container notifications-section col-span-4 md-col-span-8 lg-col-span-12"
+             th:class="${notificacionesDisponibles == false ? 'card mantenimiento-card col-span-4 md-col-span-8 lg-col-span-12' : 'card table-container notifications-section col-span-4 md-col-span-8 lg-col-span-12'}"
              th:fragment="tabla-notificaciones"
              data-hx-include="#form-filtros-notificaciones"
-             aria-labelledby="titulo-tabla-notificaciones">
+             th:attr="aria-labelledby=${notificacionesDisponibles == false ? 'titulo-notificaciones-mantenimiento' : 'titulo-tabla-notificaciones'}">
 
       <!-- Badge Out-Of-Band para actualizar la campana del Navbar instantáneamente -->
       <span id="notification-badge"
@@ -64,6 +85,17 @@
             class="notification-dot"
             th:style="${(tieneNotificacionesNoLeidas != null && tieneNotificacionesNoLeidas == true) || (session != null && session.tieneNotificacionesNoLeidas == true) ? 'width: 10px; height: 10px; min-width: 10px; padding: 0;' : 'display: none;'}"></span>
 
+      <div th:if="${notificacionesDisponibles == false}" class="error-container">
+        <svg class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <h2 id="titulo-notificaciones-mantenimiento" class="error-title">Notificaciones en Mantenimiento</h2>
+        <p class="error-message">El servicio de notificaciones se encuentra temporalmente en mantenimiento. Podés seguir navegando por el resto de las secciones y volver a intentar en unos minutos.</p>
+      </div>
+
+      <th:block th:unless="${notificacionesDisponibles == false}">
       <div class="notification-panel-header">
         <h2 id="titulo-tabla-notificaciones" style="font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: var(--space-2);">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--brand-blue);"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
@@ -141,14 +173,18 @@
           itemLabel='notificaciones'
        )}">
       </div>
+      </th:block>
 
     </section>
+    </th:block>
 
   </div>
 </main>
 
 <div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
-  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
-  <script type="module" th:src="@{/js/pages/shared/notificaciones.js}"></script>
+  <th:block th:if="${notificacionesDisponibles}">
+    <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
+    <script type="module" th:src="@{/js/pages/shared/notificaciones.js}"></script>
+  </th:block>
 </body>
 </html>

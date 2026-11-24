@@ -3,14 +3,17 @@ package ar.edu.utn.frba.ddsi.incentivos.grpc;
 import ar.edu.utn.frba.ddsi.grpccontracts.incentivos.IncentivosInternalServiceGrpc;
 import ar.edu.utn.frba.ddsi.grpccontracts.incentivos.NovedadDonacionesProto;
 import ar.edu.utn.frba.ddsi.grpccontracts.incentivos.ReferenciaExternaProto;
+import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.MedioContactoDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.ReferenciaExternaDTO ;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.NovedadDonacionesDTO;
+import ar.edu.utn.frba.ddsi.incentivos.mappers.GrpcDataMapper;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonacionService;
 import ar.edu.utn.frba.ddsi.incentivos.services.DonanteService;
 import com.google.protobuf.Empty;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.server.service.GrpcService;
@@ -24,6 +27,7 @@ public class IncentivosGrpcService extends IncentivosInternalServiceGrpc.Incenti
 
   private final DonanteService donanteService;
   private final DonacionService donacionService;
+  private final GrpcDataMapper grpcDataMapper;
 
   @Override
   @Transactional
@@ -67,16 +71,25 @@ public class IncentivosGrpcService extends IncentivosInternalServiceGrpc.Incenti
       NovedadDonacionesProto request,
       StreamObserver<Empty> responseObserver) {
     try {
-      NovedadDonacionesDTO dto = new NovedadDonacionesDTO(request.getIdsList());
-
-      this.donacionService.recibirNovedad(dto);
+      int cantidad;
+      if (request.getDonacionesCount() > 0) {
+        List<DonacionResponse> donaciones = request.getDonacionesList().stream()
+            .map(this.grpcDataMapper::mapToDto)
+            .toList();
+        cantidad = donaciones.size();
+        this.donacionService.recibirDonaciones(donaciones);
+      } else {
+        NovedadDonacionesDTO dto = new NovedadDonacionesDTO(request.getIdsList());
+        cantidad = request.getIdsCount();
+        this.donacionService.recibirNovedad(dto);
+      }
 
       responseObserver.onNext(Empty.getDefaultInstance());
       responseObserver.onCompleted();
-      log.info("Novedad de donaciones recibida vía gRPC | cantidad={}", request.getIdsCount());
+      log.info("Novedad de donaciones recibida vía gRPC | cantidad={}", cantidad);
     } catch (Exception e) {
       log.error("Error gRPC procesando novedad de donaciones en incentivos | cantidad={} mensaje={}",
-          request.getIdsCount(), e.getMessage(), e);
+          request.getDonacionesCount() > 0 ? request.getDonacionesCount() : request.getIdsCount(), e.getMessage(), e);
       responseObserver.onError(Status.INTERNAL
           .withDescription("Error al procesar novedad de donaciones en incentivos: " + e.getMessage())
           .asRuntimeException());

@@ -86,6 +86,7 @@ public class HistorialDonacionesController {
     LocalDate fechaHastaEfectiva = rango.hasta();
 
     // Obtención de Donaciones Filtradas
+    boolean donacionesDisponibles = true;
     List<DonacionHistorialViewDTO> donacionesView;
     PageResponse<DonacionResponse> paginaBackend;
     try {
@@ -108,29 +109,31 @@ public class HistorialDonacionesController {
         donacionesView = List.of();
         paginaBackend = new PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
       }
-    } catch (Exception e) {
-      log.error("Error obteniendo donaciones filtradas desde backend | mensaje={}", e.getMessage(), e);
+    } catch (RuntimeException e) {
+      log.warn("Sección de historial de donaciones no disponible | mensaje={}", e.getMessage());
+      donacionesDisponibles = false;
       donacionesView = List.of();
       paginaBackend = new PageResponse<>(List.of(), paginaEfectiva, tamanoEfectivo, 0, 0L, true, true);
-      model.addAttribute("errorCarga", "503 - No se pudieron obtener las donaciones debido a una falla en el servicio. Vuelva a intentarlo más tarde.");
     }
 
-    // Categorías y Subcategorías para el filtro
-    List<CategoriaResponse> categorias;
-    try {
-      categorias = categoriaService.findAll();
-    } catch (Exception e) {
-      log.error("Error obteniendo categorías desde backend | mensaje={}", e.getMessage(), e);
-      categorias = List.of();
+    // Categorías y Subcategorías para el filtro (solo si el servicio de donaciones está disponible)
+    List<CategoriaResponse> categorias = List.of();
+    List<SubcategoriaResponse> subcategorias = List.of();
+    if (donacionesDisponibles) {
+      try {
+        categorias = categoriaService.findAll();
+      } catch (Exception e) {
+        log.error("Error obteniendo categorías desde backend | mensaje={}", e.getMessage(), e);
+      }
+
+      try {
+        subcategorias = subcategoriaService.findAll();
+      } catch (Exception e) {
+        log.error("Error obteniendo subcategorías desde backend | mensaje={}", e.getMessage(), e);
+      }
     }
 
-    List<SubcategoriaResponse> subcategorias;
-    try {
-      subcategorias = subcategoriaService.findAll();
-    } catch (Exception e) {
-      log.error("Error obteniendo subcategorías desde backend | mensaje={}", e.getMessage(), e);
-      subcategorias = List.of();
-    }
+    model.addAttribute("donacionesDisponibles", donacionesDisponibles);
 
     // Verificar notificaciones pendientes para mostrar el indicador en navbar
     try {

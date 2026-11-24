@@ -6,22 +6,13 @@
 <body>
 
 <!-- Header -->
-<header class="site-header">
-  <div class="nav-container grid-container">
-    <div class="logo logo-center col-span-4 md-col-span-8 lg-col-span-12">
-      <svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
-        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-      </svg>
-      <span>DonaTrack</span>
-    </div>
-  </div>
-</header>
+<header th:replace="~{layout/fragments/header :: navbar('')}"></header>
 
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
     <div th:replace="~{components/error-state :: errorCard(
-      codigo='503',
-      titulo='Servidor Temporalmente Inactivo',
+      codigo=null,
+      titulo='Servicio Temporalmente en Mantenimiento',
       mensaje=${error != null ? error : 'El sistema se encuentra bajo mantenimiento programado o estamos experimentando intermitencias en la red logística. Por favor, volvé a intentar en unos minutos.'},
       ctaUrl='/',
       ctaTexto='Volver al Inicio',
