@@ -28,6 +28,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.time.LocalDate;
@@ -90,13 +91,15 @@ public class NecesidadServiceImpl implements NecesidadService {
     this.necesidadRepository.delete(necesidad);
   }
   @Override
-  public void evaluacionDiariaNecesidadesVencidas() {
+  @Transactional
+  public int evaluacionDiariaNecesidadesVencidas() {
     FiltrosNecesidades filtros = new FiltrosNecesidades();
     filtros.setEsRecurrente(true);
     filtros.setFechaVencimiento(LocalDate.now().minusDays(1));
     Specification<Necesidad> spec = Specification
         .where(esRecurrente(filtros.getEsRecurrente()))
-        .and(conFechaVencimiento(filtros.getFechaVencimiento()));
+        .and(conFechaVencimiento(filtros.getFechaVencimiento()))
+        .and(estaActiva());
     List<Necesidad> necesidades = this.necesidadRepository.findAll(spec);
     for (Necesidad necesidad : necesidades){
       necesidad.setFechaFinal(necesidad.getFechaVencimiento());
@@ -111,6 +114,8 @@ public class NecesidadServiceImpl implements NecesidadService {
           )
       );
     }
+    log.info("Evaluación de necesidades recurrentes vencidas ejecutada | renovadas={}", necesidades.size());
+    return necesidades.size();
   }
 
   private Necesidad buscarPorId(Long id) {

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.conEntidad;
+import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.NecesidadEspecificaciones.noEsRecurrenteVencida;
 
 import ar.edu.utn.frba.ddsi.common.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
@@ -90,7 +91,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     FiltrosNecesidades filtros = new FiltrosNecesidades();
     filtros.setEntidadId(id);
     Specification<Necesidad> spec = Specification
-        .where(conEntidad(filtros.getEntidadId()));
+        .where(conEntidad(filtros.getEntidadId()))
+        .and(noEsRecurrenteVencida());
     return this.necesidadRepository.findAll(spec, pageable).map(this.mapper::toResponse);
   }
 

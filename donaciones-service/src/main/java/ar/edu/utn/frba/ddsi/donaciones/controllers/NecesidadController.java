@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
 
 import jakarta.validation.Valid;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -56,5 +57,12 @@ public class NecesidadController {
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable Long id) {
     this.necesidadService.delete(id);
+  }
+
+  @PostMapping("/evaluar-recurrentes")
+  @PreAuthorize("hasRole('ENTIDAD_BENEFICIARIA') or hasRole('ADMIN')")
+  public Map<String, Integer> evaluarRecurrentesVencidas() {
+    int renovadas = this.necesidadService.evaluacionDiariaNecesidadesVencidas();
+    return Map.of("renovadas", renovadas);
   }
 }

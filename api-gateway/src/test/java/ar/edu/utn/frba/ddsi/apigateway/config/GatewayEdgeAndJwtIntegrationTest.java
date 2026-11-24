@@ -130,17 +130,26 @@ class GatewayEdgeAndJwtIntegrationTest {
   }
 
   @Test
-  void verificar3_logisticaCallbackEnModo1FallaParaRutasCallbackYCallbacks() {
+  void verificar3_logisticaCallbackEnModo1PermitePostRutasCallbackYRechazaCallbacks() {
     JwtPreCheckFilter realMode1Filter = clonarEnModo1();
 
-    // POST /api/logistica/rutas/callback -> 401 en Modo 1
+    // POST /api/logistica/rutas/callback -> permitido en Modo 1 (webhook autenticado por HMAC X-Signature)
     AtomicBoolean passedRutasCallback = new AtomicBoolean(false);
     MockServerWebExchange exRutas = MockServerWebExchange.from(
         MockServerHttpRequest.post("/api/logistica/rutas/callback").build()
     );
     ejecutarPipeline(realEdgeSecurityFilter, realMode1Filter, exRutas, passedRutasCallback);
-    assertThat(passedRutasCallback).isFalse();
-    assertThat(exRutas.getResponse().getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    assertThat(passedRutasCallback).isTrue();
+    assertThat(exRutas.getResponse().getStatusCode()).isNull();
+
+    // GET /api/logistica/rutas/callback -> 401 en Modo 1 (solo POST es público)
+    AtomicBoolean passedGetRutasCallback = new AtomicBoolean(false);
+    MockServerWebExchange exGetRutas = MockServerWebExchange.from(
+        MockServerHttpRequest.get("/api/logistica/rutas/callback").build()
+    );
+    ejecutarPipeline(realEdgeSecurityFilter, realMode1Filter, exGetRutas, passedGetRutasCallback);
+    assertThat(passedGetRutasCallback).isFalse();
+    assertThat(exGetRutas.getResponse().getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
 
     // GET /api/logistica/callbacks -> 401 en Modo 1
     AtomicBoolean passedCallbacks = new AtomicBoolean(false);

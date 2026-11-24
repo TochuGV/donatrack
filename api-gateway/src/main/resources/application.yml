@@ -98,7 +98,8 @@ gateway:
       - path: /api/incentivos/callbacks/**
       # logistica-service
       - path: /api/logistica/health
-      - path: /api/logistica/callback/**
+      - method: POST
+        path: /api/logistica/rutas/callback
       # notificaciones-service
       - path: /api/notificaciones/health
   rate-limiter:

@@ -7,9 +7,14 @@ import java.time.LocalDate;
 public class NecesidadEspecificaciones {
 
   public static Specification<Necesidad> esRecurrente(Boolean recurrente) {
-    return (root, query, cb) -> recurrente == null ?
-        cb.conjunction() :
-        cb.equal(root.get("esRecurrente"), recurrente); // Asumiendo que es un campo booleano
+    return (root, query, cb) -> {
+      if (recurrente == null) {
+        return cb.conjunction();
+      }
+      return Boolean.TRUE.equals(recurrente)
+          ? cb.isNotNull(root.get("periodo"))
+          : cb.isNull(root.get("periodo"));
+    };
   }
 
   public static Specification<Necesidad> conFechaFinalizacion(LocalDate fecha) {
@@ -32,5 +37,19 @@ public class NecesidadEspecificaciones {
     return (root, query, cb) -> entidadId == null ?
         cb.conjunction() :
         cb.equal(root.get("entidadBeneficiaria").get("id"), entidadId);
+  }
+
+  public static Specification<Necesidad> noEsRecurrenteVencida() {
+    return noEsRecurrenteVencida(LocalDate.now());
+  }
+
+  public static Specification<Necesidad> noEsRecurrenteVencida(LocalDate fechaReferencia) {
+    LocalDate hoy = fechaReferencia != null ? fechaReferencia : LocalDate.now();
+    return (root, query, cb) -> cb.or(
+        cb.isNull(root.get("periodo")),
+        cb.isNull(root.get("fechaVencimiento")),
+        cb.greaterThanOrEqualTo(root.get("fechaVencimiento"), hoy),
+        cb.isNull(root.get("fechaFinal"))
+    );
   }
 }
