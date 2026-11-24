@@ -124,110 +124,85 @@
 .badge-card.locked h3 {
     color: var(--text-secondary);
 }
+    .mission-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: var(--space-5);
+        gap: var(--space-4);
+        background: var(--bg-surface);
+        border: 1px solid var(--bg-elevated);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
 
-.mission-card {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    background: var(--bg-surface);
-    border: 1px solid var(--bg-elevated);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
+    .mission-card:not(.locked):hover {
+        transform: translateY(-2px);
+        box-shadow: none;
+        border-color: rgba(82, 155, 218, 0.4);
+    }
 
-.mission-card:not(.locked):hover {
-    transform: translateY(-2px);
-    box-shadow: none;
-    border-color: rgba(82, 155, 218, 0.4);
-}
+    .mission-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+    }
 
-.mission-img {
-    height: 180px;
-    background-size: cover;
-    background-position: center;
-    position: relative;
-}
+    .mission-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        padding: var(--space-1) var(--space-3);
+        border-radius: var(--radius-full);
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        box-shadow: none;
+    }
 
-.mission-img--completed {
-    background-image: url('https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=600');
-}
+    .mission-tag.reward,
+    .mission-tag--active {
+        background: var(--color-warning);
+        color: var(--color-on-warning);
+    }
 
-.mission-img--active {
-    background-image: url('https://images.unsplash.com/photo-1532629345422-7515f3d16bb0?auto=format&fit=crop&q=80&w=600');
-}
+    .mission-tag--completed {
+        background: var(--color-success);
+        color: var(--color-on-success);
+    }
 
-.mission-img--upcoming {
-    background-image: url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&q=80&w=600');
-}
+    .mission-tag--upcoming {
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+        border: 1px solid var(--border-control);
+    }
 
-/* Gradiente para fundir la imagen con el fondo de la tarjeta */
-.mission-img::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, transparent 30%, var(--bg-surface) 100%);
-}
+    .mission-content {
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
 
-.mission-tag {
-    position: absolute;
-    top: var(--space-3);
-    left: var(--space-3);
-    z-index: 2;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-full);
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    box-shadow: none;
-}
+    .mission-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 0 0 var(--space-2);
+        color: var(--text-primary);
+    }
 
-.mission-tag.reward,
-.mission-tag--active {
-    background: var(--color-warning);
-    color: var(--color-on-warning);
-}
-
-.mission-tag--completed {
-    background: var(--color-success);
-    color: var(--color-on-success);
-}
-
-.mission-tag--upcoming {
-    background: var(--bg-elevated);
-    color: var(--text-primary);
-    border: 1px solid var(--border-control);
-}
-
-.mission-content {
-    padding: 0 var(--space-4) var(--space-4);
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    position: relative;
-    z-index: 2;
-}
-
-.mission-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin-bottom: var(--space-2);
-    color: var(--text-primary);
-}
-
-.mission-desc {
-    color: var(--text-secondary);
-    font-size: 0.85rem;
-    line-height: 1.5;
-    margin-bottom: var(--space-4);
-    flex: 1;
-}
+    .mission-desc {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.55;
+        margin: 0 0 var(--space-5);
+        flex: 1;
+    }
 
 /* Alertas específicas de la misión (ej. perder racha) */
 .mission-warning {
@@ -401,16 +376,16 @@
     margin-top: var(--space-1);
 }
 
-/* Extraído de <style> inline en donantes/misiones.html */
-.mission-card.active-mission {
-  transform: scale(1.02);
-  z-index: 10;
-  outline: 2px solid var(--brand-blue);
-  outline-offset: -2px;
-  box-shadow: none;
-  position: relative;
-  transition: transform 0.2s ease;
-}
+    .mission-card.active-mission {
+        transform: scale(1.02);
+        z-index: 10;
+        outline: 2px solid var(--brand-blue);
+        outline-offset: -2px;
+        background: linear-gradient(180deg, rgba(82, 155, 218, 0.09) 0%, var(--bg-surface) 100%);
+        box-shadow: none;
+        position: relative;
+        transition: transform 0.2s ease;
+    }
 
 .mission-card.active-mission:hover {
   transform: scale(1.02) translateY(-4px);

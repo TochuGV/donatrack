@@ -56,6 +56,12 @@
        Estados: 'COMPLETADA', 'ACTIVA', 'PROXIMA'
        Uso: th:replace="~{components/cards :: cardMision(${mision}, 'ACTIVA')}"
        ========================================================= -->
+  <!-- =========================================================
+        CARD MISIÓN PARAMETRIZADA (LUDIFICACIÓN / INCENTIVOS)
+        Firma: cardMision(mision, estadoMision)
+        Estados: 'COMPLETADA', 'ACTIVA', 'PROXIMA'
+        Uso: th:replace="~{components/cards :: cardMision(${mision}, 'ACTIVA')}"
+        ========================================================= -->
   <article th:fragment="cardMision(mision, estadoMision)"
            th:if="${mision != null}"
            th:with="nombreMostrar=${mision.nombre != null and !#strings.isEmpty(mision.nombre) ? mision.nombre : (mision.tipo != null and !#strings.isEmpty(mision.tipo) ? mision.tipo : 'Misión')},
@@ -65,8 +71,7 @@
            class="mission-card col-span-4 md-col-span-4 lg-col-span-4"
            th:classappend="${estadoMision == 'COMPLETADA' ? 'completed-mission' : (estadoMision == 'ACTIVA' ? 'active-mission' : 'upcoming-mission')}">
 
-    <div class="mission-img"
-         th:classappend="${estadoMision == 'COMPLETADA' ? 'mission-img--completed' : (estadoMision == 'ACTIVA' ? 'mission-img--active' : 'mission-img--upcoming')}">
+    <div class="mission-header">
       <span th:if="${estadoMision == 'COMPLETADA'}" class="mission-tag mission-tag--completed">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true" focusable="false">
           <polyline points="20 6 9 17 4 12"></polyline>
