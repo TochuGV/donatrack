@@ -10,6 +10,7 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.DestinatarioRepos
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.NotificacionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -34,7 +35,7 @@ public class NotificacionesSeeder implements ApplicationRunner {
 
   @Override
   @Transactional
-  public void run(ApplicationArguments args) {
+  public void run(@NonNull ApplicationArguments args) {
     if (notificacionRepository.count() > 0) {
       log.info("Carga inicial de notificaciones históricas omitida | motivo=ya_existen");
       return;

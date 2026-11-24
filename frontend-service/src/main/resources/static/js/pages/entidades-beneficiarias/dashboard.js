@@ -124,6 +124,12 @@ import { UICore } from '../../core/ui-core.js';
     feedback.hidden = true;
     feedback.textContent = '';
 
+    const mostrarErrorFoto = mensaje => {
+      feedback.hidden = false;
+      feedback.setAttribute('role', 'alert');
+      feedback.textContent = mensaje;
+    };
+
     try {
       const formData = new FormData();
       formData.append('foto', archivo);
@@ -141,7 +147,8 @@ import { UICore } from '../../core/ui-core.js';
       });
       const resultado = await respuesta.json().catch(() => ({}));
       if (!respuesta.ok) {
-        throw new Error(resultado.mensaje || 'No se pudo guardar la foto. Verificá que la donación esté entregada.');
+        mostrarErrorFoto(resultado.mensaje || 'No se pudo guardar la foto. Verificá que la donación esté entregada.');
+        return;
       }
 
       const esCambio = form.dataset.esCambio === 'true';
@@ -194,9 +201,7 @@ import { UICore } from '../../core/ui-core.js';
         'success'
       );
     } catch (error) {
-      feedback.hidden = false;
-      feedback.setAttribute('role', 'alert');
-      feedback.textContent = error.message;
+      mostrarErrorFoto(error.message || 'No pudimos conectarnos para guardar la foto. Probá de nuevo.');
     } finally {
       if (botonGuardar) {
         botonGuardar.disabled = false;
@@ -220,6 +225,18 @@ import { UICore } from '../../core/ui-core.js';
     boton.classList.add('btn-confirmando');
     boton.textContent = 'Confirmando…';
 
+    const mostrarErrorConfirmacion = mensaje => {
+      boton.disabled = false;
+      boton.classList.remove('btn-confirmando');
+      boton.textContent = textoOriginal;
+      const errorEntrega = document.createElement('span');
+      errorEntrega.className = 'sin-ruta dashboard-error';
+      errorEntrega.setAttribute('role', 'alert');
+      errorEntrega.dataset.deliveryError = '';
+      errorEntrega.textContent = mensaje;
+      accionEntrega.append(errorEntrega);
+    };
+
     try {
       const csrfToken = document.querySelector('meta[name="_csrf"]')?.content
         || form.querySelector('input[name="_csrf"]')?.value;
@@ -235,7 +252,8 @@ import { UICore } from '../../core/ui-core.js';
       const esJson = contentType.includes('application/json');
       const resultado = esJson ? await respuesta.json().catch(() => ({})) : {};
       if (!respuesta.ok || respuesta.redirected || !esJson) {
-        throw new Error(resultado.mensaje || 'No se pudo confirmar la recepción.');
+        mostrarErrorConfirmacion(resultado.mensaje || 'No se pudo confirmar la recepción.');
+        return;
       }
 
       const estadoEntrega = filaEntrega.querySelector('[data-delivery-state]');
@@ -293,15 +311,7 @@ import { UICore } from '../../core/ui-core.js';
         }
       });
     } catch (error) {
-      boton.disabled = false;
-      boton.classList.remove('btn-confirmando');
-      boton.textContent = textoOriginal;
-      const errorEntrega = document.createElement('span');
-      errorEntrega.className = 'sin-ruta dashboard-error';
-      errorEntrega.setAttribute('role', 'alert');
-      errorEntrega.dataset.deliveryError = '';
-      errorEntrega.textContent = error.message;
-      accionEntrega.append(errorEntrega);
+      mostrarErrorConfirmacion(error.message || 'No se pudo confirmar la recepción.');
     }
   });
 
@@ -328,6 +338,12 @@ import { UICore } from '../../core/ui-core.js';
     boton.disabled = true;
     boton.textContent = 'Informando…';
 
+    const mostrarErrorFallida = mensaje => {
+      feedback.hidden = false;
+      feedback.setAttribute('role', 'alert');
+      feedback.textContent = mensaje;
+    };
+
     try {
       const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
       const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
@@ -346,7 +362,8 @@ import { UICore } from '../../core/ui-core.js';
       const esJson = contentType.includes('application/json');
       const resultado = esJson ? await respuesta.json().catch(() => ({})) : {};
       if (!respuesta.ok || respuesta.redirected || !esJson) {
-        throw new Error(resultado.mensaje || 'No se pudo informar la entrega como no recibida.');
+        mostrarErrorFallida(resultado.mensaje || 'No se pudo informar la entrega como no recibida.');
+        return;
       }
 
       const filaEntrega = document.querySelector(`tr[data-delivery-id="${CSS.escape(deliveryId)}"]`);
@@ -391,8 +408,7 @@ import { UICore } from '../../core/ui-core.js';
       const modalFallida = document.getElementById('modal-entrega-fallida');
       UICore.cerrarModal(modalFallida);
     } catch (error) {
-      feedback.hidden = false;
-      feedback.textContent = error.message;
+      mostrarErrorFallida(error.message || 'No se pudo informar la entrega como no recibida.');
     } finally {
       boton.disabled = false;
       boton.textContent = textoOriginal;

@@ -49,7 +49,7 @@ public class DonacionService {
 
     String urlFinal = builder.toUriString();
     //return webApiCallerService.getList(urlFinal, DonacionResponse.class);
-    return webApiCallerService.getPage(urlFinal, new ParameterizedTypeReference<PageResponse<DonacionResponse>>() {});
+    return webApiCallerService.getPage(urlFinal, new ParameterizedTypeReference<>() {});
   }
 
   @Deprecated

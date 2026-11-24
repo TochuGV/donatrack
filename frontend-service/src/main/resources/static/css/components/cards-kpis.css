@@ -59,19 +59,19 @@
 }
 
 .card-image--escuela {
-  background-image: url('/images/entidades/merendero-progreso.webp');
+  background-image: url('../../images/entidades/merendero-progreso.webp');
 }
 
 .card-image--comedor {
-  background-image: url('/images/cards/comedor-640.webp');
+  background-image: url('../../images/cards/comedor-640.webp');
 }
 
 .card-image--abrigo {
-  background-image: url('/images/bienes/camperas-abrigo.webp');
+  background-image: url('../../images/bienes/camperas-abrigo.webp');
 }
 
 .card-image--hogar {
-  background-image: url('/images/entidades/hogar-esperanza.webp');
+  background-image: url('../../images/entidades/hogar-esperanza.webp');
 }
 
 .card-entity-desc {

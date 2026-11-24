@@ -24,6 +24,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.models.repositories.ViajeRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -44,7 +45,7 @@ public class LogisticaSeeder implements ApplicationRunner {
   private final ViajeRepository viajeRepository;
 
   @Override
-  public void run(ApplicationArguments args) {
+  public void run(@NonNull ApplicationArguments args) {
     if (this.camionRepository.existsByPatente("AB123CD")) {
       log.info("Carga inicial de logística omitida | motivo=ya_existen");
       return;

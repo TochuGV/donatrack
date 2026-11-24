@@ -5,7 +5,6 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaci
 import ar.edu.utn.frba.ddsi.common.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosGrpcClient;
-import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.landing.MetricasLandingResponse;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
@@ -50,7 +49,6 @@ public class DonacionServiceImpl implements DonacionService {
   private final PersonaJuridicaRepository personaJuridicaRepository;
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final DonacionMapper mapper;
-  private final IncentivosRestClient incentivosRestClient;
   private final IncentivosGrpcClient incentivosGrpcClient;
   private final StockDonacionesProvider stockDonacionesProvider;
   private final ApplicationEventPublisher eventPublisher;

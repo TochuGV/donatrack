@@ -161,7 +161,6 @@ public class DonanteDashboardController {
       @RequestParam(required = false) String estadoDonacion,
       @RequestParam(defaultValue = "0") Integer page,
       @RequestParam(defaultValue = "5") Integer size,
-      @SessionAttribute("userId") Long userId,
       @SessionAttribute(value = "donanteId", required = false) Long donanteId,
       @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
       Model model) {

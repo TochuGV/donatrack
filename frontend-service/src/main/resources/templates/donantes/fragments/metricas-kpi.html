@@ -46,7 +46,7 @@
        SKELETON HTMX: PROGRESO MISIÓN ACTUAL
        ========================================================= -->
   <article th:fragment="kpi-mision-skeleton"
-           id="kpi-mision-actual"
+           th:id="'kpi-mision-actual'"
            class="objective-card mission-kpi-card impact-kpi-card--loading col-span-4 md-col-span-4 lg-col-span-4"
            data-hx-get="/donantes/dashboard/fragmento-mision-actual"
            data-hx-trigger="load"
@@ -73,7 +73,7 @@
        RESPUESTA HTMX: PROGRESO MISIÓN ACTUAL (CARGADA O ERROR)
        ========================================================= -->
   <article th:fragment="kpi-mision-card"
-           id="kpi-mision-actual"
+           th:id="'kpi-mision-actual'"
            class="objective-card mission-kpi-card col-span-4 md-col-span-4 lg-col-span-4"
            aria-busy="false">
     <h3 class="mission-kpi-heading">Progreso Misión Actual</h3>
