@@ -141,10 +141,21 @@ public class RutaServiceImpl implements RutaService {
   public void procesarRutasGeneradas(RoutingResponse payload) {
     try {
       if (payload.data() != null && payload.data().routes() != null) {
-        RequestIdRuta requestIdRuta = this.requestIdRutaRepository.findById(payload.request_id())
-          .orElseThrow(() -> new ResourceNotFoundException("No se encontró a ninguna request con el ID: " + payload.request_id()));
+        Optional<RequestIdRuta> requestOpt = this.requestIdRutaRepository.findById(payload.request_id());
+        if (requestOpt.isEmpty()) {
+          log.warn("Webhook de rutas ignorado | requestId={} motivo=request_no_encontrada", payload.request_id());
+          return;
+        }
+
+        RequestIdRuta requestIdRuta = requestOpt.get();
+        if (!requestIdRuta.isPendiente()) {
+          log.warn("Webhook de rutas ignorado | requestId={} motivo=ya_procesada estado={}",
+              payload.request_id(), requestIdRuta.estadoActual().getEstadoRequestIdRuta());
+          return;
+        }
 
         this.guardarRuta(requestIdRuta, payload.data());
+        log.info("Rutas guardadas correctamente desde webhook | requestId={}", payload.request_id());
       }
     } catch (Exception e) {
       log.error("Error guardando rutas asíncronamente | requestId={} mensaje={}",
