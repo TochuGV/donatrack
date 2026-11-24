@@ -8,13 +8,16 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.entities.medioContacto.TipoMed
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.DestinatarioRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
+@Order(1)
 @RequiredArgsConstructor
 public class AdministradorDestinatarioSeeder implements ApplicationRunner {
   private final DestinatarioRepository destinatarioRepository;
@@ -29,7 +32,7 @@ public class AdministradorDestinatarioSeeder implements ApplicationRunner {
   private String adminEmail;
 
   @Override
-  public void run(ApplicationArguments args) {
+  public void run(@NonNull ApplicationArguments args) {
     DestinatarioId id = new DestinatarioId(TipoDestinatario.ADMINISTRADOR, adminId);
     if (destinatarioRepository.existsById(id)) {
       return;

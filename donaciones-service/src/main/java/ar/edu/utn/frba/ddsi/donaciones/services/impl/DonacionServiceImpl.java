@@ -5,13 +5,13 @@ import static ar.edu.utn.frba.ddsi.donaciones.utils.filtros.DonacionEspecificaci
 import ar.edu.utn.frba.ddsi.common.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosGrpcClient;
-import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosRestClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.landing.MetricasLandingResponse;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.TipoDonante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.StockDonaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
@@ -49,7 +49,6 @@ public class DonacionServiceImpl implements DonacionService {
   private final PersonaJuridicaRepository personaJuridicaRepository;
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final DonacionMapper mapper;
-  private final IncentivosRestClient incentivosRestClient;
   private final IncentivosGrpcClient incentivosGrpcClient;
   private final StockDonacionesProvider stockDonacionesProvider;
   private final ApplicationEventPublisher eventPublisher;
@@ -162,6 +161,21 @@ public class DonacionServiceImpl implements DonacionService {
       double porcentajeEntregadas = total > 0 ? Math.round(((double) entregadas / total * 100.0) * 10.0) / 10.0 : 0.0;
   
       return new MetricasDonacionesResponse(total, entregadas, enDeposito, vencidas, porcentajeEntregadas);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public MetricasDonanteDonacionesResponse obtenerMetricasDonante(Long donanteId, TipoDonante tipoDonante) {
+    if (donanteId == null || tipoDonante == null) {
+      throw new BusinessException("El identificador y el tipo de donante son obligatorios para consultar las métricas.");
+    }
+
+    MetricasDonanteDonacionesResponse resultado = switch (tipoDonante) {
+      case HUMANA -> this.donacionRepository.obtenerMetricasPorDonanteHumano(donanteId);
+      case JURIDICA -> this.donacionRepository.obtenerMetricasPorDonanteJuridico(donanteId);
+    };
+
+    return resultado != null ? resultado : new MetricasDonanteDonacionesResponse(0L, 0L);
   }
 
   @Override

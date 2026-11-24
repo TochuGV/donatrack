@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.DonacionUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.FiltrosDonacionDTO;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.MetricasDonacionesDonanteResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.MetricasDonacionesResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.landing.MetricasLandingResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.WebApiCallerService;
@@ -48,7 +49,7 @@ public class DonacionService {
 
     String urlFinal = builder.toUriString();
     //return webApiCallerService.getList(urlFinal, DonacionResponse.class);
-    return webApiCallerService.getPage(urlFinal, new ParameterizedTypeReference<PageResponse<DonacionResponse>>() {});
+    return webApiCallerService.getPage(urlFinal, new ParameterizedTypeReference<>() {});
   }
 
   @Deprecated
@@ -70,6 +71,14 @@ public class DonacionService {
     if (desde != null) builder.queryParam("desde", desde);
     if (hasta != null) builder.queryParam("hasta", hasta);
     return webApiCallerService.get(builder.toUriString(), MetricasDonacionesResponse.class);
+  }
+
+  public MetricasDonacionesDonanteResponse obtenerMetricasDonante(Long donanteId, String tipoDonante) {
+    String url = UriComponentsBuilder.fromUriString(backendUrl + "/metricas/donante")
+        .queryParam("donanteId", donanteId)
+        .queryParam("tipoDonante", tipoDonante)
+        .toUriString();
+    return webApiCallerService.get(url, MetricasDonacionesDonanteResponse.class);
   }
 
   public MetricasLandingResponse obtenerMetricasLanding() {

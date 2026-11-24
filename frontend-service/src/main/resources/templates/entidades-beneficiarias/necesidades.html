@@ -167,7 +167,13 @@
   </div>
 
   <!-- Modal de Nueva Necesidad -->
-  <div th:if="${necesidadesDisponibles}" class="modal" id="modal-nueva-necesidad" role="dialog" aria-modal="true" aria-labelledby="titulo-nueva-necesidad">
+  <div th:if="${necesidadesDisponibles}"
+       class="modal"
+       id="modal-nueva-necesidad"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="titulo-nueva-necesidad"
+       th:attr="data-reabrir=${abrirModalError != null ? 'true' : null}">
     <div class="modal-card" style="width: min(750px, 94%);">
 
       <button type="button" class="modal-close" data-dismiss="modal" aria-label="Cerrar modal">
@@ -191,16 +197,19 @@
           </p>
         </div>
 
-        <form th:action="@{/entidades-beneficiarias/necesidades}" method="post" style="text-align: left;">
+        <form id="form-nueva-necesidad" th:action="@{/entidades-beneficiarias/necesidades}" method="post" style="text-align: left;" novalidate>
 
           <div class="form-row">
             <div class="form-group">
               <label for="nec-categoria">Categoría <span class="required" aria-hidden="true">*</span></label>
               <select id="nec-categoria" name="categoriaId" class="form-select"
                       th:classappend="${erroresCampos != null and erroresCampos.containsKey('categoriaId')} ? 'is-invalid' : ''"
+                      th:attr="aria-invalid=${erroresCampos != null and erroresCampos.containsKey('categoriaId') ? 'true' : null}"
                       data-hx-get="/entidades-beneficiarias/dashboard/opciones-subcategoria"
                       data-hx-target="#nec-subcategoria"
-                      data-hx-swap="innerHTML">
+                      data-hx-swap="innerHTML"
+                      required
+                      aria-required="true">
                 <option value="">Seleccione...</option>
                 <option th:each="cat : ${categorias}"
                         th:value="${cat.id}"
@@ -213,7 +222,10 @@
             <div class="form-group">
               <label for="nec-subcategoria">Subcategoría <span class="required" aria-hidden="true">*</span></label>
               <select id="nec-subcategoria" name="subcategoriaId" class="form-select"
-                      th:classappend="${erroresCampos != null and erroresCampos.containsKey('subcategoriaId')} ? 'is-invalid' : ''">
+                      th:classappend="${erroresCampos != null and erroresCampos.containsKey('subcategoriaId')} ? 'is-invalid' : ''"
+                      th:attr="aria-invalid=${erroresCampos != null and erroresCampos.containsKey('subcategoriaId') ? 'true' : null}"
+                      required
+                      aria-required="true">
                 <option value="" th:text="${subcategorias != null and !subcategorias.isEmpty() ? 'Seleccione una subcategoría...' : 'Seleccione una categoría primero'}">Seleccione una categoría primero</option>
                 <option th:each="sub : ${subcategorias}"
                         th:value="${sub.id}"
@@ -226,20 +238,28 @@
 
           <div class="form-group">
             <label for="nec-descripcion">Descripción detallada <span class="required" aria-hidden="true">*</span></label>
-            <textarea id="nec-descripcion" name="descripcion" class="form-input" rows="2"
+            <textarea id="nec-descripcion" name="descripcion" class="form-textarea" rows="2"
                       th:classappend="${erroresCampos != null and erroresCampos.containsKey('descripcion')} ? 'is-invalid' : ''"
+                      th:attr="aria-invalid=${erroresCampos != null and erroresCampos.containsKey('descripcion') ? 'true' : null}"
                       th:text="${prevDescripcion}"
                       placeholder="Ej: Arroz, fideos, leche larga vida..."
-                      maxlength="255" style="resize: none;"></textarea>
+                      maxlength="255"
+                      required
+                      aria-required="true"
+                      style="resize: none;"></textarea>
             <span class="invalid-feedback" th:if="${erroresCampos != null and erroresCampos.containsKey('descripcion')}" th:text="${erroresCampos['descripcion']}" role="alert"></span>
           </div>
 
           <div class="form-group">
             <label for="nec-objetivo">Cantidad Objetivo <span class="required" aria-hidden="true">*</span></label>
             <input type="number" id="nec-objetivo" name="cantidadObjetivo" class="form-input"
+                   min="1" step="1"
                    th:classappend="${erroresCampos != null and erroresCampos.containsKey('cantidadObjetivo')} ? 'is-invalid' : ''"
+                   th:attr="aria-invalid=${erroresCampos != null and erroresCampos.containsKey('cantidadObjetivo') ? 'true' : null}"
                    th:value="${prevCantidadObjetivo}"
-                   placeholder="Introducir una cantidad objetivo">
+                   placeholder="Introducir una cantidad objetivo"
+                   required
+                   aria-required="true">
             <span class="invalid-feedback" th:if="${erroresCampos != null and erroresCampos.containsKey('cantidadObjetivo')}" th:text="${erroresCampos['cantidadObjetivo']}" role="alert"></span>
           </div>
 
@@ -291,40 +311,6 @@
 <div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
 
 <th:block th:if="${necesidadesDisponibles}">
-<!-- Script súper simple para la lógica de visualización -->
-<script th:src="@{/js/ui-core.js}" defer></script>
-<script th:inline="javascript">
-  function abrirModalNecesidad() {
-    const modal = document.getElementById('modal-nueva-necesidad');
-    if (modal && window.UICore && typeof window.UICore.abrirModal === 'function') {
-      window.UICore.abrirModal(modal);
-    }
-  }
-
-  function togglePeriodo() {
-    const tipo = document.getElementById('nec-tipo').value;
-    const selectPeriodo = document.getElementById('nec-periodo');
-
-    if (tipo === 'PERIODICA') {
-      selectPeriodo.disabled = false;
-      selectPeriodo.required = true;
-      selectPeriodo.style.backgroundColor = 'var(--bg-input)';
-      if (selectPeriodo.value === '') selectPeriodo.value = 'MENSUAL';
-    } else {
-      selectPeriodo.disabled = true;
-      selectPeriodo.required = false;
-      selectPeriodo.value = '';
-      selectPeriodo.style.backgroundColor = 'var(--bg-disabled)';
-    }
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    const debeAbrirModal = /*[[${abrirModalError != null}]]*/ false;
-    if (debeAbrirModal) {
-      abrirModalNecesidad();
-    }
-  });
-</script>
 <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
 <script type="module" th:src="@{/js/pages/entidades-beneficiarias/necesidades.js}"></script>
 </th:block>

@@ -47,7 +47,8 @@
           aria-label="Filtro de notificaciones"
           data-hx-get="/notificaciones/fragmento-tabla"
           data-hx-target="#contenedor-tabla-notificaciones"
-          data-hx-swap="outerHTML">
+          data-hx-swap="outerHTML"
+          data-hx-include="#contenedor-tabla-notificaciones .pagination-size-select">
 
       <div class="filter-group">
         <label for="filter-estado">Estado</label>
@@ -57,7 +58,7 @@
                 data-hx-get="/notificaciones/fragmento-tabla"
                 data-hx-target="#contenedor-tabla-notificaciones"
                 data-hx-swap="outerHTML"
-                data-hx-include="#form-filtros-notificaciones"
+                data-hx-include="#form-filtros-notificaciones, #contenedor-tabla-notificaciones .pagination-size-select"
                 data-hx-trigger="change">
           <option value="" th:selected="${estadoSeleccionado == null || estadoSeleccionado == ''}">Todas</option>
           <option value="ENVIADA" th:selected="${estadoSeleccionado == 'ENVIADA'}">No leídas</option>
@@ -139,7 +140,6 @@
                   th:attr="data-hx-post=@{/notificaciones/{id}/marcar-leida(id=${notif.id})}"
                   data-hx-target="#contenedor-tabla-notificaciones"
                   data-hx-swap="outerHTML"
-                  data-hx-include="#form-filtros-notificaciones"
                   style="margin: 0;">
               <input type="hidden" name="page" th:value="${currentPage}">
               <input type="hidden" name="size" th:value="${size}">

@@ -14,182 +14,47 @@
       "typeVersion": 1.3,
       "position": [
         16,
-        304
+        176
       ],
-      "id": "ebe28674-6245-4d77-8585-7865258a472c",
+      "id": "6514eb9c-31c0-42e6-9505-2c8340206e44",
       "name": "Schedule Trigger"
     },
     {
       "parameters": {
-        "sortFieldsUi": {
-          "sortField": [
-            {
-              "fieldName": "cantidadMisiones",
-              "order": "descending"
-            }
-          ]
-        },
-        "options": {}
+        "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.JWT_SECRET;\nif (!secret) {\n  throw new Error('JWT_SECRET no esta configurado en el entorno de n8n');\n}\n\nconst now = Math.floor(Date.now() / 1000);\nconst header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');\nconst payload = Buffer.from(JSON.stringify({\n  sub: 'sistema-n8n',\n  type: 'm2m',\n  permisos: ['GESTIONAR_DONANTES', 'GENERAR_RANKING'],\n  iat: now,\n  exp: now + 300\n})).toString('base64url');\n\nconst signature = crypto\n  .createHmac('sha256', Buffer.from(secret, 'utf8'))\n  .update(`${header}.${payload}`)\n  .digest('base64url');\n\nreturn [{ json: { token: `${header}.${payload}.${signature}` } }];"
       },
-      "type": "n8n-nodes-base.sort",
-      "typeVersion": 1,
-      "position": [
-        1120,
-        304
-      ],
-      "id": "401c8cce-386e-4856-9d68-8f53d375b540",
-      "name": "Ranking segun misiones"
-    },
-    {
-      "parameters": {
-        "authentication": "webhook",
-        "content": "=¡Top Donantes del mes! 😁😁\n\n{{ $json.data && $json.data.length > 0 ? $json.data.slice(0, 3).map((d, i) => `${i + 1}º ${d.nombre} - Misiones completadas: ${d.cantidadMisiones}`).join('\\n') : 'No hubo misiones completadas este mes.' }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.discord",
+      "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1744,
-        0
+        192,
+        176
       ],
-      "id": "ebf35a7e-6b45-423f-abd4-9dacc2a30fda",
-      "name": "Publicar Top 3",
-      "webhookId": "fffbb3f1-e85a-44de-8199-8bd9f68c9288",
-      "credentials": {
-        "discordWebhookApi": {
-          "id": "o5LKFpnYRLlh2s3o",
-          "name": "Discord Webhook account"
-        }
+      "id": "bc7ef4da-af70-4d31-9882-af95df39d96d",
+      "name": "Generar JWT M2M"
+    },
+    {
+      "parameters": {
+        "url": "http://api-gateway:8090/api/incentivos/donantes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Generar JWT M2M').first().json.token }}"
+            }
+          ]
+        },
+        "options": {}
       },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        400,
+        176
+      ],
+      "id": "6a837934-e816-4a37-9a00-0855eaad9a22",
+      "name": "Obtener Donantes-Misiones ultimo mes",
       "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "http://api-gateway:8090/api/incentivos/callbacks",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "estado",
-              "value": "Error"
-            },
-            {
-              "name": "detalle",
-              "value": "=Fallo al intentar obtener donantes desde el servicio de incentivos."
-            },
-            {
-              "name": "fecha",
-              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        432,
-        480
-      ],
-      "id": "91917d2e-f17a-4ac6-a545-d86f2a1f28de",
-      "name": "Callback error -GetDonantes"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "http://api-gateway:8090/api/incentivos/callbacks",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "estado",
-              "value": "Error"
-            },
-            {
-              "name": "detalle",
-              "value": "=Fallo al intentar crear planilla del ranking mensual."
-            },
-            {
-              "name": "fecha",
-              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        1744,
-        192
-      ],
-      "id": "4610a6b3-647f-4f01-ae4c-26d9977e478b",
-      "name": "Callback error -Crear ranking"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "http://api-gateway:8090/api/incentivos/callbacks",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "estado",
-              "value": "Error"
-            },
-            {
-              "name": "detalle",
-              "value": "=Fallo al crear publicacion del Top 3 mensual."
-            },
-            {
-              "name": "fecha",
-              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        2000,
-        192
-      ],
-      "id": "a7933d9a-676e-4026-a4ce-143261bce676",
-      "name": "Callback error - Red Social"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "http://api-gateway:8090/api/incentivos/callbacks",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "estado",
-              "value": "Exito"
-            },
-            {
-              "name": "detalle",
-              "value": "=Ranking mensual creado y Top 3 publicado."
-            },
-            {
-              "name": "fecha",
-              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        2000,
-        0
-      ],
-      "id": "531306b0-b398-4c20-9220-ec002fc211e8",
-      "name": "Callback resultado"
     },
     {
       "parameters": {
@@ -200,24 +65,11 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        432,
-        304
+        624,
+        176
       ],
-      "id": "83327141-7d48-43e9-a5a3-7c6d6bb982d8",
+      "id": "47588fbd-5c12-4b31-be8c-707b4a87ed02",
       "name": "Split Out"
-    },
-    {
-      "parameters": {
-        "jsCode": "const agrupados = {};\n\nfor (const item of $input.all()) {\n  const donante = item.json;\n  const key = `${donante.id}-${donante.tipoDonante}`;\n\n  if (!agrupados[key]) {\n    agrupados[key] = {\n      id: donante.id,\n      tipoDonante: donante.tipoDonante,\n      nombre: donante.nombre,\n      cantidadMisiones: 0\n    };\n  }\n  agrupados[key].cantidadMisiones++;\n}\n\nreturn Object.values(agrupados).map(data => ({ json: data }));"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        912,
-        304
-      ],
-      "id": "c3aa07ef-3346-4c72-a176-486f2d25a535",
-      "name": "Listar Donantes"
     },
     {
       "parameters": {
@@ -255,112 +107,45 @@
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.3,
       "position": [
-        672,
-        304
+        848,
+        176
       ],
-      "id": "2b8682b1-13b3-4a0f-9c7f-a98fcfe69648",
+      "id": "426f938c-1ce8-470a-acea-c558dda4667f",
       "name": "Filtrar donantes activos ultimo mes"
     },
     {
       "parameters": {
-        "operation": "append",
-        "documentId": {
-          "__rl": true,
-          "value": "1wq1WmE0w9ojpoVj1ZCp05mzPHcWlrcR0qlf97qobifo",
-          "mode": "list",
-          "cachedResultName": "Rankings Mensuales",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wq1WmE0w9ojpoVj1ZCp05mzPHcWlrcR0qlf97qobifo/edit?usp=drivesdk"
-        },
-        "sheetName": {
-          "__rl": true,
-          "mode": "name",
-          "value": "=ranking-{{ $now.toFormat('MM-yyyy') }}"
-        },
-        "columns": {
-          "mappingMode": "autoMapInputData",
-          "value": {},
-          "matchingColumns": [],
-          "schema": [],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [
-        1328,
-        0
-      ],
-      "id": "d0c6ea26-df9b-44e1-b487-2c0fca874b74",
-      "name": "Guardar ranking",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "dw0SZC4WiahNdIFp",
-          "name": "Google Sheets account"
-        }
-      },
-      "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
-        "jsCode": "return $('Ranking segun misiones').all();"
+        "jsCode": "const agrupados = {};\n\nfor (const item of $input.all()) {\n  const donante = item.json;\n  const key = `${donante.id}-${donante.tipoDonante}`;\n\n  if (!agrupados[key]) {\n    agrupados[key] = {\n      id: donante.id,\n      tipoDonante: donante.tipoDonante,\n      nombre: donante.nombre,\n      cantidadMisiones: 0\n    };\n  }\n  agrupados[key].cantidadMisiones++;\n}\n\nreturn Object.values(agrupados).map(data => ({ json: data }));"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1328,
-        160
+        1072,
+        176
       ],
-      "id": "5e04e9a3-063f-4cce-bb38-9c52184c95b3",
-      "name": "Recuperar Datos"
+      "id": "d29d5ca7-972d-483e-958e-bc4829082a7e",
+      "name": "Listar Donantes"
     },
     {
       "parameters": {
-        "content": "Filtra todas las misiones completadas desde el primer dia del mes anterior. Como el Trigger se ejecuta el primero de cada mes estaria tomando justo todas las misiones del ultimo mes",
-        "width": 224,
-        "color": 3
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "cantidadMisiones",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
       },
-      "type": "n8n-nodes-base.stickyNote",
+      "type": "n8n-nodes-base.sort",
       "typeVersion": 1,
       "position": [
-        608,
-        128
+        1280,
+        176
       ],
-      "id": "23011c69-deff-4f1c-b9ef-e7a3fc51aa70",
-      "name": "Sticky Note"
-    },
-    {
-      "parameters": {
-        "content": "Se ejecuta 1 vez al mes, el primer día del mes.",
-        "height": 80,
-        "width": 150,
-        "color": 3
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        0,
-        208
-      ],
-      "id": "8799bd9a-63d3-4dcd-9270-74b3a30ef075",
-      "name": "Sticky Note1"
-    },
-    {
-      "parameters": {
-        "content": "Podria tomar misiones de hace mas de 1 mes si no se ejecuta dentro del flujo normal, es decir, un dia que no sea primero del mes.",
-        "height": 144,
-        "width": 176,
-        "color": 3
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        640,
-        448
-      ],
-      "id": "1817ff84-7c7a-42a5-af04-312f2522be2c",
-      "name": "Sticky Note2"
+      "id": "d5c51ece-23cb-4136-82f0-53a3eb17a516",
+      "name": "Ranking segun misiones"
     },
     {
       "parameters": {
@@ -370,77 +155,11 @@
       "type": "n8n-nodes-base.aggregate",
       "typeVersion": 1,
       "position": [
-        1536,
-        0
+        1488,
+        176
       ],
-      "id": "951d7f32-a0d9-461c-b4fe-0cbd7a744683",
+      "id": "aa3538c9-b38d-4c87-ab17-69bb089e0d02",
       "name": "Aggregate"
-    },
-    {
-      "parameters": {
-        "operation": "create",
-        "documentId": {
-          "__rl": true,
-          "value": "1wq1WmE0w9ojpoVj1ZCp05mzPHcWlrcR0qlf97qobifo",
-          "mode": "list",
-          "cachedResultName": "Rankings Mensuales",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wq1WmE0w9ojpoVj1ZCp05mzPHcWlrcR0qlf97qobifo/edit?usp=drivesdk"
-        },
-        "title": "=ranking-{{ $now.toFormat('MM-yyyy') }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [
-        1328,
-        304
-      ],
-      "id": "61e29404-0af1-492f-8665-35e8ef8fad53",
-      "name": "Crear planilla del ranking",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "dw0SZC4WiahNdIFp",
-          "name": "Google Sheets account"
-        }
-      },
-      "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
-        "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.JWT_SECRET;\nif (!secret) {\n  throw new Error('JWT_SECRET no esta configurado en el entorno de n8n');\n}\n\nconst now = Math.floor(Date.now() / 1000);\nconst header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');\nconst payload = Buffer.from(JSON.stringify({\n  sub: 'sistema-n8n',\n  type: 'm2m',\n  permisos: ['GESTIONAR_DONANTES', 'GENERAR_RANKING'],\n  iat: now,\n  exp: now + 300\n})).toString('base64url');\n\nconst signature = crypto\n  .createHmac('sha256', Buffer.from(secret, 'utf8'))\n  .update(`${header}.${payload}`)\n  .digest('base64url');\n\nreturn [{ json: { token: `${header}.${payload}.${signature}` } }];"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        128,
-        304
-      ],
-      "id": "fe5adad0-42b3-471b-881e-0d29ddcedbbd",
-      "name": "Generar JWT M2M"
-    },
-    {
-      "parameters": {
-        "url": "http://api-gateway:8090/api/incentivos/donantes",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $('Generar JWT M2M').first().json.token }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        272,
-        304
-      ],
-      "id": "2b2c07e2-4035-4314-8f5e-98e246273e91",
-      "name": "Obtener Donantes-Misiones ultimo mes1",
-      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -463,11 +182,226 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        2208,
+        1696,
+        176
+      ],
+      "id": "a1ead224-5780-491d-aebb-0040dcfbabe7",
+      "name": "Instanciar Ranking",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=¡Top Donantes del mes! 😁😁\n\n{{ $('Aggregate').first().json.data && $('Aggregate').first().json.data.length > 0 ? $('Aggregate').first().json.data.slice(0, 3).map((d, i) => `${i + 1}º ${d.nombre} - Misiones completadas: ${d.cantidadMisiones}`).join('\\n') : 'No hubo misiones completadas este mes.' }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1936,
+        112
+      ],
+      "id": "0015f63e-f62d-452b-9bd2-4699ccb0aee2",
+      "name": "Publicar Top 3",
+      "webhookId": "fffbb3f1-e85a-44de-8199-8bd9f68c9288",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "zH9yXbzJtBYXh8FG",
+          "name": "Discord Webhook account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api-gateway:8090/api/incentivos/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Exito"
+            },
+            {
+              "name": "detalle",
+              "value": "=Ranking mensual persistido y Top 3 publicado."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2176,
+        64
+      ],
+      "id": "12ff19c5-f812-4212-bdaa-aa4ae41d5de9",
+      "name": "Callback resultado"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api-gateway:8090/api/incentivos/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo al intentar obtener donantes desde el servicio de incentivos."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        624,
+        352
+      ],
+      "id": "0fbad41a-04b7-4aee-85ab-4300c31bab30",
+      "name": "Callback error - GetDonantes"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api-gateway:8090/api/incentivos/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo al intentar persistir el ranking mensual en el servicio de incentivos."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1936,
+        320
+      ],
+      "id": "8089da75-dec8-4300-a8a0-82d5e859b478",
+      "name": "Callback error - Crear ranking"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api-gateway:8090/api/incentivos/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo al crear publicacion del Top 3 mensual."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2176,
+        240
+      ],
+      "id": "324c8d3a-3071-4c34-8c60-637e9b4b0868",
+      "name": "Callback error - Red Social"
+    },
+    {
+      "parameters": {
+        "content": "Filtra todas las misiones completadas desde el primer dia del mes anterior. Como el Trigger se ejecuta el primero de cada mes estaria tomando justo todas las misiones del ultimo mes",
+        "width": 224,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
         0
       ],
-      "id": "f431b58b-f409-411c-a678-f36792709be2",
-      "name": "Instanciar Ranking"
+      "id": "a79d664c-1e34-4d14-bbeb-1449e1a38656",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Se ejecuta 1 vez al mes, el primer día del mes.",
+        "height": 80,
+        "width": 150,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        80
+      ],
+      "id": "734514fc-c47f-4915-8bbb-bd96a8b34760",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "Podria tomar misiones de hace mas de 1 mes si no se ejecuta dentro del flujo normal, es decir, un dia que no sea primero del mes.",
+        "height": 144,
+        "width": 176,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        816,
+        320
+      ],
+      "id": "2c26eeb7-412d-41ec-bb2f-b8c911d383a1",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "El ranking mensual se persiste directamente como entidad en incentivos-service (Google Sheets deprecado)",
+        "height": 96,
+        "width": 220,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1648,
+        32
+      ],
+      "id": "8aaa8954-703d-43ba-91b2-68ce605e61e3",
+      "name": "Sticky Note3"
     }
   ],
   "connections": {
@@ -482,11 +416,102 @@
         ]
       ]
     },
+    "Generar JWT M2M": {
+      "main": [
+        [
+          {
+            "node": "Obtener Donantes-Misiones ultimo mes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Donantes-Misiones ultimo mes": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error - GetDonantes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Filtrar donantes activos ultimo mes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar donantes activos ultimo mes": {
+      "main": [
+        [
+          {
+            "node": "Listar Donantes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar Donantes": {
+      "main": [
+        [
+          {
+            "node": "Ranking segun misiones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Ranking segun misiones": {
       "main": [
         [
           {
-            "node": "Crear planilla del ranking",
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Instanciar Ranking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instanciar Ranking": {
+      "main": [
+        [
+          {
+            "node": "Publicar Top 3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error - Crear ranking",
             "type": "main",
             "index": 0
           }
@@ -510,142 +535,11 @@
           }
         ]
       ]
-    },
-    "Callback resultado": {
-      "main": [
-        [
-          {
-            "node": "Instanciar Ranking",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Split Out": {
-      "main": [
-        [
-          {
-            "node": "Filtrar donantes activos ultimo mes",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Listar Donantes": {
-      "main": [
-        [
-          {
-            "node": "Ranking segun misiones",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Filtrar donantes activos ultimo mes": {
-      "main": [
-        [
-          {
-            "node": "Listar Donantes",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Guardar ranking": {
-      "main": [
-        [
-          {
-            "node": "Aggregate",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Callback error -Crear ranking",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Recuperar Datos": {
-      "main": [
-        [
-          {
-            "node": "Guardar ranking",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Aggregate": {
-      "main": [
-        [
-          {
-            "node": "Publicar Top 3",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Crear planilla del ranking": {
-      "main": [
-        [
-          {
-            "node": "Recuperar Datos",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Callback error -Crear ranking",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Generar JWT M2M": {
-      "main": [
-        [
-          {
-            "node": "Obtener Donantes-Misiones ultimo mes1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Obtener Donantes-Misiones ultimo mes1": {
-      "main": [
-        [
-          {
-            "node": "Split Out",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Callback error -GetDonantes",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
     }
   },
   "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "d74bf669cf5b5dde71956cb66de122b4d25a48ac1c72e0cd8276a29de5079de4"
+    "instanceId": "6d85dd32450051867e19cacd1eff1e1956c533070043a949e279de1c52146464"
   }
 }

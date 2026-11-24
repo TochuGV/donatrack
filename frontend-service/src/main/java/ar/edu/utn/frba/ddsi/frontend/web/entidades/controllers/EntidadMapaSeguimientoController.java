@@ -77,11 +77,14 @@ public class EntidadMapaSeguimientoController {
       @RequestParam(defaultValue = "5") Integer size,
       @SessionAttribute("userId") Long userId,
       Model model) {
+    int paginaEfectiva = page != null ? Math.max(0, page) : 0;
+    int tamanoEfectivo = (size != null && size > 0 && size <= 100) ? size : 5;
+
     boolean logisticaDisponible = true;
     Long idEntidad = null;
     try {
       idEntidad = entidadBeneficiariaService.findByUserId(userId).id();
-      cargarFragmentoEnvios(idEntidad, page, size, model);
+      cargarFragmentoEnvios(idEntidad, paginaEfectiva, tamanoEfectivo, model);
     } catch (RuntimeException e) {
       log.warn("Fragmento de entregas en seguimiento no disponible | userId={} mensaje={}", userId, e.getMessage());
       logisticaDisponible = false;

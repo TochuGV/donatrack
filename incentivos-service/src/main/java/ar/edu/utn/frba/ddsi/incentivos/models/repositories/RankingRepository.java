@@ -24,4 +24,5 @@ public interface RankingRepository extends JpaRepository<RankingMensual, Long> {
       @Param("fin") LocalDate fin,
       Pageable pageable);
 
+  Optional<RankingMensual> findTopByOrderByFechaDesc();
 }

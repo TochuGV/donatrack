@@ -18,12 +18,21 @@ public class TwilioWhatsAppAdapter implements WhatsAppAdapter {
   @Override
   public ResultadoEnvio enviarWhatsApp(Notificacion notificacion) {
     try {
-      String destino = "whatsapp:" + notificacion.getDestinatario().getMedioContacto().getValor();
+      String numeroDestino = normalizarNumeroWhatsApp(notificacion.getDestinatario().getMedioContacto().getValor());
+      String destino = "whatsapp:" + numeroDestino;
       String origen = "whatsapp:" + properties.getPhoneNumberWhatsapp();
       String sid = adaptee.enviarMensaje(destino, origen, notificacion.getMensaje());
       return sid != null ? ResultadoEnvio.exito() : ResultadoEnvio.falla("Hubo un error al encolar el mensaje en Twilio");
     } catch (Exception e) {
       return ResultadoEnvio.falla(e.getMessage());
     }
+  }
+
+  private String normalizarNumeroWhatsApp(String valor) {
+    String limpio = valor.replaceAll("[\\s()-]", "");
+    if (limpio.matches("^\\+54(?!9)\\d{10}$")) {
+      return "+549" + limpio.substring(3);
+    }
+    return limpio;
   }
 }

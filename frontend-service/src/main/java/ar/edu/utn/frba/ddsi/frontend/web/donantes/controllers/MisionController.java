@@ -21,20 +21,25 @@ import org.springframework.web.bind.annotation.SessionAttribute;
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('DONANTE')")
 public class MisionController {
+  private static final int DEFAULT_SIZE_INSIGNIAS = 8;
+
   private final DonanteService donanteService;
   private final RankingService rankingService;
 
   @GetMapping("donantes/misiones")
   String listarRanking(
-    @RequestParam(defaultValue = "0") int page,
-    @RequestParam(defaultValue = "1") int size,
-    @SessionAttribute(value = "donanteId", required = false) Long donanteId,
-    @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
-    Model model) {
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "8") int size,
+      @SessionAttribute(value = "donanteId", required = false) Long donanteId,
+      @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
+      Model model) {
 
     if (donanteId == null || tipoDonante == null) {
       throw new IllegalStateException("Datos de sesión de donante no disponibles");
     }
+
+    int paginaEfectiva = Math.max(0, page);
+    int tamanoEfectivo = (size > 0 && size <= 100) ? size : DEFAULT_SIZE_INSIGNIAS;
 
     boolean misionesDisponibles = true;
     MetricasDonanteResponse metricas = null;
@@ -44,7 +49,7 @@ public class MisionController {
 
     try {
       metricas = donanteService.findMetricas(donanteId, TipoDonante.valueOf(tipoDonante));
-      pagInsignias = donanteService.findMisionesCompletadas(donanteId, TipoDonante.valueOf(tipoDonante), page, size);
+      pagInsignias = donanteService.findMisionesCompletadas(donanteId, TipoDonante.valueOf(tipoDonante), paginaEfectiva, tamanoEfectivo);
       rankingMes = rankingService.findPosicionRankingMesAnterior(donanteId, tipoDonante);
       if (rankingMes == null) {
         error = "No se genero el ranking del mes pasado.";

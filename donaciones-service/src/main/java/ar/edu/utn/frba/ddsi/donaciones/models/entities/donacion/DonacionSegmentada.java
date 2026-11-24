@@ -24,13 +24,13 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name = "DonacionSegmentada", indexes = {
-    @Index(name = "idx_donacion_lote", columnList = "loteDeDonacionId")
+    @Index(name = "idx_donacion_lote", columnList = "loteDeDonacionId"),
+    @Index(name = "idx_donacion_necesidad", columnList = "necesidadId")
 })
 public class DonacionSegmentada {
   @Setter

@@ -42,7 +42,8 @@
           aria-label="Filtros de donaciones"
           data-hx-get="/donantes/dashboard/fragmento-donaciones"
           data-hx-target="#contenedor-tabla-donaciones"
-          data-hx-swap="outerHTML">
+          data-hx-swap="outerHTML"
+          data-hx-include="#contenedor-tabla-donaciones .pagination-size-select">
 
       <div class="filter-group">
         <label for="filter-categoria">Categoría</label>
@@ -126,21 +127,19 @@
         <caption class="visually-hidden">Donaciones del donante</caption>
         <thead>
         <tr>
-          <th scope="col"># / REF</th>
           <th scope="col">Entidad</th>
           <th scope="col">Estado</th>
-          <th scope="col">Cat.</th>
-          <th scope="col">Subcat.</th>
+          <th scope="col">Categoría</th>
+          <th scope="col">Subcategoría</th>
           <th scope="col">Cantidad (Peso)</th>
           <th scope="col">Acción</th>
         </tr>
         </thead>
         <tbody>
         <tr th:each="donacion : ${donaciones}">
-          <th scope="row" class="data-table__ref" th:text="${'#' + donacion.id}">#100</th>
-          <td th:text="${donacion.entidadBeneficiaria != null ? donacion.entidadBeneficiaria.razonSocial : 'Sin entidad asignada'}">
+          <th scope="row" th:text="${donacion.entidadBeneficiaria != null ? donacion.entidadBeneficiaria.razonSocial : 'Sin entidad asignada'}">
             Entidad beneficiaria
-          </td>
+          </th>
           <td>
             <span th:replace="~{components/badges :: statusBadge(${donacion.estadoDonacion})}"></span>
           </td>
@@ -148,14 +147,25 @@
           <td th:text="${donacion.subcategoria}">Subcategoría</td>
           <td class="data-table__quantity" th:text="${(donacion.cantidad != null ? (donacion.cantidad == 1 ? '1 u.' : donacion.cantidad + ' u.') : '') + (donacion.pesoTotal != null and donacion.pesoTotal > 0 ? ' (' + donacion.pesoTotal + ' ' + (donacion.unidadDeMedida != null ? donacion.unidadDeMedida : '') + ')' : '')}">0</td>
           <td>
-            <a th:if="${donacion.estadoDonacion == 'EN_TRASLADO'}"
-               th:href="@{/donantes/mapa-seguimiento(donacionId=${donacion.id})}"
-               class="btn-action-map"
-               th:attr="aria-label=|Seguir donación ${donacion.id} en el mapa|">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-              Seguir Donación
-            </a>
-            <span th:unless="${donacion.estadoDonacion == 'EN_TRASLADO'}" aria-hidden="true">—</span>
+            <div class="table-actions"
+                 th:with="tieneFoto=${donacion.foto != null and donacion.foto.url != null and !#strings.isEmpty(donacion.foto.url)}">
+              <th:block th:if="${tieneFoto}">
+                <button th:replace="~{components/media :: botonVerFoto(
+                  ${donacion.foto.url},
+                  ${donacion.estadoDonacion},
+                  |${donacion.categoria} · ${donacion.subcategoria}|,
+                  |Ver foto de la donación de ${donacion.subcategoria}|
+                )}"></button>
+              </th:block>
+              <a th:if="${donacion.estadoDonacion == 'EN_TRASLADO'}"
+                 th:href="@{/donantes/mapa-seguimiento(donacionId=${donacion.id})}"
+                 class="btn btn-action-map"
+                 th:attr="aria-label=|Seguir donación de ${donacion.subcategoria} en el mapa|">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                Seguir donación
+              </a>
+              <span th:if="${!tieneFoto and donacion.estadoDonacion != 'EN_TRASLADO'}" aria-hidden="true">—</span>
+            </div>
           </td>
         </tr>
         </tbody>
@@ -177,58 +187,32 @@
 
     </section>
 
-    <!-- KPIs Bottom -->
-    <div class="subgrid col-span-4 md-col-span-8 lg-col-span-12">
+    <!-- KPIs Bottom (Carga progresiva asíncrona vía HTMX) -->
+    <section id="kpi-resumen-impacto"
+             class="subgrid col-span-4 md-col-span-8 lg-col-span-12"
+             aria-labelledby="titulo-resumen-impacto">
+      <h2 id="titulo-resumen-impacto" class="visually-hidden">Resumen de tu impacto</h2>
 
-      <article class="objective-card col-span-4 md-col-span-4 lg-col-span-4" style="position: relative; overflow: hidden;">
-        <h3 style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">Impacto Total</h3>
-        <div style="display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-2) 0;">
-            <span style="font-size: 2.5rem; font-weight: 800; color: var(--text-primary);"
-                  th:text="${totalDonaciones}">0</span>
-        </div>
-        <p style="font-size: 0.85rem;">Donaciones registradas históricamente</p>
-        <svg style="position: absolute; right: var(--space-3); bottom: var(--space-3); opacity: 0.1; color: var(--text-primary);" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-      </article>
+      <article th:replace="~{components/cards :: kpiImpactCardSkeleton(
+          id='kpi-impacto-total',
+          titulo='Impacto Total',
+          mensajeCarga='Cargando tus donaciones históricas…',
+          icono='heart',
+          colClasses='col-span-4 md-col-span-4 lg-col-span-4',
+          hxGetUrl='/donantes/dashboard/fragmento-metricas-impacto'
+      )}"></article>
 
-      <article class="objective-card mission-kpi-card col-span-4 md-col-span-4 lg-col-span-4">
-        <h3 class="mission-kpi-heading">Progreso Misión Actual</h3>
-        <th:block th:unless="${metricasDisponibles}">
-          <p class="mission-kpi-desc">El progreso de tus misiones no está disponible en este momento. Volvé a intentar en unos minutos.</p>
-        </th:block>
-        <th:block th:if="${metricasDisponibles and misionActual != null}"
-                  th:with="porcentajeTexto=${#numbers.formatDecimal(misionActual.progreso, 1, 0)}">
-          <p class="mission-kpi-name" th:text="${misionActual.nombre}">Hábil donador</p>
-          <p class="mission-kpi-desc" th:text="${misionActual.descripcion}">Descripción de la misión</p>
-          <progress class="progress-native"
-                    th:classappend="${misionActual.progreso >= 100 ? 'progress-native--success' : ''}"
-                    th:value="${misionActual.progreso}"
-                    max="100"
-                    th:aria-label="|Progreso de la misión ${misionActual.nombre}: ${porcentajeTexto}% (${misionActual.cantidadActual} de ${misionActual.cantidadObjetivo})|"></progress>
-          <div class="mission-kpi-meta">
-            <span class="mission-kpi-counter"
-                  th:text="|${misionActual.cantidadActual} / ${misionActual.cantidadObjetivo}|">0 / 1</span>
-            <span class="mission-kpi-percent"
-                  th:text="${misionActual.progreso == 0 ? '0% · Sin avances' : porcentajeTexto + '% completado'}">0% · Sin avances</span>
-          </div>
-          <a th:href="@{/donantes/misiones}" class="mission-kpi-link">Ver misiones e insignias</a>
-        </th:block>
-        <th:block th:if="${metricasDisponibles and misionActual == null}">
-          <p class="mission-kpi-desc">No tenés una misión activa en este momento.</p>
-          <a th:href="@{/donantes/misiones}" class="mission-kpi-link">Ver misiones e insignias</a>
-        </th:block>
-        <svg class="mission-kpi-watermark" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
-      </article>
+      <article th:replace="~{donantes/fragments/metricas-kpi :: kpi-mision-skeleton}"></article>
 
-      <article class="objective-card col-span-4 md-col-span-8 lg-col-span-4" style="position: relative; overflow: hidden;">
-        <h3 style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">Entidades Asistidas</h3>
-        <div style="display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-2) 0;">
-            <span style="font-size: 2.5rem; font-weight: 800; color: var(--text-primary);"
-                  th:text="${entidadesAsistidas}">0</span>
-          <span style="font-weight: 600; font-size: 0.9rem; color: var(--text-secondary); text-transform: uppercase;">Instituciones</span>
-        </div>
-        <p style="font-size: 0.85rem;">Entidades asociadas a donaciones asignadas</p>
-      </article>
-    </div>
+      <article th:replace="~{components/cards :: kpiImpactCardSkeleton(
+          id='kpi-entidades-asistidas',
+          titulo='Entidades Asistidas',
+          mensajeCarga='Cargando instituciones asistidas…',
+          icono='building',
+          colClasses='col-span-4 md-col-span-8 lg-col-span-4',
+          hxGetUrl=null
+      )}"></article>
+    </section>
     </th:block>
 
   </div>

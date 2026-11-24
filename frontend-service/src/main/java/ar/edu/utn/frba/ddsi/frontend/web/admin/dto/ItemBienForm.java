@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontend.web.admin.dto;
 
+import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -49,6 +50,7 @@ public class ItemBienForm {
 
   private Boolean esPerecedero = false;
 
+  @FutureOrPresent(message = "La fecha de vencimiento no puede ser anterior a la fecha actual")
   @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
   private LocalDate fechaVencimiento;
 

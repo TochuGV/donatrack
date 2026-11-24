@@ -294,6 +294,14 @@
                   <td th:text="${d.fechaRegistro}">01/01/2026</td>
                   <td class="table-actions-cell">
                     <div class="table-actions">
+                      <th:block th:if="${d.fotoUrl != null}">
+                        <button th:replace="~{components/media :: botonVerFoto(
+                          ${d.fotoUrl},
+                          ${d.estadoRaw},
+                          |${d.codigo} · ${d.descripcion}|,
+                          |Ver foto de la donación ${d.codigo}|
+                        )}"></button>
+                      </th:block>
                       <button th:if="${d.puedeEditar}"
                               type="button"
                               class="icon-btn btn-abrir-editar"

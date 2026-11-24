@@ -1,3 +1,5 @@
+import { UICore } from '../../core/ui-core.js';
+
 (() => {
   'use strict';
 
@@ -27,6 +29,12 @@
   const hayMasEl = contenedor.querySelector('[data-detalle-hay-mas]');
   const vacioDetalleEl = contenedor.querySelector('[data-detalle-vacio]');
   const fechaAltaEl = contenedor.querySelector('[data-detalle-fecha-alta]');
+  const lightboxEl = document.querySelector('[data-entrega-lightbox]');
+  const lightboxImgEl = lightboxEl?.querySelector('[data-lightbox-img]');
+  const lightboxTituloEl = lightboxEl?.querySelector('[data-lightbox-titulo]');
+  const lightboxMetaEl = lightboxEl?.querySelector('[data-lightbox-meta]');
+  const lightboxCerrarBtns = lightboxEl ? lightboxEl.querySelectorAll('[data-lightbox-cerrar]') : [];
+  let ultimoTriggerLightbox = null;
 
   // Caché en memoria de la sesión para no repetir requests de entregas por entidad
   const cacheEntregas = new Map();
@@ -317,6 +325,42 @@
     vacioDetalleEl.hidden = true;
   }
 
+  function abrirLightbox({ fotoUrl, alt, titulo, meta }, triggerEl = null) {
+    if (!lightboxEl || !lightboxImgEl || !fotoUrl) return;
+    ultimoTriggerLightbox = triggerEl;
+
+    lightboxImgEl.src = fotoUrl;
+    lightboxImgEl.alt = alt || 'Comprobante de entrega ampliado';
+
+    if (lightboxTituloEl) {
+      lightboxTituloEl.textContent = titulo || 'Donación entregada';
+    }
+    if (lightboxMetaEl) {
+      lightboxMetaEl.textContent = meta || '';
+      lightboxMetaEl.hidden = !meta;
+    }
+
+    lightboxEl.hidden = false;
+    document.body.style.overflow = 'hidden';
+
+    const btnCerrar = lightboxEl.querySelector('button[data-lightbox-cerrar]');
+    if (btnCerrar) {
+      window.requestAnimationFrame(() => btnCerrar.focus());
+    }
+  }
+
+  function cerrarLightbox(devolverFoco = true) {
+    if (!lightboxEl || lightboxEl.hidden) return;
+    lightboxEl.hidden = true;
+    document.body.style.overflow = '';
+    if (lightboxImgEl) lightboxImgEl.src = '';
+
+    if (devolverFoco && ultimoTriggerLightbox && document.contains(ultimoTriggerLightbox)) {
+      ultimoTriggerLightbox.focus();
+    }
+    ultimoTriggerLightbox = null;
+  }
+
   function renderizarDatosDetalle(entidad, detalle) {
     ocultarEstadosCuerpoDetalle();
 
@@ -342,15 +386,17 @@
       li.className = 'entrega-item';
 
       if (entrega.fotoUrl) {
-        const img = document.createElement('img');
-        img.className = 'entrega-foto';
-        img.src = entrega.fotoUrl;
-        img.alt = `Foto de las donaciones entregadas a ${entidad.nombre}`;
-        img.width = 52;
-        img.height = 52;
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        li.appendChild(img);
+        const descripcionTexto = entrega.descripcion || 'Donación entregada';
+        const fechaTexto = formatearFechaEntrega(entrega.fecha);
+        const subtitulo = [entidad.nombre, descripcionTexto, fechaTexto].filter(Boolean).join(' · ');
+        const btnFoto = UICore.crearBotonVerFoto({
+          url: entrega.fotoUrl,
+          titulo: 'Foto de entrega recibida',
+          subtitulo,
+          ariaLabel: `Ver foto ampliada de ${descripcionTexto} entregada a ${entidad.nombre}`,
+          variante: 'thumb'
+        });
+        li.appendChild(btnFoto);
       }
 
       const infoDiv = document.createElement('div');
@@ -542,7 +588,12 @@
     }
   });
 
+  lightboxCerrarBtns.forEach(btn => {
+    btn.addEventListener('click', () => cerrarLightbox(true));
+  });
+
   document.addEventListener('keydown', (ev) => {
+    if (document.querySelector('dialog[open]')) return;
     if (ev.key === 'Escape' && !panelEl.hidden) {
       ev.preventDefault();
       cerrarDetalle(true);
@@ -551,7 +602,7 @@
 
   // Cerrar al hacer clic/toque fuera del panel y fuera de un marcador
   document.addEventListener('pointerdown', (ev) => {
-    if (panelEl.hidden) return;
+    if (panelEl.hidden || document.querySelector('dialog[open]')) return;
     const target = ev.target;
     if (panelEl.contains(target)) return;
     if (target.closest && target.closest('.mapa-pin-btn, .mapa-cluster-btn')) return;

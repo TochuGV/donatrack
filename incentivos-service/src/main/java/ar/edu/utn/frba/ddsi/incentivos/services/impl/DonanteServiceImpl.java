@@ -12,6 +12,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Imagen;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.RegistroPublicacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.incentivos.presets.SistemaIncentivos;
 import ar.edu.utn.frba.ddsi.incentivos.events.IncentivosEventPublisher;
@@ -23,6 +24,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.List;
 
@@ -97,42 +100,103 @@ public class DonanteServiceImpl implements DonanteService {
 
   @Override
   public void recibirNuevoDonante(ReferenciaExternaDTO referenciaDTO){
-    if (this.donanteRepository.existsByIdAndTipoDonante(referenciaDTO.id(), TipoDonante.valueOf(referenciaDTO.tipoDonante()))) {
-      throw new ConflictException("El donante ya esta registrado");
-    }
-    Donante donanteNuevo = this.mapper.toEntity(referenciaDTO, this.sistemaIncentivos.getCategoriaInicial());
-    this.donanteRepository.save(donanteNuevo);
-    log.debug("Nuevo donante registrado en incentivos | donanteId={} tipoDonante={}",
-      donanteNuevo.getId(), donanteNuevo.getTipoDonante());
+    TipoDonante tipoDonante = TipoDonante.valueOf(referenciaDTO.tipoDonante());
+    this.donanteRepository.findByIdAndTipoDonante(referenciaDTO.id(), tipoDonante)
+        .ifPresentOrElse(existente -> {
+          existente.actualizarDatosContacto(
+              referenciaDTO.nombre(),
+              this.mapper.toEntity(referenciaDTO.medioContacto())
+          );
+          this.donanteRepository.save(existente);
+          log.debug("Datos de contacto del donante actualizados en incentivos | donanteId={} tipoDonante={}",
+              existente.getId(), existente.getTipoDonante());
+        }, () -> {
+          Donante donanteNuevo = this.mapper.toEntity(referenciaDTO, this.sistemaIncentivos.getCategoriaInicial());
+          this.donanteRepository.save(donanteNuevo);
+          log.debug("Nuevo donante registrado en incentivos | donanteId={} tipoDonante={}",
+              donanteNuevo.getId(), donanteNuevo.getTipoDonante());
+        });
   }
 
+  @Transactional
   @Override
   public void actualizarImagenMision(Long id, TipoDonante tipoDonante, Integer nroMision, ImagenDTO request) {
     Donante donante = this.buscarDonante(id, tipoDonante);
-
-    MisionCompletada mision = donante.obtenerMisionesCompletadas().stream()
-        .filter(m -> m.getNroMisionCompletada().equals(nroMision))
-        .findFirst()
-        .orElseThrow(() -> new ResourceNotFoundException("Misión no encontrada"));
+    MisionCompletada mision = this.buscarMisionCompletada(donante, nroMision);
 
     InsigniaObtenida insigniaObtenida = mision.getInsigniaObtenida();
     insigniaObtenida.setImagen(new Imagen(request.descripcion(), request.url()));
-    
+
     this.donanteRepository.save(donante);
+    log.info("Imagen de insignia actualizada | donanteId={} tipoDonante={} nroMision={} url={}",
+        id, tipoDonante, nroMision, request.url());
+  }
+
+  @Transactional(readOnly = true)
+  @Override
+  public RegistroPublicacionResponse obtenerPublicacionMision(Long id, TipoDonante tipoDonante, Integer nroMision) {
+    Donante donante = this.buscarDonante(id, tipoDonante);
+    MisionCompletada mision = this.buscarMisionCompletada(donante, nroMision);
+    return this.mapper.toResponse(mision.getRegistroPublicacion());
+  }
+
+  @Transactional
+  @Override
+  public RegistroPublicacionResponse registrarPublicacionMision(
+      Long id,
+      TipoDonante tipoDonante,
+      Integer nroMision,
+      RegistroPublicacionRequest request) {
+    Donante donante = this.buscarDonante(id, tipoDonante);
+    MisionCompletada mision = this.buscarMisionCompletada(donante, nroMision);
+
+    if (mision.fuePublicada()) {
+      throw new ConflictException("La misión completada nro " + nroMision + " ya posee un registro de publicación");
+    }
+
+    RegistroPublicacion registro = new RegistroPublicacion(
+        request.redSocial(),
+        request.contenido(),
+        request.descripcion(),
+        request.fechaPublicacion()
+    );
+    mision.registrarPublicacion(registro);
+    this.donanteRepository.save(donante);
+
+    log.info("Publicación de misión registrada | donanteId={} tipoDonante={} nroMision={} redSocial={}",
+        id, tipoDonante, nroMision, registro.getRedSocial());
+    return this.mapper.toResponse(mision.getRegistroPublicacion());
   }
 
   private void avanzarYPublicar(Donante donante){
     MisionCompletada misionCompletada = donante.avanzar();
     if (misionCompletada != null) {
-      this.n8nClient.publicarAsync(new DonantePublicacionDTO(
+      DonantePublicacionDTO dto = new DonantePublicacionDTO(
           donante.getId(),
           donante.getTipoDonante(),
           donante.getNombre(),
           misionCompletada.getMision().getInsignia().getNombre(),
           misionCompletada.getMision().getInsignia().getDescripcion(),
           misionCompletada.getNroMisionCompletada()
-      ));
+      );
+      if (TransactionSynchronizationManager.isSynchronizationActive()) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+          @Override
+          public void afterCommit() {
+            n8nClient.publicarAsync(dto);
+          }
+        });
+      } else {
+        this.n8nClient.publicarAsync(dto);
+      }
     }
+  }
+
+  private MisionCompletada buscarMisionCompletada(Donante donante, Integer nroMision) {
+    return donante.obtenerMisionesCompletadas().stream()
+        .filter(m -> m.getNroMisionCompletada().equals(nroMision))
+        .findFirst()
+        .orElseThrow(() -> new ResourceNotFoundException("Misión completada no encontrada: " + nroMision));
   }
 
   private Donante buscarDonante(Long id, TipoDonante tipoDonante) {

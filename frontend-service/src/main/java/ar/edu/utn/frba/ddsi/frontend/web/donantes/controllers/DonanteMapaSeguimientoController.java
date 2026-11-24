@@ -82,12 +82,15 @@ public class DonanteMapaSeguimientoController {
       );
     }
 
+    int paginaEfectiva = page != null ? Math.max(0, page) : 0;
+    int tamanoEfectivo = (size != null && size > 0 && size <= 100) ? size : 5;
+
     model.addAttribute("donanteId", donanteId);
     model.addAttribute("tipoDonante", tipoDonante);
 
     boolean logisticaDisponible = true;
     try {
-      cargarFragmentoEnvios(donanteId, tipoDonante, page, size, model);
+      cargarFragmentoEnvios(donanteId, tipoDonante, paginaEfectiva, tamanoEfectivo, model);
     } catch (RuntimeException e) {
       log.warn("Fragmento de envíos de donante no disponible | donanteId={} mensaje={}", donanteId, e.getMessage());
       logisticaDisponible = false;

@@ -140,17 +140,19 @@ public class EntidadBeneficiariaDashboardController {
       @RequestParam(defaultValue = "5") Integer size,
       Model model) {
 
+    int paginaEfectiva = page != null ? Math.max(0, page) : 0;
+    int tamanoEfectivo = (size != null && size > 0 && size <= 100) ? size : 5;
     try {
       EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
       String estadoSeleccionado = estadoDonacion != null && ESTADOS_DONACION.contains(estadoDonacion) ? estadoDonacion : null;
-      cargarFragmentoDonaciones(entidad.id(), categoriaId, subcategoriaId, estadoSeleccionado, page, size, model);
+      cargarFragmentoDonaciones(entidad.id(), categoriaId, subcategoriaId, estadoSeleccionado, paginaEfectiva, tamanoEfectivo, model);
     } catch (RuntimeException ex) {
       log.warn("Fragmento de donaciones no disponible para entidad | userId={} mensaje={}", userId, ex.getMessage());
       model.addAttribute("donacionesDisponibles", false);
       model.addAttribute("donaciones", List.of());
-      model.addAttribute("currentDonacionesPage", page);
+      model.addAttribute("currentDonacionesPage", paginaEfectiva);
       model.addAttribute("totalDonacionesPages", 1);
-      model.addAttribute("donacionesSize", size);
+      model.addAttribute("donacionesSize", tamanoEfectivo);
       model.addAttribute("totalDonacionesElements", 0L);
     }
 
@@ -165,16 +167,18 @@ public class EntidadBeneficiariaDashboardController {
       @SessionAttribute("userId") Long userId,
       Model model) {
 
+    int paginaEfectiva = page != null ? Math.max(0, page) : 0;
+    int tamanoEfectivo = (size != null && size > 0 && size <= 100) ? size : 5;
     try {
       EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
-      cargarFragmentoEntregas(page, size, model, entidad.id());
+      cargarFragmentoEntregas(paginaEfectiva, tamanoEfectivo, model, entidad.id());
     } catch (RuntimeException ex) {
       log.warn("Fragmento de entregas no disponible para entidad | userId={} mensaje={}", userId, ex.getMessage());
       model.addAttribute("entregasDisponibles", false);
       model.addAttribute("entregas", List.of());
-      model.addAttribute("currentEntregasPage", page);
+      model.addAttribute("currentEntregasPage", paginaEfectiva);
       model.addAttribute("totalEntregasPages", 1);
-      model.addAttribute("entregasSize", size);
+      model.addAttribute("entregasSize", tamanoEfectivo);
       model.addAttribute("totalEntregasElements", 0L);
     }
 

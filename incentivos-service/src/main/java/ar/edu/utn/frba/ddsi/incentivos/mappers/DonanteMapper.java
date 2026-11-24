@@ -9,6 +9,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.Tip
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.RegistroPublicacion;
 import org.springframework.stereotype.Component;
 import java.util.List;
 
@@ -25,7 +26,10 @@ public class DonanteMapper {
     );
   }
 
-  private MedioContacto toEntity(MedioContactoDTO medioContactoDTO){
+  public MedioContacto toEntity(MedioContactoDTO medioContactoDTO){
+    if (medioContactoDTO == null || medioContactoDTO.tipo() == null || medioContactoDTO.valor() == null) {
+      return null;
+    }
     return new MedioContacto(
       medioContactoDTO.valor(),
       TipoMedioContacto.valueOf(medioContactoDTO.tipo())
@@ -33,12 +37,39 @@ public class DonanteMapper {
   }
 
   public MisionCompletadaResponse toResponse(MisionCompletada misionCompletada) {
+    ImagenDTO imagenDTO = null;
+    if (misionCompletada.getInsigniaObtenida() != null && misionCompletada.getInsigniaObtenida().getImagen() != null) {
+      imagenDTO = new ImagenDTO(
+          misionCompletada.getInsigniaObtenida().getImagen().getDescripcion(),
+          misionCompletada.getInsigniaObtenida().getImagen().getUrl()
+      );
+    }
+    RegistroPublicacionResponse registroPublicacionDTO = misionCompletada.getRegistroPublicacion() != null
+        ? this.toResponse(misionCompletada.getRegistroPublicacion())
+        : null;
     return new MisionCompletadaResponse(
+        misionCompletada.getNroMisionCompletada(),
         misionCompletada.getMision().getTipo().name(),
         misionCompletada.getMision().getTipo().getNombre(),
         misionCompletada.getMision().getCantidadObjetivo(),
         misionCompletada.getFechaCompletada(),
-        misionCompletada.getMision().getInsignia().getNombre()
+        misionCompletada.getMision().getInsignia().getNombre(),
+        imagenDTO,
+        registroPublicacionDTO
+    );
+  }
+
+  public RegistroPublicacionResponse toResponse(RegistroPublicacion registroPublicacion) {
+    if (registroPublicacion == null) {
+      return RegistroPublicacionResponse.noPublicada();
+    }
+    return new RegistroPublicacionResponse(
+        true,
+        registroPublicacion.getId(),
+        registroPublicacion.getRedSocial(),
+        registroPublicacion.getContenido(),
+        registroPublicacion.getDescripcion(),
+        registroPublicacion.getFechaPublicacion()
     );
   }
 

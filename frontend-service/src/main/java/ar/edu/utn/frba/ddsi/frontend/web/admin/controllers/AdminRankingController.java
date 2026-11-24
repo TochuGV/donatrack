@@ -89,9 +89,12 @@ public class AdminRankingController {
       mesFinal = mesesValidos.getFirst();
     }
 
+    int paginaEfectiva = Math.max(0, page);
+    int tamanoEfectivo = (size > 0 && size <= 100) ? size : 10;
+
     RankingResponse ranking = null;
     try {
-      ranking = rankingService.findRankingByFecha(anioFinal, mesFinal, page, size);
+      ranking = rankingService.findRankingByFecha(anioFinal, mesFinal, paginaEfectiva, tamanoEfectivo);
     } catch (WebClientResponseException ex) {
       if (ex.getStatusCode().value() == 404) {
         error = "No hay registros de ranking disponibles para la fecha seleccionada (" + NOMBRES_MESES.getOrDefault(mesFinal, String.valueOf(mesFinal)) + " " + anioFinal + ").";

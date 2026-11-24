@@ -84,7 +84,6 @@
         <caption class="visually-hidden">Mis envíos activos</caption>
         <thead>
         <tr>
-          <th scope="col">Donación</th>
           <th scope="col">Entidad Destino</th>
           <th scope="col">Camión / Chofer</th>
           <th scope="col">Ubicación Actual</th>
@@ -93,8 +92,7 @@
         </thead>
         <tbody>
         <tr th:each="envio : ${enviosActivos}" th:attr="data-viaje-fila=${envio.viajeId != null ? envio.viajeId : ''}">
-          <th scope="row" class="data-table__ref" th:text="${'#' + envio.donacionId}">Donación</th>
-          <td th:text="${envio.entidadDestino}">Entidad beneficiaria</td>
+          <th scope="row" th:text="${envio.entidadDestino}">Entidad beneficiaria</th>
           <td>
             <!-- Botón interactivo para el mapa -->
             <button th:if="${envio.viajeId != null}" type="button" class="ruta-asignada mapa-viajes-enlace"
