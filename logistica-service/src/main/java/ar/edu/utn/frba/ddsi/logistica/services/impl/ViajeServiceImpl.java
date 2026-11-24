@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.dto.viaje.ViajeResponse;
+import ar.edu.utn.frba.ddsi.logistica.events.CalculoUbicacionMock;
 import ar.edu.utn.frba.ddsi.logistica.mappers.ViajeMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entities.entrega.EstadoEntrega;
@@ -34,6 +35,7 @@ public class ViajeServiceImpl implements ViajeService {
   private final EntregaRepository entregaRepository;
   private final CamionRepository camionRepository;
   private final ViajeMapper mapper;
+  private final CalculoUbicacionMock calculoUbicacion;
 
   @Override
   public Page<ViajeResponse> getAll(Boolean activo, Long entidadId, Long humanoId, Long juridicaId, Pageable pageable) {
@@ -103,6 +105,10 @@ public class ViajeServiceImpl implements ViajeService {
   public void actualizarViaje(String patente, Ubicacion nuevaUbicacion) {
     Viaje viaje = this.findViajeActivoByPatente(patente);
     viaje.actualizarUbicacion(nuevaUbicacion);
+    Ubicacion proximaParada = viaje.obtenerProximaParada();
+    if (proximaParada != null && this.calculoUbicacion.llegoA(nuevaUbicacion, proximaParada)) {
+      viaje.avanzarParada();
+    }
     this.repository.save(viaje);
   }
 
@@ -122,8 +128,7 @@ public class ViajeServiceImpl implements ViajeService {
     Camion camion = this.camionRepository.findByPatente(patente)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró ningún camión con patente: " + patente));
 
-    // Usamos el findAll() sin paginar para poder buscar el activo en memoria, estos filter se tendrian que hacer en repo igual, no en service
-    return this.repository.findAll().stream()
+    return this.repository.findAllActivos().stream()
         .filter(Viaje::isActivo)
         .filter(viaje -> viaje.getRuta() != null && viaje.getRuta().getCamionAsociado() != null)
         .filter(viaje -> camion.getId().equals(viaje.getRuta().getCamionAsociado().getId()))

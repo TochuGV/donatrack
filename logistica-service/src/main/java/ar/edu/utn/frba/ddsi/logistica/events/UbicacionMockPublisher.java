@@ -37,18 +37,50 @@ public class UbicacionMockPublisher {
     }
     detener(patente);
 
-    List<Ubicacion> paradas = ubicacionesParadas == null ? List.of() : ubicacionesParadas.stream()
-        .filter(Objects::nonNull)
-        .map(ubicacion -> new Ubicacion(ubicacion.getLatitud(), ubicacion.getLongitud()))
-        .toList();
-    if (ubicacionInicial == null || paradas.isEmpty()) {
-      log.warn("Simulación de ubicación no iniciada | patente={} motivo=ubicacion_o_paradas_invalidas", patente);
+    EstadoSimulacion nuevoEstado = crearEstadoSimulacion(patente, ubicacionInicial, ubicacionesParadas);
+    if (nuevoEstado == null) {
       return;
     }
 
-    simulaciones.put(patente, new EstadoSimulacion(
-        new Ubicacion(ubicacionInicial.getLatitud(), ubicacionInicial.getLongitud()), paradas));
-    log.info("Simulación de ubicación iniciada | patente={} paradas={}", patente, paradas.size());
+    simulaciones.put(patente, nuevoEstado);
+    log.info("Simulación de ubicación iniciada | patente={} paradas={}", patente, nuevoEstado.paradas.size());
+  }
+
+  public boolean reanudarSiNoEstaActiva(String patente, Ubicacion ubicacionInicial, List<Ubicacion> ubicacionesParadas) {
+    if (patente == null) {
+      log.warn("Simulación de ubicación no reanudada | motivo=patente_invalida");
+      return false;
+    }
+
+    EstadoSimulacion nuevoEstado = crearEstadoSimulacion(patente, ubicacionInicial, ubicacionesParadas);
+    if (nuevoEstado == null) {
+      return false;
+    }
+
+    if (simulaciones.putIfAbsent(patente, nuevoEstado) != null) {
+      log.debug("Simulación de ubicación ya activa, se omite reanudación | patente={}", patente);
+      return false;
+    }
+
+    log.info("Simulación de ubicación reanudada | patente={} paradasRestantes={}", patente, nuevoEstado.paradas.size());
+    return true;
+  }
+
+  private EstadoSimulacion crearEstadoSimulacion(String patente, Ubicacion ubicacionInicial, List<Ubicacion> ubicacionesParadas) {
+    List<Ubicacion> paradas = ubicacionesParadas == null ? List.of() : ubicacionesParadas.stream()
+        .filter(Objects::nonNull)
+        .filter(ubicacion -> ubicacion.getLatitud() != null && ubicacion.getLongitud() != null)
+        .map(ubicacion -> new Ubicacion(ubicacion.getLatitud(), ubicacion.getLongitud()))
+        .toList();
+    if (ubicacionInicial == null
+        || ubicacionInicial.getLatitud() == null
+        || ubicacionInicial.getLongitud() == null
+        || paradas.isEmpty()) {
+      log.warn("Simulación de ubicación no iniciada | patente={} motivo=ubicacion_o_paradas_invalidas", patente);
+      return null;
+    }
+    return new EstadoSimulacion(
+        new Ubicacion(ubicacionInicial.getLatitud(), ubicacionInicial.getLongitud()), paradas);
   }
 
   public void detener(String patente) {

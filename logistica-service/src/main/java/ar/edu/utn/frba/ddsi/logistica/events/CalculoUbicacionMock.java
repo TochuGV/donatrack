@@ -23,6 +23,11 @@ public class CalculoUbicacionMock {
   }
 
   public boolean llegoA(Ubicacion ubicacion, Ubicacion destino) {
+	if (ubicacion == null || destino == null
+		|| ubicacion.getLatitud() == null || ubicacion.getLongitud() == null
+		|| destino.getLatitud() == null || destino.getLongitud() == null) {
+	  return false;
+	}
 	return distanciaMetros(ubicacion, destino) < 0.01;
   }
 
