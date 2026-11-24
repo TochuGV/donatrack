@@ -5,6 +5,8 @@ networks:
     driver: bridge
 
 volumes:
+  mysql-data:
+  mongodb-data:
   prometheus-data:
   loki-data:
   tempo-data:
@@ -37,6 +39,8 @@ services:
       MYSQL_ROOT_PASSWORD: root
     ports:
       - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
     mem_limit: 512m
     networks:
       - donatrack-net
@@ -52,6 +56,8 @@ services:
     command: ["--wiredTigerCacheSizeGB", "0.25"]
     ports:
       - "27017:27017"
+    volumes:
+      - mongodb-data:/data/db
     mem_limit: 384m
     networks:
       - donatrack-net
