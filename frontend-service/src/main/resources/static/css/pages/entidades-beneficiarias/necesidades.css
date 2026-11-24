@@ -47,4 +47,17 @@
   gap: 1rem;
   flex-wrap: wrap;
 }
+
+/* Botón discreto para disparar manualmente la renovación de recurrentes (demo) */
+.btn-demo-renovar {
+  font-size: 0.82rem;
+  padding: 0.5rem 0.85rem;
+  color: var(--text-secondary);
+  border-color: var(--border-control);
+  opacity: 0.8;
+}
+
+.btn-demo-renovar:hover {
+  opacity: 1;
+}
 }

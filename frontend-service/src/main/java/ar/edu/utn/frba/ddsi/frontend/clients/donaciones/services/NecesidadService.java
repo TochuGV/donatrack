@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.necesidad.NecesidadC
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.necesidad.NecesidadUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.clients.WebApiCallerService;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -41,5 +42,13 @@ public class NecesidadService {
 
   public void delete(Long id) {
     webApiCallerService.delete(backendUrl + "/" + id);
+  }
+
+  public int evaluarRecurrentesVencidas() {
+    Map<?, ?> response = webApiCallerService.postNoBody(backendUrl + "/evaluar-recurrentes", Map.class);
+    if (response != null && response.get("renovadas") instanceof Number n) {
+      return n.intValue();
+    }
+    return 0;
   }
 }

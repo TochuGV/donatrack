@@ -230,6 +230,31 @@ public class NecesidadEntidadController {
     return "redirect:/entidades-beneficiarias/necesidades";
   }
 
+  @PostMapping("/entidades-beneficiarias/necesidades/evaluar-recurrentes")
+  public String evaluarNecesidadesRecurrentes(RedirectAttributes redirectAttributes) {
+    try {
+      int renovadas = necesidadService.evaluarRecurrentesVencidas();
+      if (renovadas > 0) {
+        String sufijo = renovadas == 1 ? "necesidad recurrente vencida" : "necesidades recurrentes vencidas";
+        redirectAttributes.addFlashAttribute(
+            "mensajeExito",
+            "Evaluación ejecutada: se renovó automáticamente " + renovadas + " " + sufijo + "."
+        );
+      } else {
+        redirectAttributes.addFlashAttribute(
+            "mensajeExito",
+            "Evaluación ejecutada: no había necesidades recurrentes vencidas pendientes de renovación."
+        );
+      }
+    } catch (WebClientResponseException ex) {
+      redirectAttributes.addFlashAttribute("mensajeError", extraerMensajeError(ex));
+    } catch (Exception ex) {
+      redirectAttributes.addFlashAttribute("mensajeError", extraerMensajeError(ex));
+    }
+
+    return "redirect:/entidades-beneficiarias/necesidades";
+  }
+
   private String extraerMensajeError(Exception e) {
     if (e instanceof WebClientResponseException wcre) {
       try {

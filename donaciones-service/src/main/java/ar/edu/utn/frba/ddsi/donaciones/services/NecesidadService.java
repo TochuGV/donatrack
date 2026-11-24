@@ -14,5 +14,5 @@ public interface NecesidadService {
   NecesidadResponse create(NecesidadCreateRequest request);
   NecesidadResponse update(Long id, NecesidadUpdateRequest request);
   void delete(Long id);
-  void evaluacionDiariaNecesidadesVencidas();
+  int evaluacionDiariaNecesidadesVencidas();
 }
