@@ -472,15 +472,6 @@
   background-color: var(--bg-elevated);
 }
 
-.entrega-foto {
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-sm);
-  object-fit: cover;
-  flex-shrink: 0;
-  background-color: var(--bg-base);
-}
-
 .entrega-info {
   min-width: 0;
   flex: 1;

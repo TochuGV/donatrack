@@ -619,6 +619,44 @@ dialog.app-dialog::backdrop {
   outline-offset: var(--focus-outline-offset, 2px);
 }
 
+.btn-ver-foto--thumb {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle, var(--border-control));
+  background-color: var(--bg-base);
+}
+
+.btn-ver-foto--thumb:hover {
+  border-color: var(--color-primary);
+  background-color: var(--bg-base);
+}
+
+.btn-ver-foto__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s ease;
+}
+
+.btn-ver-foto--thumb:hover .btn-ver-foto__img {
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-ver-foto__img {
+    transition: none;
+  }
+
+  .btn-ver-foto--thumb:hover .btn-ver-foto__img {
+    transform: none;
+  }
+}
+
 .btn-ver-foto-placeholder {
   display: inline-block;
   width: var(--hit-min, 48px);
