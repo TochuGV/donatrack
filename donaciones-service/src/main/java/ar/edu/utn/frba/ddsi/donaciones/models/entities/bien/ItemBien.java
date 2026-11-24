@@ -9,6 +9,9 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
@@ -36,7 +39,11 @@ public class ItemBien {
     double pesoUnitario = (bien.getPeso() != null && bien.getPeso().getValor() != null)
         ? bien.getPeso().getValor()
         : 0.0;
-    return new Medida(pesoUnitario * cantidad, Unidad.KILOGRAMOS);
+    double pesoRedondeado = BigDecimal.valueOf(pesoUnitario)
+        .multiply(BigDecimal.valueOf(cantidad))
+        .setScale(2, RoundingMode.HALF_UP)
+        .doubleValue();
+    return new Medida(pesoRedondeado, Unidad.KILOGRAMOS);
   }
 
   public Subcategoria obtenerSubcategoria() {

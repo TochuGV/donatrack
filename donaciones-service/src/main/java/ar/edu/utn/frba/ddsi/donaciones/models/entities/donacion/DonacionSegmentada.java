@@ -20,6 +20,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -124,12 +126,13 @@ public class DonacionSegmentada {
   }
 
   public Medida obtenerPeso() {
-    Double pesoTotal = this.bienesAsociados.stream()
+    BigDecimal pesoTotal = this.bienesAsociados.stream()
         .map(ItemBien::obtenerPesoTotal)
-        .mapToDouble(Medida::getValor)
-        .sum();
+        .map(m -> BigDecimal.valueOf(m.getValor()))
+        .reduce(BigDecimal.ZERO, BigDecimal::add)
+        .setScale(2, RoundingMode.HALF_UP);
 
-    return new Medida(pesoTotal, this.obtenerUnidadDePeso());
+    return new Medida(pesoTotal.doubleValue(), this.obtenerUnidadDePeso());
   }
 
   public LocalDateTime fechaRegistro() {
@@ -179,8 +182,9 @@ public class DonacionSegmentada {
     int cant = this.obtenerCantidadTotal();
     String textoCant = cant == 1 ? "1 unidad" : cant + " unidades";
     Medida peso = this.obtenerPeso();
-    String textoPeso = (peso != null && peso.getValor() > 0)
-        ? " (" + peso.getValor() + " " + this.obtenerUnidadDePeso() + ")"
+    String textoPeso = (peso != null && peso.getValor() != null && peso.getValor() > 0)
+        ? " (" + BigDecimal.valueOf(peso.getValor()).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+            + " " + this.obtenerUnidadDePeso() + ")"
         : "";
     String subcat = this.getSubCategoria().getNombre();
     return textoCant + textoPeso + " de " + subcat;

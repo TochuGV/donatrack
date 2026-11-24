@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor //Lo necesito para un metodo en bien para instanciar uno
 public class Medida {
   @Getter
-  @Column(name="valorMedida",  columnDefinition = "FLOAT")
+  @Column(name="valorMedida",  columnDefinition = "DOUBLE")
   private Double valor;
   @Enumerated(EnumType.STRING)
   @Column(name = "unidad", columnDefinition = "VARCHAR(25)",nullable = false)
