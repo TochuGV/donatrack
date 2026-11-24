@@ -15,7 +15,7 @@
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
     <div th:replace="~{components/error-state :: errorCard(
-      codigo='Acceso inautorizado',
+      codigo='Acceso no autorizado',
       titulo=${titulo ?: 'Acceso denegado'},
       mensaje=${mensaje ?: 'Tu cuenta no tiene permisos para acceder a esta página o realizar esta acción.'},
       ctaUrl='/',

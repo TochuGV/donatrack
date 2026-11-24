@@ -6,7 +6,6 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.MedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.donante.medioContacto.TipoMedioContacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.MisionCompletada;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.PosicionRanking;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.CategoriaRepository;
@@ -93,27 +92,24 @@ public class IncentivosSeeder implements ApplicationRunner {
       this.categoriaRepository.save(categoria);
     }
 
-    // Progresión coherente con DonacionEntidadSeeder y preparada para Flujo 8:
-    // - pj1 (4 completadas -> Transformador), ph1/pj2/pj3/ph4 (3 -> Sostenedor)
-    // - ph2 Lucía Fernández (2 completadas -> Colaborador, parada en DONACIONES_EXITOSAS 0/1:
-    //   al confirmar la entrega de Donación #1 en Flujo 6 gana "Impacto Real" y asciende a Sostenedor en vivo).
-    // - ph5 Nicolás Romero (0 completadas -> estado inicial limpio).
+    // Todos los donantes (humanas y jurídicas) arrancan en estado inicial limpio (0 misiones completadas,
+    // 0 insignias). Los rankings mensuales se mantienen sembrados de forma independiente para demo/visualización.
     record DonanteSeed(
         Long id, TipoDonante tipo, String alias, String email,
-        int misionesCompletadas, int misionesMes, int misionesMesAnterior
+        int misionesMes, int misionesMesAnterior
     ) {}
 
     List<DonanteSeed> seeds = List.of(
-        new DonanteSeed(1L, TipoDonante.JURIDICA, "Distribuidora Solidaria S.A.", "contacto@distribuidorasolidaria.com", 4, 4, 3),
-        new DonanteSeed(1L, TipoDonante.HUMANA, "Juan Pérez", "juan.perez@gmail.com", 3, 3, 2),
-        new DonanteSeed(2L, TipoDonante.JURIDICA, "Textiles del Sur S.R.L.", "contacto@textilesdelsur.com", 3, 3, 3),
-        new DonanteSeed(3L, TipoDonante.JURIDICA, "Supermercados Norte S.A.", "contacto@superconorte.com", 3, 3, 2),
-        new DonanteSeed(4L, TipoDonante.HUMANA, "Sofía Díaz", "sofia.diaz@gmail.com", 3, 3, 2),
-        new DonanteSeed(2L, TipoDonante.HUMANA, "Lucía Fernández", "lucia.fernandez@gmail.com", 2, 2, 1),
-        new DonanteSeed(4L, TipoDonante.JURIDICA, "Muebles La Económica S.R.L.", "contacto@lamueblera.com", 2, 2, 2),
-        new DonanteSeed(3L, TipoDonante.HUMANA, "Martín Gómez", "martin.gomez@gmail.com", 1, 1, 1),
-        new DonanteSeed(5L, TipoDonante.JURIDICA, "Panificadora Central S.A.", "contacto@panificadoracentral.com", 1, 1, 1),
-        new DonanteSeed(5L, TipoDonante.HUMANA, "Nicolás Romero", "nicolas.romero@gmail.com", 0, 0, 0)
+        new DonanteSeed(1L, TipoDonante.JURIDICA, "Distribuidora Solidaria S.A.", "contacto@distribuidorasolidaria.com", 4, 3),
+        new DonanteSeed(1L, TipoDonante.HUMANA, "Juan Pérez", "juan.perez@gmail.com", 3, 2),
+        new DonanteSeed(2L, TipoDonante.JURIDICA, "Textiles del Sur S.R.L.", "contacto@textilesdelsur.com", 3, 3),
+        new DonanteSeed(3L, TipoDonante.JURIDICA, "Supermercados Norte S.A.", "contacto@superconorte.com", 3, 2),
+        new DonanteSeed(4L, TipoDonante.HUMANA, "Sofía Díaz", "sofia.diaz@gmail.com", 3, 2),
+        new DonanteSeed(2L, TipoDonante.HUMANA, "Lucía Fernández", "lucia.fernandez@gmail.com", 2, 1),
+        new DonanteSeed(4L, TipoDonante.JURIDICA, "Muebles La Económica S.R.L.", "contacto@lamueblera.com", 2, 2),
+        new DonanteSeed(3L, TipoDonante.HUMANA, "Martín Gómez", "martin.gomez@gmail.com", 1, 1),
+        new DonanteSeed(5L, TipoDonante.JURIDICA, "Panificadora Central S.A.", "contacto@panificadoracentral.com", 1, 1),
+        new DonanteSeed(5L, TipoDonante.HUMANA, "Nicolás Romero", "nicolas.romero@gmail.com", 0, 0)
     );
 
     Map<DonanteSeed, Donante> mapaDonantes = new HashMap<>();
@@ -123,16 +119,10 @@ public class IncentivosSeeder implements ApplicationRunner {
           seed.id(), seed.tipo(), seed.alias(), contacto, this.sistemaIncentivos.getCategoriaInicial()
       );
 
-      for (int step = 0; step < seed.misionesCompletadas(); step++) {
-        MisionCompletada completada = donante.avanzar();
-        int diasAtras = Math.max(4, (seed.misionesCompletadas() - step) * 14);
-        completada.setFechaCompletada(LocalDate.now().minusDays(diasAtras));
-      }
-
       this.donanteRepository.save(donante);
       mapaDonantes.put(seed, donante);
     }
-    log.info("Donantes iniciales cargados en incentivos con progresión real | cantidad={}", mapaDonantes.size());
+    log.info("Donantes iniciales cargados en incentivos en estado inicial limpio | cantidad={}", mapaDonantes.size());
 
     // Rankings mensuales coherentes (últimos 2 meses cerrados, ordenados estrictamente por misiones DESC)
     List<DonanteSeed> ordenMesPasado = seeds.stream()
