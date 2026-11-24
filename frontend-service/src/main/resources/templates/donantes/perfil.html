@@ -11,8 +11,8 @@
   <main id="contenido-principal" tabindex="-1">
     <div class="grid-container">
       <header th:replace="~{components/page-header :: pageHeader(titulo='Mi Perfil', descripcion='Consultá tu información y actualizá los datos permitidos de tu perfil.', acciones=null)}"></header>
-      <div th:if="${errorPerfil}" class="col-span-4 md-col-span-8 lg-col-span-12"
-           th:replace="~{components/alerts :: alertFeedback('danger', ${errorPerfil}, 'Error de Perfil')}"></div>
+      <p th:if="${errorPerfil}" class="info-banner perfil-error col-span-4 md-col-span-8 lg-col-span-12"
+         role="alert" th:text="${errorPerfil}">No se pudo cargar el perfil.</p>
 
       <!-- Resumen del perfil -->
       <section th:if="${tipoDonante == 'HUMANA' and personaHumana != null}"
