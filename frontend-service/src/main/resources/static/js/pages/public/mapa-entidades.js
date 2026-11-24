@@ -29,6 +29,12 @@ import { UICore } from '../../core/ui-core.js';
   const hayMasEl = contenedor.querySelector('[data-detalle-hay-mas]');
   const vacioDetalleEl = contenedor.querySelector('[data-detalle-vacio]');
   const fechaAltaEl = contenedor.querySelector('[data-detalle-fecha-alta]');
+  const lightboxEl = document.querySelector('[data-entrega-lightbox]');
+  const lightboxImgEl = lightboxEl?.querySelector('[data-lightbox-img]');
+  const lightboxTituloEl = lightboxEl?.querySelector('[data-lightbox-titulo]');
+  const lightboxMetaEl = lightboxEl?.querySelector('[data-lightbox-meta]');
+  const lightboxCerrarBtns = lightboxEl ? lightboxEl.querySelectorAll('[data-lightbox-cerrar]') : [];
+  let ultimoTriggerLightbox = null;
 
   // Caché en memoria de la sesión para no repetir requests de entregas por entidad
   const cacheEntregas = new Map();
@@ -319,6 +325,42 @@ import { UICore } from '../../core/ui-core.js';
     vacioDetalleEl.hidden = true;
   }
 
+  function abrirLightbox({ fotoUrl, alt, titulo, meta }, triggerEl = null) {
+    if (!lightboxEl || !lightboxImgEl || !fotoUrl) return;
+    ultimoTriggerLightbox = triggerEl;
+
+    lightboxImgEl.src = fotoUrl;
+    lightboxImgEl.alt = alt || 'Comprobante de entrega ampliado';
+
+    if (lightboxTituloEl) {
+      lightboxTituloEl.textContent = titulo || 'Donación entregada';
+    }
+    if (lightboxMetaEl) {
+      lightboxMetaEl.textContent = meta || '';
+      lightboxMetaEl.hidden = !meta;
+    }
+
+    lightboxEl.hidden = false;
+    document.body.style.overflow = 'hidden';
+
+    const btnCerrar = lightboxEl.querySelector('button[data-lightbox-cerrar]');
+    if (btnCerrar) {
+      window.requestAnimationFrame(() => btnCerrar.focus());
+    }
+  }
+
+  function cerrarLightbox(devolverFoco = true) {
+    if (!lightboxEl || lightboxEl.hidden) return;
+    lightboxEl.hidden = true;
+    document.body.style.overflow = '';
+    if (lightboxImgEl) lightboxImgEl.src = '';
+
+    if (devolverFoco && ultimoTriggerLightbox && document.contains(ultimoTriggerLightbox)) {
+      ultimoTriggerLightbox.focus();
+    }
+    ultimoTriggerLightbox = null;
+  }
+
   function renderizarDatosDetalle(entidad, detalle) {
     ocultarEstadosCuerpoDetalle();
 
@@ -544,6 +586,10 @@ import { UICore } from '../../core/ui-core.js';
     if (entidadActiva) {
       cargarEntregasDeEntidad(entidadActiva);
     }
+  });
+
+  lightboxCerrarBtns.forEach(btn => {
+    btn.addEventListener('click', () => cerrarLightbox(true));
   });
 
   document.addEventListener('keydown', (ev) => {

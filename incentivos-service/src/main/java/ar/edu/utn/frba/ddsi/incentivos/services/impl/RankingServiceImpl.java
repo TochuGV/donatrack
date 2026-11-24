@@ -96,18 +96,18 @@ public class RankingServiceImpl implements RankingService {
 
   @Override
   public PosicionRankingResponse getPosicionRankingDelMes(Long id, TipoDonante tipoDonante) {
-    //Se verifica existencia de Donante
+    // Se verifica existencia de Donante
     donanteRepository.findByIdAndTipoDonante(id, tipoDonante)
         .orElseThrow(() -> new ResourceNotFoundException("No existe el donante " + id + " (" + tipoDonante + ")"));
 
-    LocalDate mesAnterior = LocalDate.now().minusMonths(1);
-    RankingMensual rankingMesAnterior = this.buscarPorMesYAnio(mesAnterior.getYear(), mesAnterior.getMonthValue());
+    RankingMensual ultimoRanking = this.rankingRepository.findTopByOrderByFechaDesc()
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró ningún Ranking registrado"));
 
-    List<PosicionRanking> topTresDonantes = rankingMesAnterior.obtenerPosiciones().stream()
+    List<PosicionRanking> topTresDonantes = ultimoRanking.obtenerPosiciones().stream()
         .limit(3)
         .toList();
-    //Se verifica si participo en el ranking anterior, si no participo, se hace un mensaje personalizado
-    PosicionRanking posicionDonante = rankingMesAnterior.obtenerPosicionPorId(id, tipoDonante);
+    // Se verifica si participó en el ranking; si no participó, se genera un mensaje personalizado
+    PosicionRanking posicionDonante = ultimoRanking.obtenerPosicionPorId(id, tipoDonante);
     String mensajePersonalizado = this.generarMensaje(posicionDonante);
 
     return this.mapper.toResponse(topTresDonantes, posicionDonante, mensajePersonalizado);
