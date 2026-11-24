@@ -24,7 +24,7 @@ import java.util.List;
 @Component
 @Order(2)
 @RequiredArgsConstructor
-public class NotificacionesDemoSeeder implements ApplicationRunner {
+public class NotificacionesSeeder implements ApplicationRunner {
 
   private final DestinatarioRepository destinatarioRepository;
   private final NotificacionRepository notificacionRepository;
