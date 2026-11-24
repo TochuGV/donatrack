@@ -3,12 +3,49 @@
  * Responsabilidades:
  *  1. Selección masiva de solicitudes de rutas (checkbox 'seleccionar-todas').
  *  2. Filtrado dinámico en tiempo real de la tabla de flota de camiones (por patente, chofer y estado).
+ *  3. Filas expandibles (acordeón) en la tabla de rutas para visualizar las entregas asignadas.
  */
 
 (function () {
   'use strict';
 
   function inicializarGestionCamiones() {
+    // =========================================================================
+    // FILAS EXPANDIBLES DE ENTREGAS EN TABLA DE RUTAS (delegado para HTMX)
+    // =========================================================================
+    document.addEventListener('click', function (event) {
+      const toggleBtn = event.target.closest('[data-ruta-toggle]');
+      if (!toggleBtn) return;
+
+      const detailId = toggleBtn.getAttribute('aria-controls');
+      if (!detailId) return;
+
+      const detailRow = document.getElementById(detailId);
+      if (!detailRow) return;
+
+      const rutaId = toggleBtn.getAttribute('data-ruta-id') || '';
+      const willExpand = toggleBtn.getAttribute('aria-expanded') !== 'true';
+
+      toggleBtn.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
+      toggleBtn.setAttribute(
+        'aria-label',
+        willExpand
+          ? `Contraer entregas de la ruta ${rutaId}`.trim()
+          : `Expandir entregas de la ruta ${rutaId}`.trim()
+      );
+      toggleBtn.setAttribute(
+        'title',
+        willExpand ? 'Ocultar entregas asignadas' : 'Ver entregas asignadas'
+      );
+
+      detailRow.hidden = !willExpand;
+
+      const summaryRow = toggleBtn.closest('tr.ruta-row');
+      if (summaryRow) {
+        summaryRow.classList.toggle('is-expanded', willExpand);
+      }
+    });
+
     // =========================================================================
     // SELECCIÓN DE SOLICITUDES DE RUTA (delegado para sobrevivir swaps HTMX)
     // =========================================================================

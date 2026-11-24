@@ -261,9 +261,10 @@
             </div>
           </div>
           <div th:replace="~{components/tables :: tableContainer('Rutas generadas hoy', ~{::rutasTable})}">
-            <table th:fragment="rutasTable" class="data-table">
+            <table th:fragment="rutasTable" class="data-table data-table--rutas" id="tabla-rutas-data">
               <thead>
               <tr>
+                <th class="ruta-expand-col"><span class="sr-only">Entregas</span></th>
                 <th>Ruta</th>
                 <th>Camión / Chofer</th>
                 <th>Paradas</th>
@@ -274,35 +275,111 @@
               </tr>
               </thead>
               <tbody>
-              <tr th:each="ruta : ${rutas}">
-                <td style="font-weight: 700;" th:text="${ruta.id}">R-204</td>
-                <td>
-                  <div class="ruta-asignada" th:text="${ruta.camionPatente}">XYZ-789</div>
-                  <div class="ruta-destino" th:text="${ruta.choferNombreCompleto}">Lucía Fernández</div>
-                </td>
-                <td th:text="|${ruta.cantidadParadas} paradas|">3 paradas</td>
-                <td>
-                  <ul class="contact-list">
-                    <li class="contact-item">
-                      <svg class="contact-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
-                      <span th:text="${ruta.distanciaFormateada}">42,5 km</span>
-                    </li>
-                    <li class="contact-item">
-                      <svg class="contact-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                      <span th:text="${ruta.duracionFormateada}">95 min</span>
-                    </li>
-                  </ul>
-                </td>
-                <td th:text="${ruta.horarioEstimado}">09:00 - 10:35 hs</td>
-                <td><span th:replace="~{components/badges :: statusBadge(${ruta.estado})}"></span></td>
-                <td>
-                  <a th:href="${'#camion-' + ruta.id}" class="icon-btn" th:aria-label="|Ver seguimiento de la ruta ${ruta.id}|">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                  </a>
-                </td>
-              </tr>
+              <th:block th:each="ruta, iterStat : ${rutas}"
+                        th:with="rutaDomKey=${ruta.id != null and !#strings.isEmpty(ruta.id) ? ruta.id : iterStat.index}">
+                <tr class="ruta-row" th:attr="data-ruta-row=${rutaDomKey}">
+                  <td class="ruta-expand-col">
+                    <button type="button"
+                            class="icon-btn ruta-expand-btn"
+                            data-ruta-toggle
+                            aria-expanded="false"
+                            th:attr="aria-controls=|entregas-ruta-${rutaDomKey}|,
+                                     aria-label=|Expandir entregas de la ruta ${ruta.id != null ? ruta.id : rutaDomKey}|,
+                                     data-ruta-id=${ruta.id != null ? ruta.id : rutaDomKey}"
+                            title="Ver entregas asignadas">
+                      <svg class="ruta-expand-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                      </svg>
+                    </button>
+                  </td>
+                  <td style="font-weight: 700;" th:text="${ruta.id}">R-204</td>
+                  <td>
+                    <div class="ruta-asignada" th:text="${ruta.camionPatente}">XYZ-789</div>
+                    <div class="ruta-destino" th:text="${ruta.choferNombreCompleto}">Lucía Fernández</div>
+                  </td>
+                  <td>
+                    <div class="ruta-asignada" th:text="${ruta.cantidadParadas == 1 ? '1 parada' : ruta.cantidadParadas + ' paradas'}">3 paradas</div>
+                    <div class="ruta-destino" th:if="${ruta.cantidadDonaciones > 0}"
+                         th:text="${ruta.cantidadDonaciones == 1 ? '1 donación' : ruta.cantidadDonaciones + ' donaciones'}">4 donaciones</div>
+                  </td>
+                  <td>
+                    <ul class="contact-list">
+                      <li class="contact-item">
+                        <svg class="contact-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+                        <span th:text="${ruta.distanciaFormateada}">42,5 km</span>
+                      </li>
+                      <li class="contact-item">
+                        <svg class="contact-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        <span th:text="${ruta.duracionFormateada}">95 min</span>
+                      </li>
+                    </ul>
+                  </td>
+                  <td th:text="${ruta.horarioEstimado}">09:00 - 10:35 hs</td>
+                  <td><span th:replace="~{components/badges :: statusBadge(${ruta.estado})}"></span></td>
+                  <td>
+                    <a th:href="${'#camion-' + ruta.id}" class="icon-btn" th:aria-label="|Ver seguimiento de la ruta ${ruta.id}|">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Fila desplegable: detalle de entregas de la ruta -->
+                <tr class="ruta-detail-row"
+                    th:id="|entregas-ruta-${rutaDomKey}|"
+                    th:attr="data-ruta-detail=${rutaDomKey}"
+                    hidden>
+                  <td colspan="8" class="ruta-detail-cell">
+                    <div class="ruta-entregas-panel">
+                      <div class="ruta-entregas-header">
+                        <span class="ruta-entregas-title">Entregas</span>
+                      </div>
+
+                      <div th:if="${ruta.entregas == null || ruta.entregas.isEmpty()}" class="ruta-entregas-empty">
+                        Esta ruta no tiene entregas asignadas.
+                      </div>
+
+                      <div th:unless="${ruta.entregas == null || ruta.entregas.isEmpty()}" class="ruta-entregas-table-wrap">
+                        <table class="ruta-entregas-table" th:aria-label="|Entregas de la ruta ${ruta.id}|">
+                          <thead>
+                          <tr>
+                            <th>Parada</th>
+                            <th>ID Entrega</th>
+                            <th>Donaciones</th>
+                            <th>Destino</th>
+                            <th>Llegada Est.</th>
+                            <th>Estado</th>
+                          </tr>
+                          </thead>
+                          <tbody>
+                          <tr th:each="entrega : ${ruta.entregas}">
+                            <td class="ruta-parada-num" th:text="${'#' + entrega.numeroParada}">#1</td>
+                            <td class="ruta-entrega-id" th:text="${entrega.entregaId}">6741a2b3c4d5e6f7a8b9c0d1</td>
+                            <td>
+                              <div th:if="${entrega.donacionIds != null and !entrega.donacionIds.isEmpty()}" class="ruta-donaciones-list">
+                                <span th:each="donacionId : ${entrega.donacionIds}"
+                                      class="ruta-donacion-id"
+                                      th:text="${'#' + donacionId}">#101</span>
+                              </div>
+                              <span th:if="${entrega.donacionIds == null or entrega.donacionIds.isEmpty()}" class="sin-ruta">Sin donaciones</span>
+                            </td>
+                            <td>
+                              <div class="ruta-asignada" th:text="${entrega.entidadNombre}">Comedor Escobar Sonrisas</div>
+                              <div class="ruta-destino" th:text="${entrega.direccionFormateada}">Belgrano 350, Escobar, Buenos Aires</div>
+                            </td>
+                            <td class="ruta-hora-llegada" th:text="${entrega.horaLlegadaFormateada}">09:30 hs</td>
+                            <td>
+                              <span th:replace="~{components/badges :: statusBadge(${entrega.estado})}"></span>
+                            </td>
+                          </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </th:block>
               <tr th:if="${rutas == null || rutas.isEmpty()}" class="table-row--empty">
-                <td colspan="7" class="table-cell--empty">
+                <td colspan="8" class="table-cell--empty">
                   <div th:replace="~{components/tables :: emptyState('No hay rutas generadas hoy', 'Las rutas calculadas para las entregas del día se van a mostrar en esta tabla.', 'inbox', null)}"></div>
                 </td>
               </tr>

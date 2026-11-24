@@ -24,6 +24,185 @@
   font-size: 0.9rem;
 }
 
+/* =========================================================
+   TABLA DE RUTAS: FILAS EXPANDIBLES DE ENTREGAS
+   ========================================================= */
+.data-table--rutas > thead > tr > th,
+.data-table--rutas > tbody > tr.ruta-row > td {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.data-table--rutas > thead > tr > th:last-child,
+.data-table--rutas > tbody > tr.ruta-row > td:last-child {
+  padding-right: var(--space-3);
+}
+
+.data-table--rutas > thead > tr > th.ruta-expand-col,
+.data-table--rutas > tbody > tr.ruta-row > td.ruta-expand-col {
+  width: 44px;
+  padding-left: var(--space-3);
+  padding-right: var(--space-1);
+  text-align: center;
+}
+
+.ruta-expand-btn {
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+}
+
+.ruta-expand-btn[aria-expanded="true"] {
+  color: var(--text-primary);
+  background-color: var(--bg-elevated);
+}
+
+.ruta-expand-chevron {
+  transition: transform var(--transition-fast);
+}
+
+.ruta-expand-btn[aria-expanded="true"] .ruta-expand-chevron {
+  transform: rotate(90deg);
+}
+
+.data-table--rutas tbody tr.ruta-row.is-expanded > td {
+  background-color: light-dark(rgba(0, 0, 0, 0.02), rgba(255, 255, 255, 0.03));
+  border-bottom-color: transparent;
+}
+
+.data-table--rutas tbody tr.ruta-detail-row > td.ruta-detail-cell {
+  padding: var(--space-2) var(--space-4) var(--space-4) var(--space-4);
+  background-color: light-dark(rgba(0, 0, 0, 0.015), rgba(255, 255, 255, 0.02));
+  border-bottom: 1px solid var(--bg-elevated);
+}
+
+.data-table--rutas tbody tr.ruta-detail-row:last-child > td.ruta-detail-cell {
+  border-bottom: none;
+}
+
+.data-table--rutas tbody tr.ruta-detail-row:hover > td.ruta-detail-cell {
+  background-color: light-dark(rgba(0, 0, 0, 0.015), rgba(255, 255, 255, 0.02));
+}
+
+.ruta-entregas-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--bg-elevated);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.ruta-entregas-header {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--bg-elevated);
+}
+
+.ruta-entregas-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ruta-entregas-empty {
+  padding: var(--space-4);
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.ruta-entregas-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.data-table--rutas .ruta-entregas-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.data-table--rutas .ruta-entregas-table thead th {
+  padding: var(--space-3);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  background-color: light-dark(rgba(0, 0, 0, 0.02), rgba(255, 255, 255, 0.03));
+  border-bottom: 1px solid var(--bg-elevated);
+  white-space: nowrap;
+}
+
+.data-table--rutas .ruta-entregas-table tbody td {
+  padding: var(--space-3);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--bg-elevated);
+  vertical-align: middle;
+  background-color: transparent;
+}
+
+.data-table--rutas .ruta-entregas-table thead th:first-child,
+.data-table--rutas .ruta-entregas-table tbody td:first-child {
+  padding-left: var(--space-4);
+}
+
+.data-table--rutas .ruta-entregas-table thead th:last-child,
+.data-table--rutas .ruta-entregas-table tbody td:last-child {
+  padding-right: var(--space-4);
+}
+
+.data-table--rutas .ruta-entregas-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table--rutas .ruta-entregas-table tbody tr:hover td {
+  background-color: light-dark(rgba(0, 0, 0, 0.02), rgba(255, 255, 255, 0.03));
+}
+
+.ruta-parada-num {
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ruta-entrega-id {
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ruta-donaciones-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 240px;
+}
+
+.ruta-donacion-id {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ruta-hora-llegada {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .data-table--rutas tbody tr.ruta-detail-row > td.ruta-detail-cell {
+    padding: var(--space-2);
+  }
+}
+
 
 
 /* =========================================================
