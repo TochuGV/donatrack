@@ -40,26 +40,45 @@
   background-color: var(--bg-elevated);
   background-size: cover;
   background-position: center;
+  overflow: hidden;
+}
+
+.card-image__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 45%, var(--bg-surface));
+  pointer-events: none;
 }
 
 .card-image--escuela {
-  background-image: linear-gradient(to bottom, transparent 40%, var(--bg-surface)),
-    url('/images/cards/escuela.jpeg');
+  background-image: url('/images/entidades/merendero-progreso.webp');
 }
 
 .card-image--comedor {
-  background-image: linear-gradient(to bottom, transparent 40%, var(--bg-surface)),
-    url('/images/cards/comedor-640.webp');
+  background-image: url('/images/cards/comedor-640.webp');
 }
 
 .card-image--abrigo {
-  background-image: linear-gradient(to bottom, transparent 40%, var(--bg-surface)),
-    url('/images/cards/abrigos.jpeg');
+  background-image: url('/images/bienes/camperas-abrigo.webp');
 }
 
 .card-image--hogar {
-  background-image: linear-gradient(to bottom, transparent 40%, var(--bg-surface)),
-    url('/images/cards/hogar.jpeg');
+  background-image: url('/images/entidades/hogar-esperanza.webp');
+}
+
+.card-entity-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .card-content {
@@ -410,6 +429,159 @@
   align-items: center;
   gap: var(--space-3);
   flex-wrap: wrap;
+}
+
+/* =========================================================================
+   TARJETA KPI NUMÉRICA DE IMPACTO (CARGA PROGRESIVA / SKELETON / REINTENTO)
+   ========================================================================= */
+.impact-kpi-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 11rem;
+}
+
+.impact-kpi-card__heading {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.impact-kpi-card__metric {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-1) 0;
+}
+
+.impact-kpi-card__value {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.impact-kpi-card__value--unavailable {
+  color: var(--text-secondary);
+}
+
+.impact-kpi-card__unit {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.impact-kpi-card__desc {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 0;
+  padding-right: var(--space-6);
+}
+
+.impact-kpi-card__error {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-danger-text);
+  margin: 0;
+  padding-right: var(--space-6);
+}
+
+.impact-kpi-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 0;
+  padding-right: var(--space-6);
+}
+
+.impact-kpi-card__skeleton-value {
+  width: 5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+}
+
+.impact-kpi-card__retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  min-height: 36px;
+  margin-top: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--action-primary-border);
+  border-radius: var(--radius-md);
+  background-color: var(--action-primary-bg);
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.impact-kpi-card__retry:hover {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.impact-kpi-card__retry:active {
+  filter: brightness(0.94);
+}
+
+.impact-kpi-card__retry:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline-color);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.impact-kpi-card__retry:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.impact-kpi-card__watermark {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  opacity: 0.1;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+@keyframes kpi-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.kpi-loading-spinner {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  border: 2px solid var(--bg-elevated);
+  border-top-color: var(--color-primary);
+  border-radius: var(--radius-full);
+  animation: kpi-spin 0.8s linear infinite;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .impact-kpi-card__retry {
+    min-height: 44px;
+  }
 }
 
 }

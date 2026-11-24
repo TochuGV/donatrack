@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.MetricasDonanteDonacionesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.landing.DonacionImpactoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
@@ -86,4 +87,30 @@ public interface DonacionRepository extends
           @Param("donacionId") Long donacionId,
           @Param("usuarioId") Long usuarioId
   );
+
+  @Query("""
+      SELECT new ar.edu.utn.frba.ddsi.donaciones.dto.donacion.MetricasDonanteDonacionesResponse(
+          COUNT(d.id),
+          COUNT(DISTINCT e.id)
+      )
+      FROM DonacionSegmentada d
+      JOIN d.loteDonacion l
+      LEFT JOIN d.necesidadAsignada n
+      LEFT JOIN n.entidadBeneficiaria e
+      WHERE l.donanteHumano.id = :donanteId
+      """)
+  MetricasDonanteDonacionesResponse obtenerMetricasPorDonanteHumano(@Param("donanteId") Long donanteId);
+
+  @Query("""
+      SELECT new ar.edu.utn.frba.ddsi.donaciones.dto.donacion.MetricasDonanteDonacionesResponse(
+          COUNT(d.id),
+          COUNT(DISTINCT e.id)
+      )
+      FROM DonacionSegmentada d
+      JOIN d.loteDonacion l
+      LEFT JOIN d.necesidadAsignada n
+      LEFT JOIN n.entidadBeneficiaria e
+      WHERE l.donanteJuridico.id = :donanteId
+      """)
+  MetricasDonanteDonacionesResponse obtenerMetricasPorDonanteJuridico(@Param("donanteId") Long donanteId);
 }

@@ -112,7 +112,7 @@
               <caption class="visually-hidden">Listado de donaciones</caption>
               <thead>
               <tr>
-                <th scope="col">Lote</th>
+                <th scope="col">Categoría</th>
                 <th scope="col">Subcategoría</th>
                 <th scope="col">Cantidad (Unidades)</th>
                 <th scope="col">Peso / Medida Total</th>
@@ -121,11 +121,14 @@
               </tr>
               </thead>
               <tbody id="donaciones-listado">
-              <tr th:each="donacion : ${donaciones}" th:data-donation-id="${donacion.id}">
-                <th scope="row" th:text="${donacion.lote != null ? donacion.lote.id : 'Sin lote'}">Lote</th>
+              <tr th:each="donacion : ${donaciones}"
+                  th:with="etiquetaDonacion=${(donacion.categoria != null ? donacion.categoria + ' · ' : '') + donacion.subcategoria}"
+                  th:data-donation-id="${donacion.id}"
+                  th:data-donation-label="${etiquetaDonacion}">
+                <th scope="row" th:text="${donacion.categoria != null ? donacion.categoria : 'Sin categoría'}">Categoría</th>
                 <td th:text="${donacion.subcategoria}">Subcategoría</td>
-                <td th:text="${donacion.cantidad != null ? (donacion.cantidad == 1 ? '1 u.' : donacion.cantidad + ' u.') : '0'}">0</td>
-                <td th:text="${donacion.pesoTotal != null and donacion.pesoTotal > 0 ? (donacion.pesoTotal + ' ' + (donacion.unidadDeMedida != null ? donacion.unidadDeMedida : '')) : (donacion.unidadDeMedida != null ? donacion.unidadDeMedida : '—')}">0 kg</td>
+                <td class="data-table__quantity" th:text="${donacion.cantidad != null ? (donacion.cantidad == 1 ? '1 u.' : donacion.cantidad + ' u.') : '0'}">0</td>
+                <td class="data-table__quantity" th:text="${donacion.pesoTotal != null and donacion.pesoTotal > 0 ? (donacion.pesoTotal + ' ' + (donacion.unidadDeMedida != null ? donacion.unidadDeMedida : '')) : (donacion.unidadDeMedida != null ? donacion.unidadDeMedida : '—')}">0 kg</td>
                 <td data-donation-state>
                   <span th:replace="~{components/badges :: statusBadge(${donacion.estadoDonacion})}"></span>
                 </td>
@@ -136,8 +139,8 @@
                       <button th:replace="~{components/media :: botonVerFoto(
                         ${donacion.foto.url},
                         ${donacion.estadoDonacion},
-                        |Donación #${donacion.id} · ${donacion.subcategoria}|,
-                        |Ver foto de la donación ${donacion.id}|
+                        ${etiquetaDonacion},
+                        |Ver foto de la donación de ${donacion.subcategoria}|
                       )}"></button>
                     </th:block>
                     <span th:if="${!tieneFoto and donacion.estadoDonacion == 'ENTREGADA'}"
@@ -146,7 +149,8 @@
                     <a th:if="${donacion.estadoDonacion == 'ENTREGADA'}" href="#modal-cargar-foto"
                        class="btn btn-confirmar" data-photo-trigger
                        th:data-donation-id="${donacion.id}"
-                       th:aria-label="${tieneFoto} ? |Cambiar foto de la donación ${donacion.id}| : |Cargar foto de la donación ${donacion.id}|"
+                       th:data-donation-label="${etiquetaDonacion}"
+                       th:aria-label="${tieneFoto} ? |Cambiar foto de la donación de ${donacion.subcategoria}| : |Cargar foto de la donación de ${donacion.subcategoria}|"
                        th:text="${tieneFoto ? 'Cambiar foto' : 'Cargar foto'}">
                       Cargar foto
                     </a>
@@ -195,7 +199,6 @@
               <caption class="visually-hidden">Listado de entregas y donaciones asociadas</caption>
               <thead>
               <tr>
-                <th scope="col">Entrega</th>
                 <th scope="col">Destino</th>
                 <th scope="col">Donaciones asociadas</th>
                 <th scope="col">Estado</th>
@@ -203,18 +206,19 @@
               </tr>
               </thead>
               <tbody id="entregas-listado">
-              <tr th:each="entregaView : ${entregas}" th:data-delivery-id="${entregaView.entrega.id}">
-                <th scope="row" th:text="${'#' + entregaView.entrega.id}">Entrega</th>
+              <tr th:each="entregaView : ${entregas}"
+                  th:with="destinoTexto=${entregaView.entrega.direccion != null ? entregaView.entrega.direccion.calle + ' ' + entregaView.entrega.direccion.altura + ', ' + entregaView.entrega.direccion.ciudad : 'Destino no disponible'}"
+                  th:data-delivery-id="${entregaView.entrega.id}">
                 <!-- Evaluado de forma segura con SpEL (El uso de | | previene que la concatenación ponga "null") -->
-                <td th:text="${entregaView.entrega.direccion != null ? entregaView.entrega.direccion.calle + ' ' + entregaView.entrega.direccion.altura + ', ' + entregaView.entrega.direccion.ciudad : 'Destino no disponible'}">
+                <th scope="row" th:text="${destinoTexto}">
                   Dirección de destino
-                </td>
+                </th>
                 <td>
                   <details>
                     <summary th:text="|Ver ${entregaView.entrega.donaciones == null ? 0 : entregaView.entrega.donaciones.size()} donaciones|">Ver donaciones</summary>
                     <ul>
-                      <li th:each="donacion : ${entregaView.entrega.donaciones}">
-                        <span th:text="${'Donación #' + donacion.id}">Donación</span>
+                      <li th:each="donacion, stat : ${entregaView.entrega.donaciones}">
+                        <span th:text="|Donación ${stat.count}|">Donación 1</span>
                         <span th:if="${donacion.contactoDonante != null and donacion.contactoDonante.alias != null}"
                               th:text="${' — ' + donacion.contactoDonante.alias}">Donante</span>
                       </li>
@@ -227,14 +231,15 @@
                 <td data-delivery-action>
                   <div th:if="${entregaView.estadoActual == 'EN_TRASLADO'}" class="delivery-actions">
                     <form th:action="@{/entidades-beneficiarias/entregas/{id}/entregada(id=${entregaView.entrega.id})}" method="post" data-delivery-form>
-                      <button type="submit" class="btn btn-confirmar" th:aria-label="|Confirmar recepción de la entrega ${entregaView.entrega.id}|">Confirmar recepción</button>
+                      <button type="submit" class="btn btn-confirmar" th:aria-label="|Confirmar recepción de la entrega en ${destinoTexto}|">Confirmar recepción</button>
                     </form>
                     <a href="#modal-entrega-fallida"
                        class="btn btn-fallida"
                        data-failed-delivery-trigger
                        th:data-delivery-id="${entregaView.entrega.id}"
+                       th:data-delivery-label="${destinoTexto}"
                        th:data-action-url="@{/entidades-beneficiarias/entregas/{id}/no-recibida(id=${entregaView.entrega.id})}"
-                       th:aria-label="|Informar entrega ${entregaView.entrega.id} como no recibida|">
+                       th:aria-label="|Informar entrega en ${destinoTexto} como no recibida|">
                       Informar no recibida
                     </a>
                   </div>

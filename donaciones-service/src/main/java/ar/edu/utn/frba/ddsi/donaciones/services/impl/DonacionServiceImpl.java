@@ -12,6 +12,7 @@ import ar.edu.utn.frba.ddsi.donaciones.mappers.DonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donacion.EstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.TipoDonante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.StockDonaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
@@ -161,6 +162,21 @@ public class DonacionServiceImpl implements DonacionService {
       double porcentajeEntregadas = total > 0 ? Math.round(((double) entregadas / total * 100.0) * 10.0) / 10.0 : 0.0;
   
       return new MetricasDonacionesResponse(total, entregadas, enDeposito, vencidas, porcentajeEntregadas);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public MetricasDonanteDonacionesResponse obtenerMetricasDonante(Long donanteId, TipoDonante tipoDonante) {
+    if (donanteId == null || tipoDonante == null) {
+      throw new BusinessException("El identificador y el tipo de donante son obligatorios para consultar las métricas.");
+    }
+
+    MetricasDonanteDonacionesResponse resultado = switch (tipoDonante) {
+      case HUMANA -> this.donacionRepository.obtenerMetricasPorDonanteHumano(donanteId);
+      case JURIDICA -> this.donacionRepository.obtenerMetricasPorDonanteJuridico(donanteId);
+    };
+
+    return resultado != null ? resultado : new MetricasDonanteDonacionesResponse(0L, 0L);
   }
 
   @Override

@@ -30,7 +30,8 @@ import java.util.Optional;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name = "DonacionSegmentada", indexes = {
-    @Index(name = "idx_donacion_lote", columnList = "loteDeDonacionId")
+    @Index(name = "idx_donacion_lote", columnList = "loteDeDonacionId"),
+    @Index(name = "idx_donacion_necesidad", columnList = "necesidadId")
 })
 public class DonacionSegmentada {
   @Setter

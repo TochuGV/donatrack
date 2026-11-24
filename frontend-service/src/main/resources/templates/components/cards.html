@@ -253,10 +253,24 @@
        Firma: cardEntidad(entidad)
        Uso: th:replace="~{components/cards :: cardEntidad(${entidad})}"
        ========================================================= -->
-  <article th:fragment="cardEntidad(entidad)" class="card card--interactive col-span-4 md-col-span-4 lg-col-span-4">
-    <div class="card-image card-image--comedor"></div>
+  <article th:fragment="cardEntidad(entidad)"
+           th:with="tieneFoto=${entidad.foto != null and entidad.foto.url != null and !#strings.isEmpty(entidad.foto.url)}"
+           class="card card--interactive col-span-4 md-col-span-4 lg-col-span-4">
+    <div class="card-image" th:classappend="${!tieneFoto} ? 'card-image--comedor' : ''">
+      <img th:if="${tieneFoto}"
+           class="card-image__img"
+           th:src="${entidad.foto.url}"
+           th:alt="${entidad.foto.descripcion != null and !#strings.isEmpty(entidad.foto.descripcion) ? entidad.foto.descripcion : 'Foto de ' + entidad.razonSocial}"
+           width="960"
+           height="640"
+           loading="lazy"
+           decoding="async">
+    </div>
     <div class="card-content">
       <h3 th:text="${entidad.razonSocial}">Nombre de Entidad</h3>
+      <p th:if="${entidad.descripcion != null and !#strings.isEmpty(entidad.descripcion)}"
+         class="card-entity-desc"
+         th:text="${entidad.descripcion}">Descripción de la entidad</p>
       <ul class="contact-list">
         <li class="contact-item" th:if="${entidad.direccion != null}">
           <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
@@ -268,6 +282,118 @@
         </li>
       </ul>
     </div>
+  </article>
+
+
+  <!-- =========================================================
+       CARD KPI NUMÉRICA DE IMPACTO (CARGADA O DEGRADADA)
+       Firma: kpiImpactCard(id, titulo, valor, sufijoSingular, sufijoPlural,
+                            descripcion, descripcionCero, mensajeError,
+                            icono, colClasses, retryUrl, retryTarget, oobSwap)
+       ========================================================= -->
+  <article th:fragment="kpiImpactCard(id, titulo, valor, sufijoSingular, sufijoPlural, descripcion, descripcionCero, mensajeError, icono, colClasses, retryUrl, retryTarget, oobSwap)"
+           th:id="${id}"
+           class="objective-card impact-kpi-card"
+           th:classappend="${colClasses}"
+           th:attr="data-hx-swap-oob=${oobSwap ? 'outerHTML' : null}"
+           aria-busy="false">
+    <h3 class="impact-kpi-card__heading" th:text="${titulo}">Métrica</h3>
+
+    <th:block th:if="${valor != null}">
+      <div class="impact-kpi-card__metric">
+        <span class="impact-kpi-card__value" th:text="${valor}">0</span>
+        <span th:if="${sufijoSingular != null and !#strings.isEmpty(sufijoSingular)}"
+              class="impact-kpi-card__unit"
+              th:text="${valor == 1 ? sufijoSingular : sufijoPlural}">unidades</span>
+      </div>
+      <p class="impact-kpi-card__desc"
+         th:text="${valor == 0 and descripcionCero != null ? descripcionCero : descripcion}">
+        Descripción de la métrica
+      </p>
+    </th:block>
+
+    <th:block th:unless="${valor != null}">
+      <div class="impact-kpi-card__metric">
+        <span class="impact-kpi-card__value impact-kpi-card__value--unavailable"
+              aria-label="Dato no disponible">—</span>
+      </div>
+      <p class="impact-kpi-card__error"
+         role="alert"
+         th:text="${mensajeError != null ? mensajeError : 'No pudimos cargar este dato en este momento.'}">
+        No pudimos cargar este dato en este momento.
+      </p>
+      <button th:if="${retryUrl != null}"
+              type="button"
+              class="impact-kpi-card__retry"
+              th:attr="data-hx-get=${retryUrl}, data-hx-target=${retryTarget}, data-hx-swap='outerHTML', data-hx-request='{&quot;timeout&quot;:12000}', data-hx-disabled-elt='this'">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span>Reintentar</span>
+      </button>
+    </th:block>
+
+    <svg th:if="${icono == 'heart'}"
+         class="impact-kpi-card__watermark"
+         viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"
+         aria-hidden="true" focusable="false">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+    </svg>
+    <svg th:if="${icono == 'building'}"
+         class="impact-kpi-card__watermark"
+         viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"
+         aria-hidden="true" focusable="false">
+      <path d="M3 21h18"></path>
+      <path d="M5 21V7l8-4v18"></path>
+      <path d="M19 21V11l-6-4"></path>
+      <path d="M9 9v.01"></path>
+      <path d="M9 12v.01"></path>
+      <path d="M9 15v.01"></path>
+      <path d="M9 18v.01"></path>
+    </svg>
+  </article>
+
+
+  <!-- =========================================================
+       CARD KPI NUMÉRICA DE IMPACTO (ESTADO DE CARGA / SKELETON)
+       Firma: kpiImpactCardSkeleton(id, titulo, mensajeCarga, icono, colClasses, hxGetUrl)
+       ========================================================= -->
+  <article th:fragment="kpiImpactCardSkeleton(id, titulo, mensajeCarga, icono, colClasses, hxGetUrl)"
+           th:id="${id}"
+           class="objective-card impact-kpi-card impact-kpi-card--loading"
+           th:classappend="${colClasses}"
+           th:attr="data-hx-get=${hxGetUrl}, data-hx-trigger=${hxGetUrl != null ? 'load' : null}, data-hx-swap=${hxGetUrl != null ? 'outerHTML' : null}, data-hx-request=${hxGetUrl != null ? '{&quot;timeout&quot;:12000}' : null}"
+           aria-busy="true">
+    <h3 class="impact-kpi-card__heading" th:text="${titulo}">Métrica</h3>
+
+    <div class="impact-kpi-card__metric" aria-hidden="true">
+      <span class="skeleton-text impact-kpi-card__skeleton-value">&nbsp;</span>
+    </div>
+
+    <p class="impact-kpi-card__status" role="status" aria-live="polite" data-kpi-loading-status>
+      <span class="kpi-loading-spinner" aria-hidden="true"></span>
+      <span data-kpi-loading-text th:text="${mensajeCarga}">Cargando métricas…</span>
+    </p>
+
+    <svg th:if="${icono == 'heart'}"
+         class="impact-kpi-card__watermark"
+         viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"
+         aria-hidden="true" focusable="false">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+    </svg>
+    <svg th:if="${icono == 'building'}"
+         class="impact-kpi-card__watermark"
+         viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"
+         aria-hidden="true" focusable="false">
+      <path d="M3 21h18"></path>
+      <path d="M5 21V7l8-4v18"></path>
+      <path d="M19 21V11l-6-4"></path>
+      <path d="M9 9v.01"></path>
+      <path d="M9 12v.01"></path>
+      <path d="M9 15v.01"></path>
+      <path d="M9 18v.01"></path>
+    </svg>
   </article>
 
 </body>

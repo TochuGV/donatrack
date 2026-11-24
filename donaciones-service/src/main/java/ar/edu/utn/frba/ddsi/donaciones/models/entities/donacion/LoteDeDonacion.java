@@ -20,7 +20,11 @@ import java.util.List;
 @Getter
 @Setter
 @Entity
-@Table(name = "LoteDeDonacion", indexes = {@Index(name = "idx_lote_fecha", columnList = "fechaRegistro")})
+@Table(name = "LoteDeDonacion", indexes = {
+    @Index(name = "idx_lote_fecha", columnList = "fechaRegistro"),
+    @Index(name = "idx_lote_donante_humano", columnList = "personaHumanaId"),
+    @Index(name = "idx_lote_donante_juridico", columnList = "personaJuridicaId")
+})
 public class LoteDeDonacion {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)

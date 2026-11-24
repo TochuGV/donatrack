@@ -4,7 +4,9 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.CambioEstadoDonacionesReques
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionUpdateRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.MetricasDonacionesResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.MetricasDonanteDonacionesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.landing.MetricasLandingResponse;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.TipoDonante;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
 
 import java.time.LocalDate;
@@ -16,6 +18,7 @@ public interface DonacionService {
   List<DonacionResponse> getAllById(List<Long> ids);
   DonacionResponse getById(Long idDonacion);
   MetricasDonacionesResponse obtenerMetricas(LocalDate desde, LocalDate hasta);
+  MetricasDonanteDonacionesResponse obtenerMetricasDonante(Long donanteId, TipoDonante tipoDonante);
   MetricasLandingResponse obtenerMetricasLanding();
   Page<DonacionResponse> getAllFiltered(FiltrosDonacion filtros, Pageable pageable);
   //List<DonacionResponse> getAllFilteredList(FiltrosDonacion filtros);

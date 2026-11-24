@@ -209,18 +209,22 @@
   background-color: light-dark(rgba(0, 0, 0, 0.02), rgba(255, 255, 255, 0.03));
 }
 
-/* Alineación y tamaño de botones y controles dentro de tablas */
+/* Alineación y tamaño de botones y controles dentro de tablas (WCAG 2.2 AA) */
 .data-table .btn {
-  min-height: 38px;
-  height: 38px;
-  padding: 0 var(--space-3);
-  font-size: 0.85rem;
+  min-height: 40px;
+  height: auto;
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-align: center;
   white-space: nowrap;
+  max-width: 100%;
 }
 
 .data-table .btn svg {
   width: 16px;
   height: 16px;
+  flex-shrink: 0;
 }
 
 .data-table .badge {
@@ -232,6 +236,19 @@
   align-items: center;
   gap: var(--space-2);
   flex-wrap: wrap;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .data-table .btn {
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+  }
+}
+
+@media (max-width: 768px) {
+  .data-table .btn {
+    white-space: normal;
+  }
 }
 
 .table-select-checkbox {
@@ -407,33 +424,6 @@
   color: var(--text-secondary);
   margin: 0;
   line-height: 1.4;
-}
-
-/* Botón de acción destructiva */
-.btn-action-delete {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 36px;
-  min-height: 36px;
-  width: 36px;
-  height: 36px;
-  padding: 6px;
-  border: 1px solid var(--color-danger);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-danger);
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.btn-action-delete:hover {
-  background-color: light-dark(rgba(153, 27, 27, 0.1), rgba(220, 38, 38, 0.18));
-}
-
-.btn-action-delete:focus-visible {
-  outline: 2px solid var(--color-danger);
-  outline-offset: 2px;
 }
 
 /* Celdas clave en tablas */

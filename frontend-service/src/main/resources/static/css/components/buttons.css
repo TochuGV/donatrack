@@ -205,21 +205,24 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
-  min-height: 36px;
-  width: 36px;
-  height: 36px;
-  padding: 6px;
-  border: 1px solid var(--color-danger);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-danger);
+  min-width: 40px;
+  min-height: 40px;
+  width: 40px;
+  height: 40px;
+  padding: var(--space-2);
+  border: 1px solid var(--action-danger-border);
+  border-radius: var(--radius-md);
+  background: var(--action-danger-bg);
+  color: var(--color-danger-text);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
 }
 
 .btn-action-delete:hover:not(:disabled) {
-  background-color: light-dark(rgba(153, 27, 27, 0.1), rgba(220, 38, 38, 0.18));
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+  color: var(--color-on-danger);
 }
 
 .btn-action-delete:active:not(:disabled) {
@@ -227,14 +230,23 @@
 }
 
 .btn-action-delete:focus-visible {
-  outline: 2px solid var(--color-danger);
-  outline-offset: 2px;
+  outline: var(--focus-outline-width) solid var(--focus-outline-color);
+  outline-offset: var(--focus-outline-offset);
 }
 
 .btn-action-delete:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   pointer-events: none;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .btn-action-delete {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+  }
 }
 
 /* Realce sutil para CTAs clave (.btn-glow) */
