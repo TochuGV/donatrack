@@ -134,6 +134,7 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
     }
     this.actualizarContactos(persona, request.contactos(), id);
     this.repository.save(persona);
+    this.sincronizarConIncentivos(persona);
     return this.mapper.toResponse(persona);
   }
 
@@ -167,7 +168,9 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
       if (importacionId != null) persona.setImportacionId(importacionId);
 
       this.actualizarContactosDesdeImportacion(persona, request.contactos(), persona.getId());
-      return this.mapper.toResponse(this.repository.save(persona));
+      PersonaHumana guardada = this.repository.save(persona);
+      this.sincronizarConIncentivos(guardada);
+      return this.mapper.toResponse(guardada);
     } else {
       PersonaHumana nuevaPersona = this.mapper.toEntity(request);
       if (importacionId != null) nuevaPersona.setImportacionId(importacionId);
@@ -249,6 +252,15 @@ public class PersonaHumanaServiceImpl implements PersonaHumanaService {
       List<MedioContacto> nuevosContactos = this.mapper.toEntity(contactosDTO);
       this.validarContactosUnicos(nuevosContactos, id);
       persona.actualizarMediosContactoDesdeImportacion(nuevosContactos);
+    }
+  }
+
+  private void sincronizarConIncentivos(PersonaHumana persona) {
+    try {
+      this.incentivosGrpcClient.enviarDonante(this.mapper.toDTO(persona));
+    } catch (Exception e) {
+      log.warn("No se pudo sincronizar actualización de donante con incentivos | donanteId={} tipo=HUMANA mensaje={}",
+          persona.getId(), e.getMessage());
     }
   }
 }

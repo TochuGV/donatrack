@@ -25,7 +25,10 @@ public class DonanteMapper {
     );
   }
 
-  private MedioContacto toEntity(MedioContactoDTO medioContactoDTO){
+  public MedioContacto toEntity(MedioContactoDTO medioContactoDTO){
+    if (medioContactoDTO == null || medioContactoDTO.tipo() == null || medioContactoDTO.valor() == null) {
+      return null;
+    }
     return new MedioContacto(
       medioContactoDTO.valor(),
       TipoMedioContacto.valueOf(medioContactoDTO.tipo())

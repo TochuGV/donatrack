@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.incentivos.services.impl;
 
-import ar.edu.utn.frba.ddsi.common.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donante.*;
 import ar.edu.utn.frba.ddsi.incentivos.clients.N8nRestClient;
@@ -97,13 +96,22 @@ public class DonanteServiceImpl implements DonanteService {
 
   @Override
   public void recibirNuevoDonante(ReferenciaExternaDTO referenciaDTO){
-    if (this.donanteRepository.existsByIdAndTipoDonante(referenciaDTO.id(), TipoDonante.valueOf(referenciaDTO.tipoDonante()))) {
-      throw new ConflictException("El donante ya esta registrado");
-    }
-    Donante donanteNuevo = this.mapper.toEntity(referenciaDTO, this.sistemaIncentivos.getCategoriaInicial());
-    this.donanteRepository.save(donanteNuevo);
-    log.debug("Nuevo donante registrado en incentivos | donanteId={} tipoDonante={}",
-      donanteNuevo.getId(), donanteNuevo.getTipoDonante());
+    TipoDonante tipoDonante = TipoDonante.valueOf(referenciaDTO.tipoDonante());
+    this.donanteRepository.findByIdAndTipoDonante(referenciaDTO.id(), tipoDonante)
+        .ifPresentOrElse(existente -> {
+          existente.actualizarDatosContacto(
+              referenciaDTO.nombre(),
+              this.mapper.toEntity(referenciaDTO.medioContacto())
+          );
+          this.donanteRepository.save(existente);
+          log.debug("Datos de contacto del donante actualizados en incentivos | donanteId={} tipoDonante={}",
+              existente.getId(), existente.getTipoDonante());
+        }, () -> {
+          Donante donanteNuevo = this.mapper.toEntity(referenciaDTO, this.sistemaIncentivos.getCategoriaInicial());
+          this.donanteRepository.save(donanteNuevo);
+          log.debug("Nuevo donante registrado en incentivos | donanteId={} tipoDonante={}",
+              donanteNuevo.getId(), donanteNuevo.getTipoDonante());
+        });
   }
 
   @Override
