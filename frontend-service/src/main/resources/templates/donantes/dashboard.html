@@ -15,8 +15,6 @@
     <header th:replace="~{components/page-header :: pageHeader(titulo='Donaciones', descripcion='Información general de donaciones, impacto y entidades asistidas.', acciones=null)}"></header>
     <div th:if="${errorDonaciones}" class="col-span-4 md-col-span-8 lg-col-span-12"
          th:replace="~{components/alerts :: alertFeedback('danger', ${errorDonaciones}, 'Error en Donaciones')}"></div>
-    <div th:if="${errorMetricas}" class="col-span-4 md-col-span-8 lg-col-span-12"
-         th:replace="~{components/alerts :: alertFeedback('danger', ${errorMetricas}, 'Error en Métricas')}"></div>
 
     <!-- Barra de Filtros HTMX -->
     <form id="form-filtros-donaciones"
@@ -35,7 +33,6 @@
                 data-hx-target="#filter-subcategoria"
                 data-hx-swap="outerHTML"
                 data-hx-trigger="change changed delay:150ms">
-
 
           <option value="" th:selected="${categoriaId == null}">Todas</option>
           <option th:each="categoria : ${categorias}"
@@ -163,7 +160,10 @@
 
       <article class="objective-card mission-kpi-card col-span-4 md-col-span-4 lg-col-span-4">
         <h3 class="mission-kpi-heading">Progreso Misión Actual</h3>
-        <th:block th:if="${misionActual != null}"
+        <th:block th:unless="${metricasDisponibles}">
+          <p class="mission-kpi-desc">El progreso de tus misiones no está disponible en este momento. Volvé a intentar en unos minutos.</p>
+        </th:block>
+        <th:block th:if="${metricasDisponibles and misionActual != null}"
                   th:with="porcentajeTexto=${#numbers.formatDecimal(misionActual.progreso, 1, 0)}">
           <p class="mission-kpi-name" th:text="${misionActual.nombre}">Hábil donador</p>
           <p class="mission-kpi-desc" th:text="${misionActual.descripcion}">Descripción de la misión</p>
@@ -180,7 +180,7 @@
           </div>
           <a th:href="@{/donantes/misiones}" class="mission-kpi-link">Ver misiones e insignias</a>
         </th:block>
-        <th:block th:unless="${misionActual != null}">
+        <th:block th:if="${metricasDisponibles and misionActual == null}">
           <p class="mission-kpi-desc">No tenés una misión activa en este momento.</p>
           <a th:href="@{/donantes/misiones}" class="mission-kpi-link">Ver misiones e insignias</a>
         </th:block>

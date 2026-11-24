@@ -1,148 +1,131 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/fragments/head :: head('DonaTrack - Misiones e Insignias', ~{::link})}">
-  <link rel="stylesheet" th:href="@{/css/pages/donantes/misiones.css}">
-</head>
-<body >
-
-<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
-
-<div th:replace="~{layout/fragments/nav-donante :: nav-content('misiones')}"></div>
-
-<main id="contenido-principal" tabindex="-1">
-  <div class="grid-container">
-
-    <!-- Cabecera -->
-    <header th:replace="~{components/page-header :: pageHeader(titulo=|Hola, ${metricas.nombre}!|, descripcion='Completá objetivos en orden para subir de categoría, desbloquear insignias y aumentar tu impacto solidario.', acciones=~{::categoriaBadge})}">
-      <th:block th:fragment="categoriaBadge">
-        <div class="donor-category-badge" style="padding: 12px 24px; font-size: 1.1rem; border: 1px solid var(--brand-blue); background: rgba(82, 155, 218, 0.1); border-radius: 8px;">
-          <span style="color: var(--text-secondary); font-weight: normal; margin-right: 8px;">Categoría actual:</span>
-          <strong th:text="${metricas.categoria}">Colaborador</strong>
+  <head th:replace="~{layout/fragments/head :: head('DonaTrack - Misiones e Insignias', ~{::link})}">
+    <link rel="stylesheet" th:href="@{/css/pages/donantes/misiones.css}">
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+    <div th:replace="~{layout/fragments/nav-donante :: nav-content('misiones')}"></div>
+    <main id="contenido-principal" tabindex="-1">
+      <div class="grid-container">
+        <!-- Cabecera -->
+        <div class="col-span-4 md-col-span-8 lg-col-span-12"
+             th:with="nombreDonante=${misionesDisponibles and metricas.nombre != null and !#strings.isEmpty(metricas.nombre) ? metricas.nombre : 'donante'}, categoriaDonante=${misionesDisponibles ? metricas.categoria : null}">
+          <header th:replace="~{components/page-header :: pageHeader(titulo=|Hola, ${nombreDonante}!|, descripcion='Completá objetivos en orden para subir de categoría, desbloquear insignias y aumentar tu impacto solidario.', acciones=~{::categoriaBadge})}">
+            <th:block th:fragment="categoriaBadge">
+              <div th:if="${misionesDisponibles}" class="donor-category-badge" style="padding: 12px 24px; font-size: 1.1rem; border: 1px solid var(--brand-blue); background: rgba(82, 155, 218, 0.1); border-radius: 8px;">
+                <span style="color: var(--text-secondary); font-weight: normal; margin-right: 8px;">Categoría actual:</span>
+                <strong th:text="${categoriaDonante}">Colaborador</strong>
+              </div>
+            </th:block>
+          </header>
         </div>
-      </th:block>
-    </header>
 
-    <section class="missions-grid subgrid col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-4); justify-content: center;">
+        <!-- Sección completa no disponible -->
+        <div th:unless="${misionesDisponibles}" class="col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-4);">
+          <div th:replace="~{components/error-state :: errorCard(
+              codigo=null,
+              titulo='Esta sección no está disponible',
+              mensaje='No pudimos cargar tus misiones, insignias y ranking en este momento. Volvé a intentar en unos minutos.',
+              ctaUrl=null,
+              ctaTexto=null,
+              iconSvg=~{::#icono-misiones-no-disp}
+            )}">
+            <svg id="icono-misiones-no-disp" class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+        </div>
 
-      <!-- Estado Vacío -->
-      <div th:if="${metricas.misionActual == null}" class="col-span-4 md-col-span-8 lg-col-span-12 text-center" style="padding: var(--space-6); background: var(--bg-elevated); border-radius: var(--radius-lg);">
-        <h2 style="color: var(--color-success);">¡Felicitaciones!</h2>
-        <p style="color: var(--text-secondary);">Completaste todas las misiones disponibles en DonaTrack.</p>
-      </div>
+        <th:block th:if="${misionesDisponibles}">
 
-      <!-- Tarjeta de Misión Anterior (Completada) -->
-      <th:block th:if="${metricas.misionAnterior != null}">
-        <th:block th:replace="~{components/cards :: cardMision(${metricas.misionAnterior}, 'COMPLETADA')}"></th:block>
-      </th:block>
+          <section class="missions-grid subgrid col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-4); justify-content: center;">
+            <div th:if="${metricas.misionActual == null}" class="col-span-4 md-col-span-8 lg-col-span-12 text-center" style="padding: var(--space-6); background: var(--bg-elevated); border-radius: var(--radius-lg);">
+              <h2 style="color: var(--color-success);">¡Felicitaciones!</h2>
+              <p style="color: var(--text-secondary);">Completaste todas las misiones disponibles en DonaTrack.</p>
+            </div>
+            <th:block th:if="${metricas.misionAnterior != null}">
+              <th:block th:replace="~{components/cards :: cardMision(${metricas.misionAnterior}, 'COMPLETADA')}"></th:block>
+            </th:block>
+            <th:block th:if="${metricas.misionActual != null}">
+              <th:block th:replace="~{components/cards :: cardMision(${metricas.misionActual}, 'ACTIVA')}"></th:block>
+            </th:block>
+            <th:block th:if="${metricas.misionesSiguientes != null and !metricas.misionesSiguientes.isEmpty()}">
+              <th:block th:each="misionSig : ${metricas.misionesSiguientes}">
+                <th:block th:replace="~{components/cards :: cardMision(${misionSig}, 'PROXIMA')}"></th:block>
+              </th:block>
+            </th:block>
+          </section>
 
-      <!-- Tarjeta de Misión Activa -->
-      <th:block th:if="${metricas.misionActual != null}">
-        <th:block th:replace="~{components/cards :: cardMision(${metricas.misionActual}, 'ACTIVA')}"></th:block>
-      </th:block>
+          <div class="section-header col-span-4 md-col-span-8 lg-col-span-12" id="vitrina-insignias" style="margin-top: var(--space-4);">
+            <h2>Mis Insignias</h2>
+            <p>Reconocimientos desbloqueados al completar misiones. Seguí donando para completar la colección.</p>
+          </div>
 
-      <!-- Tarjetas de Misiones Siguientes (Iteración) -->
-      <th:block th:if="${metricas.misionesSiguientes != null and !metricas.misionesSiguientes.isEmpty()}">
-        <th:block th:each="misionSig : ${metricas.misionesSiguientes}">
-          <th:block th:replace="~{components/cards :: cardMision(${misionSig}, 'PROXIMA')}"></th:block>
+          <div th:if="${insignias == null or insignias.isEmpty()}" class="col-span-4 md-col-span-8 lg-col-span-12">
+            <div th:replace="~{components/tables :: emptyState('Todavía no desbloqueaste ninguna insignia.', '¡Completá tu primera misión para obtenerla!', 'award', null)}"></div>
+          </div>
+
+          <section th:if="${insignias != null and !insignias.isEmpty()}" class="badges-grid subgrid col-span-4 md-col-span-8 lg-col-span-12" style="justify-content: flex-start;">
+            <th:block th:each="mision : ${insignias}">
+              <th:block th:replace="~{components/cards :: cardInsignia(${mision})}"></th:block>
+            </th:block>
+            <div class="col-span-4 md-col-span-8 lg-col-span-12" th:replace="~{components/pagination :: serverPagination(${pagInsignias}, '/donantes/misiones', '')}"></div>
+          </section>
+
+          <div class="section-header col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-8);">
+            <h2>Ranking Mensual - Top 3</h2>
+            <p th:if="${rankingMes != null}" th:text="${rankingMes.mensajePersonalizado}">
+              Donantes más activos del mes calculados según la cantidad de misiones completadas.
+            </p>
+            <p th:if="${rankingMes == null}" style="color: var(--text-secondary);">
+              Resumen de la actividad del mes anterior.
+            </p>
+          </div>
+
+          <div th:if="${rankingMes == null}" class="col-span-4 md-col-span-8 lg-col-span-12">
+            <div th:replace="~{components/tables :: emptyState('No hay registros de ranking disponibles.', ${error != null ? error : 'Resumen de la actividad del mes anterior no disponible.'}, 'inbox', null)}"></div>
+          </div>
+
+          <section th:if="${rankingMes != null}" class="ranking-section subgrid col-span-4 md-col-span-8 lg-col-span-12">
+            <article th:each="donanteTop : ${rankingMes.topTresDonantes}"
+                     class="ranking-card col-span-4 md-col-span-4 lg-col-span-4"
+                     th:classappend="${donanteTop.posicion == 1 ? 'top-1' : ''}"
+                     th:style="${donanteTop.posicion != 1 ? 'margin-top: 24px;' : ''}">
+              <div class="ranking-medal"
+                   th:classappend="${donanteTop.posicion == 1 ? 'medal-gold' : (donanteTop.posicion == 2 ? 'medal-silver' : 'medal-bronze')}"
+                   th:text="${donanteTop.posicion}">1</div>
+              <div class="avatar-initials ranking-avatar"
+                   th:if="${donanteTop.nombre != null and !#strings.isEmpty(donanteTop.nombre)}"
+                   th:with="partes=${#strings.arraySplit(donanteTop.nombre, ' ')}"
+                   th:text="${#arrays.length(partes) > 1 ? (#strings.substring(partes[0],0,1) + #strings.substring(partes[1],0,1)).toUpperCase() : (#strings.length(partes[0]) > 1 ? #strings.substring(partes[0],0,2).toUpperCase() : #strings.substring(partes[0],0,1).toUpperCase())}">D</div>
+              <div class="avatar-initials ranking-avatar"
+                   th:unless="${donanteTop.nombre != null and !#strings.isEmpty(donanteTop.nombre)}">D</div>
+              <h3 class="ranking-name" th:text="${donanteTop.nombre}">TechCorp S.A.</h3>
+              <span style="margin-top: 8px;" th:replace="~{components/badges :: badge('info', ${donanteTop.categoria})}"></span>
+              <p class="ranking-score" th:text="|${donanteTop.cantidadMisionesCompletadas} Misiones|">12 Misiones</p>
+            </article>
+            <article class="ranking-card col-span-4 md-col-span-8 lg-col-span-12" th:if="${rankingMes.posicionPropia != null}"
+                     style="margin-top: var(--space-6); border: 2px solid var(--brand-blue); background: var(--bg-elevated); flex-direction: row; align-items: center; justify-content: flex-start; padding: 16px 24px;">
+              <div style="font-size: 1.5rem; font-weight: 800; color: var(--text-secondary); width: 50px; text-align: center; margin-right: 16px;" th:text="|${rankingMes.posicionPropia.posicion}|">#45</div>
+              <div class="avatar-initials" style="margin-bottom: 0; margin-right: 16px; width: 48px; height: 48px; font-size: 1.15rem;"
+                   th:if="${rankingMes.posicionPropia.nombre != null and !#strings.isEmpty(rankingMes.posicionPropia.nombre)}"
+                   th:with="partes=${#strings.arraySplit(rankingMes.posicionPropia.nombre, ' ')}"
+                   th:text="${#arrays.length(partes) > 1 ? (#strings.substring(partes[0],0,1) + #strings.substring(partes[1],0,1)).toUpperCase() : (#strings.length(partes[0]) > 1 ? #strings.substring(partes[0],0,2).toUpperCase() : #strings.substring(partes[0],0,1).toUpperCase())}">U</div>
+              <div class="avatar-initials" style="margin-bottom: 0; margin-right: 16px; width: 48px; height: 48px; font-size: 1.15rem;"
+                   th:unless="${rankingMes.posicionPropia.nombre != null and !#strings.isEmpty(rankingMes.posicionPropia.nombre)}">U</div>
+              <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
+                <h3 class="ranking-name" style="margin: 0;" th:text="|Tú (${rankingMes.posicionPropia.nombre})|">Tú (Juan Pérez)</h3>
+                <span th:replace="~{components/badges :: badge('info', ${rankingMes.posicionPropia.categoria})}"></span>
+              </div>
+              <p class="ranking-score" style="margin: 0; font-size: 1.2rem;" th:text="|${rankingMes.posicionPropia.cantidadMisionesCompletadas} Misiones Completadas|">2 Misiones Completadas</p>
+            </article>
+          </section>
         </th:block>
-      </th:block>
-
-    </section>
-
-    <!-- Vitrina de Insignias (Reducido el margen superior a space-4) -->
-    <div class="section-header col-span-4 md-col-span-8 lg-col-span-12" id="vitrina-insignias" style="margin-top: var(--space-4);">
-      <h2>Mis Insignias</h2>
-      <p>Reconocimientos desbloqueados al completar misiones. Seguí donando para completar la colección.</p>
-    </div>
-
-    <div th:if="${insignias == null or insignias.isEmpty()}"
-         class="col-span-4 md-col-span-8 lg-col-span-12">
-      <div th:replace="~{components/tables :: emptyState('Todavía no desbloqueaste ninguna insignia.', '¡Completá tu primera misión para obtenerla!', 'award', null)}"></div>
-    </div>
-
-    <!-- Grilla iterando misiones completadas paginadas -->
-    <section th:if="${insignias != null and !insignias.isEmpty()}"
-             class="badges-grid subgrid col-span-4 md-col-span-8 lg-col-span-12" style="justify-content: flex-start;">
-
-      <th:block th:each="mision : ${insignias}">
-        <th:block th:replace="~{components/cards :: cardInsignia(${mision})}"></th:block>
-      </th:block>
-
-      <!-- Fragmento de Paginador -->
-      <div class="col-span-4 md-col-span-8 lg-col-span-12" th:replace="~{components/pagination :: serverPagination(${pagInsignias}, '/donantes/misiones', '')}"></div>
-
-    </section>
-
-    <div class="section-header col-span-4 md-col-span-8 lg-col-span-12" style="margin-top: var(--space-8);">
-      <h2>Ranking Mensual - Top 3</h2>
-
-      <!-- Mensaje personalizado del backend (Solo se muestra si hay ranking) -->
-      <p th:if="${rankingMes != null}" th:text="${rankingMes.mensajePersonalizado}">
-        Donantes más activos del mes calculados según la cantidad de misiones completadas.
-      </p>
-
-      <!-- Mensaje por defecto cuando no hay ranking (Evita NullPointerException) -->
-      <p th:if="${rankingMes == null}" style="color: var(--text-secondary);">
-        Resumen de la actividad del mes anterior.
-      </p>
-    </div>
-
-    <!-- Estado Vacío / Mensaje de Error -->
-    <div th:if="${rankingMes == null}" class="col-span-4 md-col-span-8 lg-col-span-12">
-      <div th:replace="~{components/tables :: emptyState('No hay registros de ranking disponibles.', ${error != null ? error : 'Resumen de la actividad del mes anterior no disponible.'}, 'inbox', null)}"></div>
-    </div>
-
-    <!-- Contenedor del Ranking (Solo se muestra si rankingMes NO es null) -->
-    <section th:if="${rankingMes != null}" class="ranking-section subgrid col-span-4 md-col-span-8 lg-col-span-12">
-
-      <!-- Iterar el Top 3 -->
-      <article th:each="donanteTop : ${rankingMes.topTresDonantes}"
-               class="ranking-card col-span-4 md-col-span-4 lg-col-span-4"
-               th:classappend="${donanteTop.posicion == 1 ? 'top-1' : ''}"
-               th:style="${donanteTop.posicion != 1 ? 'margin-top: 24px;' : ''}">
-
-        <!-- Medalla Dinámica -->
-        <div class="ranking-medal"
-             th:classappend="${donanteTop.posicion == 1 ? 'medal-gold' : (donanteTop.posicion == 2 ? 'medal-silver' : 'medal-bronze')}"
-             th:text="${donanteTop.posicion}">1</div>
-
-        <!-- Avatar con Iniciales -->
-        <div class="avatar-initials ranking-avatar"
-             th:if="${donanteTop.nombre != null and !#strings.isEmpty(donanteTop.nombre)}"
-             th:with="partes=${#strings.arraySplit(donanteTop.nombre, ' ')}"
-             th:text="${#arrays.length(partes) > 1 ? (#strings.substring(partes[0],0,1) + #strings.substring(partes[1],0,1)).toUpperCase() : (#strings.length(partes[0]) > 1 ? #strings.substring(partes[0],0,2).toUpperCase() : #strings.substring(partes[0],0,1).toUpperCase())}">D</div>
-        <div class="avatar-initials ranking-avatar"
-             th:unless="${donanteTop.nombre != null and !#strings.isEmpty(donanteTop.nombre)}">D</div>
-
-        <h3 class="ranking-name" th:text="${donanteTop.nombre}">TechCorp S.A.</h3>
-        <span style="margin-top: 8px;" th:replace="~{components/badges :: badge('info', ${donanteTop.categoria})}"></span>
-        <p class="ranking-score" th:text="|${donanteTop.cantidadMisionesCompletadas} Misiones|">12 Misiones</p>
-      </article>
-
-      <!-- Mini Sección: Información del Usuario Actual -->
-      <article class="ranking-card col-span-4 md-col-span-8 lg-col-span-12" th:if="${rankingMes.posicionPropia != null}"
-               style="margin-top: var(--space-6); border: 2px solid var(--brand-blue); background: var(--bg-elevated); flex-direction: row; align-items: center; justify-content: flex-start; padding: 16px 24px;">
-
-        <div style="font-size: 1.5rem; font-weight: 800; color: var(--text-secondary); width: 50px; text-align: center; margin-right: 16px;" th:text="|${rankingMes.posicionPropia.posicion}|">#45</div>
-
-        <div class="avatar-initials" style="margin-bottom: 0; margin-right: 16px; width: 48px; height: 48px; font-size: 1.15rem;"
-             th:if="${rankingMes.posicionPropia.nombre != null and !#strings.isEmpty(rankingMes.posicionPropia.nombre)}"
-             th:with="partes=${#strings.arraySplit(rankingMes.posicionPropia.nombre, ' ')}"
-             th:text="${#arrays.length(partes) > 1 ? (#strings.substring(partes[0],0,1) + #strings.substring(partes[1],0,1)).toUpperCase() : (#strings.length(partes[0]) > 1 ? #strings.substring(partes[0],0,2).toUpperCase() : #strings.substring(partes[0],0,1).toUpperCase())}">U</div>
-        <div class="avatar-initials" style="margin-bottom: 0; margin-right: 16px; width: 48px; height: 48px; font-size: 1.15rem;"
-             th:unless="${rankingMes.posicionPropia.nombre != null and !#strings.isEmpty(rankingMes.posicionPropia.nombre)}">U</div>
-
-        <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
-          <h3 class="ranking-name" style="margin: 0;" th:text="|Tú (${rankingMes.posicionPropia.nombre})|">Tú (Juan Pérez)</h3>
-          <span th:replace="~{components/badges :: badge('info', ${rankingMes.posicionPropia.categoria})}"></span>
-        </div>
-
-        <p class="ranking-score" style="margin: 0; font-size: 1.2rem;" th:text="|${rankingMes.posicionPropia.cantidadMisionesCompletadas} Misiones Completadas|">2 Misiones Completadas</p>
-      </article>
-
-    </section>
-  </div>
-</main>
-<div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
-</body>
+      </div>
+    </main>
+  <div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
+  </body>
 </html>

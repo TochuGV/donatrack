@@ -96,9 +96,11 @@ public class DonanteDashboardController {
     try {
       MetricasDonanteResponse metricas = donanteService.findMetricas(donanteId, TipoDonante.valueOf(tipoDonante));
       model.addAttribute("misionActual", metricas.misionActual());
+      model.addAttribute("metricasDisponibles", true);
     } catch (Exception e) {
-      model.addAttribute("errorMetricas", "No se pudieron cargar las métricas.");
+      log.warn("Métricas del donante no disponibles | donanteId={} mensaje={}", donanteId, e.getMessage());
       model.addAttribute("misionActual", null);
+      model.addAttribute("metricasDisponibles", false);
     }
 
     // Verificar notificaciones pendientes para mostrar el indicador en navbar

@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
@@ -38,13 +40,30 @@ public class RankingService {
     webApiCallerService.post(backendUrl, request, String.class);
   }
 
-  public PosicionRankingResponse findPosicionRankingMesAnterior(Long id, String tipoDonante){
+  public PosicionRankingResponse findPosicionRankingMesAnterior(Long id, String tipoDonante) {
     String url = UriComponentsBuilder.fromUriString(backendUrl + "/" + id).queryParam("tipoDonante", tipoDonante).build().toUriString();
-    return  webApiCallerService.get(url, PosicionRankingResponse.class);
+    try {
+      return webApiCallerService.get(url, PosicionRankingResponse.class);
+    } catch (RuntimeException e) {
+      if (es404(e)) {
+        return null;
+      }
+      throw e;
+    }
   }
 
   public List<AnioRegistradoResponse> findAniosRegistrados(){
     return webApiCallerService.getList(backendUrl + "/registros", AnioRegistradoResponse.class);
   }
 
+  private boolean es404(Throwable ex) {
+    Throwable causa = ex;
+    while (causa != null) {
+      if (causa instanceof WebClientResponseException webEx && webEx.getStatusCode().value() == 404) {
+        return true;
+      }
+      causa = causa.getCause();
+    }
+    return false;
+  }
 }

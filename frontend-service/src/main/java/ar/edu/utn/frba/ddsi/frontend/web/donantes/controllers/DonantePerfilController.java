@@ -68,27 +68,21 @@ public class DonantePerfilController {
   private void cargarMetricas(Long donanteId, TipoDonante tipoDonante, Model model) {
     String categoriaActual = "No disponible";
     int cantidadInsignias = 0;
-    String errorMetricas = null;
+    boolean metricasDisponibles = true;
     try {
       MetricasDonanteResponse metricas = donanteService.findMetricas(donanteId, tipoDonante);
       if (metricas != null && metricas.categoria() != null) {
         categoriaActual = metricas.categoria();
       }
-    } catch (WebClientResponseException | WebClientRequestException ex) {
-      errorMetricas = "No se pudo cargar la categoría actual.";
-    }
-
-    try {
       List<InsigniaResponse> insignias = donanteService.findInsignias(donanteId, tipoDonante);
       cantidadInsignias = insignias == null ? 0 : insignias.size();
     } catch (WebClientResponseException | WebClientRequestException ex) {
-      errorMetricas = errorMetricas == null
-              ? "No se pudieron cargar las insignias."
-              : errorMetricas + " No se pudieron cargar las insignias.";
+      log.warn("Métricas del donante no disponibles | donanteId={} mensaje={}", donanteId, ex.getMessage());
+      metricasDisponibles = false;
     }
     model.addAttribute("categoriaActual", categoriaActual);
     model.addAttribute("cantidadInsignias", cantidadInsignias);
-    model.addAttribute("errorMetricas", errorMetricas);
+    model.addAttribute("metricasDisponibles", metricasDisponibles);
   }
 
   @PostMapping("/donantes/perfil/humana")
