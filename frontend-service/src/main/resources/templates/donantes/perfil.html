@@ -11,10 +11,8 @@
   <main id="contenido-principal" tabindex="-1">
     <div class="grid-container">
       <header th:replace="~{components/page-header :: pageHeader(titulo='Mi Perfil', descripcion='Consultá tu información y actualizá los datos permitidos de tu perfil.', acciones=null)}"></header>
-      <div th:if="${errorPerfil}" class="col-span-4 md-col-span-8 lg-col-span-12"
-           th:replace="~{components/alerts :: alertFeedback('danger', ${errorPerfil}, 'Error de Perfil')}"></div>
-      <div th:if="${errorMetricas}" class="col-span-4 md-col-span-8 lg-col-span-12"
-           th:replace="~{components/alerts :: alertFeedback('danger', ${errorMetricas}, 'Error de Métricas')}"></div>
+      <p th:if="${errorPerfil}" class="info-banner perfil-error col-span-4 md-col-span-8 lg-col-span-12"
+         role="alert" th:text="${errorPerfil}">No se pudo cargar el perfil.</p>
 
       <!-- Resumen del perfil -->
       <section th:if="${tipoDonante == 'HUMANA' and personaHumana != null}"
@@ -33,8 +31,13 @@
           <p th:text="${personaHumana.documento.tipo + ' ' + personaHumana.documento.numero}">Documento</p>
         </div>
         <div class="profile-summary-stats">
-          <div class="profile-stat profile-stat--category"><span class="profile-stat-value profile-stat-value--text" th:text="${categoriaActual}">Categoría</span><span class="profile-stat-label">Categoría actual</span></div>
-          <div class="profile-stat"><span class="profile-stat-value" th:text="${cantidadInsignias}">0</span><span class="profile-stat-label">Insignias obtenidas</span></div>
+          <th:block th:if="${metricasDisponibles}">
+            <div class="profile-stat profile-stat--category"><span class="profile-stat-value profile-stat-value--text" th:text="${categoriaActual}">Categoría</span><span class="profile-stat-label">Categoría actual</span></div>
+            <div class="profile-stat"><span class="profile-stat-value" th:text="${cantidadInsignias}">0</span><span class="profile-stat-label">Insignias obtenidas</span></div>
+          </th:block>
+          <p th:unless="${metricasDisponibles}" class="profile-stat-label" style="color: var(--text-secondary);">
+            Categoría e insignias no disponibles en este momento.
+          </p>
         </div>
       </section>
 
@@ -54,8 +57,13 @@
           <p th:text="${personaJuridica.documento.tipo + ' ' + personaJuridica.documento.numero}">Documento</p>
         </div>
         <div class="profile-summary-stats">
-          <div class="profile-stat profile-stat--category"><span class="profile-stat-value profile-stat-value--text" th:text="${categoriaActual}">Categoría</span><span class="profile-stat-label">Categoría actual</span></div>
-          <div class="profile-stat"><span class="profile-stat-value" th:text="${cantidadInsignias}">0</span><span class="profile-stat-label">Insignias obtenidas</span></div>
+          <th:block th:if="${metricasDisponibles}">
+            <div class="profile-stat profile-stat--category"><span class="profile-stat-value profile-stat-value--text" th:text="${categoriaActual}">Categoría</span><span class="profile-stat-label">Categoría actual</span></div>
+            <div class="profile-stat"><span class="profile-stat-value" th:text="${cantidadInsignias}">0</span><span class="profile-stat-label">Insignias obtenidas</span></div>
+          </th:block>
+          <p th:unless="${metricasDisponibles}" class="profile-stat-label" style="color: var(--text-secondary);">
+            Categoría e insignias no disponibles en este momento.
+          </p>
         </div>
       </section>
 

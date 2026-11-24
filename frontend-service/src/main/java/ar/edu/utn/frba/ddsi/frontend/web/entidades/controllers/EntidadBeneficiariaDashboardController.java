@@ -74,37 +74,52 @@ public class EntidadBeneficiariaDashboardController {
       HttpSession session,
       Model model) {
 
-    // Filtros Estáticos
-    List<CategoriaResponse> categorias = categoriaService.findAll();
-    Long categoriaSeleccionada = categorias.stream()
-        .anyMatch(categoria -> categoriaId != null && categoriaId.equals(categoria.id())) ? categoriaId : null;
-    List<SubcategoriaResponse> subcategorias = categoriaSeleccionada == null ? List.of() : subcategoriaService.findAllByCategoriaId(categoriaSeleccionada);
+    boolean donacionesDisponibles = true;
+    List<CategoriaResponse> categorias = List.of();
+    List<SubcategoriaResponse> subcategorias = List.of();
+    EntidadBeneficiariaResponse entidad = null;
 
-    // Carga de tablas por defecto (Página 0)
-    int sizeDonaciones = 5;
-    int sizeEntregas = 5;
-    EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
-    cargarFragmentoDonaciones(entidad.id(), categoriaId, subcategoriaId, estadoDonacion, 0, sizeDonaciones, model);
-    cargarFragmentoEntregas(0, sizeEntregas, model, entidad.id());
-
-    // Verificar notificaciones pendientes para mostrar el indicador en navbar
     try {
-      if (entidad != null) {
+      // Filtros Estáticos
+      categorias = categoriaService.findAll();
+      Long categoriaSeleccionada = categorias.stream()
+          .anyMatch(categoria -> categoriaId != null && categoriaId.equals(categoria.id())) ? categoriaId : null;
+      subcategorias = categoriaSeleccionada == null ? List.of() : subcategoriaService.findAllByCategoriaId(categoriaSeleccionada);
 
-        PageResponse<NotificacionResponse> notifs = notificacionService
-            .findAllByDestinatario("ENTIDAD_BENEFICIARIA", entidad.id(), "ENVIADA", 0, 1);
-        boolean tieneNoLeidas = notifs.totalElements() >= 1;
+      entidad = this.entidadService.findByUserId(userId);
+    } catch (RuntimeException e) {
+      log.warn("Sección de donaciones recibidas no disponible para entidad | userId={} mensaje={}", userId, e.getMessage());
+      donacionesDisponibles = false;
+    }
 
-        if (session != null) {
-          session.setAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
+    if (donacionesDisponibles && entidad != null) {
+      // Carga de tablas por defecto (Página 0)
+      int sizeDonaciones = 5;
+      int sizeEntregas = 5;
+      cargarFragmentoDonaciones(entidad.id(), categoriaId, subcategoriaId, estadoDonacion, 0, sizeDonaciones, model);
+      if (Boolean.FALSE.equals(model.getAttribute("donacionesDisponibles"))) {
+        donacionesDisponibles = false;
+      } else {
+        cargarFragmentoEntregas(0, sizeEntregas, model, entidad.id());
+
+        // Verificar notificaciones pendientes para mostrar el indicador en navbar
+        try {
+          PageResponse<NotificacionResponse> notifs = notificacionService
+              .findAllByDestinatario("ENTIDAD_BENEFICIARIA", entidad.id(), "ENVIADA", 0, 1);
+          boolean tieneNoLeidas = notifs.totalElements() >= 1;
+
+          if (session != null) {
+            session.setAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
+          }
+          model.addAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
+        } catch (Exception e) {
+          log.warn("No se pudieron verificar notificaciones de entidad | userId={} mensaje={}", userId, e.getMessage());
         }
-        model.addAttribute("tieneNotificacionesNoLeidas", tieneNoLeidas);
       }
-    } catch (Exception e) {
-      log.warn("No se pudieron verificar notificaciones de entidad | userId={} mensaje={}", userId, e.getMessage());
     }
 
     // Atributos Globales
+    model.addAttribute("donacionesDisponibles", donacionesDisponibles);
     model.addAttribute("categorias", categorias);
     model.addAttribute("subcategorias", subcategorias);
 
@@ -125,12 +140,21 @@ public class EntidadBeneficiariaDashboardController {
       @RequestParam(defaultValue = "5") Integer size,
       Model model) {
 
-    EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
-    String estadoSeleccionado = estadoDonacion != null && ESTADOS_DONACION.contains(estadoDonacion) ? estadoDonacion : null;
     int paginaEfectiva = page != null ? Math.max(0, page) : 0;
     int tamanoEfectivo = (size != null && size > 0 && size <= 100) ? size : 5;
-
-    cargarFragmentoDonaciones(entidad.id(), categoriaId, subcategoriaId, estadoSeleccionado, paginaEfectiva, tamanoEfectivo, model);
+    try {
+      EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
+      String estadoSeleccionado = estadoDonacion != null && ESTADOS_DONACION.contains(estadoDonacion) ? estadoDonacion : null;
+      cargarFragmentoDonaciones(entidad.id(), categoriaId, subcategoriaId, estadoSeleccionado, paginaEfectiva, tamanoEfectivo, model);
+    } catch (RuntimeException ex) {
+      log.warn("Fragmento de donaciones no disponible para entidad | userId={} mensaje={}", userId, ex.getMessage());
+      model.addAttribute("donacionesDisponibles", false);
+      model.addAttribute("donaciones", List.of());
+      model.addAttribute("currentDonacionesPage", paginaEfectiva);
+      model.addAttribute("totalDonacionesPages", 1);
+      model.addAttribute("donacionesSize", tamanoEfectivo);
+      model.addAttribute("totalDonacionesElements", 0L);
+    }
 
     return "entidades-beneficiarias/dashboard :: tabla-donaciones";
   }
@@ -143,11 +167,20 @@ public class EntidadBeneficiariaDashboardController {
       @SessionAttribute("userId") Long userId,
       Model model) {
 
-    EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
     int paginaEfectiva = page != null ? Math.max(0, page) : 0;
     int tamanoEfectivo = (size != null && size > 0 && size <= 100) ? size : 5;
-
-    cargarFragmentoEntregas(paginaEfectiva, tamanoEfectivo, model, entidad.id());
+    try {
+      EntidadBeneficiariaResponse entidad = this.entidadService.findByUserId(userId);
+      cargarFragmentoEntregas(paginaEfectiva, tamanoEfectivo, model, entidad.id());
+    } catch (RuntimeException ex) {
+      log.warn("Fragmento de entregas no disponible para entidad | userId={} mensaje={}", userId, ex.getMessage());
+      model.addAttribute("entregasDisponibles", false);
+      model.addAttribute("entregas", List.of());
+      model.addAttribute("currentEntregasPage", paginaEfectiva);
+      model.addAttribute("totalEntregasPages", 1);
+      model.addAttribute("entregasSize", tamanoEfectivo);
+      model.addAttribute("totalEntregasElements", 0L);
+    }
 
     return "entidades-beneficiarias/dashboard :: tabla-entregas";
   }
@@ -167,18 +200,20 @@ public class EntidadBeneficiariaDashboardController {
       FiltrosDonacionDTO filtros = filtrosDonante(catId, subId, est, entidadId);
       var donacionesPage = donacionService.findAllFiltered(filtros, page, size);
 
+      model.addAttribute("donacionesDisponibles", true);
       model.addAttribute("donaciones", donacionesPage.content());
       model.addAttribute("currentDonacionesPage", page);
       model.addAttribute("totalDonacionesPages", donacionesPage.totalPages());
       model.addAttribute("donacionesSize", size);
       model.addAttribute("totalDonacionesElements", donacionesPage.totalElements());
-    } catch (Exception ex) {
+    } catch (RuntimeException ex) {
+      log.warn("Error cargando donaciones para entidad | entidadId={} mensaje={}", entidadId, ex.getMessage());
+      model.addAttribute("donacionesDisponibles", false);
       model.addAttribute("donaciones", List.of());
       model.addAttribute("currentDonacionesPage", page);
       model.addAttribute("totalDonacionesPages", 1);
       model.addAttribute("donacionesSize", size);
       model.addAttribute("totalDonacionesElements", 0L);
-      model.addAttribute("errorDonaciones", "No se pudieron cargar las donaciones.");
     }
   }
 
@@ -192,18 +227,20 @@ public class EntidadBeneficiariaDashboardController {
       }
       List<EntregaVista> entregasResponse = entregasPage.content().stream().map(this::aVista).toList();
 
+      model.addAttribute("entregasDisponibles", true);
       model.addAttribute("entregas", entregasResponse);
       model.addAttribute("currentEntregasPage", paginaEfectiva);
       model.addAttribute("totalEntregasPages", entregasPage.totalPages());
       model.addAttribute("entregasSize", size);
       model.addAttribute("totalEntregasElements", entregasPage.totalElements());
-    } catch (WebClientResponseException | WebClientRequestException ex) {
+    } catch (RuntimeException ex) {
+      log.warn("Sección de entregas no disponible para entidad | entidadId={} mensaje={}", entidadId, ex.getMessage());
+      model.addAttribute("entregasDisponibles", false);
       model.addAttribute("entregas", List.of());
       model.addAttribute("currentEntregasPage", page);
       model.addAttribute("totalEntregasPages", 1);
       model.addAttribute("entregasSize", size);
       model.addAttribute("totalEntregasElements", 0L);
-      model.addAttribute("errorEntregas", "No se pudieron cargar las entregas. Por favor, probá de nuevo más tarde.");
     }
   }
 
@@ -232,7 +269,7 @@ public class EntidadBeneficiariaDashboardController {
     } catch (WebClientResponseException ex) {
       log.warn("Error al confirmar recepción de entrega | entregaId={} status={} body={}", id, ex.getStatusCode().value(), ex.getResponseBodyAsString());
       return ResponseEntity.status(ex.getStatusCode()).body(Map.<String, Object>of("mensaje", "No se pudo actualizar la entrega. Comprobá el estado antes de reintentar."));
-    } catch (WebClientRequestException ex) {
+    } catch (RuntimeException ex) {
       log.error("Error de conexión al confirmar recepción de entrega | entregaId={} mensaje={}", id, ex.getMessage(), ex);
       return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.<String, Object>of("mensaje", "No se pudo conectar con el servicio de logística. Por favor, probá de nuevo más tarde."));
     }
@@ -256,7 +293,7 @@ public class EntidadBeneficiariaDashboardController {
     } catch (WebClientResponseException ex) {
       log.warn("Error al informar entrega no recibida | entregaId={} status={} body={}", id, ex.getStatusCode().value(), ex.getResponseBodyAsString());
       return ResponseEntity.status(ex.getStatusCode()).body(Map.<String, Object>of("mensaje", "No se pudo actualizar la entrega. Comprobá el estado antes de reintentar."));
-    } catch (WebClientRequestException ex) {
+    } catch (RuntimeException ex) {
       log.error("Error de conexión al informar entrega no recibida | entregaId={} mensaje={}", id, ex.getMessage(), ex);
       return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.<String, Object>of("mensaje", "No se pudo conectar con el servicio de logística. Por favor, probá de nuevo más tarde."));
     }

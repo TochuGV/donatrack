@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/fragments/head :: head('DonaTrack - Asignación de Donaciones', ~{::link})}">
+<head th:replace="~{layout/fragments/head :: head(${asignacionesDisponibles ? 'DonaTrack - Asignación de Donaciones' : 'DonaTrack - Asignaciones en Mantenimiento'}, ~{::link})}">
   <title>DonaTrack - Asignación de Donaciones</title>
   <link rel="stylesheet" th:href="@{/css/pages/admin/asignaciones.css}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/mantenimiento.css}">
 </head>
 
 <body >
@@ -11,15 +12,33 @@
 <header th:replace="~{layout/fragments/header :: navbar('asignaciones')}"></header>
 
 <!-- Notificaciones toast -->
-<div class="toast-container" aria-live="polite" aria-atomic="true" th:if="${mensajeExito != null or mensajeError != null or errorCarga != null}">
+<div class="toast-container" aria-live="polite" aria-atomic="true" th:if="${asignacionesDisponibles and (mensajeExito != null or mensajeError != null or errorCarga != null)}">
   <div th:if="${mensajeExito != null}" th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"></div>
   <div th:if="${mensajeError != null}" th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error en la Operación')}"></div>
   <div th:if="${errorCarga != null}" th:replace="~{components/alerts :: alertFeedback('danger', ${errorCarga}, 'Servicio No Disponible')}"></div>
 </div>
 
-<main>
+<main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
+    <!-- Sección de asignaciones en mantenimiento -->
+    <th:block th:unless="${asignacionesDisponibles}">
+      <div th:replace="~{components/error-state :: errorCard(
+          codigo=null,
+          titulo='Asignaciones en Mantenimiento',
+          mensaje='El servicio de donaciones y asignaciones se encuentra temporalmente en mantenimiento. Podés seguir navegando por el resto de las secciones y volver a intentar en unos minutos.',
+          ctaUrl='/admin/gestion-camiones',
+          ctaTexto='Ir a Logística',
+          iconSvg=~{::#icono-asignaciones-mantenimiento}
+        )}">
+        <svg id="icono-asignaciones-mantenimiento" class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+    </th:block>
 
+    <th:block th:if="${asignacionesDisponibles}">
     <!-- Encabezado Principal -->
     <div class="col-span-4 md-col-span-8 lg-col-span-12">
       <header th:replace="~{components/page-header :: pageHeader(titulo='Asignaciones', descripcion='Gestioná el destino final de las donaciones en depósito mediante las recomendaciones del algoritmo o por selección manual.', acciones=~{::asignacionActions})}">
@@ -367,10 +386,12 @@
       </section>
 
     </div>
+    </th:block>
 
   </div>
 </main>
 
+<div th:if="${asignacionesDisponibles}">
 <!-- Modal de confirmación -->
 <dialog th:replace="~{components/modals :: dialog('modal-confirmacion', 'Confirmar Destino de Donación', '', ~{::#modal-confirm-body-content}, null)}">
   <div id="modal-confirm-body-content" class="modal-confirm-body">
@@ -395,10 +416,12 @@
     </div>
   </div>
 </dialog>
+</div>
 
 <!-- Footer -->
 <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
 
+<th:block th:if="${asignacionesDisponibles}">
 <!-- Candidatos del algoritmo -->
 <div id="almacen-candidatos-algoritmo"
      th:data-error-rankings="${errorRankings != null and errorRankings}"
@@ -421,5 +444,6 @@
 </div>
 
 <script type="module" th:src="@{/js/pages/admin/asignaciones.js}"></script>
+</th:block>
 </body>
 </html>

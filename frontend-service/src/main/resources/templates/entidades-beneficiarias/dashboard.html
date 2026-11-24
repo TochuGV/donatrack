@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/fragments/head :: head('DonaTrack - Donaciones Recibidas', ~{::link})}">
+<head th:replace="~{layout/fragments/head :: head(${donacionesDisponibles ? 'DonaTrack - Donaciones Recibidas' : 'DonaTrack - Donaciones en Mantenimiento'}, ~{::link})}">
   <link rel="stylesheet" th:href="@{/css/pages/entidades-beneficiarias/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/mantenimiento.css}">
 </head>
 <body >
 <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
@@ -9,6 +10,25 @@
 
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
+    <!-- Sección de donaciones recibidas en mantenimiento -->
+    <th:block th:unless="${donacionesDisponibles}">
+      <div th:replace="~{components/error-state :: errorCard(
+          codigo=null,
+          titulo='Donaciones Recibidas en Mantenimiento',
+          mensaje='El servicio de donaciones se encuentra temporalmente en mantenimiento. Podés seguir navegando por el resto de las secciones y volver a intentar en unos minutos.',
+          ctaUrl='/entidades-beneficiarias/notificaciones',
+          ctaTexto='Ir a Notificaciones',
+          iconSvg=~{::#icono-donaciones-entidad-mantenimiento}
+        )}">
+        <svg id="icono-donaciones-entidad-mantenimiento" class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+    </th:block>
+
+    <th:block th:if="${donacionesDisponibles}">
     <header th:replace="~{components/page-header :: pageHeader(titulo='Donaciones recibidas', descripcion='Consulte donaciones y entregas asignadas a su entidad.', acciones=null)}"></header>
 
     <p th:if="${mensaje != null}" class="info-banner" role="status" aria-live="polite" th:text="${mensaje}">La recepción fue confirmada.</p>
@@ -97,11 +117,22 @@
         
         <!-- SECCIÓN HTMX: Tabla Donaciones -->
         <section id="contenedor-tabla-donaciones"
-                 class="card table-container"
+                 th:class="${donacionesDisponibles == false ? 'card mantenimiento-card' : 'card table-container'}"
                  aria-label="Donaciones"
                  th:fragment="tabla-donaciones"
                  data-hx-include="#form-filtros-donaciones">
 
+          <div th:if="${donacionesDisponibles == false}" class="error-container">
+            <svg class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <h2 class="error-title">Donaciones en Mantenimiento</h2>
+            <p class="error-message">El servicio de donaciones se encuentra temporalmente en mantenimiento. Podés seguir navegando por el resto de las secciones y volver a intentar en unos minutos.</p>
+          </div>
+
+          <th:block th:unless="${donacionesDisponibles == false}">
           <div id="donaciones-vacio" th:if="${donaciones == null || donaciones.isEmpty()}">
             <div th:replace="~{components/tables :: emptyState('No hay donaciones disponibles con los filtros actuales.', null, 'inbox', null)}"></div>
           </div>
@@ -173,6 +204,7 @@
                  )}">
             </div>
           </th:block>
+          </th:block>
         </section>
       </div>
 
@@ -182,13 +214,21 @@
       <div class="tab-panel" id="panel-entregas" role="tabpanel" aria-labelledby="tab-entregas" hidden>
 
         <section id="contenedor-tabla-entregas"
-                 class="card table-container"
+                 th:class="${entregasDisponibles == false ? 'card mantenimiento-card' : 'card table-container'}"
                  aria-label="Entregas"
                  th:fragment="tabla-entregas">
 
-          <p th:if="${errorEntregas != null}" class="info-banner dashboard-error" role="alert" th:text="${errorEntregas}">
-            No se pudieron cargar las entregas.
-          </p>
+          <div th:if="${entregasDisponibles == false}" class="error-container">
+            <svg class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <h2 class="error-title">Entregas en Mantenimiento</h2>
+            <p class="error-message">El servicio de logística y entregas se encuentra temporalmente en mantenimiento. Podés seguir consultando tus donaciones o navegar por el resto de las secciones y volver a intentar en unos minutos.</p>
+          </div>
+
+          <th:block th:unless="${entregasDisponibles == false}">
           <div id="entregas-vacio" th:if="${entregas == null || entregas.isEmpty()}">
             <div th:replace="~{components/tables :: emptyState('No hay entregas disponibles.', null, 'inbox', null)}"></div>
           </div>
@@ -265,12 +305,15 @@
                  )}">
             </div>
           </th:block>
+          </th:block>
         </section>
       </div>
     </div>
+    </th:block>
   </div>
 </main>
 
+<th:block th:if="${donacionesDisponibles}">
 <div class="modal" id="modal-cargar-foto" role="dialog" aria-modal="true" aria-labelledby="titulo-cargar-foto" tabindex="-1">
   <div class="modal-card">
     <a class="modal-close" href="#panel-donaciones" data-modal-close aria-label="Cerrar carga de foto">
@@ -313,11 +356,14 @@
     </div>
   </div>
 </div>
+</th:block>
 
 <div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
 
-  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
-  <script type="module" th:src="@{/js/core/ui-core.js}"></script>
-  <script type="module" th:src="@{/js/pages/entidades-beneficiarias/dashboard.js}"></script>
+  <th:block th:if="${donacionesDisponibles}">
+    <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
+    <script type="module" th:src="@{/js/core/ui-core.js}"></script>
+    <script type="module" th:src="@{/js/pages/entidades-beneficiarias/dashboard.js}"></script>
+  </th:block>
 </body>
 </html>

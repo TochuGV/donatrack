@@ -8,16 +8,15 @@ import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.enums.TipoDonante;
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.services.DonanteService;
 import ar.edu.utn.frba.ddsi.frontend.clients.incentivos.services.RankingService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
 
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('DONANTE')")
@@ -36,36 +35,37 @@ public class MisionController {
       Model model) {
 
     if (donanteId == null || tipoDonante == null) {
-      throw WebClientResponseException.create(
-          HttpStatus.SERVICE_UNAVAILABLE.value(),
-          "Datos de sesión de donante no disponibles",
-          HttpHeaders.EMPTY,
-          new byte[0],
-          null
-      );
+      throw new IllegalStateException("Datos de sesión de donante no disponibles");
     }
+
     int paginaEfectiva = Math.max(0, page);
     int tamanoEfectivo = (size > 0 && size <= 100) ? size : DEFAULT_SIZE_INSIGNIAS;
-    MetricasDonanteResponse metricas = donanteService.findMetricas(donanteId, TipoDonante.valueOf(tipoDonante));
-    PageResponse<MisionCompletadaResponse> pagInsignias = donanteService.findMisionesCompletadas(donanteId, TipoDonante.valueOf(tipoDonante), paginaEfectiva, tamanoEfectivo);
-    model.addAttribute("metricas", metricas);
-    model.addAttribute("pagInsignias", pagInsignias);
-    model.addAttribute("insignias", pagInsignias.content());
 
+    boolean misionesDisponibles = true;
+    MetricasDonanteResponse metricas = null;
+    PageResponse<MisionCompletadaResponse> pagInsignias = null;
     PosicionRankingResponse rankingMes = null;
     String error = null;
-    try {
-      rankingMes = rankingService.findPosicionRankingMesAnterior(donanteId, tipoDonante);
-    } catch (WebClientResponseException ex) {
-      if (ex.getStatusCode().value() == 404) {
-        error = "No se genero el ranking del mes pasado.";
-      } else {
-        throw ex;
-      }
-    }
-    model.addAttribute("rankingMes", rankingMes);
 
+    try {
+      metricas = donanteService.findMetricas(donanteId, TipoDonante.valueOf(tipoDonante));
+      pagInsignias = donanteService.findMisionesCompletadas(donanteId, TipoDonante.valueOf(tipoDonante), paginaEfectiva, tamanoEfectivo);
+      rankingMes = rankingService.findPosicionRankingMesAnterior(donanteId, tipoDonante);
+      if (rankingMes == null) {
+        error = "No se genero el ranking del mes pasado.";
+      }
+    } catch (RuntimeException e) {
+      log.warn("Sección de misiones no disponible | donanteId={} mensaje={}", donanteId, e.getMessage());
+      misionesDisponibles = false;
+    }
+
+    model.addAttribute("misionesDisponibles", misionesDisponibles);
+    model.addAttribute("metricas", metricas);
+    model.addAttribute("pagInsignias", pagInsignias);
+    model.addAttribute("insignias", pagInsignias != null ? pagInsignias.content() : null);
+    model.addAttribute("rankingMes", rankingMes);
     model.addAttribute("error", error);
+
     return "donantes/misiones";
   }
 }

@@ -33,6 +33,20 @@ public class DonacionServiceImpl implements DonacionService {
     List<DonacionResponse> donacionesDTO = donacionesGrpcClient.buscarPorIds(ids);
     log.info("Novedades de donaciones recibidas para procesar incentivos | solicitadas={} recuperadas={}",
         ids.size(), donacionesDTO.size());
+    this.procesarDonaciones(donacionesDTO);
+  }
+
+  @Transactional
+  @Override
+  public void recibirDonaciones(List<DonacionResponse> donacionesDTO) {
+    if (donacionesDTO == null || donacionesDTO.isEmpty()) {
+      return;
+    }
+    log.info("Donaciones recibidas directamente para procesar incentivos | cantidad={}", donacionesDTO.size());
+    this.procesarDonaciones(donacionesDTO);
+  }
+
+  private void procesarDonaciones(List<DonacionResponse> donacionesDTO) {
     for (DonacionResponse donacionResponse : donacionesDTO) {
       try {
         this.procesarUnaDonacion(donacionResponse);

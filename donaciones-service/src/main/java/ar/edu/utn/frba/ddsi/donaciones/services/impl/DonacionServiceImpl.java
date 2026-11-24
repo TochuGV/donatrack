@@ -106,7 +106,7 @@ public class DonacionServiceImpl implements DonacionService {
       log.info("Estado de donación actualizado | donacionId={} nuevoEstado={}",
         id, donacionModificada.estadoActual().getEstadoDonacion());
       if (donacionModificada.estadoActual().getEstadoDonacion() == EstadoDonacion.ENTREGADA)
-        this.incentivosGrpcClient.enviarDonaciones(new NovedadDonacionesDTO(Collections.singletonList(donacionModificada.getId())));
+        this.incentivosGrpcClient.enviarDonaciones(List.of(this.mapper.toResponse(donacionModificada)));
 
     } else {
       donacionModificada = this.buscarPorId(id);
@@ -127,10 +127,11 @@ public class DonacionServiceImpl implements DonacionService {
   public List<DonacionResponse> cambiarEstadoDonacionesPorId(CambioEstadoDonacionesRequest request) {
     List<Long> donacionesIds = request.donacionesIds();
     List<DonacionSegmentada> donacionesModificadas = this.actualizarMultiplesEstadosDeDonaciones(donacionesIds,request.nuevoEstado(), request.motivo());
+    List<DonacionResponse> respuestas = donacionesModificadas.stream().map(this.mapper::toResponse).toList();
     if (Objects.equals(request.nuevoEstado(), String.valueOf(EstadoDonacion.ENTREGADA))) {
-      this.incentivosGrpcClient.enviarDonaciones(new NovedadDonacionesDTO(donacionesIds));
+      this.incentivosGrpcClient.enviarDonaciones(respuestas);
     }
-    return donacionesModificadas.stream().map(this.mapper::toResponse).toList();
+    return respuestas;
   }
 
   @Override

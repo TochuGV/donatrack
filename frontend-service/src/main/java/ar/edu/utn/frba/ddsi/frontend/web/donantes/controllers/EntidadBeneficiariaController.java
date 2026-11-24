@@ -35,11 +35,13 @@ public class EntidadBeneficiariaController {
     int paginaEfectiva = Math.max(0, page);
     int tamanoEfectivo = (size > 0 && size <= 100) ? size : 9;
 
+    boolean entidadesDisponibles = true;
     PageResponse<EntidadBeneficiariaResponse> paginaEntidades = null;
     try {
       paginaEntidades = entidadBeneficiariaService.findAll(filtro, paginaEfectiva, tamanoEfectivo);
-    } catch (Exception ex) {
+    } catch (RuntimeException ex) {
       log.warn("No se pudieron obtener entidades beneficiarias | mensaje={}", ex.getMessage());
+      entidadesDisponibles = false;
     }
 
     List<EntidadBeneficiariaResponse> entidades =
@@ -47,6 +49,7 @@ public class EntidadBeneficiariaController {
             ? paginaEntidades.content()
             : List.of();
 
+    model.addAttribute("entidadesDisponibles", entidadesDisponibles);
     model.addAttribute("pagina", paginaEntidades);
     model.addAttribute("entidades", entidades);
     model.addAttribute("razonSocial", filtro);

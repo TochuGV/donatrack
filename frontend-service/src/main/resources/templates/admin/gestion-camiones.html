@@ -1,16 +1,35 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/fragments/head :: head('DonaTrack - Gestión de Camiones y Logística', ~{::link})}">
+<head th:replace="~{layout/fragments/head :: head(${logisticaDisponible ? 'DonaTrack - Gestión de Camiones y Logística' : 'DonaTrack - Logística en Mantenimiento'}, ~{::link})}">
   <link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}">
   <link rel="stylesheet" th:href="@{/css/pages/admin/gestion-camiones.css}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/mantenimiento.css}">
 </head>
 <body >
 
 <header th:replace="~{layout/fragments/header :: navbar('gestion-camiones')}"></header>
 
-<main>
+<main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
+    <!-- Sección de logística en mantenimiento -->
+    <th:block th:unless="${logisticaDisponible}">
+      <div th:replace="~{components/error-state :: errorCard(
+          codigo=null,
+          titulo='Logística en Mantenimiento',
+          mensaje='El servicio de logística, gestión de flota, rutas y monitoreo se encuentra temporalmente en mantenimiento. Podés seguir navegando por el resto de las secciones y volver a intentar en unos minutos.',
+          ctaUrl='/admin/historial-donaciones',
+          ctaTexto='Volver a Donaciones',
+          iconSvg=~{::#icono-logistica-admin-mantenimiento}
+        )}">
+        <svg id="icono-logistica-admin-mantenimiento" class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+    </th:block>
 
+    <th:block th:if="${logisticaDisponible}">
     <!-- Notificaciones Toast Flotantes (Flash Messages) -->
     <aside class="toast-container" aria-live="polite" th:if="${mensajeExito != null or (mensajeError != null and !#bools.isTrue(reabrirModalCamion))}">
       <div th:if="${mensajeExito != null}"
@@ -544,9 +563,11 @@
       </div>
 
     </div>
+    </th:block>
   </div>
 </main>
 
+<div th:if="${logisticaDisponible}">
 <!-- Modal de Nuevo Camión (Idéntico a Rama 2) -->
 <dialog class="app-dialog" id="nuevo-camion" aria-labelledby="titulo-nuevo-camion" th:attr="data-reabrir=${#bools.isTrue(reabrirModalCamion)}">
   <div class="app-dialog__content">
@@ -644,13 +665,16 @@
     </div>
   </dialog>
 </th:block>
+</div>
 
 <!-- Footer -->
 <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
 
-  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
-  <script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
-  <script type="module" th:src="@{/js/pages/admin/gestion-camiones.js}"></script>
-  <script type="module" th:src="@{/js/components/mapa-viajes.js}"></script>
+  <th:block th:if="${logisticaDisponible}">
+    <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
+    <script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
+    <script type="module" th:src="@{/js/pages/admin/gestion-camiones.js}"></script>
+    <script type="module" th:src="@{/js/components/mapa-viajes.js}"></script>
+  </th:block>
 </body>
 </html>

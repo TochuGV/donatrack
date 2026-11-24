@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/fragments/head :: head('DonaTrack - Mis Necesidades', ~{::link})}">
+<head th:replace="~{layout/fragments/head :: head(${necesidadesDisponibles ? 'DonaTrack - Mis Necesidades' : 'DonaTrack - Necesidades en Mantenimiento'}, ~{::link})}">
   <link rel="stylesheet" th:href="@{/css/pages/entidades-beneficiarias/necesidades.css}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/mantenimiento.css}">
 </head>
 <body>
 <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
@@ -10,6 +11,25 @@
 <main id="contenido-principal" tabindex="-1">
   <div class="grid-container">
 
+    <!-- Sección de necesidades en mantenimiento -->
+    <th:block th:unless="${necesidadesDisponibles}">
+      <div th:replace="~{components/error-state :: errorCard(
+          codigo=null,
+          titulo='Necesidades en Mantenimiento',
+          mensaje='El servicio de donaciones y necesidades se encuentra temporalmente en mantenimiento. Podés seguir navegando por el resto de las secciones y volver a intentar en unos minutos.',
+          ctaUrl='/entidades-beneficiarias/notificaciones',
+          ctaTexto='Ir a Notificaciones',
+          iconSvg=~{::#icono-necesidades-mantenimiento}
+        )}">
+        <svg id="icono-necesidades-mantenimiento" class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+    </th:block>
+
+    <th:block th:if="${necesidadesDisponibles}">
     <!-- HEADER MODIFICADO CON BOTÓN -->
     <header th:replace="~{components/page-header :: pageHeader(titulo='Necesidades', descripcion='Requerimientos registrados para orientar las donaciones.', acciones=~{::headerAccion})}">
       <th:block th:fragment="headerAccion">
@@ -22,10 +42,21 @@
 
     <!-- TABLA HTMX -->
     <section id="contenedor-tabla-necesidades"
-             class="card table-container col-span-4 md-col-span-8 lg-col-span-12"
+             th:class="${necesidadesDisponibles == false ? 'card mantenimiento-card col-span-4 md-col-span-8 lg-col-span-12' : 'card table-container col-span-4 md-col-span-8 lg-col-span-12'}"
              th:fragment="tabla-necesidades"
              aria-labelledby="titulo-listado" aria-describedby="resumen-necesidades">
 
+      <div th:if="${necesidadesDisponibles == false}" class="error-container">
+        <svg class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <h2 class="error-title">Necesidades en Mantenimiento</h2>
+        <p class="error-message">El servicio de donaciones y necesidades se encuentra temporalmente en mantenimiento. Podés seguir navegando por el resto de las secciones y volver a intentar en unos minutos.</p>
+      </div>
+
+      <th:block th:unless="${necesidadesDisponibles == false}">
       <div th:if="${necesidades == null or necesidades.isEmpty()}">
         <div th:replace="~{components/tables :: emptyState('Aún no hay requerimientos para mostrar.', null, 'inbox', null)}"></div>
       </div>
@@ -128,13 +159,16 @@
               itemLabel='necesidades'
            )}">
       </div>
+      </th:block>
 
     </section>
+    </th:block>
 
   </div>
 
   <!-- Modal de Nueva Necesidad -->
-  <div class="modal"
+  <div th:if="${necesidadesDisponibles}"
+       class="modal"
        id="modal-nueva-necesidad"
        role="dialog"
        aria-modal="true"
@@ -274,9 +308,11 @@
   </th:block>
 </aside>
 
-<div th:replace="~{layout/fragments/footer :: footer}"></div>
+<div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
 
+<th:block th:if="${necesidadesDisponibles}">
 <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
 <script type="module" th:src="@{/js/pages/entidades-beneficiarias/necesidades.js}"></script>
+</th:block>
 </body>
 </html>
