@@ -22,6 +22,7 @@ public class Viaje {
   private Ubicacion ubicacionActual;
   private LocalDateTime fechaUltimaActualizacion;
   private List<Ubicacion> ubicacionesParadas;
+  private int indiceParadaActual = 0;
   private boolean activo;
 
   public Viaje(Ruta ruta, Ubicacion ubicacionInicial) {
@@ -29,12 +30,36 @@ public class Viaje {
     this.ubicacionActual = ubicacionInicial;
     this.fechaUltimaActualizacion = LocalDateTime.now();
     this.activo = true;
+    this.indiceParadaActual = 0;
     this.setUbicacionesParadas(ruta);
   }
 
   public void actualizarUbicacion(Ubicacion ubicacion) {
     this.ubicacionActual = ubicacion;
     this.fechaUltimaActualizacion = LocalDateTime.now();
+  }
+
+  public Ubicacion obtenerProximaParada() {
+    if (this.ubicacionesParadas == null
+        || this.indiceParadaActual < 0
+        || this.indiceParadaActual >= this.ubicacionesParadas.size()) {
+      return null;
+    }
+    return this.ubicacionesParadas.get(this.indiceParadaActual);
+  }
+
+  public void avanzarParada() {
+    if (this.ubicacionesParadas != null && this.indiceParadaActual < this.ubicacionesParadas.size()) {
+      this.indiceParadaActual++;
+    }
+  }
+
+  public List<Ubicacion> obtenerParadasPendientes() {
+    if (this.ubicacionesParadas == null || this.indiceParadaActual >= this.ubicacionesParadas.size()) {
+      return List.of();
+    }
+    int inicio = Math.max(0, this.indiceParadaActual);
+    return List.copyOf(this.ubicacionesParadas.subList(inicio, this.ubicacionesParadas.size()));
   }
 
   public Double calcularPorcentajeAvance() {

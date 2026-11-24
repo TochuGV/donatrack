@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.logistica.events;
 
+import ar.edu.utn.frba.ddsi.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.events.dto.UbicacionEvent;
-import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.ViajeMapper;
 import ar.edu.utn.frba.ddsi.logistica.services.ViajeService;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +18,10 @@ public class UbicacionListener {
 
   @RabbitListener(queues = "${donatrack.events.queues.ubicacion}")
   public void onUbicacionActualizada(UbicacionEvent evento) {
+	if (evento == null || evento.patente() == null || evento.ubicacion() == null) {
+	  log.warn("Evento de ubicación inválido ignorado | evento={}", evento);
+	  return;
+	}
 	try {
 	  viajeService.actualizarViaje(evento.patente(), viajeMapper.toEntity(evento.ubicacion()));
 	} catch (ResourceNotFoundException e) {

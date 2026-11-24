@@ -42,6 +42,15 @@ public class MorphiaViajeRepository implements ViajeRepository {
       return cursor.toList();
     }
   }
+
+  @Override
+  public List<Viaje> findAllActivos() {
+    try (var cursor = this.datastore.find(Viaje.class)
+        .filter(Filters.eq("activo", true))
+        .iterator()) {
+      return cursor.toList();
+    }
+  }
   @Override
   public Optional<Viaje> findById(String id) {
     if (isInvalidId(id)) return Optional.empty();
