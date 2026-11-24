@@ -44,11 +44,11 @@ public class SecurityConfig {
           "/actuator/info",
           "/actuator/prometheus"
         ).permitAll();
+        auth.requestMatchers(HttpMethod.POST, "/rutas/callback").permitAll();
         auth.requestMatchers(
           "/health",
           "/actuator/health",
-          "/actuator/info",
-          "/callback/**"
+          "/actuator/info"
         ).permitAll();
         auth.anyRequest().authenticated();
       })
