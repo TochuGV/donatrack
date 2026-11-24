@@ -51,7 +51,6 @@
         <caption class="visually-hidden">Entregas en camino hacia la entidad</caption>
         <thead>
         <tr>
-          <th scope="col">Entrega</th>
           <th scope="col">Contenido</th>
           <th scope="col">Vehículo y Chofer</th>
           <th scope="col">Ubicación Actual</th>
@@ -61,9 +60,7 @@
         <tbody>
         <tr th:each="entrega : ${entregasActivas}" th:attr="data-viaje-fila=${entrega.viajeId != null ? entrega.viajeId : ''}">
 
-          <th scope="row" class="data-table__ref" th:text="${'#' + entrega.entregaId}">Entrega</th>
-
-          <td th:text="|${entrega.cantidadDonaciones} donación(es)|">Donaciones</td>
+          <th scope="row" th:text="${entrega.cantidadDonaciones == 1 ? '1 donación' : entrega.cantidadDonaciones + ' donaciones'}">Donaciones</th>
 
           <td>
             <button th:if="${entrega.viajeId != null}" type="button" class="ruta-asignada mapa-viajes-enlace"

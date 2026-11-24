@@ -73,8 +73,17 @@
 
     /* Alertas y Acciones Destructivas */
     --color-danger: light-dark(#991b1b, #dc2626);
+    --color-danger-text: light-dark(#991b1b, #f87171);
     --color-on-danger: #FFFFFF;
     --color-info: light-dark(var(--blue-700), #60A5FA);
+
+    /* Superficies y bordes para acciones en tablas (WCAG AA >= 4.5:1 texto, >= 3:1 borde) */
+    --action-primary-bg: light-dark(rgba(21, 92, 160, 0.08), rgba(82, 155, 218, 0.12));
+    --action-primary-border: light-dark(rgba(21, 92, 160, 0.65), rgba(82, 155, 218, 0.7));
+    --action-success-bg: light-dark(rgba(27, 101, 24, 0.08), rgba(95, 182, 92, 0.12));
+    --action-success-border: light-dark(rgba(27, 101, 24, 0.65), rgba(95, 182, 92, 0.7));
+    --action-danger-bg: light-dark(rgba(153, 27, 27, 0.08), rgba(220, 38, 38, 0.14));
+    --action-danger-border: light-dark(rgba(153, 27, 27, 0.65), rgba(248, 113, 113, 0.7));
 
     /* Barras de progreso (WCAG 1.4.11 >= 3:1 en track vacío y relleno) */
     --progress-track-bg: light-dark(var(--slate-200), var(--slate-950));

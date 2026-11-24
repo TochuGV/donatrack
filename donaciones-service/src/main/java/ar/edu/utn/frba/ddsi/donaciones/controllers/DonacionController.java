@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers;
 import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.landing.MetricasLandingResponse;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.TipoDonante;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.LoteService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.filtros.FiltrosDonacion;
@@ -56,6 +57,14 @@ public class DonacionController {
       @RequestParam(required = false) java.time.LocalDate desde,
       @RequestParam(required = false) java.time.LocalDate hasta) {
     return this.donacionService.obtenerMetricas(desde, hasta);
+  }
+
+  @GetMapping("/metricas/donante")
+  @PreAuthorize("hasRole('ADMIN') or (hasAuthority('VER_DONACION') and @authorizationUtil.esDonanteDelUsuario(#donanteId, #tipoDonante))")
+  public MetricasDonanteDonacionesResponse getMetricasDonante(
+      @RequestParam Long donanteId,
+      @RequestParam TipoDonante tipoDonante) {
+    return this.donacionService.obtenerMetricasDonante(donanteId, tipoDonante);
   }
 
   @GetMapping("/metricas/landing")

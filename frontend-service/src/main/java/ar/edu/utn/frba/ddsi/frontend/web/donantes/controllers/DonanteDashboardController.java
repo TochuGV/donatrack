@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.frontend.web.donantes.controllers;
 import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.CategoriaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.FiltrosDonacionDTO;
+import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.MetricasDonacionesDonanteResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.dto.donacion.SubcategoriaResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.frontend.clients.donaciones.services.CategoriaService;
@@ -26,7 +27,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
-import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 @Controller
@@ -55,15 +55,7 @@ public class DonanteDashboardController {
       HttpSession session,
       Model model) {
 
-    if (donanteId == null || tipoDonante == null) {
-      throw WebClientResponseException.create(
-          HttpStatus.SERVICE_UNAVAILABLE.value(),
-          "Datos de sesión de donante no disponibles",
-          HttpHeaders.EMPTY,
-          new byte[0],
-          null
-      );
-    }
+    validarSesionDonante(donanteId, tipoDonante);
 
     List<CategoriaResponse> categorias = categoriaService.findAll();
     Long categoriaSeleccionada = categorias.stream()
@@ -82,25 +74,15 @@ public class DonanteDashboardController {
       model.addAttribute("totalDonacionesPages", donacionesPage.totalPages());
       model.addAttribute("donacionesSize", sizeDonaciones);
       model.addAttribute("totalDonacionesElements", donacionesPage.totalElements());
-
-      long entidadesAsistidas = 0;
-
     } catch (Exception e) {
+      log.warn("No se pudieron cargar las donaciones del donante | donanteId={} tipoDonante={} mensaje={}",
+          donanteId, tipoDonante, e.getMessage());
       model.addAttribute("donaciones", List.of());
       model.addAttribute("currentDonacionesPage", 0);
       model.addAttribute("totalDonacionesPages", 1);
       model.addAttribute("donacionesSize", sizeDonaciones);
       model.addAttribute("totalDonacionesElements", 0L);
-      model.addAttribute("errorDonaciones", "No se pudieron cargar las donaciones.");
-      model.addAttribute("entidadesAsistidas", 0);
-    }
-
-    try {
-      MetricasDonanteResponse metricas = donanteService.findMetricas(donanteId, TipoDonante.valueOf(tipoDonante));
-      model.addAttribute("misionActual", metricas.misionActual());
-    } catch (Exception e) {
-      model.addAttribute("errorMetricas", "No se pudieron cargar las métricas.");
-      model.addAttribute("misionActual", null);
+      model.addAttribute("errorDonaciones", "No pudimos cargar tus donaciones en este momento.");
     }
 
     // Verificar notificaciones pendientes para mostrar el indicador en navbar
@@ -126,6 +108,52 @@ public class DonanteDashboardController {
     return "donantes/dashboard";
   }
 
+  @GetMapping("/donantes/dashboard/fragmento-metricas-impacto")
+  public String obtenerFragmentoMetricasImpacto(
+      @SessionAttribute(value = "donanteId", required = false) Long donanteId,
+      @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
+      Model model) {
+
+    validarSesionDonante(donanteId, tipoDonante);
+
+    try {
+      MetricasDonacionesDonanteResponse metricas = donacionService.obtenerMetricasDonante(donanteId, tipoDonante);
+      model.addAttribute("totalDonaciones", metricas != null ? metricas.totalDonaciones() : 0L);
+      model.addAttribute("entidadesAsistidas", metricas != null ? metricas.entidadesAsistidas() : 0L);
+      model.addAttribute("errorMetricasImpacto", null);
+    } catch (Exception e) {
+      log.warn("No se pudieron cargar las métricas históricas del donante | donanteId={} tipoDonante={} mensaje={}",
+          donanteId, tipoDonante, e.getMessage());
+      model.addAttribute("totalDonaciones", null);
+      model.addAttribute("entidadesAsistidas", null);
+      model.addAttribute("errorMetricasImpacto", "No pudimos cargar este dato en este momento.");
+    }
+
+    return "donantes/fragments/metricas-kpi :: kpi-impacto-respuesta";
+  }
+
+  @GetMapping("/donantes/dashboard/fragmento-mision-actual")
+  public String obtenerFragmentoMisionActual(
+      @SessionAttribute(value = "donanteId", required = false) Long donanteId,
+      @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
+      Model model) {
+
+    validarSesionDonante(donanteId, tipoDonante);
+
+    try {
+      MetricasDonanteResponse metricas = donanteService.findMetricas(donanteId, TipoDonante.valueOf(tipoDonante));
+      model.addAttribute("misionActual", metricas != null ? metricas.misionActual() : null);
+      model.addAttribute("errorMetricasMision", null);
+    } catch (Exception e) {
+      log.warn("No se pudo cargar la misión actual del donante | donanteId={} tipoDonante={} mensaje={}",
+          donanteId, tipoDonante, e.getMessage());
+      model.addAttribute("misionActual", null);
+      model.addAttribute("errorMetricasMision", "No pudimos cargar el progreso de tu misión en este momento.");
+    }
+
+    return "donantes/fragments/metricas-kpi :: kpi-mision-card";
+  }
+
   @GetMapping("/donantes/dashboard/fragmento-donaciones")
   public String paginarDonaciones(
       @RequestParam(required = false) Long categoriaId,
@@ -133,20 +161,11 @@ public class DonanteDashboardController {
       @RequestParam(required = false) String estadoDonacion,
       @RequestParam(defaultValue = "0") Integer page,
       @RequestParam(defaultValue = "5") Integer size,
-      @SessionAttribute("userId") Long userId,
       @SessionAttribute(value = "donanteId", required = false) Long donanteId,
       @SessionAttribute(value = "tipoDonante", required = false) String tipoDonante,
       Model model) {
 
-    if (donanteId == null || tipoDonante == null) {
-      throw WebClientResponseException.create(
-          HttpStatus.SERVICE_UNAVAILABLE.value(),
-          "Datos de sesión de donante no disponibles",
-          HttpHeaders.EMPTY,
-          new byte[0],
-          null
-      );
-    }
+    validarSesionDonante(donanteId, tipoDonante);
 
     int paginaEfectiva = page != null ? Math.max(0, page) : 0;
     int tamanoEfectivo = (size != null && size > 0 && size <= 100) ? size : DEFAULT_SIZE_DONACIONES;
@@ -163,12 +182,14 @@ public class DonanteDashboardController {
       model.addAttribute("totalDonacionesElements", donacionesPage.totalElements());
 
     } catch (Exception e) {
+      log.warn("Error al paginar donaciones del donante | donanteId={} tipoDonante={} mensaje={}",
+          donanteId, tipoDonante, e.getMessage());
       model.addAttribute("donaciones", List.of());
       model.addAttribute("currentDonacionesPage", paginaEfectiva);
       model.addAttribute("totalDonacionesPages", 1);
       model.addAttribute("donacionesSize", tamanoEfectivo);
       model.addAttribute("totalDonacionesElements", 0L);
-      model.addAttribute("errorDonaciones", "Error al cargar donaciones.");
+      model.addAttribute("errorDonaciones", "No pudimos cargar tus donaciones en este momento.");
     }
 
     return "donantes/dashboard :: tabla-donaciones";
@@ -188,8 +209,16 @@ public class DonanteDashboardController {
     return "donantes/dashboard :: selector-subcategorias";
   }
 
-  private FiltrosDonacionDTO filtrosDonante(Long donanteHumanoId, Long donanteJuridicoId, Long categoriaId, Long subcategoriaId, String estadoDonacion) {
-    return new FiltrosDonacionDTO(donanteHumanoId, donanteJuridicoId, estadoDonacion, categoriaId, subcategoriaId, null, null, null, null);
+  private void validarSesionDonante(Long donanteId, String tipoDonante) {
+    if (donanteId == null || tipoDonante == null) {
+      throw WebClientResponseException.create(
+          HttpStatus.SERVICE_UNAVAILABLE.value(),
+          "Datos de sesión de donante no disponibles",
+          HttpHeaders.EMPTY,
+          new byte[0],
+          null
+      );
+    }
   }
 
   private String estadoValido(String estado) {

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.utils;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionUpdateRequest;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personaDonante.TipoDonante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.PersonaHumanaRepository;
@@ -26,6 +27,14 @@ public class AuthorizationUtil {
   public boolean esPersonaJuridicaDelUsuario(Long personaId) {
     if (personaId == null) return false;
     return this.personaJuridicaRepository.existsByIdAndUsuarioId(personaId, this.usuarioActual());
+  }
+
+  public boolean esDonanteDelUsuario(Long donanteId, TipoDonante tipoDonante) {
+    if (donanteId == null || tipoDonante == null) return false;
+    return switch (tipoDonante) {
+      case HUMANA -> this.esPersonaHumanaDelUsuario(donanteId);
+      case JURIDICA -> this.esPersonaJuridicaDelUsuario(donanteId);
+    };
   }
 
   public boolean esEntidadBeneficiariaDelUsuario(Long entidadId) {
