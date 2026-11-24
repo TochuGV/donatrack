@@ -8,7 +8,8 @@ import lombok.RequiredArgsConstructor;
 public enum CategoriaArchivo {
   BIENES("bienes"),
   ENTREGAS("entregas"),
-  ENTIDADES("entidades");
+  ENTIDADES("entidades"),
+  INSIGNIAS("insignias");
 
   private final String directorio;
 }

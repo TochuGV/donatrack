@@ -38,11 +38,23 @@ public class MisionCompletada {
   })
   private Donante donante;
 
+  @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+  @JoinColumn(name = "registroPublicacionId")
+  private RegistroPublicacion registroPublicacion;
+
   public MisionCompletada(Mision mision, LocalDate fechaCompletada, InsigniaObtenida insigniaObtenida, Integer nroMisionCompletada, Donante donante) {
     this.mision = mision;
     this.fechaCompletada = fechaCompletada;
     this.insigniaObtenida = insigniaObtenida;
     this.nroMisionCompletada = nroMisionCompletada;
     this.donante = donante;
+  }
+
+  public boolean fuePublicada() {
+    return this.registroPublicacion != null;
+  }
+
+  public void registrarPublicacion(RegistroPublicacion registroPublicacion) {
+    this.registroPublicacion = registroPublicacion;
   }
 }

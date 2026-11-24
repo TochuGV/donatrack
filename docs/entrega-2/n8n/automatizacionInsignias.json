@@ -10,140 +10,34 @@
       "typeVersion": 2.1,
       "position": [
         0,
-        240
+        176
       ],
-      "id": "3dd89709-7c2e-41d7-bdbf-4d71cd53aa88",
+      "id": "4bdb2220-e6d0-48ec-b03d-cf718196d0b1",
       "name": "Webhook",
       "webhookId": "7d510aaa-0366-4a12-bd25-6e40f9a9609b"
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "6c076af0-7fa9-4b7e-8e06-c52fc55eb965",
-              "name": "prompt",
-              "value": "=A high-quality 3D digital badge representing the achievement \"{{ $('Webhook').item.json.body.insignia }}\" for a charity donation platform. The badge should symbolize that the user \"{{ $('Webhook').item.json.body.descripcion }}\". The design must feel rewarding, warm, and generous, without any text or words inside the image.",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
+        "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.JWT_SECRET;\nif (!secret) {\n  throw new Error('JWT_SECRET no esta configurado en el entorno de n8n');\n}\n\nconst now = Math.floor(Date.now() / 1000);\nconst header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');\nconst payload = Buffer.from(JSON.stringify({\n  sub: 'sistema-n8n',\n  type: 'm2m',\n  permisos: ['EDITAR_PERFIL', 'VER_INCENTIVOS'],\n  iat: now,\n  exp: now + 300\n})).toString('base64url');\n\nconst signature = crypto\n  .createHmac('sha256', Buffer.from(secret, 'utf8'))\n  .update(`${header}.${payload}`)\n  .digest('base64url');\n\nreturn [{ json: { token: `${header}.${payload}.${signature}` } }];"
       },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
-        896,
-        272
+        208,
+        176
       ],
-      "id": "e8bc96bb-a544-472a-9e9d-8e75810cdf85",
-      "name": "Crear Prompt"
+      "id": "c02f526e-6ddf-4649-8f90-7496ece1a47b",
+      "name": "Generar JWT M2M"
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "8f0f8b6b-ab3b-4e38-ae2d-8ab5872a67ab",
-              "name": "post",
-              "value": "={{ $('Webhook').item.json.body.usuario }} acaba de conseguir la insignia {{ $('Webhook').item.json.body.insignia }}!!\n\nSumate vos también a transformar realidades. 💙 Ayudanos a seguir construyendo una red más fuerte y transparente junto a UTN Solidaria.\n📍 Conocé más y participá: http://donatrack.northcentralus.cloudapp.azure.com  #DonaTrack #UTNSolidaria #ImpactoPositivo #Solidaridad  \n  \n  ",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        672,
-        272
-      ],
-      "id": "0a37640c-e60c-47c2-9c84-4032440ac3eb",
-      "name": "Pie de post"
-    },
-    {
-      "parameters": {
-        "content": "Se crea la descripcion que ira como pie de la publicacion en la red social elegida",
-        "height": 128,
-        "width": 150,
-        "color": 6
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        640,
-        416
-      ],
-      "id": "8a47f417-133e-4a0d-9d87-cf13d9951291",
-      "name": "Sticky Note"
-    },
-    {
-      "parameters": {
-        "content": "Desarrollamos un prompt en ingles con el input recibido para generar la imagen",
-        "height": 96,
-        "width": 166,
-        "color": 6
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        880,
-        160
-      ],
-      "id": "0a8cfdf9-4904-4532-a3e8-6a9815f48b9b",
-      "name": "Sticky Note1"
-    },
-    {
-      "parameters": {
-        "content": "Enviamos el prompt a la API elegida para generar la imagen de la insignia",
-        "height": 96,
-        "width": 170,
-        "color": 6
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1312,
-        160
-      ],
-      "id": "08c46caf-9f3e-43b2-a0a2-911a99c53e00",
-      "name": "Sticky Note2"
-    },
-    {
-      "parameters": {
-        "content": "Publicamos la imagen generada junto con la descripción del post",
-        "height": 80,
-        "width": 182,
-        "color": 6
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1712,
-        464
-      ],
-      "id": "75a4e7c7-7930-44c7-8d14-43ff2463d978",
-      "name": "Sticky Note3"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "http://api-gateway:8090/api/incentivos/callbacks",
-        "sendBody": true,
-        "bodyParameters": {
+        "url": "=http://api-gateway:8090/api/incentivos/donantes/{{ $('Webhook').first().json.body.idDonante }}/misiones/{{ $('Webhook').first().json.body.nroMisionCompletada }}/publicacion?tipoDonante={{ $('Webhook').first().json.body.tipoDonante }}",
+        "sendHeaders": true,
+        "headerParameters": {
           "parameters": [
             {
-              "name": "estado",
-              "value": "Exito"
-            },
-            {
-              "name": "detalle",
-              "value": "=Publicacion del usuario {{ $('Webhook').item.json.body.usuario }} creada."
-            },
-            {
-              "name": "fecha",
-              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Generar JWT M2M').first().json.token }}"
             }
           ]
         },
@@ -152,57 +46,11 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        2224,
-        640
+        416,
+        176
       ],
-      "id": "4570c25d-7ede-43d0-a315-7a7a1df04bb6",
-      "name": "Callback resultado"
-    },
-    {
-      "parameters": {
-        "documentId": {
-          "__rl": true,
-          "value": "1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs",
-          "mode": "list",
-          "cachedResultName": "Historial publicaciones insignias",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs/edit?usp=drivesdk"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": "gid=0",
-          "mode": "list",
-          "cachedResultName": "Hoja 1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs/edit#gid=0"
-        },
-        "filtersUI": {
-          "values": [
-            {
-              "lookupColumn": "usuario",
-              "lookupValue": "={{ $json.body.usuario }}"
-            },
-            {
-              "lookupColumn": "insignia",
-              "lookupValue": "={{ $json.body.insignia }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [
-        224,
-        256
-      ],
-      "id": "e395c6cf-09af-4437-8029-e49c61729b1a",
-      "name": "Obtener previas publicaciones",
-      "alwaysOutputData": true,
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "dw0SZC4WiahNdIFp",
-          "name": "Google Sheets account"
-        }
-      },
+      "id": "72902dcc-a994-43a0-81d5-5d291e7e3c86",
+      "name": "Verificar publicacion previa",
       "onError": "continueErrorOutput"
     },
     {
@@ -217,11 +65,11 @@
           "conditions": [
             {
               "id": "73852ec9-d11f-44b8-8ee9-6d96c831d54d",
-              "leftValue": "={{ $json.usuario }}",
+              "leftValue": "={{ $json.publicada }}",
               "rightValue": "",
               "operator": {
-                "type": "string",
-                "operation": "notEmpty",
+                "type": "boolean",
+                "operation": "true",
                 "singleValue": true
               }
             }
@@ -233,200 +81,171 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        448,
-        176
+        640,
+        160
       ],
-      "id": "551ea993-6553-47cf-9338-f1e2f78c1802",
+      "id": "1cb043f1-eee3-4506-ae29-8d4c6b648074",
       "name": "Duplicado?"
     },
     {
       "parameters": {
-        "operation": "append",
-        "documentId": {
-          "__rl": true,
-          "value": "1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs",
-          "mode": "list",
-          "cachedResultName": "Historial publicaciones insignias",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs/edit?usp=drivesdk"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": "gid=0",
-          "mode": "list",
-          "cachedResultName": "Hoja 1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ga6YQqnHJPTbi2n85yyQerHMJzhzlFWWDFZAI-cDHFs/edit#gid=0"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "usuario": "={{ $('Webhook').item.json.body.usuario }}",
-            "insignia": "={{ $('Webhook').item.json.body.insignia }}",
-            "descripcion": "={{ $('Webhook').item.json.body.descripcion }}",
-            "fecha": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
-          },
-          "matchingColumns": [],
-          "schema": [
+        "assignments": {
+          "assignments": [
             {
-              "id": "usuario",
-              "displayName": "usuario",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "insignia",
-              "displayName": "insignia",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "descripcion",
-              "displayName": "descripcion",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "fecha",
-              "displayName": "fecha",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
+              "id": "8f0f8b6b-ab3b-4e38-ae2d-8ab5872a67ab",
+              "name": "post",
+              "value": "={{ $('Webhook').first().json.body.usuario }} acaba de conseguir la insignia {{ $('Webhook').first().json.body.insignia }}!!\n\nSumate vos también a transformar realidades. 💙 Ayudanos a seguir construyendo una red más fuerte y transparente junto a UTN Solidaria.\n📍 Conocé más y participá: https://donatrack.northcentralus.cloudapp.azure.com  #DonaTrack #UTNSolidaria #ImpactoPositivo #Solidaridad",
+              "type": "string"
             }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
+          ]
         },
         "options": {}
       },
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
-        1968,
-        656
+        880,
+        208
       ],
-      "id": "f41cdce6-1687-4ba8-96f3-07e45f478aff",
-      "name": "Actualizar planilla de publicaciones",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "dw0SZC4WiahNdIFp",
-          "name": "Google Sheets account"
-        }
-      },
-      "onError": "continueErrorOutput"
+      "id": "dfbd297c-91a0-42b2-94e8-4c9769fba6fc",
+      "name": "Pie de post"
     },
     {
       "parameters": {
-        "content": "Obtenemos la planilla de publicaciones previas para evitar duplicados",
-        "height": 112,
-        "width": 150,
-        "color": 6
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        192,
-        112
-      ],
-      "id": "18a39ca7-029f-45b2-925b-c59f55750e8e",
-      "name": "Sticky Note4"
-    },
-    {
-      "parameters": {
-        "content": "Actualizamos la planilla de publicaciones",
-        "height": 80,
-        "width": 166,
-        "color": 6
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1936,
-        560
-      ],
-      "id": "3d41c831-f6b5-464a-a0da-62fdc55f8699",
-      "name": "Sticky Note5"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=https://api.cloudflare.com/client/v4/accounts/5ee67959c517997724eebfd9311a84ba/ai/run/@cf/black-forest-labs/flux-1-schnell",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ prompt: $('Crear Prompt').item.json.prompt }) }}",
-        "options": {
-          "response": {
-            "response": {
-              "responseFormat": "json"
+        "assignments": {
+          "assignments": [
+            {
+              "id": "512db437-1ca9-40d5-9e22-7bb7579411d5",
+              "name": "descripcion",
+              "value": "=Imagen ilustrativa de la insignia {{ $('Webhook').first().json.body.insignia }} obtenida por {{ $('Webhook').first().json.body.usuario }}",
+              "type": "string"
             }
-          }
-        }
+          ]
+        },
+        "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
-        1360,
-        272
+        1312,
+        208
       ],
-      "id": "dea85068-9186-469a-8004-4bdcd0163b7c",
-      "name": "Cloudflare API",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "bkuuMNDrpEdHASJF",
-          "name": "Header Auth account"
-        }
-      },
-      "onError": "continueErrorOutput"
+      "id": "60045e17-0f4b-4059-8542-dbc13f1f3b95",
+      "name": "Crear Descripcion Imagen"
     },
     {
       "parameters": {
-        "jsCode": "const base64 = $input.first().json.result.image;\nreturn [{\n  json: {},\n  binary: {\n    'imagen.png': {\n      data: base64,\n      mimeType: 'image/png',\n      fileName: 'imagen.png'\n    }\n  }\n}];"
+        "jsCode": "const base64 = $input.first().json.result.image;\nconst isJpeg = typeof base64 === 'string' && base64.startsWith('/9j/');\nconst mimeType = isJpeg ? 'image/jpeg' : 'image/png';\nconst fileName = isJpeg ? 'imagen.jpg' : 'imagen.png';\nreturn [{\n  json: { fileName, mimeType },\n  binary: {\n    data: {\n      data: base64,\n      mimeType,\n      fileName\n    }\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1552,
-        176
+        1760,
+        160
       ],
-      "id": "4fbf4b13-9838-4552-bdfd-a0d3ae0bba72",
-      "name": "Parsear de binario a png"
+      "id": "b855005b-475b-4153-b672-1173f2f4c2ac",
+      "name": "Parsear de binario a imagen"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://frontend-service:8080/internal/imagenes/insignias",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Generar JWT M2M').first().json.token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "imagen",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1984,
+        160
+      ],
+      "id": "52138e25-dcce-4ab9-90db-d4a793e84bc1",
+      "name": "Subir imagen a DonaTrack",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://api-gateway:8090/api/incentivos/donantes/{{ $('Webhook').first().json.body.idDonante }}/insignias/{{ $('Webhook').first().json.body.nroMisionCompletada }}?tipoDonante={{ $('Webhook').first().json.body.tipoDonante }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Generar JWT M2M').first().json.token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ descripcion: $('Crear Descripcion Imagen').first().json.descripcion, url: $('Subir imagen a DonaTrack').first().json.key }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2208,
+        160
+      ],
+      "id": "38b9effc-e3fe-465c-b244-d76c4882a65f",
+      "name": "Actualizar Imagen de insignia",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nitems[0].binary = $('Parsear de binario a imagen').first().binary;\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2432,
+        160
+      ],
+      "id": "61542f53-8c60-485e-a3b8-421b8edb6b15",
+      "name": "Recuperar imagen"
     },
     {
       "parameters": {
         "authentication": "webhook",
-        "content": "={{ $('Pie de post').item.json.post }}",
+        "content": "={{ $('Pie de post').first().json.post }}",
         "options": {},
         "files": {
           "values": [
-            {
-              "inputFieldName": "imagen.png"
-            }
+            {}
           ]
         }
       },
       "type": "n8n-nodes-base.discord",
       "typeVersion": 2,
       "position": [
-        1744,
-        560
+        2656,
+        160
       ],
-      "id": "1d8de8bb-58a8-4a42-8879-79fefa1bd078",
+      "id": "5505170d-5a1f-41fd-9d25-d2cb5e893509",
       "name": "Crear publicacion",
       "webhookId": "ce7d4113-e318-42ef-963c-74c50d579031",
       "credentials": {
         "discordWebhookApi": {
-          "id": "o5LKFpnYRLlh2s3o",
+          "id": "zH9yXbzJtBYXh8FG",
           "name": "Discord Webhook account"
         }
       },
@@ -435,17 +254,45 @@
     {
       "parameters": {
         "method": "POST",
+        "url": "=http://api-gateway:8090/api/incentivos/donantes/{{ $('Webhook').first().json.body.idDonante }}/misiones/{{ $('Webhook').first().json.body.nroMisionCompletada }}/publicacion?tipoDonante={{ $('Webhook').first().json.body.tipoDonante }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Generar JWT M2M').first().json.token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ redSocial: 'Discord', contenido: $('Pie de post').first().json.post, descripcion: $('Webhook').first().json.body.descripcion, fechaPublicacion: $now.toFormat(\"yyyy-MM-dd'T'HH:mm:ss\") }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2880,
+        160
+      ],
+      "id": "72ea18f3-2a52-4c37-bf6a-e3b35c4c5503",
+      "name": "Registrar publicacion",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
         "url": "http://api-gateway:8090/api/incentivos/callbacks",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
             {
               "name": "estado",
-              "value": "Error"
+              "value": "Exito"
             },
             {
               "name": "detalle",
-              "value": "=Fallo al actualizar planilla durante una publicacion."
+              "value": "=Publicacion del usuario {{ $('Webhook').first().json.body.usuario }} creada e imagen de insignia persistida."
             },
             {
               "name": "fecha",
@@ -458,11 +305,11 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        2224,
-        816
+        3104,
+        160
       ],
-      "id": "215ab68c-f4da-4a44-bce7-fff261c37359",
-      "name": "Callback error - SpreadSheets"
+      "id": "340d057d-9048-4f57-847c-14f5df3a4d9a",
+      "name": "Callback resultado"
     },
     {
       "parameters": {
@@ -477,7 +324,7 @@
             },
             {
               "name": "detalle",
-              "value": "=Fallo al crear publicacion de usuario {{ $('Webhook').item.json.body.usuario }}."
+              "value": "=El usuario {{ $('Webhook').first().json.body.usuario }} ya realizo una publicacion de la insignia {{ $('Webhook').first().json.body.insignia }}."
             },
             {
               "name": "fecha",
@@ -490,11 +337,11 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        1968,
-        864
+        880,
+        0
       ],
-      "id": "6d9e9d1a-c97b-4a6c-b277-0f3ca778d36a",
-      "name": "Callback error - Red Social"
+      "id": "ee8b42fe-7d76-4f4c-95bd-e4491bd7655a",
+      "name": "Callback error - Duplicacion"
     },
     {
       "parameters": {
@@ -509,7 +356,7 @@
             },
             {
               "name": "detalle",
-              "value": "=Fallo con la API genAI durante publicacion de usuario {{ $('Webhook').item.json.body.usuario }}."
+              "value": "=Fallo al consultar el historial de publicaciones del usuario {{ $('Webhook').first().json.body.usuario }}."
             },
             {
               "name": "fecha",
@@ -522,10 +369,42 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        1728,
-        928
+        640,
+        384
       ],
-      "id": "7ea5ef4a-90eb-4a2e-905f-ee41882e875e",
+      "id": "da1080b6-f2f7-41a5-9b18-26d2f37ad15a",
+      "name": "Callback error - Consulta Publicacion"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api-gateway:8090/api/incentivos/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo con la API genAI durante publicacion de usuario {{ $('Webhook').first().json.body.usuario }}."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1760,
+        384
+      ],
+      "id": "0be7fac3-4651-4c14-82ff-99e0479f2510",
       "name": "Callback error - API"
     },
     {
@@ -541,7 +420,7 @@
             },
             {
               "name": "detalle",
-              "value": "=El usuario {{ $('Webhook').item.json.body.usuario }} ya realizo una publicacion de la insignia {{ $('Webhook').item.json.body.insignia }}."
+              "value": "=Fallo al almacenar la imagen de insignia en DonaTrack para el usuario {{ $('Webhook').first().json.body.usuario }}."
             },
             {
               "name": "fecha",
@@ -554,150 +433,11 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        672,
-        80
+        2208,
+        384
       ],
-      "id": "6803789f-dd01-453f-a456-9c7440265842",
-      "name": "Callback error - Duplicacion"
-    },
-    {
-      "parameters": {
-        "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.JWT_SECRET;\nif (!secret) {\n  throw new Error('JWT_SECRET no esta configurado en el entorno de n8n');\n}\n\nconst now = Math.floor(Date.now() / 1000);\nconst header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');\nconst payload = Buffer.from(JSON.stringify({\n  sub: 'sistema-n8n',\n  type: 'm2m',\n  permisos: ['EDITAR_PERFIL'],\n  iat: now,\n  exp: now + 300\n})).toString('base64url');\n\nconst signature = crypto\n  .createHmac('sha256', Buffer.from(secret, 'utf8'))\n  .update(`${header}.${payload}`)\n  .digest('base64url');\n\nreturn [{ json: { token: `${header}.${payload}.${signature}` } }];"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        2432,
-        640
-      ],
-      "id": "3d6ce536-347e-4087-bb9e-2a7db70ea519",
-      "name": "Generar JWT M2M"
-    },
-    {
-      "parameters": {
-        "method": "PATCH",
-        "url": "=http://api-gateway:8090/api/incentivos/donantes/{{ $('Webhook').item.json.body.idDonante }}/insignias/{{ $('Webhook').item.json.body.nroMisionCompletada }}?tipoDonante={{ $('Webhook').item.json.body.tipoDonante }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $('Generar JWT M2M').first().json.token }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "descripcion",
-              "value": "={{ $('Crear Descripcion Imagen').item.json.descripcion }}"
-            },
-            {
-              "name": "url",
-              "value": "={{ $('Subir imagen a la nube').item.json.webViewLink }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        2640,
-        640
-      ],
-      "id": "d78b00c7-c0c0-4132-9b29-ac2571fabe50",
-      "name": "Actualizar Imagen de insignia"
-    },
-    {
-      "parameters": {
-        "content": "Volvemos al back para guardar la imagen creada",
-        "height": 80,
-        "width": 150,
-        "color": 6
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        2400,
-        544
-      ],
-      "id": "06dab52f-9a33-49dd-90f2-b6adefa158ab",
-      "name": "Sticky Note6"
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "512db437-1ca9-40d5-9e22-7bb7579411d5",
-              "name": "descripcion",
-              "value": "=Imagen ilustrativa de la insignia {{ $('Webhook').item.json.body.insignia }} obtenida por {{ $('Webhook').item.json.body.usuario }}",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        1136,
-        272
-      ],
-      "id": "61d88675-b8a6-49e4-a464-28f484451c09",
-      "name": "Crear Descripcion Imagen"
-    },
-    {
-      "parameters": {
-        "content": "Persistimos la imagen en la nube para obtener la url",
-        "height": 80,
-        "width": 150,
-        "color": 6
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1728,
-        0
-      ],
-      "id": "6d7dbd4c-53b3-4f10-915c-90d614ffab49",
-      "name": "Sticky Note7"
-    },
-    {
-      "parameters": {
-        "inputDataFieldName": "imagen.png",
-        "name": "=donante{{ $('Webhook').item.json.body.idDonante }}-mision{{ $('Webhook').item.json.body.nroMisionCompletada }}-{{ $('Webhook').item.json.body.insignia }}.png",
-        "driveId": {
-          "__rl": true,
-          "mode": "list",
-          "value": "My Drive"
-        },
-        "folderId": {
-          "__rl": true,
-          "value": "1drfW_JQ8dG3YTOA83xnIOCMR0zXZCvc_",
-          "mode": "list",
-          "cachedResultName": "Imagenes insignias",
-          "cachedResultUrl": "https://drive.google.com/drive/folders/1drfW_JQ8dG3YTOA83xnIOCMR0zXZCvc_"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.googleDrive",
-      "typeVersion": 3,
-      "position": [
-        1744,
-        96
-      ],
-      "id": "9532cdab-c0fa-4351-9776-77576d2b54be",
-      "name": "Subir imagen a la nube",
-      "credentials": {
-        "googleDriveOAuth2Api": {
-          "id": "HldIWlcM2dlsyzbl",
-          "name": "Google Drive account"
-        }
-      },
-      "onError": "continueErrorOutput"
+      "id": "34328a41-2ea9-4dca-8948-6ab6f8ad037e",
+      "name": "Callback error - Storage"
     },
     {
       "parameters": {
@@ -712,7 +452,7 @@
             },
             {
               "name": "detalle",
-              "value": "=Fallo al subir imagen a la nube."
+              "value": "=Fallo al persistir la URL de la imagen de insignia para el usuario {{ $('Webhook').first().json.body.usuario }}."
             },
             {
               "name": "fecha",
@@ -725,61 +465,246 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        1968,
-        112
+        2432,
+        384
       ],
-      "id": "065f5d69-95d9-462b-b403-d0cc51b366ab",
-      "name": "Callback error - Drive"
+      "id": "88235590-62c7-4894-9add-339de7f6d7e8",
+      "name": "Callback error - Actualizar Insignia"
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all();\nitems[0].binary = $('Parsear de binario a png').first().binary;\nreturn items;"
+        "method": "POST",
+        "url": "http://api-gateway:8090/api/incentivos/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo al crear publicacion en red social del usuario {{ $('Webhook').first().json.body.usuario }}."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
       },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
       "position": [
-        1744,
-        288
+        2880,
+        384
       ],
-      "id": "d929f1c4-5d75-446e-8164-21c201eaaf03",
-      "name": "Recuperar imagen"
+      "id": "058aad1a-8c42-471d-904c-5f8f4676a881",
+      "name": "Callback error - Red Social"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api-gateway:8090/api/incentivos/callbacks",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "Error"
+            },
+            {
+              "name": "detalle",
+              "value": "=Fallo al registrar la publicacion en el servicio de incentivos para el usuario {{ $('Webhook').first().json.body.usuario }}."
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3104,
+        384
+      ],
+      "id": "c459779c-9829-4106-b304-fb68555061c6",
+      "name": "Callback error - Registro Publicacion"
+    },
+    {
+      "parameters": {
+        "content": "Consultamos en incentivos-service si la misión completada ya posee un RegistroPublicacion para evitar duplicados",
+        "height": 112,
+        "width": 190,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        384,
+        16
+      ],
+      "id": "34211004-10ea-4bfc-afad-bf7ed1f39af5",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "Se crea la descripcion que ira como pie de la publicacion en la red social elegida",
+        "height": 112,
+        "width": 166,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        848,
+        352
+      ],
+      "id": "f80cb874-51f5-4ba9-8c33-92575d66b9ed",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Desarrollamos un prompt en ingles con el input recibido para generar la imagen",
+        "height": 96,
+        "width": 166,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        64
+      ],
+      "id": "7497d9d1-9f6d-4a51-abc1-45bb10d59987",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "Enviamos el prompt a la API elegida para generar la imagen de la insignia",
+        "height": 96,
+        "width": 170,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1504,
+        64
+      ],
+      "id": "b7584470-558b-4e13-a264-06732b24e22d",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "Almacenamos la imagen en el storage de DonaTrack (Azure Blob/Local) y persistimos su clave relativa en incentivos-service",
+        "height": 112,
+        "width": 220,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        0
+      ],
+      "id": "60716f15-d09c-4947-a55e-2a2fc9483d75",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "Publicamos la imagen generada junto con la descripción del post y registramos la publicación en incentivos-service",
+        "height": 112,
+        "width": 220,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2688,
+        0
+      ],
+      "id": "692b2132-5c0b-4057-8007-a4ebf398860a",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6c076af0-7fa9-4b7e-8e06-c52fc55eb965",
+              "name": "prompt",
+              "value": "=={{ (() => { const pick = (a) => a[Math.floor(Math.random() * a.length)]; const nombre = ($('Webhook').first().json.body.insignia || '').toLowerCase(); const formas = ['circular 3D collectible medallion', 'octagonal 3D sculpted crest medallion', 'hexagonal 3D faceted emblem', 'rounded shield-shaped 3D badge', 'scalloped starburst 3D medallion']; const paletas = ['brushed gold metal and glossy royal blue enamel on a dark navy gradient background', 'polished rose gold metal and deep emerald green enamel on a dark forest teal gradient background', 'warm burnished gold metal and rich crimson ruby enamel on a deep burgundy gradient background', 'gleaming silver platinum metal and vibrant amethyst violet enamel on a dark midnight indigo gradient background', 'champagne gold metal and bright turquoise enamel on a deep ocean slate gradient background', 'warm bronze gold metal and glowing amber sapphire enamel on a dark charcoal blue gradient background']; const detalles = ['smooth blank beveled rim with subtle glowing light particles', 'smooth blank fluted metallic border with delicate carved geometric accents', 'smooth blank polished double-ring rim with soft radiant halo', 'smooth blank gem-cut metallic frame with subtle shimmering sparkles']; let simbolos = ['a radiant star above a glowing heart framed by sculpted laurel branches', 'a luminous crystal heart surrounded by small floating stars', 'a stylized sun emblem with warm faceted rays and olive leaves']; if (nombre.includes('racha')) simbolos = ['a glowing stylized flame rising from interlocking hearts', 'a radiant phoenix wing wrapping a bright glowing spark', 'a sculpted eternal torch flame with orbiting golden sparks']; else if (nombre.includes('explorador')) simbolos = ['a polished compass rose surrounded by small sparkling stars and olive leaves', 'a stylized glowing globe cradled by sculpted geometric wings', 'a crystal star compass with faceted directional points and laurel leaves']; else if (nombre.includes('gran donador')) simbolos = ['sculpted open hands gently cradling a luminous crystal heart', 'a glowing faceted heart gem resting inside a stylized crown of leaves', 'two stylized embracing arcs forming a radiant glowing heart prism']; else if (nombre.includes('impacto')) simbolos = ['a glowing tree of life with vibrant gem-like leaves sprouting from a heart', 'radiant concentric ripples expanding around a bright crystal diamond heart', 'a blooming stylized lotus flower holding a luminous golden orb']; return `A single centered ${pick(formas)} icon featuring ${pick(simbolos)}. Crafted from ${pick(paletas)}, ${pick(detalles)}, purely symbolic iconography, Blender Cycles 3D studio render, warm soft rim lighting, crisp reflections, symmetrical composition, purely visual ornament.`; })() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1088,
+        208
+      ],
+      "id": "a772b801-f814-4c6f-a200-932bd954e3dd",
+      "name": "Crear Prompt"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.cloudflare.com/client/v4/accounts/5ee67959c517997724eebfd9311a84ba/ai/run/@cf/black-forest-labs/flux-2-klein-4b",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $('Crear Prompt').first().json.prompt }}"
+            },
+            {
+              "name": "width",
+              "value": "1024"
+            },
+            {
+              "name": "height",
+              "value": "1024"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1520,
+        208
+      ],
+      "id": "3a295c9b-14c2-47ca-8e55-8c1d75322aa2",
+      "name": "Cloudflare API",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "02MQJCsrSKxXLZ0U",
+          "name": "Header Auth account"
+        }
+      },
+      "onError": "continueErrorOutput"
     }
   ],
   "connections": {
     "Webhook": {
-      "main": [
-        [
-          {
-            "node": "Obtener previas publicaciones",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Crear Prompt": {
-      "main": [
-        [
-          {
-            "node": "Crear Descripcion Imagen",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Pie de post": {
-      "main": [
-        [
-          {
-            "node": "Crear Prompt",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Callback resultado": {
       "main": [
         [
           {
@@ -790,7 +715,18 @@
         ]
       ]
     },
-    "Obtener previas publicaciones": {
+    "Generar JWT M2M": {
+      "main": [
+        [
+          {
+            "node": "Verificar publicacion previa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar publicacion previa": {
       "main": [
         [
           {
@@ -801,7 +737,7 @@
         ],
         [
           {
-            "node": "Callback error - SpreadSheets",
+            "node": "Callback error - Consulta Publicacion",
             "type": "main",
             "index": 0
           }
@@ -826,76 +762,11 @@
         ]
       ]
     },
-    "Actualizar planilla de publicaciones": {
+    "Pie de post": {
       "main": [
         [
           {
-            "node": "Callback resultado",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Callback error - SpreadSheets",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Cloudflare API": {
-      "main": [
-        [
-          {
-            "node": "Parsear de binario a png",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Callback error - API",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Parsear de binario a png": {
-      "main": [
-        [
-          {
-            "node": "Subir imagen a la nube",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Crear publicacion": {
-      "main": [
-        [
-          {
-            "node": "Actualizar planilla de publicaciones",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Callback error - Red Social",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Generar JWT M2M": {
-      "main": [
-        [
-          {
-            "node": "Actualizar Imagen de insignia",
+            "node": "Crear Prompt",
             "type": "main",
             "index": 0
           }
@@ -913,7 +784,36 @@
         ]
       ]
     },
-    "Subir imagen a la nube": {
+    "Parsear de binario a imagen": {
+      "main": [
+        [
+          {
+            "node": "Subir imagen a DonaTrack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subir imagen a DonaTrack": {
+      "main": [
+        [
+          {
+            "node": "Actualizar Imagen de insignia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error - Storage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar Imagen de insignia": {
       "main": [
         [
           {
@@ -924,7 +824,7 @@
         ],
         [
           {
-            "node": "Callback error - Drive",
+            "node": "Callback error - Actualizar Insignia",
             "type": "main",
             "index": 0
           }
@@ -941,11 +841,76 @@
           }
         ]
       ]
+    },
+    "Crear publicacion": {
+      "main": [
+        [
+          {
+            "node": "Registrar publicacion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error - Red Social",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar publicacion": {
+      "main": [
+        [
+          {
+            "node": "Callback resultado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error - Registro Publicacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear Prompt": {
+      "main": [
+        [
+          {
+            "node": "Crear Descripcion Imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cloudflare API": {
+      "main": [
+        [
+          {
+            "node": "Parsear de binario a imagen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback error - API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "d74bf669cf5b5dde71956cb66de122b4d25a48ac1c72e0cd8276a29de5079de4"
+    "instanceId": "6d85dd32450051867e19cacd1eff1e1956c533070043a949e279de1c52146464"
   }
 }

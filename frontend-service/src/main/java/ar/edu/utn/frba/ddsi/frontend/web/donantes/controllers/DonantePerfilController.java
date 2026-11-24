@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontend.web.donantes.controllers;
 
 import ar.edu.utn.frba.ddsi.common.dto.error.ErrorResponse;
+import ar.edu.utn.frba.ddsi.common.dto.pageable.PageResponse;
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.usuario.UsuarioContraseniaUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.usuario.UsuarioNombreUpdateRequest;
 import ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.services.UsuarioService;
@@ -67,7 +68,7 @@ public class DonantePerfilController {
 
   private void cargarMetricas(Long donanteId, TipoDonante tipoDonante, Model model) {
     String categoriaActual = "No disponible";
-    int cantidadInsignias = 0;
+    long cantidadInsignias = 0;
     String errorMetricas = null;
     try {
       MetricasDonanteResponse metricas = donanteService.findMetricas(donanteId, tipoDonante);
@@ -79,8 +80,8 @@ public class DonantePerfilController {
     }
 
     try {
-      List<InsigniaResponse> insignias = donanteService.findInsignias(donanteId, tipoDonante);
-      cantidadInsignias = insignias == null ? 0 : insignias.size();
+      PageResponse<InsigniaResponse> paginaInsignias = donanteService.findInsignias(donanteId, tipoDonante, 0, 1);
+      cantidadInsignias = paginaInsignias == null ? 0 : paginaInsignias.totalElements();
     } catch (WebClientResponseException | WebClientRequestException ex) {
       errorMetricas = errorMetricas == null
               ? "No se pudieron cargar las insignias."
