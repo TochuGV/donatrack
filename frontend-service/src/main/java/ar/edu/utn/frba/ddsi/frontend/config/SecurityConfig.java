@@ -39,12 +39,16 @@ public class SecurityConfig {
   }
 
   @Bean
-  public SecurityFilterChain securityFilterChain(HttpSecurity http) {
+  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     http
+        .csrf(csrf -> csrf
+            .ignoringRequestMatchers("/internal/imagenes/insignias")
+        )
         .requestCache(cache -> cache
             .requestCache(new NullRequestCache())
         )
         .authorizeHttpRequests(auth -> auth
+            .requestMatchers(HttpMethod.POST, "/internal/imagenes/insignias").permitAll()
             .requestMatchers(HttpMethod.GET,
                 "/actuator/health",
                 "/actuator/health/**",

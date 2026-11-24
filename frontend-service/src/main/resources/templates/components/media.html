@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- Átomo reutilizable: botón 48x48px (WCAG AA) para abrir el visor global de fotos -->
+  <button th:fragment="botonVerFoto(url, estado, subtitulo, ariaLabel)"
+          type="button"
+          class="btn-ver-foto"
+          th:data-foto-preview="${url}"
+          th:data-foto-titulo="${estado == 'ENTREGADA' and url != null and #strings.contains(url, '/entregas/') ? 'Foto de entrega recibida' : 'Foto de la donación'}"
+          th:data-foto-subtitulo="${subtitulo}"
+          th:aria-label="${ariaLabel}"
+          title="Ver foto ampliada">
+    <svg width="20" height="20" aria-hidden="true" focusable="false">
+      <use th:href="@{/images/icons/sprite.svg#image}"></use>
+    </svg>
+  </button>
+</body>
+</html>

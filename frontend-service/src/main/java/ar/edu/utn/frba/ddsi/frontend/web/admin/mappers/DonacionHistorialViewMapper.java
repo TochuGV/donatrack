@@ -41,6 +41,9 @@ public class DonacionHistorialViewMapper {
     boolean puedeEditar = vista != null && vista.isEditable();
 
     String fechaRegistro = formatearFecha(response.fechaRegistro());
+    String fotoUrl = (response.foto() != null && response.foto().url() != null && !response.foto().url().isBlank())
+        ? response.foto().url()
+        : null;
 
     return new DonacionHistorialViewDTO(
         id,
@@ -57,7 +60,8 @@ public class DonacionHistorialViewMapper {
         estadoLabel,
         estadoBadgeClass,
         fechaRegistro,
-        puedeEditar
+        puedeEditar,
+        fotoUrl
     );
   }
 

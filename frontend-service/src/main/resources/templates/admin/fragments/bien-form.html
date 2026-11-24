@@ -229,8 +229,15 @@
              th:name="|bienes[${iterStat.index}].fechaVencimiento|"
              th:value="${bien.fechaVencimiento}"
              th:disabled="${!bien.esPerecedero}"
-             aria-describedby="|bienes-${iterStat.index}-vencimiento-hint|">
+             th:errorclass="is-invalid"
+             th:attr="aria-invalid=${#fields.hasErrors('bienes[' + iterStat.index + '].fechaVencimiento') ? 'true' : null},aria-describedby=${#fields.hasErrors('bienes[' + iterStat.index + '].fechaVencimiento') ? 'bienes-' + iterStat.index + '-vencimiento-error' : 'bienes-' + iterStat.index + '-vencimiento-hint'}">
+      <span class="invalid-feedback vencimiento-error-feedback"
+            th:id="|bienes-${iterStat.index}-vencimiento-error|"
+            th:classappend="${#fields.hasErrors('bienes[' + iterStat.index + '].fechaVencimiento') ? '' : 'is-hidden'}"
+            th:text="${#fields.hasErrors('bienes[' + iterStat.index + '].fechaVencimiento') ? #fields.errors('bienes[' + iterStat.index + '].fechaVencimiento')[0] : ''}"
+            role="alert"></span>
       <small th:id="|bienes-${iterStat.index}-vencimiento-hint|" class="form-hint-caducidad"
+             th:classappend="${#fields.hasErrors('bienes[' + iterStat.index + '].fechaVencimiento') ? 'is-hidden' : ''}"
              th:text="${bien.esPerecedero ? 'Indicá la fecha límite de vencimiento' : 'Habilitá &quot;¿Es perecedero?&quot; para ingresar la fecha'}">
         Habilitá "¿Es perecedero?" para ingresar la fecha
       </small>

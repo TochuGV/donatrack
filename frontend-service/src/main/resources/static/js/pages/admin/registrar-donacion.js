@@ -556,13 +556,22 @@
           }
         });
 
-        // 5. Hint de vencimiento y aria-describedby
+        // 5. Hint y error de vencimiento + aria-describedby
         const inputVenc = bloque.querySelector('.input-vencimiento');
         const hintVenc = bloque.querySelector('.form-hint-caducidad');
+        const errVenc = bloque.querySelector('.vencimiento-error-feedback');
         if (inputVenc && hintVenc) {
           const newHintId = `bienes-${index}-vencimiento-hint`;
           hintVenc.id = newHintId;
-          inputVenc.setAttribute('aria-describedby', newHintId);
+          let describedBy = newHintId;
+          if (errVenc) {
+            const newErrId = `bienes-${index}-vencimiento-error`;
+            errVenc.id = newErrId;
+            if (inputVenc.classList.contains('is-invalid') && !errVenc.classList.contains('is-hidden')) {
+              describedBy = newErrId;
+            }
+          }
+          inputVenc.setAttribute('aria-describedby', describedBy);
         }
 
         // 6. Foto del bien y preview
@@ -623,19 +632,100 @@
       const hintCondicion = bloque.querySelector('.form-hint-condicion');
 
       if (chkPerecedero && inputVencimiento) {
+        function obtenerFechaHoyLocal() {
+          const hoy = new Date();
+          const anio = hoy.getFullYear();
+          const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+          const dia = String(hoy.getDate()).padStart(2, '0');
+          return `${anio}-${mes}-${dia}`;
+        }
+
+        function parsearFechaIso(iso) {
+          const match = /^(\d+)-(\d{2})-(\d{2})$/.exec((iso || '').trim());
+          if (!match) return null;
+          const anio = Number(match[1]);
+          const mes = Number(match[2]);
+          const dia = Number(match[3]);
+          return { anio, utc: Date.UTC(anio, mes - 1, dia) };
+        }
+
+        function mostrarErrorVencimiento(mensaje) {
+          inputVencimiento.classList.add('is-invalid');
+          inputVencimiento.setAttribute('aria-invalid', 'true');
+          const errEl = wrapperVencimiento ? wrapperVencimiento.querySelector('.vencimiento-error-feedback') : null;
+          const hintEl = wrapperVencimiento ? wrapperVencimiento.querySelector('.form-hint-caducidad') : null;
+          if (hintEl) {
+            hintEl.classList.add('is-hidden');
+          }
+          if (errEl) {
+            errEl.textContent = mensaje;
+            errEl.classList.remove('is-hidden');
+            if (errEl.id) inputVencimiento.setAttribute('aria-describedby', errEl.id);
+          }
+        }
+
+        function limpiarErrorVencimiento() {
+          inputVencimiento.classList.remove('is-invalid');
+          inputVencimiento.removeAttribute('aria-invalid');
+          const errEl = wrapperVencimiento ? wrapperVencimiento.querySelector('.vencimiento-error-feedback') : null;
+          const hintEl = wrapperVencimiento ? wrapperVencimiento.querySelector('.form-hint-caducidad') : null;
+          if (errEl) {
+            errEl.textContent = '';
+            errEl.classList.add('is-hidden');
+          }
+          if (hintEl) {
+            hintEl.classList.remove('is-hidden');
+            if (hintEl.id) {
+              inputVencimiento.setAttribute('aria-describedby', hintEl.id);
+            }
+          }
+        }
+
+        function validarVencimiento() {
+          if (inputVencimiento.disabled || !chkPerecedero.checked) {
+            limpiarErrorVencimiento();
+            return true;
+          }
+          const valor = (inputVencimiento.value || '').trim();
+          if (!valor) {
+            limpiarErrorVencimiento();
+            return true;
+          }
+          const fechaIngresada = parsearFechaIso(valor);
+          const fechaHoy = parsearFechaIso(obtenerFechaHoyLocal());
+          if (fechaIngresada && fechaIngresada.anio > 9999) {
+            mostrarErrorVencimiento('Ingresá un año válido de 4 dígitos');
+            return false;
+          }
+          if (fechaIngresada && fechaHoy && fechaIngresada.utc < fechaHoy.utc) {
+            mostrarErrorVencimiento('La fecha de vencimiento no puede ser anterior a la fecha actual');
+            return false;
+          }
+          limpiarErrorVencimiento();
+          return true;
+        }
+
         function sincronizarEstadoPerecedero() {
           const esPerecedero = chkPerecedero.checked;
 
           // 1. Fecha de vencimiento
           inputVencimiento.disabled = !esPerecedero;
+          const hoy = obtenerFechaHoyLocal();
+          if (inputVencimiento.min !== hoy) {
+            inputVencimiento.min = hoy;
+          }
+          if (inputVencimiento.max !== '9999-12-31') {
+            inputVencimiento.max = '9999-12-31';
+          }
           if (!esPerecedero) {
             inputVencimiento.value = '';
+            limpiarErrorVencimiento();
           }
           const hintCaducidad = wrapperVencimiento ? wrapperVencimiento.querySelector('.form-hint-caducidad') : null;
           if (hintCaducidad) {
             hintCaducidad.textContent = esPerecedero
-                ? 'Indique la fecha límite de vencimiento'
-                : 'Habilite "¿Es perecedero?" para ingresar la fecha';
+                ? 'Indicá la fecha límite de vencimiento'
+                : 'Habilitá "¿Es perecedero?" para ingresar la fecha';
           }
 
           // 2. Condición de uso
@@ -663,6 +753,21 @@
         }
 
         chkPerecedero.addEventListener('change', sincronizarEstadoPerecedero);
+        inputVencimiento.addEventListener('blur', validarVencimiento);
+        inputVencimiento.addEventListener('validar-vencimiento', validarVencimiento);
+        inputVencimiento.addEventListener('input', () => {
+          if (!inputVencimiento.classList.contains('is-invalid')) return;
+          const valor = (inputVencimiento.value || '').trim();
+          if (!valor) {
+            limpiarErrorVencimiento();
+            return;
+          }
+          const fechaIngresada = parsearFechaIso(valor);
+          const fechaHoy = parsearFechaIso(obtenerFechaHoyLocal());
+          if (fechaIngresada && fechaHoy && fechaIngresada.anio <= 9999 && fechaIngresada.utc >= fechaHoy.utc) {
+            limpiarErrorVencimiento();
+          }
+        });
         sincronizarEstadoPerecedero();
       }
 
@@ -923,7 +1028,16 @@
         const nuevoBloque = primerBloque.cloneNode(true);
 
         nuevoBloque.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
-        nuevoBloque.querySelectorAll('.invalid-feedback:not(.foto-error-feedback)').forEach(el => el.remove());
+        nuevoBloque.querySelectorAll('.invalid-feedback:not(.foto-error-feedback):not(.vencimiento-error-feedback)').forEach(el => el.remove());
+        const nuevoVencError = nuevoBloque.querySelector('.vencimiento-error-feedback');
+        if (nuevoVencError) {
+          nuevoVencError.textContent = '';
+          nuevoVencError.classList.add('is-hidden');
+        }
+        const nuevoHintVenc = nuevoBloque.querySelector('.form-hint-caducidad');
+        if (nuevoHintVenc) {
+          nuevoHintVenc.classList.remove('is-hidden');
+        }
         const nuevoFotoError = nuevoBloque.querySelector('.foto-error-feedback');
         if (nuevoFotoError) {
           nuevoFotoError.textContent = '';
@@ -1002,6 +1116,20 @@
     // -------------------------------------------------------------------------
     const formDonacion = document.getElementById('form-donacion');
     if (formDonacion) {
+      formDonacion.addEventListener('submit', (e) => {
+        let primerVencInvalido = null;
+        formDonacion.querySelectorAll('.input-vencimiento:not(:disabled)').forEach(input => {
+          input.dispatchEvent(new Event('validar-vencimiento'));
+          if (input.classList.contains('is-invalid') && !primerVencInvalido) {
+            primerVencInvalido = input;
+          }
+        });
+        if (primerVencInvalido) {
+          e.preventDefault();
+          primerVencInvalido.focus();
+        }
+      });
+
       formDonacion.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           // Permitir enter en textareas o botón de submit

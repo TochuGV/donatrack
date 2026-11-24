@@ -121,14 +121,25 @@
           <td th:text="${donacion.subcategoria}">Subcategoría</td>
           <td class="data-table__quantity" th:text="${(donacion.cantidad != null ? (donacion.cantidad == 1 ? '1 u.' : donacion.cantidad + ' u.') : '') + (donacion.pesoTotal != null and donacion.pesoTotal > 0 ? ' (' + donacion.pesoTotal + ' ' + (donacion.unidadDeMedida != null ? donacion.unidadDeMedida : '') + ')' : '')}">0</td>
           <td>
-            <a th:if="${donacion.estadoDonacion == 'EN_TRASLADO'}"
-               th:href="@{/donantes/mapa-seguimiento(donacionId=${donacion.id})}"
-               class="btn-action-map"
-               th:attr="aria-label=|Seguir donación ${donacion.id} en el mapa|">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-              Seguir Donación
-            </a>
-            <span th:unless="${donacion.estadoDonacion == 'EN_TRASLADO'}" aria-hidden="true">—</span>
+            <div class="table-actions"
+                 th:with="tieneFoto=${donacion.foto != null and donacion.foto.url != null and !#strings.isEmpty(donacion.foto.url)}">
+              <th:block th:if="${tieneFoto}">
+                <button th:replace="~{components/media :: botonVerFoto(
+                  ${donacion.foto.url},
+                  ${donacion.estadoDonacion},
+                  |#${donacion.id} · ${donacion.subcategoria}|,
+                  |Ver foto de la donación ${donacion.id}|
+                )}"></button>
+              </th:block>
+              <a th:if="${donacion.estadoDonacion == 'EN_TRASLADO'}"
+                 th:href="@{/donantes/mapa-seguimiento(donacionId=${donacion.id})}"
+                 class="btn-action-map"
+                 th:attr="aria-label=|Seguir donación ${donacion.id} en el mapa|">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                Seguir Donación
+              </a>
+              <span th:if="${!tieneFoto and donacion.estadoDonacion != 'EN_TRASLADO'}" aria-hidden="true">—</span>
+            </div>
           </td>
         </tr>
         </tbody>

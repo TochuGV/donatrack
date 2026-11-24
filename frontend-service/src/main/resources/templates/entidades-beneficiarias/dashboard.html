@@ -130,14 +130,28 @@
                   <span th:replace="~{components/badges :: statusBadge(${donacion.estadoDonacion})}"></span>
                 </td>
                 <td data-donation-action>
-                  <a th:if="${donacion.estadoDonacion == 'ENTREGADA'}" href="#modal-cargar-foto"
-                     class="btn btn-confirmar" data-photo-trigger
-                     th:data-donation-id="${donacion.id}"
-                     th:aria-label="|Cargar foto de la donación ${donacion.id}|"
-                     th:text="${donacion.foto != null and donacion.foto.url != null and !#strings.isEmpty(donacion.foto.url) ? 'Cambiar foto' : 'Cargar foto'}">
-                    Cargar foto
-                  </a>
-                  <span th:unless="${donacion.estadoDonacion == 'ENTREGADA'}" class="sin-ruta">—</span>
+                  <div class="table-actions"
+                       th:with="tieneFoto=${donacion.foto != null and donacion.foto.url != null and !#strings.isEmpty(donacion.foto.url)}">
+                    <th:block th:if="${tieneFoto}">
+                      <button th:replace="~{components/media :: botonVerFoto(
+                        ${donacion.foto.url},
+                        ${donacion.estadoDonacion},
+                        |Donación #${donacion.id} · ${donacion.subcategoria}|,
+                        |Ver foto de la donación ${donacion.id}|
+                      )}"></button>
+                    </th:block>
+                    <span th:if="${!tieneFoto and donacion.estadoDonacion == 'ENTREGADA'}"
+                          class="btn-ver-foto-placeholder"
+                          aria-hidden="true"></span>
+                    <a th:if="${donacion.estadoDonacion == 'ENTREGADA'}" href="#modal-cargar-foto"
+                       class="btn btn-confirmar" data-photo-trigger
+                       th:data-donation-id="${donacion.id}"
+                       th:aria-label="${tieneFoto} ? |Cambiar foto de la donación ${donacion.id}| : |Cargar foto de la donación ${donacion.id}|"
+                       th:text="${tieneFoto ? 'Cambiar foto' : 'Cargar foto'}">
+                      Cargar foto
+                    </a>
+                    <span th:if="${!tieneFoto and donacion.estadoDonacion != 'ENTREGADA'}" class="sin-ruta">—</span>
+                  </div>
                 </td>
               </tr>
               </tbody>

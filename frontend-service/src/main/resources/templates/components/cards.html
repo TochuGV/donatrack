@@ -235,9 +235,18 @@
   <article th:fragment="cardInsignia(mision)"
            th:if="${mision != null}"
            th:with="tituloInsignia=${mision.insignia != null and !#strings.isEmpty(mision.insignia) ? mision.insignia : (mision.nombre != null and !#strings.isEmpty(mision.nombre) ? mision.nombre : (mision.tipo != null ? mision.tipo : 'Insignia'))},
-                    nombreMisionRef=${mision.nombre != null and !#strings.isEmpty(mision.nombre) ? mision.nombre : (mision.tipo != null ? mision.tipo : 'Misión solidaria')}"
+                    nombreMisionRef=${mision.nombre != null and !#strings.isEmpty(mision.nombre) ? mision.nombre : (mision.tipo != null ? mision.tipo : 'Misión solidaria')},
+                    urlImagen=${mision.imagen != null and mision.imagen.url != null and !#strings.isEmpty(mision.imagen.url) ? mision.imagen.url : null},
+                    altImagen=${mision.imagen != null and mision.imagen.descripcion != null and !#strings.isEmpty(mision.imagen.descripcion) ? mision.imagen.descripcion : ('Insignia ' + tituloInsignia)}"
            class="badge-card col-span-2 md-col-span-4 lg-col-span-3">
-    <div class="badge-card-image badge-card-image--award" aria-hidden="true"></div>
+    <img th:if="${urlImagen != null}"
+         class="badge-card-image badge-card-image--generated"
+         th:src="${urlImagen}"
+         th:alt="${altImagen}"
+         loading="lazy" />
+    <div th:unless="${urlImagen != null}"
+         class="badge-card-image badge-card-image--award"
+         aria-hidden="true"></div>
     <h3 th:text="${tituloInsignia}">Insignia</h3>
     <p class="badge-card-mission" th:text="|Misión: ${nombreMisionRef}|">Misión solidaria</p>
     <p th:text="|Objetivo cumplido: ${mision.cantidadObjetivo != null ? mision.cantidadObjetivo : 0}|">Objetivo cumplido.</p>
@@ -245,6 +254,20 @@
           th:text="${mision.fechaCompletada != null ? 'Obtenida el ' + #temporals.format(mision.fechaCompletada, 'dd/MM/yyyy') : 'Insignia obtenida'}">
       Obtenida el 00/00/0000
     </span>
+    <details th:if="${mision.registroPublicacion != null and mision.registroPublicacion.publicada}"
+             class="badge-pub-details">
+      <summary>Detalle de publicación</summary>
+      <div class="badge-pub-info">
+        <p>
+          <strong>Dónde:</strong>
+          <span th:text="${mision.registroPublicacion.redSocial}">Discord</span>
+        </p>
+        <p th:if="${mision.registroPublicacion.fechaPublicacion != null}">
+          <strong>Cuándo:</strong>
+          <span th:text="${#temporals.format(mision.registroPublicacion.fechaPublicacion, 'dd/MM/yyyy HH:mm')}">00/00/0000 00:00</span>
+        </p>
+      </div>
+    </details>
   </article>
 
 

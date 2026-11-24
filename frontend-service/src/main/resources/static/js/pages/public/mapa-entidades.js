@@ -1,3 +1,5 @@
+import { UICore } from '../../core/ui-core.js';
+
 (() => {
   'use strict';
 
@@ -386,34 +388,14 @@
       if (entrega.fotoUrl) {
         const descripcionTexto = entrega.descripcion || 'Donación entregada';
         const fechaTexto = formatearFechaEntrega(entrega.fecha);
-        const altTexto = `Foto de las donaciones entregadas a ${entidad.nombre}`;
-
-        const btnFoto = document.createElement('button');
-        btnFoto.type = 'button';
-        btnFoto.className = 'entrega-foto-btn';
-        btnFoto.setAttribute('aria-label', `Ampliar foto: ${descripcionTexto}`);
-
-        const img = document.createElement('img');
-        img.className = 'entrega-foto';
-        img.src = entrega.fotoUrl;
-        img.alt = altTexto;
-        img.width = 52;
-        img.height = 52;
-        img.loading = 'lazy';
-        img.decoding = 'async';
-
-        btnFoto.appendChild(img);
-        btnFoto.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          const metaTexto = [entidad.nombre, fechaTexto].filter(Boolean).join(' · ');
-          abrirLightbox({
-            fotoUrl: entrega.fotoUrl,
-            alt: altTexto,
-            titulo: descripcionTexto,
-            meta: metaTexto
-          }, btnFoto);
+        const subtitulo = [entidad.nombre, descripcionTexto, fechaTexto].filter(Boolean).join(' · ');
+        const btnFoto = UICore.crearBotonVerFoto({
+          url: entrega.fotoUrl,
+          titulo: 'Foto de entrega recibida',
+          subtitulo,
+          ariaLabel: `Ver foto ampliada de ${descripcionTexto} entregada a ${entidad.nombre}`,
+          variante: 'thumb'
         });
-
         li.appendChild(btnFoto);
       }
 
@@ -611,22 +593,16 @@
   });
 
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') {
-      if (lightboxEl && !lightboxEl.hidden) {
-        ev.preventDefault();
-        cerrarLightbox(true);
-        return;
-      }
-      if (!panelEl.hidden) {
-        ev.preventDefault();
-        cerrarDetalle(true);
-      }
+    if (document.querySelector('dialog[open]')) return;
+    if (ev.key === 'Escape' && !panelEl.hidden) {
+      ev.preventDefault();
+      cerrarDetalle(true);
     }
   });
 
   // Cerrar al hacer clic/toque fuera del panel y fuera de un marcador
   document.addEventListener('pointerdown', (ev) => {
-    if (panelEl.hidden) return;
+    if (panelEl.hidden || document.querySelector('dialog[open]')) return;
     const target = ev.target;
     if (panelEl.contains(target)) return;
     if (target.closest && target.closest('.mapa-pin-btn, .mapa-cluster-btn')) return;
