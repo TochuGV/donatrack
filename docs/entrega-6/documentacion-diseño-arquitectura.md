@@ -8,6 +8,13 @@
 
 ---
 
+### Bonus: Implementación de un SSO con soporte de Social-Login.
+
+<img width="2582" height="2101" alt="Diagrama Bonus - Entrega 6 drawio" src="https://github.com/user-attachments/assets/3ded3a1c-2820-43db-acea-0a1c44804e58" />
+
+
+---
+
 ## Pregunta de Discusión
 
 ### ¿Priorizar eficiencia y tipado fuerte con gRPC es más adecuado que la flexibilidad en consultas que ofrece GraphQL, o depende estrictamente del contexto del sistema?
