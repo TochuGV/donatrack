@@ -17,9 +17,6 @@ volumes:
   caddy-config:
 
 services:
-  # ==========================
-  # Infraestructura base
-  # ==========================
   azurite:
     image: mcr.microsoft.com/azure-storage/azurite:latest
     command: "azurite-blob --blobHost 0.0.0.0 --blobPort 10000 --location /data --skipApiVersionCheck"
@@ -126,6 +123,8 @@ services:
       otel-collector:
         condition: service_started
     restart: unless-stopped
+    labels:
+      autoheal: "true"
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8761}/actuator/health || exit 1"]
       interval: 10s
@@ -152,6 +151,8 @@ services:
       otel-collector:
         condition: service_started
     restart: unless-stopped
+    labels:
+      autoheal: "true"
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8090}/actuator/health || exit 1"]
       interval: 10s
@@ -182,6 +183,8 @@ services:
       otel-collector:
         condition: service_started
     restart: unless-stopped
+    labels:
+      autoheal: "true"
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8080}/actuator/health || exit 1"]
       interval: 10s
@@ -212,6 +215,8 @@ services:
       otel-collector:
         condition: service_started
     restart: unless-stopped
+    labels:
+      autoheal: "true"
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8080}/actuator/health || exit 1"]
       interval: 10s
@@ -242,6 +247,8 @@ services:
       otel-collector:
         condition: service_started
     restart: unless-stopped
+    labels:
+      autoheal: "true"
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8080}/actuator/health || exit 1"]
       interval: 10s
@@ -272,6 +279,8 @@ services:
       otel-collector:
         condition: service_started
     restart: unless-stopped
+    labels:
+      autoheal: "true"
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8080}/actuator/health || exit 1"]
       interval: 10s
@@ -300,6 +309,8 @@ services:
       otel-collector:
         condition: service_started
     restart: unless-stopped
+    labels:
+      autoheal: "true"
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8080}/actuator/health || exit 1"]
       interval: 10s
@@ -326,6 +337,8 @@ services:
       otel-collector:
         condition: service_started
     restart: unless-stopped
+    labels:
+      autoheal: "true"
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8080}/actuator/health || exit 1"]
       interval: 10s
@@ -350,6 +363,20 @@ services:
       - api-gateway
     restart: unless-stopped
 
+  autoheal:
+    image: willfarrell/autoheal
+    container_name: autoheal
+    restart: unless-stopped
+    environment:
+      - AUTOHEAL_CONTAINER_LABEL=autoheal
+      - AUTOHEAL_INTERVAL=10
+      - AUTOHEAL_START_PERIOD=120
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    mem_limit: 64m
+    networks:
+      - donatrack-net
+
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.120.0
     container_name: otel-collector
@@ -357,7 +384,6 @@ services:
     volumes:
       - ./observability/otel-collector/otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
     ports:
-      # Solo loopback (127.0.0.1): accesible en local para IntelliJ, no expuesto a internet en Azure.
       - "127.0.0.1:4317:4317"   # OTLP gRPC
       - "127.0.0.1:4318:4318"   # OTLP HTTP
     depends_on:
@@ -381,7 +407,6 @@ services:
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
     ports:
-      # Solo loopback (127.0.0.1): sin exposición pública en Azure; los contenedores acceden por donatrack-net.
       - "127.0.0.1:9090:9090"
     mem_limit: 384m
     restart: unless-stopped
@@ -396,7 +421,6 @@ services:
       - ./observability/loki/loki-config.yaml:/etc/loki/loki-config.yaml:ro
       - loki-data:/loki
     ports:
-      # Solo loopback (127.0.0.1): útil para diagnóstico local, sin exposición pública en Azure.
       - "127.0.0.1:3100:3100"
     mem_limit: 384m
     restart: unless-stopped
@@ -411,7 +435,6 @@ services:
       - ./observability/tempo/tempo-config.yaml:/etc/tempo/tempo-config.yaml:ro
       - tempo-data:/var/tempo
     ports:
-      # Solo loopback (127.0.0.1): útil para diagnóstico local, sin exposición pública en Azure.
       - "127.0.0.1:3200:3200"
     depends_on:
       - prometheus
@@ -424,8 +447,6 @@ services:
     image: grafana/grafana:11.6.0
     container_name: grafana
     env_file:
-      # Opcional: permite definir GF_SECURITY_ADMIN_USER y GF_SECURITY_ADMIN_PASSWORD igual que el resto de servicios.
-      # Si no existe el archivo, Grafana arranca con sus credenciales por defecto (admin/admin) o las persistidas en grafana-data.
       - path: ../dotenv-files/grafana-dotenv/.env
         required: false
     environment:
