@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments/head :: head('Mapa de organizaciones — DonaTrack', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/mapa-entidades.css}">
+</head>
+<body >
+
+<div th:replace="~{layout/fragments/nav-publico :: nav-content('mapa-entidades')}"></div>
+
+<main id="contenido-principal" class="mapa-entidades-main" tabindex="-1">
+  <header class="mapa-entidades-header container">
+    <div class="mapa-entidades-intro">
+      <h1 id="mapa-page-title">Mapa de organizaciones</h1>
+      <p class="mapa-entidades-subtitulo">
+        Explorá los comedores, escuelas y hogares registrados y seleccioná un punto para ver las donaciones que recibieron.
+      </p>
+    </div>
+    <p class="visually-hidden" aria-live="polite" data-mapa-anuncio></p>
+  </header>
+
+  <section class="mapa-workspace"
+           aria-labelledby="mapa-page-title"
+           data-mapa-entidades
+           th:attr="data-api-entidades=@{/mapa-entidades/entidades},data-api-entregas-base=@{/mapa-entidades}">
+
+    <!-- Skeleton -->
+    <div class="mapa-skeleton" data-mapa-skeleton role="status" aria-live="polite">
+      <div class="mapa-skeleton-shimmer" aria-hidden="true"></div>
+      <div class="mapa-skeleton-badge">
+        <span class="mapa-skeleton-dot" aria-hidden="true"></span>
+        <span>Cargando organizaciones en el mapa…</span>
+      </div>
+    </div>
+
+    <!-- Banner/Toast -->
+    <div class="mapa-toast-error" data-mapa-error role="alert" hidden>
+      <p class="mapa-toast-error-texto" data-mapa-error-texto>
+        No pudimos cargar las organizaciones en este momento.
+      </p>
+      <button type="button" class="btn btn-outline mapa-btn-reintentar" data-mapa-reintentar>
+        Reintentar
+      </button>
+    </div>
+
+    <!-- Leaflet -->
+    <div id="mapa-leaflet"
+         class="mapa-canvas-leaflet"
+         role="region"
+         aria-label="Mapa interactivo de comedores, escuelas y hogares"
+         data-mapa-canvas>
+    </div>
+
+    <!-- Backdrop en mobile -->
+    <div class="mapa-detalle-backdrop" data-detalle-backdrop hidden aria-hidden="true"></div>
+
+    <!-- Panel de detalle -->
+    <div id="mapa-detalle-panel"
+         class="mapa-detalle-panel"
+         role="dialog"
+         aria-modal="false"
+         aria-labelledby="mapa-detalle-titulo"
+         data-detalle-panel
+         hidden>
+      <div class="mapa-detalle-handle" aria-hidden="true"></div>
+
+      <div class="mapa-detalle-encabezado">
+        <div class="mapa-detalle-meta">
+          <h2 id="mapa-detalle-titulo" class="mapa-detalle-titulo" tabindex="-1" data-detalle-nombre>
+            Organización
+          </h2>
+          <p class="mapa-detalle-ubicacion" data-detalle-localidad hidden>
+            Localidad
+          </p>
+        </div>
+        <button type="button"
+                class="mapa-detalle-cerrar"
+                aria-label="Cerrar detalle de la organización"
+                data-detalle-cerrar>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="mapa-detalle-cuerpo" data-detalle-cuerpo>
+        <!-- Skeleton perezoso -->
+        <div class="mapa-detalle-skeleton" data-detalle-skeleton role="status" aria-live="polite" hidden>
+          <span class="visually-hidden">Cargando donaciones entregadas…</span>
+          <div class="entrega-skeleton-item" aria-hidden="true">
+            <div class="entrega-skeleton-thumb"></div>
+            <div class="entrega-skeleton-lines">
+              <div class="entrega-skeleton-line entrega-skeleton-line--title"></div>
+              <div class="entrega-skeleton-line entrega-skeleton-line--date"></div>
+            </div>
+          </div>
+          <div class="entrega-skeleton-item" aria-hidden="true">
+            <div class="entrega-skeleton-thumb"></div>
+            <div class="entrega-skeleton-lines">
+              <div class="entrega-skeleton-line entrega-skeleton-line--title"></div>
+              <div class="entrega-skeleton-line entrega-skeleton-line--date"></div>
+            </div>
+          </div>
+          <div class="entrega-skeleton-item" aria-hidden="true">
+            <div class="entrega-skeleton-thumb"></div>
+            <div class="entrega-skeleton-lines">
+              <div class="entrega-skeleton-line entrega-skeleton-line--title"></div>
+              <div class="entrega-skeleton-line entrega-skeleton-line--date"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error al cargar el detalle de entregas -->
+        <div class="mapa-detalle-error" data-detalle-error role="alert" hidden>
+          <p class="mapa-detalle-error-texto" data-detalle-error-texto>
+            No pudimos cargar las donaciones de esta organización.
+          </p>
+          <button type="button" class="btn btn-outline mapa-btn-reintentar" data-detalle-reintentar>
+            Reintentar
+          </button>
+        </div>
+
+        <!-- Lista de entregas recibidas -->
+        <div class="mapa-detalle-contenido" data-detalle-contenido hidden>
+          <p class="mapa-detalle-etiqueta">Últimas donaciones recibidas</p>
+          <ul class="entregas-lista" data-detalle-lista></ul>
+          <p class="entregas-hay-mas" data-detalle-hay-mas hidden>y más</p>
+        </div>
+
+        <!-- Estado vacío cuando no recibió entregas -->
+        <div class="mapa-detalle-vacio" data-detalle-vacio hidden>
+          <p class="mapa-vacio-principal">Aún no tiene donaciones entregadas. ¡Donando podés ser el primero!</p>
+          <p class="mapa-vacio-secundario" data-detalle-fecha-alta hidden></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox para ampliar fotos de entregas -->
+  <div id="entrega-lightbox"
+       class="entrega-lightbox"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="entrega-lightbox-titulo"
+       data-entrega-lightbox
+       hidden>
+    <div class="entrega-lightbox-backdrop" data-lightbox-cerrar></div>
+
+    <div class="entrega-lightbox-dialog">
+      <button type="button"
+              class="entrega-lightbox-cerrar"
+              aria-label="Cerrar imagen ampliada"
+              data-lightbox-cerrar>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <figure class="entrega-lightbox-figure">
+        <img class="entrega-lightbox-img" src="" alt="" data-lightbox-img>
+        <figcaption class="entrega-lightbox-caption">
+          <p id="entrega-lightbox-titulo" class="entrega-lightbox-titulo" data-lightbox-titulo></p>
+          <p class="entrega-lightbox-meta" data-lightbox-meta></p>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+
+</main>
+
+<footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
+
+  <script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
+  <script type="module" th:src="@{/js/pages/public/mapa-entidades.js}"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="site-header" th:fragment="nav-content(activeTab)">
+  <!--suppress HtmlUnknownAnchorTarget -->
+  <a href="#contenido-principal" class="skip-link">Saltar al contenido principal</a>
+
+  <nav class="container nav-bar" aria-label="Navegación principal de administración">
+
+    <!-- Logo -->
+    <a th:href="@{/admin/historial-donaciones}" class="logo">
+      <img th:src="@{/images/logo.svg}" alt="DonaTrack Logo" width="32" height="32">
+      <span>DonaTrack</span>
+    </a>
+
+    <!-- Menú (Enlaces) -->
+    <div class="nav-menu" id="admin-nav-menu">
+      <div class="nav-links" id="admin-nav-links">
+        <a th:href="@{/admin/registrar-donacion}"
+           th:classappend="${activeTab == 'registrar-donacion'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'registrar-donacion' ? 'page' : null}">Alta Donación</a>
+        <a th:href="@{/admin/registrar-donante}"
+           th:classappend="${activeTab == 'registrar-donante'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'registrar-donante' ? 'page' : null}">Alta Donante</a>
+        <a th:href="@{/admin/historial-donaciones}"
+           th:classappend="${activeTab == 'historial-donaciones'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'historial-donaciones' ? 'page' : null}">Donaciones</a>
+        <a th:href="@{/admin/asignaciones}"
+           th:classappend="${activeTab == 'asignaciones'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'asignaciones' ? 'page' : null}">Asignaciones</a>
+        <a th:href="@{/admin/gestion-camiones}"
+           th:classappend="${activeTab == 'gestion-camiones'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'gestion-camiones' ? 'page' : null}">Logística</a>
+        <a th:href="@{/admin/rankings-reportes}"
+           th:classappend="${activeTab == 'rankings-reportes'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'rankings-reportes' ? 'page' : null}">Rankings</a>
+      </div>
+    </div>
+
+    <!-- Controles de Usuario Dashboard Reutilizables (Theme, Notificaciones, Perfil, Hamburguesa) -->
+    <div th:replace="~{layout/fragments/header :: dashboardUserControls('/admin/notificaciones', '/admin/perfil', ${activeTab}, 'admin-nav-menu', 'Perfil Administrador')}"></div>
+
+  </nav>
+  <script type="module" th:src="@{/js/core/navigation.js}"></script>
+</header>
+</body>
+</html>

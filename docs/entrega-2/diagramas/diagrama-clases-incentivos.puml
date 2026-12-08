@@ -1,0 +1,186 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+class Donante {
+    - tipo: TipoDonante
+    - nombre: String
+    - medioContacto: MedioContacto
+    - categoríaActual: Categoria
+    - progresoActual: Progreso
+    - misionesCompletadas: List<MisionCompletada>
+    - categoriasCompletadas: List<CategoriaCompletada>
+
+    + registrarDonacion(donacion: Donacion): void
+    + avanzar(): Mision
+    + ascenderDeCategoria(): void
+}
+
+class MedioContacto {
+    - tipo: TipoMedioContacto
+    - valor: String
+}
+
+enum TipoMedioContacto {
+    WHATSAPP
+    CORREO
+    SMS
+}
+
+enum TipoDonante {
+    HUMANA
+    JURIDICA
+}
+
+class Donacion {
+    - fecha: LocalDate
+    - cantidadBienes: Integer
+    - categoría: String
+    - exitosa: boolean
+}
+
+class Mision {
+    - tipo: TipoMision
+    - cantidadObjetivo: Integer
+    - regla: Regla
+    - insignia: Insignia
+}
+
+enum TipoMision {
+    RACHA
+    COMPLETITUD
+    HABIL_DONADOR
+    DONACIONES_EXITOSAS
+}
+
+class MisionCompletada {
+    - mision: Mision
+    - fecha: LocalDate
+    - insigniaObtenida: InsigniaObtenida
+    - nroMisionCompletada: Integer
+}
+
+class Categoria {
+    - nombre: String
+    - misiones: List<Mision>
+    - siguienteCategoria: Categoria
+
+    + obtenerPrimeraMision(): Mision
+    + obtenerSiguienteMision(misionActual: Mision): Mision
+    + tieneSiguiente(): boolean
+}
+
+class CategoriaCompletada {
+    - categoria: Categoria
+    - fecha: LocalDate
+}
+
+class Progreso {
+    - cantidadActual: Integer
+    - misionAsociada: Mision
+
+    + completado(): boolean
+    + obtenerPorcentajeProgreso(): Double
+}
+
+interface Regla {
+    + procesar(donacion: Donacion, progresoActual: Integer): Integer
+}
+
+class ReglaRacha {
+    - ultimaFechaDonacion: LocalDate
+
+    + procesar(donacion: Donacion, progresoActual: Integer): Integer
+    - esMesConsecutivo(fechaAnterior: LocalDate, fechaActual: LocalDate): boolean
+}
+
+class ReglaCompletitud {
+    - categoriasDonadas: Set<String>
+
+    + procesar(donacion: Donacion, progresoActual: Integer): Integer
+}
+
+class ReglaHabilDonador {
+
+    + procesar(donacion: Donacion, progresoActual: Integer): Integer
+}
+
+class ReglaDonacionesExitosas {
+    - cantidadDonacionesExitosas: Integer
+
+    + procesar(donacion: Donacion, progresoActual: Integer): Integer
+}
+
+class ReglaFactory {
+    - crear(tipo: TipoMision): Regla
+}
+
+class Insignia {
+    - nombre: String
+    - descripcion: String
+}
+
+class Imagen {
+    - descripcion: String
+    - url: String
+}
+
+class InsigniaObtenida {
+    - insignia: Insignia
+    - imagen: Imagen
+}
+
+class RankingMensual {
+    - fecha: LocalDate
+    - posiciones: List<PosicionRanking>
+}
+
+class PosicionRanking {
+    - donante: Donante
+    - cantidadMisionesCompletadas: Integer
+    - posicion: Integer
+}
+
+Donante --> TipoDonante
+Donante -> MedioContacto
+Donante --> Categoria
+Donante --> Progreso
+Donante -> "*" MisionCompletada
+Donante -> "*" CategoriaCompletada
+Donante ..> Donacion
+Donante .> Mision
+
+MedioContacto -> TipoMedioContacto
+
+Mision --> TipoMision
+Mision --> Regla
+Mision ..> ReglaFactory
+Mision -> Insignia
+
+MisionCompletada --> Mision
+MisionCompletada --> InsigniaObtenida
+CategoriaCompletada --> Categoria
+
+Progreso --> Mision
+
+Categoria --> "*" Mision
+Categoria --> Categoria
+
+Regla ..> Donacion
+
+ReglaRacha ..|> Regla
+ReglaCompletitud ..|> Regla
+ReglaHabilDonador ..|> Regla
+ReglaDonacionesExitosas ..|> Regla
+
+ReglaFactory ..> TipoMision
+ReglaFactory ..> Regla
+
+InsigniaObtenida -> Imagen
+InsigniaObtenida --> Insignia
+
+RankingMensual -> "*" PosicionRanking
+
+PosicionRanking -> Donante
+
+
+@enduml

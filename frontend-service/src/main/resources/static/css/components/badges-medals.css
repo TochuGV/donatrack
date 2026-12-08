@@ -1,0 +1,57 @@
+@layer components {
+/* =============================================================================
+   INDICADORES & FEEDBACK (Badges)
+   ============================================================================= */
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.badge-info {
+  border: 1px solid var(--color-info);
+  color: var(--color-info);
+  background: rgba(82, 155, 218, 0.1);
+}
+
+.badge-success {
+  border: 1px solid var(--color-success);
+  color: var(--color-success);
+  background: rgba(95, 182, 92, 0.12);
+}
+
+.badge-warning {
+  border: 1px solid var(--color-warning);
+  color: var(--color-warning);
+  background: rgba(248, 181, 37, 0.12);
+}
+
+.badge-danger {
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+  background: rgba(255, 44, 106, 0.12);
+}
+
+.badge-neutral {
+  border: 1px solid var(--border-control);
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.badge-overlay {
+  background: var(--brand-blue);
+  color: var(--bg-base);
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+
+.avatar-initials {
+  color: var(--color-on-primary);
+  font-weight: 700;
+}
+}

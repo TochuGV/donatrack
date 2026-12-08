@@ -1,0 +1,417 @@
+@layer pages {
+
+/* Identificador de Categoría de Donante */
+.donor-category-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    background: linear-gradient(135deg, rgba(82, 155, 218, 0.1), rgba(11, 15, 25, 0.5));
+    border: 1px solid var(--brand-blue);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-xl);
+}
+
+.donor-category-badge span {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--brand-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Tarjetas de Misiones */
+.missions-grid {
+    margin-bottom: var(--space-8);
+}
+
+/* Vitrina de Insignias */
+.badges-grid {
+    margin-bottom: var(--space-8);
+}
+
+.badge-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--bg-elevated);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.badge-card-image {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    border: 3px solid var(--brand-yellow);
+    margin-bottom: var(--space-2);
+    object-fit: cover;
+    display: block;
+}
+
+.badge-card-image--generated {
+    width: 112px;
+    height: 112px;
+    background: var(--bg-elevated);
+}
+
+.badge-card-image--award {
+    background-image: url('https://images.unsplash.com/photo-1608314543588-46cb5b16b47c?auto=format&fit=crop&q=80&w=400');
+}
+
+.badge-pub-details {
+    width: 100%;
+    margin-top: var(--space-2);
+    padding: 8px 10px;
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    text-align: left;
+    font-size: 0.8rem;
+}
+
+.badge-pub-details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: center;
+}
+
+.badge-pub-info {
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.badge-pub-info p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.badge-pub-info strong {
+    color: var(--text-primary);
+}
+
+.badge-card h3 {
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+
+.badge-card-mission {
+    color: var(--color-primary);
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.badge-card p {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+.badge-card.locked .badge-card-image {
+    border-color: var(--bg-elevated);
+    filter: grayscale(100%);
+    opacity: 0.5;
+}
+
+.badge-card.locked h3 {
+    color: var(--text-secondary);
+}
+    .mission-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: var(--space-5);
+        gap: var(--space-4);
+        background: var(--bg-surface);
+        border: 1px solid var(--bg-elevated);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .mission-card:not(.locked):hover {
+        transform: translateY(-2px);
+        box-shadow: none;
+        border-color: rgba(82, 155, 218, 0.4);
+    }
+
+    .mission-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+    }
+
+    .mission-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        padding: var(--space-1) var(--space-3);
+        border-radius: var(--radius-full);
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        box-shadow: none;
+    }
+
+    .mission-tag.reward,
+    .mission-tag--active {
+        background: var(--color-warning);
+        color: var(--color-on-warning);
+    }
+
+    .mission-tag--completed {
+        background: var(--color-success);
+        color: var(--color-on-success);
+    }
+
+    .mission-tag--upcoming {
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+        border: 1px solid var(--border-control);
+    }
+
+    .mission-content {
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .mission-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 0 0 var(--space-2);
+        color: var(--text-primary);
+    }
+
+    .mission-desc {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.55;
+        margin: 0 0 var(--space-5);
+        flex: 1;
+    }
+
+/* Alertas específicas de la misión (ej. perder racha) */
+.mission-warning {
+    font-size: 0.75rem;
+    color: var(--color-warning);
+    margin-bottom: var(--space-3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(248, 181, 37, 0.1);
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.mission-progress-block,
+.mission-locked-status {
+    margin-top: auto;
+    padding-top: var(--space-2);
+}
+
+.mission-progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    letter-spacing: 0.02em;
+    margin-bottom: var(--space-1);
+}
+
+.mission-progress-counter {
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.mission-progress-info .progress-percent {
+    color: var(--color-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.mission-progress-info .progress-percent--empty {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.mission-progress-info .progress-percent--success,
+.mission-card.completed-mission .mission-progress-info .progress-percent {
+    color: var(--color-success);
+}
+
+.mission-locked-label {
+    color: var(--text-secondary);
+    font-weight: 700;
+}
+
+.mission-locked-hint {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: 0.825rem;
+    line-height: 1.4;
+}
+
+.mission-locked-hint svg {
+    flex-shrink: 0;
+}
+
+.mission-card.locked {
+    opacity: 0.6;
+    filter: grayscale(80%);
+}
+
+.mission-card.locked .mission-tag,
+.mission-card.upcoming-mission .mission-tag {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.mission-card.completed-mission .progress-bar {
+    background: var(--color-success);
+    box-shadow: none;
+}
+
+.mission-action {
+    margin-top: var(--space-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Tarjetas de Ranking Mensual */
+.ranking-section {
+    margin-bottom: var(--space-8);
+}
+
+.ranking-card {
+    background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-base) 100%);
+    border: 1px solid var(--bg-elevated);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    text-align: center;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ranking-card.top-1 {
+    border-color: rgba(248, 181, 37, 0.4);
+    box-shadow: none;
+}
+
+.ranking-medal {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+    position: absolute;
+    top: -24px;
+    box-shadow: none;
+    border: 2px solid var(--bg-surface);
+}
+
+.medal-gold { background: var(--brand-yellow); color: var(--bg-base); }
+.medal-silver { background: #E5E7EB; color: #1F2937; font-weight: 800; }
+.medal-bronze { background: #D97706; color: var(--text-primary); }
+
+.ranking-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    margin: var(--space-3) auto;
+    border: 3px solid var(--bg-elevated);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--brand-blue, #529bda);
+    color: var(--color-on-primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    user-select: none;
+}
+
+.ranking-card.top-1 .ranking-avatar {
+    border-color: var(--brand-yellow);
+}
+
+.ranking-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.ranking-score {
+    color: var(--brand-blue);
+    font-weight: 800;
+    font-size: 1.25rem;
+    margin-top: var(--space-1);
+}
+
+    .mission-card.active-mission {
+        transform: scale(1.02);
+        z-index: 10;
+        outline: 2px solid var(--brand-blue);
+        outline-offset: -2px;
+        background: linear-gradient(180deg, rgba(82, 155, 218, 0.09) 0%, var(--bg-surface) 100%);
+        box-shadow: none;
+        position: relative;
+        transition: transform 0.2s ease;
+    }
+
+.mission-card.active-mission:hover {
+  transform: scale(1.02) translateY(-4px);
+}
+
+.mission-card.upcoming-mission {
+  filter: grayscale(100%);
+  opacity: 0.6;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+.mission-card.completed-mission {
+  border: 1px solid var(--color-success);
+}
+
+.section-header p {
+  max-width: 800px;
+}
+
+@media (max-width: 1024px) {
+  .mission-card.active-mission {
+    transform: none;
+  }
+  .mission-card.active-mission:hover {
+    transform: translateY(-4px);
+  }
+}
+}

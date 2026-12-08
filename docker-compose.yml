@@ -1,0 +1,468 @@
+name: donatrack
+networks:
+  donatrack-net:
+    name: donatrack-net
+    driver: bridge
+
+volumes:
+  mysql-data:
+  mongodb-data:
+  prometheus-data:
+  loki-data:
+  tempo-data:
+  grafana-data:
+  n8n-data:
+  azurite-data:
+  caddy-data:
+  caddy-config:
+
+services:
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    command: "azurite-blob --blobHost 0.0.0.0 --blobPort 10000 --location /data --skipApiVersionCheck"
+    ports:
+      - "10000:10000"
+    volumes:
+      - azurite-data:/data
+    mem_limit: 128m
+    networks:
+      - donatrack-net
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    command: ["--innodb-buffer-pool-size=128M", "--performance-schema=OFF"]
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    mem_limit: 512m
+    networks:
+      - donatrack-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mongodb:
+    image: mongo:latest
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb-data:/data/db
+    mem_limit: 384m
+    networks:
+      - donatrack-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    mem_limit: 256m
+    networks:
+      - donatrack-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    env_file:
+      - ../dotenv-files/n8n-dotenv/.env
+    environment:
+      - TZ=America/Argentina/Buenos_Aires
+      - GENERIC_TIMEZONE=America/Argentina/Buenos_Aires
+      - N8N_PORT=5678
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto
+      - NODE_OPTIONS=--max-old-space-size=384
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n-data:/home/node/.n8n
+    mem_limit: 512m
+    networks:
+      - donatrack-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://localhost:5678/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  service-registry:
+    build:
+      context: .
+      dockerfile: service-registry/Dockerfile
+    env_file:
+      - ../dotenv-files/service-registry-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx160m
+    ports:
+      - "8761:8761"
+    mem_limit: 320m
+    networks:
+      - donatrack-net
+    depends_on:
+      otel-collector:
+        condition: service_started
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8761}/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    env_file:
+      - ../dotenv-files/api-gateway-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx160m
+    ports:
+      - "8090:8090"
+    mem_limit: 320m
+    networks:
+      - donatrack-net
+    depends_on:
+      service-registry:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8090}/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  donaciones-service:
+    build:
+      context: .
+      dockerfile: donaciones-service/Dockerfile
+    env_file:
+      - ../dotenv-files/donaciones-service-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx256m
+    ports:
+      - "8080:8080"
+    mem_limit: 512m
+    networks:
+      - donatrack-net
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8080}/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  notificaciones-service:
+    build:
+      context: .
+      dockerfile: notificaciones-service/Dockerfile
+    env_file:
+      - ../dotenv-files/notificaciones-service-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx256m
+    ports:
+      - "8081:8080"
+    mem_limit: 512m
+    networks:
+      - donatrack-net
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8080}/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  incentivos-service:
+    build:
+      context: .
+      dockerfile: incentivos-service/Dockerfile
+    env_file:
+      - ../dotenv-files/incentivos-service-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx256m
+    ports:
+      - "8082:8080"
+    mem_limit: 512m
+    networks:
+      - donatrack-net
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8080}/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  logistica-service:
+    build:
+      context: .
+      dockerfile: logistica-service/Dockerfile
+    env_file:
+      - ../dotenv-files/logistica-service-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx256m
+    ports:
+      - "8083:8080"
+    mem_limit: 512m
+    networks:
+      - donatrack-net
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8080}/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  autenticacion-service:
+    build:
+      context: .
+      dockerfile: autenticacion-service/Dockerfile
+    env_file:
+      - ../dotenv-files/autenticacion-service-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx256m
+    ports:
+      - "8084:8080"
+    mem_limit: 512m
+    networks:
+      - donatrack-net
+    depends_on:
+      mysql:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8080}/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  frontend-service:
+    build:
+      context: .
+      dockerfile: frontend-service/Dockerfile
+    env_file:
+      - ../dotenv-files/frontend-service-dotenv/.env
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx256m
+    ports:
+      - "8085:8080"
+    mem_limit: 512m
+    networks:
+      - donatrack-net
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8080}/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    mem_limit: 128m
+    networks:
+      - donatrack-net
+    depends_on:
+      - frontend-service
+      - api-gateway
+    restart: unless-stopped
+
+  autoheal:
+    image: willfarrell/autoheal
+    container_name: autoheal
+    restart: unless-stopped
+    environment:
+      - AUTOHEAL_CONTAINER_LABEL=autoheal
+      - AUTOHEAL_INTERVAL=10
+      - AUTOHEAL_START_PERIOD=120
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    mem_limit: 64m
+    networks:
+      - donatrack-net
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.120.0
+    container_name: otel-collector
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - ./observability/otel-collector/otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
+    ports:
+      - "127.0.0.1:4317:4317"   # OTLP gRPC
+      - "127.0.0.1:4318:4318"   # OTLP HTTP
+    depends_on:
+      - tempo
+      - loki
+    mem_limit: 256m
+    restart: unless-stopped
+    networks:
+      - donatrack-net
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --web.enable-remote-write-receiver
+      - --web.enable-lifecycle
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    mem_limit: 384m
+    restart: unless-stopped
+    networks:
+      - donatrack-net
+
+  loki:
+    image: grafana/loki:3.4.2
+    container_name: loki
+    command: ["-config.file=/etc/loki/loki-config.yaml"]
+    volumes:
+      - ./observability/loki/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+      - loki-data:/loki
+    ports:
+      - "127.0.0.1:3100:3100"
+    mem_limit: 384m
+    restart: unless-stopped
+    networks:
+      - donatrack-net
+
+  tempo:
+    image: grafana/tempo:2.7.2
+    container_name: tempo
+    command: ["-config.file=/etc/tempo/tempo-config.yaml"]
+    volumes:
+      - ./observability/tempo/tempo-config.yaml:/etc/tempo/tempo-config.yaml:ro
+      - tempo-data:/var/tempo
+    ports:
+      - "127.0.0.1:3200:3200"
+    depends_on:
+      - prometheus
+    mem_limit: 384m
+    restart: unless-stopped
+    networks:
+      - donatrack-net
+
+  grafana:
+    image: grafana/grafana:11.6.0
+    container_name: grafana
+    env_file:
+      - path: ../dotenv-files/grafana-dotenv/.env
+        required: false
+    environment:
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_FEATURE_TOGGLES_ENABLE=traceqlEditor
+    volumes:
+      - ./observability/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./observability/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+    mem_limit: 256m
+    restart: unless-stopped
+    networks:
+      - donatrack-net

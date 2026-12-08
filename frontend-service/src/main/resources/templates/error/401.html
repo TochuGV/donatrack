@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments/head :: head('401 - Sesión Requerida | DonaTrack', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/mantenimiento.css}">
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-container grid-container">
+    <a th:href="@{/}" class="logo logo-center col-span-4 md-col-span-8 lg-col-span-12" aria-label="DonaTrack - Inicio">
+      <img th:src="@{/images/logo.svg}" alt="" width="32" height="32">
+      <span>DonaTrack</span>
+    </a>
+  </div>
+</header>
+<main id="contenido-principal" tabindex="-1">
+  <div class="grid-container">
+    <div th:replace="~{components/error-state :: errorCard(
+      codigo='Error de autenticacion',
+      titulo=${titulo ?: 'Sesión requerida'},
+      mensaje='Para continuar, iniciá sesión. Si tu sesión venció, volvé a ingresar con tus credenciales.',
+      ctaUrl='/login',
+      ctaTexto='Iniciar sesión',
+      iconSvg=~{::#icono-401}
+    )}">
+      <svg id="icono-401" class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        <circle cx="12" cy="16" r="1"></circle>
+      </svg>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments/head :: head('Error inesperado | DonaTrack', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/mantenimiento.css}">
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-container grid-container">
+    <a th:href="@{/}" class="logo logo-center col-span-4 md-col-span-8 lg-col-span-12" aria-label="DonaTrack - Inicio">
+      <img th:src="@{/images/logo.svg}" alt="" width="32" height="32">
+      <span>DonaTrack</span>
+    </a>
+  </div>
+</header>
+<main id="contenido-principal" tabindex="-1">
+  <div class="grid-container">
+    <div th:replace="~{components/error-state :: errorCard(
+      codigo=${status != null ? status : 'Error'},
+      titulo=${error != null ? error : 'Ocurrió un error inesperado'},
+      mensaje=${message != null ? message : 'El sistema no pudo completar la operación solicitada. Por favor, probá de nuevo en unos momentos.'},
+      ctaUrl='/',
+      ctaTexto='Volver al inicio',
+      iconSvg=~{::#icono-error}
+    )}">
+      <svg id="icono-error" class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
+</body>
+</html>

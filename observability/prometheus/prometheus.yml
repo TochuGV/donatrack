@@ -1,0 +1,70 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: otel-collector
+    static_configs:
+      - targets: ["otel-collector:8888"]
+
+  # Microservicios DonaTrack (/actuator/prometheus)
+  # Resueltos por DNS interno en la red Docker compartida (donatrack-net).
+  - job_name: donaciones-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["donaciones-service:8080"]
+        labels:
+          application: donaciones-service
+
+  - job_name: notificaciones-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["notificaciones-service:8080"]
+        labels:
+          application: notificaciones-service
+
+  - job_name: incentivos-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["incentivos-service:8080"]
+        labels:
+          application: incentivos-service
+
+  - job_name: logistica-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["logistica-service:8080"]
+        labels:
+          application: logistica-service
+
+  - job_name: autenticacion-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["autenticacion-service:8080"]
+        labels:
+          application: autenticacion-service
+
+  - job_name: frontend-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["frontend-service:8080"]
+        labels:
+          application: frontend-service
+
+  - job_name: api-gateway
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["api-gateway:8090"]
+        labels:
+          application: api-gateway
+
+  - job_name: service-registry
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["service-registry:8761"]
+        labels:
+          application: service-registry

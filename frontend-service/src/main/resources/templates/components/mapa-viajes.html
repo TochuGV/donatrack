@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="mapaViajes(viajes, urlActualizacion)"
+         class="card map-panel col-span-4 md-col-span-8 lg-col-span-12"
+         data-mapa-viajes th:attr="data-url=${urlActualizacion}">
+  <div class="map-panel-header" data-mapa-header th:hidden="${viajes == null || viajes.isEmpty()}">
+    <div>
+      <h2>Viajes activos</h2>
+      <p data-mapa-resumen role="status" aria-live="polite"
+         th:text="|${viajes != null ? viajes.size() : 0} camiones transmitiendo ubicación.|">Cargando viajes activos…</p>
+    </div>
+  </div>
+
+  <div class="map-canvas" data-mapa-canvas role="group" tabindex="-1"
+       aria-label="Ubicación actual de los camiones en viajes activos"
+       th:hidden="${viajes == null || viajes.isEmpty()}">
+    <div class="mapa-viajes-leaflet" data-mapa-leaflet></div>
+  </div>
+
+  <div class="map-legend" data-mapa-leyenda th:hidden="${viajes == null || viajes.isEmpty()}">
+    <span class="map-legend-item">
+      <span class="map-legend-dot map-legend-dot--camion"></span>
+      Camión en traslado
+    </span>
+    <span class="map-legend-item">
+      <span class="map-legend-dot map-legend-dot--deposito"></span>
+      Depósito central
+    </span>
+    <span class="map-legend-item">
+      <span class="map-legend-dot map-legend-dot--parada"></span>
+      Paradas de entrega
+    </span>
+    <span class="map-legend-item">
+      <span class="mapa-viajes-leyenda-ruta"></span>
+      Recorrido asignado
+    </span>
+  </div>
+
+  <!-- Estado vacío unificado (misma estética que tables.html) -->
+  <div class="empty-state" data-mapa-vacio th:hidden="${viajes != null && !viajes.isEmpty()}" role="status" aria-live="polite">
+    <div class="empty-state__icon-wrapper" aria-hidden="true">
+      <svg class="empty-state__icon" width="48" height="48" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="1" y="3" width="15" height="13"></rect>
+        <polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon>
+        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+      </svg>
+    </div>
+    <p class="empty-state__title">No hay viajes activos para mostrar</p>
+    <p class="empty-state__subtitle">En cuanto un camión inicie el traslado de una donación, vas a poder seguir su recorrido y paradas en tiempo real acá.</p>
+  </div>
+
+  <div class="modal" id="detalle-viaje" role="dialog" aria-modal="true" aria-labelledby="detalle-viaje-titulo">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-modal-close aria-label="Cerrar detalle del viaje">×</button>
+      <div class="modal-body">
+        <div class="modal-icon-box modal-icon-box--blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="3" width="15" height="13"></rect>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+          </svg>
+        </div>
+        <h2 class="modal-title-center" id="detalle-viaje-titulo" data-detalle-titulo>Detalle del viaje</h2>
+        <p class="modal-subtitle modal-subtitle-center" data-detalle-chofer></p>
+        <div class="modal-meta">
+          <div><span>Estado</span><strong data-detalle-estado>En traslado</strong></div>
+          <div><span>Paradas</span><strong data-detalle-ruta></strong></div>
+          <div><span>Distancia / Duración</span><strong data-detalle-duracion></strong></div>
+          <div><span>Ubicación actual</span><strong data-detalle-ubicacion></strong></div>
+          <div><span>Última actualización</span><strong data-detalle-actualizacion></strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

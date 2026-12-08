@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments/head :: head('DonaTrack', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/landing.css(v=2)}">
+</head>
+
+<body >
+<div th:replace="~{layout/fragments/nav-publico :: nav-content('inicio')}"></div>
+
+<!-- Íconos vectoriales -->
+<svg style="display: none;" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <path id="path-brand-person" d="M 196.500 102.712 C 178.793 105.143, 158.405 112.070, 143.824 120.608 C 117.464 136.045, 93.527 160.797, 72.707 194.148 C 61.974 211.342, 46 244.279, 46 249.217 C 46 250.138, 60.496 249.889, 94.719 248.381 L 107.938 247.798 113.902 237.096 C 134.823 199.555, 158.899 172.667, 180.154 163.107 C 201.379 153.560, 217.324 159.003, 242.487 184.383 C 255.586 197.596, 271.386 217.834, 282.978 236.250 L 290.374 248 322.187 248 C 348.663 248, 354 247.767, 354 246.611 C 354 243.928, 334.362 206.361, 326.505 194.015 C 296.366 146.657, 265.072 117.862, 232 107.059 C 220.322 103.244, 205.680 101.451, 196.500 102.712 M 184 191.888 C 174.617 194.925, 167.796 199.016, 161.506 205.379 C 132.849 234.368, 145.801 282.094, 185.429 293.534 C 193.476 295.858, 209.203 295.162, 217 292.139 C 230.137 287.045, 240.724 277.120, 246.852 264.153 C 260.474 235.330, 244.446 200.913, 213.068 191.610 C 205.698 189.425, 191.181 189.564, 184 191.888" fill-rule="evenodd"/>
+  </defs>
+  <symbol id="icon-brand-person" viewBox="40 100 320 200">
+    <use href="#path-brand-person" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-brand-chain" viewBox="46 100 1232 200">
+    <g><use href="#path-brand-person" fill="var(--brand-blue)" /></g>
+    <g transform="translate(308, 0)"><use href="#path-brand-person" fill="var(--brand-yellow)" /></g>
+    <g transform="translate(616, 0)"><use href="#path-brand-person" fill="var(--brand-pink)" /></g>
+    <g transform="translate(924, 0)"><use href="#path-brand-person" fill="var(--brand-green)" /></g>
+  </symbol>
+  <symbol id="icon-brand-emblem" viewBox="0 0 400 400">
+    <g><use href="#path-brand-person" fill="var(--brand-pink)" /></g>
+    <g transform="rotate(90 200 200)"><use href="#path-brand-person" fill="var(--brand-green)" /></g>
+    <g transform="rotate(180 200 200)"><use href="#path-brand-person" fill="var(--brand-blue)" /></g>
+    <g transform="rotate(270 200 200)"><use href="#path-brand-person" fill="var(--brand-yellow)" /></g>
+  </symbol>
+</svg>
+
+<main id="contenido-principal" tabindex="-1">
+
+  <!-- HERO -->
+  <section class="hero-section" id="inicio" aria-labelledby="hero-title">
+    <div class="hero-bg" aria-hidden="true">
+      <img th:src="@{/images/cards/comedor-1280.webp}"
+           th:srcset="|@{/images/cards/comedor-640.webp} 640w, @{/images/cards/comedor-960.webp} 960w, @{/images/cards/comedor-1280.webp} 1280w|"
+           sizes="100vw"
+           width="1280"
+           height="699"
+           fetchpriority="high"
+           alt=""
+           class="hero-bg__img">
+      <div class="hero-glow hero-glow--pink"></div>
+      <div class="hero-glow hero-glow--blue"></div>
+      <div class="hero-glow hero-glow--yellow"></div>
+      <div class="hero-glow hero-glow--green"></div>
+    </div>
+
+    <div class="container hero-inner">
+      <div class="hero-content">
+        <p class="hero-eyebrow">
+          <svg class="brand-chain-connected" aria-hidden="true"><use href="#icon-brand-chain"/></svg>
+          UTN Solidaria &middot; FRBA
+        </p>
+        <h1 id="hero-title" class="hero-title">Mirá a dónde llegó <span class="hero-title__accent">tu donación.</span></h1>
+        <p class="hero-subtitle">Acercá alimentos, abrigo, útiles o muebles a la sede de Medrano. Te damos tu usuario cuando donás para ver a qué comedor, escuela u hogar llega tu aporte.</p>
+        <div class="hero-actions">
+          <a href="#donde-donar" class="btn btn-cta">Cómo donar</a>
+          <a th:href="@{/mapa-entidades}" class="btn btn-outline">Ver mapa de entidades</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÉTRICAS -->
+  <section class="section section--compact section--surface" aria-labelledby="metricas-title">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="metricas-title">Actividad de la red</h2>
+      </div>
+
+      <dl class="kpi-strip">
+        <div class="stat-item">
+          <div class="stat-header">
+            <dd class="stat-value"
+                th:text="${donacionesUltimoAnio != null ? #numbers.formatInteger(donacionesUltimoAnio, 1, 'POINT') : '—'}">0</dd>
+            <svg class="stat-person-icon-90 stat-person-icon-90--pink" aria-hidden="true"><use href="#icon-brand-person"/></svg>
+          </div>
+          <dt class="stat-label">Donaciones en los últimos 12 meses</dt>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-header">
+            <dd class="stat-value"
+                th:text="${donantesRegistrados != null ? #numbers.formatInteger(donantesRegistrados, 1, 'POINT') : '—'}">0</dd>
+            <svg class="stat-person-icon-90 stat-person-icon-90--blue" aria-hidden="true"><use href="#icon-brand-person"/></svg>
+          </div>
+          <dt class="stat-label">Donantes en la red</dt>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-header">
+            <dd class="stat-value"
+                th:text="${entidadesAliadas != null ? #numbers.formatInteger(entidadesAliadas, 1, 'POINT') : '—'}">0</dd>
+            <svg class="stat-person-icon-90 stat-person-icon-90--green" aria-hidden="true"><use href="#icon-brand-person"/></svg>
+          </div>
+          <dt class="stat-label">Comedores, escuelas y hogares</dt>
+        </div>
+      </dl>
+
+      <p class="metrics-notice" th:if="${datosIncompletos}" role="status" aria-live="polite">
+        Algunas métricas no están disponibles temporalmente.
+      </p>
+    </div>
+  </section>
+
+  <!-- ENTREGAS DEL ÚLTIMO MES -->
+  <section class="section reveal-on-scroll" id="impacto" aria-labelledby="impacto-title">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="impacto-title">Entregas del último mes</h2>
+        <p>Donaciones que recibieron comedores, escuelas y hogares en los últimos 30 días.</p>
+      </div>
+
+      <ul class="deliveries-grid" th:if="${donacionesDestacadas != null and !donacionesDestacadas.isEmpty()}">
+        <li class="delivery-tile" th:each="donacion, iter : ${donacionesDestacadas}" th:if="${iter.index < 3}">
+          <figure class="delivery-tile__body">
+            <div class="delivery-tile__media">
+              <!-- Foto de la entrega -->
+              <img th:if="${donacion.tieneFoto()}"
+                   class="delivery-tile__img"
+                   th:src="${donacion.urlFoto}"
+                   alt=""
+                   width="600"
+                   height="400"
+                   loading="lazy"
+                   decoding="async">
+            </div>
+
+            <figcaption class="delivery-tile__content">
+              <p class="delivery-tile__impact">
+                Donación de <strong class="delivery-tile__highlight" th:text="${donacion.detalleBien}">10 alimentos</strong>
+                <th:block th:if="${donacion.entidadBeneficiaria != null and !donacion.entidadBeneficiaria.isBlank()}">
+                  entregada a <strong class="delivery-tile__highlight" th:text="${donacion.entidadBeneficiaria}">Comedor Los Piletones</strong>
+                </th:block>
+                <th:block th:if="${donacion.entidadBeneficiaria == null or donacion.entidadBeneficiaria.isBlank()}">
+                  entregada
+                </th:block>
+              </p>
+            </figcaption>
+          </figure>
+        </li>
+      </ul>
+
+      <div th:if="${donacionesDestacadas == null or donacionesDestacadas.isEmpty()}">
+        <div th:replace="~{components/tables :: emptyState('Aún no hay entregas publicadas en los últimos 30 días.', null, 'inbox', null)}"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CÓMO FUNCIONA -->
+  <section class="section section--surface reveal-on-scroll" id="como-funciona" aria-labelledby="como-funciona-title">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="como-funciona-title">Cómo funciona</h2>
+        <p>Seguís todo el recorrido de lo que donás desde que lo acercás a la facultad hasta que llega a destino.</p>
+      </div>
+
+      <ol class="process-list">
+        <li class="process-step">
+          <span class="process-step__num" aria-hidden="true">01</span>
+          <h3>Traés tu donación a la sede</h3>
+          <p>La recibimos y, si es tu primera vez, te damos tu usuario.</p>
+        </li>
+        <li class="process-step">
+          <span class="process-step__num" aria-hidden="true">02</span>
+          <h3>La asociamos con quien la necesita</h3>
+          <p>Cruzamos tu donación con un comedor, escuela u hogar que la requiere.</p>
+        </li>
+        <li class="process-step">
+          <span class="process-step__num" aria-hidden="true">03</span>
+          <h3>Coordinamos el transporte</h3>
+          <p>Llevamos tu donación al lugar del comedor, escuela u hogar.</p>
+        </li>
+        <li class="process-step">
+          <span class="process-step__num" aria-hidden="true">04</span>
+          <h3>Te mostramos cómo llegó</h3>
+          <p>Te avisamos, ves la entrega en tu cuenta y completas misiones.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- DÓNDE Y CUÁNDO DONAR -->
+  <section class="section reveal-on-scroll" id="donde-donar" aria-labelledby="donde-donar-title">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="donde-donar-title">Dónde y cuándo donar</h2>
+        <p>No hace falta registrarte antes: te damos tu usuario cuando donás.</p>
+      </div>
+
+      <div class="donation-info__columns">
+        <div class="donation-info__col">
+          <h3>Dirección y horarios</h3>
+          <p>Medrano 951, Almagro, CABA (Planta Baja, Secretaría de Extensión Universitaria)</p>
+          <p>Lunes a viernes de 9:00 a 20:00 · Sábados de 9:00 a 13:00</p>
+        </div>
+
+        <div class="donation-info__col">
+          <h3>Qué aceptamos</h3>
+          <ul class="donation-bullets">
+            <li>Alimentos</li>
+            <li>Ropa limpia y en buen estado</li>
+            <li>Calzado</li>
+            <li>Útiles escolares</li>
+            <li>Muebles</li>
+            <li>Entre otras cosas</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAPA -->
+  <section class="section section--surface reveal-on-scroll" id="mapa-teaser" aria-labelledby="mapa-teaser-title">
+    <div class="container map-facade">
+      <div class="map-facade__copy">
+        <h2 id="mapa-teaser-title">Dónde están los comedores, escuelas y hogares</h2>
+        <p>Conocé en el mapa la ubicación y el contacto de cada comedor, merendero, escuela y hogar que recibe tus donaciones.</p>
+        <a th:href="@{/mapa-entidades}" class="btn btn-outline">Ver mapa de entidades</a>
+      </div>
+
+      <div class="map-facade__media">
+        <img th:src="@{/images/mapa-caba-1200.webp}"
+             th:srcset="|@{/images/mapa-caba-640.webp} 640w, @{/images/mapa-caba-1200.webp} 1200w|"
+             sizes="(min-width: 1024px) 52vw, 92vw"
+             width="1200"
+             height="674"
+             loading="lazy"
+             decoding="async"
+             alt="Vista previa del mapa de comedores, escuelas y hogares en Buenos Aires"
+             class="map-facade__img">
+      </div>
+    </div>
+  </section>
+
+  <!-- CIERRE -->
+  <section class="section reveal-on-scroll" id="participar" aria-labelledby="participar-title">
+    <div class="container">
+      <div class="closing-block">
+        <div class="closing-block__content">
+          <div class="closing-badge" aria-hidden="true">
+            <span class="brand-encounter">
+              <svg class="encounter-person encounter-person--left"><use href="#icon-brand-person"/></svg>
+              <span class="encounter-dot encounter-dot--yellow"></span>
+              <span class="encounter-dot encounter-dot--pink"></span>
+              <svg class="encounter-person encounter-person--right"><use href="#icon-brand-person"/></svg>
+            </span>
+            <span>Red de Entidades Beneficiarias</span>
+          </div>
+          <h2 id="participar-title">¿Representás un comedor, escuela u hogar?</h2>
+          <p>Registrá tu institución para informar qué necesitan y confirmar cuando reciben una donación.</p>
+        </div>
+        <div class="closing-block__actions">
+          <a th:href="@{/registrarse/entidad-beneficiaria}" class="btn btn-entity">Registrá tu entidad</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div th:replace="~{layout/fragments/footer :: footerCompleto}"></div>
+
+  <script type="module" th:src="@{/js/pages/public/landing.js}"></script>
+</body>
+</html>

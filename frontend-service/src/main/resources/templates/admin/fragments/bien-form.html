@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- =========================================================================
+     FRAGMENTO DE ITEM BIEN
+     ========================================================================= -->
+<div th:fragment="bienForm(iterStat, bien)"
+     class="bien-block"
+     th:id="|bien-${iterStat.index}|">
+
+  <!-- Header del Bien -->
+  <div class="bien-block-header">
+    <h3>Bien #<span class="bien-number" th:text="${iterStat.count}">1</span></h3>
+    <button type="button"
+            class="btn btn-outline btn-danger btn-eliminar-bien"
+            th:classappend="${iterStat.size > 1 ? '' : 'is-hidden'}"
+            th:aria-label="|Eliminar bien número ${iterStat.count}|">
+      Eliminar Bien
+    </button>
+  </div>
+
+  <!-- Categoría y Subcategoría -->
+  <div class="form-row">
+    <div class="form-group">
+      <label th:for="|bienes-${iterStat.index}-idCategoria|">Categoría <span class="required" aria-hidden="true">*</span></label>
+      <select class="filter-select select-categoria-bien"
+              th:id="|bienes-${iterStat.index}-idCategoria|"
+              th:name="|bienes[${iterStat.index}].idCategoria|"
+              required
+              aria-required="true">
+        <option value="">Seleccionar categoría...</option>
+        <option th:each="cat : ${categorias}"
+                th:value="${cat.id}"
+                th:text="${cat.nombre}"
+                th:selected="${bien.idCategoria != null and bien.idCategoria == cat.id}">
+          Categoría
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label th:for="|bienes-${iterStat.index}-idSubcategoria|">Subcategoría <span class="required" aria-hidden="true">*</span></label>
+      <select class="filter-select select-subcategoria-bien"
+              th:id="|bienes-${iterStat.index}-idSubcategoria|"
+              th:name="|bienes[${iterStat.index}].idSubcategoria|"
+              th:errorclass="is-invalid"
+              th:attr="data-selected-subcategoria=${bien.idSubcategoria}"
+              th:disabled="${bien.idCategoria == null}"
+              required
+              aria-required="true">
+        <option value="">Seleccionar subcategoría...</option>
+      </select>
+      <span class="invalid-feedback"
+            th:if="${#fields.hasErrors('bienes[' + iterStat.index + '].idSubcategoria')}"
+            th:errors="*{bienes[__${iterStat.index}__].idSubcategoria}">
+        Tenés que seleccionar una subcategoría
+      </span>
+    </div>
+  </div>
+
+  <!-- Cantidad y Descripción -->
+  <div class="form-row">
+    <div class="form-group form-group--short">
+      <label th:for="|bienes-${iterStat.index}-cantidad|">Cantidad <span class="required" aria-hidden="true">*</span></label>
+      <input type="number" min="1" step="1" class="form-input"
+             th:id="|bienes-${iterStat.index}-cantidad|"
+             th:name="|bienes[${iterStat.index}].cantidad|"
+             th:value="${bien.cantidad != null ? bien.cantidad : 1}"
+             th:errorclass="is-invalid"
+             required
+             aria-required="true">
+      <span class="invalid-feedback"
+            th:if="${#fields.hasErrors('bienes[' + iterStat.index + '].cantidad')}"
+            th:errors="*{bienes[__${iterStat.index}__].cantidad}">
+        La cantidad mínima debe ser 1
+      </span>
+    </div>
+
+    <div class="form-group">
+      <label th:for="|bienes-${iterStat.index}-descripcion|">Descripción / Nombre del bien <span class="required" aria-hidden="true">*</span></label>
+      <input type="text" class="form-input"
+             th:id="|bienes-${iterStat.index}-descripcion|"
+             th:name="|bienes[${iterStat.index}].descripcion|"
+             th:value="${bien.descripcion}"
+             th:errorclass="is-invalid"
+             placeholder="Ej: Leche Larga Vida 1L, Pantalones de jean talle 40..."
+             required
+             aria-required="true">
+      <span class="invalid-feedback"
+            th:if="${#fields.hasErrors('bienes[' + iterStat.index + '].descripcion')}"
+            th:errors="*{bienes[__${iterStat.index}__].descripcion}">
+        La descripción del bien es obligatoria
+      </span>
+    </div>
+  </div>
+
+  <!-- Dimensiones y Peso -->
+  <div class="form-row">
+    <div class="form-group">
+      <label th:for="|bienes-${iterStat.index}-largo|">Largo (cm) <span class="required" aria-hidden="true">*</span></label>
+      <input type="number" min="0.1" step="0.1" class="form-input"
+             th:id="|bienes-${iterStat.index}-largo|"
+             th:name="|bienes[${iterStat.index}].largo|"
+             th:value="${bien.largo != null ? bien.largo : 10.0}"
+             th:errorclass="is-invalid"
+             placeholder="10.0"
+             required
+             aria-required="true">
+      <span class="invalid-feedback"
+            th:if="${#fields.hasErrors('bienes[' + iterStat.index + '].largo')}"
+            th:errors="*{bienes[__${iterStat.index}__].largo}">
+        El largo es obligatorio
+      </span>
+    </div>
+    <div class="form-group">
+      <label th:for="|bienes-${iterStat.index}-ancho|">Ancho (cm) <span class="required" aria-hidden="true">*</span></label>
+      <input type="number" min="0.1" step="0.1" class="form-input"
+             th:id="|bienes-${iterStat.index}-ancho|"
+             th:name="|bienes[${iterStat.index}].ancho|"
+             th:value="${bien.ancho != null ? bien.ancho : 10.0}"
+             th:errorclass="is-invalid"
+             placeholder="10.0"
+             required
+             aria-required="true">
+      <span class="invalid-feedback"
+            th:if="${#fields.hasErrors('bienes[' + iterStat.index + '].ancho')}"
+            th:errors="*{bienes[__${iterStat.index}__].ancho}">
+        El ancho es obligatorio
+      </span>
+    </div>
+    <div class="form-group">
+      <label th:for="|bienes-${iterStat.index}-altura|">Altura (cm) <span class="required" aria-hidden="true">*</span></label>
+      <input type="number" min="0.1" step="0.1" class="form-input"
+             th:id="|bienes-${iterStat.index}-altura|"
+             th:name="|bienes[${iterStat.index}].altura|"
+             th:value="${bien.altura != null ? bien.altura : 10.0}"
+             th:errorclass="is-invalid"
+             placeholder="10.0"
+             required
+             aria-required="true">
+      <span class="invalid-feedback"
+            th:if="${#fields.hasErrors('bienes[' + iterStat.index + '].altura')}"
+            th:errors="*{bienes[__${iterStat.index}__].altura}">
+        La altura es obligatoria
+      </span>
+    </div>
+    <div class="form-group">
+      <label th:for="|bienes-${iterStat.index}-peso|">Peso unitario (kg) <span class="required" aria-hidden="true">*</span></label>
+      <input type="number" min="0.1" step="0.1" class="form-input"
+             th:id="|bienes-${iterStat.index}-peso|"
+             th:name="|bienes[${iterStat.index}].peso|"
+             th:value="${bien.peso != null ? bien.peso : 1.0}"
+             th:errorclass="is-invalid"
+             placeholder="1.0"
+             required
+             aria-required="true">
+      <span class="invalid-feedback"
+            th:if="${#fields.hasErrors('bienes[' + iterStat.index + '].peso')}"
+            th:errors="*{bienes[__${iterStat.index}__].peso}">
+        El peso es obligatorio
+      </span>
+    </div>
+  </div>
+
+  <!-- Condición de uso -->
+  <div class="form-row">
+    <div class="form-group condicion-container">
+      <label>Condición</label>
+      <div class="condicion-radio-group"
+           th:classappend="${bien.esPerecedero} ? 'is-disabled' : ''"
+           role="radiogroup"
+           aria-label="Condición del bien">
+        <label class="condicion-radio-option" th:for="|bienes-${iterStat.index}-condicion-nuevo|">
+          <input type="radio"
+                 th:id="|bienes-${iterStat.index}-condicion-nuevo|"
+                 th:name="|bienes[${iterStat.index}].condicion|"
+                 value="NUEVO"
+                 th:checked="${!bien.esPerecedero and bien.condicion == 'NUEVO'}"
+                 th:disabled="${bien.esPerecedero}">
+          <span>Nuevo</span>
+        </label>
+
+        <label class="condicion-radio-option" th:for="|bienes-${iterStat.index}-condicion-usado|">
+          <input type="radio"
+                 th:id="|bienes-${iterStat.index}-condicion-usado|"
+                 th:name="|bienes[${iterStat.index}].condicion|"
+                 value="USADO"
+                 th:checked="${!bien.esPerecedero and bien.condicion == 'USADO'}"
+                 th:disabled="${bien.esPerecedero}">
+          <span>Usado</span>
+        </label>
+
+        <label class="condicion-radio-option" th:for="|bienes-${iterStat.index}-condicion-no-califica|">
+          <input type="radio"
+                 th:id="|bienes-${iterStat.index}-condicion-no-califica|"
+                 th:name="|bienes[${iterStat.index}].condicion|"
+                 value="NO_CALIFICA"
+                 th:checked="${!bien.esPerecedero and bien.condicion == 'NO_CALIFICA'}"
+                 th:disabled="${bien.esPerecedero}">
+          <span>No califica</span>
+        </label>
+      </div>
+      <small class="form-hint-condicion"
+             th:text="${bien.esPerecedero ? 'No aplica condición de uso para bienes perecederos' : 'Seleccioná &quot;No califica&quot; si el bien no distingue estado de uso'}">
+        Seleccioná "No califica" si el bien no distingue estado de uso
+      </small>
+    </div>
+  </div>
+  <!-- Perecedero y Fecha de Vencimiento -->
+  <div class="form-row form-row--perecedero">
+    <div class="form-group form-group--chk-perecedero">
+      <label>Caducidad</label>
+      <label class="bien-checkbox bien-checkbox--perecedero" th:for="|bienes-${iterStat.index}-esPerecedero|">
+        <input type="checkbox"
+               class="chk-perecedero"
+               th:id="|bienes-${iterStat.index}-esPerecedero|"
+               th:name="|bienes[${iterStat.index}].esPerecedero|"
+               th:checked="${bien.esPerecedero}">
+        <span>¿Es un bien perecedero?</span>
+      </label>
+    </div>
+
+    <div class="form-group bien-fecha-wrapper">
+      <label th:for="|bienes-${iterStat.index}-fechaVencimiento|">Fecha de vencimiento</label>
+      <input type="date"
+             class="form-input input-vencimiento"
+             th:id="|bienes-${iterStat.index}-fechaVencimiento|"
+             th:name="|bienes[${iterStat.index}].fechaVencimiento|"
+             th:value="${bien.fechaVencimiento}"
+             th:disabled="${!bien.esPerecedero}"
+             th:errorclass="is-invalid"
+             th:attr="aria-invalid=${#fields.hasErrors('bienes[' + iterStat.index + '].fechaVencimiento') ? 'true' : null},aria-describedby=${#fields.hasErrors('bienes[' + iterStat.index + '].fechaVencimiento') ? 'bienes-' + iterStat.index + '-vencimiento-error' : 'bienes-' + iterStat.index + '-vencimiento-hint'}">
+      <span class="invalid-feedback vencimiento-error-feedback"
+            th:id="|bienes-${iterStat.index}-vencimiento-error|"
+            th:classappend="${#fields.hasErrors('bienes[' + iterStat.index + '].fechaVencimiento') ? '' : 'is-hidden'}"
+            th:text="${#fields.hasErrors('bienes[' + iterStat.index + '].fechaVencimiento') ? #fields.errors('bienes[' + iterStat.index + '].fechaVencimiento')[0] : ''}"
+            role="alert"></span>
+      <small th:id="|bienes-${iterStat.index}-vencimiento-hint|" class="form-hint-caducidad"
+             th:classappend="${#fields.hasErrors('bienes[' + iterStat.index + '].fechaVencimiento') ? 'is-hidden' : ''}"
+             th:text="${bien.esPerecedero ? 'Indicá la fecha límite de vencimiento' : 'Habilitá &quot;¿Es perecedero?&quot; para ingresar la fecha'}">
+        Habilitá "¿Es perecedero?" para ingresar la fecha
+      </small>
+    </div>
+  </div>
+
+  <!-- Fotografía del Bien -->
+  <div class="form-group bien-foto-container">
+    <label class="form-label" th:for="|bienes-${iterStat.index}-fileFoto|">Fotografía del bien</label>
+
+    <input type="hidden"
+           class="hidden-url-foto"
+           th:id="|bienes-${iterStat.index}-urlFoto|"
+           th:name="|bienes[${iterStat.index}].urlFoto|"
+           th:value="${bien.urlFoto != null && !bien.urlFoto.startsWith('data:') ? bien.urlFoto : ''}">
+
+    <!-- Input de archivo -->
+    <input type="file"
+           class="sr-only input-foto-bien"
+           th:id="|bienes-${iterStat.index}-fileFoto|"
+           th:name="|bienes[${iterStat.index}].archivoFoto|"
+           accept="image/jpeg,image/png,image/webp">
+
+    <!-- Dropzone cuando no hay foto seleccionada -->
+    <label class="upload-dropzone upload-dropzone--compact foto-dropzone"
+           th:id="|bienes-${iterStat.index}-dropzone|"
+           th:for="|bienes-${iterStat.index}-fileFoto|"
+           th:classappend="${bien.urlFoto != null && !bien.urlFoto.isEmpty() && !bien.urlFoto.startsWith('data:')} ? 'is-hidden' : ''">
+      <span class="upload-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+      </span>
+      <div class="upload-dropzone-text">
+        <strong>Subir foto del bien (opcional)</strong>
+        <span>JPG, PNG o WebP hasta 5 MB — Arrastrá o hacé clic</span>
+      </div>
+    </label>
+
+    <!-- Card de preview cuando hay foto cargada -->
+    <div class="foto-preview-card"
+         th:id="|bienes-${iterStat.index}-previewCard|"
+         th:classappend="${bien.urlFoto != null && !bien.urlFoto.isEmpty() && !bien.urlFoto.startsWith('data:')} ? '' : 'is-hidden'">
+      <img class="foto-preview-img"
+           th:id="|bienes-${iterStat.index}-previewImg|"
+           th:src="${bien.urlFoto != null && !bien.urlFoto.isEmpty() && !bien.urlFoto.startsWith('data:')} ? ${bien.urlFoto} : ''"
+           alt="Previsualización del bien">
+      <div class="foto-preview-info">
+        <span class="foto-preview-name" th:id="|bienes-${iterStat.index}-previewName|">Fotografía adjunta</span>
+        <span class="foto-preview-size">Lista para registrar con la donación</span>
+      </div>
+      <button type="button"
+              class="btn-quitar-foto"
+              th:id="|bienes-${iterStat.index}-btnQuitarFoto|"
+              aria-label="Quitar fotografía del bien">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        Quitar
+      </button>
+    </div>
+
+    <span class="invalid-feedback foto-error-feedback is-hidden"
+          th:id="|bienes-${iterStat.index}-fotoError|"
+          role="alert"></span>
+  </div>
+
+</div>
+
+</body>
+</html>

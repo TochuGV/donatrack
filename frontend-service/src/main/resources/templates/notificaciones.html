@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments/head :: head(${notificacionesDisponibles ? 'DonaTrack - Mis Notificaciones' : 'DonaTrack - Notificaciones en Mantenimiento'}, ~{::link})}">
+  <title>DonaTrack - Mis Notificaciones</title>
+  <link rel="stylesheet" th:href="@{/css/pages/donantes/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/mantenimiento.css}">
+</head>
+
+<body >
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+<!-- Barra de Navegación Dinámica según el rol de la sesión -->
+<header th:replace="~{layout/fragments/header :: navbar('notificaciones')}"></header>
+
+<main id="contenido-principal" tabindex="-1">
+  <div class="grid-container">
+
+    <!-- Sección de notificaciones en mantenimiento -->
+    <th:block th:unless="${notificacionesDisponibles}">
+      <div th:replace="~{components/error-state :: errorCard(
+          codigo=null,
+          titulo='Notificaciones en Mantenimiento',
+          mensaje='El servicio de notificaciones se encuentra temporalmente en mantenimiento. Podés seguir navegando por el resto de las secciones y volver a intentar en unos minutos.',
+          ctaUrl=${volverUrl != null ? volverUrl : '/'},
+          ctaTexto=${volverTexto != null ? volverTexto : 'Volver al Inicio'},
+          iconSvg=~{::#icono-notificaciones-mantenimiento}
+        )}">
+        <svg id="icono-notificaciones-mantenimiento" class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+    </th:block>
+
+    <th:block th:if="${notificacionesDisponibles}">
+    <!-- Encabezado de la página -->
+    <header th:replace="~{components/page-header :: pageHeader(titulo='Notificaciones', descripcion='Centro de avisos y notificaciones sobre tus donaciones y actividad en DonaTrack.', acciones=null)}"></header>
+
+    <!-- Banner de Error si ocurre -->
+    <p th:if="${errorNotificaciones}" class="info-banner dashboard-error col-span-4 md-col-span-8 lg-col-span-12"
+       role="alert" th:text="${errorNotificaciones}">Error en notificaciones.</p>
+
+    <!-- Barra de Filtros HTMX -->
+    <form id="form-filtros-notificaciones"
+          class="card filters-bar col-span-4 md-col-span-8 lg-col-span-12"
+          aria-label="Filtro de notificaciones"
+          data-hx-get="/notificaciones/fragmento-tabla"
+          data-hx-target="#contenedor-tabla-notificaciones"
+          data-hx-swap="outerHTML"
+          data-hx-include="#contenedor-tabla-notificaciones .pagination-size-select">
+
+      <div class="filter-group">
+        <label for="filter-estado">Estado</label>
+        <select id="filter-estado"
+                name="estado"
+                class="filter-select"
+                data-hx-get="/notificaciones/fragmento-tabla"
+                data-hx-target="#contenedor-tabla-notificaciones"
+                data-hx-swap="outerHTML"
+                data-hx-include="#form-filtros-notificaciones, #contenedor-tabla-notificaciones .pagination-size-select"
+                data-hx-trigger="change">
+          <option value="" th:selected="${estadoSeleccionado == null || estadoSeleccionado == ''}">Todas</option>
+          <option value="ENVIADA" th:selected="${estadoSeleccionado == 'ENVIADA'}">No leídas</option>
+          <option value="LEIDA" th:selected="${estadoSeleccionado == 'LEIDA'}">Leídas</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-glow" style="min-height: 48px;">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false" style="margin-right: 8px;"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+        Filtrar
+      </button>
+    </form>
+
+    <!-- Contenedor Único de Notificaciones (Tabla / Lista) -->
+    <section id="contenedor-tabla-notificaciones"
+             th:class="${notificacionesDisponibles == false ? 'card mantenimiento-card col-span-4 md-col-span-8 lg-col-span-12' : 'card table-container notifications-section col-span-4 md-col-span-8 lg-col-span-12'}"
+             th:fragment="tabla-notificaciones"
+             data-hx-include="#form-filtros-notificaciones"
+             th:attr="aria-labelledby=${notificacionesDisponibles == false ? 'titulo-notificaciones-mantenimiento' : 'titulo-tabla-notificaciones'}">
+
+      <!-- Badge Out-Of-Band para actualizar la campana del Navbar instantáneamente -->
+      <span id="notification-badge"
+            th:fragment="notification-badge"
+            data-hx-swap-oob="true"
+            class="notification-dot"
+            th:style="${(tieneNotificacionesNoLeidas != null && tieneNotificacionesNoLeidas == true) || (session != null && session.tieneNotificacionesNoLeidas == true) ? 'width: 10px; height: 10px; min-width: 10px; padding: 0;' : 'display: none;'}"></span>
+
+      <div th:if="${notificacionesDisponibles == false}" class="error-container">
+        <svg class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <h2 id="titulo-notificaciones-mantenimiento" class="error-title">Notificaciones en Mantenimiento</h2>
+        <p class="error-message">El servicio de notificaciones se encuentra temporalmente en mantenimiento. Podés seguir navegando por el resto de las secciones y volver a intentar en unos minutos.</p>
+      </div>
+
+      <th:block th:unless="${notificacionesDisponibles == false}">
+      <div class="notification-panel-header">
+        <h2 id="titulo-tabla-notificaciones" style="font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: var(--space-2);">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--brand-blue);"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <span>Listado de notificaciones</span>
+        </h2>
+        <div style="display: flex; gap: var(--space-2); align-items: center;">
+          <span class="badge badge-warning" th:if="${cantidadNoLeidas != null && cantidadNoLeidas > 0}" th:text="${cantidadNoLeidas + ' sin leer'}">0 sin leer</span>
+        </div>
+      </div>
+
+      <div th:if="${notificaciones == null || notificaciones.isEmpty()}">
+        <div th:replace="~{components/tables :: emptyState('No se encontraron notificaciones para los filtros seleccionados.', null, 'inbox', null)}"></div>
+      </div>
+
+      <ul class="notification-list" th:unless="${notificaciones == null || notificaciones.isEmpty()}" style="max-height: none; list-style: none; padding: 0; margin: 0;">
+        <li th:each="notif : ${notificaciones}"
+            class="notification-row"
+            th:classappend="${notif.isEnviada() ? 'unread' : 'read'}">
+
+          <div class="notification-content">
+            <!-- Icono llamativo para no leídas -->
+            <span th:if="${notif.isEnviada()}" class="notification-icon" style="background: rgba(82, 155, 218, 0.15); color: var(--brand-blue); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            </span>
+            <!-- Icono sutil para leídas -->
+            <span th:unless="${notif.isEnviada()}" class="notification-icon" style="background: rgba(255, 255, 255, 0.05); color: var(--text-muted); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+
+            <div class="notification-details">
+              <p th:text="${notif.mensaje}">Mensaje de notificación</p>
+              <span class="notification-time" th:text="${notif.fechaFormateada}">01/01/2026</span>
+            </div>
+          </div>
+
+          <div class="notification-actions">
+            <!-- Si no está leída (ENVIADA): botón para marcar como leída -->
+            <form th:if="${notif.isEnviada()}"
+                  th:action="@{/notificaciones/{id}/marcar-leida(id=${notif.id})}"
+                  method="post"
+                  th:attr="data-hx-post=@{/notificaciones/{id}/marcar-leida(id=${notif.id})}"
+                  data-hx-target="#contenedor-tabla-notificaciones"
+                  data-hx-swap="outerHTML"
+                  style="margin: 0;">
+              <input type="hidden" name="page" th:value="${currentPage}">
+              <input type="hidden" name="size" th:value="${size}">
+              <input type="hidden" name="estado" th:value="${estadoSeleccionado}">
+              <button type="submit"
+                      class="btn btn-outline"
+                      style="min-height: 36px; font-size: 0.85rem; padding: 0.4rem 0.85rem; gap: 6px;"
+                      aria-label="Marcar como leída">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Marcar como leída</span>
+              </button>
+            </form>
+
+            <!-- Si ya está leída: badge sutil y menos llamativo -->
+            <span th:unless="${notif.isEnviada()}"
+                  class="badge"
+                  style="background: rgba(255, 255, 255, 0.06); color: var(--text-muted); font-size: 0.75rem; padding: 0.3rem 0.6rem;">
+              Leída
+            </span>
+          </div>
+        </li>
+      </ul>
+
+      <!-- Paginador Genérico HTMX -->
+      <div th:replace="~{components/pagination :: paginador(
+          currentPage=${currentPage},
+          totalPages=${totalPages},
+          pageSize=${size},
+          baseUrl='/notificaciones/fragmento-tabla',
+          totalElements=${totalNotificaciones},
+          itemLabel='notificaciones'
+       )}">
+      </div>
+      </th:block>
+
+    </section>
+    </th:block>
+
+  </div>
+</main>
+
+<div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
+  <th:block th:if="${notificacionesDisponibles}">
+    <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy5xLSi8nO7UC" crossorigin="anonymous"></script>
+    <script type="module" th:src="@{/js/pages/shared/notificaciones.js}"></script>
+  </th:block>
+</body>
+</html>

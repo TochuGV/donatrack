@@ -1,0 +1,173 @@
+@layer pages {
+/* Estilos específicos adicionales de la vista Mis Donaciones */
+.btn-action-map {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  height: auto;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--action-primary-border);
+  border-radius: var(--radius-md);
+  background-color: var(--action-primary-bg);
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.btn-action-map svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.btn-action-map:hover {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.btn-action-map:active {
+  filter: brightness(0.94);
+}
+
+.btn-action-map:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline-color);
+  outline-offset: var(--focus-outline-offset);
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .btn-action-map {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .btn-action-map {
+    flex: 1 1 auto;
+  }
+}
+
+.data-table__ref {
+  color: var(--text-secondary);
+}
+
+.data-table__quantity {
+  font-weight: 700;
+}
+
+/* Tarjeta KPI de Progreso de Misión Actual */
+.mission-kpi-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 11rem;
+}
+
+.mission-kpi-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-1) 0;
+}
+
+.mission-kpi-skeleton__title {
+  width: 65%;
+  height: 1.25rem;
+  border-radius: var(--radius-sm);
+}
+
+.mission-kpi-skeleton__bar {
+  width: 100%;
+  height: 0.75rem;
+  border-radius: var(--radius-full);
+}
+
+.mission-kpi-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.mission-kpi-card .mission-kpi-heading {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.mission-kpi-card .mission-kpi-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.mission-kpi-card .mission-kpi-desc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.mission-kpi-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mission-kpi-counter {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.mission-kpi-percent {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.mission-kpi-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 28px;
+  margin-top: var(--space-1);
+  color: var(--color-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mission-kpi-link:hover {
+  color: var(--text-primary);
+}
+
+.mission-kpi-link:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline-color);
+  outline-offset: var(--focus-outline-offset);
+  border-radius: var(--radius-sm);
+}
+
+.mission-kpi-watermark {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  opacity: 0.1;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+}

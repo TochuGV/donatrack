@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Entidades Beneficiarias', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/donantes/entidades.css}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/mantenimiento.css}">
+</head>
+<body>
+
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+<div th:replace="~{layout/fragments/nav-donante :: nav-content('entidades')}"></div>
+
+<main id="contenido-principal" tabindex="-1">
+    <div class="grid-container">
+
+        <!-- Cabecera -->
+        <header th:replace="~{components/page-header :: pageHeader(titulo='Entidades Beneficiarias', descripcion='Conocé a las organizaciones que reciben donaciones a través de la red logística de UTN Solidaria.', acciones=null)}"></header>
+
+        <!-- Barra de Búsqueda Dinámica -->
+        <div class="search-section col-span-4 md-col-span-8 lg-col-span-12">
+            <div th:replace="~{components/search :: searchBar(id='buscar-entidad', placeholder='Buscar por nombre o ubicación...', label='Buscar entidades', inputAriaLabel='Buscar entidad por nombre o ubicación', valor=${razonSocial}, ariaLabel='Buscar entidad por nombre o ubicación', liveStatusId='search-status', actionUrl=@{/donantes/entidades}, inputName='razonSocial')}"></div>
+        </div>
+
+        <!-- Servicio de donaciones/entidades en mantenimiento -->
+        <th:block th:if="${entidadesDisponibles == false}">
+            <div th:replace="~{components/error-state :: errorCard(
+                codigo=null,
+                titulo='Entidades en Mantenimiento',
+                mensaje='El servicio de entidades beneficiarias se encuentra temporalmente en mantenimiento. Podés seguir navegando por el resto de las secciones y volver a intentar en unos minutos.',
+                ctaUrl='/donantes/misiones',
+                ctaTexto='Ir a Misiones',
+                iconSvg=~{::#icono-entidades-mantenimiento}
+              )}">
+                <svg id="icono-entidades-mantenimiento" class="error-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            </div>
+        </th:block>
+
+        <!-- Estado Vacío -->
+        <div th:if="${entidadesDisponibles != false and (entidades == null or entidades.isEmpty())}" class="col-span-4 md-col-span-8 lg-col-span-12">
+            <div th:replace="~{components/tables :: emptyState('No se encontraron resultados para la búsqueda.', 'Probá usando otros términos o limpiá el buscador para ver el listado completo.', 'search', null)}"></div>
+        </div>
+
+        <!-- Grilla de Entidades -->
+        <section class="subgrid col-span-4 md-col-span-8 lg-col-span-12"
+                 th:if="${entidades != null and !entidades.isEmpty()}" aria-label="Lista de entidades beneficiarias">
+
+            <th:block th:each="entidad : ${entidades}">
+                <div th:replace="~{components/cards :: cardEntidad(${entidad})}"></div>
+            </th:block>
+        </section>
+
+        <!-- Paginador Fuera de la Grilla Subgrid -->
+        <div th:if="${pagina != null and pagina.totalPages > 1}" class="col-span-4 md-col-span-8 lg-col-span-12">
+            <div th:replace="~{components/pagination :: serverPagination(${pagina}, '/donantes/entidades', ${razonSocial})}"></div>
+        </div>
+
+    </div>
+</main>
+<div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+  <!-- =========================================================
+       ALERTA DE FEEDBACK / TOAST REUTILIZABLE
+       Firma: alertFeedback(tipo, mensaje, titulo)
+       Uso: th:replace="~{components/alerts :: alertFeedback('success', ${mensajeExito}, 'Operación Exitosa')}"
+       ========================================================= -->
+  <div th:fragment="alertFeedback(tipo, mensaje, titulo)"
+       th:if="${mensaje != null && !mensaje.isEmpty()}"
+       class="alert-feedback"
+       th:classappend="|alert-feedback--${tipo != null ? tipo : 'info'}|"
+       th:role="${tipo == 'danger' || tipo == 'error' || tipo == 'warning'} ? 'alert' : 'status'"
+       aria-live="polite">
+
+    <!-- Ícono según severidad -->
+    <div class="alert-icon" aria-hidden="true">
+      <!-- Success Icon -->
+      <svg th:if="${tipo == 'success'}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <!-- Warning Icon -->
+      <svg th:if="${tipo == 'warning'}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <!-- Error / Danger Icon -->
+      <svg th:if="${tipo == 'danger' || tipo == 'error'}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="15" y1="9" x2="9" y2="15"></line>
+        <line x1="9" y1="9" x2="15" y2="15"></line>
+      </svg>
+      <!-- Info Icon (Default) -->
+      <svg th:if="${tipo == null || tipo == 'info'}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+    </div>
+
+    <!-- Contenido -->
+    <div class="alert-content">
+      <div class="alert-title" th:if="${titulo != null}" th:text="${titulo}">Aviso del sistema</div>
+      <p class="alert-message" th:text="${mensaje}">Mensaje descriptivo del resultado.</p>
+    </div>
+
+    <!-- Botón de Cierre -->
+    <button type="button" class="alert-dismiss-btn" aria-label="Cerrar notificación" onclick="this.closest('.alert-feedback').remove()">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       RESUMEN DE ERRORES DE VALIDACIÓN (FORMULARIOS)
+       Firma: validationSummary(errores)
+       Uso: th:replace="~{components/alerts :: validationSummary(${erroresValidacion})}"
+       ========================================================= -->
+  <div th:fragment="validationSummary(errores)"
+       th:if="${errores != null and !errores.isEmpty()}"
+       class="alert-feedback alert-feedback--danger"
+       role="alert"
+       aria-live="polite">
+    <div class="alert-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="15" y1="9" x2="9" y2="15"></line>
+        <line x1="9" y1="9" x2="15" y2="15"></line>
+      </svg>
+    </div>
+    <div class="alert-content">
+      <div class="alert-title">Inconsistencias en el Formulario</div>
+      <p class="alert-message" th:text="|Se detectaron ${#lists.size(errores)} inconsistencia(s) en el formulario:|">Corrija los siguientes errores:</p>
+      <ul class="alert-error-list">
+        <li th:each="err : ${errores}" th:text="${err}">Error específico</li>
+      </ul>
+    </div>
+    <button type="button" class="alert-dismiss-btn" aria-label="Cerrar notificación" onclick="this.closest('.alert-feedback').remove()">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+  </div>
+
+
+  <!-- =========================================================
+       BANNER DE ESTADO BATCH DIARIO (MATCHMAKING / PROCESOS)
+       Firma: batchStatusBanner(disponible, titulo, descripcion)
+       Uso: th:replace="~{components/alerts :: batchStatusBanner(${rankingsDisponibles}, 'Rankings del día', 'Descripción...')}"
+       ========================================================= -->
+  <div th:fragment="batchStatusBanner(disponible, titulo, descripcion)"
+       class="batch-status-banner"
+       th:classappend="${disponible} ? 'is-available' : 'is-pending'"
+       role="status"
+       aria-live="polite">
+    <div class="batch-status-info">
+      <div class="batch-status-icon" aria-hidden="true">
+        <!-- Ícono cuando está disponible -->
+        <svg th:if="${disponible}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <!-- Ícono cuando está pendiente -->
+        <svg th:unless="${disponible}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </div>
+      <div class="batch-status-text">
+        <div class="batch-status-title" th:text="${titulo}">Estado del proceso</div>
+        <div class="batch-status-desc" th:text="${descripcion}">Detalle informativo del lote diario.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       AVISO EMBEBIDO DE ESTADO VACÍO / ERROR CON ACCIÓN DE REINTENTO
+       Firma: inlineStateNotice(id, tipo, titulo, mensaje, mensajeSecundario, textoAccion, idBotonAccion)
+       ========================================================= -->
+  <div th:fragment="inlineStateNotice(id, tipo, titulo, mensaje, mensajeSecundario, textoAccion, idBotonAccion)"
+       th:id="${id}"
+       class="state-notice"
+       th:classappend="|state-notice--${tipo != null ? tipo : 'warning'}|"
+       role="status"
+       aria-live="polite"
+       hidden>
+    <div class="state-notice__icon" aria-hidden="true">
+      <svg width="24" height="24" focusable="false" aria-hidden="true">
+        <use th:href="@{/images/icons/sprite.svg#alert}"></use>
+      </svg>
+    </div>
+    <h3 class="state-notice__title" th:text="${titulo}">Sin resultados disponibles</h3>
+    <p class="state-notice__message" th:text="${mensaje}">No se encontraron elementos para mostrar.</p>
+    <p class="state-notice__hint"
+       th:if="${mensajeSecundario != null and !mensajeSecundario.isEmpty()}"
+       th:text="${mensajeSecundario}"></p>
+    <div class="state-notice__actions" th:if="${textoAccion != null and !textoAccion.isEmpty()}">
+      <button type="button"
+              class="btn btn-outline state-notice__action"
+              th:id="${idBotonAccion}">
+        <svg class="btn-icon" width="18" height="18" focusable="false" aria-hidden="true">
+          <use th:href="@{/images/icons/sprite.svg#refresh}"></use>
+        </svg>
+        <span class="btn-text" th:text="${textoAccion}">Reintentar</span>
+      </button>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Mapa de Entregas', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}">
+</head>
+<body >
+<div th:replace="~{layout/fragments/nav-publico :: nav-content('mapa')}"></div>
+
+<main id="contenido-principal" tabindex="-1">
+    <section class="grid-container" aria-labelledby="mapa-page-title">
+        <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
+            <h1 id="mapa-page-title">Mapa de Entidades Beneficiarias</h1>
+            <p>Conocé las organizaciones aliadas de UTN Solidaria y su ubicación geográfica.</p>
+        </div>
+        <p th:if="${errorMapa != null}" class="info-banner col-span-4 md-col-span-8 lg-col-span-12"
+           role="alert" th:text="${errorMapa}">Hay información que no se pudo cargar.</p>
+    </section>
+
+    <section class="map-section grid-container" id="mapa" aria-labelledby="mapa-title">
+        <div class="map-panel-header col-span-4 md-col-span-8 lg-col-span-12">
+            <div>
+                <h2 id="mapa-title">Organizaciones en la red</h2>
+                <p th:text="|${cantidadEntidades} entidades registradas. Seleccioná un marcador para conocer más.|">
+                    Entidades registradas. Seleccioná un marcador para conocer más.
+                </p>
+            </div>
+        </div>
+
+        <div class="map-shell col-span-4 md-col-span-8 lg-col-span-12">
+            <div class="map-canvas" role="region" aria-label="Mapa interactivo de entidades beneficiarias">
+                <div id="mapa-entregas-leaflet" class="mapa-entregas-leaflet"></div>
+                <div th:if="${entidades.isEmpty()}" class="map-empty-overlay map-entidades-vacio" role="status">
+                    <div class="map-empty-card">
+                        <div class="map-empty-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                        </div>
+                        <p class="map-empty-title">No hay entidades registradas</p>
+                        <p class="map-empty-subtitle">Actualmente no hay organizaciones beneficiarias para mostrar en el mapa.</p>
+                    </div>
+                </div>
+                <div th:if="${cantidadEntidades > 0 and cantidadEntidadesConUbicacion == 0}"
+                     class="map-empty-overlay map-entidades-vacio" role="status">
+                    <div class="map-empty-card">
+                        <div class="map-empty-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                        </div>
+                        <p class="map-empty-title">Sin coordenadas disponibles</p>
+                        <p class="map-empty-subtitle">Las entidades registradas todavía no tienen coordenadas geográficas configuradas.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="grid-container" aria-labelledby="entidades-title">
+        <div class="section-header col-span-4 md-col-span-8 lg-col-span-12">
+            <h2 id="entidades-title">Entidades Beneficiarias Aliadas</h2>
+            <p>Consultá la información de contacto y ubicación de cada organización.</p>
+        </div>
+
+        <div th:if="${entidades.isEmpty()}" class="col-span-4 md-col-span-8 lg-col-span-12">
+            <div th:replace="~{components/tables :: emptyState('No hay entidades beneficiarias registradas en este momento.', null, 'inbox', null)}"></div>
+        </div>
+
+        <article class="card col-span-4 md-col-span-4 lg-col-span-4" th:each="entidad : ${entidades}" data-entidad-mapa th:attr="data-id=${entidad.id},data-nombre=${entidad.nombre},data-tiene-ubicacion=${entidad.tieneUbicacion},data-latitud=${entidad.latitud},data-longitud=${entidad.longitud}">
+            <div class="card-image card-image--entidad">
+                <span class="badge badge-overlay">Aliada</span>
+            </div>
+            <div class="card-content">
+                <h3 th:text="${entidad.nombre}">Nombre de entidad</h3>
+                <ul class="contact-list">
+                    <li class="contact-item">
+                        <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        <span th:text="${entidad.direccion}">Dirección de la entidad</span>
+                    </li>
+                    <li class="contact-item">
+                        <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                        <span th:text="${entidad.telefono}">Teléfono</span>
+                    </li>
+                </ul>
+                <a class="btn btn-outline map-entidad-detalle" th:href="@{|#entidad-${entidad.id}|}">
+                    Ver información
+                </a>
+            </div>
+        </article>
+    </section>
+</main>
+
+<th:block th:each="entidad : ${entidades}">
+    <div class="modal mapa-entidad-modal" th:id="|entidad-${entidad.id}|" role="dialog" aria-modal="true"
+         th:aria-labelledby="|titulo-entidad-${entidad.id}|">
+        <div class="modal-card">
+            <a href="#" class="modal-close" data-modal-close aria-label="Cerrar detalle de la entidad">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </a>
+            <div class="modal-media card-image card-image--entidad"></div>
+            <div class="modal-body">
+                <h2 th:id="|titulo-entidad-${entidad.id}|" th:text="${entidad.nombre}">Entidad beneficiaria</h2>
+                <p class="modal-subtitle">Organización aliada de UTN Solidaria</p>
+                <div class="modal-meta">
+                    <div><span>Dirección</span><strong th:text="${entidad.direccion}">Dirección</strong></div>
+                    <div><span>Teléfono</span><strong th:text="${entidad.telefono}">Teléfono</strong></div>
+                    <div><span>Ubicación</span><strong th:text="${entidad.coordenadas}">Coordenadas</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+<div th:replace="~{layout/fragments/footer :: footerMinimal}"></div>
+
+  <script th:src="@{/vendor/leaflet/leaflet.js}" defer></script>
+  <script type="module" th:src="@{/js/pages/public/mapa-entregas.js}"></script>
+</body>
+</html>

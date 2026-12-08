@@ -1,0 +1,132 @@
+@startuml
+!theme plain
+skinparam linetype ortho
+hide circle
+hide empty members
+
+entity Donante {
+	* id : BIGINT <<PK>>
+	* tipoDonante : VARCHAR(8) <<PK>>
+	--
+	nombre : VARCHAR(50)
+	tipoMedioContacto : VARCHAR(8)
+	valorMedioContacto : VARCHAR(25)
+	cantidadMisionActual : INTEGER
+	# categoriaActual : BIGINT <<FK>>
+	# misionActual : BIGINT <<FK>>
+}
+
+entity Categoria {
+	* id : BIGINT <<PK>>
+	--
+	nombre : VARCHAR(50)
+	# siguienteCategoria : BIGINT <<FK>>
+}
+
+entity CategoriaCompletada {
+	* id : BIGINT <<PK>>
+	--
+	fecha : DATE
+	# categoria : BIGINT <<FK>>
+	# donanteId : BIGINT <<FK>>
+	# tipoDonante : BIGINT <<FK>>
+}
+
+entity MisionPorCategoria {
+	* misionId : BIGINT <<PK, FK>>
+	* categoriaId : BIGINT <<PK, FK>>
+	--
+	posicion : INTEGER
+}
+
+entity Mision {
+	* id : BIGINT <<PK>>
+	--
+	tipo : VARCHAR(25)
+	cantidadObjetivo : INTEGER
+	# insigniaId : BIGINT <<FK>>
+	# reglaId : BIGINT <<FK>>
+}
+
+entity MisionCompletada {
+	* id : BIGINT <<PK>>
+	--
+	fecha : DATE
+	nroMisionCompletada : INTEGER
+	# mision : BIGINT <<FK>>
+	# insigniaCompletadaId : BIGINT <<FK>>
+	# donanteId : BIGINT <<FK>>
+    # tipoDonante : BIGINT <<FK>>
+}
+
+entity Insignia {
+	* id : BIGINT <<PK>>
+	--
+	nombre : VARCHAR(50)
+	descripcion : TEXT
+}
+
+entity InsigniaObtenida {
+	* id : BIGINT <<PK>>
+	--
+	descripcionImagen : TEXT
+	urlImagen : TEXT
+	# insigniaId : BIGINT <<FK>>
+}
+
+entity RankingMensual {
+	* id : BIGINT <<PK>>
+	--
+	fecha : DATE
+}
+
+entity PosicionRanking {
+	* id : BIGINT <<PK>>
+	--
+	cantidadMisionesCompletadas : INTEGER
+	posicion : INTEGER
+	# donanteId : BIGINT <<FK>>
+	# tipoDonante : VARCHAR(8) <<FK>>
+	# rankingMensualId : BIGINT <<FK>>
+}
+
+entity Regla {
+	* id : BIGINT <<PK>>
+	--
+	tipo : VARCHAR(50)
+	ultimaFechaDonacion : DATE
+	cantidadDonacionesExitosas : INTEGER
+}
+
+entity CategoriaDonada {
+	* id : BIGINT <<PK>>
+	--
+	categoriaDonada : VARCHAR(50)
+	# reglaId : BIGINT <<FK>>
+}
+
+Donante }o-|| Categoria
+Donante ||--o{ MisionCompletada
+Donante ||--o{ CategoriaCompletada
+
+Categoria |o--o| Categoria
+Categoria ||--o{ MisionPorCategoria
+Categoria ||--o{ CategoriaCompletada
+
+Mision ||--o{ MisionPorCategoria
+Mision }|--|| Insignia
+Mision ||-o{ MisionCompletada
+
+MisionCompletada ||-|| InsigniaObtenida
+
+Insignia ||--o{ InsigniaObtenida
+
+RankingMensual ||--|{ PosicionRanking
+
+PosicionRanking |o--|| Donante
+
+Mision }|--|| Regla
+
+Regla ||-o{ CategoriaDonada
+
+@enduml

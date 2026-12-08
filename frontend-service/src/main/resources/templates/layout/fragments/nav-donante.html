@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="site-header" th:fragment="nav-content(activeTab)">
+  <!--suppress HtmlUnknownAnchorTarget -->
+  <a href="#contenido-principal" class="skip-link">Saltar al contenido principal</a>
+
+  <nav class="container nav-bar" aria-label="Navegación principal de donante">
+
+    <!-- Logo -->
+    <a th:href="@{/donantes/dashboard}" class="logo">
+      <img th:src="@{/images/logo.svg}" alt="DonaTrack Logo" width="32" height="32">
+      <span>DonaTrack</span>
+    </a>
+
+    <!-- Menú -->
+    <div class="nav-menu" id="donante-nav-menu">
+      <div class="nav-links" id="donante-nav-links">
+        <a th:href="@{/donantes/dashboard}"
+           th:classappend="${activeTab == 'donaciones'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'donaciones' ? 'page' : null}">Donaciones</a>
+        <a th:href="@{/donantes/mapa-seguimiento}"
+           th:classappend="${activeTab == 'mapa-seguimiento'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'mapa-seguimiento' ? 'page' : null}">Mapa Seguimiento</a>
+        <a th:href="@{/donantes/misiones}"
+           th:classappend="${activeTab == 'misiones'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'misiones' ? 'page' : null}">Misiones</a>
+        <a th:href="@{/donantes/entidades}"
+           th:classappend="${activeTab == 'entidades'} ? 'active' : ''"
+           th:attr="aria-current=${activeTab == 'entidades' ? 'page' : null}">Entidades Beneficiarias</a>
+      </div>
+    </div>
+
+    <!-- Controles de Usuario Dashboard Reutilizables (Theme, Notificaciones, Perfil, Hamburguesa) -->
+    <div th:replace="~{layout/fragments/header :: dashboardUserControls('/donantes/notificaciones', '/donantes/perfil', ${activeTab}, 'donante-nav-menu', 'Mi Perfil')}"></div>
+
+  </nav>
+  <script type="module" th:src="@{/js/core/navigation.js}"></script>
+</header>
+</body>
+</html>

@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments/head :: head('DonaTrack - Activar mi Cuenta', ~{::link})}">
+  <link rel="stylesheet" th:href="@{/css/pages/public/activar-cuenta.css}">
+</head>
+<body>
+
+  <div th:replace="~{layout/fragments/nav-publico :: nav-content('activar-cuenta')}"></div>
+
+  <main class="activar-shell">
+    <div class="activar-container">
+
+      <!-- Stepper del Wizard -->
+      <nav class="wizard-stepper" aria-label="Progreso de activación">
+        <div class="wizard-step" th:classappend="${paso == 1 ? 'is-active' : 'is-completed'}">
+          <div class="wizard-step-circle">1</div>
+          <span>Identificación</span>
+        </div>
+        <div class="wizard-step-line" th:classappend="${paso == 2 ? 'is-active' : ''}"></div>
+        <div class="wizard-step" th:classappend="${paso == 2 ? 'is-active' : ''}">
+          <div class="wizard-step-circle">2</div>
+          <span>Completar Datos</span>
+        </div>
+      </nav>
+
+      <!-- PASO 1: Identificación y Búsqueda -->
+      <section th:if="${paso == 1}" class="activar-card">
+        <div class="activar-header">
+          <h1>Activar mi Cuenta de Donante</h1>
+          <p>Si donaste previamente o fuiste registrado en una colecta, ingresá tus datos para validar tu registro y configurar tu acceso al sistema.</p>
+        </div>
+
+        <!-- Alerta de Error (Caso 1 o Validación) -->
+        <th:block th:if="${mensajeError != null}">
+          <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error de Validación')}"></div>
+        </th:block>
+
+        <!-- Alerta de Aviso (Caso 2: Ya posee usuario) -->
+        <th:block th:if="${mensajeAviso != null}">
+          <div th:replace="~{components/alerts :: alertFeedback('warning', ${mensajeAviso}, 'Aviso Importante')}"></div>
+        </th:block>
+
+        <form th:action="@{/activar-cuenta/buscar}" method="post" id="form-paso-uno" novalidate>
+          <fieldset class="form-group form-fieldset-clean" style="border: none; padding: 0; margin-bottom: var(--space-4);">
+            <legend class="sr-only">Tipo de Donante</legend>
+            <label id="tipo-donante-label" style="display: block; margin-bottom: var(--space-2); font-weight: 600;">¿Qué tipo de donante sos? <span class="required">*</span></label>
+            <div class="type-selector-grid" role="radiogroup" aria-labelledby="tipo-donante-label">
+
+              <input type="radio" name="tipo" value="HUMANA" id="tipo-humana" class="type-selector-input" th:checked="${tipo == null or tipo == 'HUMANA'}">
+              <label for="tipo-humana" class="type-selector-card" tabindex="0">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"></path></svg>
+                <span class="type-selector-info">
+                  <strong>Persona Humana</strong>
+                  <span>Donante particular o individual</span>
+                </span>
+              </label>
+
+              <input type="radio" name="tipo" value="JURIDICA" id="tipo-juridica" class="type-selector-input" th:checked="${tipo == 'JURIDICA'}">
+              <label for="tipo-juridica" class="type-selector-card" tabindex="0">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path>
+                  <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path>
+                  <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path>
+                  <path d="M10 6h4"></path><path d="M10 10h4"></path><path d="M10 14h4"></path><path d="M10 18h4"></path>
+                </svg>
+                <span class="type-selector-info">
+                  <strong>Persona Jurídica</strong>
+                  <span>Empresa, ONG o institución benéfica</span>
+                </span>
+              </label>
+
+            </div>
+          </fieldset>
+
+          <div class="form-group" style="margin-bottom: var(--space-5);">
+            <label for="input-contacto" id="contacto-label">
+              Correo Electrónico o Teléfono <span class="required">*</span>
+            </label>
+            <input type="text"
+                   id="input-contacto"
+                   name="contacto"
+                   th:value="${contacto}"
+                   class="form-input"
+                   placeholder="ejemplo@correo.com o +54 9 11..."
+                   required
+                   autocomplete="email tel">
+            <span class="form-hint" id="contacto-hint">Podés ingresar el correo electrónico o el número de teléfono que informaste al donar.</span>
+          </div>
+
+          <div class="activar-actions">
+            <button type="submit" class="btn btn-primary btn-glow" style="min-width: 170px;">
+              <span>Continuar</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+            <a th:href="@{/login}" class="link-back">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+              <span>Volver al inicio de sesión</span>
+            </a>
+          </div>
+        </form>
+      </section>
+
+
+      <!-- PASO 2: Completar Datos Faltantes (Reutilizando el formulario de registro de admin) -->
+      <section th:if="${paso == 2}" class="activar-card">
+        <div class="activar-header">
+          <h1>Completá tus datos de Donante</h1>
+          <p>Verificá la información registrada y completá los datos faltantes para finalizar la activación de tu cuenta.</p>
+        </div>
+
+        <!-- Banner informativo de datos encontrados -->
+        <div th:replace="~{components/forms :: infoBanner('¡Registro encontrado! Tus datos identificatorios ya registrados se muestran bloqueados para asegurar la trazabilidad. Completá tu perfil y dirección para acceder al sistema.')}">
+        </div>
+
+        <!-- Errores de Validación -->
+        <div th:replace="~{components/alerts :: validationSummary(${erroresValidacion})}"></div>
+
+        <th:block th:if="${mensajeError != null and (erroresValidacion == null or erroresValidacion.isEmpty())}">
+          <div th:replace="~{components/alerts :: alertFeedback('danger', ${mensajeError}, 'Error')}"></div>
+        </th:block>
+
+        <form th:action="@{/activar-cuenta/completar}" th:object="${donanteForm}" method="post" id="form-completar" novalidate>
+          <!-- Identificador y tipo bloqueado -->
+          <input type="hidden" th:field="*{donanteId}">
+          <input type="hidden" th:field="*{tipoDonante}">
+
+          <!-- SECCIÓN 1A: Campos Persona Humana (Exactos a registrar-donante) -->
+          <div th:if="${donanteForm.tipoDonante == 'HUMANA'}" class="campos-humana" id="seccion-humana">
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="humana-nombre">Nombre <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="humana-nombre" th:field="*{nombre}" class="form-input is-locked" readonly tabindex="-1" placeholder="Ej: María" autocomplete="given-name" aria-required="true">
+              </div>
+              <div class="form-group flex-1">
+                <label for="humana-apellido">Apellido <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="humana-apellido" th:field="*{apellido}" class="form-input is-locked" readonly tabindex="-1" placeholder="Ej: González" autocomplete="family-name" aria-required="true">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="humana-tipo-doc">Documento <span class="required" aria-hidden="true">*</span></label>
+                <div class="input-composite-group">
+                  <input type="hidden" th:field="*{tipoDocumento}">
+                  <select id="humana-tipo-doc" class="filter-select is-locked" disabled tabindex="-1" aria-required="true">
+                    <option value="DNI" th:selected="${donanteForm.tipoDocumento == 'DNI'}">DNI</option>
+                    <option value="CUIT" th:selected="${donanteForm.tipoDocumento == 'CUIT'}">CUIL/CUIT</option>
+                    <option value="OTRO" th:selected="${donanteForm.tipoDocumento == 'OTRO'}">Otro</option>
+                  </select>
+                  <input type="text" id="humana-num-doc" th:field="*{numeroDocumento}" class="form-input is-locked" readonly tabindex="-1" placeholder="30111222" aria-required="true" aria-label="Número de documento">
+                </div>
+              </div>
+              <div class="form-group flex-1">
+                <label for="humana-genero">Género <span class="required" aria-hidden="true">*</span></label>
+                <select id="humana-genero" th:field="*{genero}" class="filter-select" aria-required="true">
+                  <option value="FEMENINO">Femenino</option>
+                  <option value="MASCULINO">Masculino</option>
+                  <option value="OTRO">Otro / Prefiero no decir</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="humana-nacimiento">Fecha de nacimiento</label>
+                <input type="date" id="humana-nacimiento" th:field="*{fechaNacimiento}" class="form-input" autocomplete="bday">
+              </div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 1B: Campos Persona Jurídica (Exactos a registrar-donante) -->
+          <div th:if="${donanteForm.tipoDonante == 'JURIDICA'}" class="campos-juridica" id="seccion-juridica">
+            <div class="form-group">
+              <label for="juridica-razon-social">Razón Social <span class="required" aria-hidden="true">*</span></label>
+              <input type="text" id="juridica-razon-social" th:field="*{razonSocial}" class="form-input is-locked" readonly tabindex="-1" placeholder="Ej: Molinos del Sur S.A." autocomplete="organization" aria-required="true">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="juridica-num-doc">CUIT / Identificación Tributaria <span class="required" aria-hidden="true">*</span></label>
+                <div class="input-composite-group">
+                  <input type="hidden" th:field="*{tipoDocumentoJuridica}">
+                  <select id="juridica-tipo-doc" class="filter-select is-locked" disabled tabindex="-1" aria-required="true" aria-label="Tipo de documento tributario">
+                    <option value="CUIT" th:selected="${donanteForm.tipoDocumentoJuridica == 'CUIT'}">CUIT</option>
+                    <option value="OTRO" th:selected="${donanteForm.tipoDocumentoJuridica == 'OTRO'}">Otro</option>
+                  </select>
+                  <input type="text" id="juridica-num-doc" th:field="*{numeroDocumentoJuridica}" class="form-input is-locked" readonly tabindex="-1" placeholder="30-71234567-8" aria-required="true">
+                </div>
+              </div>
+
+              <div class="form-group flex-1">
+                <label for="juridica-tipo">Tipo de Organización <span class="required" aria-hidden="true">*</span></label>
+                <select id="juridica-tipo" th:field="*{tipoOrganizacion}" class="filter-select" aria-required="true">
+                  <option value="EMPRESA">Empresa</option>
+                  <option value="ONG">ONG</option>
+                  <option value="GUBERNAMENTAL">Gubernamental</option>
+                  <option value="INSTITUCION">Institución</option>
+                  <option value="OTRO">Otro</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="juridica-rubro">Rubro Principal <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="juridica-rubro" th:field="*{rubroNombre}" class="form-input" placeholder="Ej: Alimentos y Bebidas / Retail" aria-required="true">
+              </div>
+              <div class="form-group flex-1">
+                <label for="juridica-rubro-desc">Descripción del Rubro</label>
+                <input type="text" id="juridica-rubro-desc" th:field="*{rubroDescripcion}" class="form-input" placeholder="Distribución mayorista de alimentos">
+              </div>
+            </div>
+
+            <!-- Representantes de la Organización -->
+            <div class="form-section">
+              <div class="form-section-header">
+                <h2>Representantes de la Organización <span class="required" aria-hidden="true">*</span></h2>
+                <p>Indicá al menos un referente o representante legal de la entidad.</p>
+              </div>
+
+              <div id="representantes-container" aria-live="polite">
+                <div class="card rep-block" th:each="rep, stat : *{representantes}">
+                  <div class="rep-header">
+                    <h3>Representante #<span class="rep-number" th:text="${stat.count}">1</span></h3>
+                    <button type="button" class="btn btn-outline btn-quitar-rep" aria-label="Quitar este representante">Quitar</button>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group flex-1">
+                      <label th:for="|rep-nombre-${stat.index}|">Nombre <span class="required" aria-hidden="true">*</span></label>
+                      <input type="text" th:id="|rep-nombre-${stat.index}|" class="form-input rep-nombre" th:name="|representantes[${stat.index}].nombre|" th:value="${rep.nombre}" placeholder="Nombre completo" required aria-required="true" aria-label="Nombre del representante">
+                    </div>
+                    <div class="form-group flex-1">
+                      <label th:for="|rep-apellido-${stat.index}|">Apellido <span class="required" aria-hidden="true">*</span></label>
+                      <input type="text" th:id="|rep-apellido-${stat.index}|" class="form-input rep-apellido" th:name="|representantes[${stat.index}].apellido|" th:value="${rep.apellido}" placeholder="Apellido" required aria-required="true" aria-label="Apellido del representante">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group flex-1">
+                      <label>Medio de Contacto del Representante <span class="required" aria-hidden="true">*</span></label>
+                      <div class="contacto-inline">
+                        <select class="filter-select rep-tipo-contacto" th:name="|representantes[${stat.index}].tipoContacto|" aria-label="Tipo de medio de contacto">
+                          <option value="CORREO" th:selected="${rep.tipoContacto == 'CORREO'}">Correo</option>
+                          <option value="WHATSAPP" th:selected="${rep.tipoContacto == 'WHATSAPP'}">WhatsApp</option>
+                          <option value="SMS" th:selected="${rep.tipoContacto == 'SMS'}">Teléfono / SMS</option>
+                        </select>
+                        <input type="text" class="form-input rep-valor-contacto" th:name="|representantes[${stat.index}].valorContacto|" th:value="${rep.valorContacto}" placeholder="contacto@empresa.com" required aria-required="true" aria-label="Valor del medio de contacto">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" id="btn-agregar-rep" class="btn btn-outline btn-agregar-rep" style="margin-top: var(--space-2);">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                + Agregar otro representante
+              </button>
+            </div>
+          </div>
+
+          <!-- SECCIÓN: Dirección Física (Exacta a registrar-donante) -->
+          <div class="form-section">
+            <div class="form-section-header">
+              <h2>Dirección Física <span class="required" aria-hidden="true">*</span></h2>
+              <p>Indicá la dirección para calcular la cercanía logística a los depósitos y comedores asociados.</p>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-3">
+                <label for="dir-calle">Calle <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="dir-calle" th:field="*{calle}" class="form-input" placeholder="Ej: Av. Medrano" autocomplete="street-address" required aria-required="true">
+              </div>
+              <div class="form-group flex-1">
+                <label for="dir-altura">Altura <span class="required" aria-hidden="true">*</span></label>
+                <input type="number" id="dir-altura" th:field="*{altura}" class="form-input" placeholder="951" min="1" required aria-required="true">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="dir-ciudad">Ciudad / Localidad <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="dir-ciudad" th:field="*{ciudad}" class="form-input" placeholder="Ej: Almagro / CABA" autocomplete="address-level2" required aria-required="true">
+              </div>
+              <div class="form-group flex-1">
+                <label for="dir-provincia">Provincia <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="dir-provincia" th:field="*{provincia}" class="form-input" placeholder="Ej: Buenos Aires" autocomplete="address-level1" required aria-required="true">
+              </div>
+              <div class="form-group flex-1">
+                <label for="dir-pais">País <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="dir-pais" th:field="*{pais}" class="form-input" placeholder="Argentina" autocomplete="country-name" required aria-required="true">
+              </div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN: Medios de Contacto y Preferido Único (Exacta a registrar-donante) -->
+          <div class="form-section">
+            <div class="form-section-header">
+              <h2>Medios de Contacto <span class="required" aria-hidden="true">*</span></h2>
+              <p th:if="${donanteForm.tipoDonante == 'HUMANA'}">Registre al menos un correo electrónico o teléfono válido. Los medios importados se muestran bloqueados, pero podés elegir cuál es tu preferido o agregar nuevos.</p>
+              <p th:if="${donanteForm.tipoDonante != 'HUMANA'}">Registre al menos un correo electrónico o teléfono válido para la organización. Los medios importados se muestran bloqueados, pero podés agregar nuevos.</p>
+            </div>
+
+            <div id="contactos-container" aria-live="polite">
+              <div class="contacto-row" th:each="contacto, stat : *{contactos}">
+                <input type="hidden" class="contacto-tipo-hidden" th:name="|contactos[${stat.index}].tipo|" th:value="${contacto.tipo}">
+                <select class="filter-select contacto-tipo is-locked" disabled tabindex="-1" aria-label="Tipo de medio de contacto">
+                  <option value="CORREO" th:selected="${contacto.tipo == 'CORREO'}">Correo Electrónico</option>
+                  <option value="WHATSAPP" th:selected="${contacto.tipo == 'WHATSAPP'}">WhatsApp</option>
+                  <option value="SMS" th:selected="${contacto.tipo == 'SMS'}">SMS / Teléfono</option>
+                </select>
+
+                <input type="text" class="form-input contacto-valor is-locked" th:name="|contactos[${stat.index}].valor|" th:value="${contacto.valor}" readonly tabindex="-1" aria-label="Valor del medio de contacto">
+
+                <label th:if="${donanteForm.tipoDonante == 'HUMANA'}" class="contacto-preferido-label" title="Marcar como medio de contacto preferido (único)">
+                  <input type="radio" name="contactoPreferidoRadio" class="contacto-preferido-radio" th:checked="${contacto.esPreferido}">
+                  <input type="hidden" class="contacto-preferido-hidden" th:name="|contactos[${stat.index}].esPreferido|" th:value="${contacto.esPreferido}">
+                  <span>Preferido</span>
+                </label>
+                <input th:if="${donanteForm.tipoDonante != 'HUMANA'}" type="hidden" class="contacto-preferido-hidden" th:name="|contactos[${stat.index}].esPreferido|" value="false">
+
+                <span class="badge-locked" title="Dato preexistente de la importación">Importado</span>
+              </div>
+            </div>
+
+            <button type="button" id="btn-agregar-contacto" class="btn btn-outline btn-agregar-fila" style="margin-top: var(--space-2);">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              + Agregar otro medio de contacto
+            </button>
+          </div>
+
+          <!-- Términos y Condiciones -->
+          <label class="checkbox-terms" for="acepto-terminos">
+            <input type="checkbox" id="acepto-terminos" th:field="*{aceptoTerminos}" required aria-required="true">
+            <span>Confirmo y acepto los términos y condiciones de participación y tratamiento de datos para la trazabilidad de donaciones (Ley 25.326). <span class="required" aria-hidden="true">*</span></span>
+          </label>
+
+          <div class="activar-actions">
+            <button type="submit" id="btn-activar-cuenta" class="btn btn-primary btn-glow" style="min-width: 220px;">
+              <span>Activar mi cuenta y comenzar</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+            <a th:href="@{/activar-cuenta}" class="btn btn-outline">
+              Volver al paso anterior
+            </a>
+          </div>
+        </form>
+      </section>
+
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/fragments/footer :: footerMinimal}"></footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // 1. Selector de tipo de donante con mouse y teclado (Paso 1)
+      const radioCards = document.querySelectorAll('.type-selector-card');
+      radioCards.forEach(card => {
+        card.addEventListener('click', function () {
+          const forId = card.getAttribute('for');
+          if (forId) {
+            const radio = document.getElementById(forId);
+            if (radio) {
+              radio.checked = true;
+              radio.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          }
+        });
+        card.addEventListener('keydown', function (e) {
+          if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            const forId = card.getAttribute('for');
+            if (forId) {
+              const radio = document.getElementById(forId);
+              if (radio) {
+                radio.checked = true;
+                radio.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            }
+          }
+        });
+      });
+
+      // 2. Medios de Contacto Dinámicos y sincronización de Preferido único (Paso 2)
+      const contactosContainer = document.getElementById('contactos-container');
+      const btnAgregarContacto = document.getElementById('btn-agregar-contacto');
+
+      function sincronizarPreferido() {
+        if (!contactosContainer) return;
+        const esHumano = document.getElementById('tipoDonante')?.value === 'HUMANA';
+        if (!esHumano) {
+          contactosContainer.querySelectorAll('.contacto-preferido-hidden').forEach(h => h.value = "false");
+          return;
+        }
+
+        const rows = contactosContainer.querySelectorAll('.contacto-row');
+        let algunoMarcado = false;
+        rows.forEach(row => {
+          const radio = row.querySelector('.contacto-preferido-radio');
+          if (radio && radio.checked) algunoMarcado = true;
+        });
+
+        // Si ninguno está marcado y hay filas, marcamos el primero por defecto
+        if (!algunoMarcado && rows.length > 0) {
+          const primerRadio = rows[0].querySelector('.contacto-preferido-radio');
+          if (primerRadio) primerRadio.checked = true;
+        }
+
+        // Actualizar los inputs hidden asociados
+        rows.forEach(row => {
+          const radio = row.querySelector('.contacto-preferido-radio');
+          const hidden = row.querySelector('.contacto-preferido-hidden');
+          if (radio && hidden) {
+            hidden.value = radio.checked ? "true" : "false";
+          }
+        });
+      }
+
+      function reindexarContactos() {
+        if (!contactosContainer) return;
+        const rows = contactosContainer.querySelectorAll('.contacto-row');
+        rows.forEach((row, index) => {
+          const hiddenTipo = row.querySelector('.contacto-tipo-hidden');
+          const selectTipo = row.querySelector('.contacto-tipo');
+          const inputValor = row.querySelector('.contacto-valor');
+          const inputHidden = row.querySelector('.contacto-preferido-hidden');
+          if (hiddenTipo) {
+            hiddenTipo.name = `contactos[${index}].tipo`;
+          } else if (selectTipo) {
+            selectTipo.name = `contactos[${index}].tipo`;
+          }
+          if (inputValor) inputValor.name = `contactos[${index}].valor`;
+          if (inputHidden) inputHidden.name = `contactos[${index}].esPreferido`;
+        });
+        sincronizarPreferido();
+      }
+
+      if (contactosContainer) {
+        sincronizarPreferido();
+
+        contactosContainer.addEventListener('change', function (e) {
+          if (e.target.classList.contains('contacto-preferido-radio')) {
+            sincronizarPreferido();
+          }
+        });
+
+        if (btnAgregarContacto) {
+          btnAgregarContacto.addEventListener('click', function () {
+            const rows = contactosContainer.querySelectorAll('.contacto-row');
+            const newIndex = rows.length;
+            const esHumano = document.getElementById('tipoDonante')?.value === 'HUMANA';
+
+            const preferidoMarkup = esHumano ? `
+              <label class="contacto-preferido-label" title="Marcar como medio de contacto preferido (único)">
+                <input type="radio" name="contactoPreferidoRadio" class="contacto-preferido-radio">
+                <input type="hidden" class="contacto-preferido-hidden" name="contactos[${newIndex}].esPreferido" value="false">
+                <span>Preferido</span>
+              </label>` : `
+              <input type="hidden" class="contacto-preferido-hidden" name="contactos[${newIndex}].esPreferido" value="false">`;
+
+            const newRow = document.createElement('div');
+            newRow.className = 'contacto-row';
+            newRow.innerHTML = `
+              <select class="filter-select contacto-tipo" name="contactos[${newIndex}].tipo" aria-label="Tipo de medio de contacto">
+                <option value="CORREO" selected>Correo Electrónico</option>
+                <option value="WHATSAPP">WhatsApp</option>
+                <option value="SMS">SMS / Teléfono</option>
+              </select>
+              <input type="text" class="form-input contacto-valor" name="contactos[${newIndex}].valor" placeholder="contacto@ejemplo.com o +54 9 11..." required>
+              ${preferidoMarkup}
+              <button type="button" class="btn btn-outline btn-quitar-contacto" aria-label="Quitar este medio de contacto">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            `;
+            contactosContainer.appendChild(newRow);
+            reindexarContactos();
+            newRow.querySelector('.contacto-valor').focus();
+          });
+
+          contactosContainer.addEventListener('click', function (e) {
+            const btnQuitar = e.target.closest('.btn-quitar-contacto');
+            if (btnQuitar) {
+              const row = btnQuitar.closest('.contacto-row');
+              const wasChecked = row.querySelector('.contacto-preferido-radio')?.checked;
+              row.remove();
+              if (wasChecked) {
+                const firstRadio = contactosContainer.querySelector('.contacto-preferido-radio');
+                if (firstRadio) firstRadio.checked = true;
+              }
+              reindexarContactos();
+            }
+          });
+        }
+      }
+
+      // 3. Representantes Dinámicos para Persona Jurídica (Paso 2)
+      const repsContainer = document.getElementById('representantes-container');
+      const btnAgregarRep = document.getElementById('btn-agregar-rep');
+
+      function reindexarRepresentantes() {
+        if (!repsContainer) return;
+        const blocks = repsContainer.querySelectorAll('.rep-block');
+        blocks.forEach((block, index) => {
+          const numberSpan = block.querySelector('.rep-number');
+          if (numberSpan) numberSpan.textContent = (index + 1);
+
+          const inputNombre = block.querySelector('.rep-nombre');
+          const inputApellido = block.querySelector('.rep-apellido');
+          const selectTipo = block.querySelector('.rep-tipo-contacto');
+          const inputValor = block.querySelector('.rep-valor-contacto');
+
+          if (inputNombre) inputNombre.name = `representantes[${index}].nombre`;
+          if (inputApellido) inputApellido.name = `representantes[${index}].apellido`;
+          if (selectTipo) selectTipo.name = `representantes[${index}].tipoContacto`;
+          if (inputValor) inputValor.name = `representantes[${index}].valorContacto`;
+        });
+      }
+
+      if (btnAgregarRep && repsContainer) {
+        btnAgregarRep.addEventListener('click', function () {
+          const blocks = repsContainer.querySelectorAll('.rep-block');
+          const newIndex = blocks.length;
+
+          const newBlock = document.createElement('div');
+          newBlock.className = 'card rep-block';
+          newBlock.innerHTML = `
+            <div class="rep-header">
+              <h3>Representante #<span class="rep-number">${newIndex + 1}</span></h3>
+              <button type="button" class="btn btn-outline btn-quitar-rep" aria-label="Quitar este representante">Quitar</button>
+            </div>
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label>Nombre <span class="required">*</span></label>
+                <input type="text" class="form-input rep-nombre" name="representantes[${newIndex}].nombre" placeholder="Nombre completo" required>
+              </div>
+              <div class="form-group flex-1">
+                <label>Apellido <span class="required">*</span></label>
+                <input type="text" class="form-input rep-apellido" name="representantes[${newIndex}].apellido" placeholder="Apellido" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label>Medio de Contacto del Representante <span class="required">*</span></label>
+                <div class="contacto-inline">
+                  <select class="filter-select rep-tipo-contacto" name="representantes[${newIndex}].tipoContacto">
+                    <option value="CORREO" selected>Correo</option>
+                    <option value="WHATSAPP">WhatsApp</option>
+                    <option value="SMS">Teléfono / SMS</option>
+                  </select>
+                  <input type="text" class="form-input rep-valor-contacto" name="representantes[${newIndex}].valorContacto" placeholder="contacto@empresa.com" required>
+                </div>
+              </div>
+            </div>
+          `;
+          repsContainer.appendChild(newBlock);
+          reindexarRepresentantes();
+          newBlock.querySelector('.rep-nombre').focus();
+        });
+
+        repsContainer.addEventListener('click', function (e) {
+          const btnQuitar = e.target.closest('.btn-quitar-rep');
+          if (btnQuitar) {
+            const blocks = repsContainer.querySelectorAll('.rep-block');
+            if (blocks.length > 1) {
+              btnQuitar.closest('.rep-block').remove();
+              reindexarRepresentantes();
+            } else {
+              const inputs = blocks[0].querySelectorAll('input');
+              inputs.forEach(input => input.value = '');
+            }
+          }
+        });
+      }
+      // 4. Evitar doble envío del formulario de activación mientras se procesa
+      const formCompletar = document.getElementById('form-completar');
+      const btnActivar = document.getElementById('btn-activar-cuenta');
+      if (formCompletar && btnActivar) {
+        let enviando = false;
+        formCompletar.addEventListener('submit', function (e) {
+          if (enviando) {
+            e.preventDefault();
+            return;
+          }
+          enviando = true;
+          btnActivar.disabled = true;
+          const labelSpan = btnActivar.querySelector('span');
+          if (labelSpan) {
+            labelSpan.textContent = 'Activando cuenta...';
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

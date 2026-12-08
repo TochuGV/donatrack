@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+  <!-- =========================================================
+       CARD DONACIÓN PARAMETRIZADA
+       Firma: cardDonacion(donacion)
+       Uso: th:replace="~{components/cards :: cardDonacion(${item})}"
+       ========================================================= -->
+  <article th:fragment="cardDonacion(donacion)" class="card card--interactive donation-card">
+    <div class="donation-card-header">
+      <span class="donation-card-id" th:text="${'#DS-' + donacion.id}">#DS-1</span>
+
+      <!-- Badges de estado -->
+      <span th:if="${donacion.estado == 'ENTREGADA' || donacion.estado == 'ASIGNACION_REALIZADA' || donacion.estado == 'LISTA_PARA_ENTREGAR'}"
+            class="badge badge-success" th:text="${donacion.estado}">Entregada</span>
+
+      <span th:if="${donacion.estado == 'EN_CAMINO' || donacion.estado == 'EN_TRASLADO' || donacion.estado == 'PENDIENTE'}"
+            class="badge badge-warning" th:text="${donacion.estado}">En Traslado</span>
+
+      <span th:if="${donacion.estado == 'EN_DEPOSITO'}"
+            class="badge badge-info" th:text="${donacion.estado}">En Depósito</span>
+
+      <span th:if="${donacion.estado == 'VENCIDA' || donacion.estado == 'ENTREGA_FALLIDA'}"
+            class="badge badge-danger" th:text="${donacion.estado}">Vencida</span>
+
+      <span th:if="${donacion.estado == null}"
+            class="badge badge-info">Registrada</span>
+    </div>
+
+    <div class="donation-card-body">
+      <h3 class="donation-card-title"
+          th:text="${(donacion.categoria != null ? donacion.categoria : 'General') + (donacion.subcategoria != null ? ' · ' + donacion.subcategoria : '')}">
+        Alimentos · Perecederos
+      </h3>
+
+      <div class="donation-card-meta">
+        <span class="donation-card-qty"
+              th:text="|${donacion.cantidad != null ? donacion.cantidad : 0} ${donacion.unidadDeMedida != null ? donacion.unidadDeMedida : ''}|">
+          10 Unidades
+        </span>
+
+        <span class="donation-card-date"
+              th:if="${donacion.fechaRegistro != null}"
+              th:text="|Registrada: ${#temporals.format(donacion.fechaRegistro, 'dd/MM/yyyy')}|">
+          07/10/2026
+        </span>
+      </div>
+    </div>
+  </article>
+
+
+  <!-- =========================================================
+       CARD MISIÓN PARAMETRIZADA (LUDIFICACIÓN / INCENTIVOS)
+       Firma: cardMision(mision, estadoMision)
+       Estados: 'COMPLETADA', 'ACTIVA', 'PROXIMA'
+       Uso: th:replace="~{components/cards :: cardMision(${mision}, 'ACTIVA')}"
+       ========================================================= -->
+  <!-- =========================================================
+        CARD MISIÓN PARAMETRIZADA (LUDIFICACIÓN / INCENTIVOS)
+        Firma: cardMision(mision, estadoMision)
+        Estados: 'COMPLETADA', 'ACTIVA', 'PROXIMA'
+        Uso: th:replace="~{components/cards :: cardMision(${mision}, 'ACTIVA')}"
+        ========================================================= -->
+  <article th:fragment="cardMision(mision, estadoMision)"
+           th:if="${mision != null}"
+           th:with="nombreMostrar=${mision.nombre != null and !#strings.isEmpty(mision.nombre) ? mision.nombre : (mision.tipo != null and !#strings.isEmpty(mision.tipo) ? mision.tipo : 'Misión')},
+                    progresoBase=${mision.progreso != null ? mision.progreso : 0},
+                    progresoMision=${estadoMision == 'COMPLETADA' ? 100 : progresoBase},
+                    porcentajeTexto=${#numbers.formatDecimal(progresoMision, 1, 0)}"
+           class="mission-card col-span-4 md-col-span-4 lg-col-span-4"
+           th:classappend="${estadoMision == 'COMPLETADA' ? 'completed-mission' : (estadoMision == 'ACTIVA' ? 'active-mission' : 'upcoming-mission')}">
+
+    <div class="mission-header">
+      <span th:if="${estadoMision == 'COMPLETADA'}" class="mission-tag mission-tag--completed">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true" focusable="false">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        Completada
+      </span>
+      <span th:if="${estadoMision == 'ACTIVA'}" class="mission-tag mission-tag--active">Misión en progreso</span>
+      <span th:if="${estadoMision == 'PROXIMA'}" class="mission-tag mission-tag--upcoming">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        Próximo desafío
+      </span>
+    </div>
+
+    <div class="mission-content">
+      <h2 class="mission-title" th:text="${nombreMostrar}">Nombre de misión</h2>
+      <p class="mission-desc"
+         th:text="${mision.descripcion != null and !#strings.isEmpty(mision.descripcion) ? mision.descripcion : (estadoMision == 'COMPLETADA' ? '¡Misión completada con éxito!' : (estadoMision == 'ACTIVA' ? 'Continuá realizando aportes solidarios para completar esta misión.' : 'Completá la misión actual para desbloquearla.'))}">
+        Descripción de la misión.
+      </p>
+
+      <!-- Estado bloqueado para misiones futuras -->
+      <div th:if="${estadoMision == 'PROXIMA'}" class="mission-locked-status">
+        <div class="mission-progress-info">
+          <span th:text="|Objetivo: ${mision.cantidadObjetivo != null ? mision.cantidadObjetivo : 0}|">Objetivo: 0</span>
+          <span class="mission-locked-label">Bloqueada</span>
+        </div>
+        <p class="mission-locked-hint">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Completá la misión actual para desbloquearla.</span>
+        </p>
+      </div>
+
+      <!-- Progreso para misiones activas y completadas -->
+      <div th:if="${estadoMision != 'PROXIMA'}" class="mission-progress-block">
+        <div class="mission-progress-info">
+          <span class="mission-progress-counter"
+                th:text="|${mision.cantidadActual != null ? mision.cantidadActual : 0} / ${mision.cantidadObjetivo != null ? mision.cantidadObjetivo : 0}|">0 / 0</span>
+          <span class="progress-percent"
+                th:classappend="${estadoMision == 'COMPLETADA' ? 'progress-percent--success' : (progresoMision == 0 ? 'progress-percent--empty' : '')}"
+                th:text="${estadoMision == 'COMPLETADA' ? '100% · Completada' : (progresoMision == 0 ? '0% · Sin avances' : porcentajeTexto + '%')}">
+            0% · Sin avances
+          </span>
+        </div>
+
+        <progress class="progress-native"
+                  th:classappend="${estadoMision == 'COMPLETADA' ? 'progress-native--success' : ''}"
+                  th:value="${progresoMision}"
+                  max="100"
+                  th:aria-label="|Progreso de la misión ${nombreMostrar}: ${porcentajeTexto}% (${mision.cantidadActual != null ? mision.cantidadActual : 0} de ${mision.cantidadObjetivo != null ? mision.cantidadObjetivo : 0})|"></progress>
+      </div>
+    </div>
+  </article>
+
+
+  <!-- =========================================================
+       CARD CAMIÓN PARAMETRIZADA (LOGÍSTICA / FLOTA)
+       Firma: cardCamion(camion)
+       Uso: th:replace="~{components/cards :: cardCamion(${camion})}"
+       ========================================================= -->
+  <article th:fragment="cardCamion(camion)"
+           class="card card--interactive camion-card"
+           th:attr="data-id=${camion.id}, data-patente=${camion.patente}, data-estado=${camion.disponible ? 'disponible' : 'en-ruta'}">
+    <div class="camion-card-header">
+      <div class="camion-identificacion">
+        <span class="camion-icono-vehiculo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="3" width="15" height="13"></rect>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+          </svg>
+        </span>
+        <strong class="camion-patente" th:text="${camion.patente}">ABC-123</strong>
+      </div>
+
+      <!-- Badges -->
+      <span th:if="${camion.disponible}"
+            class="badge badge-success"
+            th:text="${camion.estadoTexto != null ? camion.estadoTexto : 'Disponible'}">Disponible</span>
+      <span th:unless="${camion.disponible}"
+            class="badge badge-warning"
+            th:text="${camion.estadoTexto != null ? camion.estadoTexto : 'En ruta'}">En ruta</span>
+    </div>
+
+    <div class="camion-card-body">
+      <div class="camion-chofer">
+        <span class="camion-label-muted">Chofer asignado:</span>
+        <strong class="camion-chofer-nombre"
+                th:text="${camion.choferNombreCompleto != null ? camion.choferNombreCompleto : 'Sin chofer asignado'}">
+          Martín Ríos
+        </strong>
+      </div>
+
+      <!-- Capacidades técnicas -->
+      <ul class="camion-capacidades" aria-label="Capacidades técnicas del vehículo">
+        <li class="camion-capacidad-item">
+          <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2"></path>
+            <path d="M3 8h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          </svg>
+          <span class="capacidad-label">Volumen:</span>
+          <strong class="capacidad-valor" th:text="${camion.volumenFormateado}">45 m³</strong>
+        </li>
+        <li class="camion-capacidad-item">
+          <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 3v18"></path>
+            <path d="M4 8l8-5 8 5"></path>
+            <path d="M4 16l8 5 8-5"></path>
+          </svg>
+          <span class="capacidad-label">Carga máx:</span>
+          <strong class="capacidad-valor" th:text="${camion.cargaFormateada}">15.000 kg</strong>
+        </li>
+        <li class="camion-capacidad-item">
+          <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="12" y1="19" x2="12" y2="5"></line>
+            <polyline points="5 12 12 5 19 12"></polyline>
+          </svg>
+          <span class="capacidad-label">Altura:</span>
+          <strong class="capacidad-valor" th:text="${camion.alturaFormateada}">4.0 m</strong>
+        </li>
+      </ul>
+
+      <!-- Acciones de vehículo -->
+      <div class="camion-card-actions">
+        <button type="button"
+                class="btn btn-outline btn-editar-camion"
+                th:attr="data-id=${camion.id}, data-patente=${camion.patente}, data-chofer-nombre=${camion.choferNombre}, data-chofer-apellido=${camion.choferApellido}, data-disponible=${camion.disponible}"
+                th:aria-label="|Editar datos de chofer o disponibilidad para ${camion.patente}|">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+          <span>Editar</span>
+        </button>
+
+        <form th:action="@{|/logistica/camiones/${camion.id}/eliminar|}"
+              method="post"
+              style="display: inline;"
+              onsubmit="return confirm('¿Está seguro de que desea dar de baja este camión de la flota activa?');">
+          <button type="submit"
+                  class="btn btn-outline btn-danger btn-eliminar-camion"
+                  th:aria-label="|Dar de baja camión ${camion.patente}|">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Baja</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </article>
+
+
+  <!-- =========================================================
+       CARD INSIGNIA PARAMETRIZADA (LUDIFICACIÓN DESBLOQUEADA)
+       Firma: cardInsignia(mision)
+       Uso: th:replace="~{components/cards :: cardInsignia(${mision})}"
+       ========================================================= -->
+  <article th:fragment="cardInsignia(mision)"
+           th:if="${mision != null}"
+           th:with="tituloInsignia=${mision.insignia != null and !#strings.isEmpty(mision.insignia) ? mision.insignia : (mision.nombre != null and !#strings.isEmpty(mision.nombre) ? mision.nombre : (mision.tipo != null ? mision.tipo : 'Insignia'))},
+                    nombreMisionRef=${mision.nombre != null and !#strings.isEmpty(mision.nombre) ? mision.nombre : (mision.tipo != null ? mision.tipo : 'Misión solidaria')},
+                    urlImagen=${mision.imagen != null and mision.imagen.url != null and !#strings.isEmpty(mision.imagen.url) ? mision.imagen.url : null},
+                    altImagen=${mision.imagen != null and mision.imagen.descripcion != null and !#strings.isEmpty(mision.imagen.descripcion) ? mision.imagen.descripcion : ('Insignia ' + tituloInsignia)}"
+           class="badge-card col-span-2 md-col-span-4 lg-col-span-3">
+    <img th:if="${urlImagen != null}"
+         class="badge-card-image badge-card-image--generated"
+         th:src="${urlImagen}"
+         th:alt="${altImagen}"
+         loading="lazy" />
+    <div th:unless="${urlImagen != null}"
+         class="badge-card-image badge-card-image--award"
+         aria-hidden="true"></div>
+    <h3 th:text="${tituloInsignia}">Insignia</h3>
+    <p class="badge-card-mission" th:text="|Misión: ${nombreMisionRef}|">Misión solidaria</p>
+    <p th:text="|Objetivo cumplido: ${mision.cantidadObjetivo != null ? mision.cantidadObjetivo : 0}|">Objetivo cumplido.</p>
+    <span class="badge badge-success"
+          th:text="${mision.fechaCompletada != null ? 'Obtenida el ' + #temporals.format(mision.fechaCompletada, 'dd/MM/yyyy') : 'Insignia obtenida'}">
+      Obtenida el 00/00/0000
+    </span>
+    <details th:if="${mision.registroPublicacion != null and mision.registroPublicacion.publicada}"
+             class="badge-pub-details">
+      <summary>Detalle de publicación</summary>
+      <div class="badge-pub-info">
+        <p>
+          <strong>Dónde:</strong>
+          <span th:text="${mision.registroPublicacion.redSocial}">Discord</span>
+        </p>
+        <p th:if="${mision.registroPublicacion.fechaPublicacion != null}">
+          <strong>Cuándo:</strong>
+          <span th:text="${#temporals.format(mision.registroPublicacion.fechaPublicacion, 'dd/MM/yyyy HH:mm')}">00/00/0000 00:00</span>
+        </p>
+      </div>
+    </details>
+  </article>
+
+
+  <!-- =========================================================
+       CARD ENTIDAD BENEFICIARIA PARAMETRIZADA
+       Firma: cardEntidad(entidad)
+       Uso: th:replace="~{components/cards :: cardEntidad(${entidad})}"
+       ========================================================= -->
+  <article th:fragment="cardEntidad(entidad)"
+           th:with="tieneFoto=${entidad.foto != null and entidad.foto.url != null and !#strings.isEmpty(entidad.foto.url)}"
+           class="card card--interactive col-span-4 md-col-span-4 lg-col-span-4">
+    <div class="card-image" th:classappend="${!tieneFoto} ? 'card-image--comedor' : ''">
+      <img th:if="${tieneFoto}"
+           class="card-image__img"
+           th:src="${entidad.foto.url}"
+           th:alt="${entidad.foto.descripcion != null and !#strings.isEmpty(entidad.foto.descripcion) ? entidad.foto.descripcion : 'Foto de ' + entidad.razonSocial}"
+           width="960"
+           height="640"
+           loading="lazy"
+           decoding="async">
+    </div>
+    <div class="card-content">
+      <h3 th:text="${entidad.razonSocial}">Nombre de Entidad</h3>
+      <p th:if="${entidad.descripcion != null and !#strings.isEmpty(entidad.descripcion)}"
+         class="card-entity-desc"
+         th:text="${entidad.descripcion}">Descripción de la entidad</p>
+      <ul class="contact-list">
+        <li class="contact-item" th:if="${entidad.direccion != null}">
+          <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          <span th:text="|${entidad.direccion.calle != null ? entidad.direccion.calle : ''} ${entidad.direccion.altura != null ? entidad.direccion.altura : ''}|">Dirección</span>
+        </li>
+        <li class="contact-item" th:if="${entidad.telefono != null}">
+          <svg class="contact-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+          <span th:text="${entidad.telefono}">+54 00 0000-0000</span>
+        </li>
+      </ul>
+    </div>
+  </article>
+
+
+  <!-- =========================================================
+       CARD KPI NUMÉRICA DE IMPACTO (CARGADA O DEGRADADA)
+       Firma: kpiImpactCard(id, titulo, valor, sufijoSingular, sufijoPlural,
+                            descripcion, descripcionCero, mensajeError,
+                            icono, colClasses, retryUrl, retryTarget, oobSwap)
+       ========================================================= -->
+  <article th:fragment="kpiImpactCard(id, titulo, valor, sufijoSingular, sufijoPlural, descripcion, descripcionCero, mensajeError, icono, colClasses, retryUrl, retryTarget, oobSwap)"
+           th:id="${id}"
+           class="objective-card impact-kpi-card"
+           th:classappend="${colClasses}"
+           th:attr="data-hx-swap-oob=${oobSwap ? 'outerHTML' : null}"
+           aria-busy="false">
+    <h3 class="impact-kpi-card__heading" th:text="${titulo}">Métrica</h3>
+
+    <th:block th:if="${valor != null}">
+      <div class="impact-kpi-card__metric">
+        <span class="impact-kpi-card__value" th:text="${valor}">0</span>
+        <span th:if="${sufijoSingular != null and !#strings.isEmpty(sufijoSingular)}"
+              class="impact-kpi-card__unit"
+              th:text="${valor == 1 ? sufijoSingular : sufijoPlural}">unidades</span>
+      </div>
+      <p class="impact-kpi-card__desc"
+         th:text="${valor == 0 and descripcionCero != null ? descripcionCero : descripcion}">
+        Descripción de la métrica
+      </p>
+    </th:block>
+
+    <th:block th:unless="${valor != null}">
+      <div class="impact-kpi-card__metric">
+        <span class="impact-kpi-card__value impact-kpi-card__value--unavailable"
+              aria-label="Dato no disponible">—</span>
+      </div>
+      <p class="impact-kpi-card__error"
+         role="alert"
+         th:text="${mensajeError != null ? mensajeError : 'No pudimos cargar este dato en este momento.'}">
+        No pudimos cargar este dato en este momento.
+      </p>
+      <button th:if="${retryUrl != null}"
+              type="button"
+              class="impact-kpi-card__retry"
+              th:attr="data-hx-get=${retryUrl}, data-hx-target=${retryTarget}, data-hx-swap='outerHTML', data-hx-request='{&quot;timeout&quot;:12000}', data-hx-disabled-elt='this'">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span>Reintentar</span>
+      </button>
+    </th:block>
+
+    <svg th:if="${icono == 'heart'}"
+         class="impact-kpi-card__watermark"
+         viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"
+         aria-hidden="true" focusable="false">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+    </svg>
+    <svg th:if="${icono == 'building'}"
+         class="impact-kpi-card__watermark"
+         viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"
+         aria-hidden="true" focusable="false">
+      <path d="M3 21h18"></path>
+      <path d="M5 21V7l8-4v18"></path>
+      <path d="M19 21V11l-6-4"></path>
+      <path d="M9 9v.01"></path>
+      <path d="M9 12v.01"></path>
+      <path d="M9 15v.01"></path>
+      <path d="M9 18v.01"></path>
+    </svg>
+  </article>
+
+
+  <!-- =========================================================
+       CARD KPI NUMÉRICA DE IMPACTO (ESTADO DE CARGA / SKELETON)
+       Firma: kpiImpactCardSkeleton(id, titulo, mensajeCarga, icono, colClasses, hxGetUrl)
+       ========================================================= -->
+  <article th:fragment="kpiImpactCardSkeleton(id, titulo, mensajeCarga, icono, colClasses, hxGetUrl)"
+           th:id="${id}"
+           class="objective-card impact-kpi-card impact-kpi-card--loading"
+           th:classappend="${colClasses}"
+           th:attr="data-hx-get=${hxGetUrl}, data-hx-trigger=${hxGetUrl != null ? 'load' : null}, data-hx-swap=${hxGetUrl != null ? 'outerHTML' : null}, data-hx-request=${hxGetUrl != null ? '{&quot;timeout&quot;:12000}' : null}"
+           aria-busy="true">
+    <h3 class="impact-kpi-card__heading" th:text="${titulo}">Métrica</h3>
+
+    <div class="impact-kpi-card__metric" aria-hidden="true">
+      <span class="skeleton-text impact-kpi-card__skeleton-value">&nbsp;</span>
+    </div>
+
+    <p class="impact-kpi-card__status" role="status" aria-live="polite" data-kpi-loading-status>
+      <span class="kpi-loading-spinner" aria-hidden="true"></span>
+      <span data-kpi-loading-text th:text="${mensajeCarga}">Cargando métricas…</span>
+    </p>
+
+    <svg th:if="${icono == 'heart'}"
+         class="impact-kpi-card__watermark"
+         viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"
+         aria-hidden="true" focusable="false">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+    </svg>
+    <svg th:if="${icono == 'building'}"
+         class="impact-kpi-card__watermark"
+         viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"
+         aria-hidden="true" focusable="false">
+      <path d="M3 21h18"></path>
+      <path d="M5 21V7l8-4v18"></path>
+      <path d="M19 21V11l-6-4"></path>
+      <path d="M9 9v.01"></path>
+      <path d="M9 12v.01"></path>
+      <path d="M9 15v.01"></path>
+      <path d="M9 18v.01"></path>
+    </svg>
+  </article>
+
+</body>
+</html>

@@ -1,0 +1,37 @@
+package ar.edu.utn.frba.ddsi.frontend.clients.autenticacion.dto.usuario;
+
+public enum PermisoDTO {
+  // Admin
+  GESTIONAR_USUARIOS,
+  GESTIONAR_DONANTES,
+  GESTIONAR_ENTIDADES,
+  GESTIONAR_LOGISTICA,
+  GENERAR_RANKING,
+  IMPORTAR_DONANTES,
+  ASIGNAR_DONACION,
+  VER_ENTREGAS,
+  VER_INCENTIVOS,
+  VER_RUTAS,
+
+  // Viajes
+  VER_VIAJES,
+
+  // Ranking
+  VER_RANKING,
+
+  // Donaciones
+  CREAR_DONACION,
+  VER_DONACION,
+  EDITAR_DONACION,
+  ELIMINAR_DONACION,
+
+  // Necesidades
+  CREAR_NECESIDAD,
+  VER_NECESIDAD,
+  EDITAR_NECESIDAD,
+  ELIMINAR_NECESIDAD,
+
+  // Operaciones de entidad y perfil
+  CONFIRMAR_ENTREGA,
+  EDITAR_PERFIL
+}

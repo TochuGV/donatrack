@@ -1,0 +1,33 @@
+/**
+ * =============================================================================
+ * DONATRACK - ARQUITECTURA CSS Y CONVENCIÓN DE NOMBRES
+ * =============================================================================
+ * 1. Convención de Nombres (BEM + Estados + Utilidades):
+ *    - Bloque:      .card, .modal, .nav-links, .data-table
+ *    - Elemento:    .bloque__elemento (ej. .delivery-tile__caption) o descendiente semántico acotado
+ *    - Modificador: .bloque--modificador (ej. .badge--pink, .btn--sm, .kpi-desc--success)
+ *    - Estados JS:  .is-* / .has-* (ej. .is-active, .is-hidden, .is-invalid, .is-dragging)
+ *    - Utilidades:  .u-* / .sr-only / .visually-hidden
+ *
+ * 2. Sistema de Tokens en Dos Niveles (Two-Tier Tokens):
+ *    - Nivel 1 (Primitivos): --pink-500, --blue-400, --slate-900, etc. (Solo en base/tokens.css)
+ *    - Nivel 2 (Semánticos): --color-primary, --bg-surface, --text-primary, etc.
+ *    - Regla: Los componentes y páginas SOLO consumen tokens semánticos.
+ *
+ * 3. Cascade Layers (@layer):
+ *    Orden explícito de prioridad (de menor a mayor):
+ *    @layer vendor, reset, tokens, base, components, pages, utilities;
+ *
+ * 4. Carga sin @import:
+ *    Las hojas se cargan en paralelo mediante etiquetas <link> en layout/fragments/head.html.
+ * =============================================================================
+ */
+@layer vendor, reset, tokens, base, components, pages, utilities;
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/inter-latin-var.woff2') format('woff2');
+}

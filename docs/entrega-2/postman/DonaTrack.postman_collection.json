@@ -1,0 +1,860 @@
+{
+  "info": {
+    "_postman_id": "e22f06f2-a806-43c9-9169-34e0d61715b6",
+    "name": "DonaTrack",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "25207904"
+  },
+  "item": [
+    {
+      "name": "Donaciones",
+      "item": [
+        {
+          "name": "PersonasHumanas",
+          "item": [
+            {
+              "name": "Obtener todas las personas humanas",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-humanas",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-humanas"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener una persona humana por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-humanas/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-humanas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Crear una persona humana",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"nombre\": \"Lucas\",\r\n  \"apellido\": \"Martinez\",\r\n  \"documento\": {\r\n    \"tipo\": \"DNI\",\r\n    \"numero\": \"35123456\"\r\n  },\r\n  \"contactos\": [\r\n    {\r\n      \"tipo\": \"CORREO\",\r\n      \"valor\": \"walterhugoelperro@gmail.com\",\r\n      \"esPreferido\": false\r\n    },\r\n    {\r\n      \"tipo\": \"WHATSAPP\",\r\n      \"valor\": \"+543329591601\",\r\n      \"esPreferido\": true\r\n    }\r\n  ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-humanas",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-humanas"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Actualizar una persona humana",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"nombre\": \"Ronaldo\",\r\n  \"apellido\": \"Martinez\",\r\n  \"documento\": {\r\n    \"tipo\": \"DNI\",\r\n    \"numero\": \"35123456\"\r\n  },\r\n  \"contactos\": [\r\n    {\r\n      \"tipo\": \"CORREO\",\r\n      \"valor\": \"lucas.martinez@email.com\",\r\n      \"esPreferido\": true\r\n    },\r\n    {\r\n      \"tipo\": \"WHATSAPP\",\r\n      \"valor\": \"+541155556666\",\r\n      \"esPreferido\": false\r\n    }\r\n  ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-humanas/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-humanas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Eliminar una persona jurídica",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": ""
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-humanas/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-humanas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "PersonasJurídicas",
+          "item": [
+            {
+              "name": "Obtener todas las personas jurídicas",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-juridicas",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-juridicas"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener una persona jurídica por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-juridicas/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-juridicas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Crear una persona jurídica",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"razonSocial\": \"Fundación Vida Solidaria\",\r\n  \"documento\": {\r\n    \"tipo\": \"CUIT\",\r\n    \"numero\": \"30-12345678-9\"\r\n  },\r\n  \"contactos\": [\r\n    {\r\n      \"tipo\": \"SMS\",\r\n      \"valor\": \"contacto@vidasolidario.org\"\r\n    }\r\n  ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-juridicas",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-juridicas"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Actualizar una persona jurídica",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"razonSocial\": \"Fundación Vida Solidaria\",\r\n    \"documento\": {\r\n        \"tipo\": \"CUIT\",\r\n        \"numero\": \"30-12345678-7\"\r\n    },\r\n    \"contactos\": [\r\n        {\r\n            \"tipo\": \"WHATSAPP\",\r\n            \"valor\": \"contacto@vidasolidaria.org\"\r\n        }\r\n    ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-juridicas/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-juridicas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Eliminar una persona jurídica",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": ""
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/personas-juridicas/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "personas-juridicas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "PersonasDonantes",
+          "item": [
+            {
+              "name": "Obtener medio de contacto del donante según el tipo",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/donantes/:tipo/:id/contacto",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "donantes",
+                    ":tipo",
+                    ":id",
+                    "contacto"
+                  ],
+                  "variable": [
+                    {
+                      "key": "tipo",
+                      "value": "humana"
+                    },
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Donaciones",
+          "item": [
+            {
+              "name": "Obtener todas las donaciones",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/donaciones",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "donaciones"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener una donación por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/donaciones/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "donaciones",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Crear un lote de donación",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"descripcion\": \"Donación general para campaña de invierno y comedor\",\r\n    \"idDonanteHumano\": 1,\r\n    \"idDonanteJuridico\": null,\r\n    \"bienes\": [{\r\n        \"descripcion\" : \"Silla\",\r\n        \"cantidad\" : \"7\",\r\n        \"idSubcategoria\" : \"45\",\r\n        \"unidadDeMedida\" : \"UNIDADES\",\r\n        \"fechaDeVencimiento\" : null,\r\n        \"estadoFisico\" : \"NUEVO\",\r\n        \"urlFoto\" : \"https://imgur.com/ejemplo_sillas.jpg\",\r\n        \"descripcionFoto\" : \"Sillas plasticas apilables\"\r\n    },\r\n    {\r\n        \"descripcion\" : \"Silla\",\r\n        \"cantidad\" : \"2\",\r\n        \"idSubcategoria\" : \"45\",\r\n        \"unidadDeMedida\" : \"UNIDADES\",\r\n        \"fechaDeVencimiento\" : null,\r\n        \"estadoFisico\" : \"USADO\",\r\n        \"urlFoto\" : null,\r\n        \"descripcionFoto\" : null\r\n    },\r\n    {\r\n        \"descripcion\" : \"Leche larga vida\",\r\n        \"cantidad\" : \"1\",\r\n        \"idSubcategoria\" : \"2\",\r\n        \"unidadDeMedida\" : \"LITROS\",\r\n        \"fechaDeVencimiento\" : \"2026-04-19\",\r\n        \"estadoFisico\" : null,\r\n        \"urlFoto\" : null,\r\n        \"descripcionFoto\" : null\r\n    }]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/donaciones",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "donaciones"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cambiar estado de una donación",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"nuevoEstado\": \"ENTREGADA\",\r\n    \"motivo\": \"Alguno\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/donaciones/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "donaciones",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "EntidadesBeneficiarias",
+          "item": [
+            {
+              "name": "Obtener todas las entidades beneficiarias",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Crear una entidad beneficiaria",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"razonSocial\": \"UTNsolidaria\",\r\n    \"direccion\":  {\r\n        \"pais\": \"Argentina\",\r\n        \"provincia\": \"CABA\",\r\n        \"ciudad\": \"Almagro\",\r\n        \"calle\": \"Medrano\",\r\n        \"altura\": 1234,\r\n        \"piso\": 6,\r\n        \"departamento\": \"Sistemas\",\r\n        \"codigoPostal\": \"1900\"\r\n    },\r\n    \"telefono\": \"123456789\",\r\n    \"representantes\": [\r\n        {\r\n            \"nombre\": \"Ivan\",\r\n            \"apellido\": \"Ales\",\r\n            \"medioDeContacto\": {\r\n                \"tipo\": \"CORREO\",\r\n                \"valor\": \"walterhugoelperro@gmail.com\",\r\n                \"esPreferido\": true\r\n            }\r\n        }\r\n    ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener una entidad beneficiaria por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Necesidades",
+          "item": [
+            {
+              "name": "Obtener todas las necesidades",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/necesidades",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "necesidades"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener una necesidad por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/necesidades/:id",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "necesidades",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Crear una necesidad",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"entidadId\": 1,\r\n    \"subcategoriaId\": 45,\r\n    \"cantidadObjetivo\": 5,\r\n    \"descripcion\": \"Hola123\",\r\n    \"periodo\": \"diario\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{donacionesUrl}}/necesidades",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "necesidades"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener necesidades por entidad beneficiaria",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/entidades-beneficiarias/:id/necesidades",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "entidades-beneficiarias",
+                    ":id",
+                    "necesidades"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Asignaciones",
+          "item": [
+            {
+              "name": "Generar rankings (Testing)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/asignaciones/generar",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "asignaciones",
+                    "generar"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Confirmar donación",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{donacionesUrl}}/asignaciones?idDonacion=1&idNecesidadElegida=1",
+                  "host": [
+                    "{{donacionesUrl}}"
+                  ],
+                  "path": [
+                    "asignaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "idDonacion",
+                      "value": "1"
+                    },
+                    {
+                      "key": "idNecesidadElegida",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener rankings",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": ""
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Incentivos",
+      "item": [
+        {
+          "name": "Donantes",
+          "item": [
+            {
+              "name": "Obtener todos los donantes",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{incentivosUrl}}/donantes",
+                  "host": [
+                    "{{incentivosUrl}}"
+                  ],
+                  "path": [
+                    "donantes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener las métricas de un donante",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{incentivosUrl}}/donantes/metricas/:id",
+                  "host": [
+                    "{{incentivosUrl}}"
+                  ],
+                  "path": [
+                    "donantes",
+                    "metricas",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener las misiones completadas de un donante",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{incentivosUrl}}/donantes/misiones/:id",
+                  "host": [
+                    "{{incentivosUrl}}"
+                  ],
+                  "path": [
+                    "donantes",
+                    "misiones",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener las insignias de un donante",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{incentivosUrl}}/donantes/insignias/:id",
+                  "host": [
+                    "{{incentivosUrl}}"
+                  ],
+                  "path": [
+                    "donantes",
+                    "insignias",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Notificaciones",
+          "item": [
+            {
+              "name": "Recibir notificación de donación realizada",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"url\": \"/donaciones/1\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{incentivosUrl}}/novedades/donaciones",
+                  "host": [
+                    "{{incentivosUrl}}"
+                  ],
+                  "path": [
+                    "novedades",
+                    "donaciones"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Recibir notificación de nuevo donante",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{incentivosUrl}}/novedades/donantes",
+                  "host": [
+                    "{{incentivosUrl}}"
+                  ],
+                  "path": [
+                    "novedades",
+                    "donantes"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "donacionesUrl",
+      "value": ""
+    },
+    {
+      "key": "notificacionesUrl",
+      "value": ""
+    },
+    {
+      "key": "incentivosUrl",
+      "value": ""
+    },
+    {
+      "key": "logisticaUrl",
+      "value": ""
+    }
+  ]
+}

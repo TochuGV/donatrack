@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es-AR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+  <!-- =========================================================
+       RESPUESTA HTMX: MÉTRICAS HISTÓRICAS DE IMPACTO DEL DONANTE
+       Actualiza #kpi-impacto-total (target principal) y
+       #kpi-entidades-asistidas (Out-Of-Band) en una sola petición.
+       ========================================================= -->
+  <th:block th:fragment="kpi-impacto-respuesta">
+    <article th:replace="~{components/cards :: kpiImpactCard(
+        id='kpi-impacto-total',
+        titulo='Impacto Total',
+        valor=${totalDonaciones},
+        sufijoSingular='donación',
+        sufijoPlural='donaciones',
+        descripcion='Donaciones registradas históricamente.',
+        descripcionCero='Todavía no registraste donaciones.',
+        mensajeError=${errorMetricasImpacto},
+        icono='heart',
+        colClasses='col-span-4 md-col-span-4 lg-col-span-4',
+        retryUrl='/donantes/dashboard/fragmento-metricas-impacto',
+        retryTarget='#kpi-impacto-total',
+        oobSwap=false
+    )}"></article>
+
+    <article th:replace="~{components/cards :: kpiImpactCard(
+        id='kpi-entidades-asistidas',
+        titulo='Entidades Asistidas',
+        valor=${entidadesAsistidas},
+        sufijoSingular='institución',
+        sufijoPlural='instituciones',
+        descripcion='Entidades asociadas a tus donaciones asignadas.',
+        descripcionCero='Todavía no tenés donaciones asignadas a instituciones.',
+        mensajeError=${errorMetricasImpacto},
+        icono='building',
+        colClasses='col-span-4 md-col-span-8 lg-col-span-4',
+        retryUrl='/donantes/dashboard/fragmento-metricas-impacto',
+        retryTarget='#kpi-impacto-total',
+        oobSwap=true
+    )}"></article>
+  </th:block>
+
+
+  <!-- =========================================================
+       SKELETON HTMX: PROGRESO MISIÓN ACTUAL
+       ========================================================= -->
+  <article th:fragment="kpi-mision-skeleton"
+           th:id="'kpi-mision-actual'"
+           class="objective-card mission-kpi-card impact-kpi-card--loading col-span-4 md-col-span-4 lg-col-span-4"
+           data-hx-get="/donantes/dashboard/fragmento-mision-actual"
+           data-hx-trigger="load"
+           data-hx-swap="outerHTML"
+           data-hx-request='{"timeout":12000}'
+           aria-busy="true">
+    <h3 class="mission-kpi-heading">Progreso Misión Actual</h3>
+    <div class="mission-kpi-skeleton" aria-hidden="true">
+      <span class="skeleton-text mission-kpi-skeleton__title">&nbsp;</span>
+      <span class="skeleton-text mission-kpi-skeleton__bar">&nbsp;</span>
+    </div>
+    <p class="impact-kpi-card__status" role="status" aria-live="polite" data-kpi-loading-status>
+      <span class="kpi-loading-spinner" aria-hidden="true"></span>
+      <span data-kpi-loading-text>Cargando tu misión actual…</span>
+    </p>
+    <svg class="mission-kpi-watermark" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+      <line x1="4" y1="22" x2="4" y2="15"></line>
+    </svg>
+  </article>
+
+
+  <!-- =========================================================
+       RESPUESTA HTMX: PROGRESO MISIÓN ACTUAL (CARGADA O ERROR)
+       ========================================================= -->
+  <article th:fragment="kpi-mision-card"
+           th:id="'kpi-mision-actual'"
+           class="objective-card mission-kpi-card col-span-4 md-col-span-4 lg-col-span-4"
+           aria-busy="false">
+    <h3 class="mission-kpi-heading">Progreso Misión Actual</h3>
+
+    <th:block th:if="${errorMetricasMision != null}">
+      <p class="impact-kpi-card__error" role="alert" th:text="${errorMetricasMision}">
+        No pudimos cargar el progreso de tu misión en este momento.
+      </p>
+      <div class="mission-kpi-actions">
+        <button type="button"
+                class="impact-kpi-card__retry"
+                data-hx-get="/donantes/dashboard/fragmento-mision-actual"
+                data-hx-target="#kpi-mision-actual"
+                data-hx-swap="outerHTML"
+                data-hx-request='{"timeout":12000}'
+                data-hx-disabled-elt="this">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span>Reintentar</span>
+        </button>
+        <a th:href="@{/donantes/misiones}" class="mission-kpi-link">Ver misiones e insignias</a>
+      </div>
+    </th:block>
+
+    <th:block th:if="${errorMetricasMision == null and misionActual != null}"
+              th:with="porcentajeTexto=${#numbers.formatDecimal(misionActual.progreso, 1, 0)}">
+      <p class="mission-kpi-name" th:text="${misionActual.nombre}">Hábil donador</p>
+      <p class="mission-kpi-desc" th:text="${misionActual.descripcion}">Descripción de la misión</p>
+      <progress class="progress-native"
+                th:classappend="${misionActual.progreso >= 100 ? 'progress-native--success' : ''}"
+                th:value="${misionActual.progreso}"
+                max="100"
+                th:aria-label="|Progreso de la misión ${misionActual.nombre}: ${porcentajeTexto}% (${misionActual.cantidadActual} de ${misionActual.cantidadObjetivo})|"></progress>
+      <div class="mission-kpi-meta">
+        <span class="mission-kpi-counter"
+              th:text="|${misionActual.cantidadActual} / ${misionActual.cantidadObjetivo}|">0 / 1</span>
+        <span class="mission-kpi-percent"
+              th:text="${misionActual.progreso == 0 ? '0% · Sin avances' : porcentajeTexto + '% completado'}">0% · Sin avances</span>
+      </div>
+      <a th:href="@{/donantes/misiones}" class="mission-kpi-link">Ver misiones e insignias</a>
+    </th:block>
+
+    <th:block th:if="${errorMetricasMision == null and misionActual == null}">
+      <p class="mission-kpi-desc">No tenés una misión activa en este momento.</p>
+      <a th:href="@{/donantes/misiones}" class="mission-kpi-link">Ver misiones e insignias</a>
+    </th:block>
+
+    <svg class="mission-kpi-watermark" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+      <line x1="4" y1="22" x2="4" y2="15"></line>
+    </svg>
+  </article>
+
+</body>
+</html>

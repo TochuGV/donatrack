@@ -1,0 +1,38 @@
+@startuml
+!theme plain
+skinparam linetype ortho
+hide circle
+hide empty members
+
+entity Notificacion {
+	* id : <<PK>>
+	--
+	mensaje : TEXT
+	fechaCreacion : DATE
+	# destinatarioId : BIGINT <<FK>>
+    # tipoDestinatario : VARCHAR(25) <<FK>>
+}
+
+entity Destinatario {
+	* id : BIGINT <<PK>>
+	* tipoDestinatario : VARCHAR(25) <<PK>>
+	--
+	alias : VARCHAR(50)
+    valorMedioContacto : VARCHAR(50)
+    tipoMedioContacto : VARCHAR(25)
+}
+
+entity RegistroEstadoNotificacion {
+	* id : BIGINT <<PK>>
+	--
+	estado : VARCHAR(20)
+    fechaInicio : DATETIME
+    fechaFin : DATETIME <<NULL>>
+    motivo : TEXT <<NULL>>
+    # notificacionId : BIGINT <<FK>>
+}
+
+Notificacion }o--|| Destinatario
+Notificacion ||--|{ RegistroEstadoNotificacion
+
+@enduml
